@@ -1,0 +1,247 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:app/gen/strings.g.dart';
+import 'package:app/main.dart';
+import 'package:app/src/features/tasks/add_task/add_task_provider.dart';
+import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/testing.dart';
+import 'package:flutter/material.dart';
+import 'package:services/services.dart';
+import 'package:services/testing.dart' show Logan;
+
+import 'support/app_harness.dart';
+import 'support/fake_sync_service.dart';
+import 'support/fake_task_service.dart';
+
+void main() {
+  testWidgets('the app opens on an empty list with its services ready', (
+    tester,
+  ) async {
+    await startApp(tester);
+
+    expect(find.text(S.tasks.empty), findsOneWidget);
+    expect(find.text('${S.tasks.openTotal}: €0.00'), findsOneWidget);
+    expect(find.text('${S.tasks.budget}: €50.00'), findsOneWidget);
+    expect(FiberServices.isInitialized.value, isTrue);
+    expect(FiberApp.isInitialized.value, isTrue);
+  });
+
+  testWidgets('a task added through the form is listed, priced and stored', (
+    tester,
+  ) async {
+    final bed = await startApp(tester);
+
+    await addTaskThroughForm(
+      tester: tester,
+      title: 'Buy flowers',
+      cost: '12.5',
+    );
+
+    expect(find.text('Buy flowers'), findsOneWidget);
+    expect(find.text('€12.50'), findsOneWidget);
+    expect(find.text('${S.tasks.openTotal}: €12.50'), findsOneWidget);
+    final rows = bed.database.select('SELECT title FROM services_items');
+    expect(rows.single['title'], 'Buy flowers');
+    expect(loggedMessages(), contains('Task added.'));
+  });
+
+  testWidgets('a cost written with a comma is read as a decimal', (
+    tester,
+  ) async {
+    await startApp(tester);
+
+    await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2,50');
+
+    expect(find.text('Buy bread'), findsOneWidget);
+    expect(find.text('€2.50'), findsOneWidget);
+  });
+
+  testWidgets('an empty cost adds a task that costs nothing', (tester) async {
+    await startApp(tester);
+
+    await addTaskThroughForm(tester: tester, title: 'Call grandma', cost: '');
+
+    expect(find.text('Call grandma'), findsOneWidget);
+    expect(find.text('€0.00'), findsOneWidget);
+  });
+
+  testWidgets('a form without a title shows its error and records it', (
+    tester,
+  ) async {
+    await startApp(tester);
+    Analytika.consent.set(AnalytikaConsent.granted);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.add.emptyTitle), findsOneWidget);
+    expect(loggedMessages(), contains('Task form refused.'));
+    final shown = currentInteractions().whereType<ErrorShownInteraction>();
+    expect(shown.single.error, AddTaskError.emptyTitle.analytikaId);
+  });
+
+  testWidgets('a tracked tap is captured and the router follows the screens', (
+    tester,
+  ) async {
+    await startApp(tester);
+    Analytika.consent.set(AnalytikaConsent.granted);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    final tap = currentInteractions().whereType<TapInteraction>().single;
+    expect(tap.target.label, 'add_task');
+    final visits = Analytika.screens
+        .visits(Analytika.sessions.currentId!)
+        .value;
+    expect(visits, hasLength(2));
+    expect(visits.last.arrival, ScreenArrival.push);
+  });
+
+  testWidgets('a done task leaves the list once the done tasks are hidden', (
+    tester,
+  ) async {
+    await startApp(tester);
+    await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
+    await tester.tap(find.byType(Checkbox));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(Switch));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buy bread'), findsNothing);
+    expect(find.text(S.tasks.empty), findsOneWidget);
+    expect(find.text('${S.tasks.openTotal}: €0.00'), findsOneWidget);
+  });
+
+  testWidgets('an online sync from the settings tells what it sent', (
+    tester,
+  ) async {
+    await startApp(tester);
+    reportNetwork(wifi);
+    await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(S.settings.syncNow));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    expect(find.text('${S.settings.sent}: 1'), findsOneWidget);
+    expect(find.textContaining(S.settings.lastSynced), findsOneWidget);
+    expect(loggedMessages(), contains('Tasks synced.'));
+  });
+
+  testWidgets('an offline sync from the settings asks to try again later', (
+    tester,
+  ) async {
+    await startApp(tester);
+    reportNetwork(offline);
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(S.settings.syncNow));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.settings.offline), findsOneWidget);
+    expect(find.text(S.settings.neverSynced), findsOneWidget);
+  });
+
+  testWidgets('the consent switch of the settings starts the analytics', (
+    tester,
+  ) async {
+    await startApp(tester);
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(S.settings.analytics));
+    await tester.pumpAndSettle();
+
+    expect(Analytika.consent.state.value, AnalytikaConsent.granted);
+    expect(loggedMessages(), contains('Analytics consent changed.'));
+  });
+
+  testWidgets('the app shows fake services put behind the real getters', (
+    tester,
+  ) async {
+    Services.register<TaskService>(
+      service: FakeTaskService(<Task>[
+        taskNamed(title: 'Water the plants', id: 1),
+      ]),
+    );
+    Services.register<SyncService>(
+      service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)),
+    );
+    addTearDown(Services.dispose);
+
+    await tester.pumpWidget(const AnalytikaRoot(child: App()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Water the plants'), findsOneWidget);
+  });
+
+  testWidgets('dispose releases the services, the logs and the analytics', (
+    tester,
+  ) async {
+    await startApp(tester);
+    await tester.pumpWidget(const SizedBox());
+
+    await tester.runAsync(FiberServices.dispose);
+
+    expect(FiberServices.isInitialized.value, isFalse);
+    expect(() => Services.tasks.task, throwsA(isA<Error>()));
+    expect(Logan.isInitialized.value, isFalse);
+    expect(Analytika.isInitialized.value, isFalse);
+  });
+
+  testWidgets(
+    'the app side starts on fakes once the services check is replaced',
+    (tester) async {
+      Services.register<TaskService>(service: FakeTaskService());
+      Services.register<SyncService>(
+        service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)),
+      );
+      FiberApp.debugServicesInitialized = true;
+      addTearDown(() => FiberApp.debugServicesInitialized = null);
+      addTearDown(Services.dispose);
+
+      await tester.runAsync(() => FiberApp.initialize(language: () => 'en'));
+      addTearDown(() => tester.runAsync(FiberApp.dispose));
+
+      expect(FiberServices.isInitialized.value, isFalse);
+      expect(FiberApp.isInitialized.value, isTrue);
+    },
+  );
+}

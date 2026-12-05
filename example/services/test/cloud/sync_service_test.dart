@@ -1,0 +1,138 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:fiber_services/fiber_services.dart';
+import 'package:fiber_services/testing.dart';
+import 'package:services/services.dart';
+import 'package:services/src/cloud/tasks_synced.dart';
+
+import '../support/services_bed.dart';
+
+void main() {
+  test('a sync with no network reported is skipped as offline', () async {
+    // Arrange
+    await startServices();
+    reportNetwork(null);
+
+    // Act
+    final result = await Services.cloud.sync.sync();
+
+    // Assert
+    expect(result, isA<SyncSkipped>());
+    expect((result as SyncSkipped).reason, SyncSkipReason.offline);
+    expect(Services.cloud.sync.lastSyncedAt.value, isNull);
+  });
+
+  test('a sync behind a login page is skipped as offline', () async {
+    // Arrange
+    await startServices();
+    reportNetwork(captiveWifi);
+
+    // Act
+    final result = await Services.cloud.sync.sync();
+
+    // Assert
+    expect((result as SyncSkipped).reason, SyncSkipReason.offline);
+    expect(loggedMessages(), contains('Sync skipped: offline.'));
+  });
+
+  test('a sync on a metered network waits for the permission', () async {
+    // Arrange
+    await startServices();
+    reportNetwork(cellular);
+
+    // Act
+    final result = await Services.cloud.sync.sync();
+
+    // Assert
+    expect((result as SyncSkipped).reason, SyncSkipReason.meteredNetwork);
+  });
+
+  test('a sync on a metered network runs once it is allowed', () async {
+    // Arrange
+    await startServices();
+    reportNetwork(cellular);
+    await Services.cloud.sync.setSyncOnMeteredNetwork(true);
+
+    // Act
+    final result = await Services.cloud.sync.sync();
+
+    // Assert
+    expect(result, isA<SyncDone>());
+    expect(Services.cloud.sync.syncOnMeteredNetwork.value, isTrue);
+  });
+
+  test('an online sync sends the changed tasks and keeps its time', () async {
+    // Arrange
+    await startServices();
+    reportNetwork(wifi);
+    Analytika.consent.set(AnalytikaConsent.granted);
+    await Services.tasks.task.add(title: 'Buy bread', cost: bread);
+    await Services.tasks.task.add(title: 'Buy flowers', cost: flowers);
+
+    // Act
+    final result = await Services.cloud.sync.sync();
+
+    // Assert
+    final done = result as SyncDone;
+    expect(done.sentTasks, 2);
+    expect(Services.cloud.sync.lastSyncedAt.value, done.completedAt);
+    expect(Services.cloud.sync.isSyncing.value, isFalse);
+    expect(trackedEvents().last, TasksSynced.eventName);
+    expect(loggedMessages(), contains('Tasks synced.'));
+  });
+
+  test('a second sync sends only what changed after the first', () async {
+    // Arrange
+    await startServices();
+    reportNetwork(wifi);
+    await Services.tasks.task.add(title: 'Buy bread', cost: bread);
+    await Services.cloud.sync.sync();
+
+    // Act
+    final result = await Services.cloud.sync.sync();
+
+    // Assert
+    expect((result as SyncDone).sentTasks, 0);
+  });
+
+  test('a sync asked while one runs is skipped', () async {
+    // Arrange
+    await startServices();
+    reportNetwork(wifi);
+    final first = Services.cloud.sync.sync();
+
+    // Act
+    final second = await Services.cloud.sync.sync();
+
+    // Assert
+    expect((second as SyncSkipped).reason, SyncSkipReason.alreadyRunning);
+    expect(await first, isA<SyncDone>());
+  });
+}

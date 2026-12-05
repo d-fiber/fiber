@@ -1,0 +1,169 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+
+/// A git working tree whose files the CI scripts read.
+///
+/// Every path this class takes or returns is relative to [root] and uses
+/// forward slashes, on Windows too, so that it can be compared with the paths
+/// git prints and with the paths written in a pubspec.
+///
+/// ```dart
+/// final repository = Repository.locate();
+/// final pubspecs = repository.files().where(
+///   (path) => path.endsWith('/pubspec.yaml'),
+/// );
+/// ```
+final class Repository {
+  /// The absolute directory of the working tree.
+  final String root;
+
+  /// A repository whose working tree is at [root], an absolute directory.
+  Repository(this.root);
+
+  /// The repository that holds [directory], or the current directory when it
+  /// is null.
+  ///
+  /// Throws a [StateError] when the directory is not inside a git working
+  /// tree.
+  factory Repository.locate([String? directory]) {
+    final result = Process.runSync('git', <String>[
+      'rev-parse',
+      '--show-toplevel',
+    ], workingDirectory: directory ?? Directory.current.path);
+    if (result.exitCode != 0) {
+      throw StateError('Not inside a git working tree: ${result.stderr}');
+    }
+    return Repository(p.normalize((result.stdout as String).trim()));
+  }
+
+  /// The files of the working tree that git tracks or would track.
+  ///
+  /// It holds the committed files and the new files that `.gitignore` does not
+  /// exclude, so `build/`, `.dart_tool/` and `pubspec.lock` never appear. A
+  /// tracked file deleted from the disk is left out.
+  List<String> files() {
+    final output = _git(<String>[
+      'ls-files',
+      '--cached',
+      '--others',
+      '--exclude-standard',
+      '-z',
+    ]);
+    final paths = output.split('\u0000').where((path) => path.isNotEmpty);
+    return paths
+        .where((path) => File(absolute(path)).existsSync())
+        .toSet()
+        .toList()
+      ..sort();
+  }
+
+  /// The absolute path of [relativePath].
+  String absolute(String relativePath) => p.join(root, relativePath);
+
+  /// Whether [relativePath] exists as a file.
+  bool isFile(String relativePath) => File(absolute(relativePath)).existsSync();
+
+  /// Whether [relativePath] exists as a directory.
+  bool isDirectory(String relativePath) =>
+      Directory(absolute(relativePath)).existsSync();
+
+  /// The text of the file at [relativePath], with Windows line endings turned
+  /// into `\n`.
+  String read(String relativePath) =>
+      File(absolute(relativePath)).readAsStringSync().replaceAll('\r\n', '\n');
+
+  /// Whether [revision] names a commit that this clone holds.
+  ///
+  /// It is false for the all-zero commit GitHub sends as the previous commit of
+  /// a new branch, and for a commit that a force push removed.
+  bool hasCommit(String revision) {
+    if (RegExp(r'^0+$').hasMatch(revision)) return false;
+    final result = Process.runSync('git', <String>[
+      'cat-file',
+      '-e',
+      '$revision^{commit}',
+    ], workingDirectory: root);
+    return result.exitCode == 0;
+  }
+
+  /// The files that differ between [base] and [head].
+  ///
+  /// When [sinceMergeBase] is true, the diff starts at the last commit that
+  /// [base] and [head] share, so it holds only the changes made on the branch
+  /// of [head], like the files tab of a pull request.
+  List<String> changedFiles({
+    required String base,
+    required String head,
+    bool sinceMergeBase = false,
+  }) {
+    final range = sinceMergeBase ? '$base...$head' : '$base..$head';
+    final output = _git(<String>['diff', '--name-only', '-z', range]);
+    return output.split('\u0000').where((path) => path.isNotEmpty).toList()
+      ..sort();
+  }
+
+  /// The text of [relativePath] as it was in [revision], or null when the file
+  /// did not exist in that commit.
+  String? readAt({required String revision, required String relativePath}) {
+    final result = Process.runSync('git', <String>[
+      'show',
+      '$revision:$relativePath',
+    ], workingDirectory: root);
+    if (result.exitCode != 0) return null;
+    return (result.stdout as String).replaceAll('\r\n', '\n');
+  }
+
+  /// Whether the tag [name] exists in this clone.
+  bool hasTag(String name) {
+    final result = Process.runSync('git', <String>[
+      'rev-parse',
+      '-q',
+      '--verify',
+      'refs/tags/$name',
+    ], workingDirectory: root);
+    return result.exitCode == 0;
+  }
+
+  String _git(List<String> arguments) {
+    final result = Process.runSync('git', arguments, workingDirectory: root);
+    if (result.exitCode != 0) {
+      throw ProcessException(
+        'git',
+        arguments,
+        (result.stderr as String).trim(),
+        result.exitCode,
+      );
+    }
+    return result.stdout as String;
+  }
+}

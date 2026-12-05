@@ -1,0 +1,156 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:caleb_ci/src/checks/inner_packages_check.dart';
+import 'package:caleb_ci/src/workspace/workspace.dart';
+import 'package:test/test.dart';
+
+import '../support/fixture_repository.dart';
+
+void main() {
+  const listFile = 'cli/lib/inner.dart';
+
+  List<String> run(Map<String, String> files) {
+    final repository = FixtureRepository.create(files).repository;
+    final check = InnerPackagesCheck(
+      workspace: Workspace.load(repository: repository),
+      listFiles: const <String>[listFile],
+    );
+    return check.run(repository).map((finding) => finding.toString()).toList();
+  }
+
+  final repository = <String, String>{
+    'packages/logan/pubspec.yaml': pubspec(name: 'logan'),
+    'packages/jobs/pubspec.yaml': pubspec(
+      name: 'jobs',
+      paths: <String, String>{'logan': '../logan'},
+    ),
+    'packages/jobs/example/pubspec.yaml': pubspec(
+      name: 'jobs_example',
+      paths: <String, String>{'jobs': '../'},
+    ),
+    'fiber_services/pubspec.yaml': pubspec(
+      name: 'fiber_services',
+      paths: <String, String>{
+        'jobs': '../packages/jobs',
+        'logan': '../packages/logan',
+      },
+    ),
+    'example/services/pubspec.yaml': pubspec(
+      name: 'services',
+      paths: <String, String>{'fiber_services': '../../fiber_services'},
+    ),
+    listFile:
+        "const List<String> fiberInnerPackages = <String>['jobs', 'logan'];\n",
+  };
+
+  test('the umbrellas and the packages of the folder declare them', () {
+    // Act
+    final findings = run(repository);
+
+    // Assert
+    expect(findings, isEmpty);
+  });
+
+  test('a package outside the folder that declares one fails', () {
+    // Arrange
+    final files = <String, String>{
+      ...repository,
+      'example/services/pubspec.yaml': pubspec(
+        name: 'services',
+        paths: <String, String>{
+          'fiber_services': '../../fiber_services',
+          'logan': '../../packages/logan',
+        },
+      ),
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(
+      findings.single,
+      'example/services/pubspec.yaml: dependencies declares logan, a package '
+      'of packages/ that only fiber_app and fiber_services declare.',
+    );
+  });
+
+  test('a dev dependency on one fails too', () {
+    // Arrange
+    final files = <String, String>{
+      ...repository,
+      'cli/pubspec.yaml': pubspec(
+        name: 'fiber_cli',
+        extra: 'dev_dependencies:\n  jobs:\n    path: ../packages/jobs\n',
+      ),
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(
+      findings.single,
+      startsWith('cli/pubspec.yaml: dev_dependencies declares jobs,'),
+    );
+  });
+
+  test('a list that misses a package or holds another one fails', () {
+    // Arrange
+    final files = <String, String>{
+      ...repository,
+      listFile:
+          "const List<String> fiberInnerPackages = <String>['jobs', 'old'];\n",
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(findings, <String>[
+      '$listFile: fiberInnerPackages misses logan, a package of packages/.',
+      '$listFile: fiberInnerPackages holds old, which is not a package of packages/.',
+    ]);
+  });
+
+  test('a list file without the list fails', () {
+    // Arrange
+    final files = <String, String>{
+      ...repository,
+      listFile: 'const int other = 1;\n',
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(findings.single, '$listFile: declares no list fiberInnerPackages.');
+  });
+}

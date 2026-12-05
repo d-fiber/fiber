@@ -1,0 +1,418 @@
+# Fiber
+
+Fiber is the runtime of our Flutter apps, packed into two dependencies: [fiber_app](fiber/app/README.md) for the widget side and [fiber_services](fiber/services/README.md) for the service side. You get MVVM screens that rebuild only what changed, routes and services generated from your classes, typed preferences, an encrypted database, a persistent job queue, encrypted logs and local analytics, and prices and dates in the user's language.
+
+This repository holds both umbrella packages, every package they are made of, and an [example](example) shaped exactly like a real project. Apps do not get Fiber from pub.dev. They get it from git, with a release tag.
+
+## Why
+
+Each app used to choose, wire and update a dozen packages on its own: state management, routing, a service locator, preferences, logs, analytics, formatting. Each one had its own setup in `main`, its own observer to add to the router, and its own version to keep in step with the others. A forgotten step did not crash. It just quietly lost data, like log entries with no screen.
+
+Fiber makes those choices once. The packages are built to work together (logan and analytika share one encrypted database, `FiberServices` starts them before your services, and `FiberApp` adds their observers to every router), and they are released together under one tag.
+
+## A Fiber project
+
+A project is a small monorepo with two packages side by side:
+
+```
+my_project/
+  services/   a package: your @Service classes, preferences and database tables
+  app/        the Flutter app: screens, providers, routes, strings and assets
+```
+
+`services` depends on `fiber_services` and nothing else. `app` depends on `fiber_app` and on `../services`. The services never see a widget, and the app never sees an implementation: it reads the interfaces that `services` exports.
+
+Inside `app/`, `lib/` always has the same shape, and the lints report any file out of it as an error:
+
+```
+lib/
+  gen/                    what the generators write
+  src/
+    common/strings.csv    the texts, and what the screens share
+    features/             one folder for each screen: its view, its provider, its widgets/
+  main.dart               the start, and the app on its router
+```
+
+The [example](example) is that layout, with a small task app: [example/services](example/services/README.md) and [example/app](example/app/README.md).
+
+## Start a new app
+
+The [fiber](fiber/cli/README.md) command writes that layout for you. Install it from this repository, at the tag of the release:
+
+```sh
+dart pub global activate --source git https://github.com/<organization>/caleb.git \
+  --git-path fiber/cli --git-ref v1.0.0
+```
+
+Then create the project:
+
+```sh
+fiber create my_app
+cd my_app/app
+flutter run
+```
+
+`fiber create` writes `services/` and `app/` as described below, with both pubspecs on the tag of the command, the `hooks` block, the lints, `main.dart`, one service, one screen, the strings and an image. It runs `flutter create` for the platform folders, then fetches the dependencies and writes the generated files. `--org` sets the assets identifier, `--platforms` the platforms, and `--fvm 3.47.9` pins the Flutter version. Each GitHub Release also carries a compiled `fiber` for Linux, macOS and Windows.
+
+From then on, `fiber build`, `fiber watch`, `fiber test`, `fiber fix --all`, `fiber feature`, `fiber strings`, `fiber assets` and `fiber doctor` work from any folder of the project. The sections below show what it writes, for a project set up by hand.
+
+## Install
+
+### services/pubspec.yaml
+
+This is the whole file. The generators, the test kit and Flutter all come through `fiber_services`.
+
+```yaml
+name: services
+publish_to: none
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+
+dependencies:
+  fiber_services:
+    git:
+      url: https://github.com/<organization>/caleb.git
+      path: fiber/services
+      ref: v1.0.0
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
+```
+
+### app/pubspec.yaml
+
+```yaml
+name: app
+publish_to: none
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+
+dependencies:
+  fiber_app:
+    git:
+      url: https://github.com/<organization>/caleb.git
+      path: fiber/app
+      ref: v1.0.0
+  flutter:
+    sdk: flutter
+  services:
+    path: ../services
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/
+    - assets/images/
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
+```
+
+There is no `dev_dependencies` section: the test kit and the commands come with `fiber_app`. The `assets` lines are written for you by `dart run fiber_app:assets`, and `uses-material-design` bundles the Material icons.
+
+A few things to know:
+
+- **Use one `ref` everywhere.** `fiber_app` and `fiber_services` share inner packages (logan, analytika, observable, daemon, parity), and pub refuses one package coming from two different refs. There is a single tag per release, such as `v1.0.0`, that holds every package.
+- **The `hooks` block goes in both pubspecs.** It turns on the encryption of the database, the logs and the analytics. Dart reads it only from the package you run, so the app needs it to ship, and the services package needs it for its own tests.
+- **Do not add a package of `packages/`, such as navigator, service_core or logan.** Only `fiber_app` and `fiber_services` declare them: they bring them at the version they were tested with and export what each side may use. `fiber doctor` fails on such a dependency, the `import_through_umbrella` rule reports an import of one, and the CI of this repository holds every pubspec outside `packages/` to the same rule.
+
+### Next to the app pubspec
+
+`app/analysis_options.yaml` turns on the lint rules of the repository and the [app_lints](packages/lints/app/README.md) plugin in one line:
+
+```yaml
+include: package:fiber_app/lints.yaml
+```
+
+`app/devtools_options.yaml` turns on the provider tab of DevTools:
+
+```yaml
+extensions:
+  - provider: true
+```
+
+## Commands
+
+| Where | Command | What it writes |
+| --- | --- | --- |
+| `services/` | `dart run fiber_services:build` | `lib/gen/services.g.dart`, with `FiberServices` and `Services` |
+| `services/` | `dart run fiber_services:watch` | The same, again on each change |
+| `app/` | `dart run fiber_app:build` | `lib/gen/app_routes.g.dart`, the routes of your `@NavigatorView` screens |
+| `app/` | `dart run fiber_app:watch` | The same, again on each change |
+| `services/`, `app/` | `dart run fiber_services:fix`, `dart run fiber_app:fix` | The quick fixes of the lint rules, applied to the whole package or to the files given |
+| `app/` | `dart run fiber_app:strings lib/src/common/strings.csv` | `lib/gen/strings.g.dart`, the class `S` of your texts |
+| `app/` | `dart run fiber_app:assets` | `lib/gen/assets.g.dart`, the class `Assets`, and the asset folders of `pubspec.yaml` |
+
+`fiber_app` also has `strings_unused`, `strings_clean`, `assets_unused` and `assets_clean`, to find and remove what the code no longer uses. The `fiber` command runs each of them from any folder of the project: `fiber build`, `fiber watch`, `fiber strings`, `fiber strings unused`, `fiber assets clean`, and so on. Run the generators again whenever you add a service, a screen, a string or an asset, and commit what they write.
+
+## Start the app
+
+`main` is the same in every Fiber app:
+
+```dart
+import 'package:fiber_app/fiber_app.dart';
+import 'package:services/services.dart';
+
+Future<void> main() async {
+  await FiberServices.initialize();
+  await FiberApp.initialize();
+  runApp(const AnalytikaRoot(child: App()));
+}
+
+final class App extends StatefulWidget { ... }
+```
+
+`FiberServices` is generated into your services package, and `services.dart` exports it. It opens the encrypted database, starts the logs, the preferences, the analytics and the jobs, then creates your services, each after the services its constructor asks for. `FiberApp` comes from fiber_app. It loads `Format` and makes every `AppRouter` report its screens to the logs and the analytics. `AnalytikaRoot`, wrapped around the app, records the sections, the scroll and the errors of each screen, with no code in the views.
+
+The order matters, because the app side reads what the services side opens. If you swap the two lines, `FiberApp.initialize()` throws a `FiberServicesNotInitializedError` whose message gives the two lines to write.
+
+Both tell where they are with `isInitialized`, an `Observable<bool>` like every state of the repo: `FiberServices.isInitialized.value` reads it now, and `FiberApp.isInitialized.stream` follows it, `true` once `initialize()` completed and `false` again after `dispose()`.
+
+## A guided tour
+
+The example is a task app: a list of tasks with a cost, a budget, and a sync that waits for a good network. Each step below points to the file that shows it.
+
+### 1. Preferences
+
+Preferences are declared once, typed, and loaded by `FiberServices.initialize()` before the first service starts. [app_preferences.dart](example/services/lib/src/settings/app_preferences.dart) has a `PreferenceBoolean`, a `PreferenceDateTimeOrNull`, and a `PreferenceObject<Money>` for the budget:
+
+```dart
+static final PreferenceBoolean showDone = PreferenceBoolean(
+  key: 'show_done',
+  defaultValue: true,
+);
+```
+
+They stay inside the services package: the app reads and changes them through the services.
+
+### 2. A service
+
+A service is an interface the app reads, and a class marked `@Service()` that extends `ServiceImpl`. [task_service.dart](example/services/lib/src/tasks/task_service.dart) is the interface, and [task_service_impl.dart](example/services/lib/src/tasks/task_service_impl.dart) keeps the tasks in a table of the shared encrypted database. The table comes from one annotated model, [task_row.dart](example/services/lib/src/tasks/task_row.dart). Its field `id` is the key, which the database assigns:
+
+```dart
+@Table(name: 'items')
+final class TaskRow {
+  final TaskId id;
+
+  final String title;
+
+  const TaskRow({required this.id, required this.title, /* ... */});
+
+  // ...
+}
+```
+
+The command that writes `Services` also writes the tables of every `@Table` model of the package, with their migrations and their typed queries, so the service writes no SQL:
+
+```dart
+@Service()
+final class TaskServiceImpl extends ServiceImpl implements TaskService {
+  TaskServiceImpl(this._clock);
+
+  @override
+  Future<void> init() async {
+    _database = await ServicesTables.open();
+    _reload();
+    logan.info(message: '${_tasks.value.length} tasks loaded.', tag: _tag);
+  }
+
+  @override
+  Future<void> toggle(TaskId id) async {
+    final task = _database.items.find(id);
+    if (task == null) {
+      return;
+    }
+    _database.items
+        .where((o) => o.id.eq(id))
+        .update((o) => o.isDone(!task.isDone)..updatedAt(_clock.now()));
+    _reload();
+  }
+}
+```
+
+The file lives in `lib/src/tasks/`, so the app reads it as `Services.tasks.task`. `logan` and `analytika` are getters of `ServiceImpl`: nothing to inject. Each change is recorded with a small typed event, such as [TaskAdded](example/services/lib/src/tasks/task_added.dart), which keeps the `Money` of the cost and never the title.
+
+### 3. Services that need services
+
+[SyncServiceImpl](example/services/lib/src/cloud/sync_service_impl.dart) asks for the task service and a clock in its constructor, and gets them: it is created after them. It reads the network of the device through `daemon` before each sync. Its answer is a sealed [SyncResult](example/services/lib/src/cloud/sync_result.dart), so the screen switches over it with no default.
+
+The clock is an internal service ([system_clock_service.dart](example/services/lib/src/clock/system_clock_service.dart)): `@Service(internal: true)` keeps it out of `Services`, but every constructor that asks for a `ClockService` gets it.
+
+### 4. What the app sees
+
+[services.dart](example/services/lib/services.dart) exports the generated file, the interfaces and the models, and nothing else. The implementations, the preferences, the tables and their rows stay private to the package.
+
+### 5. A provider
+
+Each screen is a feature: a folder of `lib/src/features/` with its view, its provider and a `widgets/` folder for the rest, and a domain with two screens gets a folder per screen, such as `lib/src/features/tasks/tasks/` and `lib/src/features/tasks/add_task/`. The provider is a `ProviderNotifier` over a plain state class, both in one file named after them. [tasks_provider.dart](example/app/lib/src/features/tasks/tasks/tasks_provider.dart) holds `TasksState` and `TasksProvider`: the provider gives the state the values of the task service when the screen opens, keeps the service in `final _tasks = Services.tasks.task;`, follows its streams and notifies only when a value really changed, and `TasksStateExtension` computes what the view shows. [add_task_provider.dart](example/app/lib/src/features/tasks/add_task/add_task_provider.dart) logs a refused form with `logan.warning` and records the error with `analytika.errorShown`: a provider writes with the same `logan` as a service and gets the same `analytika` getter. The [app_lints](packages/lints/app/README.md#providers) rules check this layout. Of logan, the app only sees the writing: reading the logs belongs to the services.
+
+### 6. A screen
+
+[tasks_view.dart](example/app/lib/src/features/tasks/tasks/tasks_view.dart) is built once by `Provider`. It holds the view alone: the total and the list are [widgets](example/app/lib/src/features/tasks/tasks/widgets) of their own. Only the parts wrapped in `ProviderBuilder` rebuild, each when the value its `select` returns changes:
+
+```dart
+ProviderBuilder<TasksProvider>(
+  select: (provider) => provider.state.showDone,
+  builder: (provider) {
+    return SwitchListTile(
+      title: Text(S.tasks.showDone),
+      value: provider.state.showDone,
+      onChanged: (isShown) => provider.setShowDone(isShown),
+    );
+  },
+),
+```
+
+A function that builds a widget is a block with `return`; `=>` stays for what only calls or reads, like the `select` and the `onChanged` above.
+
+`@NavigatorView(name: 'tasks', initial: true)` makes it the first route, and the form of `add_task/` opens with `context.navigator.tasks.addTask()`. The add button is wrapped in `Tracked`, so its taps reach the analytics under the name `add_task`. Prices go through `Format.currency.format`, in the language of the app.
+
+### 7. Texts and assets
+
+The texts live in one CSV file, [strings.csv](example/app/lib/src/common/strings.csv), at `lib/src/common/strings.csv` and nowhere else, one row per string and one column per language:
+
+```
+group;id;en;fr
+tasks;title;Tasks;Tâches
+tasks;show_done;Show done tasks;Afficher les tâches faites
+```
+
+`dart run fiber_app:strings lib/src/common/strings.csv` turns it into `S.tasks.title`, in the language of the phone. `dart run fiber_app:assets` turns `assets/images/empty_tasks.png` into `Assets.images.emptyTasks`, an image that builds its own widget: `Assets.images.emptyTasks.image(height: 96)`. A JSON, CSV or text file loads itself with `await Assets.data.products.get()`, and an SVG draws itself with `.svg()`.
+
+### 8. The app widget
+
+[main.dart](example/app/lib/main.dart) holds the app widget below `main`. It creates its router in its state, after `FiberApp.initialize()`, so the router gets the observers of the logs and the analytics with nothing to pass.
+
+## Testing
+
+**The services** are tested on the real code, in memory. `FiberServicesTestBed.start` of `package:fiber_services/testing.dart` runs the generated `FiberServices.initialize` on a database in memory and no device, and releases everything at the end of the test ([task_service_test.dart](example/services/test/tasks/task_service_test.dart)):
+
+```dart
+test('an added task is kept in the database and logged', () async {
+  // Arrange
+  final bed = await FiberServicesTestBed.start(
+    initialize: FiberServices.initialize,
+    dispose: FiberServices.dispose,
+  );
+
+  // Act
+  await Services.tasks.task.add(title: 'Buy bread', cost: bread);
+
+  // Assert
+  expect(bed.database.select('SELECT title FROM tasks_items'), hasLength(1));
+});
+```
+
+What the device reports is replaced with `Daemon.instance.debugOverride`, which is how [sync_service_test.dart](example/services/test/cloud/sync_service_test.dart) plays an offline phone or a metered network.
+
+**The providers** are tested alone with `notifierTest` of `package:fiber_app/testing.dart`, on fake services put behind `Services` by [withFakes](example/app/test/support/fake_services.dart) ([tasks_provider_test.dart](example/app/test/tasks/tasks/tasks_provider_test.dart)):
+
+```dart
+notifierTest<TasksProvider>(
+  'hiding the done tasks keeps the open ones only',
+  build: () => withFakes(tasks: hiding, build: TasksProvider.new),
+  act: (provider) async {
+    await provider.setShowDone(false);
+    await pumpEventQueue();
+  },
+  expectNotifies: 1,
+);
+```
+
+**The whole app** starts in a widget test as `main` does, on the test bed, inside `tester.runAsync` ([app_harness.dart](example/app/test/support/app_harness.dart)). The app does not depend on `fiber_services`, so the services package re-exports the bed in [testing.dart](example/services/lib/testing.dart). A test that only needs fakes puts them behind the real getters with `Services.register<TaskService>(fake)`.
+
+## The packages
+
+| Package | What it does | How a project gets it |
+| --- | --- | --- |
+| [fiber_app](fiber/app/README.md) | The app side in one dependency: `FiberApp.initialize()`, the routes builders, the test kit, the lints and the commands | git dependency of the app |
+| [fiber_services](fiber/services/README.md) | The services side in one dependency: the builders of `FiberServices` and `Services`, and the test bed | git dependency of the services |
+| [fiber_cli](fiber/cli/README.md) | The `fiber` command: creates a project, and runs its commands from any folder | `dart pub global activate` from git, or the executable of a release |
+| [provider](packages/app/ui/provider/README.md) | MVVM state: a screen built once, only the `ProviderBuilder` parts rebuild | fiber_app |
+| [provider testing](packages/app/ui/provider/README.md#testing) | Notifier tests, rebuild expectations, monkey tests and performance budgets for provider, in `package:fiber_provider/testing.dart` | `package:fiber_app/testing.dart` |
+| [navigator](packages/gen/navigator/README.md) | Routes generated from `@NavigatorView` screens, typed navigation on `context.navigator` | fiber_app |
+| [format](packages/app/kit/format/README.md) | Dates, relative times, numbers, prices, durations and units in the language of the app | fiber_app |
+| [money](packages/app/kit/money/README.md) | `Money` and `Currency`: exact amounts in minor units | fiber_services, and fiber_app through `format` |
+| [measure](packages/app/kit/measure/README.md) | `Length`, `Mass`, `Temperature`, `DataSize` and other typed measures: conversions, rounding to a step, parsing | fiber_app through `format` |
+| [service_core](packages/services/service_core/README.md) | Services generated from `@Service` classes | fiber_services |
+| [preferences](packages/data/preferences/README.md) | Typed preferences kept in the encrypted database, read at once as observables | fiber_services, through service_core |
+| [logan](packages/core/logan/README.md) | Encrypted logs, one run per launch, exported as JSON | fiber_services, and fiber_app for the writing only |
+| [jobs](packages/services/jobs/README.md) | A persistent, typed job queue: `@Job` tasks run by priority with retries, requirements, dependencies, unique keys and periodic jobs | fiber_services |
+| [analytika](packages/services/analytika/README.md) | Local, encrypted analytics: runs and their device, sessions, screens and their sections, taps, events, only with consent | both |
+| [database](packages/data/database/README.md) | One encrypted SQLite database shared by the packages that store data | fiber_services |
+| [json](packages/gen/json/README.md) | `@Json` models: the builder writes their `fromJson` and `toJson`, and a JSON that does not fit names the key at fault | fiber_services |
+| [observable](packages/core/observable/README.md) | Values a view reads now and follows after: `ObservableValue`, `ObservableList` and friends | both |
+| [daemon](packages/core/daemon/README.md) | Network, battery, window and other device state, read by native code | both |
+| [parity](packages/core/parity/README.md) | Value equality without code generation: `Parity` compares, hashes and prints a class from its `props`, deeply through collections, and a lint reports a field left out | both |
+| [network_image](packages/app/ui/network_image/README.md) | Images of URLs kept on the device for a time you choose, with the blurhash of each image | fiber_app |
+| [assets](packages/gen/assets/README.md) | Typed assets (`Assets.images.logo.image()`, `await Assets.data.products.get()`), and a list of unused ones | `dart run fiber_app:assets` |
+| [strings](packages/gen/strings/README.md) | Translations from a CSV file, as typed getters (`S.common.next`) | `dart run fiber_app:strings` |
+| [app_lints](packages/lints/app/README.md) | Analyzer plugin with the rules of the app side of a Fiber project, and those of provider, like a `select` that misses what the builder reads | `package:fiber_app/lints.yaml` |
+| [services_lints](packages/lints/services/README.md) | Analyzer plugin with the rules of the services side of a Fiber project | `package:fiber_services/lints.yaml` |
+| [common_lints](packages/lints/common/README.md) | The rules both plugins check, such as `prefer_arrow_body` | app_lints and services_lints |
+| [provider_devtools](packages/devtools/provider/README.md) | The DevTools extension of provider: rebuild timeline, builders and notifiers, graph | ships inside provider |
+
+The `provider` above is the state management of Fiber, not the `provider` package of pub.dev. An app of Fiber must not depend on pub.dev's `provider`: the names clash, and `fiber doctor` warns about it.
+
+## How the repository is organized
+
+```
+fiber/                     what a project uses
+  app/                     fiber_app, the umbrella package of the app side
+  services/                fiber_services, the umbrella package of the services side
+  cli/                     fiber_cli, the fiber command
+example/
+  services/                the services of the example, on fiber_services alone
+  app/                     the example app, on fiber_app and ../services
+packages/                  the packages of Fiber, by family
+  core/                    observable, daemon, parity, logan: the building blocks of both sides
+  app/                     the families made for the app side
+    kit/                   format, measure, money: typed values of the business
+    ui/                    provider, network_image: what the screens use
+  data/                    database, preferences: what is stored on the device
+  services/                service_core, jobs, analytika
+  gen/                     assets, json, navigator, strings: code generation
+  lints/                   common, app, services: the analyzer plugins
+  devtools/                provider, database: the DevTools extensions
+tool/ci/                   the Dart scripts the CI runs (affected packages, rule checks, releases)
+.github/                   the workflows and the shared Flutter setup action
+analysis_options.yaml      the lint rules every package includes
+```
+
+Each folder of `packages/` is a family: the packages that do the same kind of work. A package that writes code goes in `gen/`, an analyzer plugin in `lints/`, a DevTools extension in `devtools/`, named after the package it inspects. Apart from `app/`, the folders say nothing of the side that uses a package: the umbrellas do, by what they export.
+
+`app/` groups the families written for the app side, `kit/` and `ui/`. It is not a strict wall: `money` and `measure` are plain Dart values, so fiber_services exports them too, and `database` depends on `money` to store amounts.
+
+Packages depend on each other through `path:`, so a change is seen everywhere at once. The example does too, so the CI always tests it against the code of the same commit.
+
+A family is not a layer: a package may depend on a package of any other family, as long as no dependency loops back. logan, in `core/`, builds on `daemon` and `observable` of `core/` and on `database` of `data/`, so none of those three, nor `money`, which `database` uses, can ever depend on logan. Nothing in the CI checks it yet: keep it in mind when a building block wants to log.
+
+## CI and releases
+
+The CI lives in `.github/workflows` and runs its logic from the Dart scripts in `tool/ci`. On a pull request, it tests each changed package and every package that depends on it: a change in `observable` also tests `fiber_services`, `example/services` and `example/app`. Each package is formatted, analyzed with `--fatal-infos` and tested with coverage, and its generated files must be up to date: the CI runs `fiber_services:build` in the services, and `fiber_app:build`, `strings` and `assets` in the app, then fails on any difference. The repository rules (the Fiber header, no comments in YAML, JSON and native files, no records, versions matching their CHANGELOG) run locally with `dart run bin/check_all.dart` from `tool/ci`.
+
+To release, bump `fiber_app`, `fiber_services` and `fiber_cli` to the same version, with a matching section at the top of the three CHANGELOGs, and merge into `main`. `release.yaml` creates one tag, such as `v1.1.0`, and one GitHub Release for all three, then attaches the compiled `fiber` for Linux, macOS and Windows. `fiber create` writes projects on the tag of its own version, which is why it shares the version. Projects then move every `ref` to the new tag.
+
+## FAQ
+
+### Do I import fiber_app or fiber_services?
+
+Services import `package:fiber_services/fiber_services.dart`. Views and providers import `package:fiber_app/fiber_app.dart` and `package:services/services.dart`.
+
+### Where do `FiberServices`, `Services` and `context.navigator` come from?
+
+`FiberServices` and `Services` are generated into `services/lib/gen/services.g.dart` by `dart run fiber_services:build`. `context.navigator` is generated into `app/lib/gen/app_routes.g.dart` by `dart run fiber_app:build`.
+
+### Do I need to start logan or analytika myself?
+
+No. `FiberServices.initialize()` starts them, and `FiberApp.initialize()` makes every router report screens to them.
+
+### Can I use one package without Fiber?
+
+Yes. Each package has its own README showing how to use it alone. Projects built on Fiber should stick to the two umbrella packages.
