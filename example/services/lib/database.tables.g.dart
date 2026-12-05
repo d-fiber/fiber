@@ -18,20 +18,34 @@ final class ServicesTables extends db.ModuleDatabase {
   /// Opens the tables, bringing them up to date first; [close] releases them.
   ///
   /// [database] and [keys] replace the file and the system key store in a test.
+  ///
+  /// [clock] replaces the time the tables read (`@CreatedAt`, `@UpdatedAt`, expiry, trash), in a test.
   static Future<ServicesTables> open({
     sql.CommonDatabase? database,
     db.DatabaseKeyStore keys = const db.DatabaseKeyStore.secure(),
+    db.DatabaseClock clock = db.systemClock,
   }) async => ServicesTables._(
-    await db.Database.open(module: module, database: database, keys: keys),
+    await db.Database.open(
+      module: module,
+      database: database,
+      keys: keys,
+      clock: clock,
+    ),
   ).._purgeExpired();
 
   /// Opens the tables on an empty database in memory, for a test.
-  static Future<ServicesTables> inMemory() async =>
-      ServicesTables._(await db.ModuleDatabase.leaseInMemory(module))
-        .._purgeExpired();
+  ///
+  /// [clock] replaces the time the tables read (`@CreatedAt`, `@UpdatedAt`, expiry, trash), in a test.
+  static Future<ServicesTables> inMemory({db.DatabaseClock? clock}) async =>
+      ServicesTables._(
+        await db.ModuleDatabase.leaseInMemory(module, clock: clock),
+      ).._purgeExpired();
 
   @override
   List<String> get tableNames => const ['services_items'];
+
+  @override
+  List<db.NodeShape<Object>> get tableShapes => const [_taskRowShape];
 
   void _purgeExpired() {}
 
@@ -85,6 +99,15 @@ _taskRowShape = db.TableShape(
     'created_at',
     'updated_at',
   ],
+  fields: {
+    'id': 'id',
+    'title': 'title',
+    'cost_minor_units': 'costMinorUnits',
+    'cost_currency': 'costCurrency',
+    'is_done': 'isDone',
+    'created_at': 'createdAt',
+    'updated_at': 'updatedAt',
+  },
   read: _readTaskRow,
   write: _writeTaskRow,
   writeDraft: _writeTaskRowDraft,
