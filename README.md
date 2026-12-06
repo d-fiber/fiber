@@ -357,6 +357,7 @@ notifierTest<TasksProvider>(
 | [daemon](packages/services/daemon/README.md) | Network, battery, window and other device state, read by native code; a service reads it through the `daemon` getter of `ServiceImpl` | fiber_services, through service_core only |
 | [parity](packages/core/parity/README.md) | Value equality without code generation: `Parity` compares, hashes and prints a class from its `props`, deeply through collections, and a lint reports a field left out | both |
 | [network_image](packages/app/ui/network_image/README.md) | Images of URLs kept on the device for a time you choose, with the blurhash of each image | fiber_app |
+| [widgets](packages/app/ui/widgets/README.md) | The widgets Fiber apps share, the building blocks of their screens | fiber_app |
 | [assets](packages/app/gen/assets/README.md) | Typed assets (`Assets.images.logo.image()`, `await Assets.data.products.get()`), and a list of unused ones | `dart run fiber_app:assets` |
 | [strings](packages/app/gen/strings/README.md) | Translations from a CSV file, as typed getters (`S.common.next`) | `dart run fiber_app:strings` |
 | [app_lints](packages/lints/app/README.md) | Analyzer plugin with the rules of the app side of a Fiber project, and those of provider, like a `select` that misses what the builder reads | `package:fiber_app/lints.yaml` |
@@ -382,7 +383,7 @@ packages/                  the packages of Fiber, by family
     provider/              fiber_provider: the state of the screens
     analytika/             fiber_analytika_capture: the capture of the analytics from the UI
     kit/                   format, measure, money: typed values of the business
-    ui/                    network_image: what the screens show
+    ui/                    network_image, widgets (fiber_widgets): what the screens show
     gen/                   assets, navigator, strings: what the generators write for the app
   data/                    database, preferences (fiber_preferences_d), logan (fiber_logan_d), network_media (fiber_network_media_d), jobs (fiber_jobs_d), analytika (fiber_analytika_d): what is stored on the device and how
   services/                core (fiber_service_core), daemon (fiber_daemon), jobs, analytika, preferences: what the services build on top
