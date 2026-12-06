@@ -346,7 +346,7 @@ notifierTest<TasksProvider>(
 | [jobs](packages/services/jobs/README.md) | A persistent, typed job queue: `@Job` tasks run by priority with retries, requirements, dependencies, unique keys and periodic jobs | fiber_services |
 | [analytika](packages/services/analytika/README.md) | Local, encrypted analytics: runs and their device, sessions, screens and their sections, taps, events, only with consent | both |
 | [database](packages/data/database/README.md) | One encrypted SQLite database shared by the packages that store data | fiber_services |
-| [json](packages/gen/json/README.md) | `@Json` models: the builder writes their `fromJson` and `toJson`, and a JSON that does not fit names the key at fault | fiber_services |
+| [json](packages/core/json/README.md) | `@Json` models: the builder writes their `fromJson` and `toJson`, and a JSON that does not fit names the key at fault | fiber_services |
 | [observable](packages/core/observable/README.md) | Values a view reads now and follows after: `ObservableValue`, `ObservableList` and friends | both |
 | [daemon](packages/core/daemon/README.md) | Network, battery, window and other device state, read by native code | both |
 | [parity](packages/core/parity/README.md) | Value equality without code generation: `Parity` compares, hashes and prints a class from its `props`, deeply through collections, and a lint reports a field left out | both |
@@ -371,14 +371,14 @@ example/
   services/                the services of the example, on fiber_services alone
   app/                     the example app, on fiber_app and ../services
 packages/                  the packages of Fiber, by family
-  core/                    observable, daemon, parity, logan: the building blocks of both sides
+  core/                    observable, daemon, parity, logan, json: the building blocks of both sides
   app/                     the families made for the app side
     provider/              fiber_provider: the state of the screens
     kit/                   format, measure, money: typed values of the business
     ui/                    network_image: what the screens show
   data/                    database, preferences: what is stored on the device
   services/                core (fiber_service_core), jobs, analytika
-  gen/                     assets, json, navigator, strings: code generation
+  gen/                     assets, navigator, strings: code generation
   lints/                   common, app, services: the analyzer plugins
   devtools/                provider, database: the DevTools extensions
 tool/ci/                   the Dart scripts the CI runs (affected packages, rule checks, releases)
