@@ -340,7 +340,7 @@ notifierTest<TasksProvider>(
 | [format](packages/app/kit/format/README.md) | Dates, relative times, numbers, prices, durations and units in the language of the app | fiber_app |
 | [money](packages/app/kit/money/README.md) | `Money` and `Currency`: exact amounts in minor units | fiber_services, and fiber_app through `format` |
 | [measure](packages/app/kit/measure/README.md) | `Length`, `Mass`, `Temperature`, `DataSize` and other typed measures: conversions, rounding to a step, parsing | fiber_app through `format` |
-| [service_core](packages/services/service_core/README.md) | Services generated from `@Service` classes | fiber_services |
+| [service_core](packages/services/core/README.md) | Services generated from `@Service` classes | fiber_services |
 | [preferences](packages/data/preferences/README.md) | Typed preferences kept in the encrypted database, read at once as observables | fiber_services, through service_core |
 | [logan](packages/core/logan/README.md) | Encrypted logs, one run per launch, exported as JSON | fiber_services, and fiber_app for the writing only |
 | [jobs](packages/services/jobs/README.md) | A persistent, typed job queue: `@Job` tasks run by priority with retries, requirements, dependencies, unique keys and periodic jobs | fiber_services |
@@ -377,7 +377,7 @@ packages/                  the packages of Fiber, by family
     kit/                   format, measure, money: typed values of the business
     ui/                    network_image: what the screens show
   data/                    database, preferences: what is stored on the device
-  services/                service_core, jobs, analytika
+  services/                core (fiber_service_core), jobs, analytika
   gen/                     assets, json, navigator, strings: code generation
   lints/                   common, app, services: the analyzer plugins
   devtools/                provider, database: the DevTools extensions
