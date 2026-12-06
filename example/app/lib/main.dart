@@ -41,8 +41,10 @@ FiberApp app() {
   return FiberApp(
     services: FiberServices.initialize,
     router: router,
-    onGenerateTitle: (_) => S.common.tasks,
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    identity: FiberAppIdentity(onGenerateTitle: (_) => S.common.tasks),
+    localization: const FiberLocalization(
+      delegates: GlobalMaterialLocalizations.delegates,
+    ),
     builder: (_, child) {
       return Theme(data: _theme, child: child ?? const SizedBox());
     },
