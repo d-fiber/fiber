@@ -29,7 +29,6 @@
 
 import 'package:app/gen/strings.g.dart';
 import 'package:app/src/features/settings/settings_provider.dart';
-import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:services/services.dart';
 
@@ -37,7 +36,6 @@ import '../support/fake_services.dart';
 import '../support/fake_sync_service.dart';
 
 void main() {
-  setUpAll(Format.initialize);
   setUp(resetProviderStats);
 
   final completedAt = DateTime.utc(2026, 11, 28, 10);

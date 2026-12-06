@@ -7,7 +7,7 @@
 
 import 'dart:ui' show PlatformDispatcher;
 
-import 'package:fiber_app/fiber_app.dart' show TaggedLanguage;
+import 'package:fiber_app/fiber_app.dart' show Currency, Format, TaggedLanguage;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -170,6 +170,10 @@ final class S {
 /// Gives the language of the app to [S]: put [S.delegate] in the
 /// `localizationsDelegates` of the app, and [supportedLocales] in its
 /// `supportedLocales`.
+///
+/// It also makes `Format` write in that language, and `Currency.current`
+/// follow the region of the phone and that language, each time Flutter
+/// resolves the language of the app.
 final class StringsDelegate extends LocalizationsDelegate<S> {
   const StringsDelegate._();
 
@@ -185,11 +189,18 @@ final class StringsDelegate extends LocalizationsDelegate<S> {
   @override
   Future<S> load(Locale locale) {
     S._fromApp = S._closestTo(locale);
+    Format.useLanguage(_currentTag);
+    Currency.useLocale(region: _phoneRegion, language: _currentTag);
     return SynchronousFuture(const S._());
   }
 
   @override
   bool shouldReload(StringsDelegate old) => false;
+
+  static String _currentTag() => S.current.tag;
+
+  static String? _phoneRegion() =>
+      PlatformDispatcher.instance.locale.countryCode;
 }
 
 /// The strings in one language, whatever [S.current] is. Get it from

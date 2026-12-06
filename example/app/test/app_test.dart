@@ -237,7 +237,7 @@ void main() {
       addTearDown(() => FiberApp.debugServicesInitialized = null);
       addTearDown(Services.dispose);
 
-      await tester.runAsync(() => FiberApp.initialize(language: () => 'en'));
+      await tester.runAsync(FiberApp.initialize);
       addTearDown(() => tester.runAsync(FiberApp.dispose));
 
       expect(FiberServices.isInitialized.value, isFalse);
