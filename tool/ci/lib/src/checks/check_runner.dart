@@ -30,6 +30,7 @@
 import 'dart:io';
 
 import 'package:caleb_ci/src/checks/comments/comment_check.dart';
+import 'package:caleb_ci/src/checks/daemon_dependents_check.dart';
 import 'package:caleb_ci/src/checks/finding.dart';
 import 'package:caleb_ci/src/checks/header_check.dart';
 import 'package:caleb_ci/src/checks/inner_packages_check.dart';
@@ -59,7 +60,10 @@ enum RepositoryRule {
 
   /// Only `fiber_app`, `fiber_services` and `packages/` declare the packages
   /// of `packages/`.
-  innerPackages;
+  innerPackages,
+
+  /// Only `fiber_service_core` declares `fiber_daemon`.
+  daemonDependents;
 
   /// The check of this rule on [repository].
   RepositoryCheck checkFor(Repository repository) => switch (this) {
@@ -78,6 +82,9 @@ enum RepositoryRule {
     ),
     RepositoryRule.innerPackages => InnerPackagesCheck(
       workspace: Workspace.load(repository: repository),
+    ),
+    RepositoryRule.daemonDependents => DaemonDependentsCheck(
+      Workspace.load(repository: repository),
     ),
   };
 }

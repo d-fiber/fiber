@@ -33,8 +33,9 @@ import 'package:caleb_ci/src/checks/check_runner.dart';
 
 /// Checks every rule of the repository: the Fiber header, no comment outside
 /// Dart, no record, versions that match the changelogs, one version for
-/// `fiber_app`, `fiber_services` and `fiber_cli`, and the packages of
-/// `packages/` declared only by `fiber_app` and `fiber_services`.
+/// `fiber_app`, `fiber_services` and `fiber_cli`, the packages of
+/// `packages/` declared only by `fiber_app` and `fiber_services`, and
+/// `fiber_daemon` declared only by `fiber_service_core`.
 ///
 /// Exits with 1 when one rule is broken, after printing every finding of
 /// every rule.

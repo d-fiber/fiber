@@ -118,7 +118,7 @@ There is no `dev_dependencies` section: the test kit and the commands come with 
 
 A few things to know:
 
-- **Use one `ref` everywhere.** `fiber_app` and `fiber_services` share inner packages (logan, analytika, observable, daemon, parity), and pub refuses one package coming from two different refs. There is a single tag per release, such as `v1.0.0`, that holds every package.
+- **Use one `ref` everywhere.** `fiber_app` and `fiber_services` share inner packages (logan, analytika, observable, parity), and pub refuses one package coming from two different refs. There is a single tag per release, such as `v1.0.0`, that holds every package.
 - **The `hooks` block goes in both pubspecs.** It turns on the encryption of the database, the logs and the analytics. Dart reads it only from the package you run, so the app needs it to ship, and the services package needs it for its own tests.
 - **Do not add a package of `packages/`, such as navigator, service_core or logan.** Only `fiber_app` and `fiber_services` declare them: they bring them at the version they were tested with and export what each side may use. `fiber doctor` fails on such a dependency, the `import_through_umbrella` rule reports an import of one, and the CI of this repository holds every pubspec outside `packages/` to the same rule.
 
@@ -354,7 +354,7 @@ notifierTest<TasksProvider>(
 | [network_media_d](packages/data/network_media/README.md) | The data of the media fetched from the network, of every kind: the table of entries, the files streamed to the disk, the eviction under a budget | fiber_app, through network_image |
 | [json](packages/core/json/README.md) | `@Json` models: the builder writes their `fromJson` and `toJson`, and a JSON that does not fit names the key at fault | fiber_services |
 | [observable](packages/core/observable/README.md) | Values a view reads now and follows after: `ObservableValue`, `ObservableList` and friends | both |
-| [daemon](packages/core/daemon/README.md) | Network, battery, window and other device state, read by native code | both |
+| [daemon](packages/services/daemon/README.md) | Network, battery, window and other device state, read by native code; a service reads it through the `daemon` getter of `ServiceImpl` | fiber_services, through service_core only |
 | [parity](packages/core/parity/README.md) | Value equality without code generation: `Parity` compares, hashes and prints a class from its `props`, deeply through collections, and a lint reports a field left out | both |
 | [network_image](packages/app/ui/network_image/README.md) | Images of URLs kept on the device for a time you choose, with the blurhash of each image | fiber_app |
 | [assets](packages/app/gen/assets/README.md) | Typed assets (`Assets.images.logo.image()`, `await Assets.data.products.get()`), and a list of unused ones | `dart run fiber_app:assets` |
@@ -377,7 +377,7 @@ example/
   services/                the services of the example, on fiber_services alone
   app/                     the example app, on fiber_app and ../services
 packages/                  the packages of Fiber, by family
-  core/                    observable, daemon, parity, logan, json: the building blocks of both sides
+  core/                    observable, parity, logan, json: the building blocks of both sides
   app/                     the families made for the app side
     provider/              fiber_provider: the state of the screens
     analytika/             fiber_analytika_capture: the capture of the analytics from the UI
@@ -385,7 +385,7 @@ packages/                  the packages of Fiber, by family
     ui/                    network_image: what the screens show
     gen/                   assets, navigator, strings: what the generators write for the app
   data/                    database, preferences (fiber_preferences_d), logan (fiber_logan_d), network_media (fiber_network_media_d), jobs (fiber_jobs_d), analytika (fiber_analytika_d): what is stored on the device and how
-  services/                core (fiber_service_core), jobs, analytika, preferences: what the services build on top
+  services/                core (fiber_service_core), daemon (fiber_daemon), jobs, analytika, preferences: what the services build on top
   lints/                   common, app, services: the analyzer plugins
   devtools/                provider, database: the DevTools extensions
 tool/ci/                   the Dart scripts the CI runs (affected packages, rule checks, releases)
@@ -399,11 +399,13 @@ Each folder of `packages/` is a family: the packages that do the same kind of wo
 
 Packages depend on each other through `path:`, so a change is seen everywhere at once. The example does too, so the CI always tests it against the code of the same commit.
 
-A family is not a layer: a package may depend on a package of any other family, as long as no dependency loops back. logan, in `core/`, builds on `daemon` and `observable` of `core/` and on `database` and `logan_d` of `data/`: `logan_d` holds its tables and their SQL, and logan the logs themselves. None of those four, nor `money`, which `database` uses, can ever depend on logan. Nothing in the CI checks it yet: keep it in mind when a building block wants to log.
+A family is not a layer: a package may depend on a package of any other family, as long as no dependency loops back. logan, in `core/`, builds on `observable` and `parity` of `core/` and on `database` and `logan_d` of `data/`: `logan_d` holds its tables and their SQL, and logan the logs themselves. None of those, nor `money`, which `database` uses, can ever depend on logan. Nothing in the CI checks it yet: keep it in mind when a building block wants to log.
+
+The device is the one exception with a rule of its own: only service_core depends on `daemon`, in `services/`. A service reads the device through the `daemon` getter of `ServiceImpl`. logan, analytika and jobs declare what they need of it in an interface of their own (`LoganDeviceSource`, `AnalytikaDeviceSource`, `JobRequirements`), which service_core fills from daemon at `FiberServices.initialize()`, so nothing in `core/` or `data/` points back up to `services/`. `dart run bin/check_daemon_dependents.dart`, from `tool/ci`, fails when another package declares it.
 
 ## CI and releases
 
-The CI lives in `.github/workflows` and runs its logic from the Dart scripts in `tool/ci`. On a pull request, it tests each changed package and every package that depends on it: a change in `observable` also tests `fiber_services`, `example/services` and `example/app`. Each package is formatted, analyzed with `--fatal-infos` and tested with coverage, and its generated files must be up to date: the CI runs `fiber_services:build` in the services, and `fiber_app:build`, `strings` and `assets` in the app, then fails on any difference. The repository rules (the Fiber header, no comments in YAML, JSON and native files, no records, versions matching their CHANGELOG) run locally with `dart run bin/check_all.dart` from `tool/ci`.
+The CI lives in `.github/workflows` and runs its logic from the Dart scripts in `tool/ci`. On a pull request, it tests each changed package and every package that depends on it: a change in `observable` also tests `fiber_services`, `example/services` and `example/app`. Each package is formatted, analyzed with `--fatal-infos` and tested with coverage, and its generated files must be up to date: the CI runs `fiber_services:build` in the services, and `fiber_app:build`, `strings` and `assets` in the app, then fails on any difference. The repository rules (the Fiber header, no comments in YAML, JSON and native files, no records, versions matching their CHANGELOG, daemon declared by service_core alone) run locally with `dart run bin/check_all.dart` from `tool/ci`.
 
 The CI runs on the Flutter version pinned in `.github/actions/setup-flutter/action.yml`. Its weekly run uses the latest stable release instead, to catch the next Flutter before it breaks anyone. `main` only changes through a pull request whose **CI result** passed, and only the maintainer merges: see [CONTRIBUTING.md](CONTRIBUTING.md).
 

@@ -31,7 +31,16 @@ import 'package:app/main.dart';
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:services/services.dart';
-import 'package:services/testing.dart' show FiberServicesTestBed, Logan;
+import 'package:services/testing.dart'
+    show
+        AppInfo,
+        Daemon,
+        DeviceHardware,
+        DeviceNetwork,
+        DeviceState,
+        FiberServicesTestBed,
+        Logan,
+        NetworkKind;
 
 Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
   final bed = await tester.runAsync(
