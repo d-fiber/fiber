@@ -336,7 +336,7 @@ notifierTest<TasksProvider>(
 | [fiber_cli](fiber/cli/README.md) | The `fiber` command: creates a project, and runs its commands from any folder | `dart pub global activate` from git, or the executable of a release |
 | [provider](packages/app/provider/README.md) | MVVM state: a screen built once, only the `ProviderBuilder` parts rebuild | fiber_app |
 | [provider testing](packages/app/provider/README.md#testing) | Notifier tests, rebuild expectations, monkey tests and performance budgets for provider, in `package:fiber_provider/testing.dart` | `package:fiber_app/testing.dart` |
-| [navigator](packages/gen/navigator/README.md) | Routes generated from `@NavigatorView` screens, typed navigation on `context.navigator` | fiber_app |
+| [navigator](packages/app/gen/navigator/README.md) | Routes generated from `@NavigatorView` screens, typed navigation on `context.navigator` | fiber_app |
 | [format](packages/app/kit/format/README.md) | Dates, relative times, numbers, prices, durations and units in the language of the app | fiber_app |
 | [money](packages/app/kit/money/README.md) | `Money` and `Currency`: exact amounts in minor units | fiber_services, and fiber_app through `format` |
 | [measure](packages/app/kit/measure/README.md) | `Length`, `Mass`, `Temperature`, `DataSize` and other typed measures: conversions, rounding to a step, parsing | fiber_app through `format` |
@@ -351,8 +351,8 @@ notifierTest<TasksProvider>(
 | [daemon](packages/core/daemon/README.md) | Network, battery, window and other device state, read by native code | both |
 | [parity](packages/core/parity/README.md) | Value equality without code generation: `Parity` compares, hashes and prints a class from its `props`, deeply through collections, and a lint reports a field left out | both |
 | [network_image](packages/app/ui/network_image/README.md) | Images of URLs kept on the device for a time you choose, with the blurhash of each image | fiber_app |
-| [assets](packages/gen/assets/README.md) | Typed assets (`Assets.images.logo.image()`, `await Assets.data.products.get()`), and a list of unused ones | `dart run fiber_app:assets` |
-| [strings](packages/gen/strings/README.md) | Translations from a CSV file, as typed getters (`S.common.next`) | `dart run fiber_app:strings` |
+| [assets](packages/app/gen/assets/README.md) | Typed assets (`Assets.images.logo.image()`, `await Assets.data.products.get()`), and a list of unused ones | `dart run fiber_app:assets` |
+| [strings](packages/app/gen/strings/README.md) | Translations from a CSV file, as typed getters (`S.common.next`) | `dart run fiber_app:strings` |
 | [app_lints](packages/lints/app/README.md) | Analyzer plugin with the rules of the app side of a Fiber project, and those of provider, like a `select` that misses what the builder reads | `package:fiber_app/lints.yaml` |
 | [services_lints](packages/lints/services/README.md) | Analyzer plugin with the rules of the services side of a Fiber project | `package:fiber_services/lints.yaml` |
 | [common_lints](packages/lints/common/README.md) | The rules both plugins check, such as `prefer_arrow_body` | app_lints and services_lints |
@@ -376,9 +376,9 @@ packages/                  the packages of Fiber, by family
     provider/              fiber_provider: the state of the screens
     kit/                   format, measure, money: typed values of the business
     ui/                    network_image: what the screens show
+    gen/                   assets, navigator, strings: what the generators write for the app
   data/                    database, preferences: what is stored on the device
   services/                core (fiber_service_core), jobs, analytika
-  gen/                     assets, navigator, strings: code generation
   lints/                   common, app, services: the analyzer plugins
   devtools/                provider, database: the DevTools extensions
 tool/ci/                   the Dart scripts the CI runs (affected packages, rule checks, releases)
