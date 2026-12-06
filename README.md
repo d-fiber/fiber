@@ -159,20 +159,16 @@ extensions:
 import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
-Future<void> main() async {
-  await FiberServices.initialize();
-  await FiberApp.initialize();
-  runApp(const AnalytikaRoot(child: App()));
-}
+import 'gen/app_routes.g.dart';
 
-final class App extends StatefulWidget { ... }
+Future<void> main() => runApp(
+  FiberApp(services: FiberServices.initialize, router: router),
+);
 ```
 
-`FiberServices` is generated into your services package, and `services.dart` exports it. It opens the encrypted database, starts the logs, the preferences, the analytics and the jobs, then creates your services, each after the services its constructor asks for. `FiberApp` comes from fiber_app. It loads `Format` and makes every `AppRouter` report its screens to the logs and the analytics. `AnalytikaRoot`, wrapped around the app, records the sections, the scroll and the errors of each screen, with no code in the views.
+`runApp` and `FiberApp` come from fiber_app, and `router` from the routes it generates. `FiberServices` is generated into your services package, and `services.dart` exports it. `runApp` starts the app in the order it needs. It first awaits `FiberServices.initialize`, which opens the encrypted database, starts the logs, the preferences, the analytics and the jobs, then creates your services, each after the services its constructor asks for. It then starts the app side: it loads `Format`, starts the capture of the analytics and makes every `AppRouter` report its screens to the logs and the analytics. Only then does it show the app. `FiberApp` creates your router on its first build, and builds `FiberWidgetsApp` inside an `AnalytikaRoot`, which records the sections, the scroll and the errors of each screen, with no code in the views.
 
-Keep this order: the app side reads what the services side opens, and your first screen reads your services. `FiberApp.initialize()` does not check it, so a swap does not fail at once: the capture and the logs keep what they record in memory until the services start.
-
-Both tell where they are with `isInitialized`, an `Observable<bool>` like every state of the repo: `FiberServices.isInitialized.value` reads it now, and `FiberApp.isInitialized.stream` follows it, `true` once `initialize()` completed and `false` again after `dispose()`.
+Both tell where they are with `isInitialized`, an `Observable<bool>` like every state of the repo: `FiberServices.isInitialized.value` reads it now, and `FiberApp.isInitialized.stream` follows it, `true` once `runApp` started the app side and `false` again after `FiberApp.dispose()`.
 
 ## A guided tour
 
@@ -285,9 +281,9 @@ tasks;show_done;Show done tasks;Afficher les tâches faites
 
 `dart run fiber_app:strings lib/src/common/strings.csv` turns it into `S.tasks.title`, in the language of the phone. `dart run fiber_app:assets` turns `assets/images/empty_tasks.png` into `Assets.images.emptyTasks`, an image that builds its own widget: `Assets.images.emptyTasks.image(height: 96)`. A JSON, CSV or text file loads itself with `await Assets.data.products.get()`, and an SVG draws itself with `.svg()`.
 
-### 8. The app widget
+### 8. The app and its start
 
-[main.dart](example/app/lib/main.dart) holds the app widget below `main`. It creates its router in its state, after `FiberApp.initialize()`, so the router gets the observers of the logs and the analytics with nothing to pass.
+[main.dart](example/app/lib/main.dart) holds `main` and the `FiberApp` it runs. `FiberApp` takes the generated `router` function rather than a router, and calls it once the app side started, so the router gets the observers of the logs and the analytics with nothing to pass. `FiberWidgetsApp` brings no design: the example gives the texts of Material to its `AppBar` and `TextField` with `GlobalMaterialLocalizations.delegates`, and its theme with `builder`.
 
 ## Testing
 
@@ -325,13 +321,13 @@ notifierTest<TasksProvider>(
 );
 ```
 
-**The whole app** starts in a widget test as `main` does, on the test bed, inside `tester.runAsync` ([app_harness.dart](example/app/test/support/app_harness.dart)). The app does not depend on `fiber_services`, so the services package re-exports the bed in [testing.dart](example/services/lib/testing.dart). A test that only needs fakes puts them behind the real getters with `Services.register<TaskService>(fake)`.
+**The whole app** starts in a widget test as `main` does: the services on the test bed, inside `tester.runAsync`, then the `FiberApp` with `tester.pumpFiberApp`, which starts the app side as `runApp` does and undoes it at the end of the test ([app_harness.dart](example/app/test/support/app_harness.dart)). The app does not depend on `fiber_services`, so the services package re-exports the bed in [testing.dart](example/services/lib/testing.dart). A test that only needs fakes puts them behind the real getters with `Services.register<TaskService>(fake)`.
 
 ## The packages
 
 | Package | What it does | How a project gets it |
 | --- | --- | --- |
-| [fiber_app](fiber/app/README.md) | The app side in one dependency: `FiberApp.initialize()`, the routes builders, the test kit, the lints and the commands | git dependency of the app |
+| [fiber_app](fiber/app/README.md) | The app side in one dependency: `runApp` and `FiberApp`, the routes builders, the test kit, the lints and the commands | git dependency of the app |
 | [fiber_services](fiber/services/README.md) | The services side in one dependency: the builders of `FiberServices` and `Services`, and the test bed | git dependency of the services |
 | [fiber_cli](fiber/cli/README.md) | The `fiber` command: creates a project, and runs its commands from any folder | `dart pub global activate` from git, or the executable of a release |
 | [provider](packages/app/provider/README.md) | MVVM state: a screen built once, only the `ProviderBuilder` parts rebuild | fiber_app |
@@ -424,7 +420,7 @@ Services import `package:fiber_services/fiber_services.dart`. Views and provider
 
 ### Do I need to start logan or analytika myself?
 
-No. `FiberServices.initialize()` starts them, and `FiberApp.initialize()` makes every router report screens to them.
+No. `FiberServices.initialize()` starts them, and `runApp` makes every router report screens to them.
 
 ### Can I use one package without Fiber?
 

@@ -198,15 +198,14 @@ final class TasksServices {
 /// Starts everything the app needs before its first frame: the logs, the
 /// analytics, the preferences, the jobs and every service.
 ///
-/// Await it first in `main`. Once it completes, `Logan`, `Analytika`, `Jobs`,
-/// every preference and every getter of `Services` can be read from anywhere.
+/// Give it to the `FiberApp` of `main`: `runApp` awaits it before anything
+/// of the app. Once it completes, `Logan`, `Analytika`, `Jobs`, every
+/// preference and every getter of `Services` can be read from anywhere.
 ///
 /// ```dart
-/// Future<void> main() async {
-///   await FiberServices.initialize();
-///   await FiberApp.initialize();
-///   runApp(const App());
-/// }
+/// Future<void> main() => runApp(
+///   FiberApp(services: FiberServices.initialize, router: router),
+/// );
 /// ```
 abstract final class FiberServices {
   /// Starts the logs, the analytics, the preferences and the jobs, then

@@ -51,9 +51,7 @@ Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
       dispose: () async => tester.runAsync(FiberServices.dispose),
     ),
   );
-  await tester.runAsync(FiberApp.initialize);
-  addTearDown(() => tester.runAsync(FiberApp.dispose));
-  await tester.pumpWidget(const AnalytikaRoot(child: App()));
+  await tester.pumpFiberApp(app());
   await tester.pumpAndSettle();
   return bed!;
 }

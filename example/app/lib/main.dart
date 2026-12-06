@@ -33,34 +33,18 @@ import 'package:services/services.dart';
 import 'gen/app_routes.g.dart';
 import 'gen/strings.g.dart';
 
-Future<void> main() async {
-  await FiberServices.initialize();
-  await FiberApp.initialize();
-  runApp(const AnalytikaRoot(child: App()));
-}
+final ThemeData _theme = ThemeData(colorSchemeSeed: Colors.indigo);
 
-final class App extends StatefulWidget {
-  const App({super.key});
+Future<void> main() => runApp(app());
 
-  @override
-  State<App> createState() => _AppState();
-}
-
-final class _AppState extends State<App> {
-  final AppRouter _router = router();
-
-  @override
-  void dispose() {
-    _router.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp.router(
-      onGenerateTitle: (_) => S.common.tasks,
-      theme: ThemeData(colorSchemeSeed: Colors.indigo),
-      routerConfig: _router,
-    );
-  }
+FiberApp app() {
+  return FiberApp(
+    services: FiberServices.initialize,
+    router: router,
+    onGenerateTitle: (_) => S.common.tasks,
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    builder: (_, child) {
+      return Theme(data: _theme, child: child ?? const SizedBox());
+    },
+  );
 }

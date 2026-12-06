@@ -203,7 +203,7 @@ void main() {
     );
     addTearDown(Services.dispose);
 
-    await tester.pumpWidget(const AnalytikaRoot(child: App()));
+    await tester.pumpWidget(app());
     await tester.pumpAndSettle();
 
     expect(find.text('Water the plants'), findsOneWidget);
@@ -223,19 +223,18 @@ void main() {
     expect(Analytika.isInitialized.value, isFalse);
   });
 
-  testWidgets('the app side starts on fakes without the services', (
-    tester,
-  ) async {
+  testWidgets('the app starts on fakes without the services', (tester) async {
     Services.register<TaskService>(service: FakeTaskService());
     Services.register<SyncService>(
       service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)),
     );
     addTearDown(Services.dispose);
 
-    await tester.runAsync(FiberApp.initialize);
-    addTearDown(() => tester.runAsync(FiberApp.dispose));
+    await tester.pumpFiberApp(app());
+    await tester.pumpAndSettle();
 
     expect(FiberServices.isInitialized.value, isFalse);
     expect(FiberApp.isInitialized.value, isTrue);
+    expect(find.text(S.tasks.empty), findsOneWidget);
   });
 }

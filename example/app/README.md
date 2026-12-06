@@ -31,7 +31,7 @@ There is no `dev_dependencies` section. `dart run fiber_app:assets` wrote the `a
 
 | File | What it shows |
 | --- | --- |
-| `lib/main.dart` | The `main` of every Fiber app: `FiberServices.initialize()`, then `FiberApp.initialize()`, then `runApp` on the app, whose router is created after `FiberApp.initialize()`, so it follows the screens for the logs and the analytics |
+| `lib/main.dart` | The `main` of every Fiber app: `runApp` on a `FiberApp`, which starts `FiberServices.initialize`, then the app side, then creates the router, so it follows the screens for the logs and the analytics. `GlobalMaterialLocalizations.delegates` give the texts of the Material widgets, and `builder` their theme |
 | `lib/src/features/tasks/tasks/tasks_view.dart` | A screen built once by `Provider`, with `ProviderBuilder`s that rebuild on their `select` and a `Tracked` button. The view is the only class of its file |
 | `lib/src/features/tasks/tasks/widgets/` | The parts of that screen, one file each: the total against the budget, the list with an image from `Assets`, and the tile of a task with its price written by `Format.currency` |
 | `lib/src/features/tasks/tasks/tasks_provider.dart` | The state of the list and its `ProviderNotifier`, in one file: the provider follows the observables of a service and notifies only on a real change, and `TasksStateExtension` computes what the view shows |
