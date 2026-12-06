@@ -348,6 +348,7 @@ notifierTest<TasksProvider>(
 | [jobs](packages/services/jobs/README.md) | A persistent, typed job queue: `@Job` tasks run by priority with retries, requirements, dependencies, unique keys and periodic jobs | fiber_services |
 | [jobs_d](packages/data/jobs/README.md) | The tables of the jobs in the encrypted database, the values they keep, and their DAO | fiber_services, through jobs |
 | [analytika](packages/services/analytika/README.md) | Local, encrypted analytics: runs and their device, sessions, screens and their sections, taps, events, only with consent | both |
+| [analytika_d](packages/data/analytika/README.md) | The tables of the analytics in the encrypted database, the values they keep, and one DAO per family of tables | both, through analytika |
 | [database](packages/data/database/README.md) | One encrypted SQLite database shared by the packages that store data | fiber_services |
 | [network_media_d](packages/data/network_media/README.md) | The data of the media fetched from the network, of every kind: the table of entries, the files streamed to the disk, the eviction under a budget | fiber_app, through network_image |
 | [json](packages/core/json/README.md) | `@Json` models: the builder writes their `fromJson` and `toJson`, and a JSON that does not fit names the key at fault | fiber_services |
@@ -381,7 +382,7 @@ packages/                  the packages of Fiber, by family
     kit/                   format, measure, money: typed values of the business
     ui/                    network_image: what the screens show
     gen/                   assets, navigator, strings: what the generators write for the app
-  data/                    database, preferences (fiber_preferences_d), logan (fiber_logan_d), network_media (fiber_network_media_d), jobs (fiber_jobs_d): what is stored on the device and how
+  data/                    database, preferences (fiber_preferences_d), logan (fiber_logan_d), network_media (fiber_network_media_d), jobs (fiber_jobs_d), analytika (fiber_analytika_d): what is stored on the device and how
   services/                core (fiber_service_core), jobs, analytika, preferences: what the services build on top
   lints/                   common, app, services: the analyzer plugins
   devtools/                provider, database: the DevTools extensions
