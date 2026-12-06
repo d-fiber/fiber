@@ -344,6 +344,7 @@ notifierTest<TasksProvider>(
 | [preferences](packages/services/preferences/README.md) | Typed preferences kept in the encrypted database, read at once as observables | fiber_services, through service_core |
 | [preferences_d](packages/data/preferences/README.md) | The table of the preferences in the encrypted database, its DAO, and the storages the preferences load from | fiber_services, through preferences |
 | [logan](packages/core/logan/README.md) | Encrypted logs, one run per launch, exported as JSON | fiber_services, and fiber_app for the writing only |
+| [logan_d](packages/data/logan/README.md) | The tables of the logs and the objects that read and write them, for logan alone | fiber_services, through logan |
 | [jobs](packages/services/jobs/README.md) | A persistent, typed job queue: `@Job` tasks run by priority with retries, requirements, dependencies, unique keys and periodic jobs | fiber_services |
 | [analytika](packages/services/analytika/README.md) | Local, encrypted analytics: runs and their device, sessions, screens and their sections, taps, events, only with consent | both |
 | [database](packages/data/database/README.md) | One encrypted SQLite database shared by the packages that store data | fiber_services |
@@ -379,7 +380,7 @@ packages/                  the packages of Fiber, by family
     kit/                   format, measure, money: typed values of the business
     ui/                    network_image: what the screens show
     gen/                   assets, navigator, strings: what the generators write for the app
-  data/                    database, preferences (fiber_preferences_d), network_media (fiber_network_media_d): what is stored on the device and how
+  data/                    database, preferences (fiber_preferences_d), logan (fiber_logan_d), network_media (fiber_network_media_d): what is stored on the device and how
   services/                core (fiber_service_core), jobs, analytika, preferences: what the services build on top
   lints/                   common, app, services: the analyzer plugins
   devtools/                provider, database: the DevTools extensions
@@ -394,7 +395,7 @@ Each folder of `packages/` is a family: the packages that do the same kind of wo
 
 Packages depend on each other through `path:`, so a change is seen everywhere at once. The example does too, so the CI always tests it against the code of the same commit.
 
-A family is not a layer: a package may depend on a package of any other family, as long as no dependency loops back. logan, in `core/`, builds on `daemon` and `observable` of `core/` and on `database` of `data/`, so none of those three, nor `money`, which `database` uses, can ever depend on logan. Nothing in the CI checks it yet: keep it in mind when a building block wants to log.
+A family is not a layer: a package may depend on a package of any other family, as long as no dependency loops back. logan, in `core/`, builds on `daemon` and `observable` of `core/` and on `database` and `logan_d` of `data/`: `logan_d` holds its tables and their SQL, and logan the logs themselves. None of those four, nor `money`, which `database` uses, can ever depend on logan. Nothing in the CI checks it yet: keep it in mind when a building block wants to log.
 
 ## CI and releases
 
