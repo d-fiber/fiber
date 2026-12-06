@@ -29,12 +29,12 @@
 
 import 'package:app/gen/strings.g.dart';
 import 'package:app/main.dart';
-import 'package:app/src/features/tasks/add_task/add_task_provider.dart';
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:services/services.dart';
-import 'package:services/testing.dart' show Logan;
+import 'package:services/testing.dart'
+    show Analytika, AnalytikaConsent, Logan, ScreenArrival, TapInteraction;
 
 import 'support/app_harness.dart';
 import 'support/fake_sync_service.dart';
@@ -92,11 +92,10 @@ void main() {
     expect(find.text('€0.00'), findsOneWidget);
   });
 
-  testWidgets('a form without a title shows its error and records it', (
+  testWidgets('a form without a title shows its error and logs it', (
     tester,
   ) async {
     await startApp(tester);
-    Analytika.consent.set(AnalytikaConsent.granted);
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
 
@@ -105,8 +104,6 @@ void main() {
 
     expect(find.text(S.add.emptyTitle), findsOneWidget);
     expect(loggedMessages(), contains('Task form refused.'));
-    final shown = currentInteractions().whereType<ErrorShownInteraction>();
-    expect(shown.single.error, AddTaskError.emptyTitle.analytikaId);
   });
 
   testWidgets('a tracked tap is captured and the router follows the screens', (
@@ -226,22 +223,19 @@ void main() {
     expect(Analytika.isInitialized.value, isFalse);
   });
 
-  testWidgets(
-    'the app side starts on fakes once the services check is replaced',
-    (tester) async {
-      Services.register<TaskService>(service: FakeTaskService());
-      Services.register<SyncService>(
-        service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)),
-      );
-      FiberApp.debugServicesInitialized = true;
-      addTearDown(() => FiberApp.debugServicesInitialized = null);
-      addTearDown(Services.dispose);
+  testWidgets('the app side starts on fakes without the services', (
+    tester,
+  ) async {
+    Services.register<TaskService>(service: FakeTaskService());
+    Services.register<SyncService>(
+      service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)),
+    );
+    addTearDown(Services.dispose);
 
-      await tester.runAsync(FiberApp.initialize);
-      addTearDown(() => tester.runAsync(FiberApp.dispose));
+    await tester.runAsync(FiberApp.initialize);
+    addTearDown(() => tester.runAsync(FiberApp.dispose));
 
-      expect(FiberServices.isInitialized.value, isFalse);
-      expect(FiberApp.isInitialized.value, isTrue);
-    },
-  );
+    expect(FiberServices.isInitialized.value, isFalse);
+    expect(FiberApp.isInitialized.value, isTrue);
+  });
 }

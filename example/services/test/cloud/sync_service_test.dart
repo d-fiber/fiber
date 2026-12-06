@@ -27,9 +27,9 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/testing.dart';
 import 'package:services/services.dart';
+import 'package:services/src/cloud/tasks_sync_skipped.dart';
 import 'package:services/src/cloud/tasks_synced.dart';
 
 import '../support/services_bed.dart';
@@ -72,6 +72,24 @@ void main() {
 
     // Assert
     expect((result as SyncSkipped).reason, SyncSkipReason.meteredNetwork);
+  });
+
+  test('a skipped sync is recorded with its reason', () async {
+    // Arrange
+    await startServices();
+    reportNetwork(null);
+    Analytika.consent.set(AnalytikaConsent.granted);
+
+    // Act
+    await Services.cloud.sync.sync();
+
+    // Assert
+    final event = Analytika.events
+        .ofSession(Analytika.sessions.currentId!)
+        .value
+        .last;
+    expect(event.name, TasksSyncSkipped.eventName);
+    expect(event.fields, {'reason': 'offline'});
   });
 
   test('a sync on a metered network runs once it is allowed', () async {

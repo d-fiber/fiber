@@ -36,9 +36,9 @@ There is no `dev_dependencies` section. `dart run fiber_app:assets` wrote the `a
 | `lib/src/features/tasks/tasks/widgets/` | The parts of that screen, one file each: the total against the budget, the list with an image from `Assets`, and the tile of a task with its price written by `Format.currency` |
 | `lib/src/features/tasks/tasks/tasks_provider.dart` | The state of the list and its `ProviderNotifier`, in one file: the provider follows the observables of a service and notifies only on a real change, and `TasksStateExtension` computes what the view shows |
 | `lib/src/features/tasks/add_task/add_task_view.dart` | A second screen of the same domain, in a folder of its own next to `tasks/`, opened with `context.navigator.tasks.addTask()` |
-| `lib/src/features/tasks/add_task/add_task_provider.dart` | A form checked in the provider, with `logan.warning` and `analytika.errorShown` from the extension of `fiber_app` |
+| `lib/src/features/tasks/add_task/add_task_provider.dart` | A form checked in the provider, with `logan.warning`. The provider records no analytics: the capture records the taps, and the services record the events |
 | `lib/src/features/settings/widgets/sync_result_tile.dart` | The result of the last sync, a sealed class switched over, in the `widgets/` folder of its feature |
-| `lib/src/features/settings/settings_provider.dart` | A sync asked from the screen, a sealed result switched over, a retry recorded with `analytika.retried`, and the consent to the analytics |
+| `lib/src/features/settings/settings_provider.dart` | A sync asked from the screen, a sealed result switched over, and the consent to the analytics, read and set through `Services.privacy.consent` |
 | `lib/src/common/strings.csv` | The texts, one row per string and one column per language. It stays there: the lints report a CSV file anywhere else |
 
 ## Generate

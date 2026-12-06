@@ -32,34 +32,24 @@ import 'package:services/services.dart';
 
 import '../../../gen/strings.g.dart';
 
-enum SettingsEvent {
-  sync(AnalytikaId('sync')),
-  offline(AnalytikaId('sync_offline')),
-  meteredNetwork(AnalytikaId('sync_metered')),
-  alreadyRunning(AnalytikaId('sync_running'));
-
-  final AnalytikaId analytikaId;
-
-  const SettingsEvent(this.analytikaId);
-}
-
 final class SettingsState {
   DateTime? _lastSyncedAt;
   bool _isSyncing;
   bool syncOnMeteredNetwork;
-  AnalytikaConsent _consent;
+  bool isAnalyticsShared;
   SyncResult? lastResult;
 
   SettingsState({
     required this._lastSyncedAt,
     required this._isSyncing,
     required this.syncOnMeteredNetwork,
-    required this._consent,
+    required this.isAnalyticsShared,
   });
 }
 
 final class SettingsProvider extends ProviderNotifier<SettingsState> {
   final _sync = Services.cloud.sync;
+  final _consent = Services.privacy.consent;
 
   SettingsProvider()
     : super(
@@ -67,12 +57,13 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
           lastSyncedAt: Services.cloud.sync.lastSyncedAt.value,
           isSyncing: Services.cloud.sync.isSyncing.value,
           syncOnMeteredNetwork: Services.cloud.sync.syncOnMeteredNetwork.value,
-          consent: Analytika.consent.state.value,
+          isAnalyticsShared: Services.privacy.consent.isAnalyticsShared.value,
         ),
       ) {
     _sync.lastSyncedAt.stream.listen(_onLastSyncedAt).store(this);
     _sync.isSyncing.stream.listen(_onSyncing).store(this);
     _sync.syncOnMeteredNetwork.stream.listen(_onSyncOnMetered).store(this);
+    _consent.isAnalyticsShared.stream.listen(_onAnalyticsShared).store(this);
   }
 
   Future<void> Function()? get onSyncNow => state._isSyncing ? null : _syncNow;
@@ -80,23 +71,10 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
   Future<void> setSyncOnMeteredNetwork(bool isAllowed) =>
       _sync.setSyncOnMeteredNetwork(isAllowed);
 
-  void setAnalytikaShared(bool isShared) {
-    final consent = isShared
-        ? AnalytikaConsent.granted
-        : AnalytikaConsent.denied;
-    Analytika.consent.set(consent);
-    logan.info(
-      message: 'Analytics consent changed.',
-      data: {'consent': consent.name},
-    );
-    state._consent = consent;
-    notifyListeners();
-  }
+  void setAnalyticsShared(bool isShared) =>
+      _consent.setAnalyticsShared(isShared);
 
   Future<void> _syncNow() async {
-    if (state.lastResult is SyncSkipped) {
-      analytika.retried(SettingsEvent.sync.analytikaId);
-    }
     final result = await _sync.sync();
     if (disposed) return;
     switch (result) {
@@ -107,17 +85,10 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
         );
       case SyncSkipped(:final reason):
         logan.info(message: 'Sync skipped.', data: {'reason': reason.name});
-        analytika.errorShown(_skippedEvent(reason).analytikaId);
     }
     state.lastResult = result;
     notifyListeners();
   }
-
-  static SettingsEvent _skippedEvent(SyncSkipReason reason) => switch (reason) {
-    SyncSkipReason.offline => SettingsEvent.offline,
-    SyncSkipReason.meteredNetwork => SettingsEvent.meteredNetwork,
-    SyncSkipReason.alreadyRunning => SettingsEvent.alreadyRunning,
-  };
 
   void _onLastSyncedAt(DateTime? lastSyncedAt) {
     if (lastSyncedAt == state._lastSyncedAt) return;
@@ -136,6 +107,12 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
     state.syncOnMeteredNetwork = isAllowed;
     notifyListeners();
   }
+
+  void _onAnalyticsShared(bool isShared) {
+    if (isShared == state.isAnalyticsShared) return;
+    state.isAnalyticsShared = isShared;
+    notifyListeners();
+  }
 }
 
 extension SettingsStateExtension on SettingsState {
@@ -145,6 +122,4 @@ extension SettingsStateExtension on SettingsState {
         ? S.settings.neverSynced
         : '${S.settings.lastSynced}: ${Format.date.dateTime(at.toLocal())}';
   }
-
-  bool get isAnalyticsShared => _consent == AnalytikaConsent.granted;
 }

@@ -28,6 +28,8 @@ import 'package:services/src/clock/clock_service.dart';
 import 'package:services/src/clock/system_clock_service.dart';
 import 'package:services/src/cloud/sync_service.dart';
 import 'package:services/src/cloud/sync_service_impl.dart';
+import 'package:services/src/privacy/consent_service.dart';
+import 'package:services/src/privacy/consent_service_impl.dart';
 import 'package:services/src/tasks/task_service.dart';
 import 'package:services/src/tasks/task_service_impl.dart';
 
@@ -40,6 +42,7 @@ import 'package:services/src/tasks/task_service_impl.dart';
 abstract final class Services {
   static final ServiceScope _scope = ServiceScope();
 
+  static final ServiceSlot<ConsentService> _privacyConsent = _scope.slot();
   static final ServiceSlot<ClockService> _clockClock = _scope.slot();
   static final ServiceSlot<TaskService> _tasksTask = _scope.slot();
   static final ServiceSlot<SyncService> _cloudSync = _scope.slot();
@@ -71,7 +74,9 @@ abstract final class Services {
   static Future<void> initialize() => _scope.initialize(_create);
 
   static Future<void> _create() async {
+    final $privacyConsent = ConsentServiceImpl();
     final $clockClock = SystemClockService();
+    _privacyConsent.set(service: $privacyConsent);
     _clockClock.set(service: $clockClock);
     final $tasksTask = TaskServiceImpl(_clockClock.service);
     await _tasksTask.start(
@@ -128,6 +133,10 @@ abstract final class Services {
     required T service,
     ServiceDispose? dispose,
   }) {
+    if (T == ConsentService) {
+      _privacyConsent.set(service: service as ConsentService, dispose: dispose);
+      return;
+    }
     if (T == ClockService) {
       _clockClock.set(service: service as ClockService, dispose: dispose);
       return;
@@ -143,11 +152,25 @@ abstract final class Services {
     throw ServiceNotRegistrableError(T);
   }
 
+  /// The services in the folder `privacy`.
+  static const PrivacyServices privacy = PrivacyServices._();
+
   /// The services in the folder `cloud`.
   static const CloudServices cloud = CloudServices._();
 
   /// The services in the folder `tasks`.
   static const TasksServices tasks = TasksServices._();
+}
+
+/// The services in the folder `privacy`.
+final class PrivacyServices {
+  const PrivacyServices._();
+
+  /// The [ConsentService] of the app, a [ConsentServiceImpl] created by `Services.initialize()`.
+  ///
+  /// Throws a [ServicesNotInitializedError] when read before
+  /// `Services.initialize()`.
+  ConsentService get consent => Services._privacyConsent.service;
 }
 
 /// The services in the folder `cloud`.

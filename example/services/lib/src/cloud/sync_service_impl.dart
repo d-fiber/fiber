@@ -35,6 +35,7 @@ import '../tasks/task_service.dart';
 import 'sync_result.dart';
 import 'sync_service.dart';
 import 'sync_skip_reason.dart';
+import 'tasks_sync_skipped.dart';
 import 'tasks_synced.dart';
 
 /// The [SyncService] that reads the network of the device through
@@ -66,9 +67,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 
   @override
   Future<SyncResult> sync() async {
-    if (_isSyncing.value) {
-      return const SyncSkipped(SyncSkipReason.alreadyRunning);
-    }
+    if (_isSyncing.value) return _skip(SyncSkipReason.alreadyRunning);
     _isSyncing.setTrue();
     try {
       return await _syncWhenAllowed();
@@ -89,12 +88,12 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
     final network = await daemon.network.read();
     if (network == null || !network.isOnline) {
       logan.info(message: 'Sync skipped: offline.', tag: _tag);
-      return const SyncSkipped(SyncSkipReason.offline);
+      return _skip(SyncSkipReason.offline);
     }
     if (network.isMetered == true &&
         !AppPreferences.syncOnMeteredNetwork.value) {
       logan.info(message: 'Sync skipped: metered network.', tag: _tag);
-      return const SyncSkipped(SyncSkipReason.meteredNetwork);
+      return _skip(SyncSkipReason.meteredNetwork);
     }
     final changed = _tasks.changedSince(AppPreferences.lastSyncedAt.value);
     final completedAt = _clock.now();
@@ -106,5 +105,12 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
     );
     analytika.track(TasksSynced(changed.length));
     return SyncDone(sentTasks: changed.length, completedAt: completedAt);
+  }
+
+  /// The result of a sync skipped for [reason], recorded in the analytics
+  /// so that the skips the users meet are counted.
+  SyncSkipped _skip(SyncSkipReason reason) {
+    analytika.track(TasksSyncSkipped(reason));
+    return SyncSkipped(reason);
   }
 }

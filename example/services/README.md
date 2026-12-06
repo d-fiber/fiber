@@ -27,8 +27,9 @@ That is all: the build and test tools come through `fiber_services`. The `path:`
 | `lib/src/tasks/task_service_impl.dart` | A `@Service()` that opens the generated `ServicesTables` in `init()`, reads and writes the tasks through its typed table with no SQL written by hand, closes it in `dispose()`, logs with `logan` and records with `analytika` |
 | `lib/src/tasks/task.dart`, `task_id.dart` | The model the app sees, with an extension type for its id and `Money` for its cost |
 | `lib/src/tasks/task_added.dart`, `task_completed.dart` | Typed `AnalytikaEvent`s, which keep the cost and never the title |
-| `lib/src/cloud/sync_service_impl.dart` | A service that needs two others in its constructor and reads the network of the device through `daemon` |
+| `lib/src/cloud/sync_service_impl.dart` | A service that needs two others in its constructor, reads the network of the device through `daemon`, and records each skipped sync with `analytika.track(TasksSyncSkipped(reason))` |
 | `lib/src/cloud/sync_result.dart` | A sealed result: `SyncDone` or `SyncSkipped` with a reason |
+| `lib/src/privacy/consent_service_impl.dart` | The consent to the analytics, which the settings screen reads and sets as `Services.privacy.consent`: the app never reaches `Analytika` itself |
 | `lib/src/clock/system_clock_service.dart` | An internal service: no getter in `Services`, but given to every constructor that asks for a `ClockService` |
 | `lib/services.dart` | The library the app imports: the generated `FiberServices` and `Services`, the interfaces and the models, nothing else |
 | `lib/testing.dart` | `package:fiber_services/testing.dart` again, so the tests of the app reach the test bed without depending on `fiber_services` |

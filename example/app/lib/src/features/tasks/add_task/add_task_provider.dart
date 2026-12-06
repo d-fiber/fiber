@@ -33,14 +33,7 @@ import 'package:services/services.dart';
 import '../../../../gen/app_routes.g.dart';
 import '../../../../gen/strings.g.dart';
 
-enum AddTaskError {
-  emptyTitle(AnalytikaId('add_task_empty_title')),
-  invalidCost(AnalytikaId('add_task_invalid_cost'));
-
-  final AnalytikaId analytikaId;
-
-  const AddTaskError(this.analytikaId);
-}
+enum AddTaskError { emptyTitle, invalidCost }
 
 final class AddTaskState {
   String _title = '';
@@ -90,7 +83,6 @@ final class AddTaskProvider extends ProviderNotifier<AddTaskState> {
 
   void _refuse(AddTaskError error) {
     logan.warning(message: 'Task form refused.', data: {'error': error.name});
-    analytika.errorShown(error.analytikaId);
     if (error == state._error) return;
     state._error = error;
     notifyListeners();

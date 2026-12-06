@@ -32,6 +32,7 @@ import 'package:app/src/features/settings/settings_provider.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:services/services.dart';
 
+import '../support/fake_consent_service.dart';
 import '../support/fake_services.dart';
 import '../support/fake_sync_service.dart';
 
@@ -44,6 +45,7 @@ void main() {
     'a sync that sends the tasks shows how many were sent',
     build: () => withFakes(
       sync: FakeSyncService(SyncDone(sentTasks: 3, completedAt: completedAt)),
+      consent: FakeConsentService(),
       build: SettingsProvider.new,
     ),
     act: (provider) async {
@@ -61,6 +63,7 @@ void main() {
     'a skipped sync shows its reason and keeps the last time',
     build: () => withFakes(
       sync: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)),
+      consent: FakeConsentService(),
       build: SettingsProvider.new,
     ),
     act: (provider) async => provider.onSyncNow!(),
@@ -77,12 +80,34 @@ void main() {
   final metered = FakeSyncService(const SyncSkipped(SyncSkipReason.offline));
   notifierTest<SettingsProvider>(
     'allowing the metered networks notifies once',
-    build: () => withFakes(sync: metered, build: SettingsProvider.new),
+    build: () => withFakes(
+      sync: metered,
+      consent: FakeConsentService(),
+      build: SettingsProvider.new,
+    ),
     act: (provider) async {
       await provider.setSyncOnMeteredNetwork(true);
       await pumpEventQueue();
     },
     expectNotifies: 1,
     verify: (provider) => expect(provider.state.syncOnMeteredNetwork, isTrue),
+  );
+
+  notifierTest<SettingsProvider>(
+    'sharing the analytics goes through the consent service',
+    build: () => withFakes(
+      sync: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)),
+      consent: FakeConsentService(),
+      build: SettingsProvider.new,
+    ),
+    act: (provider) async {
+      provider.setAnalyticsShared(true);
+      await pumpEventQueue();
+    },
+    expectNotifies: 1,
+    verify: (provider) {
+      expect(provider.state.isAnalyticsShared, isTrue);
+      expect(Services.privacy.consent.isAnalyticsShared.value, isTrue);
+    },
   );
 }

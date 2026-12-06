@@ -91,7 +91,7 @@ final class SettingsView extends StatelessWidget {
                     title: Text(S.settings.analytics),
                     value: provider.state.isAnalyticsShared,
                     onChanged: (isShared) =>
-                        provider.setAnalytikaShared(isShared),
+                        provider.setAnalyticsShared(isShared),
                   );
                 },
               ),

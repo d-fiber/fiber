@@ -33,6 +33,8 @@ import 'package:fiber_app/testing.dart';
 import 'package:services/services.dart';
 import 'package:services/testing.dart'
     show
+        Analytika,
+        AnalytikaInteraction,
         AppInfo,
         Daemon,
         DeviceHardware,

@@ -48,6 +48,7 @@ export 'package:services/gen/services.g.dart';
 export 'package:services/src/cloud/sync_result.dart';
 export 'package:services/src/cloud/sync_service.dart';
 export 'package:services/src/cloud/sync_skip_reason.dart';
+export 'package:services/src/privacy/consent_service.dart';
 export 'package:services/src/tasks/task.dart';
 export 'package:services/src/tasks/task_id.dart';
 export 'package:services/src/tasks/task_service.dart';
