@@ -31,6 +31,8 @@ import 'dart:convert';
 
 import 'package:caleb_ci/src/affected/affected_packages.dart';
 import 'package:caleb_ci/src/affected/affected_report.dart';
+import 'package:caleb_ci/src/affected/matrix.dart';
+import 'package:caleb_ci/src/workspace/pubspec.dart';
 import 'package:test/test.dart';
 
 import '../support/sample_workspace.dart';
@@ -82,6 +84,25 @@ void main() {
     expect(widgets['codegen_commands'], 'dart run build_runner build');
     expect(widgets['format_paths'], 'lib test example/lib');
     expect(widgets['analyze_paths'], 'lib test');
+  });
+
+  test('a Flutter package tested with package:test runs flutter test', () {
+    // Arrange
+    final pubspec = Pubspec.parse(
+      directory: 'packages/store',
+      source:
+          'name: store\ndependencies:\n  flutter:\n    sdk: flutter\n'
+          'dev_dependencies:\n  test: ^1.26.0\n',
+    );
+
+    // Act
+    final runner = TestRunner.of(
+      pubspec: pubspec,
+      files: const {'packages/store/test/store_test.dart'},
+    );
+
+    // Assert
+    expect(runner, TestRunner.flutter);
   });
 
   test('a package without test file has no test runner', () {
