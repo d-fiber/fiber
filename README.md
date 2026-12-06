@@ -341,7 +341,8 @@ notifierTest<TasksProvider>(
 | [money](packages/app/kit/money/README.md) | `Money` and `Currency`: exact amounts in minor units | fiber_services, and fiber_app through `format` |
 | [measure](packages/app/kit/measure/README.md) | `Length`, `Mass`, `Temperature`, `DataSize` and other typed measures: conversions, rounding to a step, parsing | fiber_app through `format` |
 | [service_core](packages/services/core/README.md) | Services generated from `@Service` classes | fiber_services |
-| [preferences](packages/data/preferences/README.md) | Typed preferences kept in the encrypted database, read at once as observables | fiber_services, through service_core |
+| [preferences](packages/services/preferences/README.md) | Typed preferences kept in the encrypted database, read at once as observables | fiber_services, through service_core |
+| [preferences_d](packages/data/preferences/README.md) | The table of the preferences in the encrypted database, its DAO, and the storages the preferences load from | fiber_services, through preferences |
 | [logan](packages/core/logan/README.md) | Encrypted logs, one run per launch, exported as JSON | fiber_services, and fiber_app for the writing only |
 | [jobs](packages/services/jobs/README.md) | A persistent, typed job queue: `@Job` tasks run by priority with retries, requirements, dependencies, unique keys and periodic jobs | fiber_services |
 | [analytika](packages/services/analytika/README.md) | Local, encrypted analytics: runs and their device, sessions, screens and their sections, taps, events, only with consent | both |
@@ -377,8 +378,8 @@ packages/                  the packages of Fiber, by family
     kit/                   format, measure, money: typed values of the business
     ui/                    network_image: what the screens show
     gen/                   assets, navigator, strings: what the generators write for the app
-  data/                    database, preferences: what is stored on the device
-  services/                core (fiber_service_core), jobs, analytika
+  data/                    database, preferences (fiber_preferences_d): what is stored on the device and how
+  services/                core (fiber_service_core), jobs, analytika, preferences: what the services build on top
   lints/                   common, app, services: the analyzer plugins
   devtools/                provider, database: the DevTools extensions
 tool/ci/                   the Dart scripts the CI runs (affected packages, rule checks, releases)
