@@ -52,7 +52,7 @@ cd my_app/app
 flutter run
 ```
 
-`fiber create` writes `services/` and `app/` as described below, with both pubspecs on the tag of the command, the `hooks` block, the lints, `main.dart`, one service, one screen, the strings and an image. It runs `flutter create` for the platform folders, then fetches the dependencies and writes the generated files. `--org` sets the assets identifier, `--platforms` the platforms, and `--fvm 3.47.9` pins the Flutter version. Each GitHub Release also carries a compiled `fiber` for Linux, macOS and Windows.
+`fiber create` writes `services/` and `app/` as described below, with both pubspecs on the tag of the command, the `hooks` block, the lints, `main.dart`, one service, one screen, the strings and an image. It runs `flutter create` for the platform folders, then fetches the dependencies and writes the generated files. `--org` sets the assets identifier and `--platforms` the platforms. Each GitHub Release also carries a compiled `fiber` for Linux, macOS and Windows.
 
 From then on, `fiber build`, `fiber watch`, `fiber test`, `fiber fix --all`, `fiber feature`, `fiber strings`, `fiber assets` and `fiber doctor` work from any folder of the project. The sections below show what it writes, for a project set up by hand.
 
@@ -396,6 +396,8 @@ A family is not a layer: a package may depend on a package of any other family, 
 ## CI and releases
 
 The CI lives in `.github/workflows` and runs its logic from the Dart scripts in `tool/ci`. On a pull request, it tests each changed package and every package that depends on it: a change in `observable` also tests `fiber_services`, `example/services` and `example/app`. Each package is formatted, analyzed with `--fatal-infos` and tested with coverage, and its generated files must be up to date: the CI runs `fiber_services:build` in the services, and `fiber_app:build`, `strings` and `assets` in the app, then fails on any difference. The repository rules (the Fiber header, no comments in YAML, JSON and native files, no records, versions matching their CHANGELOG) run locally with `dart run bin/check_all.dart` from `tool/ci`.
+
+The CI runs on the Flutter version pinned in `.github/actions/setup-flutter/action.yml`. Its weekly run uses the latest stable release instead, to catch the next Flutter before it breaks anyone. `main` only changes through a pull request whose **CI result** passed, and only the maintainer merges: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 To release, bump `fiber_app`, `fiber_services` and `fiber_cli` to the same version, with a matching section at the top of the three CHANGELOGs, and merge into `main`. `release.yaml` creates one tag, such as `v1.1.0`, and one GitHub Release for all three, then attaches the compiled `fiber` for Linux, macOS and Windows. `fiber create` writes projects on the tag of its own version, which is why it shares the version. Projects then move every `ref` to the new tag.
 

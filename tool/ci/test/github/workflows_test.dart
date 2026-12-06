@@ -177,15 +177,30 @@ void main() {
     expect(push['paths'], contains('fiber/cli/pubspec.yaml'));
   });
 
-  test('the setup action installs the latest stable Flutter by default', () {
+  test('the setup action installs an exact Flutter version by default', () {
     // Arrange
     final action = load('.github/actions/setup-flutter/action.yml');
 
     // Act
     final inputs = action['inputs'] as YamlMap;
     final version = (inputs['flutter-version'] as YamlMap)['default'];
+    final steps = (action['runs'] as YamlMap)['steps'] as YamlList;
+    final resolve = steps.cast<YamlMap>().first;
+    final fallback = (resolve['env'] as YamlMap)['DEFAULT_VERSION'];
 
     // Assert
-    expect(version, isEmpty);
+    expect(version, matches(RegExp(r'^\d+\.\d+\.\d+$')));
+    expect(fallback, version);
+  });
+
+  test('the weekly run of the CI uses the latest stable Flutter', () {
+    // Arrange
+    final workflow = load('.github/workflows/ci.yaml');
+
+    // Act
+    final env = workflow['env'] as YamlMap;
+
+    // Assert
+    expect(env['FLUTTER_TRACK'], contains("'schedule' && 'stable'"));
   });
 }

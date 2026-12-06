@@ -67,10 +67,10 @@ enum PackageKind {
 
 /// The command that runs the tests of a package.
 enum TestRunner {
-  /// `dart test`, for a package whose tests use `package:test`.
+  /// `dart test`, for a pure Dart package.
   dart('dart'),
 
-  /// `flutter test`, for a package whose tests use `flutter_test`.
+  /// `flutter test`, for a package that depends on the Flutter SDK.
   flutter('flutter'),
 
   /// No test to run: the package has no `*_test.dart` file in `test/`.
@@ -83,17 +83,18 @@ enum TestRunner {
 
   /// The runner of the package of [pubspec], whose files are [files].
   ///
-  /// A package that depends on Flutter but tests with `package:test` only,
-  /// like a code generator, runs `dart test`. A package that depends
-  /// on one of the [umbrellaPackages] runs `flutter test`, since their
-  /// libraries for tests export `flutter_test`.
+  /// A package that depends on the Flutter SDK runs `flutter test`, even
+  /// when its tests use `package:test` only: `dart test` cannot load
+  /// `dart:ui`, which any library importing Flutter reaches. A package that
+  /// depends on one of the [umbrellaPackages] runs `flutter test` too, since
+  /// their libraries for tests export `flutter_test`.
   static TestRunner of({required Pubspec pubspec, required Set<String> files}) {
     final prefix = '${pubspec.directory}/test/';
     final hasTests = files.any(
       (file) => file.startsWith(prefix) && file.endsWith('_test.dart'),
     );
     if (!hasTests) return TestRunner.none;
-    if (pubspec.dependsOn('flutter_test') || _dependsOnUmbrella(pubspec)) {
+    if (PackageKind.of(pubspec) == PackageKind.flutter) {
       return TestRunner.flutter;
     }
     return TestRunner.dart;
