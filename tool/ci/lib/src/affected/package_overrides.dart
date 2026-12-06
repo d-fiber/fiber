@@ -70,7 +70,7 @@ const Map<String, PackageOverride> packageOverrides = <String, PackageOverride>{
   'fiber_provider': PackageOverride(browserTests: 'test/src/system/web'),
   'fiber_provider_devtools': PackageOverride(
     testArguments: '--enable-vmservice',
-    devtoolsPackage: '../../app/ui/provider',
+    devtoolsPackage: '../../app/provider',
   ),
   'fiber_database_devtools': PackageOverride(
     devtoolsPackage: '../../data/database',

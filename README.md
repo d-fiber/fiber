@@ -334,8 +334,8 @@ notifierTest<TasksProvider>(
 | [fiber_app](fiber/app/README.md) | The app side in one dependency: `FiberApp.initialize()`, the routes builders, the test kit, the lints and the commands | git dependency of the app |
 | [fiber_services](fiber/services/README.md) | The services side in one dependency: the builders of `FiberServices` and `Services`, and the test bed | git dependency of the services |
 | [fiber_cli](fiber/cli/README.md) | The `fiber` command: creates a project, and runs its commands from any folder | `dart pub global activate` from git, or the executable of a release |
-| [provider](packages/app/ui/provider/README.md) | MVVM state: a screen built once, only the `ProviderBuilder` parts rebuild | fiber_app |
-| [provider testing](packages/app/ui/provider/README.md#testing) | Notifier tests, rebuild expectations, monkey tests and performance budgets for provider, in `package:fiber_provider/testing.dart` | `package:fiber_app/testing.dart` |
+| [provider](packages/app/provider/README.md) | MVVM state: a screen built once, only the `ProviderBuilder` parts rebuild | fiber_app |
+| [provider testing](packages/app/provider/README.md#testing) | Notifier tests, rebuild expectations, monkey tests and performance budgets for provider, in `package:fiber_provider/testing.dart` | `package:fiber_app/testing.dart` |
 | [navigator](packages/gen/navigator/README.md) | Routes generated from `@NavigatorView` screens, typed navigation on `context.navigator` | fiber_app |
 | [format](packages/app/kit/format/README.md) | Dates, relative times, numbers, prices, durations and units in the language of the app | fiber_app |
 | [money](packages/app/kit/money/README.md) | `Money` and `Currency`: exact amounts in minor units | fiber_services, and fiber_app through `format` |
@@ -373,8 +373,9 @@ example/
 packages/                  the packages of Fiber, by family
   core/                    observable, daemon, parity, logan: the building blocks of both sides
   app/                     the families made for the app side
+    provider/              fiber_provider: the state of the screens
     kit/                   format, measure, money: typed values of the business
-    ui/                    provider, network_image: what the screens use
+    ui/                    network_image: what the screens show
   data/                    database, preferences: what is stored on the device
   services/                service_core, jobs, analytika
   gen/                     assets, json, navigator, strings: code generation
@@ -387,7 +388,7 @@ analysis_options.yaml      the lint rules every package includes
 
 Each folder of `packages/` is a family: the packages that do the same kind of work. A package that writes code goes in `gen/`, an analyzer plugin in `lints/`, a DevTools extension in `devtools/`, named after the package it inspects. Apart from `app/`, the folders say nothing of the side that uses a package: the umbrellas do, by what they export.
 
-`app/` groups the families written for the app side, `kit/` and `ui/`. It is not a strict wall: `money` and `measure` are plain Dart values, so fiber_services exports them too, and `database` depends on `money` to store amounts.
+`app/` groups what is written for the app side: `provider`, and the `kit/` and `ui/` families. It is not a strict wall: `money` and `measure` are plain Dart values, so fiber_services exports them too, and `database` depends on `money` to store amounts.
 
 Packages depend on each other through `path:`, so a change is seen everywhere at once. The example does too, so the CI always tests it against the code of the same commit.
 
