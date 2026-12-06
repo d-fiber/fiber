@@ -347,7 +347,8 @@ notifierTest<TasksProvider>(
 | [logan_d](packages/data/logan/README.md) | The tables of the logs and the objects that read and write them, for logan alone | fiber_services, through logan |
 | [jobs](packages/services/jobs/README.md) | A persistent, typed job queue: `@Job` tasks run by priority with retries, requirements, dependencies, unique keys and periodic jobs | fiber_services |
 | [jobs_d](packages/data/jobs/README.md) | The tables of the jobs in the encrypted database, the values they keep, and their DAO | fiber_services, through jobs |
-| [analytika](packages/services/analytika/README.md) | Local, encrypted analytics: runs and their device, sessions, screens and their sections, taps, events, only with consent | both |
+| [analytika](packages/services/analytika/README.md) | Local, encrypted analytics: runs and their device, sessions, screens and their sections, taps, events, only with consent; their reads, reports, deletes and export | both |
+| [analytika_capture](packages/app/analytika/README.md) | The capture of the analytics from the UI: taps, rage taps, scrolls, focus, screens and sections, written through analytika | fiber_app |
 | [analytika_d](packages/data/analytika/README.md) | The tables of the analytics in the encrypted database, the values they keep, and one DAO per family of tables | both, through analytika |
 | [database](packages/data/database/README.md) | One encrypted SQLite database shared by the packages that store data | fiber_services |
 | [network_media_d](packages/data/network_media/README.md) | The data of the media fetched from the network, of every kind: the table of entries, the files streamed to the disk, the eviction under a budget | fiber_app, through network_image |
@@ -379,6 +380,7 @@ packages/                  the packages of Fiber, by family
   core/                    observable, daemon, parity, logan, json: the building blocks of both sides
   app/                     the families made for the app side
     provider/              fiber_provider: the state of the screens
+    analytika/             fiber_analytika_capture: the capture of the analytics from the UI
     kit/                   format, measure, money: typed values of the business
     ui/                    network_image: what the screens show
     gen/                   assets, navigator, strings: what the generators write for the app
