@@ -35,6 +35,7 @@ import 'package:caleb_ci/src/checks/daemon_dependents_check.dart';
 import 'package:caleb_ci/src/checks/finding.dart';
 import 'package:caleb_ci/src/checks/header_check.dart';
 import 'package:caleb_ci/src/checks/inner_packages_check.dart';
+import 'package:caleb_ci/src/checks/layers_check.dart';
 import 'package:caleb_ci/src/checks/record_check.dart';
 import 'package:caleb_ci/src/checks/services_kits_check.dart';
 import 'package:caleb_ci/src/checks/shared_version_check.dart';
@@ -70,6 +71,10 @@ enum RepositoryRule {
   /// No package of the services side declares a kit of the app.
   servicesKits,
 
+  /// No package of `packages/core` or `packages/data` declares a package of
+  /// `packages/services`, and the app declares no `fiber_json`.
+  layers,
+
   /// No analyzer plugin depends on Flutter or on a package with build hooks.
   analyzerPlugins;
 
@@ -95,6 +100,9 @@ enum RepositoryRule {
       Workspace.load(repository: repository),
     ),
     RepositoryRule.servicesKits => ServicesKitsCheck(
+      Workspace.load(repository: repository),
+    ),
+    RepositoryRule.layers => LayersCheck(
       Workspace.load(repository: repository),
     ),
     RepositoryRule.analyzerPlugins => AnalyzerPluginsCheck(

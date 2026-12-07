@@ -104,8 +104,8 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'packages/core/json/pubspec.yaml': pubspec(
-        name: 'fiber_json',
+      'packages/core/parity/pubspec.yaml': pubspec(
+        name: 'fiber_parity',
         paths: <String, String>{'fiber_common_kit': '../../app/kit/common'},
       ),
       'packages/data/database/pubspec.yaml': pubspec(
@@ -127,7 +127,7 @@ void main() {
     // Assert
     expect(findings, <Matcher>[
       startsWith(
-        'packages/core/json/pubspec.yaml: dependencies declares '
+        'packages/core/parity/pubspec.yaml: dependencies declares '
         'fiber_common_kit,',
       ),
       startsWith(
