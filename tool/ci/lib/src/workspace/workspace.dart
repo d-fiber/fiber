@@ -70,7 +70,7 @@ final class Package {
 /// ```dart
 /// final workspace = Workspace.load(Repository.locate());
 /// workspace.dependentsOf(<Package>{workspace.named('fiber_observable')!});
-/// // daemon, provider, analytika, service_core, fiber_app...
+/// // daemon, analytika, service_core, fiber_app...
 /// ```
 final class Workspace {
   /// Every package, sorted by path.

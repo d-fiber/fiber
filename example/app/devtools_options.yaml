@@ -1,2 +1,2 @@
 extensions:
-  - fiber_provider: true
+  - fiber_app: true

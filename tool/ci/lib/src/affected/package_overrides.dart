@@ -67,10 +67,9 @@ final class PackageOverride {
 
 /// The packages that need more than their pubspec tells, by package name.
 const Map<String, PackageOverride> packageOverrides = <String, PackageOverride>{
-  'fiber_provider': PackageOverride(browserTests: 'test/src/system/web'),
   'fiber_provider_devtools': PackageOverride(
     testArguments: '--enable-vmservice',
-    devtoolsPackage: '../../app/provider',
+    devtoolsPackage: '../../../fiber/app',
   ),
   'fiber_database_devtools': PackageOverride(
     devtoolsPackage: '../../data/database',

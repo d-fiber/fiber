@@ -134,7 +134,7 @@ include: package:fiber_app/lints.yaml
 
 ```yaml
 extensions:
-  - provider: true
+  - fiber_app: true
 ```
 
 ## Commands
@@ -336,8 +336,8 @@ notifierTest<TasksProvider>(
 | [fiber_app](fiber/app/README.md) | The app side in one dependency: `runApp` and `FiberApp`, the routes builders, the test kit, the lints and the commands | git dependency of the app |
 | [fiber_services](fiber/services/README.md) | The services side in one dependency: the builders of `FiberServices` and `Services`, and the test bed | git dependency of the services |
 | [fiber_cli](fiber/cli/README.md) | The `fiber` command: creates a project, and runs its commands from any folder | `dart pub global activate` from git, or the executable of a release |
-| [provider](packages/app/provider/README.md) | MVVM state: a screen built once, only the `ProviderBuilder` parts rebuild | fiber_app |
-| [provider testing](packages/app/provider/README.md#testing) | Notifier tests, rebuild expectations, monkey tests and performance budgets for provider, in `package:fiber_provider/testing.dart` | `package:fiber_app/testing.dart` |
+| [provider](fiber/app/doc/provider.md) | MVVM state: a screen built once, only the `ProviderBuilder` parts rebuild; part of fiber_app, in `fiber/app/lib/src/provider` | fiber_app |
+| [provider testing](fiber/app/doc/provider.md#testing) | Notifier tests, rebuild expectations, monkey tests and performance budgets for provider | `package:fiber_app/testing.dart` |
 | [navigator](packages/app/gen/navigator/README.md) | Routes generated from `@NavigatorView` screens, typed navigation on `context.navigator` | fiber_app |
 | [format](packages/app/kit/format/README.md) | Dates, relative times, numbers, prices, durations and units in the language of the app | fiber_app |
 | [money](packages/app/kit/money/README.md) | `Money` and `Currency`: exact amounts in minor units | fiber_app through `format` |
@@ -374,7 +374,7 @@ The `provider` above is the state management of Fiber, not the `provider` packag
 
 ```
 fiber/                     what a project uses
-  app/                     fiber_app, the umbrella package of the app side
+  app/                     fiber_app, the umbrella package of the app side, with provider, the state of the screens
   services/                fiber_services, the umbrella package of the services side
   cli/                     fiber_cli, the fiber command
 example/
@@ -383,7 +383,6 @@ example/
 packages/                  the packages of Fiber, by family
   core/                    observable, parity, logan, json: the building blocks of both sides
   app/                     the families made for the app side
-    provider/              fiber_provider: the state of the screens
     analytika/             fiber_analytika_capture: the capture of the analytics from the UI
     kit/                   format, measure, money: typed values of the business, and common (fiber_common_kit): what the three share
     ui/                    network_image, widgets (fiber_widgets): what the screens show

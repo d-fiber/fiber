@@ -56,7 +56,7 @@ void main() {
     // Arrange
     final pubspec = parse(
       'name: fiber_app\nversion: 1.0.1\npublish_to: none\ndependencies:\n'
-      '  provider:\n    path: ../packages/app/provider\n'
+      '  fiber_widgets:\n    path: ../packages/app/ui/widgets\n'
       '  other:\n    git: https://example.com/other.git\n',
     );
 
@@ -72,7 +72,7 @@ void main() {
         PublishBlockerKind.gitDependency,
       ],
     );
-    expect(readiness.blockers[1].detail, contains('packages/app/provider'));
+    expect(readiness.blockers[1].detail, contains('packages/app/ui/widgets'));
   });
 
   test('a tag that does not match the version is a blocker', () {
