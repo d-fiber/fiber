@@ -350,9 +350,9 @@ notifierTest<TasksProvider>(
 | [logan_d](packages/data/logan/README.md) | The tables of the logs and the objects that read and write them, for logan alone | fiber_services, through logan |
 | [jobs](packages/services/jobs/README.md) | A persistent, typed job queue: `@Job` tasks run by priority with retries, requirements, dependencies, unique keys and periodic jobs | fiber_services |
 | [jobs_d](packages/data/jobs/README.md) | The tables of the jobs in the encrypted database, the values they keep, and their DAO | fiber_services, through jobs |
-| [analytika](packages/services/analytika/README.md) | Local, encrypted analytics: runs and their device, sessions, screens and their sections, taps, events, only with consent; their reads, reports, deletes and export | fiber_services, and fiber_app through analytika_capture, which exports none of it |
-| [analytika_capture](packages/app/analytika/README.md) | The capture of the analytics from the UI: taps, rage taps, scrolls, focus, screens and sections, written through analytika | fiber_app |
-| [analytika_d](packages/data/analytika/README.md) | The tables of the analytics in the encrypted database, the values they keep, and one DAO per family of tables | fiber_services, through analytika, and fiber_app, through analytika_capture, for the names it takes |
+| [analytika](packages/services/analytika/README.md) | Local, encrypted analytics: runs and their device, sessions, screens and their sections, taps, events, only with consent; their reads, reports, deletes and export | fiber_services, and fiber_app for the capture, which exports none of it |
+| [analytika capture](fiber/app/doc/analytika.md) | The capture of the analytics from the UI: taps, rage taps, scrolls, focus, screens and sections, written through analytika; part of fiber_app, in `fiber/app/lib/src/analytika` | fiber_app |
+| [analytika_d](packages/data/analytika/README.md) | The tables of the analytics in the encrypted database, the values they keep, and one DAO per family of tables | fiber_services, through analytika, and fiber_app, for the names the capture takes |
 | [database](packages/data/database/README.md) | One encrypted SQLite database shared by the packages that store data | fiber_services |
 | [network_media_d](packages/data/network_media/README.md) | The data of the media fetched from the network, of every kind: the table of entries, the files streamed to the disk, the eviction under a budget | fiber_app, through network_image |
 | [json](packages/core/json/README.md) | `@Json` models: the builder writes their `fromJson` and `toJson`, and a JSON that does not fit names the key at fault | fiber_services |
@@ -360,7 +360,6 @@ notifierTest<TasksProvider>(
 | [daemon](packages/services/daemon/README.md) | Network, battery, window and other device state, read by native code; a service reads it through the `daemon` getter of `ServiceImpl` | fiber_services, through service_core only |
 | [parity](packages/core/parity/README.md) | Value equality without code generation: `Parity` compares, hashes and prints a class from its `props`, deeply through collections, and a lint reports a field left out | both |
 | [network_image](packages/app/ui/network_image/README.md) | Images of URLs kept on the device for a time you choose, with the blurhash of each image | fiber_app |
-| [widgets](packages/app/ui/widgets/README.md) | The widgets Fiber apps share, the building blocks of their screens | fiber_app |
 | [assets](packages/app/gen/assets/README.md) | Typed assets (`Assets.images.logo.image()`, `await Assets.data.products.get()`), fonts, shaders, Lottie animations, sounds and JSON read into a model, and a list of unused ones | `dart run fiber_app:assets` |
 | [strings](packages/app/gen/strings/README.md) | Translations from a CSV file, as typed getters (`S.common.next`) | `dart run fiber_app:strings` |
 | [app_lints](packages/lints/app/README.md) | Analyzer plugin with the rules of the app side of a Fiber project, and those of provider, like a `select` that misses what the builder reads | `package:fiber_app/lints.yaml` |
@@ -374,7 +373,7 @@ The `provider` above is the state management of Fiber, not the `provider` packag
 
 ```
 fiber/                     what a project uses
-  app/                     fiber_app, the umbrella package of the app side, with provider, the state of the screens
+  app/                     fiber_app, the umbrella package of the app side, with provider, the state of the screens, and the capture of the analytics
     devtools/              fiber_provider_devtools: the source of the provider tab of DevTools
   services/                fiber_services, the umbrella package of the services side
   cli/                     fiber_cli, the fiber command
@@ -384,9 +383,8 @@ example/
 packages/                  the packages of Fiber, by family
   core/                    observable, parity, logan, json: the building blocks of both sides
   app/                     the families made for the app side
-    analytika/             fiber_analytika_capture: the capture of the analytics from the UI
     kit/                   format, measure, money: typed values of the business, and common (fiber_common_kit): what the three share
-    ui/                    network_image, widgets (fiber_widgets): what the screens show
+    ui/                    network_image: what the screens show
     gen/                   assets, navigator, strings: what the generators write for the app
   data/                    database, preferences (fiber_preferences_d), logan (fiber_logan_d), network_media (fiber_network_media_d), jobs (fiber_jobs_d), analytika (fiber_analytika_d): what is stored on the device and how
   services/                core (fiber_service_core), daemon (fiber_daemon), jobs, analytika, preferences: what the services build on top

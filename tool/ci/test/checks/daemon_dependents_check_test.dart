@@ -88,11 +88,11 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'packages/app/capture/pubspec.yaml': pubspec(
-        name: 'fiber_analytika_capture',
+      'packages/app/ui/network_image/pubspec.yaml': pubspec(
+        name: 'fiber_network_image',
         extra:
             'dev_dependencies:\n  fiber_daemon:\n'
-            '    path: ../../services/daemon\n',
+            '    path: ../../../services/daemon\n',
       ),
       'packages/core/logan/example/pubspec.yaml': pubspec(
         name: 'logan_example',
@@ -109,7 +109,7 @@ void main() {
     // Assert
     expect(findings, <Matcher>[
       startsWith(
-        'packages/app/capture/pubspec.yaml: dev_dependencies declares '
+        'packages/app/ui/network_image/pubspec.yaml: dev_dependencies declares '
         'fiber_daemon,',
       ),
       startsWith(
