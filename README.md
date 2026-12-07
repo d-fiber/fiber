@@ -342,6 +342,7 @@ notifierTest<TasksProvider>(
 | [format](packages/app/kit/format/README.md) | Dates, relative times, numbers, prices, durations and units in the language of the app | fiber_app |
 | [money](packages/app/kit/money/README.md) | `Money` and `Currency`: exact amounts in minor units | fiber_services, and fiber_app through `format` |
 | [measure](packages/app/kit/measure/README.md) | `Length`, `Mass`, `Temperature`, `DataSize` and other typed measures: conversions, rounding to a step, parsing | fiber_app through `format` |
+| [common_kit](packages/app/kit/common/README.md) | What format, measure and money share: `TaggedLanguage`, `LocaleTag`, exact rounding and sharing, and the download of CLDR for their generators | never directly: through format, money and measure |
 | [service_core](packages/services/core/README.md) | Services generated from `@Service` classes | fiber_services |
 | [preferences](packages/services/preferences/README.md) | Typed preferences kept in the encrypted database, read at once as observables | fiber_services, through service_core |
 | [preferences_d](packages/data/preferences/README.md) | The table of the preferences in the encrypted database, its DAO, and the storages the preferences load from | fiber_services, through preferences |
@@ -384,7 +385,7 @@ packages/                  the packages of Fiber, by family
   app/                     the families made for the app side
     provider/              fiber_provider: the state of the screens
     analytika/             fiber_analytika_capture: the capture of the analytics from the UI
-    kit/                   format, measure, money: typed values of the business
+    kit/                   format, measure, money: typed values of the business, and common (fiber_common_kit): what the three share
     ui/                    network_image, widgets (fiber_widgets): what the screens show
     gen/                   assets, navigator, strings: what the generators write for the app
   data/                    database, preferences (fiber_preferences_d), logan (fiber_logan_d), network_media (fiber_network_media_d), jobs (fiber_jobs_d), analytika (fiber_analytika_d): what is stored on the device and how
