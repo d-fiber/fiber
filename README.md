@@ -366,7 +366,7 @@ notifierTest<TasksProvider>(
 | [app_lints](packages/lints/app/README.md) | Analyzer plugin with the rules of the app side of a Fiber project, and those of provider, like a `select` that misses what the builder reads | `package:fiber_app/lints.yaml` |
 | [services_lints](packages/lints/services/README.md) | Analyzer plugin with the rules of the services side of a Fiber project | `package:fiber_services/lints.yaml` |
 | [common_lints](packages/lints/common/README.md) | The rules both plugins check, such as `prefer_arrow_body` | app_lints and services_lints |
-| [provider_devtools](packages/devtools/provider/README.md) | The DevTools extension of provider: rebuild timeline, builders and notifiers, graph | ships inside provider |
+| [provider_devtools](fiber/app/devtools/README.md) | The DevTools extension of provider: rebuild timeline, builders and notifiers, graph | ships inside fiber_app |
 
 The `provider` above is the state management of Fiber, not the `provider` package of pub.dev. An app of Fiber must not depend on pub.dev's `provider`: the names clash, and `fiber doctor` warns about it.
 
@@ -375,6 +375,7 @@ The `provider` above is the state management of Fiber, not the `provider` packag
 ```
 fiber/                     what a project uses
   app/                     fiber_app, the umbrella package of the app side, with provider, the state of the screens
+    devtools/              fiber_provider_devtools: the source of the provider tab of DevTools
   services/                fiber_services, the umbrella package of the services side
   cli/                     fiber_cli, the fiber command
 example/
@@ -390,13 +391,12 @@ packages/                  the packages of Fiber, by family
   data/                    database, preferences (fiber_preferences_d), logan (fiber_logan_d), network_media (fiber_network_media_d), jobs (fiber_jobs_d), analytika (fiber_analytika_d): what is stored on the device and how
   services/                core (fiber_service_core), daemon (fiber_daemon), jobs, analytika, preferences: what the services build on top
   lints/                   common, app, services: the analyzer plugins
-  devtools/                provider, database: the DevTools extensions
 tool/ci/                   the Dart scripts the CI runs (affected packages, rule checks, releases)
 .github/                   the workflows and the shared Flutter setup action
 analysis_options.yaml      the lint rules every package includes
 ```
 
-Each folder of `packages/` is a family: the packages that do the same kind of work. A package that writes code goes in `gen/`, an analyzer plugin in `lints/`, a DevTools extension in `devtools/`, named after the package it inspects. Apart from `app/`, the folders say nothing of the side that uses a package: the umbrellas do, by what they export.
+Each folder of `packages/` is a family: the packages that do the same kind of work. A package that writes code goes in `gen/`, an analyzer plugin in `lints/`. A DevTools extension is not a family: its source is a package of its own in the `devtools/` folder of the package that ships it, like `example/`, and is built into `extension/devtools/` of that package. Apart from `app/`, the folders say nothing of the side that uses a package: the umbrellas do, by what they export.
 
 `app/` groups what is written for the app side: `provider`, and the `kit/` and `ui/` families. The services side never depends on `kit/`: fiber_services exports neither money nor measure, and a service keeps an amount or a measure in plain values, which the app turns into `Money` or a measure to write them. `dart run bin/check_services_kits.dart`, from `tool/ci`, fails when fiber_services, the services of the example or a package of `core/`, `data/` or `services/` declares format, money, measure or common_kit.
 

@@ -30,6 +30,7 @@
 import 'package:caleb_ci/src/workspace/workspace.dart';
 import 'package:test/test.dart';
 
+import '../support/fixture_repository.dart';
 import '../support/sample_workspace.dart';
 
 void main() {
@@ -83,5 +84,33 @@ void main() {
     // Assert
     expect(owner!.name, 'widgets');
     expect(none, isNull);
+  });
+
+  test('a package nested in another owns its files and depends on it', () {
+    // Arrange
+    final repository = FixtureRepository.create(<String, String>{
+      'fiber/app/pubspec.yaml': pubspec(name: 'app'),
+      'fiber/app/devtools/pubspec.yaml': pubspec(
+        name: 'app_devtools',
+        paths: <String, String>{'app': '..'},
+      ),
+      'fiber/app/devtools/example/pubspec.yaml': pubspec(
+        name: 'app_devtools_example',
+        paths: <String, String>{'app': '../..'},
+      ),
+    }).repository;
+    final workspace = Workspace.load(repository: repository);
+    final app = workspace.named('app')!;
+
+    // Act
+    final owner = workspace.ownerOf('fiber/app/devtools/lib/main.dart');
+    final dependents = workspace.dependentsOf(<Package>{app});
+
+    // Assert
+    expect(owner!.name, 'app_devtools');
+    expect(owner.example!.name, 'app_devtools_example');
+    expect(dependents.keys.map((package) => package.name), <String>[
+      'app_devtools',
+    ]);
   });
 }

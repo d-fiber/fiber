@@ -44,9 +44,9 @@ final class PackageOverride {
   /// The package whose DevTools extension this package is the app of,
   /// relative to this package, or an empty string.
   ///
-  /// The app is built into `extension/devtools` of that package, then the
-  /// extension is validated. The built folder is ignored by git, so the CI
-  /// builds it before validating.
+  /// The app is nested in that package, in its `devtools/` folder, so the
+  /// path is `..`. The CI builds it into `extension/devtools` of that
+  /// package, then validates the extension.
   final String devtoolsPackage;
 
   /// The diagnostic codes the analysis of the example must report.
@@ -69,11 +69,9 @@ final class PackageOverride {
 const Map<String, PackageOverride> packageOverrides = <String, PackageOverride>{
   'fiber_provider_devtools': PackageOverride(
     testArguments: '--enable-vmservice',
-    devtoolsPackage: '../../../fiber/app',
+    devtoolsPackage: '..',
   ),
-  'fiber_database_devtools': PackageOverride(
-    devtoolsPackage: '../../data/database',
-  ),
+  'fiber_database_devtools': PackageOverride(devtoolsPackage: '..'),
   'fiber_app_lints': PackageOverride(
     expectedExampleDiagnostics: <String>[
       'prefer_provider_select',

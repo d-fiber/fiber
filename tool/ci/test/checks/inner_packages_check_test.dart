@@ -102,6 +102,43 @@ void main() {
     );
   });
 
+  test('a package nested in an umbrella declares one', () {
+    // Arrange
+    final files = <String, String>{
+      ...repository,
+      'fiber_services/devtools/pubspec.yaml': pubspec(
+        name: 'services_devtools',
+        paths: <String, String>{'logan': '../../packages/logan'},
+      ),
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(findings, isEmpty);
+  });
+
+  test('the example of an umbrella that declares one fails', () {
+    // Arrange
+    final files = <String, String>{
+      ...repository,
+      'fiber_services/example/pubspec.yaml': pubspec(
+        name: 'fiber_services_example',
+        paths: <String, String>{'logan': '../../packages/logan'},
+      ),
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(
+      findings.single,
+      startsWith('fiber_services/example/pubspec.yaml: dependencies declares'),
+    );
+  });
+
   test('a dev dependency on one fails too', () {
     // Arrange
     final files = <String, String>{

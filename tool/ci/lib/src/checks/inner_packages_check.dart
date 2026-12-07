@@ -38,6 +38,11 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// `fiber_app`, `fiber_services` and the other packages of that folder, and
 /// that the lists of those packages written in Dart match the folder.
 ///
+/// A package nested in the folder of an umbrella, such as the DevTools
+/// extension in `fiber/app/devtools`, ships with that umbrella and may
+/// declare them too. The example of the umbrella may not: it shows a
+/// project.
+///
 /// A project reaches the inner packages through the umbrella packages only.
 /// `fiber doctor` checks the pubspecs of a project and the
 /// `import_through_umbrella` rule its imports, each with its own copy of
@@ -78,10 +83,15 @@ final class InnerPackagesCheck implements RepositoryCheck {
       for (final package in workspace.packages)
         if (package.path.startsWith('$folder/')) package.name,
     };
+    final umbrellaPaths = <String>[
+      for (final package in workspace.packages)
+        if (umbrellas.contains(package.name)) package.path,
+    ];
     return <Finding>[
       for (final package in workspace.packages)
-        for (final pubspec in <Pubspec>[package.pubspec, ?package.example])
-          ..._declarations(pubspec: pubspec, inner: inner),
+        if (!_shippedByUmbrella(package: package, umbrellaPaths: umbrellaPaths))
+          for (final pubspec in <Pubspec>[package.pubspec, ?package.example])
+            ..._declarations(pubspec: pubspec, inner: inner),
       for (final path in listFiles)
         if (repository.isFile(path))
           ...listFindings(
@@ -118,6 +128,11 @@ final class InnerPackagesCheck implements RepositoryCheck {
         ),
     ];
   }
+
+  static bool _shippedByUmbrella({
+    required Package package,
+    required List<String> umbrellaPaths,
+  }) => umbrellaPaths.any((path) => package.path.startsWith('$path/'));
 
   List<Finding> _declarations({
     required Pubspec pubspec,
