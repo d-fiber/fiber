@@ -189,7 +189,7 @@ final class StringsDelegate extends LocalizationsDelegate<S> {
   @override
   Future<S> load(Locale locale) {
     S._fromApp = S._closestTo(locale);
-    Format.useLanguage(_currentTag);
+    Format.set(_currentTag);
     Currency.useLocale(region: _phoneRegion, language: _currentTag);
     return SynchronousFuture(const S._());
   }
