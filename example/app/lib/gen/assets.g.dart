@@ -7,8 +7,8 @@
 
 import 'package:fiber_app/fiber_app.dart';
 
-/// The assets of the app, by folder: each file gives a typed asset,
-/// or its path when its kind has no type.
+/// The assets of the app, by folder: each file gives a typed asset
+/// that does what its kind of file is for.
 ///
 /// ```dart
 /// Assets.images.logo.image(height: 48)
