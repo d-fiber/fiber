@@ -160,14 +160,19 @@ import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
 import 'gen/app_routes.g.dart';
+import 'gen/strings.g.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();
-  await runApp(FiberApp(router: router));
+  await runApp(app());
+}
+
+FiberApp app() {
+  return FiberApp(router: router(), title: () => S.app.title);
 }
 ```
 
-`runApp` and `FiberApp` come from fiber_app, and `router` from the routes it generates. `FiberServices` is generated into your services package, and `services.dart` exports it. The order is the job of `main`, and it matters. `FiberServices.initialize` comes first: it makes sure the Flutter binding exists, opens the encrypted database, starts the logs, the preferences, the analytics and the jobs, then creates your services, each after the services its constructor asks for. `runApp` then starts the app side: it loads `Format`, starts the capture of the analytics and makes every `AppRouter` report its screens to the logs and the analytics. Only then does it show the app. `FiberApp` creates your router on its first build, and builds `FiberWidgetsApp` inside an `AnalytikaRoot`, which records the sections, the scroll and the errors of each screen, with no code in the views.
+`runApp` and `FiberApp` come from fiber_app, `router` from the routes it generates, and `S` from the strings. `FiberServices` is generated into your services package, and `services.dart` exports it. The order is the job of `main`, and it matters. `FiberServices.initialize` comes first: it makes sure the Flutter binding exists, opens the encrypted database, starts the logs, the preferences, the analytics and the jobs, then creates your services, each after the services its constructor asks for. `runApp` then starts the app side: it loads `Format`, starts the capture of the analytics and makes every `AppRouter` report its screens to the logs and the analytics. Only then does it show the app. The router reads those observers when it first shows, so it may be created before `runApp`. `FiberApp` takes four parameters, the router, the title, the languages and a builder, and builds `FiberWidgetsApp` inside an `AnalytikaRoot`, which records the sections, the scroll and the errors of each screen, with no code in the views.
 
 The services tell where they are with `isInitialized`, an `Observable<bool>` like every state of the repo: `FiberServices.isInitialized.value` reads it now, and `FiberServices.isInitialized.stream` follows it. `FiberApp` is only the widget, with no static API. Keep the services first: the first screen reads them, and the getters of `Services` throw until they run. Started late, the app side loses nothing, since the capture and the logs keep what they record in memory until the services open.
 
@@ -284,7 +289,7 @@ tasks;show_done;Show done tasks;Afficher les tâches faites
 
 ### 8. The app and its start
 
-[main.dart](example/app/lib/main.dart) holds `main` and the `FiberApp` it runs. `FiberApp` takes the generated `router` function rather than a router, and calls it once the app side started, so the router gets the observers of the logs and the analytics with nothing to pass. `FiberWidgetsApp` brings no design: the example gives the texts of Material to its `AppBar` and `TextField` with `GlobalMaterialLocalizations.delegates`, and its theme with `builder`.
+[main.dart](example/app/lib/main.dart) holds `main` and the `FiberApp` it runs, with its four parameters: the router, which `app()` creates once with the generated `router` function and which lives as long as the app, the title, read again when the language changes, the languages and the builder. The router reads the observers of the logs and the analytics when it first shows, after `runApp` added them, so it gets them with nothing to pass. `FiberWidgetsApp` brings no design: the example gives the texts of Material to its `AppBar` and `TextField` with `GlobalMaterialLocalizations.delegates`, and its theme with `builder`.
 
 ## Testing
 

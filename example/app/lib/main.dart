@@ -42,8 +42,8 @@ Future<void> main() async {
 
 FiberApp app() {
   return FiberApp(
-    router: router,
-    identity: FiberAppIdentity(onGenerateTitle: (_) => S.common.tasks),
+    router: router(),
+    title: () => S.common.tasks,
     localization: const FiberLocalization(
       delegates: GlobalMaterialLocalizations.delegates,
     ),

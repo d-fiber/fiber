@@ -38,7 +38,7 @@
 /// ```dart
 /// Future<void> main() async {
 ///   await FiberServices.initialize();
-///   await runApp(FiberApp(router: router));
+///   await runApp(app());
 /// }
 /// ```
 library;
