@@ -361,14 +361,11 @@ notifierTest<TasksProvider>(
 | [network_image](packages/app/ui/network_image/README.md) | Images of URLs kept on the device for a time you choose, with the blurhash of each image | fiber_app |
 | [widgets](packages/app/ui/widgets/README.md) | The widgets Fiber apps share, the building blocks of their screens | fiber_app |
 | [assets](packages/app/gen/assets/README.md) | Typed assets (`Assets.images.logo.image()`, `await Assets.data.products.get()`), fonts, shaders, Lottie animations, sounds and JSON read into a model, and a list of unused ones | `dart run fiber_app:assets` |
-| [assets_rive](packages/app/gen/assets_rive/README.md) | The Rive animations of `Assets` (`Assets.animations.hero.rive()`), apart because Rive ships a native runtime | the app itself, beside fiber_app, when it has `.riv` files |
 | [strings](packages/app/gen/strings/README.md) | Translations from a CSV file, as typed getters (`S.common.next`) | `dart run fiber_app:strings` |
 | [app_lints](packages/lints/app/README.md) | Analyzer plugin with the rules of the app side of a Fiber project, and those of provider, like a `select` that misses what the builder reads | `package:fiber_app/lints.yaml` |
 | [services_lints](packages/lints/services/README.md) | Analyzer plugin with the rules of the services side of a Fiber project | `package:fiber_services/lints.yaml` |
 | [common_lints](packages/lints/common/README.md) | The rules both plugins check, such as `prefer_arrow_body` | app_lints and services_lints |
 | [provider_devtools](packages/devtools/provider/README.md) | The DevTools extension of provider: rebuild timeline, builders and notifiers, graph | ships inside provider |
-
-`assets_rive` is the one companion package: an app declares it itself, beside `fiber_app`, and `fiber doctor` and the lint `import_through_umbrella` let it. It stays out of `fiber_app` because the runtime of Rive is native code that every app would ship, whether it plays an animation or not.
 
 The `provider` above is the state management of Fiber, not the `provider` package of pub.dev. An app of Fiber must not depend on pub.dev's `provider`: the names clash, and `fiber doctor` warns about it.
 
@@ -389,7 +386,7 @@ packages/                  the packages of Fiber, by family
     analytika/             fiber_analytika_capture: the capture of the analytics from the UI
     kit/                   format, measure, money: typed values of the business
     ui/                    network_image, widgets (fiber_widgets): what the screens show
-    gen/                   assets, assets_rive (fiber_assets_rive), navigator, strings: what the generators write for the app
+    gen/                   assets, navigator, strings: what the generators write for the app
   data/                    database, preferences (fiber_preferences_d), logan (fiber_logan_d), network_media (fiber_network_media_d), jobs (fiber_jobs_d), analytika (fiber_analytika_d): what is stored on the device and how
   services/                core (fiber_service_core), daemon (fiber_daemon), jobs, analytika, preferences: what the services build on top
   lints/                   common, app, services: the analyzer plugins
