@@ -29,6 +29,7 @@
 
 import 'dart:io';
 
+import 'package:caleb_ci/src/checks/analyzer_plugins_check.dart';
 import 'package:caleb_ci/src/checks/comments/comment_check.dart';
 import 'package:caleb_ci/src/checks/daemon_dependents_check.dart';
 import 'package:caleb_ci/src/checks/finding.dart';
@@ -67,7 +68,10 @@ enum RepositoryRule {
   daemonDependents,
 
   /// No package of the services side declares a kit of the app.
-  servicesKits;
+  servicesKits,
+
+  /// No analyzer plugin depends on Flutter or on a package with build hooks.
+  analyzerPlugins;
 
   /// The check of this rule on [repository].
   RepositoryCheck checkFor(Repository repository) => switch (this) {
@@ -91,6 +95,9 @@ enum RepositoryRule {
       Workspace.load(repository: repository),
     ),
     RepositoryRule.servicesKits => ServicesKitsCheck(
+      Workspace.load(repository: repository),
+    ),
+    RepositoryRule.analyzerPlugins => AnalyzerPluginsCheck(
       Workspace.load(repository: repository),
     ),
   };

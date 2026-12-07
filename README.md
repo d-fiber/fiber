@@ -124,7 +124,7 @@ A few things to know:
 
 ### Next to the app pubspec
 
-`app/analysis_options.yaml` turns on the lint rules of the repository and the [app_lints](packages/lints/app/README.md) plugin in one line:
+`app/analysis_options.yaml` turns on the lint rules of the repository and the [fiber_app_lints](fiber/app/doc/lints.md) plugin in one line:
 
 ```yaml
 include: package:fiber_app/lints.yaml
@@ -252,7 +252,7 @@ The clock is an internal service ([system_clock_service.dart](example/services/l
 
 ### 5. A provider
 
-Each screen is a feature: a folder of `lib/src/features/` with its view, its provider and a `widgets/` folder for the rest, and a domain with two screens gets a folder per screen, such as `lib/src/features/tasks/tasks/` and `lib/src/features/tasks/add_task/`. The provider is a `ProviderNotifier` over a plain state class, both in one file named after them. [tasks_provider.dart](example/app/lib/src/features/tasks/tasks/tasks_provider.dart) holds `TasksState` and `TasksProvider`: the provider gives the state the values of the task service when the screen opens, keeps the service in `final _tasks = Services.tasks.task;`, follows its streams and notifies only when a value really changed, and `TasksStateExtension` computes what the view shows. [add_task_provider.dart](example/app/lib/src/features/tasks/add_task/add_task_provider.dart) logs a refused form with `logan.warning`: a provider writes with the same `logan` as a service. It records no analytics itself: the capture records the taps and the screens, and a custom event is recorded by the service that knows it happened, as [sync_service_impl.dart](example/services/lib/src/cloud/sync_service_impl.dart) does for a skipped sync. The consent goes through a service too, [consent_service.dart](example/services/lib/src/privacy/consent_service.dart). The [app_lints](packages/lints/app/README.md#providers) rules check this layout. Of logan, the app only sees the writing: reading the logs belongs to the services.
+Each screen is a feature: a folder of `lib/src/features/` with its view, its provider and a `widgets/` folder for the rest, and a domain with two screens gets a folder per screen, such as `lib/src/features/tasks/tasks/` and `lib/src/features/tasks/add_task/`. The provider is a `ProviderNotifier` over a plain state class, both in one file named after them. [tasks_provider.dart](example/app/lib/src/features/tasks/tasks/tasks_provider.dart) holds `TasksState` and `TasksProvider`: the provider gives the state the values of the task service when the screen opens, keeps the service in `final _tasks = Services.tasks.task;`, follows its streams and notifies only when a value really changed, and `TasksStateExtension` computes what the view shows. [add_task_provider.dart](example/app/lib/src/features/tasks/add_task/add_task_provider.dart) logs a refused form with `logan.warning`: a provider writes with the same `logan` as a service. It records no analytics itself: the capture records the taps and the screens, and a custom event is recorded by the service that knows it happened, as [sync_service_impl.dart](example/services/lib/src/cloud/sync_service_impl.dart) does for a skipped sync. The consent goes through a service too, [consent_service.dart](example/services/lib/src/privacy/consent_service.dart). The [lint rules](fiber/app/doc/lints.md#providers) check this layout. Of logan, the app only sees the writing: reading the logs belongs to the services.
 
 ### 6. A screen
 
@@ -338,7 +338,7 @@ notifierTest<TasksProvider>(
 | [fiber_cli](fiber/cli/README.md) | The `fiber` command: creates a project, and runs its commands from any folder | `dart pub global activate` from git, or the executable of a release |
 | [provider](fiber/app/doc/provider.md) | MVVM state: a screen built once, only the `ProviderBuilder` parts rebuild; part of fiber_app, in `fiber/app/lib/src/provider` | fiber_app |
 | [provider testing](fiber/app/doc/provider.md#testing) | Notifier tests, rebuild expectations, monkey tests and performance budgets for provider | `package:fiber_app/testing.dart` |
-| [navigator](packages/app/gen/navigator/README.md) | Routes generated from `@NavigatorView` screens, typed navigation on `context.navigator` | fiber_app |
+| [navigator](fiber/app/doc/navigator.md) | Routes generated from `@NavigatorView` screens, typed navigation on `context.navigator` | fiber_app |
 | [format](packages/app/kit/format/README.md) | Dates, relative times, numbers, prices, durations and units in the language of the app | fiber_app |
 | [money](packages/app/kit/money/README.md) | `Money` and `Currency`: exact amounts in minor units | fiber_app through `format` |
 | [measure](packages/app/kit/measure/README.md) | `Length`, `Mass`, `Temperature`, `DataSize` and other typed measures: conversions, rounding to a step, parsing | fiber_app through `format` |
@@ -360,11 +360,11 @@ notifierTest<TasksProvider>(
 | [daemon](packages/services/daemon/README.md) | Network, battery, window and other device state, read by native code; a service reads it through the `daemon` getter of `ServiceImpl` | fiber_services, through service_core only |
 | [parity](packages/core/parity/README.md) | Value equality without code generation: `Parity` compares, hashes and prints a class from its `props`, deeply through collections, and a lint reports a field left out | both |
 | [network_image](packages/app/ui/network_image/README.md) | Images of URLs kept on the device for a time you choose, with the blurhash of each image | fiber_app |
-| [assets](packages/app/gen/assets/README.md) | Typed assets (`Assets.images.logo.image()`, `await Assets.data.products.get()`), fonts, shaders, Lottie animations, sounds and JSON read into a model, and a list of unused ones | `dart run fiber_app:assets` |
-| [strings](packages/app/gen/strings/README.md) | Translations from a CSV file, as typed getters (`S.common.next`) | `dart run fiber_app:strings` |
-| [app_lints](packages/lints/app/README.md) | Analyzer plugin with the rules of the app side of a Fiber project, and those of provider, like a `select` that misses what the builder reads | `package:fiber_app/lints.yaml` |
+| [assets](fiber/app/doc/assets.md) | Typed assets (`Assets.images.logo.image()`, `await Assets.data.products.get()`), fonts, shaders, Lottie animations, sounds and JSON read into a model, and a list of unused ones | `dart run fiber_app:assets` |
+| [strings](fiber/app/doc/strings.md) | Translations from a CSV file, as typed getters (`S.common.next`) | `dart run fiber_app:strings` |
+| [lints](fiber/app/doc/lints.md) | Analyzer plugin with the rules of the app side of a Fiber project, and those of provider, like a `select` that misses what the builder reads | `package:fiber_app/lints.yaml` |
 | [services_lints](packages/lints/services/README.md) | Analyzer plugin with the rules of the services side of a Fiber project | `package:fiber_services/lints.yaml` |
-| [common_lints](packages/lints/common/README.md) | The rules both plugins check, such as `prefer_arrow_body` | app_lints and services_lints |
+| [common_lints](packages/lints/common/README.md) | The rules both plugins check, such as `prefer_arrow_body` | fiber_app_lints and services_lints |
 | [provider_devtools](fiber/app/devtools/README.md) | The DevTools extension of provider: rebuild timeline, builders and notifiers, graph | ships inside fiber_app |
 
 The `provider` above is the state management of Fiber, not the `provider` package of pub.dev. An app of Fiber must not depend on pub.dev's `provider`: the names clash, and `fiber doctor` warns about it.
