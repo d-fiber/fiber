@@ -363,7 +363,7 @@ notifierTest<TasksProvider>(
 | [assets](fiber/app/doc/assets.md) | Typed assets (`Assets.images.logo.image()`, `await Assets.data.products.get()`), fonts, shaders, Lottie animations, sounds and JSON read into a model, and a list of unused ones | `dart run fiber_app:assets` |
 | [strings](fiber/app/doc/strings.md) | Translations from a CSV file, as typed getters (`S.common.next`) | `dart run fiber_app:strings` |
 | [lints](fiber/app/doc/lints.md) | Analyzer plugin with the rules of the app side of a Fiber project, and those of provider, like a `select` that misses what the builder reads | `package:fiber_app/lints.yaml` |
-| [services_lints](packages/lints/services/README.md) | Analyzer plugin with the rules of the services side of a Fiber project | `package:fiber_services/lints.yaml` |
+| [services_lints](fiber/services/lints/README.md) | Analyzer plugin with the rules of the services side of a Fiber project | `package:fiber_services/lints.yaml` |
 | [common_lints](packages/lints/common/README.md) | The rules both plugins check, such as `prefer_arrow_body` | fiber_app_lints and services_lints |
 | [provider_devtools](fiber/app/devtools/README.md) | The DevTools extension of provider: rebuild timeline, builders and notifiers, graph | ships inside fiber_app |
 
@@ -376,6 +376,7 @@ fiber/                     what a project uses
   app/                     fiber_app, the umbrella package of the app side, with provider, the state of the screens, and the capture of the analytics
     devtools/              fiber_provider_devtools: the source of the provider tab of DevTools
   services/                fiber_services, the umbrella package of the services side
+    lints/                 fiber_services_lints: the analyzer plugin of the services side
   cli/                     fiber_cli, the fiber command
 example/
   services/                the services of the example, on fiber_services alone
@@ -388,7 +389,7 @@ packages/                  the packages of Fiber, by family
     gen/                   assets, navigator, strings: what the generators write for the app
   data/                    database, preferences (fiber_preferences_d), logan (fiber_logan_d), network_media (fiber_network_media_d), jobs (fiber_jobs_d), analytika (fiber_analytika_d): what is stored on the device and how
   services/                core (fiber_service_core), daemon (fiber_daemon), jobs, analytika, preferences, json (fiber_json): what the services build on top
-  lints/                   common, app, services: the analyzer plugins
+  lints/                   common: the rules both analyzer plugins check
 tool/ci/                   the Dart scripts the CI runs (affected packages, rule checks, releases)
 .github/                   the workflows and the shared Flutter setup action
 analysis_options.yaml      the lint rules every package includes
