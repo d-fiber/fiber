@@ -161,14 +161,15 @@ import 'package:services/services.dart';
 
 import 'gen/app_routes.g.dart';
 
-Future<void> main() => runApp(
-  FiberApp(services: FiberServices.initialize, router: router),
-);
+Future<void> main() async {
+  await FiberServices.initialize();
+  await runApp(FiberApp(router: router));
+}
 ```
 
-`runApp` and `FiberApp` come from fiber_app, and `router` from the routes it generates. `FiberServices` is generated into your services package, and `services.dart` exports it. `runApp` starts the app in the order it needs. It first awaits `FiberServices.initialize`, which opens the encrypted database, starts the logs, the preferences, the analytics and the jobs, then creates your services, each after the services its constructor asks for. It then starts the app side: it loads `Format`, starts the capture of the analytics and makes every `AppRouter` report its screens to the logs and the analytics. Only then does it show the app. `FiberApp` creates your router on its first build, and builds `FiberWidgetsApp` inside an `AnalytikaRoot`, which records the sections, the scroll and the errors of each screen, with no code in the views.
+`runApp` and `FiberApp` come from fiber_app, and `router` from the routes it generates. `FiberServices` is generated into your services package, and `services.dart` exports it. The order is the job of `main`, and it matters. `FiberServices.initialize` comes first: it makes sure the Flutter binding exists, opens the encrypted database, starts the logs, the preferences, the analytics and the jobs, then creates your services, each after the services its constructor asks for. `runApp` then starts the app side: it loads `Format`, starts the capture of the analytics and makes every `AppRouter` report its screens to the logs and the analytics. Only then does it show the app. `FiberApp` creates your router on its first build, and builds `FiberWidgetsApp` inside an `AnalytikaRoot`, which records the sections, the scroll and the errors of each screen, with no code in the views.
 
-Both tell where they are with `isInitialized`, an `Observable<bool>` like every state of the repo: `FiberServices.isInitialized.value` reads it now, and `FiberApp.isInitialized.stream` follows it, `true` once `runApp` started the app side and `false` again after `FiberApp.dispose()`.
+The services tell where they are with `isInitialized`, an `Observable<bool>` like every state of the repo: `FiberServices.isInitialized.value` reads it now, and `FiberServices.isInitialized.stream` follows it. `FiberApp` is only the widget, with no static API. Keep the services first: the first screen reads them, and the getters of `Services` throw until they run. Started late, the app side loses nothing, since the capture and the logs keep what they record in memory until the services open.
 
 ## A guided tour
 

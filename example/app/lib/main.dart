@@ -35,11 +35,13 @@ import 'gen/strings.g.dart';
 
 final ThemeData _theme = ThemeData(colorSchemeSeed: Colors.indigo);
 
-Future<void> main() => runApp(app());
+Future<void> main() async {
+  await FiberServices.initialize();
+  await runApp(app());
+}
 
 FiberApp app() {
   return FiberApp(
-    services: FiberServices.initialize,
     router: router,
     identity: FiberAppIdentity(onGenerateTitle: (_) => S.common.tasks),
     localization: const FiberLocalization(

@@ -50,7 +50,7 @@ void main() {
     expect(find.text('${S.tasks.openTotal}: €0.00'), findsOneWidget);
     expect(find.text('${S.tasks.budget}: €50.00'), findsOneWidget);
     expect(FiberServices.isInitialized.value, isTrue);
-    expect(FiberApp.isInitialized.value, isTrue);
+    expect(AnalytikaCapture.isRunning.value, isTrue);
   });
 
   testWidgets('a task added through the form is listed, priced and stored', (
@@ -234,7 +234,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(FiberServices.isInitialized.value, isFalse);
-    expect(FiberApp.isInitialized.value, isTrue);
+    expect(AnalytikaCapture.isRunning.value, isTrue);
     expect(find.text(S.tasks.empty), findsOneWidget);
   });
 }

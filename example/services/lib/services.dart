@@ -36,9 +36,10 @@
 /// module stay inside this package.
 ///
 /// ```dart
-/// Future<void> main() => runApp(
-///   FiberApp(services: FiberServices.initialize, router: router),
-/// );
+/// Future<void> main() async {
+///   await FiberServices.initialize();
+///   await runApp(FiberApp(router: router));
+/// }
 /// ```
 library;
 
