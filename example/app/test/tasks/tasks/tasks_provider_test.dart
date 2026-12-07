@@ -62,7 +62,7 @@ void main() {
     act: (_) async {
       await service.add(
         title: 'Buy flowers',
-        cost: const Money.minor(minorUnits: 1200, currency: Currency.eur),
+        cost: const Cost(minorUnits: 1200, currencyCode: 'EUR'),
       );
       await pumpEventQueue();
     },
@@ -95,7 +95,7 @@ void main() {
     taskNamed(
       title: 'Buy a bike',
       id: 1,
-      cost: const Money.minor(minorUnits: 30000, currency: Currency.eur),
+      cost: const Cost(minorUnits: 30000, currencyCode: 'EUR'),
     ),
   ]);
   notifierTest<TasksProvider>(
@@ -109,16 +109,16 @@ void main() {
     taskNamed(
       title: 'Buy a bike',
       id: 1,
-      cost: const Money.minor(minorUnits: 30000, currency: Currency.eur),
+      cost: const Cost(minorUnits: 30000, currencyCode: 'EUR'),
     ),
   ]);
   notifierTest<TasksProvider>(
     'a raised budget notifies once and ends the overrun',
     build: () => withFakes(tasks: raised, build: TasksProvider.new),
     act: (_) async {
-      raised.storedBudget.value = const Money.minor(
+      raised.storedBudget.value = const Cost(
         minorUnits: 50000,
-        currency: Currency.eur,
+        currencyCode: 'EUR',
       );
       await pumpEventQueue();
     },

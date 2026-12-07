@@ -29,6 +29,8 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
+import '../tasks/cost.dart';
+
 /// The preferences of the app, loaded by `FiberServices.initialize()`
 /// before the `init()` of the first service.
 ///
@@ -59,30 +61,29 @@ abstract final class AppPreferences {
   ///
   /// It is kept as JSON with its minor units and its currency code, so a
   /// budget in another currency keeps its own decimals.
-  static final PreferenceObject<Money> budget = PreferenceObject(
+  static final PreferenceObject<Cost> budget = PreferenceObject(
     key: 'budget',
-    defaultValue: const Money.minor(minorUnits: 5000, currency: Currency.eur),
-    toJson: _moneyToJson,
-    fromJson: _moneyFromJson,
+    defaultValue: const Cost(minorUnits: 5000, currencyCode: 'EUR'),
+    toJson: _costToJson,
+    fromJson: _costFromJson,
   );
   static const String _minorUnitsKey = 'minor_units';
   static const String _currencyKey = 'currency';
 
-  static Object? _moneyToJson(Money money) => <String, Object>{
-    _minorUnitsKey: money.minorUnits,
-    _currencyKey: money.currency.code,
+  static Object? _costToJson(Cost cost) => <String, Object>{
+    _minorUnitsKey: cost.minorUnits,
+    _currencyKey: cost.currencyCode,
   };
 
-  static Money _moneyFromJson(Object json) {
+  static Cost _costFromJson(Object json) {
     if (json is! Map<String, Object?>) {
       throw const FormatException('A budget is a JSON object.');
     }
     final minorUnits = json[_minorUnitsKey];
     final code = json[_currencyKey];
-    final currency = code is String ? Currency.ofCode(code) : null;
-    if (minorUnits is! int || currency == null) {
+    if (minorUnits is! int || code is! String) {
       throw FormatException('No budget in $json.');
     }
-    return Money.minor(minorUnits: minorUnits, currency: currency);
+    return Cost(minorUnits: minorUnits, currencyCode: code);
   }
 }

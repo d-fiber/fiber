@@ -31,6 +31,7 @@ import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
 import '../../../../gen/app_routes.g.dart';
+import '../../../common/cost_money.dart';
 
 enum TasksAction {
   openSettings(AnalytikaId('open_settings')),
@@ -63,8 +64,8 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
         TasksState(
           tasks: Services.tasks.task.tasks.value,
           showDone: Services.tasks.task.showDone.value,
-          openTotal: Services.tasks.task.openTotal,
-          budget: Services.tasks.task.budget.value,
+          openTotal: Services.tasks.task.openTotal.toMoney(),
+          budget: Services.tasks.task.budget.value.toMoney(),
         ),
       ) {
     _tasks.tasks.stream.listen(_onTasks).store(this);
@@ -91,7 +92,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     if (listEquals(tasks, state._tasks)) return;
     state
       .._tasks = tasks
-      ..openTotal = _tasks.openTotal;
+      ..openTotal = _tasks.openTotal.toMoney();
     notifyListeners();
   }
 
@@ -101,11 +102,12 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     notifyListeners();
   }
 
-  void _onBudget(Money budget) {
-    if (budget == state.budget) return;
+  void _onBudget(Cost budget) {
+    final money = budget.toMoney();
+    if (money == state.budget) return;
     state
-      ..budget = budget
-      ..openTotal = _tasks.openTotal;
+      ..budget = money
+      ..openTotal = _tasks.openTotal.toMoney();
     notifyListeners();
   }
 }

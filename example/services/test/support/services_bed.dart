@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/testing.dart';
 import 'package:services/services.dart';
 
@@ -99,7 +98,7 @@ List<AnalytikaEventName> trackedEvents() => Analytika.events
     .toList();
 
 /// Two euros and fifty cents.
-const Money bread = Money.minor(minorUnits: 250, currency: Currency.eur);
+const Cost bread = Cost(minorUnits: 250, currencyCode: 'EUR');
 
 /// Twelve euros.
-const Money flowers = Money.minor(minorUnits: 1200, currency: Currency.eur);
+const Cost flowers = Cost(minorUnits: 1200, currencyCode: 'EUR');

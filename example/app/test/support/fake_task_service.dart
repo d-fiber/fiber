@@ -33,8 +33,8 @@ import 'package:services/services.dart';
 final class FakeTaskService implements TaskService {
   final ObservableValue<List<Task>> storedTasks;
   final ObservableBoolean _showDone = ObservableBoolean(true);
-  final ObservableValue<Money> storedBudget = ObservableValue<Money>(
-    value: const Money.minor(minorUnits: 5000, currency: Currency.eur),
+  final ObservableValue<Cost> storedBudget = ObservableValue<Cost>(
+    value: const Cost(minorUnits: 5000, currencyCode: 'EUR'),
   );
   final List<String> addedTitles = <String>[];
 
@@ -48,22 +48,21 @@ final class FakeTaskService implements TaskService {
   Observable<bool> get showDone => _showDone.asObservable();
 
   @override
-  Observable<Money> get budget => storedBudget.asObservable();
+  Observable<Cost> get budget => storedBudget.asObservable();
 
   @override
-  Money get openTotal => Money.sum(
-    amounts: <Money>[
-      for (final task in storedTasks.value)
-        if (!task.isDone) task.cost,
-    ],
-    currency: Currency.eur,
+  Cost get openTotal => Cost(
+    minorUnits: storedTasks.value
+        .where((task) => !task.isDone)
+        .fold(0, (total, task) => total + task.cost.minorUnits),
+    currencyCode: storedBudget.value.currencyCode,
   );
 
   @override
   List<Task> changedSince(DateTime? since) => storedTasks.value;
 
   @override
-  Future<Task> add({required String title, required Money cost}) async {
+  Future<Task> add({required String title, required Cost cost}) async {
     addedTitles.add(title);
     final task = taskNamed(
       title: title,
@@ -101,7 +100,7 @@ final class FakeTaskService implements TaskService {
 Task taskNamed({
   required String title,
   required int id,
-  Money cost = const Money.minor(minorUnits: 250, currency: Currency.eur),
+  Cost cost = const Cost(minorUnits: 250, currencyCode: 'EUR'),
   bool isDone = false,
 }) => Task(
   id: TaskId(id),

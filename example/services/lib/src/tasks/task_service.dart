@@ -29,6 +29,7 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
+import 'cost.dart';
 import 'task.dart';
 import 'task_id.dart';
 import 'task_title_empty_error.dart';
@@ -41,7 +42,7 @@ import 'task_title_empty_error.dart';
 /// ```dart
 /// final task = await Services.tasks.task.add(
 ///   title: 'Buy bread',
-///   cost: const Money.minor(minorUnits: 250, currency: Currency.eur),
+///   cost: const Cost(minorUnits: 250, currencyCode: 'EUR'),
 /// );
 /// await Services.tasks.task.toggle(task.id);
 /// ```
@@ -53,10 +54,10 @@ abstract interface class TaskService {
   Observable<bool> get showDone;
 
   /// The budget the open tasks are compared with.
-  Observable<Money> get budget;
+  Observable<Cost> get budget;
 
-  /// What the open tasks cost together, in the currency of [budget].
-  Money get openTotal;
+  /// What the open tasks in the currency of [budget] cost together.
+  Cost get openTotal;
 
   /// The tasks that changed after [since], every task when [since] is
   /// `null`.
@@ -65,7 +66,7 @@ abstract interface class TaskService {
   /// Adds an open task named [title] that costs [cost], and returns it.
   ///
   /// Throws a [TaskTitleEmptyError] when [title] holds only spaces.
-  Future<Task> add({required String title, required Money cost});
+  Future<Task> add({required String title, required Cost cost});
 
   /// Marks the task [id] as done when it is open, and open again when it
   /// is done. Does nothing for a task that no longer exists.

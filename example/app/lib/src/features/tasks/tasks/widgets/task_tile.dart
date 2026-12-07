@@ -31,6 +31,7 @@ import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
 import '../../../../../gen/strings.g.dart';
+import '../../../../common/cost_money.dart';
 
 final class TaskTile extends StatelessWidget {
   final Task task;
@@ -51,7 +52,7 @@ final class TaskTile extends StatelessWidget {
       value: task.isDone,
       onChanged: (_) => onToggle(),
       title: Text(task.title),
-      subtitle: Text(Format.currency.format(money: task.cost)),
+      subtitle: Text(Format.currency.format(money: task.cost.toMoney())),
       secondary: IconButton(
         tooltip: S.tasks.remove,
         onPressed: onRemove,

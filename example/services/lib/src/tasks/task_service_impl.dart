@@ -32,6 +32,7 @@ import 'package:fiber_services/fiber_services.dart';
 import '../../database.tables.g.dart';
 import '../clock/clock_service.dart';
 import '../settings/app_preferences.dart';
+import 'cost.dart';
 import 'task.dart';
 import 'task_added.dart';
 import 'task_completed.dart';
@@ -61,15 +62,19 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   Observable<bool> get showDone => AppPreferences.showDone;
 
   @override
-  Observable<Money> get budget => AppPreferences.budget;
+  Observable<Cost> get budget => AppPreferences.budget;
 
   @override
-  Money get openTotal => Money.sum(
-    amounts: _tasks.value
-        .where((task) => !task.isDone)
-        .map((task) => task.cost),
-    currency: AppPreferences.budget.value.currency,
-  );
+  Cost get openTotal {
+    final currencyCode = AppPreferences.budget.value.currencyCode;
+    var minorUnits = 0;
+    for (final task in _tasks.value) {
+      if (!task.isDone && task.cost.currencyCode == currencyCode) {
+        minorUnits += task.cost.minorUnits;
+      }
+    }
+    return Cost(minorUnits: minorUnits, currencyCode: currencyCode);
+  }
 
   /// Opens the table of the tasks and reads them, so the first screen
   /// shows them without waiting.
@@ -92,7 +97,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   }
 
   @override
-  Future<Task> add({required String title, required Money cost}) async {
+  Future<Task> add({required String title, required Cost cost}) async {
     final trimmed = title.trim();
     if (trimmed.isEmpty) {
       throw TaskTitleEmptyError();
@@ -103,7 +108,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
           TaskRowDraft(
             title: trimmed,
             costMinorUnits: cost.minorUnits,
-            costCurrency: cost.currency.code,
+            costCurrency: cost.currencyCode,
             createdAt: now,
             updatedAt: now,
           ),
@@ -164,10 +169,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   static Task _taskOf(TaskRow row) => Task(
     id: row.id,
     title: row.title,
-    cost: Money.minor(
-      minorUnits: row.costMinorUnits,
-      currency: Currency.ofCode(row.costCurrency) ?? Currency.eur,
-    ),
+    cost: Cost(minorUnits: row.costMinorUnits, currencyCode: row.costCurrency),
     isDone: row.isDone,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

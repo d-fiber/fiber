@@ -35,6 +35,7 @@ import 'package:caleb_ci/src/checks/finding.dart';
 import 'package:caleb_ci/src/checks/header_check.dart';
 import 'package:caleb_ci/src/checks/inner_packages_check.dart';
 import 'package:caleb_ci/src/checks/record_check.dart';
+import 'package:caleb_ci/src/checks/services_kits_check.dart';
 import 'package:caleb_ci/src/checks/shared_version_check.dart';
 import 'package:caleb_ci/src/checks/version_check.dart';
 import 'package:caleb_ci/src/github.dart';
@@ -63,7 +64,10 @@ enum RepositoryRule {
   innerPackages,
 
   /// Only `fiber_service_core` declares `fiber_daemon`.
-  daemonDependents;
+  daemonDependents,
+
+  /// No package of the services side declares a kit of the app.
+  servicesKits;
 
   /// The check of this rule on [repository].
   RepositoryCheck checkFor(Repository repository) => switch (this) {
@@ -84,6 +88,9 @@ enum RepositoryRule {
       workspace: Workspace.load(repository: repository),
     ),
     RepositoryRule.daemonDependents => DaemonDependentsCheck(
+      Workspace.load(repository: repository),
+    ),
+    RepositoryRule.servicesKits => ServicesKitsCheck(
       Workspace.load(repository: repository),
     ),
   };

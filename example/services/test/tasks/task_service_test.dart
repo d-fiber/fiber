@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/testing.dart';
 import 'package:services/services.dart';
 import 'package:services/src/tasks/task_added.dart';
@@ -47,9 +46,9 @@ void main() {
     expect(service.tasks.value, isEmpty);
     expect(
       service.budget.value,
-      const Money.minor(minorUnits: 5000, currency: Currency.eur),
+      const Cost(minorUnits: 5000, currencyCode: 'EUR'),
     );
-    expect(service.openTotal, const Money.zero(Currency.eur));
+    expect(service.openTotal, const Cost(minorUnits: 0, currencyCode: 'EUR'));
     expect(loggedMessages(), contains('0 tasks loaded.'));
   });
 
@@ -141,10 +140,23 @@ void main() {
     await service.toggle(done.id);
 
     // Assert
-    expect(
-      service.openTotal,
-      const Money.minor(minorUnits: 500, currency: Currency.eur),
+    expect(service.openTotal, const Cost(minorUnits: 500, currencyCode: 'EUR'));
+  });
+
+  test('the open total leaves out a task in another currency', () async {
+    // Arrange
+    await startServices();
+    final service = Services.tasks.task;
+    await service.add(title: 'Buy bread', cost: bread);
+
+    // Act
+    await service.add(
+      title: 'Buy chocolate',
+      cost: const Cost(minorUnits: 700, currencyCode: 'CHF'),
     );
+
+    // Assert
+    expect(service.openTotal, bread);
   });
 
   test('removing a task deletes its row', () async {
@@ -185,7 +197,7 @@ void main() {
     // Assert
     expect(
       Services.tasks.task.budget.value,
-      const Money.minor(minorUnits: 9900, currency: Currency.chf),
+      const Cost(minorUnits: 9900, currencyCode: 'CHF'),
     );
   });
 

@@ -39,6 +39,7 @@ There is no `dev_dependencies` section. `dart run fiber_app:assets` wrote the `a
 | `lib/src/features/tasks/add_task/add_task_provider.dart` | A form checked in the provider, with `logan.warning`. The provider records no analytics: the capture records the taps, and the services record the events |
 | `lib/src/features/settings/widgets/sync_result_tile.dart` | The result of the last sync, a sealed class switched over, in the `widgets/` folder of its feature |
 | `lib/src/features/settings/settings_provider.dart` | A sync asked from the screen, a sealed result switched over, and the consent to the analytics, read and set through `Services.privacy.consent` |
+| `lib/src/common/cost_money.dart` | The `Cost` of the services turned into the `Money` the screens write and compare, and back: the services hold plain values, the kits belong to the app |
 | `lib/src/common/strings.csv` | The texts, one row per string and one column per language. It stays there: the lints report a CSV file anywhere else |
 
 ## Generate

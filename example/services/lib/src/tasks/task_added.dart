@@ -29,6 +29,8 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
+import 'cost.dart';
+
 /// A task was added, with its cost, never its title, which may say
 /// something personal.
 final class TaskAdded extends AnalytikaEvent {
@@ -36,7 +38,7 @@ final class TaskAdded extends AnalytikaEvent {
   static const AnalytikaEventName eventName = AnalytikaEventName('task_added');
 
   /// What the task costs.
-  final Money cost;
+  final Cost cost;
 
   /// A task that costs [cost].
   const TaskAdded(this.cost);
@@ -47,6 +49,6 @@ final class TaskAdded extends AnalytikaEvent {
   @override
   Map<String, Object?> toJson() => <String, Object?>{
     'cost_minor_units': cost.minorUnits,
-    'cost_currency': cost.currency.code,
+    'cost_currency': cost.currencyCode,
   };
 }

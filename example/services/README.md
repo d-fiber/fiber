@@ -21,11 +21,11 @@ That is all: the build and test tools come through `fiber_services`. The `path:`
 
 | File | What it shows |
 | --- | --- |
-| `lib/src/settings/app_preferences.dart` | Typed preferences: a `PreferenceBoolean`, a `PreferenceDateTimeOrNull`, and a `PreferenceObject<Money>` stored as JSON |
+| `lib/src/settings/app_preferences.dart` | Typed preferences: a `PreferenceBoolean`, a `PreferenceDateTimeOrNull`, and a `PreferenceObject<Cost>` stored as JSON |
 | `lib/src/tasks/task_row.dart` | A `@Table(name: 'items')` model: the row of a task, which gets a typed table in `lib/database.tables.g.dart` |
 | `lib/src/tasks/task_service.dart` | The interface the app reads as `Services.tasks.task` |
 | `lib/src/tasks/task_service_impl.dart` | A `@Service()` that opens the generated `ServicesTables` in `init()`, reads and writes the tasks through its typed table with no SQL written by hand, closes it in `dispose()`, logs with `logan` and records with `analytika` |
-| `lib/src/tasks/task.dart`, `task_id.dart` | The model the app sees, with an extension type for its id and `Money` for its cost |
+| `lib/src/tasks/task.dart`, `task_id.dart`, `cost.dart` | The model the app sees, with an extension type for its id and a `Cost` for its cost: the minor units and the currency code, since the services reach no `Money`, which belongs to the app |
 | `lib/src/tasks/task_added.dart`, `task_completed.dart` | Typed `AnalytikaEvent`s, which keep the cost and never the title |
 | `lib/src/cloud/sync_service_impl.dart` | A service that needs two others in its constructor, reads the network of the device through `daemon`, and records each skipped sync with `analytika.track(TasksSyncSkipped(reason))` |
 | `lib/src/cloud/sync_result.dart` | A sealed result: `SyncDone` or `SyncSkipped` with a reason |

@@ -32,6 +32,7 @@ import 'package:services/services.dart';
 
 import '../../../../gen/app_routes.g.dart';
 import '../../../../gen/strings.g.dart';
+import '../../../common/cost_money.dart';
 
 enum AddTaskError { emptyTitle, invalidCost }
 
@@ -46,7 +47,7 @@ final class AddTaskProvider extends ProviderNotifier<AddTaskState> {
 
   AddTaskProvider() : super(AddTaskState());
 
-  Currency get currency => _tasks.budget.value.currency;
+  Currency get currency => _tasks.budget.value.toMoney().currency;
 
   void setTitle(String title) {
     state._title = title;
@@ -68,7 +69,7 @@ final class AddTaskProvider extends ProviderNotifier<AddTaskState> {
       _refuse(AddTaskError.invalidCost);
       return;
     }
-    await _tasks.add(title: state._title, cost: cost);
+    await _tasks.add(title: state._title, cost: cost.toCost());
     if (context.mounted) {
       context.navigator.pop();
     }

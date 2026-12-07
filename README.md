@@ -182,7 +182,7 @@ The example is a task app: a list of tasks with a cost, a budget, and a sync tha
 
 ### 1. Preferences
 
-Preferences are declared once, typed, and loaded by `FiberServices.initialize()` before the first service starts. [app_preferences.dart](example/services/lib/src/settings/app_preferences.dart) has a `PreferenceBoolean`, a `PreferenceDateTimeOrNull`, and a `PreferenceObject<Money>` for the budget:
+Preferences are declared once, typed, and loaded by `FiberServices.initialize()` before the first service starts. [app_preferences.dart](example/services/lib/src/settings/app_preferences.dart) has a `PreferenceBoolean`, a `PreferenceDateTimeOrNull`, and a `PreferenceObject<Cost>` for the budget, a `Cost` being the minor units and the currency code the services keep, which the app turns into `Money`:
 
 ```dart
 static final PreferenceBoolean showDone = PreferenceBoolean(
@@ -238,7 +238,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
 }
 ```
 
-The file lives in `lib/src/tasks/`, so the app reads it as `Services.tasks.task`. `logan` and `analytika` are getters of `ServiceImpl`: nothing to inject. Each change is recorded with a small typed event, such as [TaskAdded](example/services/lib/src/tasks/task_added.dart), which keeps the `Money` of the cost and never the title.
+The file lives in `lib/src/tasks/`, so the app reads it as `Services.tasks.task`. `logan` and `analytika` are getters of `ServiceImpl`: nothing to inject. Each change is recorded with a small typed event, such as [TaskAdded](example/services/lib/src/tasks/task_added.dart), which keeps the `Cost` of the task and never the title.
 
 ### 3. Services that need services
 
@@ -340,7 +340,7 @@ notifierTest<TasksProvider>(
 | [provider testing](packages/app/provider/README.md#testing) | Notifier tests, rebuild expectations, monkey tests and performance budgets for provider, in `package:fiber_provider/testing.dart` | `package:fiber_app/testing.dart` |
 | [navigator](packages/app/gen/navigator/README.md) | Routes generated from `@NavigatorView` screens, typed navigation on `context.navigator` | fiber_app |
 | [format](packages/app/kit/format/README.md) | Dates, relative times, numbers, prices, durations and units in the language of the app | fiber_app |
-| [money](packages/app/kit/money/README.md) | `Money` and `Currency`: exact amounts in minor units | fiber_services, and fiber_app through `format` |
+| [money](packages/app/kit/money/README.md) | `Money` and `Currency`: exact amounts in minor units | fiber_app through `format` |
 | [measure](packages/app/kit/measure/README.md) | `Length`, `Mass`, `Temperature`, `DataSize` and other typed measures: conversions, rounding to a step, parsing | fiber_app through `format` |
 | [common_kit](packages/app/kit/common/README.md) | What format, measure and money share: `TaggedLanguage`, `LocaleTag`, exact rounding and sharing, and the download of CLDR for their generators | never directly: through format, money and measure |
 | [service_core](packages/services/core/README.md) | Services generated from `@Service` classes | fiber_services |
@@ -399,17 +399,17 @@ analysis_options.yaml      the lint rules every package includes
 
 Each folder of `packages/` is a family: the packages that do the same kind of work. A package that writes code goes in `gen/`, an analyzer plugin in `lints/`, a DevTools extension in `devtools/`, named after the package it inspects. Apart from `app/`, the folders say nothing of the side that uses a package: the umbrellas do, by what they export.
 
-`app/` groups what is written for the app side: `provider`, and the `kit/` and `ui/` families. It is not a strict wall: `money` and `measure` are plain Dart values, so fiber_services exports them too, and `database` depends on `money` to store amounts.
+`app/` groups what is written for the app side: `provider`, and the `kit/` and `ui/` families. The services side never depends on `kit/`: fiber_services exports neither money nor measure, and a service keeps an amount or a measure in plain values, which the app turns into `Money` or a measure to write them. `dart run bin/check_services_kits.dart`, from `tool/ci`, fails when fiber_services, the services of the example or a package of `core/`, `data/` or `services/` declares format, money, measure or common_kit.
 
 Packages depend on each other through `path:`, so a change is seen everywhere at once. The example does too, so the CI always tests it against the code of the same commit.
 
-A family is not a layer: a package may depend on a package of any other family, as long as no dependency loops back. logan, in `core/`, builds on `observable` and `parity` of `core/` and on `database` and `logan_d` of `data/`: `logan_d` holds its tables and their SQL, and logan the logs themselves. None of those, nor `money`, which `database` uses, can ever depend on logan. Nothing in the CI checks it yet: keep it in mind when a building block wants to log.
+A family is not a layer: a package may depend on a package of any other family, as long as no dependency loops back. logan, in `core/`, builds on `observable` and `parity` of `core/` and on `database` and `logan_d` of `data/`: `logan_d` holds its tables and their SQL, and logan the logs themselves. None of those can ever depend on logan. Nothing in the CI checks it yet: keep it in mind when a building block wants to log.
 
 The device is the one exception with a rule of its own: only service_core depends on `daemon`, in `services/`. A service reads the device through the `daemon` getter of `ServiceImpl`. logan, analytika and jobs declare what they need of it in an interface of their own (`LoganDeviceSource`, `AnalytikaDeviceSource`, `JobRequirements`), which service_core fills from daemon at `FiberServices.initialize()`, so nothing in `core/` or `data/` points back up to `services/`. `dart run bin/check_daemon_dependents.dart`, from `tool/ci`, fails when another package declares it.
 
 ## CI and releases
 
-The CI lives in `.github/workflows` and runs its logic from the Dart scripts in `tool/ci`. On a pull request, it tests each changed package and every package that depends on it: a change in `observable` also tests `fiber_services`, `example/services` and `example/app`. Each package is formatted, analyzed with `--fatal-infos` and tested with coverage, and its generated files must be up to date: the CI runs `fiber_services:build` in the services, and `fiber_app:build`, `strings` and `assets` in the app, then fails on any difference. The repository rules (the Fiber header, no comments in YAML, JSON and native files, no records, versions matching their CHANGELOG, daemon declared by service_core alone) run locally with `dart run bin/check_all.dart` from `tool/ci`.
+The CI lives in `.github/workflows` and runs its logic from the Dart scripts in `tool/ci`. On a pull request, it tests each changed package and every package that depends on it: a change in `observable` also tests `fiber_services`, `example/services` and `example/app`. Each package is formatted, analyzed with `--fatal-infos` and tested with coverage, and its generated files must be up to date: the CI runs `fiber_services:build` in the services, and `fiber_app:build`, `strings` and `assets` in the app, then fails on any difference. The repository rules (the Fiber header, no comments in YAML, JSON and native files, no records, versions matching their CHANGELOG, daemon declared by service_core alone, no kit of the app on the services side) run locally with `dart run bin/check_all.dart` from `tool/ci`.
 
 The CI runs on the Flutter version pinned in `.github/actions/setup-flutter/action.yml`. Its weekly run uses the latest stable release instead, to catch the next Flutter before it breaks anyone. `main` only changes through a pull request whose **CI result** passed, and only the maintainer merges: see [CONTRIBUTING.md](CONTRIBUTING.md).
 

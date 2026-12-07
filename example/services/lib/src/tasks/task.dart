@@ -29,6 +29,7 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
+import 'cost.dart';
 import 'task_id.dart';
 
 /// A task of the user, as the database keeps it.
@@ -44,7 +45,7 @@ final class Task with Parity {
   final String title;
 
   /// What the task costs, zero when it costs nothing.
-  final Money cost;
+  final Cost cost;
 
   /// Whether the user marked this task as done.
   final bool isDone;
