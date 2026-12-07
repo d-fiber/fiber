@@ -349,7 +349,6 @@ notifierTest<TasksProvider>(
 | [logan](packages/core/logan/README.md) | Encrypted logs, one run per launch, exported as JSON | fiber_services, and fiber_app for the writing only |
 | [logan_d](packages/data/logan/README.md) | The tables of the logs and the objects that read and write them, for logan alone | fiber_services, through logan |
 | [jobs](packages/services/jobs/README.md) | A persistent, typed job queue: `@Job` tasks run by priority with retries, requirements, dependencies, unique keys and periodic jobs | fiber_services |
-| [jobs_d](packages/data/jobs/README.md) | The tables of the jobs in the encrypted database, the values they keep, and their DAO | fiber_services, through jobs |
 | [analytika](packages/services/analytika/README.md) | Local, encrypted analytics: runs and their device, sessions, screens and their sections, taps, events, only with consent; their reads, reports, deletes and export | fiber_services, and fiber_app for the capture, which exports none of it |
 | [analytika capture](fiber/app/doc/analytika.md) | The capture of the analytics from the UI: taps, rage taps, scrolls, focus, screens and sections, written through analytika; part of fiber_app, in `fiber/app/lib/src/analytika` | fiber_app |
 | [analytika_d](packages/data/analytika/README.md) | The tables of the analytics in the encrypted database, the values they keep, and one DAO per family of tables | fiber_services, through analytika, and fiber_app, for the names the capture takes |
@@ -387,7 +386,7 @@ packages/                  the packages of Fiber, by family
     kit/                   format, measure, money: typed values of the business, and common (fiber_common_kit): what the three share
     ui/                    network_image: what the screens show
     gen/                   assets, navigator, strings: what the generators write for the app
-  data/                    database, preferences (fiber_preferences_d), logan (fiber_logan_d), network_media (fiber_network_media_d), jobs (fiber_jobs_d), analytika (fiber_analytika_d): what is stored on the device and how
+  data/                    database, preferences (fiber_preferences_d), logan (fiber_logan_d), network_media (fiber_network_media_d), analytika (fiber_analytika_d): what is stored on the device and how
   services/                core (fiber_service_core), daemon (fiber_daemon), jobs, analytika, preferences, json (fiber_json): what the services build on top
   lints/                   common: the rules both analyzer plugins check
 tool/ci/                   the Dart scripts the CI runs (affected packages, rule checks, releases)
