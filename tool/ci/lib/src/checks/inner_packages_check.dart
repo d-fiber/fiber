@@ -70,7 +70,7 @@ final class InnerPackagesCheck implements RepositoryCheck {
     required this.workspace,
     this.listFiles = const <String>[
       'fiber/cli/lib/src/project/layout/fiber_inner_packages.dart',
-      'packages/lints/common/lib/src/rules/imports/import_through_umbrella.dart',
+      'packages/lint_foundation/lib/src/rules/imports/import_through_umbrella.dart',
     ],
   });
 

@@ -33,7 +33,7 @@ import 'package:caleb_ci/src/checks/check_runner.dart';
 
 /// Checks that only `fiber_app`, `fiber_services` and the packages of
 /// `packages/` declare a package of `packages/`, and that the lists of those
-/// packages in the CLI and in common_lints match the folder.
+/// packages in the CLI and in fiber_lint_foundation match the folder.
 ///
 /// Exits with 1 when the rule is broken, after printing each place.
 ///
