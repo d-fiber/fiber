@@ -29,58 +29,47 @@
 
 import 'package:caleb_ci/src/checks/finding.dart';
 import 'package:caleb_ci/src/repository.dart';
-import 'package:caleb_ci/src/workspace/pubspec.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 
-/// Checks that only `fiber_service_core` declares `fiber_daemon`, besides
-/// the example of daemon itself.
+/// Checks that only `fiber_service_core` is a Flutter plugin, the one
+/// package with native code.
 ///
-/// The device is read in one place: a service reaches it through the
-/// `daemon` getter of `ServiceImpl`, and logan, analytika and jobs get what
-/// they need of it through an interface they own, which service_core fills
-/// from daemon when the services start. A package that declared daemon
-/// directly would read the device behind the back of the services, and a
-/// package of `core/` or `data/` would point an arrow back up to
-/// `services/`.
+/// The device is read in one place: the native code of service_core, which
+/// a service reaches through the `daemon` getter of `ServiceImpl`. logan,
+/// analytika and jobs get what they need of it through an interface they
+/// own, which service_core fills when the services start. Another package
+/// with native code would read the device behind the back of the services,
+/// and would have to ship on Android, iOS, macOS, Windows and Linux on its
+/// own.
 ///
 /// ```dart
-/// final check = DaemonDependentsCheck(Workspace.load(repository: repository));
-/// check.run(repository); // empty while only service_core declares daemon
+/// final check = NativePluginsCheck(Workspace.load(repository: repository));
+/// check.run(repository); // empty while only service_core is a plugin
 /// ```
-final class DaemonDependentsCheck implements RepositoryCheck {
+final class NativePluginsCheck implements RepositoryCheck {
   /// The packages of the repository.
   final Workspace workspace;
 
-  /// The package that reads the device.
-  static const String daemon = 'fiber_daemon';
-
-  /// The only packages that may declare [daemon].
-  static const List<String> dependents = <String>['fiber_service_core'];
+  /// The only packages that may declare platforms under `flutter: plugin:`.
+  static const List<String> owners = <String>['fiber_service_core'];
 
   /// A check of [workspace].
-  const DaemonDependentsCheck(this.workspace);
+  const NativePluginsCheck(this.workspace);
 
   @override
-  String get name => 'Only service_core depends on daemon';
+  String get name => 'Only service_core has native code';
 
   @override
   List<Finding> run(Repository repository) => <Finding>[
     for (final package in workspace.packages)
-      if (package.name != daemon && !dependents.contains(package.name))
-        for (final pubspec in <Pubspec>[package.pubspec, ?package.example])
-          ..._declarations(pubspec),
-  ];
-
-  List<Finding> _declarations(Pubspec pubspec) => <Finding>[
-    for (final dependency in pubspec.dependencies)
-      if (dependency.name == daemon)
+      if (package.pubspec.isPlugin && !owners.contains(package.name))
         Finding(
-          path: '${pubspec.directory}/pubspec.yaml',
+          path: '${package.pubspec.directory}/pubspec.yaml',
           message:
-              '${dependency.section.key} declares $daemon, which only '
-              '${dependents.join(', ')} declares: take what the device '
-              'tells through an interface of this package, which '
-              'service_core fills from daemon.',
+              'flutter: plugin: declares the platforms '
+              '${package.pubspec.pluginPlatforms.join(', ')}, which only '
+              '${owners.join(', ')} declares: read the device through the '
+              'native code of service_core.',
         ),
   ];
 }

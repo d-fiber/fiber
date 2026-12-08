@@ -31,15 +31,15 @@ import 'dart:io';
 
 import 'package:caleb_ci/src/checks/check_runner.dart';
 
-/// Checks that only `fiber_service_core` declares `fiber_daemon`, so that
-/// the device is read through the services alone.
+/// Checks that only `fiber_service_core` is a Flutter plugin, so that the
+/// device is read by its native code alone.
 ///
 /// Exits with 1 when the rule is broken, after printing each pubspec that
-/// declares it.
+/// declares platforms under `flutter: plugin:`.
 ///
 /// ```sh
-/// dart run bin/check_daemon_dependents.dart
+/// dart run bin/check_native_plugins.dart
 /// ```
 void main() {
-  exitCode = runRules(<RepositoryRule>[RepositoryRule.daemonDependents]);
+  exitCode = runRules(<RepositoryRule>[RepositoryRule.nativePlugins]);
 }

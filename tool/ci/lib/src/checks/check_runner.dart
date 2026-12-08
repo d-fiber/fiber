@@ -31,11 +31,11 @@ import 'dart:io';
 
 import 'package:caleb_ci/src/checks/analyzer_plugins_check.dart';
 import 'package:caleb_ci/src/checks/comments/comment_check.dart';
-import 'package:caleb_ci/src/checks/daemon_dependents_check.dart';
 import 'package:caleb_ci/src/checks/finding.dart';
 import 'package:caleb_ci/src/checks/header_check.dart';
 import 'package:caleb_ci/src/checks/inner_packages_check.dart';
 import 'package:caleb_ci/src/checks/layers_check.dart';
+import 'package:caleb_ci/src/checks/native_plugins_check.dart';
 import 'package:caleb_ci/src/checks/record_check.dart';
 import 'package:caleb_ci/src/checks/services_kits_check.dart';
 import 'package:caleb_ci/src/checks/shared_version_check.dart';
@@ -65,8 +65,8 @@ enum RepositoryRule {
   /// of `packages/`.
   innerPackages,
 
-  /// Only `fiber_service_core` declares `fiber_daemon`.
-  daemonDependents,
+  /// Only `fiber_service_core` is a Flutter plugin with native code.
+  nativePlugins,
 
   /// No package of the services side declares a kit of the app.
   servicesKits,
@@ -96,7 +96,7 @@ enum RepositoryRule {
     RepositoryRule.innerPackages => InnerPackagesCheck(
       workspace: Workspace.load(repository: repository),
     ),
-    RepositoryRule.daemonDependents => DaemonDependentsCheck(
+    RepositoryRule.nativePlugins => NativePluginsCheck(
       Workspace.load(repository: repository),
     ),
     RepositoryRule.servicesKits => ServicesKitsCheck(

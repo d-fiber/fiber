@@ -101,7 +101,7 @@ final class AffectedPackages {
 ///
 /// A change in a package tests the package and every package that depends on
 /// it through `path:`, directly or through other packages, since a change in
-/// `observable` can break `daemon`, `service_core` or `fiber_app`. A change in
+/// `observable` can break `analytika`, `service_core` or `fiber_app`. A change in
 /// [globalTriggers] (the CI itself, or the lint rules every package includes)
 /// tests everything. A change limited to the documentation of a package
 /// tests only that package. A file outside every package, like the root

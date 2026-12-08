@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:caleb_ci/src/checks/daemon_dependents_check.dart';
+import 'package:caleb_ci/src/checks/native_plugins_check.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 import 'package:test/test.dart';
 
@@ -36,24 +36,38 @@ import '../support/fixture_repository.dart';
 void main() {
   List<String> run(Map<String, String> files) {
     final repository = FixtureRepository.create(files).repository;
-    final check = DaemonDependentsCheck(Workspace.load(repository: repository));
+    final check = NativePluginsCheck(Workspace.load(repository: repository));
     return check.run(repository).map((finding) => finding.toString()).toList();
   }
 
+  String plugin({required String name, required List<String> platforms}) =>
+      pubspec(
+        name: name,
+        extra: <String>[
+          'flutter:',
+          '  plugin:',
+          '    platforms:',
+          for (final platform in platforms) ...<String>[
+            '      $platform:',
+            '        pluginClass: DaemonPlugin',
+          ],
+          '',
+        ].join('\n'),
+      );
+
   final repository = <String, String>{
-    'packages/services/daemon/pubspec.yaml': pubspec(name: 'fiber_daemon'),
-    'packages/services/daemon/example/pubspec.yaml': pubspec(
-      name: 'daemon_example',
-      paths: <String, String>{'fiber_daemon': '../'},
-    ),
-    'packages/services/core/pubspec.yaml': pubspec(
+    'packages/services/core/pubspec.yaml': plugin(
       name: 'fiber_service_core',
-      paths: <String, String>{'fiber_daemon': '../daemon'},
+      platforms: <String>['android', 'ios', 'macos', 'windows', 'linux'],
+    ),
+    'packages/services/core/example/pubspec.yaml': pubspec(
+      name: 'service_core_example',
+      paths: <String, String>{'fiber_service_core': '../'},
     ),
     'packages/core/logan/pubspec.yaml': pubspec(name: 'fiber_logan'),
   };
 
-  test('service_core and the example of daemon declare it', () {
+  test('service_core alone is a plugin', () {
     // Act
     final findings = run(repository);
 
@@ -61,13 +75,13 @@ void main() {
     expect(findings, isEmpty);
   });
 
-  test('another package that declares daemon fails', () {
+  test('another package with platforms under flutter: plugin: fails', () {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'packages/core/logan/pubspec.yaml': pubspec(
+      'packages/core/logan/pubspec.yaml': plugin(
         name: 'fiber_logan',
-        paths: <String, String>{'fiber_daemon': '../../services/daemon'},
+        platforms: <String>['android', 'ios'],
       ),
     };
 
@@ -77,29 +91,19 @@ void main() {
     // Assert
     expect(
       findings.single,
-      'packages/core/logan/pubspec.yaml: dependencies declares fiber_daemon, '
-      'which only fiber_service_core declares: take what the device tells '
-      'through an interface of this package, which service_core fills from '
-      'daemon.',
+      'packages/core/logan/pubspec.yaml: flutter: plugin: declares the '
+      'platforms android, ios, which only fiber_service_core declares: read '
+      'the device through the native code of service_core.',
     );
   });
 
-  test('a dev dependency or an example that declares daemon fails too', () {
+  test('a flutter section without plugin passes', () {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'packages/app/ui/network_image/pubspec.yaml': pubspec(
-        name: 'fiber_network_image',
-        extra:
-            'dev_dependencies:\n  fiber_daemon:\n'
-            '    path: ../../../services/daemon\n',
-      ),
-      'packages/core/logan/example/pubspec.yaml': pubspec(
-        name: 'logan_example',
-        paths: <String, String>{
-          'fiber_logan': '../',
-          'fiber_daemon': '../../../services/daemon',
-        },
+      'packages/core/logan/pubspec.yaml': pubspec(
+        name: 'fiber_logan',
+        extra: 'flutter:\n  uses-material-design: true\n',
       ),
     };
 
@@ -107,15 +111,6 @@ void main() {
     final findings = run(files);
 
     // Assert
-    expect(findings, <Matcher>[
-      startsWith(
-        'packages/app/ui/network_image/pubspec.yaml: dev_dependencies declares '
-        'fiber_daemon,',
-      ),
-      startsWith(
-        'packages/core/logan/example/pubspec.yaml: dependencies declares '
-        'fiber_daemon,',
-      ),
-    ]);
+    expect(findings, isEmpty);
   });
 }

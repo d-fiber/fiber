@@ -343,7 +343,7 @@ notifierTest<TasksProvider>(
 | [money](packages/app/kit/money/README.md) | `Money` and `Currency`: exact amounts in minor units | fiber_app through `format` |
 | [measure](packages/app/kit/measure/README.md) | `Length`, `Mass`, `Temperature`, `DataSize` and other typed measures: conversions, rounding to a step, parsing | fiber_app through `format` |
 | [common_kit](packages/app/kit/common/README.md) | What format, measure and money share: `TaggedLanguage`, `LocaleTag`, exact rounding and sharing, and the download of CLDR for their generators | never directly: through format, money and measure |
-| [service_core](packages/services/core/README.md) | Services generated from `@Service` classes | fiber_services |
+| [service_core](packages/services/core/README.md) | Services generated from `@Service` classes, and the device: network, battery, window and the other parts of `Daemon`, read by its native code on Android, iOS, macOS, Windows and Linux, which a service reads through the `daemon` getter of `ServiceImpl` | fiber_services |
 | [preferences](packages/services/preferences/README.md) | Typed preferences kept in the encrypted database, read at once as observables | fiber_services, through service_core |
 | [preferences_d](packages/data/preferences/README.md) | The table of the preferences in the encrypted database, its DAO, and the storages the preferences load from | fiber_services, through preferences |
 | [logan](packages/core/logan/README.md) | Encrypted logs, one run per launch, exported as JSON | fiber_services, and fiber_app for the writing only |
@@ -355,7 +355,6 @@ notifierTest<TasksProvider>(
 | [network_media_d](packages/data/network_media/README.md) | The data of the media fetched from the network, of every kind: the table of entries, the files streamed to the disk, the eviction under a budget | fiber_app, through network_image |
 | [json](packages/services/json/README.md) | `@Json` models: the builder writes their `fromJson` and `toJson`, and a JSON that does not fit names the key at fault | fiber_services |
 | [observable](packages/core/observable/README.md) | Values a view reads now and follows after: `ObservableValue`, `ObservableList` and friends | both |
-| [daemon](packages/services/daemon/README.md) | Network, battery, window and other device state, read by native code; a service reads it through the `daemon` getter of `ServiceImpl` | fiber_services, through service_core only |
 | [parity](packages/core/parity/README.md) | Value equality without code generation: `Parity` compares, hashes and prints a class from its `props`, deeply through collections, and a lint reports a field left out | both |
 | [network_image](packages/app/ui/network_image/README.md) | Images of URLs kept on the device for a time you choose, with the blurhash of each image | fiber_app |
 | [assets](fiber/app/doc/assets.md) | Typed assets (`Assets.images.logo.image()`, `await Assets.data.products.get()`), fonts, shaders, Lottie animations, sounds and JSON read into a model, and a list of unused ones | `dart run fiber_app:assets` |
@@ -386,7 +385,7 @@ packages/                  the packages of Fiber, by family
     ui/                    network_image: what the screens show
     gen/                   assets, navigator, strings: what the generators write for the app
   data/                    database, preferences (fiber_preferences_d), network_media (fiber_network_media_d), analytika (fiber_analytika_d): what is stored on the device and how
-  services/                core (fiber_service_core), daemon (fiber_daemon), jobs, analytika, preferences, json (fiber_json): what the services build on top
+  services/                core (fiber_service_core, with the device and its native code), jobs, analytika, preferences, json (fiber_json): what the services build on top
   lints/                   common: the rules both analyzer plugins check
 tool/ci/                   the Dart scripts the CI runs (affected packages, rule checks, releases)
 .github/                   the workflows and the shared Flutter setup action
@@ -401,13 +400,13 @@ Packages depend on each other through `path:`, so a change is seen everywhere at
 
 A family is not a layer: a package may depend on a package of any other family, as long as no dependency loops back. logan, in `core/`, builds on `observable` and `parity` of `core/` and on `database` of `data/`, and keeps the tables of the logs and their SQL in its own `storage/` folder. None of those can ever depend on logan. Nothing in the CI checks it yet: keep it in mind when a building block wants to log.
 
-The device is the one exception with a rule of its own: only service_core depends on `daemon`, in `services/`. A service reads the device through the `daemon` getter of `ServiceImpl`. logan, analytika and jobs declare what they need of it in an interface of their own (`LoganDeviceSource`, `AnalytikaDeviceSource`, `JobRequirements`), which service_core fills from daemon at `FiberServices.initialize()`, so nothing in `core/` or `data/` points back up to `services/`. `dart run bin/check_daemon_dependents.dart`, from `tool/ci`, fails when another package declares it.
+The device is the one exception with a rule of its own: it is read by the native code of service_core, in `services/`, the one Flutter plugin of the repository. A service reads the device through the `daemon` getter of `ServiceImpl`. logan, analytika and jobs declare what they need of it in an interface of their own (`LoganDeviceSource`, `AnalytikaDeviceSource`, `JobRequirements`), which service_core fills at `FiberServices.initialize()`, so nothing in `core/` or `data/` points back up to `services/`. `dart run bin/check_native_plugins.dart`, from `tool/ci`, fails when another package declares native code.
 
 That one arrow is checked for every package: `dart run bin/check_layers.dart`, from `tool/ci`, fails when a package of `core/` or `data/` declares a package of `services/`. It also keeps json out of the app: the `@Json` models live in the services of a project, so fiber_app and the packages nested in it never declare `fiber_json`, and the typed JSON assets report a model that does not fit from the text of the exception its `fromJson` throws.
 
 ## CI and releases
 
-The CI lives in `.github/workflows` and runs its logic from the Dart scripts in `tool/ci`. On a pull request, it tests each changed package and every package that depends on it: a change in `observable` also tests `fiber_services`, `example/services` and `example/app`. Each package is formatted, analyzed with `--fatal-infos` and tested with coverage, and its generated files must be up to date: the CI runs `fiber_services:build` in the services, and `fiber_app:build`, `strings` and `assets` in the app, then fails on any difference. The repository rules (the Fiber header, no comments in YAML, JSON and native files, no records, versions matching their CHANGELOG, daemon declared by service_core alone, no kit of the app on the services side, no package of `services/` in `core/` or `data/`, no json in the app) run locally with `dart run bin/check_all.dart` from `tool/ci`.
+The CI lives in `.github/workflows` and runs its logic from the Dart scripts in `tool/ci`. On a pull request, it tests each changed package and every package that depends on it: a change in `observable` also tests `fiber_services`, `example/services` and `example/app`. Each package is formatted, analyzed with `--fatal-infos` and tested with coverage, and its generated files must be up to date: the CI runs `fiber_services:build` in the services, and `fiber_app:build`, `strings` and `assets` in the app, then fails on any difference. The repository rules (the Fiber header, no comments in YAML, JSON and native files, no records, versions matching their CHANGELOG, native code in service_core alone, no kit of the app on the services side, no package of `services/` in `core/` or `data/`, no json in the app) run locally with `dart run bin/check_all.dart` from `tool/ci`.
 
 The CI runs on the Flutter version pinned in `.github/actions/setup-flutter/action.yml`. Its weekly run uses the latest stable release instead, to catch the next Flutter before it breaks anyone. `main` only changes through a pull request whose **CI result** passed, and only the maintainer merges: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
