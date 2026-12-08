@@ -33,6 +33,17 @@ import 'package:services/services.dart';
 import '../../../../gen/app_routes.g.dart';
 import '../../../common/cost_money.dart';
 
+part '../../../../gen/log/src/features/tasks/tasks/tasks_provider.g.dart';
+
+@LogMessages(tag: 'task_list')
+abstract final class TaskListLogs {
+  @InfoLog('Done tasks shown.')
+  void doneShown();
+
+  @InfoLog('Done tasks hidden.')
+  void doneHidden();
+}
+
 enum TasksAction {
   openSettings(AnalytikaId('open_settings')),
   addTask(AnalytikaId('add_task'));
@@ -84,7 +95,11 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
   Future<void> remove(Task task) => _tasks.remove(task.id);
 
   Future<void> setShowDone(bool isShown) async {
-    log.info(message: isShown ? 'Done tasks shown.' : 'Done tasks hidden.');
+    if (isShown) {
+      log.taskList.doneShown();
+    } else {
+      log.taskList.doneHidden();
+    }
     await _tasks.setShowDone(isShown);
   }
 

@@ -32,6 +32,17 @@ import 'package:services/services.dart';
 
 import '../../../gen/strings.g.dart';
 
+part '../../../gen/log/src/features/settings/settings_provider.g.dart';
+
+@LogMessages(tag: 'settings')
+abstract final class SettingsLogs {
+  @InfoLog('Sync asked from the settings.')
+  void syncAsked({required int sent});
+
+  @InfoLog('Sync skipped.')
+  void syncSkipped({required SyncSkipReason reason});
+}
+
 final class SettingsState {
   DateTime? _lastSyncedAt;
   bool _isSyncing;
@@ -79,12 +90,9 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
     if (disposed) return;
     switch (result) {
       case SyncDone(:final sentTasks):
-        log.info(
-          message: 'Sync asked from the settings.',
-          data: {'sent': sentTasks},
-        );
+        log.settings.syncAsked(sent: sentTasks);
       case SyncSkipped(:final reason):
-        log.info(message: 'Sync skipped.', data: {'reason': reason.name});
+        log.settings.syncSkipped(reason: reason);
     }
     state.lastResult = result;
     notifyListeners();

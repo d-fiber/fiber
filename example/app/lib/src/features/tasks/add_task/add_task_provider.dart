@@ -34,7 +34,18 @@ import '../../../../gen/app_routes.g.dart';
 import '../../../../gen/strings.g.dart';
 import '../../../common/cost_money.dart';
 
+part '../../../../gen/log/src/features/tasks/add_task/add_task_provider.g.dart';
+
 enum AddTaskError { emptyTitle, invalidCost }
+
+@LogMessages(tag: 'add_task')
+abstract final class AddTaskLogs {
+  @InfoLog('Task form saved.')
+  void saved();
+
+  @WarningLog('Task form refused.')
+  void formRefused({required AddTaskError reason});
+}
 
 final class AddTaskState {
   String _title = '';
@@ -70,6 +81,7 @@ final class AddTaskProvider extends ProviderNotifier<AddTaskState> {
       return;
     }
     await _tasks.add(title: state._title, cost: cost.toCost());
+    log.addTask.saved();
     if (context.mounted) {
       context.navigator.pop();
     }
@@ -83,7 +95,7 @@ final class AddTaskProvider extends ProviderNotifier<AddTaskState> {
   }
 
   void _refuse(AddTaskError error) {
-    log.warning(message: 'Task form refused.', data: {'error': error.name});
+    log.addTask.formRefused(reason: error);
     if (error == state._error) return;
     state._error = error;
     notifyListeners();

@@ -32,6 +32,7 @@ import 'package:fiber_services/fiber_services.dart';
 import '../clock/clock_service.dart';
 import '../settings/app_preferences.dart';
 import '../tasks/task_service.dart';
+import 'sync_logs.dart';
 import 'sync_result.dart';
 import 'sync_service.dart';
 import 'sync_skip_reason.dart';
@@ -40,7 +41,6 @@ import 'tasks_synced.dart';
 
 @Service()
 final class SyncServiceImpl extends ServiceImpl implements SyncService {
-  static const LogTag _tag = LogTag('sync');
   final TaskService _tasks;
   final ClockService _clock;
   final ObservableBoolean _isSyncing = ObservableBoolean();
@@ -78,22 +78,18 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   Future<SyncResult> _syncWhenAllowed() async {
     final network = await daemon.network.read();
     if (network == null || !network.isOnline) {
-      log.info(message: 'Sync skipped: offline.', tag: _tag);
+      log.sync.skippedOffline();
       return _skip(SyncSkipReason.offline);
     }
     if (network.isMetered == true &&
         !AppPreferences.syncOnMeteredNetwork.value) {
-      log.info(message: 'Sync skipped: metered network.', tag: _tag);
+      log.sync.skippedMetered();
       return _skip(SyncSkipReason.meteredNetwork);
     }
     final changed = _tasks.changedSince(AppPreferences.lastSyncedAt.value);
     final completedAt = _clock.now();
     await AppPreferences.lastSyncedAt.set(completedAt);
-    log.info(
-      message: 'Tasks synced.',
-      tag: _tag,
-      data: {'tasks': changed.length},
-    );
+    log.sync.synced(tasks: changed.length);
     analytika.track(TasksSynced(changed.length));
     return SyncDone(sentTasks: changed.length, completedAt: completedAt);
   }

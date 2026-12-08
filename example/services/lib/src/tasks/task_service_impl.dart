@@ -37,13 +37,13 @@ import 'task.dart';
 import 'task_added.dart';
 import 'task_completed.dart';
 import 'task_id.dart';
+import 'task_logs.dart';
 import 'task_row.dart';
 import 'task_service.dart';
 import 'task_title_empty_error.dart';
 
 @Service()
 final class TaskServiceImpl extends ServiceImpl implements TaskService {
-  static const LogTag _tag = LogTag('tasks');
   final ClockService _clock;
   final ObservableObject<List<Task>> _tasks = ObservableObject<List<Task>>(
     value: const <Task>[],
@@ -77,7 +77,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   Future<void> init() async {
     _database = await ServicesTables.open();
     _reload();
-    log.info(message: '${_tasks.value.length} tasks loaded.', tag: _tag);
+    log.tasks.loaded(count: _tasks.value.length);
   }
 
   @override
@@ -110,11 +110,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
         )
         .orThrow();
     _reload();
-    log.info(
-      message: 'Task added.',
-      tag: _tag,
-      data: {'tasks': _tasks.value.length},
-    );
+    log.tasks.added(tasks: _tasks.value.length);
     analytika.track(TaskAdded(cost));
     return _taskOf(row);
   }
@@ -129,10 +125,10 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
         .update((o) => o.isDone(!task.isDone)..updatedAt(now));
     _reload();
     if (task.isDone) {
-      log.info(message: 'Task opened again.', tag: _tag);
+      log.tasks.reopened(id: id);
       return;
     }
-    log.info(message: 'Task done.', tag: _tag);
+    log.tasks.done(id: id);
     analytika.track(TaskCompleted(now.difference(task.createdAt)));
   }
 
@@ -140,7 +136,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   Future<void> remove(TaskId id) async {
     if (_database.items.deleteEach([id]).orThrow() == 0) return;
     _reload();
-    log.info(message: 'Task removed.', tag: _tag);
+    log.tasks.removed(id: id);
   }
 
   @override
