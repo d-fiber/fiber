@@ -59,7 +59,8 @@ const Map<String, String> sampleFiberProjectFiles = <String, String>{
       'name: app\npublish_to: none\ndependencies:\n  fiber_app:\n'
       '    path: ../../fiber_app\n  flutter:\n    sdk: flutter\n'
       '  services:\n    path: ../services\n',
-  'example/app/assets/strings.csv': 'group;id;en\napp;title;Tasks\n',
+  'example/app/lib/src/common/strings/strings.csv':
+      'group;id;en\napp;title;Tasks\n',
   'example/app/lib/main.dart': 'void main() {}\n',
   'example/app/lib/gen/assets.g.dart': 'library;\n',
   'example/app/test/app_test.dart': 'void main() {}\n',

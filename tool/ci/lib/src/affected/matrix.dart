@@ -121,8 +121,13 @@ enum CodeGenerator {
   /// The value written in the matrix.
   final String value;
 
-  /// The CSV of the strings of a Fiber app, relative to its folder.
-  static const String stringsFile = 'assets/strings.csv';
+  /// The CSV files of the strings a project may hold, relative to its
+  /// folder: the place of the CSV in a Fiber app, then the one of the
+  /// examples of `fiber_app` that are not laid out as an app.
+  static const List<String> stringsFiles = <String>[
+    'lib/src/common/strings/strings.csv',
+    'assets/strings.csv',
+  ];
 
   /// The accessors of the assets of a Fiber app, relative to its folder.
   static const String assetsFile = 'lib/gen/assets.g.dart';
@@ -154,8 +159,9 @@ enum CodeGenerator {
   }) => switch (this) {
     CodeGenerator.fiberApp => <String>[
       'dart run fiber_app:build',
-      if (files.contains('$directory/$stringsFile'))
-        'dart run fiber_app:strings $stringsFile',
+      for (final strings in stringsFiles)
+        if (files.contains('$directory/$strings'))
+          'dart run fiber_app:strings $strings',
       if (files.contains('$directory/$assetsFile')) 'dart run fiber_app:assets',
     ],
     CodeGenerator.fiberServices => const <String>[

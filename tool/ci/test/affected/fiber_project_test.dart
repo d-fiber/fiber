@@ -136,7 +136,7 @@ void main() {
     expect(app['codegen_path'], '.');
     expect((app['codegen_commands']! as String).split('\n'), <String>[
       'dart run fiber_app:build',
-      'dart run fiber_app:strings assets/strings.csv',
+      'dart run fiber_app:strings lib/src/common/strings/strings.csv',
       'dart run fiber_app:assets',
     ]);
   });

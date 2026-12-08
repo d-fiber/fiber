@@ -41,7 +41,7 @@ Future<void> main() async {
 }
 ```
 
-`FiberServices.initialize()` opens the encrypted database, starts the logs, the preferences, the analytics and the jobs, then creates your services in the order their constructors need. `runApp` of `fiber_app` then starts the capture of the analytics and shows the app. `router()` is generated from the screens marked `@NavigatorView`, and `S` from the texts of `app/lib/src/common/strings.csv`.
+`FiberServices.initialize()` opens the encrypted database, starts the logs, the preferences, the analytics and the jobs, then creates your services in the order their constructors need. `runApp` of `fiber_app` then starts the capture of the analytics and shows the app. `router()` is generated from the screens marked `@NavigatorView`, and `S` from the texts of `app/lib/src/common/strings/strings.csv`.
 
 ### Write a service
 
@@ -123,7 +123,7 @@ The generated files are committed, and the CI fails when one is out of date. Aft
 
 ```shell
 (cd example/services && dart run fiber_services:build)
-(cd example/app && dart run fiber_app:strings lib/src/common/strings.csv)
+(cd example/app && dart run fiber_app:strings lib/src/common/strings/strings.csv)
 (cd example/app && dart run fiber_app:assets && dart run fiber_app:build)
 ```
 
