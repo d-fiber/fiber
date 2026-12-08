@@ -83,7 +83,7 @@ final class AddTaskProvider extends ProviderNotifier<AddTaskState> {
   }
 
   void _refuse(AddTaskError error) {
-    logan.warning(message: 'Task form refused.', data: {'error': error.name});
+    log.warning(message: 'Task form refused.', data: {'error': error.name});
     if (error == state._error) return;
     state._error = error;
     notifyListeners();

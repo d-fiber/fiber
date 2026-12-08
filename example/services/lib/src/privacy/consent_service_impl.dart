@@ -44,7 +44,7 @@ final class ConsentServiceImpl extends ServiceImpl implements ConsentService {
         ? AnalytikaConsent.granted
         : AnalytikaConsent.denied;
     Analytika.consent.set(consent);
-    logan.info(
+    log.info(
       message: 'Analytics consent changed.',
       data: {'consent': consent.name},
     );

@@ -34,7 +34,7 @@ import 'package:fiber_app/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:services/services.dart';
 import 'package:services/testing.dart'
-    show Analytika, AnalytikaConsent, Logan, ScreenArrival, TapInteraction;
+    show Analytika, AnalytikaConsent, Log, ScreenArrival, TapInteraction;
 
 import 'support/app_harness.dart';
 import 'support/fake_sync_service.dart';
@@ -219,7 +219,7 @@ void main() {
 
     expect(FiberServices.isInitialized.value, isFalse);
     expect(() => Services.tasks.task, throwsA(isA<Error>()));
-    expect(Logan.isInitialized.value, isFalse);
+    expect(Log.isInitialized.value, isFalse);
     expect(Analytika.isInitialized.value, isFalse);
   });
 

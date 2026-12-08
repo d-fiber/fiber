@@ -35,7 +35,7 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// package with native code.
 ///
 /// The device is read in one place: the native code of fiber_services, which
-/// a service reaches through the `daemon` getter of `ServiceImpl`. logan,
+/// a service reaches through the `daemon` getter of `ServiceImpl`. log,
 /// analytika and the jobs get what they need of it through an interface they
 /// own, which fiber_services fills when the services start. Another package
 /// with native code would read the device behind the back of the services,

@@ -41,7 +41,7 @@ import 'package:services/testing.dart'
         DeviceNetwork,
         DeviceState,
         FiberServicesTestBed,
-        Logan,
+        Log,
         NetworkKind;
 
 Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
@@ -90,7 +90,7 @@ const DeviceNetwork offline = DeviceNetwork(
 );
 
 List<String> loggedMessages() => [
-  for (final entry in Logan.logs.ofCurrentRun.value.reversed) entry.message,
+  for (final entry in Log.logs.ofCurrentRun.value.reversed) entry.message,
 ];
 
 List<AnalytikaInteraction> currentInteractions() =>

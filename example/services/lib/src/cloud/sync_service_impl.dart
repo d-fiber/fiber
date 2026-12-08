@@ -78,18 +78,18 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   Future<SyncResult> _syncWhenAllowed() async {
     final network = await daemon.network.read();
     if (network == null || !network.isOnline) {
-      logan.info(message: 'Sync skipped: offline.', tag: _tag);
+      log.info(message: 'Sync skipped: offline.', tag: _tag);
       return _skip(SyncSkipReason.offline);
     }
     if (network.isMetered == true &&
         !AppPreferences.syncOnMeteredNetwork.value) {
-      logan.info(message: 'Sync skipped: metered network.', tag: _tag);
+      log.info(message: 'Sync skipped: metered network.', tag: _tag);
       return _skip(SyncSkipReason.meteredNetwork);
     }
     final changed = _tasks.changedSince(AppPreferences.lastSyncedAt.value);
     final completedAt = _clock.now();
     await AppPreferences.lastSyncedAt.set(completedAt);
-    logan.info(
+    log.info(
       message: 'Tasks synced.',
       tag: _tag,
       data: {'tasks': changed.length},

@@ -8,7 +8,7 @@ This repository holds both umbrella packages, every package they are made of, an
 
 Each app used to choose, wire and update a dozen packages on its own: state management, routing, a service locator, preferences, logs, analytics, formatting. Each one had its own setup in `main`, its own observer to add to the router, and its own version to keep in step with the others. A forgotten step did not crash. It just quietly lost data, like log entries with no screen.
 
-Fiber makes those choices once. The packages are built to work together (logan and analytika share one encrypted database, `FiberServices` starts them before your services, and `FiberApp` adds their observers to every router), and they are released together under one tag.
+Fiber makes those choices once. The packages are built to work together (log and analytika share one encrypted database, `FiberServices` starts them before your services, and `FiberApp` adds their observers to every router), and they are released together under one tag.
 
 ## A Fiber project
 
@@ -118,9 +118,9 @@ There is no `dev_dependencies` section: the test kit and the commands come with 
 
 A few things to know:
 
-- **Use one `ref` everywhere.** `fiber_app` and `fiber_services` share inner packages (logan, analytika, observable, parity), and pub refuses one package coming from two different refs. There is a single tag per release, such as `v1.0.0`, that holds every package.
+- **Use one `ref` everywhere.** `fiber_app` and `fiber_services` share inner packages (log, analytika, observable, parity), and pub refuses one package coming from two different refs. There is a single tag per release, such as `v1.0.0`, that holds every package.
 - **The `hooks` block goes in both pubspecs.** It turns on the encryption of the database, the logs and the analytics. Dart reads it only from the package you run, so the app needs it to ship, and the services package needs it for its own tests.
-- **Do not add a package of `packages/`, such as navigator, database or logan.** Only `fiber_app` and `fiber_services` declare them: they bring them at the version they were tested with and export what each side may use. `fiber doctor` fails on such a dependency, the `import_through_umbrella` rule reports an import of one, and the CI of this repository holds every pubspec outside `packages/` to the same rule.
+- **Do not add a package of `packages/`, such as navigator, database or log.** Only `fiber_app` and `fiber_services` declare them: they bring them at the version they were tested with and export what each side may use. `fiber doctor` fails on such a dependency, the `import_through_umbrella` rule reports an import of one, and the CI of this repository holds every pubspec outside `packages/` to the same rule.
 
 ### Next to the app pubspec
 
@@ -221,7 +221,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   Future<void> init() async {
     _database = await ServicesTables.open();
     _reload();
-    logan.info(message: '${_tasks.value.length} tasks loaded.', tag: _tag);
+    log.info(message: '${_tasks.value.length} tasks loaded.', tag: _tag);
   }
 
   @override
@@ -238,7 +238,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
 }
 ```
 
-The file lives in `lib/src/tasks/`, so the app reads it as `Services.tasks.task`. `logan` and `analytika` are getters of `ServiceImpl`: nothing to inject. Each change is recorded with a small typed event, such as [TaskAdded](example/services/lib/src/tasks/task_added.dart), which keeps the `Cost` of the task and never the title.
+The file lives in `lib/src/tasks/`, so the app reads it as `Services.tasks.task`. `log` and `analytika` are getters of `ServiceImpl`: nothing to inject. Each change is recorded with a small typed event, such as [TaskAdded](example/services/lib/src/tasks/task_added.dart), which keeps the `Cost` of the task and never the title.
 
 ### 3. Services that need services
 
@@ -252,7 +252,7 @@ The clock is an internal service ([system_clock_service.dart](example/services/l
 
 ### 5. A provider
 
-Each screen is a feature: a folder of `lib/src/features/` with its view, its provider and a `widgets/` folder for the rest, and a domain with two screens gets a folder per screen, such as `lib/src/features/tasks/tasks/` and `lib/src/features/tasks/add_task/`. The provider is a `ProviderNotifier` over a plain state class, both in one file named after them. [tasks_provider.dart](example/app/lib/src/features/tasks/tasks/tasks_provider.dart) holds `TasksState` and `TasksProvider`: the provider gives the state the values of the task service when the screen opens, keeps the service in `final _tasks = Services.tasks.task;`, follows its streams and notifies only when a value really changed, and `TasksStateExtension` computes what the view shows. [add_task_provider.dart](example/app/lib/src/features/tasks/add_task/add_task_provider.dart) logs a refused form with `logan.warning`: a provider writes with the same `logan` as a service. It records no analytics itself: the capture records the taps and the screens, and a custom event is recorded by the service that knows it happened, as [sync_service_impl.dart](example/services/lib/src/cloud/sync_service_impl.dart) does for a skipped sync. The consent goes through a service too, [consent_service.dart](example/services/lib/src/privacy/consent_service.dart). The [lint rules](fiber/app/doc/lints.md#providers) check this layout. Of logan, the app only sees the writing: reading the logs belongs to the services.
+Each screen is a feature: a folder of `lib/src/features/` with its view, its provider and a `widgets/` folder for the rest, and a domain with two screens gets a folder per screen, such as `lib/src/features/tasks/tasks/` and `lib/src/features/tasks/add_task/`. The provider is a `ProviderNotifier` over a plain state class, both in one file named after them. [tasks_provider.dart](example/app/lib/src/features/tasks/tasks/tasks_provider.dart) holds `TasksState` and `TasksProvider`: the provider gives the state the values of the task service when the screen opens, keeps the service in `final _tasks = Services.tasks.task;`, follows its streams and notifies only when a value really changed, and `TasksStateExtension` computes what the view shows. [add_task_provider.dart](example/app/lib/src/features/tasks/add_task/add_task_provider.dart) logs a refused form with `log.warning`: a provider writes with the same `log` as a service. It records no analytics itself: the capture records the taps and the screens, and a custom event is recorded by the service that knows it happened, as [sync_service_impl.dart](example/services/lib/src/cloud/sync_service_impl.dart) does for a skipped sync. The consent goes through a service too, [consent_service.dart](example/services/lib/src/privacy/consent_service.dart). The [lint rules](fiber/app/doc/lints.md#providers) check this layout. Of log, the app only sees the writing: reading the logs belongs to the services.
 
 ### 6. A screen
 
@@ -344,7 +344,7 @@ notifierTest<TasksProvider>(
 | [measure](fiber/app/doc/measure.md) | `Length`, `Mass`, `Temperature`, `DataSize` and other typed measures: conversions, rounding to a step, parsing; part of fiber_app, in `fiber/app/lib/src/values/measure` | fiber_app |
 | [kit_common](fiber/app/doc/kit_common.md) | What format, measure and money share: `TaggedLanguage`, `LocaleTag`, exact rounding and sharing, and the download of CLDR for their generators; part of fiber_app, in `fiber/app/lib/src/values/kit_common` | fiber_app, which exports `TaggedLanguage` and `RoundingMode` |
 | [service_core](fiber/services/doc/service_core.md) | Services generated from `@Service` classes; the device: network, battery, window and the other parts of `Daemon`, read by its native code on Android, iOS, macOS, Windows and Linux, which a service reads through the `daemon` getter of `ServiceImpl`; and the jobs: a persistent, typed queue of `@Job` tasks run by priority with retries, requirements, dependencies, unique keys and periodic jobs; and the preferences: typed values kept in a table of the encrypted database, read at once as observables; part of fiber_services, in `fiber/services/lib/src` | fiber_services |
-| [logan](packages/core/log/README.md) | Encrypted logs, one run per launch, exported as JSON | fiber_services, and fiber_app for the writing only |
+| [log](packages/core/log/README.md) | Encrypted logs, one run per launch, exported as JSON | fiber_services, and fiber_app for the writing only |
 | [analytika_foundation](packages/shared/analytika/foundation/README.md) | What both sides of the analytics share: the tables of the module `analytika` in the encrypted database, their values and DAOs, and the contracts through which the screens recorded by the app join the sessions of the services | fiber_app and fiber_services, through the two packages below |
 | [analytika_services](packages/shared/analytika/services/README.md) | Local, encrypted analytics: runs and their device, sessions, consent, custom events, and every read, report, export, send and deletion of what was recorded | fiber_services |
 | [analytika_app](packages/shared/analytika/app/README.md) | The capture of the analytics from the UI: taps, rage taps, scrolls, focus, screens and sections, and the visits they produce, which it only writes | fiber_app, which exports the capture |
@@ -377,7 +377,7 @@ example/
   services/                the services of the example, on fiber_services alone
   app/                     the example app, on fiber_app and ../services
 packages/                  the packages of Fiber, by family
-  core/                    observable, parity, logan, json (fiber_json): the building blocks of both sides
+  core/                    observable, parity, log, json (fiber_json): the building blocks of both sides
   database/                fiber_database: what is stored on the device and how, with its example and its DevTools extension
   shared/                  the data features both sides use, three packages each
     analytika/             foundation (the tables, the DAOs, the link of the screens to the sessions), app (the capture and the visits, for fiber_app), services (Analytika: sessions, consent, events, reads, sends and deletions, for fiber_services)
@@ -398,9 +398,9 @@ A data feature that the app records and the services manage lives in `shared/<na
 
 Packages depend on each other through `path:`, so a change is seen everywhere at once. The example does too, so the CI always tests it against the code of the same commit.
 
-A family is not a layer: a package may depend on a package of any other family, as long as no dependency loops back. logan, in `core/`, builds on `observable` and `parity` of `core/` and on `database`, and keeps the tables of the logs and their SQL in its own `storage/` folder. None of those can ever depend on logan. Nothing in the CI checks it yet: keep it in mind when a building block wants to log.
+A family is not a layer: a package may depend on a package of any other family, as long as no dependency loops back. log, in `core/`, builds on `observable` and `parity` of `core/` and on `database`, and keeps the tables of the logs and their SQL in its own `storage/` folder. None of those can ever depend on log. Nothing in the CI checks it yet: keep it in mind when a building block wants to log.
 
-The device is the one exception with a rule of its own: it is read by the native code of fiber_services, in `fiber/services`, the one Flutter plugin of the repository. A service reads the device through the `daemon` getter of `ServiceImpl`. logan, analytika and the jobs declare what they need of it in an interface of their own (`LoganDeviceSource`, `AnalytikaDeviceSource`, `JobRequirements`), which fiber_services fills at `FiberServices.initialize()`, so nothing in `core/` or `database/` points back up to the services. `dart run bin/check_native_plugins.dart`, from `tool/ci`, fails when another package declares native code.
+The device is the one exception with a rule of its own: it is read by the native code of fiber_services, in `fiber/services`, the one Flutter plugin of the repository. A service reads the device through the `daemon` getter of `ServiceImpl`. log, analytika and the jobs declare what they need of it in an interface of their own (`LogDeviceSource`, `AnalytikaDeviceSource`, `JobRequirements`), which fiber_services fills at `FiberServices.initialize()`, so nothing in `core/` or `database/` points back up to the services. `dart run bin/check_native_plugins.dart`, from `tool/ci`, fails when another package declares native code.
 
 That one arrow is checked for every package: `dart run bin/check_layers.dart`, from `tool/ci`, fails when a package of `core/`, `database/` or `shared/` declares a package of `services/` or fiber_services. It also keeps json out of the app: the `@Json` models live in the services of a project, so fiber_app and the packages nested in it never declare `fiber_json`, and the typed JSON assets report a model that does not fit from the text of the exception its `fromJson` throws.
 
@@ -426,7 +426,7 @@ Services import `package:fiber_services/fiber_services.dart`. Views and provider
 
 `FiberServices` and `Services` are generated into `services/lib/gen/services.g.dart` by `dart run fiber_services:build`. `context.navigator` is generated into `app/lib/gen/app_routes.g.dart` by `dart run fiber_app:build`.
 
-### Do I need to start logan or analytika myself?
+### Do I need to start log or analytika myself?
 
 No. `FiberServices.initialize()` starts them, and `runApp` of fiber_app starts the capture of the screens and makes every router report them.
 

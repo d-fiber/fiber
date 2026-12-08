@@ -77,7 +77,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   Future<void> init() async {
     _database = await ServicesTables.open();
     _reload();
-    logan.info(message: '${_tasks.value.length} tasks loaded.', tag: _tag);
+    log.info(message: '${_tasks.value.length} tasks loaded.', tag: _tag);
   }
 
   @override
@@ -110,7 +110,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
         )
         .orThrow();
     _reload();
-    logan.info(
+    log.info(
       message: 'Task added.',
       tag: _tag,
       data: {'tasks': _tasks.value.length},
@@ -129,10 +129,10 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
         .update((o) => o.isDone(!task.isDone)..updatedAt(now));
     _reload();
     if (task.isDone) {
-      logan.info(message: 'Task opened again.', tag: _tag);
+      log.info(message: 'Task opened again.', tag: _tag);
       return;
     }
-    logan.info(message: 'Task done.', tag: _tag);
+    log.info(message: 'Task done.', tag: _tag);
     analytika.track(TaskCompleted(now.difference(task.createdAt)));
   }
 
@@ -140,7 +140,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   Future<void> remove(TaskId id) async {
     if (_database.items.deleteEach([id]).orThrow() == 0) return;
     _reload();
-    logan.info(message: 'Task removed.', tag: _tag);
+    log.info(message: 'Task removed.', tag: _tag);
   }
 
   @override

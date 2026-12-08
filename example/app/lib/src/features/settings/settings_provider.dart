@@ -79,12 +79,12 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
     if (disposed) return;
     switch (result) {
       case SyncDone(:final sentTasks):
-        logan.info(
+        log.info(
           message: 'Sync asked from the settings.',
           data: {'sent': sentTasks},
         );
       case SyncSkipped(:final reason):
-        logan.info(message: 'Sync skipped.', data: {'reason': reason.name});
+        log.info(message: 'Sync skipped.', data: {'reason': reason.name});
     }
     state.lastResult = result;
     notifyListeners();

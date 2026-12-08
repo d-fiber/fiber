@@ -46,10 +46,10 @@ void main() {
   }
 
   final repository = <String, String>{
-    'packages/logan/pubspec.yaml': pubspec(name: 'logan'),
+    'packages/log/pubspec.yaml': pubspec(name: 'log'),
     'packages/jobs/pubspec.yaml': pubspec(
       name: 'jobs',
-      paths: <String, String>{'logan': '../logan'},
+      paths: <String, String>{'log': '../log'},
     ),
     'packages/jobs/example/pubspec.yaml': pubspec(
       name: 'jobs_example',
@@ -59,7 +59,7 @@ void main() {
       name: 'fiber_services',
       paths: <String, String>{
         'jobs': '../packages/jobs',
-        'logan': '../packages/logan',
+        'log': '../packages/log',
       },
     ),
     'example/services/pubspec.yaml': pubspec(
@@ -67,7 +67,7 @@ void main() {
       paths: <String, String>{'fiber_services': '../../fiber_services'},
     ),
     listFile:
-        "const List<String> fiberInnerPackages = <String>['jobs', 'logan'];\n",
+        "const List<String> fiberInnerPackages = <String>['jobs', 'log'];\n",
   };
 
   test('the umbrellas and the packages of the folder declare them', () {
@@ -86,7 +86,7 @@ void main() {
         name: 'services',
         paths: <String, String>{
           'fiber_services': '../../fiber_services',
-          'logan': '../../packages/logan',
+          'log': '../../packages/log',
         },
       ),
     };
@@ -97,7 +97,7 @@ void main() {
     // Assert
     expect(
       findings.single,
-      'example/services/pubspec.yaml: dependencies declares logan, a package '
+      'example/services/pubspec.yaml: dependencies declares log, a package '
       'of packages/ that only fiber_app and fiber_services declare.',
     );
   });
@@ -108,7 +108,7 @@ void main() {
       ...repository,
       'fiber_services/devtools/pubspec.yaml': pubspec(
         name: 'services_devtools',
-        paths: <String, String>{'logan': '../../packages/logan'},
+        paths: <String, String>{'log': '../../packages/log'},
       ),
     };
 
@@ -125,7 +125,7 @@ void main() {
       ...repository,
       'fiber_services/example/pubspec.yaml': pubspec(
         name: 'fiber_services_example',
-        paths: <String, String>{'logan': '../../packages/logan'},
+        paths: <String, String>{'log': '../../packages/log'},
       ),
     };
 
@@ -172,7 +172,7 @@ void main() {
 
     // Assert
     expect(findings, <String>[
-      '$listFile: fiberInnerPackages misses logan, a package of packages/.',
+      '$listFile: fiberInnerPackages misses log, a package of packages/.',
       '$listFile: fiberInnerPackages holds old, which is not a package of packages/.',
     ]);
   });

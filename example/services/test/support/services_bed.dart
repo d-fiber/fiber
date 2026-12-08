@@ -78,7 +78,7 @@ const DeviceNetwork captiveWifi = DeviceNetwork(
 );
 
 List<String> loggedMessages() => [
-  for (final entry in Logan.logs.ofCurrentRun.value.reversed) entry.message,
+  for (final entry in Log.logs.ofCurrentRun.value.reversed) entry.message,
 ];
 
 List<AnalytikaEventName> trackedEvents() => Analytika.events
