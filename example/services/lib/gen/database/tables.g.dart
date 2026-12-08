@@ -12,7 +12,7 @@ import 'package:services/src/tasks/task_row.dart';
 final class ServicesTables extends db.ModuleDatabase {
   ServicesTables._(super.lease);
 
-  /// The module of these tables, whose versions are recorded in `lib/database.schema.g.dart`.
+  /// The module of these tables, whose versions are recorded in `lib/gen/database/schema.g.dart`.
   static const db.DatabaseModule module = _ServicesModule();
 
   /// Opens the tables, bringing them up to date first; [close] releases them.

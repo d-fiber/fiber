@@ -29,7 +29,7 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
-import '../../database.tables.g.dart';
+import '../../gen/database/tables.g.dart';
 import '../clock/clock_service.dart';
 import '../settings/app_preferences.dart';
 import 'cost.dart';

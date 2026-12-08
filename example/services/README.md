@@ -22,7 +22,7 @@ That is all: the build and test tools come through `fiber_services`. The `path:`
 | File | What it shows |
 | --- | --- |
 | `lib/src/settings/app_preferences.dart` | Typed preferences: a `PreferenceBoolean`, a `PreferenceDateTimeOrNull`, and a `PreferenceObject<Cost>` stored as JSON |
-| `lib/src/tasks/task_row.dart` | A `@Table(name: 'items')` model: the row of a task, which gets a typed table in `lib/database.tables.g.dart` |
+| `lib/src/tasks/task_row.dart` | A `@Table(name: 'items')` model: the row of a task, which gets a typed table in `lib/gen/database/tables.g.dart` |
 | `lib/src/tasks/task_service.dart` | The interface the app reads as `Services.tasks.task` |
 | `lib/src/tasks/task_service_impl.dart` | A `@Service()` that opens the generated `ServicesTables` in `init()`, reads and writes the tasks through its typed table with no SQL written by hand, closes it in `dispose()`, logs with `logan` and records with `analytika` |
 | `lib/src/tasks/task.dart`, `task_id.dart`, `cost.dart` | The model the app sees, with an extension type for its id and a `Cost` for its cost: the minor units and the currency code, since the services reach no `Money`, which belongs to the app |
@@ -42,7 +42,7 @@ From this folder:
 dart run fiber_services:build
 ```
 
-It writes `lib/gen/services.g.dart` and `lib/database.tables.g.dart`, and appends a version to `lib/database.schema.g.dart` when `TaskRow` changed. Run it again after you add, rename or move a service or change a model, or keep `dart run fiber_services:watch` running. Commit the history file with the code: the database of a user who updates the app is upgraded from it.
+It writes `lib/gen/services.g.dart` and `lib/gen/database/tables.g.dart`, and appends a version to `lib/gen/database/schema.g.dart` when `TaskRow` changed. Run it again after you add, rename or move a service or change a model, or keep `dart run fiber_services:watch` running. Commit the history file with the code: the database of a user who updates the app is upgraded from it.
 
 ## Test
 
