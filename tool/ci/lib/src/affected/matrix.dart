@@ -425,7 +425,8 @@ final class NativeEntry {
   final NativePlatform platform;
 
   /// Whether the plugin has native unit tests for this platform: Kotlin tests
-  /// in `android/src/test`, or C++ tests in `linux/test` and `windows/test`.
+  /// in `android/src/test`, or C++ tests in a `test` folder of `linux` and
+  /// `windows`, such as `linux/daemon/test`.
   final bool unitTests;
 
   /// Whether the example has `integration_test/`, run on the desktops.
@@ -464,9 +465,6 @@ final class NativeEntry {
             )) {
           continue;
         }
-        final testFolder = platform == NativePlatform.android
-            ? '${package.path}/android/src/test/'
-            : '${package.path}/${platform.id}/test/';
         entries.add(
           NativeEntry(
             package: package,
@@ -474,7 +472,10 @@ final class NativeEntry {
             unitTests:
                 platform != NativePlatform.ios &&
                 platform != NativePlatform.macos &&
-                _hasFile(files: files, prefix: testFolder),
+                _hasTestFolder(
+                  files: files,
+                  folder: '${package.path}/${platform.id}/',
+                ),
             integrationTests:
                 platform.isDesktop &&
                 _hasFile(
@@ -501,4 +502,21 @@ final class NativeEntry {
 
   static bool _hasFile({required Set<String> files, required String prefix}) =>
       files.any((file) => file.startsWith(prefix));
+
+  /// Whether one of [files] sits in a `test` folder somewhere below
+  /// [folder]: `android/src/test/` for Kotlin, or the `test/` of a group of
+  /// native code such as `linux/daemon/test/`.
+  static bool _hasTestFolder({
+    required Set<String> files,
+    required String folder,
+  }) => files.any(
+    (file) =>
+        file.startsWith(folder) &&
+        file
+            .substring(folder.length)
+            .split('/')
+            .reversed
+            .skip(1)
+            .contains('test'),
+  );
 }

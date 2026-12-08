@@ -149,6 +149,25 @@ void main() {
     expect(include.last['integration_tests'], isTrue);
   });
 
+  test('a plugin runs the C++ tests of a group of its native code', () {
+    // Arrange
+    final workspace = sampleWorkspace();
+    final affected = AffectedDetector(workspace).all(cause: 'test');
+    final files = <String>{
+      ...sampleFiles.keys,
+      'packages/sensor/linux/daemon/test/daemon_plugin_test.cc',
+    };
+
+    // Act
+    final report = AffectedReport.of(affected: affected, files: files);
+
+    // Assert
+    final linux = report.nativeEntries.singleWhere(
+      (entry) => entry.platform == NativePlatform.linux,
+    );
+    expect(linux.unitTests, isTrue);
+  });
+
   test('a plugin whose documentation alone changed is not built', () {
     // Arrange
     final workspace = sampleWorkspace();

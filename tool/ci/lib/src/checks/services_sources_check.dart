@@ -44,7 +44,8 @@ import 'package:caleb_ci/src/repository.dart';
 ///
 /// Every generated `.g.dart` of `fiber/services/lib` lives in `lib/gen/`:
 /// the tables and the histories of the jobs and of the preferences, and the
-/// Dart side of the native bridges. Code written by hand and code written by
+/// Dart side of the native bridges, one folder per group of native code
+/// (`lib/gen/bridge/daemon/`). Code written by hand and code written by
 /// a generator never share a folder, so a file of `lib/src` is always one to
 /// read and to edit.
 ///

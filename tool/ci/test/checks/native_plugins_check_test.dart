@@ -49,7 +49,7 @@ void main() {
           '    platforms:',
           for (final platform in platforms) ...<String>[
             '      $platform:',
-            '        pluginClass: DaemonPlugin',
+            '        pluginClass: FiberServicesPlugin',
           ],
           '',
         ].join('\n'),
