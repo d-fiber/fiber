@@ -344,8 +344,7 @@ notifierTest<TasksProvider>(
 | [measure](packages/app/kit/measure/README.md) | `Length`, `Mass`, `Temperature`, `DataSize` and other typed measures: conversions, rounding to a step, parsing | fiber_app through `format` |
 | [common_kit](packages/app/kit/common/README.md) | What format, measure and money share: `TaggedLanguage`, `LocaleTag`, exact rounding and sharing, and the download of CLDR for their generators | never directly: through format, money and measure |
 | [service_core](packages/services/core/README.md) | Services generated from `@Service` classes, and the device: network, battery, window and the other parts of `Daemon`, read by its native code on Android, iOS, macOS, Windows and Linux, which a service reads through the `daemon` getter of `ServiceImpl` | fiber_services |
-| [preferences](packages/services/preferences/README.md) | Typed preferences kept in the encrypted database, read at once as observables | fiber_services, through service_core |
-| [preferences_d](packages/data/preferences/README.md) | The table of the preferences in the encrypted database, its DAO, and the storages the preferences load from | fiber_services, through preferences |
+| [preferences](packages/services/preferences/README.md) | Typed preferences kept in a table of the encrypted database, read at once as observables | fiber_services, through service_core |
 | [logan](packages/core/logan/README.md) | Encrypted logs, one run per launch, exported as JSON | fiber_services, and fiber_app for the writing only |
 | [jobs](packages/services/jobs/README.md) | A persistent, typed job queue: `@Job` tasks run by priority with retries, requirements, dependencies, unique keys and periodic jobs | fiber_services |
 | [analytika](packages/services/analytika/README.md) | Local, encrypted analytics: runs and their device, sessions, screens and their sections, taps, events, only with consent; their reads, reports, deletes and export | fiber_services, and fiber_app for the capture, which exports none of it |
@@ -384,7 +383,7 @@ packages/                  the packages of Fiber, by family
     kit/                   format, measure, money: typed values of the business, and common (fiber_common_kit): what the three share
     ui/                    network_image: what the screens show
     gen/                   assets, navigator, strings: what the generators write for the app
-  data/                    database, preferences (fiber_preferences_d), network_media (fiber_network_media_d), analytika (fiber_analytika_d): what is stored on the device and how
+  data/                    database, network_media (fiber_network_media_d), analytika (fiber_analytika_d): what is stored on the device and how
   services/                core (fiber_service_core, with the device and its native code), jobs, analytika, preferences, json (fiber_json): what the services build on top
   lints/                   common: the rules both analyzer plugins check
 tool/ci/                   the Dart scripts the CI runs (affected packages, rule checks, releases)
