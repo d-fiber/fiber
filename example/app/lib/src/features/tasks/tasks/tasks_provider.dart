@@ -31,7 +31,7 @@ import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
 import '../../../../gen/app_routes.g.dart';
-import '../../../common/cost_money.dart';
+import '../../../common/extensions/cost_money.dart';
 
 part '../../../../gen/log/src/features/tasks/tasks/tasks_provider.g.dart';
 
