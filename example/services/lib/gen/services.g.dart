@@ -3,7 +3,7 @@
 
 // ignore_for_file: type=lint, invalid_use_of_internal_member
 
-import 'package:fiber_service_core/service_core.dart'
+import 'package:fiber_services/fiber_services.dart'
     show
         AnalytikaDeviceSource,
         AnalytikaOptions,
@@ -19,9 +19,9 @@ import 'package:fiber_service_core/service_core.dart'
         ServiceAlreadyRegisteredError,
         ServiceNotRegistrableError,
         ServicesNotInitializedError;
-import 'package:fiber_service_core/src/scope/service_scope.dart'
+import 'package:fiber_services/src/core/scope/service_scope.dart'
     show CreatedService, ServiceDispose, ServiceScope, ServiceSlot;
-import 'package:fiber_service_core/src/startup/services_startup.dart'
+import 'package:fiber_services/src/core/startup/services_startup.dart'
     show ServicesStartup;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:services/src/clock/clock_service.dart';

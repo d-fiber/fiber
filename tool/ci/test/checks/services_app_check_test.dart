@@ -100,12 +100,12 @@ void main() {
             'dev_dependencies:\n  fiber_app:\n'
             '    path: ../../../fiber/app\n',
       ),
-      'packages/services/core/example/pubspec.yaml': pubspec(
-        name: 'service_core_example',
+      'packages/services/analytika/example/pubspec.yaml': pubspec(
+        name: 'analytika_example',
         paths: <String, String>{'fiber_app': '../../../../fiber/app'},
       ),
-      'packages/services/core/pubspec.yaml': pubspec(
-        name: 'fiber_service_core',
+      'packages/services/analytika/pubspec.yaml': pubspec(
+        name: 'fiber_analytika',
       ),
     };
 
@@ -123,7 +123,8 @@ void main() {
         'fiber_app,',
       ),
       startsWith(
-        'packages/services/core/example/pubspec.yaml: dependencies declares '
+        'packages/services/analytika/example/pubspec.yaml: dependencies '
+        'declares '
         'fiber_app,',
       ),
     ]);

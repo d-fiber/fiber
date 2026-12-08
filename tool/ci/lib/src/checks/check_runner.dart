@@ -66,7 +66,7 @@ enum RepositoryRule {
   /// of `packages/`.
   innerPackages,
 
-  /// Only `fiber_service_core` is a Flutter plugin with native code.
+  /// Only `fiber_services` is a Flutter plugin with native code.
   nativePlugins,
 
   /// No package of the services side declares `fiber_app`.

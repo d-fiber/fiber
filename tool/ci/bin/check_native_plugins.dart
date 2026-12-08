@@ -31,7 +31,7 @@ import 'dart:io';
 
 import 'package:caleb_ci/src/checks/check_runner.dart';
 
-/// Checks that only `fiber_service_core` is a Flutter plugin, so that the
+/// Checks that only `fiber_services` is a Flutter plugin, so that the
 /// device is read by its native code alone.
 ///
 /// Exits with 1 when the rule is broken, after printing each pubspec that

@@ -37,8 +37,9 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// the services use.
 ///
 /// A package of `packages/core` or `packages/data`, or its example,
-/// declares no package of `packages/services`. `fiber_app` and the packages
-/// nested in `fiber/app`, with their examples, declare none of
+/// declares no package of `packages/services` nor `fiber_services`, which
+/// holds the services, the jobs and the preferences. `fiber_app` and the
+/// packages nested in `fiber/app`, with their examples, declare none of
 /// [servicesOnly]: the `@Json` models live in the services of a project, so
 /// `fiber_json` is theirs alone.
 ///
@@ -56,8 +57,11 @@ final class LayersCheck implements RepositoryCheck {
     'packages/data',
   ];
 
-  /// The folder of the services, relative to the repository root.
-  static const String services = 'packages/services';
+  /// The folders of the services, relative to the repository root.
+  static const List<String> services = <String>[
+    'packages/services',
+    'fiber/services',
+  ];
 
   /// The folder of `fiber_app` and of the packages nested in it.
   static const String app = 'fiber/app';
@@ -75,7 +79,8 @@ final class LayersCheck implements RepositoryCheck {
   List<Finding> run(Repository repository) {
     final servicesPackages = <String>[
       for (final package in workspace.packages)
-        if (_isIn(package: package, folder: services)) package.name,
+        if (services.any((folder) => _isIn(package: package, folder: folder)))
+          package.name,
     ];
     return <Finding>[
       for (final package in workspace.packages)
@@ -87,8 +92,8 @@ final class LayersCheck implements RepositoryCheck {
               pubspec: pubspec,
               forbidden: servicesPackages,
               reason:
-                  'a package of $services: the services build on core and '
-                  'data, never the other way.',
+                  'a package of the services: the services build on core '
+                  'and data, never the other way.',
             )
           else if (_isIn(package: package, folder: app))
             ..._declarations(

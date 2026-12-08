@@ -47,17 +47,15 @@ void main() {
       paths: <String, String>{'fiber_parity': '../../core/parity'},
     ),
     'packages/core/json/pubspec.yaml': pubspec(name: 'fiber_json'),
-    'packages/services/core/pubspec.yaml': pubspec(
-      name: 'fiber_service_core',
-      paths: <String, String>{
-        'fiber_database': '../../data/database',
-        'fiber_json': '../../core/json',
-      },
+    'packages/services/analytika/pubspec.yaml': pubspec(
+      name: 'fiber_analytika',
+      paths: <String, String>{'fiber_database': '../../data/database'},
     ),
     'fiber/services/pubspec.yaml': pubspec(
       name: 'fiber_services',
       paths: <String, String>{
-        'fiber_service_core': '../../packages/services/core',
+        'fiber_analytika': '../../packages/services/analytika',
+        'fiber_database': '../../packages/data/database',
         'fiber_json': '../../packages/core/json',
       },
     ),
@@ -65,7 +63,7 @@ void main() {
       name: 'fiber_app',
       paths: <String, String>{
         'fiber_database': '../../packages/data/database',
-        'fiber_service_core': '../../packages/services/core',
+        'fiber_analytika': '../../packages/services/analytika',
       },
     ),
   };
@@ -84,13 +82,13 @@ void main() {
       ...repository,
       'packages/core/parity/pubspec.yaml': pubspec(
         name: 'fiber_parity',
-        paths: <String, String>{'fiber_service_core': '../../services/core'},
+        paths: <String, String>{'fiber_analytika': '../../services/analytika'},
       ),
       'packages/data/database/example/pubspec.yaml': pubspec(
         name: 'database_example',
         extra:
-            'dev_dependencies:\n  fiber_service_core:\n'
-            '    path: ../../../services/core\n',
+            'dev_dependencies:\n  fiber_services:\n'
+            '    path: ../../../../fiber/services\n',
       ),
     };
 
@@ -101,12 +99,12 @@ void main() {
     expect(findings, <Matcher>[
       equals(
         'packages/core/parity/pubspec.yaml: dependencies declares '
-        'fiber_service_core, a package of packages/services: the services '
-        'build on core and data, never the other way.',
+        'fiber_analytika, a package of the services: the services build on '
+        'core and data, never the other way.',
       ),
       startsWith(
         'packages/data/database/example/pubspec.yaml: dev_dependencies '
-        'declares fiber_service_core,',
+        'declares fiber_services,',
       ),
     ]);
   });
