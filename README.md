@@ -2,11 +2,11 @@
 
 A Flutter framework in two dependencies: `fiber_app` for the screens and `fiber_services` for the data, built on shared core packages, an encrypted database, lint plugins and the `fiber` command.
 
-Fiber is not on pub.dev. A project gets `fiber_app` and `fiber_services` from this repository as git dependencies, both at the same release tag, and never declares the inner packages they are made of. The encrypted database needs a `hooks` block in each pubspec, without which the app cannot open it. The device is read by the native code of `fiber_services`, which has no web implementation:
+Fiber is not on pub.dev. A project gets `fiber_app` and `fiber_services` from this repository as git dependencies, both at the same release tag, and never declares the inner packages they are made of. The encrypted database needs a `hooks` block in each pubspec, without which the app cannot open it. The device is read by the native code of `fiber_services`, and by the browser on the web, where the database and the preferences are kept unencrypted:
 
-|             | Android | iOS   | Linux | macOS  | Windows |
-|-------------|---------|-------|-------|--------|---------|
-| **Support** | SDK 24+ | 13.0+ | Any   | 10.15+ | Any     |
+|             | Android | iOS   | Linux | macOS  | Web | Windows |
+|-------------|---------|-------|-------|--------|-----|---------|
+| **Support** | SDK 24+ | 13.0+ | Any   | 10.15+ | Any | Any     |
 
 ## Getting started
 
