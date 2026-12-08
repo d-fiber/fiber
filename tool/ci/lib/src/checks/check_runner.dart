@@ -39,6 +39,7 @@ import 'package:caleb_ci/src/checks/layers_check.dart';
 import 'package:caleb_ci/src/checks/native_plugins_check.dart';
 import 'package:caleb_ci/src/checks/record_check.dart';
 import 'package:caleb_ci/src/checks/services_app_check.dart';
+import 'package:caleb_ci/src/checks/services_sources_check.dart';
 import 'package:caleb_ci/src/checks/shared_version_check.dart';
 import 'package:caleb_ci/src/checks/version_check.dart';
 import 'package:caleb_ci/src/github.dart';
@@ -81,7 +82,11 @@ enum RepositoryRule {
 
   /// `fiber/app/lib/src` holds only its family folders, at most three levels
   /// deep, and no runtime family imports `tooling`.
-  appSources;
+  appSources,
+
+  /// `fiber/services/lib/src` holds only its family folders, at most three
+  /// levels deep, and no runtime family imports `tooling`.
+  servicesSources;
 
   /// The check of this rule on [repository].
   RepositoryCheck checkFor(Repository repository) => switch (this) {
@@ -114,6 +119,7 @@ enum RepositoryRule {
       Workspace.load(repository: repository),
     ),
     RepositoryRule.appSources => const AppSourcesCheck(),
+    RepositoryRule.servicesSources => const ServicesSourcesCheck(),
   };
 }
 
