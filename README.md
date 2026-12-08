@@ -359,7 +359,7 @@ notifierTest<TasksProvider>(
 | [strings](fiber/app/doc/strings.md) | Translations from a CSV file, as typed getters (`S.common.next`) | `dart run fiber_app:strings` |
 | [lints](fiber/app/doc/lints.md) | Analyzer plugin with the rules of the app side of a Fiber project, and those of provider, like a `select` that misses what the builder reads | `package:fiber_app/lints.yaml` |
 | [services_lints](fiber/services/lints/README.md) | Analyzer plugin with the rules of the services side of a Fiber project | `package:fiber_services/lints.yaml` |
-| [lint_foundation](packages/lint_foundation/README.md) | The rules both plugins check, such as `prefer_arrow_body` | fiber_app_lints and services_lints |
+| [lint](packages/lint/README.md) | The rules both plugins check, such as `prefer_arrow_body` | fiber_app_lints and services_lints |
 | [provider_devtools](fiber/app/devtools/README.md) | The DevTools extension of provider: rebuild timeline, builders and notifiers, graph | ships inside fiber_app |
 
 The `provider` above is the state management of Fiber, not the `provider` package of pub.dev. An app of Fiber must not depend on pub.dev's `provider`: the names clash, and `fiber doctor` warns about it.
