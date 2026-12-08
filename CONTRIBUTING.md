@@ -35,3 +35,13 @@ cd packages/core/parity && dart analyze . && dart test
 Once a week, the CI also runs every package on the latest stable Flutter. When that run
 fails while the pinned one passes, the next Flutter release breaks something: fix it,
 then move the pin in `.github/actions/setup-flutter/action.yml`.
+
+## Releasing
+
+`fiber_app`, `fiber_services` and `fiber_cli` share one version. To release, bump the
+three to the same version, with a matching section at the top of their three
+CHANGELOGs, and merge into `main`. `.github/workflows/release.yaml` then creates one
+tag, such as `v1.1.0`, and one GitHub Release for all three, and attaches the compiled
+`fiber` for Linux, macOS and Windows. `fiber create` writes projects on the tag of its
+own version, which is why it shares the version. Projects then move every `ref` to the
+new tag.
