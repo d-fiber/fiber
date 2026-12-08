@@ -31,32 +31,14 @@ import 'package:fiber_services/fiber_services.dart';
 
 import 'sync_skip_reason.dart';
 
-/// What a call to `SyncService.sync` did: the tasks were sent, or the
-/// sync waited for a better network. Two results of the same case with the
-/// same fields are equal.
-///
-/// The set of cases is closed, so a screen switches over it with no
-/// default:
-///
-/// ```dart
-/// final message = switch (await Services.cloud.sync.sync()) {
-///   SyncDone(:final sentTasks) => '$sentTasks tasks sent.',
-///   SyncSkipped(:final reason) => 'Waiting: ${reason.name}.',
-/// };
-/// ```
 sealed class SyncResult with Parity {
   const SyncResult();
 }
 
-/// The tasks changed since the last sync were sent.
 final class SyncDone extends SyncResult {
-  /// How many tasks were sent, zero when none changed since the last sync.
   final int sentTasks;
-
-  /// When the sync completed, in UTC.
   final DateTime completedAt;
 
-  /// A sync that sent [sentTasks] tasks and completed at [completedAt].
   const SyncDone({required this.sentTasks, required this.completedAt});
 
   @override
@@ -65,12 +47,9 @@ final class SyncDone extends SyncResult {
     ..value('completedAt', completedAt);
 }
 
-/// Nothing was sent, because of the network.
 final class SyncSkipped extends SyncResult {
-  /// Why the sync did not run.
   final SyncSkipReason reason;
 
-  /// A sync that did not run because of [reason].
   const SyncSkipped(this.reason);
 
   @override

@@ -31,20 +31,12 @@ import 'package:fiber_services/fiber_services.dart';
 
 import 'sync_skip_reason.dart';
 
-/// A sync sent nothing, for [reason].
-///
-/// It tells how often the users ask for a sync the network refuses, such
-/// as on a metered network they did not allow.
 final class TasksSyncSkipped extends AnalytikaEvent {
-  /// The name of the event in the analytics.
   static const AnalytikaEventName eventName = AnalytikaEventName(
     'tasks_sync_skipped',
   );
-
-  /// Why the sync sent nothing.
   final SyncSkipReason reason;
 
-  /// A sync skipped for [reason].
   const TasksSyncSkipped(this.reason);
 
   @override

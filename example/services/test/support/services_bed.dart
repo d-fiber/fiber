@@ -30,8 +30,6 @@
 import 'package:fiber_services/testing.dart';
 import 'package:services/services.dart';
 
-/// Starts the real services on a [FiberServicesTestBed], with the stored
-/// [preferences] when given, and releases them at the end of the test.
 Future<FiberServicesTestBed> startServices([
   MemoryPreferencesStorage? preferences,
 ]) => FiberServicesTestBed.start(
@@ -40,8 +38,6 @@ Future<FiberServicesTestBed> startServices([
   preferences: preferences,
 );
 
-/// Makes the device report [network] until the end of the test, or no
-/// network at all when it is `null`.
 void reportNetwork(DeviceNetwork? network) {
   Daemon.instance.debugOverride(
     DeviceState(app: _app, hardware: _hardware, network: network),
@@ -63,42 +59,34 @@ const DeviceHardware _hardware = DeviceHardware(
   osVersion: '15',
 );
 
-/// A Wi-Fi network whose internet answers.
 const DeviceNetwork wifi = DeviceNetwork(
   kind: NetworkKind.wifi,
   isOnline: true,
   isMetered: false,
 );
 
-/// A mobile network billed by the amount used.
 const DeviceNetwork cellular = DeviceNetwork(
   kind: NetworkKind.cellular,
   isOnline: true,
   isMetered: true,
 );
 
-/// A Wi-Fi network behind a login page, whose internet does not answer.
 const DeviceNetwork captiveWifi = DeviceNetwork(
   kind: NetworkKind.wifi,
   isOnline: false,
   isMetered: false,
 );
 
-/// The messages logged during the current run, the oldest first.
 List<String> loggedMessages() => [
   for (final entry in Logan.logs.ofCurrentRun.value.reversed) entry.message,
 ];
 
-/// The names of the events recorded in the current session, the oldest
-/// first.
 List<AnalytikaEventName> trackedEvents() => Analytika.events
     .ofSession(Analytika.sessions.currentId!)
     .value
     .map((event) => event.name)
     .toList();
 
-/// Two euros and fifty cents.
 const Cost bread = Cost(minorUnits: 250, currencyCode: 'EUR');
 
-/// Twelve euros.
 const Cost flowers = Cost(minorUnits: 1200, currencyCode: 'EUR');

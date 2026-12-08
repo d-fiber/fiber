@@ -27,6 +27,4 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// The identifier of a task, given by the database when the task is
-/// added and never reused.
 extension type const TaskId(int value) implements Object {}

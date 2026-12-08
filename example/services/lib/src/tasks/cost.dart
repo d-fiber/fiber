@@ -29,24 +29,10 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
-/// An amount of money as the services keep it: whole minor units of a
-/// currency named by its ISO 4217 code, such as 250 and `EUR` for 2.50 €.
-///
-/// The services hold plain values, since `Money` is a package of the app:
-/// the app turns a cost into `Money` to write it on screen, and the amount
-/// the user typed back into a cost.
-///
-/// ```dart
-/// const bread = Cost(minorUnits: 250, currencyCode: 'EUR');
-/// ```
 final class Cost with Parity {
-  /// The amount, in the minor units of the currency: cents for the euro.
   final int minorUnits;
-
-  /// The ISO 4217 code of the currency, such as `EUR`.
   final String currencyCode;
 
-  /// An amount of [minorUnits] in the currency [currencyCode].
   const Cost({required this.minorUnits, required this.currencyCode});
 
   @override

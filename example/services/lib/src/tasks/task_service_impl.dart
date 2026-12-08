@@ -41,8 +41,6 @@ import 'task_row.dart';
 import 'task_service.dart';
 import 'task_title_empty_error.dart';
 
-/// The [TaskService] that keeps the tasks in the typed table of [TaskRow],
-/// logs each change and records it in the analytics.
 @Service()
 final class TaskServiceImpl extends ServiceImpl implements TaskService {
   static const LogTag _tag = LogTag('tasks');
@@ -52,7 +50,6 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   );
   late final ServicesTables _database;
 
-  /// A service that dates the tasks with the given clock.
   TaskServiceImpl(this._clock);
 
   @override
@@ -76,8 +73,6 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
     return Cost(minorUnits: minorUnits, currencyCode: currencyCode);
   }
 
-  /// Opens the table of the tasks and reads them, so the first screen
-  /// shows them without waiting.
   @override
   Future<void> init() async {
     _database = await ServicesTables.open();
@@ -152,7 +147,6 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   Future<void> setShowDone(bool isShown) =>
       AppPreferences.showDone.set(isShown);
 
-  /// Closes the table of the tasks and the list.
   @override
   Future<void> dispose() async {
     _database.close();

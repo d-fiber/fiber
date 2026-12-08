@@ -27,10 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// The error `TaskService.add` throws for a title that holds only spaces.
-///
-/// The screen checks the title before it calls the service, so this error
-/// means the screen forgot to: it is an [Error], not an exception to catch.
 final class TaskTitleEmptyError extends Error {
   @override
   String toString() =>

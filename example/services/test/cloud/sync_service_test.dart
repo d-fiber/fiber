@@ -36,54 +36,42 @@ import '../support/services_bed.dart';
 
 void main() {
   test('a sync with no network reported is skipped as offline', () async {
-    // Arrange
     await startServices();
     reportNetwork(null);
 
-    // Act
     final result = await Services.cloud.sync.sync();
 
-    // Assert
     expect(result, isA<SyncSkipped>());
     expect((result as SyncSkipped).reason, SyncSkipReason.offline);
     expect(Services.cloud.sync.lastSyncedAt.value, isNull);
   });
 
   test('a sync behind a login page is skipped as offline', () async {
-    // Arrange
     await startServices();
     reportNetwork(captiveWifi);
 
-    // Act
     final result = await Services.cloud.sync.sync();
 
-    // Assert
     expect((result as SyncSkipped).reason, SyncSkipReason.offline);
     expect(loggedMessages(), contains('Sync skipped: offline.'));
   });
 
   test('a sync on a metered network waits for the permission', () async {
-    // Arrange
     await startServices();
     reportNetwork(cellular);
 
-    // Act
     final result = await Services.cloud.sync.sync();
 
-    // Assert
     expect((result as SyncSkipped).reason, SyncSkipReason.meteredNetwork);
   });
 
   test('a skipped sync is recorded with its reason', () async {
-    // Arrange
     await startServices();
     reportNetwork(null);
     Analytika.consent.set(AnalytikaConsent.granted);
 
-    // Act
     await Services.cloud.sync.sync();
 
-    // Assert
     final event = Analytika.events
         .ofSession(Analytika.sessions.currentId!)
         .value
@@ -93,31 +81,25 @@ void main() {
   });
 
   test('a sync on a metered network runs once it is allowed', () async {
-    // Arrange
     await startServices();
     reportNetwork(cellular);
     await Services.cloud.sync.setSyncOnMeteredNetwork(true);
 
-    // Act
     final result = await Services.cloud.sync.sync();
 
-    // Assert
     expect(result, isA<SyncDone>());
     expect(Services.cloud.sync.syncOnMeteredNetwork.value, isTrue);
   });
 
   test('an online sync sends the changed tasks and keeps its time', () async {
-    // Arrange
     await startServices();
     reportNetwork(wifi);
     Analytika.consent.set(AnalytikaConsent.granted);
     await Services.tasks.task.add(title: 'Buy bread', cost: bread);
     await Services.tasks.task.add(title: 'Buy flowers', cost: flowers);
 
-    // Act
     final result = await Services.cloud.sync.sync();
 
-    // Assert
     final done = result as SyncDone;
     expect(done.sentTasks, 2);
     expect(Services.cloud.sync.lastSyncedAt.value, done.completedAt);
@@ -127,29 +109,23 @@ void main() {
   });
 
   test('a second sync sends only what changed after the first', () async {
-    // Arrange
     await startServices();
     reportNetwork(wifi);
     await Services.tasks.task.add(title: 'Buy bread', cost: bread);
     await Services.cloud.sync.sync();
 
-    // Act
     final result = await Services.cloud.sync.sync();
 
-    // Assert
     expect((result as SyncDone).sentTasks, 0);
   });
 
   test('a sync asked while one runs is skipped', () async {
-    // Arrange
     await startServices();
     reportNetwork(wifi);
     final first = Services.cloud.sync.sync();
 
-    // Act
     final second = await Services.cloud.sync.sync();
 
-    // Assert
     expect((second as SyncSkipped).reason, SyncSkipReason.alreadyRunning);
     expect(await first, isA<SyncDone>());
   });

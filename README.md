@@ -33,7 +33,7 @@ lib/
   main.dart               the start, and the app on its router
 ```
 
-The [example](example) is that layout, with a small task app: [example/services](example/services/README.md) and [example/app](example/app/README.md).
+The [example](example) is that layout, with a small task app: [example/services](example/services) and [example/app](example/app). The app has no platform folders: run `flutter create --empty .` in `example/app` before `flutter run`.
 
 ## Start a new app
 

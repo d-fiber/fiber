@@ -31,32 +31,14 @@ import 'package:fiber_services/fiber_services.dart';
 
 import 'sync_result.dart';
 
-/// Sends the tasks changed since the last sync, when the network allows
-/// it.
-///
-/// A screen reads it as `Services.cloud.sync`:
-///
-/// ```dart
-/// final result = await Services.cloud.sync.sync();
-/// ```
 abstract interface class SyncService {
-  /// When the last sync completed, in UTC, `null` before the first one.
   Observable<DateTime?> get lastSyncedAt;
 
-  /// Whether a sync is running now.
   Observable<bool> get isSyncing;
 
-  /// Whether a sync may run on a network billed by the amount used.
   Observable<bool> get syncOnMeteredNetwork;
 
-  /// Sends the tasks changed since [lastSyncedAt], once the network of the
-  /// device answers and, when it is metered, only if
-  /// [syncOnMeteredNetwork] allows it.
-  ///
-  /// A second call while a sync runs returns a [SyncSkipped] at once
-  /// rather than sending the same tasks twice.
   Future<SyncResult> sync();
 
-  /// Allows a sync on a metered network when [isAllowed] is `true`.
   Future<void> setSyncOnMeteredNetwork(bool isAllowed);
 }

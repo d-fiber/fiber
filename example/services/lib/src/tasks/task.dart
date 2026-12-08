@@ -32,31 +32,14 @@ import 'package:fiber_services/fiber_services.dart';
 import 'cost.dart';
 import 'task_id.dart';
 
-/// A task of the user, as the database keeps it.
-///
-/// Two tasks with the same fields are equal, so a list of tasks read
-/// again from the database compares equal to the one shown when nothing
-/// changed.
 final class Task with Parity {
-  /// The identifier the database gave this task.
   final TaskId id;
-
-  /// What the user has to do, as typed, never empty.
   final String title;
-
-  /// What the task costs, zero when it costs nothing.
   final Cost cost;
-
-  /// Whether the user marked this task as done.
   final bool isDone;
-
-  /// When this task was added, in UTC.
   final DateTime createdAt;
-
-  /// When this task last changed, in UTC: added, done or open again.
   final DateTime updatedAt;
 
-  /// A task with every field given, built by the task service.
   const Task({
     required this.id,
     required this.title,

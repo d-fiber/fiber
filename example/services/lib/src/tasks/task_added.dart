@@ -31,16 +31,10 @@ import 'package:fiber_services/fiber_services.dart';
 
 import 'cost.dart';
 
-/// A task was added, with its cost, never its title, which may say
-/// something personal.
 final class TaskAdded extends AnalytikaEvent {
-  /// The name of the event in the analytics.
   static const AnalytikaEventName eventName = AnalytikaEventName('task_added');
-
-  /// What the task costs.
   final Cost cost;
 
-  /// A task that costs [cost].
   const TaskAdded(this.cost);
 
   @override

@@ -31,11 +31,8 @@ import 'package:fiber_services/fiber_services.dart';
 
 import 'consent_service.dart';
 
-/// The [ConsentService] that keeps the consent in the analytics
-/// themselves, which stop recording as soon as it is denied.
 @Service()
 final class ConsentServiceImpl extends ServiceImpl implements ConsentService {
-  /// The consent of the analytics of the app.
   const ConsentServiceImpl();
 
   @override

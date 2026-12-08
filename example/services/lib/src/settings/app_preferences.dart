@@ -31,36 +31,17 @@ import 'package:fiber_services/fiber_services.dart';
 
 import '../tasks/cost.dart';
 
-/// The preferences of the app, loaded by `FiberServices.initialize()`
-/// before the `init()` of the first service.
-///
-/// They stay inside the services package: the app reads and changes them
-/// through the services, never directly.
-// The preferences are declared once and read from anywhere, so the members
-// are static.
-// ignore: avoid_classes_with_only_static_members
 abstract final class AppPreferences {
-  /// Whether the list shows the tasks already done, `true` by default.
   static final PreferenceBoolean showDone = PreferenceBoolean(
     key: 'show_done',
     defaultValue: true,
   );
-
-  /// Whether a sync may run on a network billed by the amount used,
-  /// `false` by default.
   static final PreferenceBoolean syncOnMeteredNetwork = PreferenceBoolean(
     key: 'sync_on_metered_network',
   );
-
-  /// When the last sync completed, in UTC, `null` before the first one.
   static final PreferenceDateTimeOrNull lastSyncedAt = PreferenceDateTimeOrNull(
     key: 'last_synced_at',
   );
-
-  /// The budget the open tasks are compared with, 50 euros by default.
-  ///
-  /// It is kept as JSON with its minor units and its currency code, so a
-  /// budget in another currency keeps its own decimals.
   static final PreferenceObject<Cost> budget = PreferenceObject(
     key: 'budget',
     defaultValue: const Cost(minorUnits: 5000, currencyCode: 'EUR'),

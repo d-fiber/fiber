@@ -27,16 +27,4 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// Why a sync did not send anything.
-enum SyncSkipReason {
-  /// The internet does not answer, or the device does not report its
-  /// network.
-  offline,
-
-  /// The network is billed by the amount used, and the user did not allow
-  /// a sync on such a network.
-  meteredNetwork,
-
-  /// Another sync is already running.
-  alreadyRunning,
-}
+enum SyncSkipReason { offline, meteredNetwork, alreadyRunning }

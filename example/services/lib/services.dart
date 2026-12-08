@@ -27,20 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// The services of the example app, and what the app reads from them.
-///
-/// The app imports this library next to `package:fiber_app/fiber_app.dart`:
-/// it gives `FiberServices`, which `main` awaits first, `Services`, whose
-/// getters the view models read, and the interfaces and models those
-/// getters return. The implementations, the preferences and the database
-/// module stay inside this package.
-///
-/// ```dart
-/// Future<void> main() async {
-///   await FiberServices.initialize();
-///   await runApp(app());
-/// }
-/// ```
 library;
 
 export 'package:services/gen/services.g.dart';

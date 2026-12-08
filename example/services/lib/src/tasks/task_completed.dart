@@ -29,17 +29,12 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
-/// A task was marked as done, with how long it stayed open.
 final class TaskCompleted extends AnalytikaEvent {
-  /// The name of the event in the analytics.
   static const AnalytikaEventName eventName = AnalytikaEventName(
     'task_completed',
   );
-
-  /// How long the task stayed open, from its creation to now.
   final Duration openFor;
 
-  /// A task done [openFor] after it was added.
   const TaskCompleted(this.openFor);
 
   @override

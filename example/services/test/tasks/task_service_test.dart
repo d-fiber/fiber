@@ -36,13 +36,10 @@ import '../support/services_bed.dart';
 
 void main() {
   test('the tasks start empty with the default budget', () async {
-    // Arrange
     await startServices();
 
-    // Act
     final service = Services.tasks.task;
 
-    // Assert
     expect(service.tasks.value, isEmpty);
     expect(
       service.budget.value,
@@ -53,16 +50,13 @@ void main() {
   });
 
   test('an added task is kept in the database and logged', () async {
-    // Arrange
     final bed = await startServices();
 
-    // Act
     final task = await Services.tasks.task.add(
       title: '  Buy bread ',
       cost: bread,
     );
 
-    // Assert
     expect(task.title, 'Buy bread');
     expect(task.isDone, isFalse);
     expect(Services.tasks.task.tasks.value, <Task>[task]);
@@ -76,125 +70,98 @@ void main() {
   });
 
   test('an added task is recorded once the consent is granted', () async {
-    // Arrange
     await startServices();
     Analytika.consent.set(AnalytikaConsent.granted);
 
-    // Act
     await Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
-    // Assert
     expect(trackedEvents(), <AnalytikaEventName>[TaskAdded.eventName]);
   });
 
   test('a blank title throws a TaskTitleEmptyError', () async {
-    // Arrange
     await startServices();
 
-    // Act
     final adding = Services.tasks.task.add(title: '   ', cost: bread);
 
-    // Assert
     await expectLater(adding, throwsA(isA<TaskTitleEmptyError>()));
     expect(Services.tasks.task.tasks.value, isEmpty);
   });
 
   test('toggling a task marks it done and records it', () async {
-    // Arrange
     await startServices();
     Analytika.consent.set(AnalytikaConsent.granted);
     final task = await Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
-    // Act
     await Services.tasks.task.toggle(task.id);
 
-    // Assert
     expect(Services.tasks.task.tasks.value.single.isDone, isTrue);
     expect(trackedEvents().last, TaskCompleted.eventName);
     expect(loggedMessages(), contains('Task done.'));
   });
 
   test('toggling a done task opens it again', () async {
-    // Arrange
     await startServices();
     final task = await Services.tasks.task.add(title: 'Buy bread', cost: bread);
     await Services.tasks.task.toggle(task.id);
 
-    // Act
     await Services.tasks.task.toggle(task.id);
 
-    // Assert
     expect(Services.tasks.task.tasks.value.single.isDone, isFalse);
     expect(loggedMessages(), contains('Task opened again.'));
   });
 
   test('the open total sums the open tasks only', () async {
-    // Arrange
     await startServices();
     final service = Services.tasks.task;
     final done = await service.add(title: 'Buy flowers', cost: flowers);
     await service.add(title: 'Buy bread', cost: bread);
     await service.add(title: 'Buy more bread', cost: bread);
 
-    // Act
     await service.toggle(done.id);
 
-    // Assert
     expect(service.openTotal, const Cost(minorUnits: 500, currencyCode: 'EUR'));
   });
 
   test('the open total leaves out a task in another currency', () async {
-    // Arrange
     await startServices();
     final service = Services.tasks.task;
     await service.add(title: 'Buy bread', cost: bread);
 
-    // Act
     await service.add(
       title: 'Buy chocolate',
       cost: const Cost(minorUnits: 700, currencyCode: 'CHF'),
     );
 
-    // Assert
     expect(service.openTotal, bread);
   });
 
   test('removing a task deletes its row', () async {
-    // Arrange
     final bed = await startServices();
     final task = await Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
-    // Act
     await Services.tasks.task.remove(task.id);
 
-    // Assert
     expect(Services.tasks.task.tasks.value, isEmpty);
     expect(bed.database.select('SELECT id FROM services_items'), isEmpty);
   });
 
   test('a missing task is neither toggled nor removed', () async {
-    // Arrange
     await startServices();
     final task = await Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
-    // Act
     await Services.tasks.task.toggle(const TaskId(404));
     await Services.tasks.task.remove(const TaskId(404));
 
-    // Assert
     expect(Services.tasks.task.tasks.value, <Task>[task]);
   });
 
   test('the budget is read from the stored preferences', () async {
-    // Arrange
     final preferences = MemoryPreferencesStorage(<String, String>{
       'budget': '{"minor_units":9900,"currency":"CHF"}',
     });
 
-    // Act
     await startServices(preferences);
 
-    // Assert
     expect(
       Services.tasks.task.budget.value,
       const Cost(minorUnits: 9900, currencyCode: 'CHF'),
@@ -202,14 +169,11 @@ void main() {
   });
 
   test('hiding the done tasks is kept in the preferences', () async {
-    // Arrange
     final preferences = MemoryPreferencesStorage();
     await startServices(preferences);
 
-    // Act
     await Services.tasks.task.setShowDone(false);
 
-    // Assert
     expect(Services.tasks.task.showDone.value, isFalse);
     expect(preferences.values['show_done'], 'false');
   });
@@ -217,15 +181,12 @@ void main() {
   test(
     'the tasks changed since a time are the ones updated after it',
     () async {
-      // Arrange
       await startServices();
       final service = Services.tasks.task;
       final first = await service.add(title: 'Buy bread', cost: bread);
 
-      // Act
       final changed = service.changedSince(first.updatedAt);
 
-      // Assert
       expect(service.changedSince(null), <Task>[first]);
       expect(changed, isEmpty);
     },

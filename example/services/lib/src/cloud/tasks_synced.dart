@@ -29,17 +29,12 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
-/// A sync sent the tasks changed since the previous one.
 final class TasksSynced extends AnalytikaEvent {
-  /// The name of the event in the analytics.
   static const AnalytikaEventName eventName = AnalytikaEventName(
     'tasks_synced',
   );
-
-  /// How many tasks the sync sent.
   final int sentTasks;
 
-  /// A sync that sent [sentTasks] tasks.
   const TasksSynced(this.sentTasks);
 
   @override

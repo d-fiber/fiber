@@ -34,38 +34,29 @@ import '../support/services_bed.dart';
 
 void main() {
   test('the analytics are not shared before the user answers', () async {
-    // Arrange
     await startServices();
 
-    // Act
     final isShared = Services.privacy.consent.isAnalyticsShared.value;
 
-    // Assert
     expect(isShared, isFalse);
   });
 
   test('sharing the analytics grants their consent', () async {
-    // Arrange
     await startServices();
 
-    // Act
     Services.privacy.consent.setAnalyticsShared(true);
 
-    // Assert
     expect(Services.privacy.consent.isAnalyticsShared.value, isTrue);
     expect(Analytika.consent.state.value, AnalytikaConsent.granted);
     expect(loggedMessages(), contains('Analytics consent changed.'));
   });
 
   test('no longer sharing the analytics denies their consent', () async {
-    // Arrange
     await startServices();
     Services.privacy.consent.setAnalyticsShared(true);
 
-    // Act
     Services.privacy.consent.setAnalyticsShared(false);
 
-    // Assert
     expect(Services.privacy.consent.isAnalyticsShared.value, isFalse);
     expect(Analytika.consent.state.value, AnalytikaConsent.denied);
   });

@@ -29,22 +29,8 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
-/// Whether the user shares the analytics of the app, which the settings
-/// screen shows and changes.
-///
-/// The consent belongs to the services, as the analytics do: the app
-/// reads and sets it through this service, as `Services.privacy.consent`.
-///
-/// ```dart
-/// Services.privacy.consent.setAnalyticsShared(true);
-/// Services.privacy.consent.isAnalyticsShared.value; // true
-/// ```
 abstract interface class ConsentService {
-  /// Whether the user granted the consent to the analytics, `false` while
-  /// the user has not answered.
   Observable<bool> get isAnalyticsShared;
 
-  /// Grants the consent to the analytics when [isShared] is `true`, and
-  /// denies it otherwise, which stops the recording at once.
   void setAnalyticsShared(bool isShared);
 }

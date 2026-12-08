@@ -27,19 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// Everything a test of the app needs to start these services.
-///
-/// The app does not depend on `fiber_services`, so its tests get
-/// `FiberServicesTestBed` and the other test helpers from this library:
-///
-/// ```dart
-/// final bed = await FiberServicesTestBed.start(
-///   initialize: FiberServices.initialize,
-///   dispose: FiberServices.dispose,
-/// );
-/// ```
-///
-/// Import it from the `test` folder of the app only, never from `lib`.
 library;
 
 export 'package:fiber_services/testing.dart';

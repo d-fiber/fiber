@@ -31,13 +31,8 @@ import 'package:fiber_services/fiber_services.dart';
 
 import 'clock_service.dart';
 
-/// The [ClockService] of the app, read from the clock of the device.
-///
-/// It is internal: `Services` has no getter for it, but every service whose
-/// constructor asks for a [ClockService] gets it.
 @Service(internal: true)
 final class SystemClockService extends ServiceImpl implements ClockService {
-  /// The clock of the device.
   const SystemClockService();
 
   @override

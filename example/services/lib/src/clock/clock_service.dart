@@ -27,15 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// The time of the services, read through one place so that a test can
-/// replace it.
-///
-/// A service that writes a date asks for a [ClockService] in its
-/// constructor rather than calling `DateTime.now()`.
-// An interface rather than a function, so that a service gets it through
-// its constructor and a test can register a fake.
-// ignore: one_member_abstracts
 abstract interface class ClockService {
-  /// The current time, in UTC.
   DateTime now();
 }
