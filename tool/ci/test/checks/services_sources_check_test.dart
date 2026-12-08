@@ -129,6 +129,49 @@ void main() {
     ]);
   });
 
+  test('a generated file in lib/gen passes', () {
+    // Arrange
+    final files = <String, String>{
+      ...layout,
+      'fiber/services/lib/gen/database.jobs.tables.g.dart': 'class A {}\n',
+      'fiber/services/lib/gen/bridge/battery.g.dart': 'class B {}\n',
+      'fiber/services/test/support/jobs/tasks/jobs.g.dart': 'class C {}\n',
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(findings, isEmpty);
+  });
+
+  test('a generated file of lib outside lib/gen fails', () {
+    // Arrange
+    final files = <String, String>{
+      ...layout,
+      'fiber/services/lib/database.jobs.schema.g.dart': 'const a = 1;\n',
+      '$src/device/native/bridge/battery.g.dart': 'class B {}\n',
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(
+      findings,
+      unorderedEquals(<Matcher>[
+        startsWith(
+          'fiber/services/lib/database.jobs.schema.g.dart: a generated file '
+          'outside fiber/services/lib/gen:',
+        ),
+        startsWith(
+          '$src/device/native/bridge/battery.g.dart: a generated file '
+          'outside fiber/services/lib/gen:',
+        ),
+      ]),
+    );
+  });
+
   test('an import of the tooling of fiber_app is not the tooling here', () {
     // Arrange
     final files = <String, String>{

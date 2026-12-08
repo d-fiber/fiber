@@ -27,7 +27,9 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:caleb_ci/src/checks/finding.dart';
 import 'package:caleb_ci/src/checks/sources_layout_check.dart';
+import 'package:caleb_ci/src/repository.dart';
 
 /// Checks the layout of `fiber/services/lib/src`: one folder per family, like
 /// `packages/flutter/lib/src` of Flutter, no folder deeper than three levels,
@@ -40,6 +42,12 @@ import 'package:caleb_ci/src/checks/sources_layout_check.dart';
 /// the `build` command, which only run at build time. Three levels, such as
 /// `device/models/network/`, keep every file one glance away.
 ///
+/// Every generated `.g.dart` of `fiber/services/lib` lives in `lib/gen/`:
+/// the tables and the histories of the jobs and of the preferences, and the
+/// Dart side of the native bridges. Code written by hand and code written by
+/// a generator never share a folder, so a file of `lib/src` is always one to
+/// read and to edit.
+///
 /// ```dart
 /// const check = ServicesSourcesCheck();
 /// check.run(repository); // empty while lib/src keeps its families
@@ -47,6 +55,13 @@ import 'package:caleb_ci/src/checks/sources_layout_check.dart';
 final class ServicesSourcesCheck extends SourcesLayoutCheck {
   /// The services sources check.
   const ServicesSourcesCheck();
+
+  /// The folder of the library of fiber_services, relative to the
+  /// repository root.
+  static const String library = 'fiber/services/lib';
+
+  /// The folder of every generated file of [library].
+  static const String generated = '$library/gen';
 
   @override
   String get name => 'fiber_services keeps lib/src by family';
@@ -69,4 +84,19 @@ final class ServicesSourcesCheck extends SourcesLayoutCheck {
 
   @override
   String get deepExample => 'device/models/network/';
+
+  @override
+  List<Finding> run(Repository repository) => <Finding>[
+    ...super.run(repository),
+    for (final path in repository.files())
+      if (path.startsWith('$library/') &&
+          path.endsWith('.g.dart') &&
+          !path.startsWith('$generated/'))
+        Finding(
+          path: path,
+          message:
+              'a generated file outside $generated: write it there, with the '
+              'option output of its builder or the path of its generator.',
+        ),
+  ];
 }
