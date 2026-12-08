@@ -46,19 +46,19 @@ void main() {
       name: 'fiber_database',
       paths: <String, String>{'fiber_parity': '../../core/parity'},
     ),
-    'packages/services/json/pubspec.yaml': pubspec(name: 'fiber_json'),
+    'packages/core/json/pubspec.yaml': pubspec(name: 'fiber_json'),
     'packages/services/core/pubspec.yaml': pubspec(
       name: 'fiber_service_core',
       paths: <String, String>{
         'fiber_database': '../../data/database',
-        'fiber_json': '../json',
+        'fiber_json': '../../core/json',
       },
     ),
     'fiber/services/pubspec.yaml': pubspec(
       name: 'fiber_services',
       paths: <String, String>{
         'fiber_service_core': '../../packages/services/core',
-        'fiber_json': '../../packages/services/json',
+        'fiber_json': '../../packages/core/json',
       },
     ),
     'fiber/app/pubspec.yaml': pubspec(
@@ -78,13 +78,13 @@ void main() {
     expect(findings, isEmpty);
   });
 
-  test('a package of core or data that declares json fails', () {
+  test('a package of core or data that declares a service fails', () {
     // Arrange
     final files = <String, String>{
       ...repository,
       'packages/core/parity/pubspec.yaml': pubspec(
         name: 'fiber_parity',
-        paths: <String, String>{'fiber_json': '../../services/json'},
+        paths: <String, String>{'fiber_service_core': '../../services/core'},
       ),
       'packages/data/database/example/pubspec.yaml': pubspec(
         name: 'database_example',
@@ -101,8 +101,8 @@ void main() {
     expect(findings, <Matcher>[
       equals(
         'packages/core/parity/pubspec.yaml: dependencies declares '
-        'fiber_json, a package of packages/services: the services build on '
-        'core and data, never the other way.',
+        'fiber_service_core, a package of packages/services: the services '
+        'build on core and data, never the other way.',
       ),
       startsWith(
         'packages/data/database/example/pubspec.yaml: dev_dependencies '
@@ -119,19 +119,15 @@ void main() {
         name: 'fiber_app',
         extra:
             'dev_dependencies:\n  fiber_json:\n'
-            '    path: ../../packages/services/json\n',
+            '    path: ../../packages/core/json\n',
       ),
       'fiber/app/lints/pubspec.yaml': pubspec(
         name: 'fiber_app_lints',
-        paths: <String, String>{
-          'fiber_json': '../../../packages/services/json',
-        },
+        paths: <String, String>{'fiber_json': '../../../packages/core/json'},
       ),
       'fiber/app/example/assets/pubspec.yaml': pubspec(
         name: 'assets_example',
-        paths: <String, String>{
-          'fiber_json': '../../../../packages/services/json',
-        },
+        paths: <String, String>{'fiber_json': '../../../../packages/core/json'},
       ),
     };
 

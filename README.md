@@ -350,7 +350,7 @@ notifierTest<TasksProvider>(
 | [analytika_d](packages/data/analytika/README.md) | The tables of the analytics in the encrypted database, the values they keep, and one DAO per family of tables | fiber_services, through analytika, and fiber_app, for the names the capture takes |
 | [database](packages/data/database/README.md) | One encrypted SQLite database shared by the packages that store data | fiber_services |
 | [network_media_d](packages/data/network_media/README.md) | The data of the media fetched from the network, of every kind: the table of entries, the files streamed to the disk, the eviction under a budget | fiber_app, through network_image |
-| [json](packages/services/json/README.md) | `@Json` models: the builder writes their `fromJson` and `toJson`, and a JSON that does not fit names the key at fault | fiber_services |
+| [json](packages/core/json/README.md) | `@Json` models: the builder writes their `fromJson` and `toJson`, and a JSON that does not fit names the key at fault | fiber_services |
 | [observable](packages/core/observable/README.md) | Values a view reads now and follows after: `ObservableValue`, `ObservableList` and friends | both |
 | [parity](packages/core/parity/README.md) | Value equality without code generation: `Parity` compares, hashes and prints a class from its `props`, deeply through collections, and a lint reports a field left out | both |
 | [network_image](fiber/app/doc/network_image.md) | Images of URLs kept on the device for a time you choose, with the blurhash of each image; part of fiber_app, in `fiber/app/lib/src/ui/network_image` | fiber_app |
@@ -376,9 +376,9 @@ example/
   services/                the services of the example, on fiber_services alone
   app/                     the example app, on fiber_app and ../services
 packages/                  the packages of Fiber, by family
-  core/                    observable, parity, logan: the building blocks of both sides
+  core/                    observable, parity, logan, json (fiber_json): the building blocks of both sides
   data/                    database, network_media (fiber_network_media_d), analytika (fiber_analytika_d): what is stored on the device and how
-  services/                core (fiber_service_core, with the device, its native code, the jobs and the preferences), analytika, json (fiber_json): what the services build on top
+  services/                core (fiber_service_core, with the device, its native code, the jobs and the preferences), analytika: what the services build on top
   lints/                   common: the rules both analyzer plugins check
 tool/ci/                   the Dart scripts the CI runs (affected packages, rule checks, releases)
 .github/                   the workflows and the shared Flutter setup action
