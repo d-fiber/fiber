@@ -74,7 +74,7 @@ enum RepositoryRule {
   /// No package of the services side declares `fiber_app`.
   servicesApp,
 
-  /// No package of `packages/core`, `packages/data` or `packages/shared`
+  /// No package of `packages/core`, `packages/database` or `packages/shared`
   /// declares a package of the services, and the app declares no
   /// `fiber_json`.
   layers,

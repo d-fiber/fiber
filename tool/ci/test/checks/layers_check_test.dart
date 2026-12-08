@@ -42,27 +42,27 @@ void main() {
 
   final repository = <String, String>{
     'packages/core/parity/pubspec.yaml': pubspec(name: 'fiber_parity'),
-    'packages/data/database/pubspec.yaml': pubspec(
+    'packages/database/pubspec.yaml': pubspec(
       name: 'fiber_database',
-      paths: <String, String>{'fiber_parity': '../../core/parity'},
+      paths: <String, String>{'fiber_parity': '../core/parity'},
     ),
     'packages/core/json/pubspec.yaml': pubspec(name: 'fiber_json'),
     'packages/services/insights/pubspec.yaml': pubspec(
       name: 'fiber_insights',
-      paths: <String, String>{'fiber_database': '../../data/database'},
+      paths: <String, String>{'fiber_database': '../../database'},
     ),
     'fiber/services/pubspec.yaml': pubspec(
       name: 'fiber_services',
       paths: <String, String>{
         'fiber_insights': '../../packages/services/insights',
-        'fiber_database': '../../packages/data/database',
+        'fiber_database': '../../packages/database',
         'fiber_json': '../../packages/core/json',
       },
     ),
     'fiber/app/pubspec.yaml': pubspec(
       name: 'fiber_app',
       paths: <String, String>{
-        'fiber_database': '../../packages/data/database',
+        'fiber_database': '../../packages/database',
         'fiber_insights': '../../packages/services/insights',
       },
     ),
@@ -84,7 +84,7 @@ void main() {
         name: 'fiber_parity',
         paths: <String, String>{'fiber_insights': '../../services/insights'},
       ),
-      'packages/data/database/example/pubspec.yaml': pubspec(
+      'packages/database/example/pubspec.yaml': pubspec(
         name: 'database_example',
         extra:
             'dev_dependencies:\n  fiber_services:\n'
@@ -100,10 +100,10 @@ void main() {
       equals(
         'packages/core/parity/pubspec.yaml: dependencies declares '
         'fiber_insights, a package of the services: the services build on '
-        'core and data, never the other way.',
+        'core and the database, never the other way.',
       ),
       startsWith(
-        'packages/data/database/example/pubspec.yaml: dev_dependencies '
+        'packages/database/example/pubspec.yaml: dev_dependencies '
         'declares fiber_services,',
       ),
     ]);
@@ -127,7 +127,7 @@ void main() {
       findings.single,
       'packages/shared/media/foundation/pubspec.yaml: dependencies declares '
       'fiber_insights, a package of the services: the services build on '
-      'core and data, never the other way.',
+      'core and the database, never the other way.',
     );
   });
 

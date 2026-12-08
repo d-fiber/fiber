@@ -94,7 +94,7 @@ void main() {
         name: 'fiber_parity',
         paths: <String, String>{'fiber_app': '../../../fiber/app'},
       ),
-      'packages/data/database/pubspec.yaml': pubspec(
+      'packages/database/pubspec.yaml': pubspec(
         name: 'fiber_database',
         extra:
             'dev_dependencies:\n  fiber_app:\n'
@@ -119,7 +119,7 @@ void main() {
         'fiber_app,',
       ),
       startsWith(
-        'packages/data/database/pubspec.yaml: dev_dependencies declares '
+        'packages/database/pubspec.yaml: dev_dependencies declares '
         'fiber_app,',
       ),
       startsWith(

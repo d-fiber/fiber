@@ -33,10 +33,10 @@ import 'package:caleb_ci/src/workspace/pubspec.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 
 /// Checks that the dependencies point one way: the services build on
-/// `packages/data` and `packages/core`, and the app keeps out of what only
-/// the services use.
+/// `packages/database` and `packages/core`, and the app keeps out of what
+/// only the services use.
 ///
-/// A package of `packages/core`, `packages/data` or `packages/shared`, or
+/// A package of `packages/core`, `packages/database` or `packages/shared`, or
 /// its example, declares no package of `packages/services` nor
 /// `fiber_services`, which holds the services, the jobs and the
 /// preferences. `fiber_app` and the
@@ -53,10 +53,11 @@ final class LayersCheck implements RepositoryCheck {
   final Workspace workspace;
 
   /// The folders below the services, relative to the repository root:
-  /// the shared families are data, which the services build on.
+  /// the building blocks, the database and the shared features, which the
+  /// services build on.
   static const List<String> belowServices = <String>[
     'packages/core',
-    'packages/data',
+    'packages/database',
     'packages/shared',
   ];
 
@@ -96,7 +97,7 @@ final class LayersCheck implements RepositoryCheck {
               forbidden: servicesPackages,
               reason:
                   'a package of the services: the services build on core '
-                  'and data, never the other way.',
+                  'and the database, never the other way.',
             )
           else if (_isIn(package: package, folder: app))
             ..._declarations(
