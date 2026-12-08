@@ -47,8 +47,8 @@ void main() {
       paths: <String, String>{'fiber_parity': '../../core/parity'},
     ),
     'packages/services/json/pubspec.yaml': pubspec(name: 'fiber_json'),
-    'packages/services/jobs/pubspec.yaml': pubspec(
-      name: 'fiber_jobs',
+    'packages/services/core/pubspec.yaml': pubspec(
+      name: 'fiber_service_core',
       paths: <String, String>{
         'fiber_database': '../../data/database',
         'fiber_json': '../json',
@@ -57,7 +57,7 @@ void main() {
     'fiber/services/pubspec.yaml': pubspec(
       name: 'fiber_services',
       paths: <String, String>{
-        'fiber_jobs': '../../packages/services/jobs',
+        'fiber_service_core': '../../packages/services/core',
         'fiber_json': '../../packages/services/json',
       },
     ),
@@ -65,7 +65,7 @@ void main() {
       name: 'fiber_app',
       paths: <String, String>{
         'fiber_database': '../../packages/data/database',
-        'fiber_jobs': '../../packages/services/jobs',
+        'fiber_service_core': '../../packages/services/core',
       },
     ),
   };
@@ -89,8 +89,8 @@ void main() {
       'packages/data/database/example/pubspec.yaml': pubspec(
         name: 'database_example',
         extra:
-            'dev_dependencies:\n  fiber_jobs:\n'
-            '    path: ../../../services/jobs\n',
+            'dev_dependencies:\n  fiber_service_core:\n'
+            '    path: ../../../services/core\n',
       ),
     };
 
@@ -106,7 +106,7 @@ void main() {
       ),
       startsWith(
         'packages/data/database/example/pubspec.yaml: dev_dependencies '
-        'declares fiber_jobs,',
+        'declares fiber_service_core,',
       ),
     ]);
   });

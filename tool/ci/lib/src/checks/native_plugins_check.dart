@@ -36,7 +36,7 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 ///
 /// The device is read in one place: the native code of service_core, which
 /// a service reaches through the `daemon` getter of `ServiceImpl`. logan,
-/// analytika and jobs get what they need of it through an interface they
+/// analytika and the jobs get what they need of it through an interface they
 /// own, which service_core fills when the services start. Another package
 /// with native code would read the device behind the back of the services,
 /// and would have to ship on Android, iOS, macOS, Windows and Linux on its

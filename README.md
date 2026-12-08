@@ -343,10 +343,9 @@ notifierTest<TasksProvider>(
 | [money](fiber/app/doc/money.md) | `Money` and `Currency`: exact amounts in minor units; part of fiber_app, in `fiber/app/lib/src/money` | fiber_app |
 | [measure](fiber/app/doc/measure.md) | `Length`, `Mass`, `Temperature`, `DataSize` and other typed measures: conversions, rounding to a step, parsing; part of fiber_app, in `fiber/app/lib/src/measure` | fiber_app |
 | [kit_common](fiber/app/doc/kit_common.md) | What format, measure and money share: `TaggedLanguage`, `LocaleTag`, exact rounding and sharing, and the download of CLDR for their generators; part of fiber_app, in `fiber/app/lib/src/kit_common` | fiber_app, which exports `TaggedLanguage` and `RoundingMode` |
-| [service_core](packages/services/core/README.md) | Services generated from `@Service` classes, and the device: network, battery, window and the other parts of `Daemon`, read by its native code on Android, iOS, macOS, Windows and Linux, which a service reads through the `daemon` getter of `ServiceImpl` | fiber_services |
+| [service_core](packages/services/core/README.md) | Services generated from `@Service` classes; the device: network, battery, window and the other parts of `Daemon`, read by its native code on Android, iOS, macOS, Windows and Linux, which a service reads through the `daemon` getter of `ServiceImpl`; and the jobs: a persistent, typed queue of `@Job` tasks run by priority with retries, requirements, dependencies, unique keys and periodic jobs | fiber_services |
 | [preferences](packages/services/preferences/README.md) | Typed preferences kept in a table of the encrypted database, read at once as observables | fiber_services, through service_core |
 | [logan](packages/core/logan/README.md) | Encrypted logs, one run per launch, exported as JSON | fiber_services, and fiber_app for the writing only |
-| [jobs](packages/services/jobs/README.md) | A persistent, typed job queue: `@Job` tasks run by priority with retries, requirements, dependencies, unique keys and periodic jobs | fiber_services |
 | [analytika](packages/services/analytika/README.md) | Local, encrypted analytics: runs and their device, sessions, screens and their sections, taps, events, only with consent; their reads, reports, deletes and export | fiber_services, and fiber_app for the capture, which exports none of it |
 | [analytika capture](fiber/app/doc/analytika.md) | The capture of the analytics from the UI: taps, rage taps, scrolls, focus, screens and sections, written through analytika; part of fiber_app, in `fiber/app/lib/src/analytika` | fiber_app |
 | [analytika_d](packages/data/analytika/README.md) | The tables of the analytics in the encrypted database, the values they keep, and one DAO per family of tables | fiber_services, through analytika, and fiber_app, for the names the capture takes |
@@ -380,7 +379,7 @@ example/
 packages/                  the packages of Fiber, by family
   core/                    observable, parity, logan: the building blocks of both sides
   data/                    database, network_media (fiber_network_media_d), analytika (fiber_analytika_d): what is stored on the device and how
-  services/                core (fiber_service_core, with the device and its native code), jobs, analytika, preferences, json (fiber_json): what the services build on top
+  services/                core (fiber_service_core, with the device, its native code and the jobs), analytika, preferences, json (fiber_json): what the services build on top
   lints/                   common: the rules both analyzer plugins check
 tool/ci/                   the Dart scripts the CI runs (affected packages, rule checks, releases)
 .github/                   the workflows and the shared Flutter setup action
@@ -395,7 +394,7 @@ Packages depend on each other through `path:`, so a change is seen everywhere at
 
 A family is not a layer: a package may depend on a package of any other family, as long as no dependency loops back. logan, in `core/`, builds on `observable` and `parity` of `core/` and on `database` of `data/`, and keeps the tables of the logs and their SQL in its own `storage/` folder. None of those can ever depend on logan. Nothing in the CI checks it yet: keep it in mind when a building block wants to log.
 
-The device is the one exception with a rule of its own: it is read by the native code of service_core, in `services/`, the one Flutter plugin of the repository. A service reads the device through the `daemon` getter of `ServiceImpl`. logan, analytika and jobs declare what they need of it in an interface of their own (`LoganDeviceSource`, `AnalytikaDeviceSource`, `JobRequirements`), which service_core fills at `FiberServices.initialize()`, so nothing in `core/` or `data/` points back up to `services/`. `dart run bin/check_native_plugins.dart`, from `tool/ci`, fails when another package declares native code.
+The device is the one exception with a rule of its own: it is read by the native code of service_core, in `services/`, the one Flutter plugin of the repository. A service reads the device through the `daemon` getter of `ServiceImpl`. logan, analytika and the jobs declare what they need of it in an interface of their own (`LoganDeviceSource`, `AnalytikaDeviceSource`, `JobRequirements`), which service_core fills at `FiberServices.initialize()`, so nothing in `core/` or `data/` points back up to `services/`. `dart run bin/check_native_plugins.dart`, from `tool/ci`, fails when another package declares native code.
 
 That one arrow is checked for every package: `dart run bin/check_layers.dart`, from `tool/ci`, fails when a package of `core/` or `data/` declares a package of `services/`. It also keeps json out of the app: the `@Json` models live in the services of a project, so fiber_app and the packages nested in it never declare `fiber_json`, and the typed JSON assets report a model that does not fit from the text of the exception its `fromJson` throws.
 

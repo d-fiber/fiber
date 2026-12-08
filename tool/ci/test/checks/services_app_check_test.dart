@@ -100,11 +100,13 @@ void main() {
             'dev_dependencies:\n  fiber_app:\n'
             '    path: ../../../fiber/app\n',
       ),
-      'packages/services/jobs/example/pubspec.yaml': pubspec(
-        name: 'jobs_example',
+      'packages/services/core/example/pubspec.yaml': pubspec(
+        name: 'service_core_example',
         paths: <String, String>{'fiber_app': '../../../../fiber/app'},
       ),
-      'packages/services/jobs/pubspec.yaml': pubspec(name: 'fiber_jobs'),
+      'packages/services/core/pubspec.yaml': pubspec(
+        name: 'fiber_service_core',
+      ),
     };
 
     // Act
@@ -121,7 +123,7 @@ void main() {
         'fiber_app,',
       ),
       startsWith(
-        'packages/services/jobs/example/pubspec.yaml: dependencies declares '
+        'packages/services/core/example/pubspec.yaml: dependencies declares '
         'fiber_app,',
       ),
     ]);
