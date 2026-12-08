@@ -349,11 +349,12 @@ notifierTest<TasksProvider>(
 | [analytika capture](fiber/app/doc/analytika.md) | The capture of the analytics from the UI: taps, rage taps, scrolls, focus, screens and sections, written through analytika; part of fiber_app, in `fiber/app/lib/src/analytics` | fiber_app |
 | [analytika_d](packages/data/analytika/README.md) | The tables of the analytics in the encrypted database, the values they keep, and one DAO per family of tables | fiber_services, through analytika, and fiber_app, for the names the capture takes |
 | [database](packages/data/database/README.md) | One encrypted SQLite database shared by the packages that store data | fiber_services |
-| [network_media_d](packages/data/network_media/README.md) | The data of the media fetched from the network, of every kind: the table of entries, the files streamed to the disk, the eviction under a budget | fiber_app, through network_image |
+| [network_media_foundation](packages/shared/network_media/foundation/README.md) | The stored side of the media fetched from the network, shared by both sides: the table of entries of every kind, the files streamed to the disk, the eviction under a budget, the folder of each kind and the signal of what the services removed | fiber_app and fiber_services, through the two packages below |
+| [network_media_services](packages/shared/network_media/services/README.md) | What the app keeps of the media of the network, as the services see it: `NetworkMediaStore` lists the media, gives the room each kind takes, and deletes them on demand, all, by kind, one URL, the expired ones, the ones unused for a time or over a budget | fiber_services |
 | [json](packages/core/json/README.md) | `@Json` models: the builder writes their `fromJson` and `toJson`, and a JSON that does not fit names the key at fault | fiber_services |
 | [observable](packages/core/observable/README.md) | Values a view reads now and follows after: `ObservableValue`, `ObservableList` and friends | both |
 | [parity](packages/core/parity/README.md) | Value equality without code generation: `Parity` compares, hashes and prints a class from its `props`, deeply through collections, and a lint reports a field left out | both |
-| [network_image](fiber/app/doc/network_image.md) | Images of URLs kept on the device for a time you choose, with the blurhash of each image; part of fiber_app, in `fiber/app/lib/src/ui/network_image` | fiber_app |
+| [network_media_app](packages/shared/network_media/app/README.md) | network_image: images of URLs kept on the device for a time you choose and under a budget, with the blurhash of each image, drawn by `NetworkImageView` | fiber_app, which exports all of it |
 | [assets](fiber/app/doc/assets.md) | Typed assets (`Assets.images.logo.image()`, `await Assets.data.products.get()`), fonts, shaders, Lottie animations, sounds and JSON read into a model, and a list of unused ones | `dart run fiber_app:assets` |
 | [strings](fiber/app/doc/strings.md) | Translations from a CSV file, as typed getters (`S.common.next`) | `dart run fiber_app:strings` |
 | [lints](fiber/app/doc/lints.md) | Analyzer plugin with the rules of the app side of a Fiber project, and those of provider, like a `select` that misses what the builder reads | `package:fiber_app/lints.yaml` |
@@ -367,7 +368,7 @@ The `provider` above is the state management of Fiber, not the `provider` packag
 
 ```
 fiber/                     what a project uses
-  app/                     fiber_app, the app side in one package: provider, navigator, assets, strings, format with money and measure, network_image and the capture of the analytics
+  app/                     fiber_app, the app side in one package: provider, navigator, assets, strings, format with money and measure, network_image (from network_media_app) and the capture of the analytics
     devtools/              fiber_provider_devtools: the source of the provider tab of DevTools
   services/                fiber_services, the services side in one package: service_core with the device, its native code, the jobs and the preferences
     lints/                 fiber_services_lints: the analyzer plugin of the services side
@@ -377,7 +378,9 @@ example/
   app/                     the example app, on fiber_app and ../services
 packages/                  the packages of Fiber, by family
   core/                    observable, parity, logan, json (fiber_json): the building blocks of both sides
-  data/                    database, network_media (fiber_network_media_d), analytika (fiber_analytika_d): what is stored on the device and how
+  data/                    database, analytika (fiber_analytika_d): what is stored on the device and how
+  shared/                  the data features both sides use, three packages each
+    network_media/         foundation (the table, the files, the eviction), app (network_image, for fiber_app), services (NetworkMediaStore, for fiber_services)
   services/                analytika: what the services build on top
   lints/                   common: the rules both analyzer plugins check
 tool/ci/                   the Dart scripts the CI runs (affected packages, rule checks, releases)
@@ -389,6 +392,8 @@ Each folder of `packages/` is a family: the packages that do the same kind of wo
 
 What is written for the app side only lives in `fiber/app`, with the kits `format`, `money` and `measure`. The services side never depends on it: fiber_services exports neither money nor measure, and a service keeps an amount or a measure in plain values, which the app turns into `Money` or a measure to write them. `dart run bin/check_services_app.dart`, from `tool/ci`, fails when fiber_services, the services of the example or a package of `core/`, `data/` or `services/` declares fiber_app.
 
+A data feature that the app records and the services manage lives in `shared/<name>/`, as three packages side by side. `foundation` holds what is stored: the tables, the models and the files, used by both sides. `app` holds the whole cycle the app needs, the widgets included, and only records: it never manages what is stored. `services` lets the services manipulate what is stored: list it, measure it, send it, delete it. `app` and `services` depend on `foundation` and never on each other, nor on fiber_app or fiber_services: fiber_app exports the `app` package, fiber_services exports the `services` package. network_media is the first: the images an app shows are kept by `fiber_network_media_app`, and a settings screen clears them through `NetworkMediaStore` of `fiber_network_media_services`.
+
 Packages depend on each other through `path:`, so a change is seen everywhere at once. The example does too, so the CI always tests it against the code of the same commit.
 
 A family is not a layer: a package may depend on a package of any other family, as long as no dependency loops back. logan, in `core/`, builds on `observable` and `parity` of `core/` and on `database` of `data/`, and keeps the tables of the logs and their SQL in its own `storage/` folder. None of those can ever depend on logan. Nothing in the CI checks it yet: keep it in mind when a building block wants to log.
@@ -397,7 +402,7 @@ The device is the one exception with a rule of its own: it is read by the native
 
 That one arrow is checked for every package: `dart run bin/check_layers.dart`, from `tool/ci`, fails when a package of `core/` or `data/` declares a package of `services/` or fiber_services. It also keeps json out of the app: the `@Json` models live in the services of a project, so fiber_app and the packages nested in it never declare `fiber_json`, and the typed JSON assets report a model that does not fit from the text of the exception its `fromJson` throws.
 
-Inside fiber_app, `lib/src` holds one folder per family, like `packages/flutter/lib/src` of Flutter: `app`, `ui`, `state`, `navigation`, `media`, `values`, `analytics`, `testing`, `tooling` and `flutter`, with `run_app.dart` beside them. `dart run bin/check_app_sources.dart`, from `tool/ci`, fails on any other folder or file there, on a folder deeper than three levels under `lib/src`, and on a runtime family that imports `tooling`, the code that only runs at build time.
+Inside fiber_app, `lib/src` holds one folder per family, like `packages/flutter/lib/src` of Flutter: `app`, `state`, `navigation`, `media`, `values`, `analytics`, `testing`, `tooling` and `flutter`, with `run_app.dart` beside them. `dart run bin/check_app_sources.dart`, from `tool/ci`, fails on any other folder or file there, on a folder deeper than three levels under `lib/src`, and on a runtime family that imports `tooling`, the code that only runs at build time.
 
 fiber_services is grouped the same way: `service`, `device`, `jobs`, `preferences`, `testing` and `tooling`, with no file beside them. `dart run bin/check_services_sources.dart`, from `tool/ci`, checks it with the same three rules.
 

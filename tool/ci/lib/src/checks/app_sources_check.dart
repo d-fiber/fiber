@@ -66,7 +66,6 @@ final class AppSourcesCheck extends SourcesLayoutCheck {
     'state',
     'testing',
     'tooling',
-    'ui',
     'values',
   ];
 
