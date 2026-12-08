@@ -30,6 +30,7 @@
 import 'dart:io';
 
 import 'package:caleb_ci/src/checks/analyzer_plugins_check.dart';
+import 'package:caleb_ci/src/checks/app_sources_check.dart';
 import 'package:caleb_ci/src/checks/comments/comment_check.dart';
 import 'package:caleb_ci/src/checks/finding.dart';
 import 'package:caleb_ci/src/checks/header_check.dart';
@@ -76,7 +77,11 @@ enum RepositoryRule {
   layers,
 
   /// No analyzer plugin depends on Flutter or on a package with build hooks.
-  analyzerPlugins;
+  analyzerPlugins,
+
+  /// `fiber/app/lib/src` holds only its family folders, at most three levels
+  /// deep, and no runtime family imports `tooling`.
+  appSources;
 
   /// The check of this rule on [repository].
   RepositoryCheck checkFor(Repository repository) => switch (this) {
@@ -108,6 +113,7 @@ enum RepositoryRule {
     RepositoryRule.analyzerPlugins => AnalyzerPluginsCheck(
       Workspace.load(repository: repository),
     ),
+    RepositoryRule.appSources => const AppSourcesCheck(),
   };
 }
 

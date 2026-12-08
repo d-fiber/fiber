@@ -37,8 +37,8 @@ import 'package:caleb_ci/src/checks/check_runner.dart';
 /// `packages/` declared only by `fiber_app` and `fiber_services`,
 /// native code only in `fiber_service_core`, no `fiber_app`
 /// on the services side, no package of services in core or data, no
-/// `fiber_json` in the app, and analyzer plugins without Flutter or build
-/// hooks.
+/// `fiber_json` in the app, analyzer plugins without Flutter or build
+/// hooks, and the sources of `fiber_app` kept by family.
 ///
 /// Exits with 1 when one rule is broken, after printing every finding of
 /// every rule.
