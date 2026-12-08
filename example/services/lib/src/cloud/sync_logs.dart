@@ -29,7 +29,7 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
-part '../../gen/log/src/cloud/sync_logs.g.dart';
+part '../../gen/log/cloud/sync_logs.g.dart';
 
 @LogMessages(tag: 'sync')
 abstract final class SyncLogs {

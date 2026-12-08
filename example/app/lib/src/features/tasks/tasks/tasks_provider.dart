@@ -33,7 +33,7 @@ import 'package:services/services.dart';
 import '../../../../gen/app_routes.g.dart';
 import '../../../common/extensions/cost_money.dart';
 
-part '../../../../gen/log/src/features/tasks/tasks/tasks_provider.g.dart';
+part '../../../../gen/log/tasks/tasks/tasks_provider.g.dart';
 
 @LogMessages(tag: 'task_list')
 abstract final class TaskListLogs {

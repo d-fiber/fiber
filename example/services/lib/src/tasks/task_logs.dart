@@ -31,7 +31,7 @@ import 'package:fiber_services/fiber_services.dart';
 
 import 'task_id.dart';
 
-part '../../gen/log/src/tasks/task_logs.g.dart';
+part '../../gen/log/tasks/task_logs.g.dart';
 
 @LogMessages(tag: 'tasks')
 abstract final class TaskLogs {

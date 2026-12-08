@@ -32,7 +32,7 @@ import 'package:services/services.dart';
 
 import '../../../gen/strings.g.dart';
 
-part '../../../gen/log/src/features/settings/settings_provider.g.dart';
+part '../../../gen/log/settings/settings_provider.g.dart';
 
 @LogMessages(tag: 'settings')
 abstract final class SettingsLogs {

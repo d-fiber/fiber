@@ -34,7 +34,7 @@ import '../../../../gen/app_routes.g.dart';
 import '../../../../gen/strings.g.dart';
 import '../../../common/extensions/cost_money.dart';
 
-part '../../../../gen/log/src/features/tasks/add_task/add_task_provider.g.dart';
+part '../../../../gen/log/tasks/add_task/add_task_provider.g.dart';
 
 enum AddTaskError { emptyTitle, invalidCost }
 
