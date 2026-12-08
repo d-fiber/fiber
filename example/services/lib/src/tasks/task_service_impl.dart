@@ -47,7 +47,7 @@ import 'task_title_empty_error.dart';
 final class TaskServiceImpl extends ServiceImpl implements TaskService {
   static const LogTag _tag = LogTag('tasks');
   final ClockService _clock;
-  final ObservableValue<List<Task>> _tasks = ObservableValue<List<Task>>(
+  final ObservableObject<List<Task>> _tasks = ObservableObject<List<Task>>(
     value: const <Task>[],
   );
   late final ServicesTables _database;

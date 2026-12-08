@@ -31,15 +31,15 @@ import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
 final class FakeTaskService implements TaskService {
-  final ObservableValue<List<Task>> storedTasks;
+  final ObservableObject<List<Task>> storedTasks;
   final ObservableBoolean _showDone = ObservableBoolean(true);
-  final ObservableValue<Cost> storedBudget = ObservableValue<Cost>(
+  final ObservableObject<Cost> storedBudget = ObservableObject<Cost>(
     value: const Cost(minorUnits: 5000, currencyCode: 'EUR'),
   );
   final List<String> addedTitles = <String>[];
 
   FakeTaskService([List<Task> tasks = const <Task>[]])
-    : storedTasks = ObservableValue<List<Task>>(value: tasks);
+    : storedTasks = ObservableObject<List<Task>>(value: tasks);
 
   @override
   Observable<List<Task>> get tasks => storedTasks.asObservable();

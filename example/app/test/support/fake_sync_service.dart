@@ -33,8 +33,8 @@ import 'package:services/services.dart';
 final class FakeSyncService implements SyncService {
   SyncResult nextResult;
   int syncs = 0;
-  final ObservableNullable<DateTime> _lastSyncedAt =
-      ObservableNullable<DateTime>();
+  final ObservableObjectOrNull<DateTime> _lastSyncedAt =
+      ObservableObjectOrNull<DateTime>();
   final ObservableBoolean _isSyncing = ObservableBoolean();
   final ObservableBoolean _syncOnMeteredNetwork = ObservableBoolean();
 
