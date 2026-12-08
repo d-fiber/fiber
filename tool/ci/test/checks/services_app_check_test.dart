@@ -43,7 +43,7 @@ void main() {
   final repository = <String, String>{
     'fiber/app/pubspec.yaml': pubspec(
       name: 'fiber_app',
-      paths: <String, String>{'fiber_logan': '../../packages/core/logan'},
+      paths: <String, String>{'fiber_log': '../../packages/core/log'},
     ),
     'example/app/pubspec.yaml': pubspec(
       name: 'app',
@@ -51,9 +51,9 @@ void main() {
     ),
     'fiber/services/pubspec.yaml': pubspec(
       name: 'fiber_services',
-      paths: <String, String>{'fiber_logan': '../../packages/core/logan'},
+      paths: <String, String>{'fiber_log': '../../packages/core/log'},
     ),
-    'packages/core/logan/pubspec.yaml': pubspec(name: 'fiber_logan'),
+    'packages/core/log/pubspec.yaml': pubspec(name: 'fiber_log'),
   };
 
   test('only the app side declares fiber_app', () {

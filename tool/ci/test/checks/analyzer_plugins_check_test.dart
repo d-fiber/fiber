@@ -48,15 +48,15 @@ void main() {
 
   final repository = <String, String>{
     'packages/core/parity/pubspec.yaml': pubspec(name: 'fiber_parity'),
-    'packages/core/logan/pubspec.yaml': pubspec(
-      name: 'fiber_logan',
+    'packages/core/log/pubspec.yaml': pubspec(
+      name: 'fiber_log',
       extra: '  sqlite3: ^3.9.2\n',
     ),
     'fiber/app/pubspec.yaml': pubspec(
       name: 'fiber_app',
       paths: <String, String>{
         'fiber_app_lints': 'lints',
-        'fiber_logan': '../../packages/core/logan',
+        'fiber_log': '../../packages/core/log',
       },
       extra: '  flutter:\n    sdk: flutter\n',
     ),
@@ -84,7 +84,7 @@ void main() {
       ...repository,
       'fiber/app/lints/pubspec.yaml': pubspec(
         name: 'fiber_app_lints',
-        paths: <String, String>{'fiber_logan': '../../../packages/core/logan'},
+        paths: <String, String>{'fiber_log': '../../../packages/core/log'},
         extra: _pluginDependency,
       ),
     });
@@ -97,7 +97,7 @@ void main() {
     expect(
       findings.single,
       'fiber/app/lints/pubspec.yaml: fiber_app_lints is an analyzer plugin, '
-      'but fiber_app_lints -> fiber_logan declares sqlite3, which has '
+      'but fiber_app_lints -> fiber_log declares sqlite3, which has '
       'build hooks: the analysis server cannot compile it.',
     );
   });

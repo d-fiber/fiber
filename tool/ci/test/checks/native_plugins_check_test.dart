@@ -64,7 +64,7 @@ void main() {
       name: 'fiber_services_example',
       paths: <String, String>{'fiber_services': '../'},
     ),
-    'packages/core/logan/pubspec.yaml': pubspec(name: 'fiber_logan'),
+    'packages/core/log/pubspec.yaml': pubspec(name: 'fiber_log'),
   };
 
   test('fiber_services alone is a plugin', () {
@@ -79,8 +79,8 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'packages/core/logan/pubspec.yaml': plugin(
-        name: 'fiber_logan',
+      'packages/core/log/pubspec.yaml': plugin(
+        name: 'fiber_log',
         platforms: <String>['android', 'ios'],
       ),
     };
@@ -91,7 +91,7 @@ void main() {
     // Assert
     expect(
       findings.single,
-      'packages/core/logan/pubspec.yaml: flutter: plugin: declares the '
+      'packages/core/log/pubspec.yaml: flutter: plugin: declares the '
       'platforms android, ios, which only fiber_services declares: read the '
       'device through the native code of fiber_services.',
     );
@@ -101,8 +101,8 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'packages/core/logan/pubspec.yaml': pubspec(
-        name: 'fiber_logan',
+      'packages/core/log/pubspec.yaml': pubspec(
+        name: 'fiber_log',
         extra: 'flutter:\n  uses-material-design: true\n',
       ),
     };
