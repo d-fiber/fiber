@@ -47,14 +47,14 @@ void main() {
       paths: <String, String>{'fiber_parity': '../../core/parity'},
     ),
     'packages/core/json/pubspec.yaml': pubspec(name: 'fiber_json'),
-    'packages/services/analytika/pubspec.yaml': pubspec(
-      name: 'fiber_analytika',
+    'packages/services/insights/pubspec.yaml': pubspec(
+      name: 'fiber_insights',
       paths: <String, String>{'fiber_database': '../../data/database'},
     ),
     'fiber/services/pubspec.yaml': pubspec(
       name: 'fiber_services',
       paths: <String, String>{
-        'fiber_analytika': '../../packages/services/analytika',
+        'fiber_insights': '../../packages/services/insights',
         'fiber_database': '../../packages/data/database',
         'fiber_json': '../../packages/core/json',
       },
@@ -63,7 +63,7 @@ void main() {
       name: 'fiber_app',
       paths: <String, String>{
         'fiber_database': '../../packages/data/database',
-        'fiber_analytika': '../../packages/services/analytika',
+        'fiber_insights': '../../packages/services/insights',
       },
     ),
   };
@@ -82,7 +82,7 @@ void main() {
       ...repository,
       'packages/core/parity/pubspec.yaml': pubspec(
         name: 'fiber_parity',
-        paths: <String, String>{'fiber_analytika': '../../services/analytika'},
+        paths: <String, String>{'fiber_insights': '../../services/insights'},
       ),
       'packages/data/database/example/pubspec.yaml': pubspec(
         name: 'database_example',
@@ -99,7 +99,7 @@ void main() {
     expect(findings, <Matcher>[
       equals(
         'packages/core/parity/pubspec.yaml: dependencies declares '
-        'fiber_analytika, a package of the services: the services build on '
+        'fiber_insights, a package of the services: the services build on '
         'core and data, never the other way.',
       ),
       startsWith(
@@ -107,6 +107,28 @@ void main() {
         'declares fiber_services,',
       ),
     ]);
+  });
+
+  test('a shared package that declares a service fails', () {
+    // Arrange
+    final files = <String, String>{
+      ...repository,
+      'packages/shared/media/foundation/pubspec.yaml': pubspec(
+        name: 'fiber_media_foundation',
+        paths: <String, String>{'fiber_insights': '../../../services/insights'},
+      ),
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(
+      findings.single,
+      'packages/shared/media/foundation/pubspec.yaml: dependencies declares '
+      'fiber_insights, a package of the services: the services build on '
+      'core and data, never the other way.',
+    );
   });
 
   test('fiber_app or a package nested in it that declares json fails', () {

@@ -40,6 +40,7 @@ import 'package:caleb_ci/src/checks/native_plugins_check.dart';
 import 'package:caleb_ci/src/checks/record_check.dart';
 import 'package:caleb_ci/src/checks/services_app_check.dart';
 import 'package:caleb_ci/src/checks/services_sources_check.dart';
+import 'package:caleb_ci/src/checks/shared_packages_check.dart';
 import 'package:caleb_ci/src/checks/shared_version_check.dart';
 import 'package:caleb_ci/src/checks/version_check.dart';
 import 'package:caleb_ci/src/github.dart';
@@ -73,9 +74,15 @@ enum RepositoryRule {
   /// No package of the services side declares `fiber_app`.
   servicesApp,
 
-  /// No package of `packages/core` or `packages/data` declares a package of
-  /// `packages/services`, and the app declares no `fiber_json`.
+  /// No package of `packages/core`, `packages/data` or `packages/shared`
+  /// declares a package of the services, and the app declares no
+  /// `fiber_json`.
   layers,
+
+  /// The app side and the services side of `packages/shared` never declare
+  /// each other, a foundation declares neither, and the app imports a
+  /// foundation only through the libraries it opens to the app.
+  sharedPackages,
 
   /// No analyzer plugin depends on Flutter or on a package with build hooks.
   analyzerPlugins,
@@ -113,6 +120,9 @@ enum RepositoryRule {
       Workspace.load(repository: repository),
     ),
     RepositoryRule.layers => LayersCheck(
+      Workspace.load(repository: repository),
+    ),
+    RepositoryRule.sharedPackages => SharedPackagesCheck(
       Workspace.load(repository: repository),
     ),
     RepositoryRule.analyzerPlugins => AnalyzerPluginsCheck(

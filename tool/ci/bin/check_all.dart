@@ -36,7 +36,8 @@ import 'package:caleb_ci/src/checks/check_runner.dart';
 /// `fiber_app`, `fiber_services` and `fiber_cli`, the packages of
 /// `packages/` declared only by `fiber_app` and `fiber_services`,
 /// native code only in `fiber_services`, no `fiber_app`
-/// on the services side, no package of services in core or data, no
+/// on the services side, no package of services in core, data or shared,
+/// the app and the services sides of `packages/shared` kept apart, no
 /// `fiber_json` in the app, analyzer plugins without Flutter or build
 /// hooks, and the sources of `fiber_app` and `fiber_services` kept by
 /// family.

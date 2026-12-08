@@ -100,12 +100,12 @@ void main() {
             'dev_dependencies:\n  fiber_app:\n'
             '    path: ../../../fiber/app\n',
       ),
-      'packages/services/analytika/example/pubspec.yaml': pubspec(
-        name: 'analytika_example',
+      'packages/services/insights/example/pubspec.yaml': pubspec(
+        name: 'insights_example',
         paths: <String, String>{'fiber_app': '../../../../fiber/app'},
       ),
-      'packages/services/analytika/pubspec.yaml': pubspec(
-        name: 'fiber_analytika',
+      'packages/services/insights/pubspec.yaml': pubspec(
+        name: 'fiber_insights',
       ),
     };
 
@@ -123,11 +123,34 @@ void main() {
         'fiber_app,',
       ),
       startsWith(
-        'packages/services/analytika/example/pubspec.yaml: dependencies '
+        'packages/services/insights/example/pubspec.yaml: dependencies '
         'declares '
         'fiber_app,',
       ),
     ]);
+  });
+
+  test('a shared package that declares fiber_app fails', () {
+    // Arrange
+    final files = <String, String>{
+      ...repository,
+      'packages/shared/media/app/pubspec.yaml': pubspec(
+        name: 'fiber_media_app',
+        paths: <String, String>{'fiber_app': '../../../../fiber/app'},
+      ),
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(
+      findings.single,
+      startsWith(
+        'packages/shared/media/app/pubspec.yaml: dependencies declares '
+        'fiber_app,',
+      ),
+    );
   });
 
   test('the services of a project that declare fiber_app fail', () {

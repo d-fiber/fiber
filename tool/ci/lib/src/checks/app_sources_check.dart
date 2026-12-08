@@ -58,7 +58,6 @@ final class AppSourcesCheck extends SourcesLayoutCheck {
 
   @override
   List<String> get families => const <String>[
-    'analytics',
     'app',
     'flutter',
     'media',

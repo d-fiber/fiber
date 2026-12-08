@@ -36,9 +36,10 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// `packages/data` and `packages/core`, and the app keeps out of what only
 /// the services use.
 ///
-/// A package of `packages/core` or `packages/data`, or its example,
-/// declares no package of `packages/services` nor `fiber_services`, which
-/// holds the services, the jobs and the preferences. `fiber_app` and the
+/// A package of `packages/core`, `packages/data` or `packages/shared`, or
+/// its example, declares no package of `packages/services` nor
+/// `fiber_services`, which holds the services, the jobs and the
+/// preferences. `fiber_app` and the
 /// packages nested in `fiber/app`, with their examples, declare none of
 /// [servicesOnly]: the `@Json` models live in the services of a project, so
 /// `fiber_json` is theirs alone.
@@ -51,10 +52,12 @@ final class LayersCheck implements RepositoryCheck {
   /// The packages of the repository.
   final Workspace workspace;
 
-  /// The folders below the services, relative to the repository root.
+  /// The folders below the services, relative to the repository root:
+  /// the shared families are data, which the services build on.
   static const List<String> belowServices = <String>[
     'packages/core',
     'packages/data',
+    'packages/shared',
   ];
 
   /// The folders of the services, relative to the repository root.

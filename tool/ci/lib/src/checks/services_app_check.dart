@@ -38,8 +38,9 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// `measure`. A service keeps an amount or a measure in plain values, and
 /// the app turns them into `Money` or a measure to write them on screen.
 /// The services side is `fiber_services`, the services of the example and
-/// every package of `packages/core`, `packages/data` and
-/// `packages/services`, with their examples.
+/// every package of `packages/core`, `packages/data`, `packages/services`
+/// and `packages/shared`, with their examples: `fiber_app` depends on the
+/// shared packages of the app, never the other way.
 ///
 /// ```dart
 /// final check = ServicesAppCheck(Workspace.load(repository: repository));
@@ -59,6 +60,7 @@ final class ServicesAppCheck implements RepositoryCheck {
     'packages/core',
     'packages/data',
     'packages/services',
+    'packages/shared',
   ];
 
   /// A check of [workspace].
