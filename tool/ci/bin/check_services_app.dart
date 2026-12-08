@@ -31,15 +31,15 @@ import 'dart:io';
 
 import 'package:caleb_ci/src/checks/check_runner.dart';
 
-/// Checks that no package of the services side declares a kit of the app:
-/// common_kit, format, measure or money.
+/// Checks that no package of the services side declares `fiber_app`,
+/// which holds the kits of the app: format, measure and money.
 ///
 /// Exits with 1 when the rule is broken, after printing each pubspec that
-/// declares one.
+/// declares it.
 ///
 /// ```sh
-/// dart run bin/check_services_kits.dart
+/// dart run bin/check_services_app.dart
 /// ```
 void main() {
-  exitCode = runRules(<RepositoryRule>[RepositoryRule.servicesKits]);
+  exitCode = runRules(<RepositoryRule>[RepositoryRule.servicesApp]);
 }

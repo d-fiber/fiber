@@ -32,31 +32,25 @@ import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/pubspec.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 
-/// Checks that no package of the services side declares a kit of the app:
-/// `fiber_common_kit`, `fiber_format`, `fiber_measure` or `fiber_money`.
+/// Checks that no package of the services side declares `fiber_app`.
 ///
-/// The kits are packages of the app, which `fiber_app` gives through
-/// `format`. A service keeps an amount or a measure in plain values, and
+/// `fiber_app` holds the app side, with the kits `format`, `money` and
+/// `measure`. A service keeps an amount or a measure in plain values, and
 /// the app turns them into `Money` or a measure to write them on screen.
 /// The services side is `fiber_services`, the services of the example and
 /// every package of `packages/core`, `packages/data` and
 /// `packages/services`, with their examples.
 ///
 /// ```dart
-/// final check = ServicesKitsCheck(Workspace.load(repository: repository));
-/// check.run(repository); // empty while no service declares a kit
+/// final check = ServicesAppCheck(Workspace.load(repository: repository));
+/// check.run(repository); // empty while no service declares fiber_app
 /// ```
-final class ServicesKitsCheck implements RepositoryCheck {
+final class ServicesAppCheck implements RepositoryCheck {
   /// The packages of the repository.
   final Workspace workspace;
 
-  /// The kits of the app, which the services side never declares.
-  static const List<String> kits = <String>[
-    'fiber_common_kit',
-    'fiber_format',
-    'fiber_measure',
-    'fiber_money',
-  ];
+  /// The package of the app side, which the services side never declares.
+  static const String app = 'fiber_app';
 
   /// The directories of the services side, relative to the repository root.
   static const List<String> servicesSide = <String>[
@@ -68,10 +62,10 @@ final class ServicesKitsCheck implements RepositoryCheck {
   ];
 
   /// A check of [workspace].
-  const ServicesKitsCheck(this.workspace);
+  const ServicesAppCheck(this.workspace);
 
   @override
-  String get name => 'The services depend on no kit of the app';
+  String get name => 'The services do not depend on fiber_app';
 
   @override
   List<Finding> run(Repository repository) => <Finding>[
@@ -88,13 +82,13 @@ final class ServicesKitsCheck implements RepositoryCheck {
 
   List<Finding> _declarations(Pubspec pubspec) => <Finding>[
     for (final dependency in pubspec.dependencies)
-      if (kits.contains(dependency.name))
+      if (dependency.name == app)
         Finding(
           path: '${pubspec.directory}/pubspec.yaml',
           message:
-              '${dependency.section.key} declares ${dependency.name}, a kit '
-              'of the app: keep the value in plain fields on the services '
-              'side, and let the app turn it into the type of the kit.',
+              '${dependency.section.key} declares $app, the app side: keep '
+              'an amount or a measure in plain fields on the services side, '
+              'and let the app turn it into its type.',
         ),
   ];
 }

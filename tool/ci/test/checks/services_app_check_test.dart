@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:caleb_ci/src/checks/services_kits_check.dart';
+import 'package:caleb_ci/src/checks/services_app_check.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 import 'package:test/test.dart';
 
@@ -36,25 +36,18 @@ import '../support/fixture_repository.dart';
 void main() {
   List<String> run(Map<String, String> files) {
     final repository = FixtureRepository.create(files).repository;
-    final check = ServicesKitsCheck(Workspace.load(repository: repository));
+    final check = ServicesAppCheck(Workspace.load(repository: repository));
     return check.run(repository).map((finding) => finding.toString()).toList();
   }
 
   final repository = <String, String>{
-    'packages/app/kit/money/pubspec.yaml': pubspec(
-      name: 'fiber_money',
-      paths: <String, String>{'fiber_common_kit': '../common'},
-    ),
-    'packages/app/kit/format/pubspec.yaml': pubspec(
-      name: 'fiber_format',
-      paths: <String, String>{'fiber_money': '../money'},
-    ),
     'fiber/app/pubspec.yaml': pubspec(
       name: 'fiber_app',
-      paths: <String, String>{
-        'fiber_format': '../../packages/app/kit/format',
-        'fiber_money': '../../packages/app/kit/money',
-      },
+      paths: <String, String>{'fiber_logan': '../../packages/core/logan'},
+    ),
+    'example/app/pubspec.yaml': pubspec(
+      name: 'app',
+      paths: <String, String>{'fiber_app': '../../fiber/app'},
     ),
     'fiber/services/pubspec.yaml': pubspec(
       name: 'fiber_services',
@@ -63,7 +56,7 @@ void main() {
     'packages/core/logan/pubspec.yaml': pubspec(name: 'fiber_logan'),
   };
 
-  test('the app side declares the kits', () {
+  test('only the app side declares fiber_app', () {
     // Act
     final findings = run(repository);
 
@@ -71,16 +64,13 @@ void main() {
     expect(findings, isEmpty);
   });
 
-  test('fiber_services that declares money or measure fails', () {
+  test('fiber_services that declares fiber_app fails', () {
     // Arrange
     final files = <String, String>{
       ...repository,
       'fiber/services/pubspec.yaml': pubspec(
         name: 'fiber_services',
-        paths: <String, String>{
-          'fiber_measure': '../../packages/app/kit/measure',
-          'fiber_money': '../../packages/app/kit/money',
-        },
+        paths: <String, String>{'fiber_app': '../app'},
       ),
     };
 
@@ -88,35 +78,31 @@ void main() {
     final findings = run(files);
 
     // Assert
-    expect(findings, <Matcher>[
-      equals(
-        'fiber/services/pubspec.yaml: dependencies declares fiber_measure, '
-        'a kit of the app: keep the value in plain fields on the services '
-        'side, and let the app turn it into the type of the kit.',
-      ),
-      startsWith(
-        'fiber/services/pubspec.yaml: dependencies declares fiber_money,',
-      ),
-    ]);
+    expect(
+      findings.single,
+      'fiber/services/pubspec.yaml: dependencies declares fiber_app, the app '
+      'side: keep an amount or a measure in plain fields on the services '
+      'side, and let the app turn it into its type.',
+    );
   });
 
-  test('a package of core, data or services that declares a kit fails', () {
+  test('a package of core, data or services that declares it fails', () {
     // Arrange
     final files = <String, String>{
       ...repository,
       'packages/core/parity/pubspec.yaml': pubspec(
         name: 'fiber_parity',
-        paths: <String, String>{'fiber_common_kit': '../../app/kit/common'},
+        paths: <String, String>{'fiber_app': '../../../fiber/app'},
       ),
       'packages/data/database/pubspec.yaml': pubspec(
         name: 'fiber_database',
         extra:
-            'dev_dependencies:\n  fiber_money:\n'
-            '    path: ../../app/kit/money\n',
+            'dev_dependencies:\n  fiber_app:\n'
+            '    path: ../../../fiber/app\n',
       ),
       'packages/services/jobs/example/pubspec.yaml': pubspec(
         name: 'jobs_example',
-        paths: <String, String>{'fiber_format': '../../../app/kit/format'},
+        paths: <String, String>{'fiber_app': '../../../../fiber/app'},
       ),
       'packages/services/jobs/pubspec.yaml': pubspec(name: 'fiber_jobs'),
     };
@@ -128,28 +114,26 @@ void main() {
     expect(findings, <Matcher>[
       startsWith(
         'packages/core/parity/pubspec.yaml: dependencies declares '
-        'fiber_common_kit,',
+        'fiber_app,',
       ),
       startsWith(
         'packages/data/database/pubspec.yaml: dev_dependencies declares '
-        'fiber_money,',
+        'fiber_app,',
       ),
       startsWith(
         'packages/services/jobs/example/pubspec.yaml: dependencies declares '
-        'fiber_format,',
+        'fiber_app,',
       ),
     ]);
   });
 
-  test('the services of a project that declare format fail', () {
+  test('the services of a project that declare fiber_app fail', () {
     // Arrange
     final files = <String, String>{
       ...repository,
       'example/services/pubspec.yaml': pubspec(
         name: 'services',
-        paths: <String, String>{
-          'fiber_format': '../../packages/app/kit/format',
-        },
+        paths: <String, String>{'fiber_app': '../../fiber/app'},
       ),
     };
 
@@ -160,7 +144,7 @@ void main() {
     expect(
       findings.single,
       startsWith(
-        'example/services/pubspec.yaml: dependencies declares fiber_format,',
+        'example/services/pubspec.yaml: dependencies declares fiber_app,',
       ),
     );
   });

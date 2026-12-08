@@ -35,7 +35,7 @@ import 'package:caleb_ci/src/checks/check_runner.dart';
 /// Dart, no record, versions that match the changelogs, one version for
 /// `fiber_app`, `fiber_services` and `fiber_cli`, the packages of
 /// `packages/` declared only by `fiber_app` and `fiber_services`,
-/// native code only in `fiber_service_core`, no kit of the app
+/// native code only in `fiber_service_core`, no `fiber_app`
 /// on the services side, no package of services in core or data, no
 /// `fiber_json` in the app, and analyzer plugins without Flutter or build
 /// hooks.

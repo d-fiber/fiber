@@ -37,7 +37,7 @@ import 'package:caleb_ci/src/checks/inner_packages_check.dart';
 import 'package:caleb_ci/src/checks/layers_check.dart';
 import 'package:caleb_ci/src/checks/native_plugins_check.dart';
 import 'package:caleb_ci/src/checks/record_check.dart';
-import 'package:caleb_ci/src/checks/services_kits_check.dart';
+import 'package:caleb_ci/src/checks/services_app_check.dart';
 import 'package:caleb_ci/src/checks/shared_version_check.dart';
 import 'package:caleb_ci/src/checks/version_check.dart';
 import 'package:caleb_ci/src/github.dart';
@@ -68,8 +68,8 @@ enum RepositoryRule {
   /// Only `fiber_service_core` is a Flutter plugin with native code.
   nativePlugins,
 
-  /// No package of the services side declares a kit of the app.
-  servicesKits,
+  /// No package of the services side declares `fiber_app`.
+  servicesApp,
 
   /// No package of `packages/core` or `packages/data` declares a package of
   /// `packages/services`, and the app declares no `fiber_json`.
@@ -99,7 +99,7 @@ enum RepositoryRule {
     RepositoryRule.nativePlugins => NativePluginsCheck(
       Workspace.load(repository: repository),
     ),
-    RepositoryRule.servicesKits => ServicesKitsCheck(
+    RepositoryRule.servicesApp => ServicesAppCheck(
       Workspace.load(repository: repository),
     ),
     RepositoryRule.layers => LayersCheck(

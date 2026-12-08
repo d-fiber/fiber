@@ -339,10 +339,10 @@ notifierTest<TasksProvider>(
 | [provider](fiber/app/doc/provider.md) | MVVM state: a screen built once, only the `ProviderBuilder` parts rebuild; part of fiber_app, in `fiber/app/lib/src/provider` | fiber_app |
 | [provider testing](fiber/app/doc/provider.md#testing) | Notifier tests, rebuild expectations, monkey tests and performance budgets for provider | `package:fiber_app/testing.dart` |
 | [navigator](fiber/app/doc/navigator.md) | Routes generated from `@NavigatorView` screens, typed navigation on `context.navigator` | fiber_app |
-| [format](packages/app/kit/format/README.md) | Dates, relative times, numbers, prices, durations and units in the language of the app | fiber_app |
-| [money](packages/app/kit/money/README.md) | `Money` and `Currency`: exact amounts in minor units | fiber_app through `format` |
-| [measure](packages/app/kit/measure/README.md) | `Length`, `Mass`, `Temperature`, `DataSize` and other typed measures: conversions, rounding to a step, parsing | fiber_app through `format` |
-| [common_kit](packages/app/kit/common/README.md) | What format, measure and money share: `TaggedLanguage`, `LocaleTag`, exact rounding and sharing, and the download of CLDR for their generators | never directly: through format, money and measure |
+| [format](fiber/app/doc/format.md) | Dates, relative times, numbers, prices, durations and units in the language of the app; part of fiber_app, in `fiber/app/lib/src/format` | fiber_app |
+| [money](fiber/app/doc/money.md) | `Money` and `Currency`: exact amounts in minor units; part of fiber_app, in `fiber/app/lib/src/money` | fiber_app |
+| [measure](fiber/app/doc/measure.md) | `Length`, `Mass`, `Temperature`, `DataSize` and other typed measures: conversions, rounding to a step, parsing; part of fiber_app, in `fiber/app/lib/src/measure` | fiber_app |
+| [kit_common](fiber/app/doc/kit_common.md) | What format, measure and money share: `TaggedLanguage`, `LocaleTag`, exact rounding and sharing, and the download of CLDR for their generators; part of fiber_app, in `fiber/app/lib/src/kit_common` | fiber_app, which exports `TaggedLanguage` and `RoundingMode` |
 | [service_core](packages/services/core/README.md) | Services generated from `@Service` classes, and the device: network, battery, window and the other parts of `Daemon`, read by its native code on Android, iOS, macOS, Windows and Linux, which a service reads through the `daemon` getter of `ServiceImpl` | fiber_services |
 | [preferences](packages/services/preferences/README.md) | Typed preferences kept in a table of the encrypted database, read at once as observables | fiber_services, through service_core |
 | [logan](packages/core/logan/README.md) | Encrypted logs, one run per launch, exported as JSON | fiber_services, and fiber_app for the writing only |
@@ -355,7 +355,7 @@ notifierTest<TasksProvider>(
 | [json](packages/services/json/README.md) | `@Json` models: the builder writes their `fromJson` and `toJson`, and a JSON that does not fit names the key at fault | fiber_services |
 | [observable](packages/core/observable/README.md) | Values a view reads now and follows after: `ObservableValue`, `ObservableList` and friends | both |
 | [parity](packages/core/parity/README.md) | Value equality without code generation: `Parity` compares, hashes and prints a class from its `props`, deeply through collections, and a lint reports a field left out | both |
-| [network_image](packages/app/ui/network_image/README.md) | Images of URLs kept on the device for a time you choose, with the blurhash of each image | fiber_app |
+| [network_image](fiber/app/doc/network_image.md) | Images of URLs kept on the device for a time you choose, with the blurhash of each image; part of fiber_app, in `fiber/app/lib/src/network_image` | fiber_app |
 | [assets](fiber/app/doc/assets.md) | Typed assets (`Assets.images.logo.image()`, `await Assets.data.products.get()`), fonts, shaders, Lottie animations, sounds and JSON read into a model, and a list of unused ones | `dart run fiber_app:assets` |
 | [strings](fiber/app/doc/strings.md) | Translations from a CSV file, as typed getters (`S.common.next`) | `dart run fiber_app:strings` |
 | [lints](fiber/app/doc/lints.md) | Analyzer plugin with the rules of the app side of a Fiber project, and those of provider, like a `select` that misses what the builder reads | `package:fiber_app/lints.yaml` |
@@ -369,7 +369,7 @@ The `provider` above is the state management of Fiber, not the `provider` packag
 
 ```
 fiber/                     what a project uses
-  app/                     fiber_app, the umbrella package of the app side, with provider, the state of the screens, and the capture of the analytics
+  app/                     fiber_app, the app side in one package: provider, navigator, assets, strings, format with money and measure, network_image and the capture of the analytics
     devtools/              fiber_provider_devtools: the source of the provider tab of DevTools
   services/                fiber_services, the umbrella package of the services side
     lints/                 fiber_services_lints: the analyzer plugin of the services side
@@ -379,10 +379,6 @@ example/
   app/                     the example app, on fiber_app and ../services
 packages/                  the packages of Fiber, by family
   core/                    observable, parity, logan: the building blocks of both sides
-  app/                     the families made for the app side
-    kit/                   format, measure, money: typed values of the business, and common (fiber_common_kit): what the three share
-    ui/                    network_image: what the screens show
-    gen/                   assets, navigator, strings: what the generators write for the app
   data/                    database, network_media (fiber_network_media_d), analytika (fiber_analytika_d): what is stored on the device and how
   services/                core (fiber_service_core, with the device and its native code), jobs, analytika, preferences, json (fiber_json): what the services build on top
   lints/                   common: the rules both analyzer plugins check
@@ -391,9 +387,9 @@ tool/ci/                   the Dart scripts the CI runs (affected packages, rule
 analysis_options.yaml      the lint rules every package includes
 ```
 
-Each folder of `packages/` is a family: the packages that do the same kind of work. A package that writes code goes in `gen/`, an analyzer plugin in `lints/`. A DevTools extension is not a family: its source is a package of its own in the `devtools/` folder of the package that ships it, like `example/`, and is built into `extension/devtools/` of that package. Apart from `app/`, the folders say nothing of the side that uses a package: the umbrellas do, by what they export.
+Each folder of `packages/` is a family: the packages that do the same kind of work. An analyzer plugin goes in `lints/`. A DevTools extension is not a family: its source is a package of its own in the `devtools/` folder of the package that ships it, like `example/`, and is built into `extension/devtools/` of that package. The folders say nothing of the side that uses a package: the umbrellas do, by what they export.
 
-`app/` groups what is written for the app side: `provider`, and the `kit/` and `ui/` families. The services side never depends on `kit/`: fiber_services exports neither money nor measure, and a service keeps an amount or a measure in plain values, which the app turns into `Money` or a measure to write them. `dart run bin/check_services_kits.dart`, from `tool/ci`, fails when fiber_services, the services of the example or a package of `core/`, `data/` or `services/` declares format, money, measure or common_kit.
+What is written for the app side only lives in `fiber/app`, with the kits `format`, `money` and `measure`. The services side never depends on it: fiber_services exports neither money nor measure, and a service keeps an amount or a measure in plain values, which the app turns into `Money` or a measure to write them. `dart run bin/check_services_app.dart`, from `tool/ci`, fails when fiber_services, the services of the example or a package of `core/`, `data/` or `services/` declares fiber_app.
 
 Packages depend on each other through `path:`, so a change is seen everywhere at once. The example does too, so the CI always tests it against the code of the same commit.
 
@@ -405,7 +401,7 @@ That one arrow is checked for every package: `dart run bin/check_layers.dart`, f
 
 ## CI and releases
 
-The CI lives in `.github/workflows` and runs its logic from the Dart scripts in `tool/ci`. On a pull request, it tests each changed package and every package that depends on it: a change in `observable` also tests `fiber_services`, `example/services` and `example/app`. Each package is formatted, analyzed with `--fatal-infos` and tested with coverage, and its generated files must be up to date: the CI runs `fiber_services:build` in the services, and `fiber_app:build`, `strings` and `assets` in the app, then fails on any difference. The repository rules (the Fiber header, no comments in YAML, JSON and native files, no records, versions matching their CHANGELOG, native code in service_core alone, no kit of the app on the services side, no package of `services/` in `core/` or `data/`, no json in the app) run locally with `dart run bin/check_all.dart` from `tool/ci`.
+The CI lives in `.github/workflows` and runs its logic from the Dart scripts in `tool/ci`. On a pull request, it tests each changed package and every package that depends on it: a change in `observable` also tests `fiber_services`, `example/services` and `example/app`. Each package is formatted, analyzed with `--fatal-infos` and tested with coverage, and its generated files must be up to date: the CI runs `fiber_services:build` in the services, and `fiber_app:build`, `strings` and `assets` in the app, then fails on any difference. The repository rules (the Fiber header, no comments in YAML, JSON and native files, no records, versions matching their CHANGELOG, native code in service_core alone, no `fiber_app` on the services side, no package of `services/` in `core/` or `data/`, no json in the app) run locally with `dart run bin/check_all.dart` from `tool/ci`.
 
 The CI runs on the Flutter version pinned in `.github/actions/setup-flutter/action.yml`. Its weekly run uses the latest stable release instead, to catch the next Flutter before it breaks anyone. `main` only changes through a pull request whose **CI result** passed, and only the maintainer merges: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
