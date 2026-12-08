@@ -343,8 +343,7 @@ notifierTest<TasksProvider>(
 | [money](fiber/app/doc/money.md) | `Money` and `Currency`: exact amounts in minor units; part of fiber_app, in `fiber/app/lib/src/values/money` | fiber_app |
 | [measure](fiber/app/doc/measure.md) | `Length`, `Mass`, `Temperature`, `DataSize` and other typed measures: conversions, rounding to a step, parsing; part of fiber_app, in `fiber/app/lib/src/values/measure` | fiber_app |
 | [kit_common](fiber/app/doc/kit_common.md) | What format, measure and money share: `TaggedLanguage`, `LocaleTag`, exact rounding and sharing, and the download of CLDR for their generators; part of fiber_app, in `fiber/app/lib/src/values/kit_common` | fiber_app, which exports `TaggedLanguage` and `RoundingMode` |
-| [service_core](packages/services/core/README.md) | Services generated from `@Service` classes; the device: network, battery, window and the other parts of `Daemon`, read by its native code on Android, iOS, macOS, Windows and Linux, which a service reads through the `daemon` getter of `ServiceImpl`; and the jobs: a persistent, typed queue of `@Job` tasks run by priority with retries, requirements, dependencies, unique keys and periodic jobs | fiber_services |
-| [preferences](packages/services/preferences/README.md) | Typed preferences kept in a table of the encrypted database, read at once as observables | fiber_services, through service_core |
+| [service_core](packages/services/core/README.md) | Services generated from `@Service` classes; the device: network, battery, window and the other parts of `Daemon`, read by its native code on Android, iOS, macOS, Windows and Linux, which a service reads through the `daemon` getter of `ServiceImpl`; and the jobs: a persistent, typed queue of `@Job` tasks run by priority with retries, requirements, dependencies, unique keys and periodic jobs; and the preferences: typed values kept in a table of the encrypted database, read at once as observables | fiber_services |
 | [logan](packages/core/logan/README.md) | Encrypted logs, one run per launch, exported as JSON | fiber_services, and fiber_app for the writing only |
 | [analytika](packages/services/analytika/README.md) | Local, encrypted analytics: runs and their device, sessions, screens and their sections, taps, events, only with consent; their reads, reports, deletes and export | fiber_services, and fiber_app for the capture, which exports none of it |
 | [analytika capture](fiber/app/doc/analytika.md) | The capture of the analytics from the UI: taps, rage taps, scrolls, focus, screens and sections, written through analytika; part of fiber_app, in `fiber/app/lib/src/analytics` | fiber_app |
@@ -379,7 +378,7 @@ example/
 packages/                  the packages of Fiber, by family
   core/                    observable, parity, logan: the building blocks of both sides
   data/                    database, network_media (fiber_network_media_d), analytika (fiber_analytika_d): what is stored on the device and how
-  services/                core (fiber_service_core, with the device, its native code and the jobs), analytika, preferences, json (fiber_json): what the services build on top
+  services/                core (fiber_service_core, with the device, its native code, the jobs and the preferences), analytika, json (fiber_json): what the services build on top
   lints/                   common: the rules both analyzer plugins check
 tool/ci/                   the Dart scripts the CI runs (affected packages, rule checks, releases)
 .github/                   the workflows and the shared Flutter setup action
