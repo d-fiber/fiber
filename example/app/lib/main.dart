@@ -32,8 +32,7 @@ import 'package:services/services.dart';
 
 import 'gen/app/routes.g.dart';
 import 'gen/app/strings.g.dart';
-
-final ThemeData _theme = ThemeData(colorSchemeSeed: Colors.indigo);
+import 'src/common/theme/theme.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();
@@ -44,9 +43,17 @@ FiberApp app() {
   return FiberApp(
     router: router(),
     title: () => S.common.tasks,
+    theme: const AppTheme(),
     localization: const FiberLocalization(delegates: GlobalMaterialLocalizations.delegates),
-    builder: (_, child) {
-      return Theme(data: _theme, child: child ?? const SizedBox());
+    builder: (context, child) {
+      return Theme(
+        data: ThemeData(
+          colorSchemeSeed: context.theme.colors.action.primary,
+          brightness: context.theme.brightness,
+          scaffoldBackgroundColor: context.theme.colors.background.primary,
+        ),
+        child: child ?? const SizedBox(),
+      );
     },
   );
 }

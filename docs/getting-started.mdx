@@ -15,7 +15,7 @@ cd my_app/app
 flutter run
 ```
 
-`fiber create` writes both pubspecs on the tag of the command, the lints, `main.dart`, one service, one screen and its tests, then runs `flutter create`, fetches the dependencies and runs the generators. See [fiber_cli](/tooling/cli) for its options and for `fiber build`, `fiber test`, `fiber fix` and `fiber doctor`.
+`fiber create` asks whether the app is for mobile (Android and iOS), desktop (macOS, Windows and Linux) or the web, or takes it from `--family`. It writes both pubspecs on the tag of the command, the lints, `main.dart`, the theme of that family in `app/lib/src/common/theme/`, one service, one screen and its tests, then runs `flutter create` for the platforms of the family, fetches the dependencies and runs the generators. See [fiber_cli](/tooling/cli) for its options and for `fiber build`, `fiber test`, `fiber fix` and `fiber doctor`.
 
 ## Start the app
 
@@ -34,7 +34,7 @@ Future<void> main() async {
 }
 ```
 
-`FiberServices.initialize()` opens the encrypted database, starts the logs, the preferences and the jobs, then creates your services in the order their constructors need; the one that calls `Analytika.initialize()` in its `init()` starts the analytics. `runApp` of `fiber_app` then starts `AnalytikaApp`, which records the screens, and shows the app. `router()` is generated from the screens marked `@NavigatorView`, and `S` from the texts of `app/lib/src/common/strings/strings.csv`.
+`FiberServices.initialize()` opens the encrypted database, starts the logs, the preferences and the jobs, then creates your services in the order their constructors need; the one that calls `Analytika.initialize()` in its `init()` starts the analytics. `runApp` of `fiber_app` then starts `AnalytikaApp`, which records the screens, and shows the app. `router()` is generated from the screens marked `@NavigatorView`, and `S` from the texts of `app/lib/src/common/strings/strings.csv`. The `main.dart` that `fiber create` writes also gives `FiberApp` the `theme` of the app, `const AppTheme()`; the app then follows the light and dark mode of the system by itself. See the [theme guide](/app/theme).
 
 ## Write a service
 

@@ -122,7 +122,7 @@ Future<void> main() async {
 
 `ProviderDebug.enable()` follows the providers for the DevTools tab; it does nothing in a release build, and `runApp` does not call it. `main` returns the future of `runApp`: when a step fails, the error reaches the error handlers of the platform, the app is not shown, and what had started is stopped again. A second `runApp` shows its `FiberApp` and starts nothing again.
 
-`FiberApp` takes the `router`, the `title`, called again when the language changes, the `localization`, with the languages and their texts, and a `builder` that wraps every page, for a theme for example. The app owns its router: create it once, as `app()` does when `main` calls it, and nothing disposes it.
+`FiberApp` takes the `router`, the `title`, called again when the language changes, the `localization`, with the languages and their texts, the `theme`, and a `builder` that wraps every page, for a Material theme for example. The app owns its router: create it once, as `app()` does when `main` calls it, and nothing disposes it.
 
 ## Writing a screen
 
@@ -272,11 +272,21 @@ NetworkImageView(url: Uri.parse('https://example.com/cover.jpg'), height: 200);
 
 `runApp` starts the cache. Listing and clearing the images the app keeps belong to the services, through `NetworkMediaStore`. See [network_media_app](/shared/network-media/app) for the controller, the image provider and the options of `NetworkImageCache.configure`.
 
+## Giving the app its look
+
+The `theme` of `FiberApp` holds the colors in the light and the dark mode, the fonts, the interaction, the spaces, the radii and the durations of the app, for its family of devices: a `MobileTheme`, a `DesktopTheme` or a `WebTheme`. `fiber create` writes it in `app/lib/src/common/theme/`. The app follows the light or dark setting of the system by itself, and a widget reads the values of the current system and mode with `context.theme`:
+
+```dart
+Text(S.home.title, style: context.theme.fonts.title1.copyWith(color: context.theme.colors.action.primary));
+```
+
+See the [theme guide](/app/theme) for the families and what each part requires.
+
 ## Following the system
 
 `FiberApp` builds a `FiberWidgetsApp`, built like `MaterialApp` and `CupertinoApp` on Flutter's `WidgetsApp`, with no design: it scrolls, goes back and closes like the system it runs on, `FiberPlatform.current`, in a browser too. A widget reads that system with `FiberPlatformScope.of(context)`.
 
-Material widgets run under it with two additions on your side: the texts of Material, with `GlobalMaterialLocalizations.delegates` in the `delegates` of `FiberLocalization`, and a theme, with `builder: (_, child) { return Theme(data: theme, child: child ?? const SizedBox()); }`. The [widgets app guide](/app/widgets-app) shows how each system is matched.
+Material widgets run under it with two additions on your side: the texts of Material, with `GlobalMaterialLocalizations.delegates` in the `delegates` of `FiberLocalization`, and a Material theme, with `builder: (context, child) { return Theme(data: ThemeData(colorSchemeSeed: context.theme.colors.action.primary, brightness: context.theme.brightness), child: child ?? const SizedBox()); }`. The [widgets app guide](/app/widgets-app) shows how each system is matched.
 
 ## Testing
 

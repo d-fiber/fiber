@@ -1,0 +1,202 @@
+---
+title: "theme"
+description: "The theme of fiber_app gathers the colors, the fonts, the interaction, the spaces, the radii and the durations of an app, for mobile, desktop or the web."
+---
+
+The theme of `fiber_app` gathers the look of an app in one value: its colors in the light and the dark mode, its fonts, how its controls answer the user, its spaces, its radii and its durations. You give it to `FiberApp`, and every widget reads it with `context.theme`:
+
+```dart
+FiberApp(
+  router: router(),
+  title: () => S.app.title,
+  theme: const AppTheme(),
+);
+
+Text(S.home.title, style: context.theme.fonts.title1.copyWith(color: context.theme.colors.text.primary));
+```
+
+`fiber create` writes the theme of a new project in `app/lib/src/common/theme/`, one file per part, already filled: change the values there.
+
+## Three families
+
+An app is made for one family of devices, and its theme is the one of that family. Each family knows the systems it runs on, and `FiberApp` picks the value of the one the app runs on:
+
+| Family | Theme | Systems | What it adapts |
+| --- | --- | --- | --- |
+| mobile | `MobileTheme` | Android, iOS | The fonts of Android and of iOS, and the smallest touch target, 48 on Android and 44 on iOS. No hover: a finger has none. |
+| desktop | `DesktopTheme` | macOS, Windows, Linux | The fonts of each of the three systems, a smaller target, 28 on macOS and 32 elsewhere, hover colors, wider scrollbars, larger page margins and shorter durations. |
+| web | `WebTheme` | Every browser | One set of fonts, a target of 40, hover colors, wider scrollbars and larger page margins. |
+
+`fiber create` asks for the family, or takes it from `--family mobile`, `--family desktop` or `--family web`, and writes the classes of that family only. See [fiber_cli](/tooling/cli#creating-a-project).
+
+## Writing a theme
+
+A theme is a class that extends the theme of its family, and gives it its parts:
+
+```dart
+final class AppTheme extends MobileTheme {
+  const AppTheme()
+    : super(
+        colors: const AppColors(),
+        fonts: const AppFonts(),
+        interaction: const AppInteraction(),
+        spacing: const AppSpacing(),
+        radii: const AppRadii(),
+        durations: const AppDurations(),
+      );
+}
+```
+
+`colors` and `fonts` are required. `interaction`, `spacing`, `radii` and `durations` are optional, with the values of the family by default.
+
+### Colors
+
+A `ThemeColor` is a color in the light mode and its counterpart in the dark mode. `ThemeColor.both` gives the same color to both:
+
+```dart
+final class AppColors extends ThemeColors {
+  const AppColors()
+    : super(
+        action: const ActionColors(primary: ThemeColor(light: Color(0xFF4F46E5), dark: Color(0xFF818CF8))),
+        background: const BackgroundColors(primary: ThemeColor(light: Color(0xFFF8FAFC), dark: Color(0xFF0B1120))),
+        text: const TextColors(primary: ThemeColor(light: Color(0xFF0F172A), dark: Color(0xFFF1F5F9))),
+      );
+}
+```
+
+The colors are the same in every family. Three groups are required, each with its `primary` color: `action`, the brand of the app, `background` and `text`. The other colors of these groups have defaults, often made from `primary`: the `secondary`, `tertiary` and `placeholder` texts are the primary text with less opacity. The other groups are optional: `feedback` (error, success, warning, info), `outline`, `shadow`, `surface` and `navigation`, whose bars take the secondary background by default.
+
+### Fonts
+
+The fonts give each style of text of the scale of the family, for every system of it. `family` is required, and typed: no font is named by a text, where a typo would show the font of the system with no error. Every style is optional, with the scale of the family by default:
+
+```dart
+final class AppFonts extends MobileFonts {
+  const AppFonts()
+    : super(
+        family: FontFamily.inter,
+        body1: const MobileFont(
+          android: ThemeFont(size: 16, height: 24 / 16),
+          ios: ThemeFont(size: 17, height: 22 / 17),
+        ),
+        title1: const MobileFont.all(ThemeFont(size: 26, weight: FontWeight.w700, height: 32 / 26)),
+      );
+}
+```
+
+Each family has its own scale, size over line height:
+
+| Style | Mobile | Desktop | Web |
+| --- | --- | --- | --- |
+| `display` | Bold 60/70 | Bold 30/40 | Semibold 68/92 |
+| `largeTitle` | Bold 34/41 | Regular 26/32 | Semibold 40/52 |
+| `title1` | Bold 28/34 | Regular 22/26 | Semibold 32/40 |
+| `title1Strong` | | Bold 22/26 | |
+| `title2` | Semibold 22/28 | Regular 17/22 | Semibold 28/36 |
+| `title2Strong` | | Bold 17/22 | |
+| `title3` | Semibold 20/25 | Regular 15/20 | Semibold 24/32 |
+| `title3Strong` | | Semibold 15/20 | |
+| `subtitle1` | | Bold 13/16 | Semibold 20/26 |
+| `subtitle2` | | Regular 11/14 | Semibold 16/22 |
+| `subtitle2Stronger` | | | Bold 16/22 |
+| `body1` | Regular 17/22 | Regular 13/16 | Regular 14/20 |
+| `body1Strong` | Semibold 17/22 | Semibold 13/16 | Semibold 14/20 |
+| `body1Stronger` | | | Bold 14/20 |
+| `body2` | Regular 15/20 | | |
+| `body2Strong` | Semibold 15/20 | | |
+| `caption1` | Regular 13/18 | Regular 10/13 | Regular 12/16 |
+| `caption1Strong` | Semibold 13/18 | Semibold 10/13 | Semibold 12/16 |
+| `caption1Stronger` | | | Bold 12/16 |
+| `caption2` | Regular 12/16 | | Regular 10/14 |
+| `caption2Strong` | | | Semibold 10/14 |
+
+The mobile scale is the one of iOS, given to Android too: a `MobileFont` with its own `android` font changes a style on Android only. The desktop scale is the one of macOS, given to Windows and Linux the same way with a `DesktopFont`.
+
+The family is a `FontFamily` or a font of the app, and every kind works for every family of devices:
+
+| Family | Example | Where the files come from |
+| --- | --- | --- |
+| The font of the system | `FontFamily.system` | The device: San Francisco on Apple, Roboto on Android, Segoe UI on Windows |
+| A font of Google Fonts | `FontFamily.inter`, `FontFamily.playfairDisplay` | Google, the first time a text shows it, through the `google_fonts` package |
+| A font of the app | `Assets.fonts.poppins` | Your `.ttf` and `.otf` files in `assets/fonts/` |
+
+`FontFamily` lists the font of the system and every font of Google Fonts, by its name in camel case. The app downloads the files of the font the first time it shows it, keeps them on the device, and shows the font of the system meanwhile: the first start needs the network. To show the font at once and offline, ship its files with the app: download the `.ttf` files of the font from [fonts.google.com](https://fonts.google.com), put them unchanged in a folder of assets declared in `pubspec.yaml`, such as `assets/google_fonts/`, and the app reads them from there instead.
+
+For a font of your own, drop its files in `assets/fonts/` and run `fiber assets`: it declares them in `pubspec.yaml` with their weight and style, and writes a typed getter, `Assets.fonts.poppins`, that the theme takes as its family (see [assets](/app/assets#fonts)). The getter is not a constant, so the classes that use it drop `const`:
+
+```dart
+final class AppFonts extends MobileFonts {
+  AppFonts() : super(family: Assets.fonts.poppins);
+}
+
+final class AppTheme extends MobileTheme {
+  AppTheme() : super(colors: const AppColors(), fonts: AppFonts());
+}
+
+FiberApp(router: router(), title: () => S.app.title, theme: AppTheme());
+```
+
+A `ThemeFont` is a size, a weight, a line height, a letter spacing and, for one style only, another `family`. `MobileFont` takes one for Android and one for iOS, `DesktopFont` one for macOS, Windows and Linux, `WebFont` a single one, and `.all` gives the same font to every system.
+
+### Interaction
+
+The interaction says how the controls answer: the smallest target a finger or a pointer hits, the colors over a control when it is pressed, hovered or focused, and the thickness of the scrollbars. The colors are made from the brand by default. `MobileInteraction` has no hover color, since a touch screen has no hover; `DesktopInteraction` and `WebInteraction` have one:
+
+```dart
+final class AppInteraction extends DesktopInteraction {
+  const AppInteraction() : super(hovered: const ThemeColor(light: Color(0x0F0F172A), dark: Color(0x14F1F5F9)));
+}
+```
+
+### Spaces, radii and durations
+
+`ThemeSpacing` gives the spaces from `extraSmall` to `huge` and the margin of a `page`. `ThemeRadii` gives the corners from `small` to `full`. `ThemeDurations` gives the `fast`, `normal` and `slow` animations, and `themeChange`, the time the app takes to move between the light and the dark mode. Extend them and give only what changes:
+
+```dart
+final class AppSpacing extends ThemeSpacing {
+  const AppSpacing() : super(page: 20);
+}
+```
+
+## Reading the theme
+
+`context.theme` is the theme of the app, for the system it runs on and the current mode: `colors` give plain `Color`s and `fonts` give `TextStyle`s, with no light, dark, Android or iOS left to pick:
+
+```dart
+Container(
+  padding: EdgeInsets.all(context.theme.spacing.page),
+  color: context.theme.colors.background.secondary,
+  child: Text(S.home.title, style: context.theme.fonts.largeTitle),
+);
+```
+
+`context.theme.fonts` holds the styles every family has: `display`, `largeTitle`, `title1` to `title3`, `body1`, `body1Strong`, `caption1` and `caption1Strong`. The styles of one family come with the theme of that family, `context.mobileTheme`, `context.desktopTheme` or `context.webTheme`, which throws in an app of another family:
+
+```dart
+Text(task.note, style: context.mobileTheme.fonts.body2);
+Text(S.settings.title, style: context.desktopTheme.fonts.title1Strong);
+```
+
+`context.theme.interaction.minTarget` is the target of the current system, `context.theme.isDark` and `context.theme.brightness` the current mode, and `context.theme.family` the family. The texts of the app use `fonts.body1` in the primary text color by default, and the pages are drawn on the primary background.
+
+A widget outside a `FiberApp`, in a test for example, reads the standard theme of its family.
+
+## The light and the dark mode
+
+The app follows the light or dark setting of the system by itself: there is nothing to give `FiberApp` but `theme`. When the user changes the setting, the colors move from one mode to the other in `durations.themeChange`, or at once when the system asks for fewer animations.
+
+## Material widgets
+
+The theme draws nothing by itself. An app made of Material widgets gives them a Material theme made from it, in the `builder` of `FiberApp`:
+
+```dart
+builder: (context, child) {
+  return Theme(
+    data: ThemeData(
+      colorSchemeSeed: context.theme.colors.action.primary,
+      brightness: context.theme.brightness,
+    ),
+    child: child ?? const SizedBox(),
+  );
+},
+```

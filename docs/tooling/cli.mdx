@@ -30,8 +30,20 @@ Each GitHub Release also carries a compiled `fiber` for Linux, macOS and Windows
 ## Creating a project
 
 ```sh
-fiber create shop --org com.acme --platforms android,ios,web
+fiber create shop --org com.acme --family mobile
 ```
+
+The project is made for one family of devices. Without `--family`, `fiber create` asks in a terminal:
+
+```text
+Which devices is the app made for?
+  1. mobile  Android and iOS phones and tablets
+  2. desktop macOS, Windows and Linux computers
+  3. web     Chromium, Firefox and Safari browsers
+Pick 1, 2 or 3 [1]:
+```
+
+Type the number or the name; Enter picks mobile. When no one can answer, in a script or a CI job, it makes a mobile app. The family gives the platform folders `flutter create` writes, `android/` and `ios/`, `macos/`, `windows/` and `linux/`, or `web/`, and the theme of the app: a `MobileTheme`, a `DesktopTheme` or a `WebTheme`, whose fonts and interaction follow the systems of the family. See the [theme guide](/app/theme).
 
 The name must be a valid Dart package name: lowercase letters, digits and underscores, starting with a letter, and not a reserved word. It names the root folder and the app on the phone (`Shop`). The two packages are always named `services` and `app`, so imports read `package:services/services.dart` in every project.
 
@@ -40,7 +52,7 @@ The name must be a valid Dart package name: lowercase letters, digits and unders
 | `--git-url <url>` | The repository the packages come from. Defaults to the one `fiber` was installed from, or else to `https://github.com/<organization>/caleb.git` |
 | `--org <domain>` | The reversed domain of the organization: the bundle identifier is `<org>.<name>`. `com.example` by default |
 | `--description <text>` | The description in the pubspecs and the README, `A Fiber app.` by default |
-| `--platforms <list>` | The platform folders, `android,ios` by default, out of `android`, `ios`, `web`, `macos`, `windows` and `linux` |
+| `--family <name>` | The devices the app is made for: `mobile` (Android and iOS), `desktop` (macOS, Windows and Linux) or `web`. Asked when left out in a terminal, `mobile` otherwise |
 | `--no-pub` | Writes the files only, and prints the commands that fetch and generate |
 
 What you get:
@@ -63,10 +75,11 @@ my_app/
     analysis_options.yaml       include: package:fiber_app/lints.yaml
     build.yaml                  lets the build read the .env files of the package
     devtools_options.yaml       turns on the provider tab of DevTools
-    android/ ios/ ...           from flutter create
+    android/ ios/ ...           from flutter create, the platforms of the family
     assets/images/logo.png
     lib/main.dart               starts the services, then runs the app
     lib/src/common/strings/     strings.csv, the texts, one column per language
+    lib/src/common/theme/       the theme of the family: colors, fonts, interaction, spacing, radii, durations
     lib/src/features/home/      home_view.dart and home_provider.dart
     lib/gen/app/                routes.g.dart, strings.g.dart, assets.g.dart, generated
     test/                       a provider test, a widget test of the app, a fake service

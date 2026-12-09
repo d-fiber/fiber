@@ -50,6 +50,18 @@ void main() {
     expect(AnalytikaApp.isRunning.value, isTrue);
   });
 
+  testWidgets('the app shows its theme in the dark mode of the system', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+    await startApp(tester);
+
+    final theme = tester.element(find.text(S.tasks.empty)).theme;
+    expect(theme.isDark, isTrue);
+    expect(theme.colors.action.primary, const Color(0xFF818CF8));
+    expect(theme.family, FiberPlatformFamily.mobile);
+  });
+
   testWidgets('a task added through the form is listed, priced and stored', (tester) async {
     final bed = await startApp(tester);
 

@@ -108,6 +108,10 @@
           "href": "/app/measure"
         },
         {
+          "title": "theme",
+          "href": "/app/theme"
+        },
+        {
           "title": "widgets_app",
           "href": "/app/widgets-app"
         },

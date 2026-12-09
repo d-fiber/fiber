@@ -44,7 +44,10 @@ final class TotalTile extends StatelessWidget {
       title: Text('${S.tasks.openTotal}: ${Format.currency.format(money: openTotal)}'),
       subtitle: Text('${S.tasks.budget}: ${Format.currency.format(money: budget)}'),
       trailing: isOverBudget
-          ? Text(S.tasks.overBudget, style: TextStyle(color: Theme.of(context).colorScheme.error))
+          ? Text(
+              S.tasks.overBudget,
+              style: context.theme.fonts.caption1Strong.copyWith(color: context.theme.colors.feedback.error),
+            )
           : null,
     );
   }
