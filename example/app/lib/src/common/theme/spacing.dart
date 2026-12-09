@@ -30,5 +30,8 @@
 import 'package:fiber_app/theme/mobile.dart';
 
 final class AppSpacing extends ThemeSpacing {
-  const AppSpacing() : super(pagePadding: 20);
+  const AppSpacing();
+
+  @override
+  double get pagePadding => 20;
 }

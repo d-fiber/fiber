@@ -36,14 +36,13 @@ import 'interaction.dart';
 import 'radii.dart';
 import 'spacing.dart';
 
-final class AppTheme extends FiberTheme<AppColors, AppInteraction, AppSpacing, AppRadii, AppDurations> {
-  const AppTheme()
-    : super(
-        colors: AppColors.new,
-        fonts: const AppFonts(),
-        interaction: AppInteraction.new,
-        spacing: const AppSpacing(),
-        radii: const AppRadii(),
-        durations: const AppDurations(),
-      );
+final class AppTheme extends FiberTheme {
+  static const AppColors colors = AppColors();
+  static const AppFonts fonts = AppFonts();
+  static const AppInteraction interaction = AppInteraction();
+  static const AppSpacing spacing = AppSpacing();
+  static const AppRadii radii = AppRadii();
+  static const AppDurations durations = AppDurations();
+
+  const AppTheme() : super(colors: colors, fonts: fonts, durations: durations);
 }

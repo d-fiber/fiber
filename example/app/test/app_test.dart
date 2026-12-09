@@ -29,7 +29,7 @@
 
 import 'package:app/gen/app/strings.g.dart';
 import 'package:app/main.dart';
-import 'package:app/src/common/extensions/theme_context.dart';
+import 'package:app/src/common/theme/theme.dart';
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:flutter/material.dart';
@@ -57,14 +57,13 @@ void main() {
 
     await startApp(tester);
 
-    final theme = tester.element(find.text(S.tasks.empty)).theme;
-    expect(theme.isDark, isTrue);
-    expect(theme.colors.action.primary, const Color(0xFF818CF8));
-    expect(theme.colors.accent, const Color(0xFFA78BFA));
-    expect(theme.durations.pulse, const Duration(milliseconds: 600));
-    expect(theme.colors.feedback.warning, const Color(0xFFFD7F2B));
+    expect(AppTheme.colors.isDark, isTrue);
+    expect(AppTheme.colors.action.primary, const Color(0xFF818CF8));
+    expect(AppTheme.colors.accent, const Color(0xFFA78BFA));
+    expect(AppTheme.durations.pulse, const Duration(milliseconds: 600));
+    expect(AppTheme.colors.feedback.warning, const Color(0xFFFD7F2B));
     final total = tester.widget<Text>(find.text('${S.tasks.openTotal}: €0.00'));
-    expect(total.style?.color, theme.colors.accent);
+    expect(total.style?.color, AppTheme.colors.accent);
   });
 
   testWidgets('a task added through the form is listed, priced and stored', (tester) async {

@@ -31,19 +31,27 @@ import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/theme/mobile.dart';
 
 final class AppFonts extends ThemeFonts {
-  const AppFonts()
-    : super(
-        family: FontFamily.inter,
-        largeTitle: const ThemeFont(
-          size: 34,
-          weight: FontWeight.w700,
-          height: 41 / 34,
-          android: FontOverride(size: 32, height: 40 / 32),
-        ),
-        body1: const ThemeFont(
-          size: 17,
-          height: 22 / 17,
-          android: FontOverride(size: 16, height: 24 / 16),
-        ),
-      );
+  const AppFonts();
+
+  @override
+  ThemeFontFamily get family => FontFamily.inter;
+
+  @override
+  TextStyle get largeTitle => styleOf(
+    const ThemeFont(
+      size: 34,
+      weight: FontWeight.w700,
+      height: 41 / 34,
+      android: FontOverride(size: 32, height: 40 / 32),
+    ),
+  );
+
+  @override
+  TextStyle get body1 => styleOf(
+    const ThemeFont(
+      size: 17,
+      height: 22 / 17,
+      android: FontOverride(size: 16, height: 24 / 16),
+    ),
+  );
 }

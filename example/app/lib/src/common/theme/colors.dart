@@ -31,28 +31,69 @@ import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/theme/mobile.dart';
 
 final class AppColors extends ThemeColors {
-  const AppColors(super.screen)
-    : super(
-        action: const ActionColors(
-          primary: ThemeColor(light: Color(0xFF4F46E5), dark: Color(0xFF818CF8)),
-          link: ThemeColor(light: Color(0xFF2563EB), dark: Color(0xFF60A5FA)),
-        ),
-        background: const BackgroundColors(
-          primary: ThemeColor(light: Color(0xFFF8FAFC), dark: Color(0xFF0B1120)),
-          secondary: ThemeColor(light: Color(0xFFFFFFFF), dark: Color(0xFF111827)),
-        ),
-        text: const TextColors(
-          primary: ThemeColor(light: Color(0xFF0F172A), dark: Color(0xFFF1F5F9)),
-          secondary: ThemeColor(light: Color(0xFF475569), dark: Color(0xFF94A3B8)),
-        ),
-        feedback: const FeedbackColors(
-          error: ThemeColor(light: Color(0xFFDC2626), dark: Color(0xFFF87171)),
-          success: ThemeColor(light: Color(0xFF16A34A), dark: Color(0xFF4ADE80)),
-        ),
-        outline: const OutlineColors(
-          border: ThemeColor(light: Color(0xFFE2E8F0), dark: Color(0xFF334155)),
-        ),
-      );
+  const AppColors();
 
-  Color get accent => resolve(const ThemeColor(light: Color(0xFF7C3AED), dark: Color(0xFFA78BFA)));
+  @override
+  AppActionColors get action => const AppActionColors();
+
+  @override
+  AppBackgroundColors get background => const AppBackgroundColors();
+
+  @override
+  AppTextColors get text => const AppTextColors();
+
+  @override
+  AppFeedbackColors get feedback => const AppFeedbackColors();
+
+  @override
+  AppOutlineColors get outline => const AppOutlineColors();
+
+  Color get accent => const ThemeColor(light: Color(0xFF7C3AED), dark: Color(0xFFA78BFA)).color;
+}
+
+final class AppActionColors extends ActionColors {
+  const AppActionColors();
+
+  @override
+  Color get primary => const ThemeColor(light: Color(0xFF4F46E5), dark: Color(0xFF818CF8)).color;
+
+  @override
+  Color get link => const ThemeColor(light: Color(0xFF2563EB), dark: Color(0xFF60A5FA)).color;
+}
+
+final class AppBackgroundColors extends BackgroundColors {
+  const AppBackgroundColors();
+
+  @override
+  Color get primary => const ThemeColor(light: Color(0xFFF8FAFC), dark: Color(0xFF0B1120)).color;
+
+  @override
+  Color get secondary => const ThemeColor(light: Color(0xFFFFFFFF), dark: Color(0xFF111827)).color;
+}
+
+final class AppTextColors extends TextColors {
+  const AppTextColors();
+
+  @override
+  Color get primary => const ThemeColor(light: Color(0xFF0F172A), dark: Color(0xFFF1F5F9)).color;
+
+  @override
+  Color get secondary => const ThemeColor(light: Color(0xFF475569), dark: Color(0xFF94A3B8)).color;
+}
+
+final class AppFeedbackColors extends FeedbackColors {
+  const AppFeedbackColors();
+
+  @override
+  Color get error => const ThemeColor(light: Color(0xFFDC2626), dark: Color(0xFFF87171)).color;
+
+  @override
+  Color get success => const ThemeColor(light: Color(0xFF16A34A), dark: Color(0xFF4ADE80)).color;
+}
+
+final class AppOutlineColors extends OutlineColors {
+  const AppOutlineColors();
+
+  @override
+  Color get border => const ThemeColor(light: Color(0xFFE2E8F0), dark: Color(0xFF334155)).color;
 }

@@ -3,7 +3,7 @@ title: "theme"
 description: "The theme of fiber_app gathers the colors, the fonts, the interaction, the spaces, the radii and the durations of an app, for mobile, desktop or the web."
 ---
 
-The theme of `fiber_app` gathers the look of an app in one value: its colors in the light and the dark mode, its fonts, how its controls answer the user, its spaces, its radii and its durations. You give it to `FiberApp`, and every widget reads it with `context.theme`:
+The theme of `fiber_app` gathers the look of an app in one class: its colors in the light and the dark mode, its fonts, how its controls answer the user, its spaces, its radii and its durations. You give it to `FiberApp`, and any code reads it through that class, with no `BuildContext`:
 
 ```dart
 FiberApp(
@@ -12,10 +12,10 @@ FiberApp(
   theme: const AppTheme(),
 );
 
-Text(S.home.title, style: context.theme.fonts.title1.copyWith(color: context.theme.colors.text.primary));
+Text(S.home.title, style: AppTheme.fonts.title1.copyWith(color: AppTheme.colors.text.primary));
 ```
 
-`fiber create` writes the theme of a new project in `app/lib/src/common/theme/`, one file per part, already filled, and `context.theme` in `app/lib/src/common/extensions/theme_context.dart`: change the values there.
+`fiber create` writes the theme of a new project in `app/lib/src/common/theme/`, one file per part, already filled: change the values there.
 
 ## One library per family
 
@@ -40,52 +40,84 @@ The lint `theme_of_project_family` reads it and reports an import of the library
 
 ## Writing a theme
 
-A theme is a class that extends `FiberTheme`, typed with the classes of the app, and gives it its parts:
+Every value of a theme is a getter, and each part is a class of the app that extends the one of the library:
+
+- a **required** value is an abstract getter: the compiler refuses the class until the app overrides it. There are four: the `primary` color of `action`, of `background` and of `text`, and the `family` of the fonts;
+- an **optional** value is a getter with a default: the app overrides it only to change it;
+- a value **of the app** is a new getter of its class, read like the others.
+
+`theme.dart` declares `AppTheme`, which holds each part as a constant, and gives `FiberApp` the parts it reads itself, the colors, the fonts and the durations:
 
 ```dart
 import 'package:fiber_app/theme/mobile.dart';
 
-final class AppTheme extends FiberTheme<AppColors, AppInteraction, AppSpacing, AppRadii, AppDurations> {
-  const AppTheme()
-    : super(
-        colors: AppColors.new,
-        fonts: const AppFonts(),
-        interaction: AppInteraction.new,
-        spacing: const AppSpacing(),
-        radii: const AppRadii(),
-        durations: const AppDurations(),
-      );
+final class AppTheme extends FiberTheme {
+  static const AppColors colors = AppColors();
+  static const AppFonts fonts = AppFonts();
+  static const AppInteraction interaction = AppInteraction();
+  static const AppSpacing spacing = AppSpacing();
+  static const AppRadii radii = AppRadii();
+  static const AppDurations durations = AppDurations();
+
+  const AppTheme() : super(colors: colors, fonts: fonts, durations: durations);
 }
 ```
 
-The colors and the interaction change with the mode and the system, so the theme takes their constructor, `AppColors.new`, and builds them for the screen the app shows. The other parts are constant values.
-
-The screens read the theme with the classes of the app, through one getter the app declares in `lib/src/common/extensions/theme_context.dart`:
-
-```dart
-extension ThemeContextExtension on BuildContext {
-  FiberTheme<AppColors, AppInteraction, AppSpacing, AppRadii, AppDurations> get theme => FiberTheme.of(this);
-}
-```
-
-Fiber cannot give this getter itself: it does not know the classes of the app, and the values an app adds would need a cast. `FiberTheme.of` throws when the theme given to `FiberApp` is another one.
+The constants are typed with the classes of the app, so the values it adds read as typed as the others: `AppTheme.colors.accent`, `AppTheme.durations.pulse`.
 
 ### Colors
 
-A `ThemeColor` is a color in the light mode and its counterpart in the dark mode. `ThemeColor.both` gives the same color to both:
+The colors come in eight families, each a class: `action`, the brand of the app, `background`, `text`, `feedback`, `outline`, `shadow`, `surface` and `navigation`. `AppColors` overrides the families it changes with classes of its own, and each of those overrides the colors it changes.
+
+A color is the `color` of a constant `ThemeColor`, a color in the light mode and its counterpart in the dark mode. `.color` gives the one of the mode on screen, and the colors between while the mode changes. A color the same in both modes is a plain `Color`:
 
 ```dart
+import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/theme/mobile.dart';
+
 final class AppColors extends ThemeColors {
-  const AppColors(super.screen)
-    : super(
-        action: const ActionColors(primary: ThemeColor(light: Color(0xFF4F46E5), dark: Color(0xFF818CF8))),
-        background: const BackgroundColors(primary: ThemeColor(light: Color(0xFFF8FAFC), dark: Color(0xFF0B1120))),
-        text: const TextColors(primary: ThemeColor(light: Color(0xFF0F172A), dark: Color(0xFFF1F5F9))),
-      );
+  const AppColors();
+
+  @override
+  AppActionColors get action => const AppActionColors();
+
+  @override
+  AppBackgroundColors get background => const AppBackgroundColors();
+
+  @override
+  AppTextColors get text => const AppTextColors();
+
+  Color get accent => const ThemeColor(light: Color(0xFF7C3AED), dark: Color(0xFFA78BFA)).color;
+}
+
+final class AppActionColors extends ActionColors {
+  const AppActionColors();
+
+  @override
+  Color get primary => const ThemeColor(light: Color(0xFF4F46E5), dark: Color(0xFF818CF8)).color;
+
+  @override
+  Color get link => const Color(0xFF2563EB);
+}
+
+final class AppBackgroundColors extends BackgroundColors {
+  const AppBackgroundColors();
+
+  @override
+  Color get primary => const ThemeColor(light: Color(0xFFF8FAFC), dark: Color(0xFF0B1120)).color;
+}
+
+final class AppTextColors extends TextColors {
+  const AppTextColors();
+
+  @override
+  Color get primary => const ThemeColor(light: Color(0xFF0F172A), dark: Color(0xFFF1F5F9)).color;
 }
 ```
 
-The colors are the same in every family. Three groups are required, each with its `primary` color: `action`, the brand of the app, `background` and `text`. Every other color has a default, light then dark:
+A family is typed with the class of the app, `AppActionColors get action`, so that a color the app adds to it, such as `AppTheme.colors.action.danger`, is typed too. A family the app does not change keeps its default class.
+
+The colors are the same in every family of devices. Every color but the three `primary` ones has a default, light then dark:
 
 | Group | Color | Default |
 | --- | --- | --- |
@@ -110,32 +142,28 @@ The colors are the same in every family. Three groups are required, each with it
 | `navigation` | `topBar` | `FCFAFC` / `252525` |
 | | `bottomBar` | `FCFAFC` / `252525` |
 
-A color of the app is a getter of its class, written with `resolve`, which picks the light or the dark color like the others, and moves between them when the mode changes:
-
-```dart
-final class AppColors extends ThemeColors {
-  const AppColors(super.screen) : super(...);
-
-  Color get accent => resolve(const ThemeColor(light: Color(0xFF7C3AED), dark: Color(0xFFA78BFA)));
-}
-
-Text(count, style: TextStyle(color: context.theme.colors.accent));
-```
+The screens read plain `Color`s, never a `ThemeColor`: `AppTheme.colors.accent` goes straight into a `TextStyle` or a `BoxDecoration`. A value that kept both modes would look the same to Flutter in the light and the dark mode, and the widgets would not paint again when the mode changes.
 
 ### Fonts
 
-The fonts give each style of text of the scale of the family. `family` is required, and typed: no font is named by a text, where a typo would show the font of the system with no error. Every style is optional, with the scale of the family by default. A `ThemeFont` is a size, a weight, a line height, a letter spacing and, for one style only, another `family`:
+The fonts give each style of text of the scale of the family. `family` is required, and typed: no font is named by a text, where a typo would show the font of the system with no error. Every style is a getter with the scale of the family by default. A style is the `styleOf` a constant `ThemeFont`, a size, a weight, a line height, a letter spacing and, for one style only, another `family`, which `styleOf` writes in the family of the theme for the system the app runs on:
 
 ```dart
+import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/theme/mobile.dart';
 
 final class AppFonts extends ThemeFonts {
-  const AppFonts()
-    : super(
-        family: FontFamily.inter,
-        body1: const ThemeFont(size: 17, height: 22 / 17, android: FontOverride(size: 16, height: 24 / 16)),
-        title1: const ThemeFont(size: 26, weight: FontWeight.w700, height: 32 / 26),
-      );
+  const AppFonts();
+
+  @override
+  ThemeFontFamily get family => FontFamily.inter;
+
+  @override
+  TextStyle get body1 => styleOf(
+    const ThemeFont(size: 17, height: 22 / 17, android: FontOverride(size: 16, height: 24 / 16)),
+  );
+
+  TextStyle get price => styleOf(const ThemeFont(size: 20, weight: FontWeight.w700));
 }
 ```
 
@@ -165,7 +193,7 @@ Each family has its own scale, size over line height:
 | `caption2` | Regular 12/16 | | Regular 10/14 |
 | `caption2Strong` | | | Semibold 10/14 |
 
-The mobile scale is the one of iOS, given to Android too: the `android` override of a `ThemeFont` changes what differs on Android. The desktop scale is the one of macOS, changed for Windows and Linux by the `windows` and `linux` overrides. A `FontOverride` holds only what changes, the rest comes from the font. The web has one set of fonts, and no override. The fonts are the only part an app does not add values to: a style it needs is a `copyWith` of one of the scale.
+The mobile scale is the one of iOS, given to Android too: the `android` override of a `ThemeFont` changes what differs on Android. The desktop scale is the one of macOS, changed for Windows and Linux by the `windows` and `linux` overrides. A `FontOverride` holds only what changes, the rest comes from the font. The web has one set of fonts, and no override.
 
 The family is a `FontFamily` or a font of the app, and every kind works for every family of devices:
 
@@ -177,38 +205,26 @@ The family is a `FontFamily` or a font of the app, and every kind works for ever
 
 `FontFamily` lists the font of the system and every font of Google Fonts, by its name in camel case. The app downloads the files of the font the first time it shows it, keeps them on the device, and shows the font of the system meanwhile: the first start needs the network. To show the font at once and offline, ship its files with the app: download the `.ttf` files of the font from [fonts.google.com](https://fonts.google.com), put them unchanged in a folder of assets declared in `pubspec.yaml`, such as `assets/google_fonts/`, and the app reads them from there instead.
 
-For a font of your own, drop its files in `assets/fonts/` and run `fiber assets`: it declares them in `pubspec.yaml` with their weight and style, and writes a typed getter, `Assets.fonts.poppins`, that the theme takes as its family (see [assets](/app/assets#fonts)). The getter is not a constant, so the classes that use it drop `const`:
+For a font of your own, drop its files in `assets/fonts/` and run `fiber assets`: it declares them in `pubspec.yaml` with their weight and style, and writes a typed getter, `Assets.fonts.poppins`, that the fonts give as their family (see [assets](/app/assets#fonts)):
 
 ```dart
-final class AppFonts extends ThemeFonts {
-  AppFonts() : super(family: Assets.fonts.poppins);
-}
-
-final class AppTheme extends FiberTheme<AppColors, AppInteraction, AppSpacing, AppRadii, AppDurations> {
-  AppTheme()
-    : super(
-        colors: AppColors.new,
-        fonts: AppFonts(),
-        interaction: AppInteraction.new,
-        spacing: const AppSpacing(),
-        radii: const AppRadii(),
-        durations: const AppDurations(),
-      );
-}
-
-FiberApp(router: router(), title: () => S.app.title, theme: AppTheme());
+@override
+ThemeFontFamily get family => Assets.fonts.poppins;
 ```
 
 ### Interaction
 
-The interaction says how the controls answer: the smallest target a finger or a pointer hits, the colors over a control when it is pressed, hovered or focused, and the thickness of the scrollbars. The colors are made from the brand by default. The interaction of the mobile library has no hover color, since a touch screen has no hover; the desktop and the web ones have one. Like the colors, it takes the screen, and may add values of the app:
+The interaction says how the controls answer: the smallest target a finger or a pointer hits, the colors over a control when it is pressed, hovered or focused, and the thickness of the scrollbars. Every value has a default, and the colors are made from the brand. The interaction of the mobile library has no hover color, since a touch screen has no hover; the desktop and the web ones have one:
 
 ```dart
+import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/theme/desktop.dart';
 
 final class AppInteraction extends ThemeInteraction {
-  const AppInteraction(super.screen)
-    : super(hovered: const ThemeColor(light: Color(0x0F0F172A), dark: Color(0x14F1F5F9)));
+  const AppInteraction();
+
+  @override
+  Color get hovered => const ThemeColor(light: Color(0x0F0F172A), dark: Color(0x14F1F5F9)).color;
 
   double get dragThreshold => 4;
 }
@@ -216,7 +232,7 @@ final class AppInteraction extends ThemeInteraction {
 
 ### Spaces, radii and durations
 
-They are the same in every family. Extend them, give only what changes, and add the values of the app as getters:
+They are the same in every family. Every value has a default: override only what changes, and add the values of the app as getters:
 
 | Part | Values |
 | --- | --- |
@@ -226,44 +242,49 @@ They are the same in every family. Extend them, give only what changes, and add 
 
 ```dart
 final class AppDurations extends ThemeDurations {
-  const AppDurations() : super(themeChange: const Duration(milliseconds: 500));
+  const AppDurations();
+
+  @override
+  Duration get themeChange => const Duration(milliseconds: 500);
 
   Duration get pulse => const Duration(milliseconds: 600);
 }
 
-AnimatedOpacity(opacity: opacity, duration: context.theme.durations.pulse, child: child);
+AnimatedOpacity(opacity: opacity, duration: AppTheme.durations.pulse, child: child);
 ```
 
 ## Reading the theme
 
-`context.theme` is the theme of the app, for the system it runs on and the current mode: `colors` give plain `Color`s and `fonts` give `TextStyle`s, with no light, dark, Android or iOS left to pick:
+`AppTheme` gives the theme for the system the app runs on and the current mode: `colors` give plain `Color`s and `fonts` give `TextStyle`s, with no light, dark, Android or iOS left to pick. It needs no `BuildContext`, so a view model or a helper reads it as well as a widget:
 
 ```dart
 Container(
-  padding: EdgeInsets.all(context.theme.spacing.pagePadding),
-  color: context.theme.colors.background.secondary,
-  child: Text(S.home.title, style: context.theme.fonts.largeTitle),
+  padding: EdgeInsets.all(AppTheme.spacing.pagePadding),
+  color: AppTheme.colors.background.secondary,
+  child: Text(S.home.title, style: AppTheme.fonts.largeTitle),
 );
 ```
 
-`context.theme.fonts` holds every style of the scale of the family, such as `body2` in a mobile app or `title1Strong` in a desktop one. `context.theme.interaction.minTarget` is the target of the current system, and `context.theme.isDark` and `context.theme.brightness` the current mode. The texts of the app use `fonts.body1` in the primary text color by default, and the pages are drawn on the primary background.
+`AppTheme.fonts` holds every style of the scale of the family, such as `body2` in a mobile app or `title1Strong` in a desktop one. `AppTheme.interaction.minTarget` is the target of the current system, and `AppTheme.colors.isDark` and `AppTheme.colors.brightness` the current mode. The texts of the app use `fonts.body1` in the primary text color by default, and the pages are drawn on the primary background.
 
-A widget outside a `FiberApp`, in a test for example, reads the standard theme of its family.
+Outside a `FiberApp`, in a unit test for example, the theme shows in the light mode, on the system the test runs on.
 
 ## The light and the dark mode
 
 The app follows the light or dark setting of the system by itself: there is nothing to give `FiberApp` but `theme`. When the user changes the setting, the colors move from one mode to the other in `durations.themeChange`, or at once when the system asks for fewer animations. The colors an app adds move with them.
 
+A widget that reads `AppTheme` does not tell Flutter it depends on the theme. So when the mode or the system changes, `FiberApp` builds every widget below it again, as a hot reload does, on each frame of the change: every widget, `const` ones included, reads the new values, and each keeps its state, its scroll position and its text fields. Read the theme where it is built again: in `build`, or in a getter `build` reads. A value kept in a field of a `State`, set once in `initState`, keeps the colors of the mode it was read in.
+
 ## Material widgets
 
-The theme draws nothing by itself. An app made of Material widgets gives them a Material theme made from it, in the `builder` of `FiberApp`:
+The theme draws nothing by itself. An app made of Material widgets gives them a Material theme made from it, in the `builder` of `FiberApp`, which is built again when the mode changes:
 
 ```dart
-builder: (context, child) {
+builder: (_, child) {
   return Theme(
     data: ThemeData(
-      colorSchemeSeed: context.theme.colors.action.primary,
-      brightness: context.theme.brightness,
+      colorSchemeSeed: AppTheme.colors.action.primary,
+      brightness: AppTheme.colors.brightness,
     ),
     child: child ?? const SizedBox(),
   );

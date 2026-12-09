@@ -274,19 +274,19 @@ NetworkImageView(url: Uri.parse('https://example.com/cover.jpg'), height: 200);
 
 ## Giving the app its look
 
-The `theme` of `FiberApp` holds the colors in the light and the dark mode, the fonts, the interaction, the spaces, the radii and the durations of the app, for its family of devices: its files import `package:fiber_app/theme/mobile.dart`, `desktop.dart` or `web.dart`, which give the same names, `FiberTheme` and its parts, with the values of their devices only. `fiber create` writes it in `app/lib/src/common/theme/`, and the app adds its own colors, spaces, radii and durations as getters of its classes. The app follows the light or dark setting of the system by itself, and a widget reads the values of the current system and mode with `context.theme`:
+The `theme` of `FiberApp` holds the colors in the light and the dark mode, the fonts, the interaction, the spaces, the radii and the durations of the app, for its family of devices: its files import `package:fiber_app/theme/mobile.dart`, `desktop.dart` or `web.dart`, which give the same names, `FiberTheme` and its parts, with the values of their devices only. `fiber create` writes it in `app/lib/src/common/theme/`, where every value is a getter: the app overrides the required ones and those it changes, and adds its own as new getters. The app follows the light or dark setting of the system by itself, and any code reads the values of the current system and mode through the constants of `AppTheme`, with no `BuildContext`:
 
 ```dart
-Text(S.home.title, style: context.theme.fonts.title1.copyWith(color: context.theme.colors.action.primary));
+Text(S.home.title, style: AppTheme.fonts.title1.copyWith(color: AppTheme.colors.action.primary));
 ```
 
-`context.theme` is declared by the app, in `app/lib/src/common/extensions/theme_context.dart`, so it gives the classes of the app and the values it adds. See the [theme guide](/app/theme) for the families and what each part requires.
+`AppTheme` is declared by the app, in `app/lib/src/common/theme/theme.dart`, so it gives the classes of the app and the values it adds. When the mode changes, `FiberApp` builds every widget again, each keeping its state, so that each reads the new values. See the [theme guide](/app/theme) for the families and what each part requires.
 
 ## Following the system
 
 `FiberApp` builds a `FiberWidgetsApp`, built like `MaterialApp` and `CupertinoApp` on Flutter's `WidgetsApp`, with no design: it scrolls, goes back and closes like the system it runs on, `FiberPlatform.current`, in a browser too. A widget reads that system with `FiberPlatformScope.of(context)`.
 
-Material widgets run under it with two additions on your side: the texts of Material, with `GlobalMaterialLocalizations.delegates` in the `delegates` of `FiberLocalization`, and a Material theme, with `builder: (context, child) { return Theme(data: ThemeData(colorSchemeSeed: context.theme.colors.action.primary, brightness: context.theme.brightness), child: child ?? const SizedBox()); }`. The [widgets app guide](/app/widgets-app) shows how each system is matched.
+Material widgets run under it with two additions on your side: the texts of Material, with `GlobalMaterialLocalizations.delegates` in the `delegates` of `FiberLocalization`, and a Material theme, with `builder: (_, child) { return Theme(data: ThemeData(colorSchemeSeed: AppTheme.colors.action.primary, brightness: AppTheme.colors.brightness), child: child ?? const SizedBox()); }`. The [widgets app guide](/app/widgets-app) shows how each system is matched.
 
 ## Testing
 

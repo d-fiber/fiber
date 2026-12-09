@@ -30,5 +30,11 @@
 import 'package:fiber_app/theme/mobile.dart';
 
 final class AppRadii extends ThemeRadii {
-  const AppRadii() : super(medium: 12, large: 20);
+  const AppRadii();
+
+  @override
+  double get medium => 12;
+
+  @override
+  double get large => 20;
 }

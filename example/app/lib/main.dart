@@ -32,7 +32,6 @@ import 'package:services/services.dart';
 
 import 'gen/app/routes.g.dart';
 import 'gen/app/strings.g.dart';
-import 'src/common/extensions/theme_context.dart';
 import 'src/common/theme/theme.dart';
 
 Future<void> main() async {
@@ -46,12 +45,12 @@ FiberApp app() {
     title: () => S.common.tasks,
     theme: const AppTheme(),
     localization: const FiberLocalization(delegates: GlobalMaterialLocalizations.delegates),
-    builder: (context, child) {
+    builder: (_, child) {
       return Theme(
         data: ThemeData(
-          colorSchemeSeed: context.theme.colors.action.primary,
-          brightness: context.theme.brightness,
-          scaffoldBackgroundColor: context.theme.colors.background.primary,
+          colorSchemeSeed: AppTheme.colors.action.primary,
+          brightness: AppTheme.colors.brightness,
+          scaffoldBackgroundColor: AppTheme.colors.background.primary,
         ),
         child: child ?? const SizedBox(),
       );

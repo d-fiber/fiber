@@ -30,7 +30,10 @@
 import 'package:fiber_app/theme/mobile.dart';
 
 final class AppDurations extends ThemeDurations {
-  const AppDurations() : super(themeChange: const Duration(milliseconds: 500));
+  const AppDurations();
+
+  @override
+  Duration get themeChange => const Duration(milliseconds: 500);
 
   Duration get pulse => const Duration(milliseconds: 600);
 }
