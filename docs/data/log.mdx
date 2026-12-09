@@ -197,7 +197,7 @@ it lasts, in log's own types (`LogAppReading`, `LogNetworkReading`,
 real device; without Fiber, write a `LogDeviceSource` over the plugins of your app,
 or give `LogDeviceSource.none()` to keep only what Flutter knows (the screen, the
 languages, the accessibility). The database and the key store are always the ones of
-the app; a test replaces them and the device with `startLogForTest` (see
+the app; a test replaces the database and the device with `startLogForTest` (see
 [Testing](#testing)). Every failure comes out as a `LogException` (see
 [Errors](#errors)).
 
@@ -1072,7 +1072,7 @@ the app did.
 | `LogAppReading`, `LogHardwareReading`, `LogCpuReading`, `LogMemoryReading`, `LogStorageReading` | The app and the device as a `LogDeviceSource` describes them once per run. |
 | `LogNetworkReading`, `LogBatteryReading` | A change of the network or of the battery, as a `LogDeviceSource` reports it. |
 | `LogNetworkKind`, `LogThermalState`, `LogCpuArchitecture` | The kind of network, the heat and the processor, stored by name in the contexts and the runs. |
-| `startLogForTest` | Starts log on a test database, device and key store (`package:fiber_log/testing.dart`). |
+| `startLogForTest` | Starts log on a test database and device (`package:fiber_log/testing.dart`). |
 
 ## Storage
 
