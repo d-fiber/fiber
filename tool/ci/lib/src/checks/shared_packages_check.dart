@@ -93,8 +93,7 @@ final class SharedPackagesCheck implements RepositoryCheck {
     final servicesSide = <String>[
       services,
       for (final package in workspace.packages)
-        if (_sideOf(package) == _Side.services && package.name != services)
-          package.name,
+        if (_sideOf(package) == _Side.services && package.name != services) package.name,
     ];
     return <Finding>[
       for (final package in workspace.packages)
@@ -124,8 +123,7 @@ final class SharedPackagesCheck implements RepositoryCheck {
             null => const <Finding>[],
           },
       for (final package in workspace.packages)
-        if (_sideOf(package) == _Side.app)
-          ..._imports(repository: repository, package: package),
+        if (_sideOf(package) == _Side.app) ..._imports(repository: repository, package: package),
     ];
   }
 
@@ -150,8 +148,7 @@ final class SharedPackagesCheck implements RepositoryCheck {
     required String reason,
   }) => <Finding>[
     for (final dependency in pubspec.dependencies)
-      if (forbidden.contains(dependency.name) &&
-          dependency.name != pubspec.name)
+      if (forbidden.contains(dependency.name) && dependency.name != pubspec.name)
         Finding(
           path: '${pubspec.directory}/pubspec.yaml',
           message:
@@ -160,19 +157,13 @@ final class SharedPackagesCheck implements RepositoryCheck {
         ),
   ];
 
-  static List<Finding> _imports({
-    required Repository repository,
-    required Package package,
-  }) => <Finding>[
+  static List<Finding> _imports({required Repository repository, required Package package}) => <Finding>[
     for (final path in repository.files())
       if (path.startsWith('${package.path}/lib/') && path.endsWith('.dart'))
         ..._importsOf(path: path, source: repository.read(path)),
   ];
 
-  static List<Finding> _importsOf({
-    required String path,
-    required String source,
-  }) {
+  static List<Finding> _importsOf({required String path, required String source}) {
     if (isGeneratedDart(path: path, source: source)) return const <Finding>[];
     final unit = parseString(content: source, throwIfDiagnostics: false).unit;
     return <Finding>[
@@ -202,8 +193,7 @@ final class SharedPackagesCheck implements RepositoryCheck {
     return allowed.contains(library) ? null : uri;
   }
 
-  static String _packageOf(String uri) =>
-      uri.substring('package:'.length).split('/').first;
+  static String _packageOf(String uri) => uri.substring('package:'.length).split('/').first;
 }
 
 /// The side of a package of a shared family.

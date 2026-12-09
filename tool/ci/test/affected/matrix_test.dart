@@ -40,11 +40,8 @@ import '../support/sample_workspace.dart';
 void main() {
   Map<String, Map<String, Object?>> entriesByName(AffectedReport report) {
     final matrix = jsonDecode(report.matrixJson) as Map<String, Object?>;
-    final include = (matrix['include']! as List<Object?>)
-        .cast<Map<String, Object?>>();
-    return <String, Map<String, Object?>>{
-      for (final entry in include) entry['name']! as String: entry,
-    };
+    final include = (matrix['include']! as List<Object?>).cast<Map<String, Object?>>();
+    return <String, Map<String, Object?>>{for (final entry in include) entry['name']! as String: entry};
   }
 
   AffectedReport fullReport() {
@@ -96,10 +93,7 @@ void main() {
     );
 
     // Act
-    final runner = TestRunner.of(
-      pubspec: pubspec,
-      files: const {'packages/store/test/store_test.dart'},
-    );
+    final runner = TestRunner.of(pubspec: pubspec, files: const {'packages/store/test/store_test.dart'});
 
     // Assert
     expect(runner, TestRunner.flutter);
@@ -136,12 +130,8 @@ void main() {
     final native = jsonDecode(report.nativeMatrixJson) as Map<String, Object?>;
 
     // Assert
-    final include = (native['include']! as List<Object?>)
-        .cast<Map<String, Object?>>();
-    expect(include.map((entry) => entry['platform']), <String>[
-      'android',
-      'linux',
-    ]);
+    final include = (native['include']! as List<Object?>).cast<Map<String, Object?>>();
+    expect(include.map((entry) => entry['platform']), <String>['android', 'linux']);
     expect(include.first['os'], 'ubuntu-latest');
     expect(include.first['unit_tests'], isTrue);
     expect(include.first['integration_tests'], isFalse);
@@ -153,32 +143,23 @@ void main() {
     // Arrange
     final workspace = sampleWorkspace();
     final affected = AffectedDetector(workspace).all(cause: 'test');
-    final files = <String>{
-      ...sampleFiles.keys,
-      'packages/sensor/linux/daemon/test/daemon_plugin_test.cc',
-    };
+    final files = <String>{...sampleFiles.keys, 'packages/sensor/linux/daemon/test/daemon_plugin_test.cc'};
 
     // Act
     final report = AffectedReport.of(affected: affected, files: files);
 
     // Assert
-    final linux = report.nativeEntries.singleWhere(
-      (entry) => entry.platform == NativePlatform.linux,
-    );
+    final linux = report.nativeEntries.singleWhere((entry) => entry.platform == NativePlatform.linux);
     expect(linux.unitTests, isTrue);
   });
 
   test('a plugin whose documentation alone changed is not built', () {
     // Arrange
     final workspace = sampleWorkspace();
-    final affected = AffectedDetector(workspace)
-        .detect(<String>['packages/sensor/README.md']);
+    final affected = AffectedDetector(workspace).detect(<String>['packages/sensor/README.md']);
 
     // Act
-    final report = AffectedReport.of(
-      affected: affected,
-      files: sampleFiles.keys.toSet(),
-    );
+    final report = AffectedReport.of(affected: affected, files: sampleFiles.keys.toSet());
 
     // Assert
     expect(report.entries, hasLength(1));

@@ -41,13 +41,9 @@ void main() {
   final workspace = Workspace.load(repository: repository);
 
   Map<String, Object?> entryOf(AffectedPackages affected) {
-    final report = AffectedReport.of(
-      affected: affected,
-      files: repository.files().toSet(),
-    );
+    final report = AffectedReport.of(affected: affected, files: repository.files().toSet());
     final matrix = jsonDecode(report.matrixJson) as Map<String, Object?>;
-    final include = (matrix['include']! as List<Object?>)
-        .cast<Map<String, Object?>>();
+    final include = (matrix['include']! as List<Object?>).cast<Map<String, Object?>>();
     return include.singleWhere((entry) => entry['name'] == 'fiber_cli');
   }
 
@@ -65,15 +61,11 @@ void main() {
     final detector = AffectedDetector(workspace);
 
     // Act
-    final affected = detector.detect(<String>[
-      'fiber/cli/lib/src/tool/commands/doctor/doctor.dart',
-    ]);
+    final affected = detector.detect(<String>['fiber/cli/lib/src/tool/commands/doctor/doctor.dart']);
     final entry = entryOf(affected);
 
     // Assert
-    expect(affected.packages.map((item) => item.package.name), <String>[
-      'fiber_cli',
-    ]);
+    expect(affected.packages.map((item) => item.package.name), <String>['fiber_cli']);
     expect(entry['kind'], 'dart');
     expect(entry['test_runner'], 'dart');
     expect(entry['codegen'], 'none');

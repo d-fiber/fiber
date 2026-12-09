@@ -124,8 +124,7 @@ void main() {
 
     test('a raw string, a character and a digit separator are skipped', () {
       // Arrange
-      const source =
-          'auto a = R"(// not)";\nchar q = \'"\';\nint n = 1\'000; // yes\n';
+      const source = 'auto a = R"(// not)";\nchar q = \'"\';\nint n = 1\'000; // yes\n';
 
       // Act
       final lines = scan(path: 'a.cpp', source: source);
@@ -138,8 +137,7 @@ void main() {
   group('CMake, podspec and properties', () {
     test('a # in a CMake string is not a comment', () {
       // Arrange
-      const source =
-          'set(A "#not")\n# yes\nmessage("x") # yes too\n#[[ block\n]]\n';
+      const source = 'set(A "#not")\n# yes\nmessage("x") # yes too\n#[[ block\n]]\n';
 
       // Act
       final lines = scan(path: 'CMakeLists.txt', source: source);

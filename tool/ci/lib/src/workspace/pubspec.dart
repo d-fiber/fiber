@@ -46,12 +46,7 @@ final class Dependency {
   final String? path;
 
   /// A dependency named [name], from the section [section].
-  const Dependency({
-    required this.name,
-    required this.section,
-    required this.source,
-    this.path,
-  });
+  const Dependency({required this.name, required this.section, required this.source, this.path});
 }
 
 /// A section of a pubspec that lists dependencies.
@@ -158,11 +153,7 @@ final class Pubspec {
       publishTo: publishTo is String ? publishTo : null,
       dependencies: <Dependency>[
         for (final section in DependencySection.values)
-          ..._dependencies(
-            directory: directory,
-            section: section,
-            node: document[section.key],
-          ),
+          ..._dependencies(directory: directory, section: section, node: document[section.key]),
       ],
       pluginPlatforms: _pluginPlatforms(document),
       usesSqlite3mc: _usesSqlite3mc(document),
@@ -171,9 +162,7 @@ final class Pubspec {
 
   /// Whether a section depends on the Flutter SDK.
   bool get usesFlutter => dependencies.any(
-    (dependency) =>
-        dependency.source == DependencySource.sdk &&
-        dependency.section != DependencySection.overrides,
+    (dependency) => dependency.source == DependencySource.sdk && dependency.section != DependencySection.overrides,
   );
 
   /// Whether this package is a Flutter plugin with native code.
@@ -189,11 +178,8 @@ final class Pubspec {
   };
 
   /// Whether a section other than `dependency_overrides` declares [package].
-  bool dependsOn(String package) => dependencies.any(
-    (dependency) =>
-        dependency.name == package &&
-        dependency.section != DependencySection.overrides,
-  );
+  bool dependsOn(String package) =>
+      dependencies.any((dependency) => dependency.name == package && dependency.section != DependencySection.overrides);
 
   static List<Dependency> _dependencies({
     required String directory,
@@ -206,41 +192,14 @@ final class Pubspec {
       final name = entry.key.toString();
       final value = entry.value;
       if (value is YamlMap && value['path'] is String) {
-        final relative = p.posix.normalize(
-          p.posix.join(directory, value['path'] as String),
-        );
-        result.add(
-          Dependency(
-            name: name,
-            section: section,
-            source: DependencySource.path,
-            path: relative,
-          ),
-        );
+        final relative = p.posix.normalize(p.posix.join(directory, value['path'] as String));
+        result.add(Dependency(name: name, section: section, source: DependencySource.path, path: relative));
       } else if (value is YamlMap && value.containsKey('git')) {
-        result.add(
-          Dependency(
-            name: name,
-            section: section,
-            source: DependencySource.git,
-          ),
-        );
+        result.add(Dependency(name: name, section: section, source: DependencySource.git));
       } else if (value is YamlMap && value.containsKey('sdk')) {
-        result.add(
-          Dependency(
-            name: name,
-            section: section,
-            source: DependencySource.sdk,
-          ),
-        );
+        result.add(Dependency(name: name, section: section, source: DependencySource.sdk));
       } else {
-        result.add(
-          Dependency(
-            name: name,
-            section: section,
-            source: DependencySource.hosted,
-          ),
-        );
+        result.add(Dependency(name: name, section: section, source: DependencySource.hosted));
       }
     }
     return result;

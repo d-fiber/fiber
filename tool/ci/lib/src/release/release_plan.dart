@@ -72,15 +72,10 @@ final class PackageVersion {
   final String? previousVersion;
 
   /// The [version] of [package], which was [previousVersion] before.
-  const PackageVersion({
-    required this.package,
-    required this.version,
-    this.previousVersion,
-  });
+  const PackageVersion({required this.package, required this.version, this.previousVersion});
 
   /// The line printed in the log for this package.
-  String get description =>
-      '${package.name}: ${previousVersion ?? 'none'} to ${version ?? 'none'}.';
+  String get description => '${package.name}: ${previousVersion ?? 'none'} to ${version ?? 'none'}.';
 }
 
 /// The decision of the release workflow for one push: one tag and one GitHub
@@ -99,12 +94,7 @@ final class ReleasePlan {
   final ReleaseNotes? notes;
 
   /// The plan to apply [action] to [packages].
-  const ReleasePlan({
-    required this.action,
-    required this.packages,
-    this.version,
-    this.notes,
-  });
+  const ReleasePlan({required this.action, required this.packages, this.version, this.notes});
 
   /// The tag of [version], or null when the packages have different
   /// versions.
@@ -126,11 +116,7 @@ final class ReleasePlanner {
   /// The packages released together under one tag: the two umbrella
   /// packages, and the `fiber` command, which creates projects on the tag
   /// of its own version.
-  static const List<String> releasedPackages = <String>[
-    'fiber_app',
-    'fiber_services',
-    'fiber_cli',
-  ];
+  static const List<String> releasedPackages = <String>['fiber_app', 'fiber_services', 'fiber_cli'];
 
   /// The git working tree, to read the previous pubspecs and the tags.
   final Repository repository;
@@ -145,35 +131,20 @@ final class ReleasePlanner {
   ///
   /// Throws an [ArgumentError] when a name is not a package of the
   /// repository.
-  ReleasePlan plan({
-    required String base,
-    List<String> packageNames = releasedPackages,
-  }) {
+  ReleasePlan plan({required String base, List<String> packageNames = releasedPackages}) {
     final packages = <PackageVersion>[
-      for (final name in packageNames)
-        _versionOf(package: _packageNamed(name), base: base),
+      for (final name in packageNames) _versionOf(package: _packageNamed(name), base: base),
     ];
     final versions = packages.map((package) => package.version).toSet();
     final version = versions.length == 1 ? versions.single : null;
     if (version == null) {
-      return ReleasePlan(
-        action: ReleaseAction.versionMismatch,
-        packages: packages,
-      );
+      return ReleasePlan(action: ReleaseAction.versionMismatch, packages: packages);
     }
     if (packages.every((package) => package.previousVersion == version)) {
-      return ReleasePlan(
-        action: ReleaseAction.unchanged,
-        packages: packages,
-        version: version,
-      );
+      return ReleasePlan(action: ReleaseAction.unchanged, packages: packages, version: version);
     }
     if (repository.hasTag(ReleaseTag.of(version).name)) {
-      return ReleasePlan(
-        action: ReleaseAction.alreadyTagged,
-        packages: packages,
-        version: version,
-      );
+      return ReleasePlan(action: ReleaseAction.alreadyTagged, packages: packages, version: version);
     }
     final notes = ReleaseNotes.collect(
       repository: repository,
@@ -200,19 +171,13 @@ final class ReleasePlanner {
   }
 
   PackageVersion _versionOf({required Package package, required String base}) {
-    final previousSource = repository.readAt(
-      revision: base,
-      relativePath: '${package.path}/pubspec.yaml',
-    );
+    final previousSource = repository.readAt(revision: base, relativePath: '${package.path}/pubspec.yaml');
     return PackageVersion(
       package: package,
       version: package.pubspec.version,
       previousVersion: previousSource == null
           ? null
-          : Pubspec.parse(
-              directory: package.path,
-              source: previousSource,
-            ).version,
+          : Pubspec.parse(directory: package.path, source: previousSource).version,
     );
   }
 }

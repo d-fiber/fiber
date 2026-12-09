@@ -48,19 +48,14 @@ final class SharedVersionCheck implements RepositoryCheck {
   final List<String> packageNames;
 
   /// A check of the packages named [packageNames] in [workspace].
-  const SharedVersionCheck({
-    required this.workspace,
-    this.packageNames = ReleasePlanner.releasedPackages,
-  });
+  const SharedVersionCheck({required this.workspace, this.packageNames = ReleasePlanner.releasedPackages});
 
   @override
   String get name => 'Released packages share one version';
 
   @override
   List<Finding> run(Repository repository) {
-    final packages = <Package>[
-      for (final name in packageNames) ?workspace.named(name),
-    ];
+    final packages = <Package>[for (final name in packageNames) ?workspace.named(name)];
     if (packages.isEmpty) return const <Finding>[];
     final reference = packages.first;
     return <Finding>[

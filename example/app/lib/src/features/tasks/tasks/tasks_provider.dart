@@ -59,12 +59,7 @@ final class TasksState {
   Money openTotal;
   Money budget;
 
-  TasksState({
-    required this._tasks,
-    required this.showDone,
-    required this.openTotal,
-    required this.budget,
-  });
+  TasksState({required this._tasks, required this.showDone, required this.openTotal, required this.budget});
 }
 
 final class TasksProvider extends ProviderNotifier<TasksState> {
@@ -84,11 +79,9 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     _tasks.budget.stream.listen(_onBudget).store(this);
   }
 
-  Future<void> openAddTask(BuildContext context) =>
-      context.navigator.tasks.addTask();
+  Future<void> openAddTask(BuildContext context) => context.navigator.tasks.addTask();
 
-  Future<void> openSettings(BuildContext context) =>
-      context.navigator.settings();
+  Future<void> openSettings(BuildContext context) => context.navigator.settings();
 
   Future<void> toggle(Task task) => _tasks.toggle(task.id);
 

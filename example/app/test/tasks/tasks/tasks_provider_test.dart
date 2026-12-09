@@ -47,10 +47,7 @@ void main() {
     expectNotifies: 0,
     verify: (provider) {
       expect(provider.state.visibleTasks.single.title, 'Buy bread');
-      expect(
-        provider.state.openTotal,
-        const Money.minor(minorUnits: 250, currency: Currency.eur),
-      );
+      expect(provider.state.openTotal, const Money.minor(minorUnits: 250, currency: Currency.eur));
       expect(provider.state.isOverBudget, isFalse);
     },
   );
@@ -67,10 +64,7 @@ void main() {
       await pumpEventQueue();
     },
     expectNotifies: 1,
-    verify: (provider) => expect(
-      provider.state.openTotal,
-      const Money.minor(minorUnits: 1200, currency: Currency.eur),
-    ),
+    verify: (provider) => expect(provider.state.openTotal, const Money.minor(minorUnits: 1200, currency: Currency.eur)),
   );
 
   final hiding = FakeTaskService(<Task>[
@@ -85,10 +79,7 @@ void main() {
       await pumpEventQueue();
     },
     expectNotifies: 1,
-    verify: (provider) => expect(
-      provider.state.visibleTasks.map((task) => task.title),
-      <String>['Buy flowers'],
-    ),
+    verify: (provider) => expect(provider.state.visibleTasks.map((task) => task.title), <String>['Buy flowers']),
   );
 
   final overBudget = FakeTaskService(<Task>[
@@ -116,10 +107,7 @@ void main() {
     'a raised budget notifies once and ends the overrun',
     build: () => withFakes(tasks: raised, build: TasksProvider.new),
     act: (_) async {
-      raised.storedBudget.value = const Cost(
-        minorUnits: 50000,
-        currencyCode: 'EUR',
-      );
+      raised.storedBudget.value = const Cost(minorUnits: 50000, currencyCode: 'EUR');
       await pumpEventQueue();
     },
     expectNotifies: 1,

@@ -30,9 +30,7 @@
 import 'package:fiber_services/fiber_services.dart';
 
 final class TasksSynced extends AnalytikaEvent {
-  static const AnalytikaEventName eventName = AnalytikaEventName(
-    'tasks_synced',
-  );
+  static const AnalytikaEventName eventName = AnalytikaEventName('tasks_synced');
   final int sentTasks;
 
   const TasksSynced(this.sentTasks);

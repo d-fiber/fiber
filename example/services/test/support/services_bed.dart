@@ -30,27 +30,18 @@
 import 'package:fiber_services/testing.dart';
 import 'package:services/services.dart';
 
-Future<FiberServicesTestBed> startServices([
-  MemoryPreferencesStorage? preferences,
-]) => FiberServicesTestBed.start(
+Future<FiberServicesTestBed> startServices([MemoryPreferencesStorage? preferences]) => FiberServicesTestBed.start(
   initialize: FiberServices.initialize,
   dispose: FiberServices.dispose,
   preferences: preferences,
 );
 
 void reportNetwork(DeviceNetwork? network) {
-  Daemon.instance.debugOverride(
-    DeviceState(app: _app, hardware: _hardware, network: network),
-  );
+  Daemon.instance.debugOverride(DeviceState(app: _app, hardware: _hardware, network: network));
   addTearDown(() => Daemon.instance.debugOverride(null));
 }
 
-const AppInfo _app = AppInfo(
-  name: 'Tasks',
-  packageName: 'dev.fiber.tasks',
-  version: '1.0.0',
-  buildNumber: '1',
-);
+const AppInfo _app = AppInfo(name: 'Tasks', packageName: 'dev.fiber.tasks', version: '1.0.0', buildNumber: '1');
 
 const DeviceHardware _hardware = DeviceHardware(
   manufacturer: 'Google',
@@ -59,33 +50,16 @@ const DeviceHardware _hardware = DeviceHardware(
   osVersion: '15',
 );
 
-const DeviceNetwork wifi = DeviceNetwork(
-  kind: NetworkKind.wifi,
-  isOnline: true,
-  isMetered: false,
-);
+const DeviceNetwork wifi = DeviceNetwork(kind: NetworkKind.wifi, isOnline: true, isMetered: false);
 
-const DeviceNetwork cellular = DeviceNetwork(
-  kind: NetworkKind.cellular,
-  isOnline: true,
-  isMetered: true,
-);
+const DeviceNetwork cellular = DeviceNetwork(kind: NetworkKind.cellular, isOnline: true, isMetered: true);
 
-const DeviceNetwork captiveWifi = DeviceNetwork(
-  kind: NetworkKind.wifi,
-  isOnline: false,
-  isMetered: false,
-);
+const DeviceNetwork captiveWifi = DeviceNetwork(kind: NetworkKind.wifi, isOnline: false, isMetered: false);
 
-List<String> loggedMessages() => [
-  for (final entry in Log.logs.ofCurrentRun.value.reversed) entry.message,
-];
+List<String> loggedMessages() => [for (final entry in Log.logs.ofCurrentRun.value.reversed) entry.message];
 
-List<AnalytikaEventName> trackedEvents() => Analytika.events
-    .ofSession(Analytika.sessions.currentId!)
-    .value
-    .map((event) => event.name)
-    .toList();
+List<AnalytikaEventName> trackedEvents() =>
+    Analytika.events.ofSession(Analytika.sessions.currentId!).value.map((event) => event.name).toList();
 
 const Cost bread = Cost(minorUnits: 250, currencyCode: 'EUR');
 

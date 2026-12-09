@@ -57,11 +57,7 @@ void main(List<String> arguments) {
     ..addOption('cause', defaultsTo: 'asked by hand', help: 'Why --all.')
     ..addOption('base', help: 'The commit the diff starts from.')
     ..addOption('head', defaultsTo: 'HEAD', help: 'The commit it ends at.')
-    ..addFlag(
-      'merge-base',
-      negatable: false,
-      help: 'Start the diff at the commit --base and --head share.',
-    )
+    ..addFlag('merge-base', negatable: false, help: 'Start the diff at the commit --base and --head share.')
     ..addMultiOption('files', help: 'The changed files, instead of git.')
     ..addFlag('json', negatable: false, help: 'Print only the matrix.')
     ..addFlag('help', abbr: 'h', negatable: false);
@@ -74,15 +70,8 @@ void main(List<String> arguments) {
   final workspace = Workspace.load(repository: repository);
   final detector = AffectedDetector(workspace);
   final github = GitHubActions();
-  final affected = _detect(
-    options: options,
-    repository: repository,
-    detector: detector,
-  );
-  final report = AffectedReport.of(
-    affected: affected,
-    files: repository.files().toSet(),
-  );
+  final affected = _detect(options: options, repository: repository, detector: detector);
+  final report = AffectedReport.of(affected: affected, files: repository.files().toSet());
 
   github
     ..setOutput(name: 'matrix', value: report.matrixJson)
@@ -125,10 +114,6 @@ AffectedPackages _detect({
     return detector.all(cause: 'the base commit $base is unknown');
   }
   final head = options.option('head')!;
-  final changed = repository.changedFiles(
-    base: base,
-    head: head,
-    sinceMergeBase: options.flag('merge-base'),
-  );
+  final changed = repository.changedFiles(base: base, head: head, sinceMergeBase: options.flag('merge-base'));
   return detector.detect(changed);
 }

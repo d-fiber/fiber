@@ -165,9 +165,7 @@ void main() {
         'fiber/app/example/assets/pubspec.yaml: dependencies declares '
         'fiber_json,',
       ),
-      startsWith(
-        'fiber/app/lints/pubspec.yaml: dependencies declares fiber_json,',
-      ),
+      startsWith('fiber/app/lints/pubspec.yaml: dependencies declares fiber_json,'),
     ]);
   });
 }

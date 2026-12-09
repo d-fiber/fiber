@@ -33,10 +33,8 @@ import 'package:test/test.dart';
 void main() {
   const check = RecordCheck();
 
-  List<String> kinds(String source) => check
-      .check(path: 'lib/a.dart', source: source)
-      .map((finding) => finding.message.split(':').first)
-      .toList();
+  List<String> kinds(String source) =>
+      check.check(path: 'lib/a.dart', source: source).map((finding) => finding.message.split(':').first).toList();
 
   test('a record type, literal and pattern are found', () {
     // Arrange

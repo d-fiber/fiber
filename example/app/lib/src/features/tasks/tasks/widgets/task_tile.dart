@@ -38,12 +38,7 @@ final class TaskTile extends StatelessWidget {
   final VoidCallback onToggle;
   final VoidCallback onRemove;
 
-  const TaskTile({
-    required this.task,
-    required this.onToggle,
-    required this.onRemove,
-    super.key,
-  });
+  const TaskTile({required this.task, required this.onToggle, required this.onRemove, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -53,11 +48,7 @@ final class TaskTile extends StatelessWidget {
       onChanged: (_) => onToggle(),
       title: Text(task.title),
       subtitle: Text(Format.currency.format(money: task.cost.toMoney())),
-      secondary: IconButton(
-        tooltip: S.tasks.remove,
-        onPressed: onRemove,
-        icon: const Icon(Icons.delete_outline),
-      ),
+      secondary: IconButton(tooltip: S.tasks.remove, onPressed: onRemove, icon: const Icon(Icons.delete_outline)),
     );
   }
 }

@@ -72,19 +72,9 @@ final class Repository {
   /// exclude, so `build/`, `.dart_tool/` and `pubspec.lock` never appear. A
   /// tracked file deleted from the disk is left out.
   List<String> files() {
-    final output = _git(<String>[
-      'ls-files',
-      '--cached',
-      '--others',
-      '--exclude-standard',
-      '-z',
-    ]);
+    final output = _git(<String>['ls-files', '--cached', '--others', '--exclude-standard', '-z']);
     final paths = output.split('\u0000').where((path) => path.isNotEmpty);
-    return paths
-        .where((path) => File(absolute(path)).existsSync())
-        .toSet()
-        .toList()
-      ..sort();
+    return paths.where((path) => File(absolute(path)).existsSync()).toSet().toList()..sort();
   }
 
   /// The absolute path of [relativePath].
@@ -94,13 +84,11 @@ final class Repository {
   bool isFile(String relativePath) => File(absolute(relativePath)).existsSync();
 
   /// Whether [relativePath] exists as a directory.
-  bool isDirectory(String relativePath) =>
-      Directory(absolute(relativePath)).existsSync();
+  bool isDirectory(String relativePath) => Directory(absolute(relativePath)).existsSync();
 
   /// The text of the file at [relativePath], with Windows line endings turned
   /// into `\n`.
-  String read(String relativePath) =>
-      File(absolute(relativePath)).readAsStringSync().replaceAll('\r\n', '\n');
+  String read(String relativePath) => File(absolute(relativePath)).readAsStringSync().replaceAll('\r\n', '\n');
 
   /// Whether [revision] names a commit that this clone holds.
   ///
@@ -108,11 +96,7 @@ final class Repository {
   /// a new branch, and for a commit that a force push removed.
   bool hasCommit(String revision) {
     if (RegExp(r'^0+$').hasMatch(revision)) return false;
-    final result = Process.runSync('git', <String>[
-      'cat-file',
-      '-e',
-      '$revision^{commit}',
-    ], workingDirectory: root);
+    final result = Process.runSync('git', <String>['cat-file', '-e', '$revision^{commit}'], workingDirectory: root);
     return result.exitCode == 0;
   }
 
@@ -121,24 +105,16 @@ final class Repository {
   /// When [sinceMergeBase] is true, the diff starts at the last commit that
   /// [base] and [head] share, so it holds only the changes made on the branch
   /// of [head], like the files tab of a pull request.
-  List<String> changedFiles({
-    required String base,
-    required String head,
-    bool sinceMergeBase = false,
-  }) {
+  List<String> changedFiles({required String base, required String head, bool sinceMergeBase = false}) {
     final range = sinceMergeBase ? '$base...$head' : '$base..$head';
     final output = _git(<String>['diff', '--name-only', '-z', range]);
-    return output.split('\u0000').where((path) => path.isNotEmpty).toList()
-      ..sort();
+    return output.split('\u0000').where((path) => path.isNotEmpty).toList()..sort();
   }
 
   /// The text of [relativePath] as it was in [revision], or null when the file
   /// did not exist in that commit.
   String? readAt({required String revision, required String relativePath}) {
-    final result = Process.runSync('git', <String>[
-      'show',
-      '$revision:$relativePath',
-    ], workingDirectory: root);
+    final result = Process.runSync('git', <String>['show', '$revision:$relativePath'], workingDirectory: root);
     if (result.exitCode != 0) return null;
     return (result.stdout as String).replaceAll('\r\n', '\n');
   }
@@ -157,12 +133,7 @@ final class Repository {
   String _git(List<String> arguments) {
     final result = Process.runSync('git', arguments, workingDirectory: root);
     if (result.exitCode != 0) {
-      throw ProcessException(
-        'git',
-        arguments,
-        (result.stderr as String).trim(),
-        result.exitCode,
-      );
+      throw ProcessException('git', arguments, (result.stderr as String).trim(), result.exitCode);
     }
     return result.stdout as String;
   }

@@ -74,14 +74,7 @@ final class ServicesSourcesCheck extends SourcesLayoutCheck {
   String get sources => 'fiber/services/lib/src';
 
   @override
-  List<String> get families => const <String>[
-    'device',
-    'jobs',
-    'preferences',
-    'service',
-    'testing',
-    'tooling',
-  ];
+  List<String> get families => const <String>['device', 'jobs', 'preferences', 'service', 'testing', 'tooling'];
 
   @override
   String get deepExample => 'device/models/network/';
@@ -90,9 +83,7 @@ final class ServicesSourcesCheck extends SourcesLayoutCheck {
   List<Finding> run(Repository repository) => <Finding>[
     ...super.run(repository),
     for (final path in repository.files())
-      if (path.startsWith('$library/') &&
-          path.endsWith('.g.dart') &&
-          !path.startsWith('$generated/'))
+      if (path.startsWith('$library/') && path.endsWith('.g.dart') && !path.startsWith('$generated/'))
         Finding(
           path: path,
           message:

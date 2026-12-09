@@ -89,10 +89,7 @@ final class VersionCheck implements RepositoryCheck {
     final heading = changelog.latestHeading;
     if (heading == null) {
       return <Finding>[
-        Finding(
-          path: changelogPath,
-          message: 'no "## $version" heading for the version of $packageName.',
-        ),
+        Finding(path: changelogPath, message: 'no "## $version" heading for the version of $packageName.'),
       ];
     }
     if (heading.version != version) {

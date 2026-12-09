@@ -13,14 +13,10 @@ final class _$SettingsLogs extends LogGroupWriter implements SettingsLogs {
   const _$SettingsLogs() : super('settings');
 
   @override
-  void syncAsked({required sent}) => super.writeInfo(
-    message: 'Sync asked from the settings.',
-    data: <String, Object?>{'sent': sent},
-  );
+  void syncAsked({required sent}) =>
+      super.writeInfo(message: 'Sync asked from the settings.', data: <String, Object?>{'sent': sent});
 
   @override
-  void syncSkipped({required reason}) => super.writeInfo(
-    message: 'Sync skipped.',
-    data: <String, Object?>{'reason': reason},
-  );
+  void syncSkipped({required reason}) =>
+      super.writeInfo(message: 'Sync skipped.', data: <String, Object?>{'reason': reason});
 }

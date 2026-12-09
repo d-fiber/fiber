@@ -30,9 +30,7 @@
 import 'package:fiber_services/fiber_services.dart';
 
 final class TaskCompleted extends AnalytikaEvent {
-  static const AnalytikaEventName eventName = AnalytikaEventName(
-    'task_completed',
-  );
+  static const AnalytikaEventName eventName = AnalytikaEventName('task_completed');
   final Duration openFor;
 
   const TaskCompleted(this.openFor);
@@ -41,7 +39,5 @@ final class TaskCompleted extends AnalytikaEvent {
   AnalytikaEventName get name => eventName;
 
   @override
-  Map<String, Object?> toJson() => <String, Object?>{
-    'open_for_minutes': openFor.inMinutes,
-  };
+  Map<String, Object?> toJson() => <String, Object?>{'open_for_minutes': openFor.inMinutes};
 }

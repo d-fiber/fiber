@@ -50,9 +50,7 @@ sealed class ReleaseNotes {
     final missing = <String>[];
     for (final package in packages) {
       final path = '${package.path}/CHANGELOG.md';
-      final section = repository.isFile(path)
-          ? Changelog(repository.read(path)).section(version)
-          : null;
+      final section = repository.isFile(path) ? Changelog(repository.read(path)).section(version) : null;
       if (section == null || section.isEmpty) {
         missing.add(path);
       } else {

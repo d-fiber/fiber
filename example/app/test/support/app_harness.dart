@@ -56,11 +56,7 @@ Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
   return bed!;
 }
 
-Future<void> addTaskThroughForm({
-  required WidgetTester tester,
-  required String title,
-  required String cost,
-}) async {
+Future<void> addTaskThroughForm({required WidgetTester tester, required String title, required String cost}) async {
   await tester.tap(find.byType(FloatingActionButton));
   await tester.pumpAndSettle();
   await tester.enterText(find.byKey(const ValueKey<String>('title')), title);
@@ -71,37 +67,20 @@ Future<void> addTaskThroughForm({
 }
 
 void reportNetwork(DeviceNetwork network) {
-  Daemon.instance.debugOverride(
-    DeviceState(app: _app, hardware: _hardware, network: network),
-  );
+  Daemon.instance.debugOverride(DeviceState(app: _app, hardware: _hardware, network: network));
   addTearDown(() => Daemon.instance.debugOverride(null));
 }
 
-const DeviceNetwork wifi = DeviceNetwork(
-  kind: NetworkKind.wifi,
-  isOnline: true,
-  isMetered: false,
-);
+const DeviceNetwork wifi = DeviceNetwork(kind: NetworkKind.wifi, isOnline: true, isMetered: false);
 
-const DeviceNetwork offline = DeviceNetwork(
-  kind: NetworkKind.wifi,
-  isOnline: false,
-  isMetered: false,
-);
+const DeviceNetwork offline = DeviceNetwork(kind: NetworkKind.wifi, isOnline: false, isMetered: false);
 
-List<String> loggedMessages() => [
-  for (final entry in Log.logs.ofCurrentRun.value.reversed) entry.message,
-];
+List<String> loggedMessages() => [for (final entry in Log.logs.ofCurrentRun.value.reversed) entry.message];
 
 List<AnalytikaInteraction> currentInteractions() =>
     Analytika.interactions.ofSession(Analytika.sessions.currentId!).value;
 
-const AppInfo _app = AppInfo(
-  name: 'Tasks',
-  packageName: 'dev.fiber.tasks',
-  version: '1.0.0',
-  buildNumber: '1',
-);
+const AppInfo _app = AppInfo(name: 'Tasks', packageName: 'dev.fiber.tasks', version: '1.0.0', buildNumber: '1');
 
 const DeviceHardware _hardware = DeviceHardware(
   manufacturer: 'Google',

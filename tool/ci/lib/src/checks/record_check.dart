@@ -51,8 +51,7 @@ final class RecordCheck implements RepositoryCheck {
   @override
   List<Finding> run(Repository repository) => <Finding>[
     for (final path in repository.files())
-      if (path.endsWith('.dart'))
-        ...check(path: path, source: repository.read(path)),
+      if (path.endsWith('.dart')) ...check(path: path, source: repository.read(path)),
   ];
 
   /// The findings of the file at [path], whose text is [source].
@@ -76,9 +75,7 @@ final class _RecordVisitor extends RecursiveAstVisitor<void> {
   void _add({required AstNode node, required String kind}) {
     final line = unit.lineInfo.getLocation(node.offset).lineNumber;
     final source = node.toSource().replaceAll('\n', ' ');
-    final excerpt = source.length > 60
-        ? '${source.substring(0, 60)}...'
-        : source;
+    final excerpt = source.length > 60 ? '${source.substring(0, 60)}...' : source;
     findings.add(Finding(path: path, line: line, message: '$kind: $excerpt'));
   }
 

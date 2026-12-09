@@ -55,17 +55,10 @@ final class LayersCheck implements RepositoryCheck {
   /// The folders below the services, relative to the repository root:
   /// the building blocks, the database and the shared features, which the
   /// services build on.
-  static const List<String> belowServices = <String>[
-    'packages/core',
-    'packages/database',
-    'packages/shared',
-  ];
+  static const List<String> belowServices = <String>['packages/core', 'packages/database', 'packages/shared'];
 
   /// The folders of the services, relative to the repository root.
-  static const List<String> services = <String>[
-    'packages/services',
-    'fiber/services',
-  ];
+  static const List<String> services = <String>['packages/services', 'fiber/services'];
 
   /// The folder of `fiber_app` and of the packages nested in it.
   static const String app = 'fiber/app';
@@ -83,15 +76,12 @@ final class LayersCheck implements RepositoryCheck {
   List<Finding> run(Repository repository) {
     final servicesPackages = <String>[
       for (final package in workspace.packages)
-        if (services.any((folder) => _isIn(package: package, folder: folder)))
-          package.name,
+        if (services.any((folder) => _isIn(package: package, folder: folder))) package.name,
     ];
     return <Finding>[
       for (final package in workspace.packages)
         for (final pubspec in <Pubspec>[package.pubspec, ?package.example])
-          if (belowServices.any(
-            (folder) => _isIn(package: package, folder: folder),
-          ))
+          if (belowServices.any((folder) => _isIn(package: package, folder: folder)))
             ..._declarations(
               pubspec: pubspec,
               forbidden: servicesPackages,

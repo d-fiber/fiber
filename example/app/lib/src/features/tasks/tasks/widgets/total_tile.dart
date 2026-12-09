@@ -36,27 +36,15 @@ final class TotalTile extends StatelessWidget {
   final Money budget;
   final bool isOverBudget;
 
-  const TotalTile({
-    required this.openTotal,
-    required this.budget,
-    required this.isOverBudget,
-    super.key,
-  });
+  const TotalTile({required this.openTotal, required this.budget, required this.isOverBudget, super.key});
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      title: Text(
-        '${S.tasks.openTotal}: ${Format.currency.format(money: openTotal)}',
-      ),
-      subtitle: Text(
-        '${S.tasks.budget}: ${Format.currency.format(money: budget)}',
-      ),
+      title: Text('${S.tasks.openTotal}: ${Format.currency.format(money: openTotal)}'),
+      subtitle: Text('${S.tasks.budget}: ${Format.currency.format(money: budget)}'),
       trailing: isOverBudget
-          ? Text(
-              S.tasks.overBudget,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            )
+          ? Text(S.tasks.overBudget, style: TextStyle(color: Theme.of(context).colorScheme.error))
           : null,
     );
   }

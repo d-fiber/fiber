@@ -59,17 +59,12 @@ void main() {
 
   notifierTest<SettingsProvider>(
     'a skipped sync shows its reason and keeps the last time',
-    build: () => withFakes(
-      sync: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)),
-      build: SettingsProvider.new,
-    ),
+    build: () =>
+        withFakes(sync: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)), build: SettingsProvider.new),
     act: (provider) async => provider.onSyncNow!(),
     expectNotifies: 1,
     verify: (provider) {
-      expect(
-        (provider.state.lastResult! as SyncSkipped).reason,
-        SyncSkipReason.offline,
-      );
+      expect((provider.state.lastResult! as SyncSkipped).reason, SyncSkipReason.offline);
       expect(provider.state.lastSyncedText, S.settings.neverSynced);
     },
   );

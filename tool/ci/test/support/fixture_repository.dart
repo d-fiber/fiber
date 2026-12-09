@@ -53,13 +53,12 @@ final class FixtureRepository {
   factory FixtureRepository.create(Map<String, String> files) {
     final directory = Directory.systemTemp.createTempSync('caleb_ci_');
     addTearDown(() => directory.deleteSync(recursive: true));
-    final fixture =
-        FixtureRepository._(Repository(directory.resolveSymbolicLinksSync()))
-          .._git(<String>['init', '-q', '-b', 'main'])
-          .._git(<String>['config', 'user.email', 'ci@example.com'])
-          .._git(<String>['config', 'user.name', 'CI'])
-          .._git(<String>['config', 'commit.gpgsign', 'false'])
-          ..write(files);
+    final fixture = FixtureRepository._(Repository(directory.resolveSymbolicLinksSync()))
+      .._git(<String>['init', '-q', '-b', 'main'])
+      .._git(<String>['config', 'user.email', 'ci@example.com'])
+      .._git(<String>['config', 'user.name', 'CI'])
+      .._git(<String>['config', 'commit.gpgsign', 'false'])
+      ..write(files);
     return fixture;
   }
 
@@ -83,11 +82,7 @@ final class FixtureRepository {
   void tag(String name) => _git(<String>['tag', name]);
 
   String _git(List<String> arguments) {
-    final result = Process.runSync(
-      'git',
-      arguments,
-      workingDirectory: repository.root,
-    );
+    final result = Process.runSync('git', arguments, workingDirectory: repository.root);
     if (result.exitCode != 0) {
       throw ProcessException('git', arguments, '${result.stderr}');
     }

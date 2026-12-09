@@ -93,51 +93,29 @@ final class InnerPackagesCheck implements RepositoryCheck {
           for (final pubspec in <Pubspec>[package.pubspec, ?package.example])
             ..._declarations(pubspec: pubspec, inner: inner),
       for (final path in listFiles)
-        if (repository.isFile(path))
-          ...listFindings(
-            path: path,
-            source: repository.read(path),
-            inner: inner,
-          ),
+        if (repository.isFile(path)) ...listFindings(path: path, source: repository.read(path), inner: inner),
     ];
   }
 
   /// The findings of the list in the file at [path], whose text is
   /// [source], against the packages [inner] of the folder.
-  List<Finding> listFindings({
-    required String path,
-    required String source,
-    required Set<String> inner,
-  }) {
+  List<Finding> listFindings({required String path, required String source, required Set<String> inner}) {
     final listed = _listed(source);
     if (listed == null) {
-      return <Finding>[
-        Finding(path: path, message: 'declares no list $listName.'),
-      ];
+      return <Finding>[Finding(path: path, message: 'declares no list $listName.')];
     }
     return <Finding>[
       for (final name in inner.difference(listed).toList()..sort())
-        Finding(
-          path: path,
-          message: '$listName misses $name, a package of $folder/.',
-        ),
+        Finding(path: path, message: '$listName misses $name, a package of $folder/.'),
       for (final name in listed.difference(inner).toList()..sort())
-        Finding(
-          path: path,
-          message: '$listName holds $name, which is not a package of $folder/.',
-        ),
+        Finding(path: path, message: '$listName holds $name, which is not a package of $folder/.'),
     ];
   }
 
-  static bool _shippedByUmbrella({
-    required Package package,
-    required List<String> umbrellaPaths,
-  }) => umbrellaPaths.any((path) => package.path.startsWith('$path/'));
+  static bool _shippedByUmbrella({required Package package, required List<String> umbrellaPaths}) =>
+      umbrellaPaths.any((path) => package.path.startsWith('$path/'));
 
-  List<Finding> _declarations({
-    required Pubspec pubspec,
-    required Set<String> inner,
-  }) {
+  List<Finding> _declarations({required Pubspec pubspec, required Set<String> inner}) {
     final directory = pubspec.directory;
     if (directory.startsWith('$folder/') || umbrellas.contains(pubspec.name)) {
       return const <Finding>[];
@@ -157,8 +135,7 @@ final class InnerPackagesCheck implements RepositoryCheck {
 
   static Set<String>? _listed(String source) {
     final unit = parseString(content: source, throwIfDiagnostics: false).unit;
-    for (final declaration
-        in unit.declarations.whereType<TopLevelVariableDeclaration>()) {
+    for (final declaration in unit.declarations.whereType<TopLevelVariableDeclaration>()) {
       for (final variable in declaration.variables.variables) {
         final value = variable.initializer;
         if (variable.name.lexeme == listName && value is ListLiteral) {

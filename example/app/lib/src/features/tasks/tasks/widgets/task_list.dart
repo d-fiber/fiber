@@ -39,12 +39,7 @@ final class TaskList extends StatelessWidget {
   final void Function(Task task) onToggle;
   final void Function(Task task) onRemove;
 
-  const TaskList({
-    required this.tasks,
-    required this.onToggle,
-    required this.onRemove,
-    super.key,
-  });
+  const TaskList({required this.tasks, required this.onToggle, required this.onRemove, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -52,11 +47,7 @@ final class TaskList extends StatelessWidget {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            Assets.images.emptyTasks.image(height: 96),
-            const SizedBox(height: 16),
-            Text(S.tasks.empty),
-          ],
+          children: [Assets.images.emptyTasks.image(height: 96), const SizedBox(height: 16), Text(S.tasks.empty)],
         ),
       );
     }

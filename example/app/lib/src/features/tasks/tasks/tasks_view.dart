@@ -60,11 +60,7 @@ final class TasksView extends StatelessWidget {
           body: Column(
             children: [
               ProviderBuilder<TasksProvider>(
-                select: (provider) => [
-                  provider.state.openTotal,
-                  provider.state.budget,
-                  provider.state.isOverBudget,
-                ],
+                select: (provider) => [provider.state.openTotal, provider.state.budget, provider.state.isOverBudget],
                 builder: (provider) {
                   return TotalTile(
                     openTotal: provider.state.openTotal,

@@ -42,8 +42,7 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 const List<String> umbrellaPackages = <String>['fiber_app', 'fiber_services'];
 
 /// Whether [pubspec] depends on one of the [umbrellaPackages].
-bool _dependsOnUmbrella(Pubspec pubspec) =>
-    umbrellaPackages.any(pubspec.dependsOn);
+bool _dependsOnUmbrella(Pubspec pubspec) => umbrellaPackages.any(pubspec.dependsOn);
 
 /// The SDK a package needs: the commands of the job depend on it.
 enum PackageKind {
@@ -60,9 +59,7 @@ enum PackageKind {
 
   /// The kind of the package of [pubspec].
   static PackageKind of(Pubspec pubspec) =>
-      pubspec.usesFlutter || _dependsOnUmbrella(pubspec)
-      ? PackageKind.flutter
-      : PackageKind.dart;
+      pubspec.usesFlutter || _dependsOnUmbrella(pubspec) ? PackageKind.flutter : PackageKind.dart;
 }
 
 /// The command that runs the tests of a package.
@@ -90,9 +87,7 @@ enum TestRunner {
   /// their libraries for tests export `flutter_test`.
   static TestRunner of({required Pubspec pubspec, required Set<String> files}) {
     final prefix = '${pubspec.directory}/test/';
-    final hasTests = files.any(
-      (file) => file.startsWith(prefix) && file.endsWith('_test.dart'),
-    );
+    final hasTests = files.any((file) => file.startsWith(prefix) && file.endsWith('_test.dart'));
     if (!hasTests) return TestRunner.none;
     if (PackageKind.of(pubspec) == PackageKind.flutter) {
       return TestRunner.flutter;
@@ -124,10 +119,7 @@ enum CodeGenerator {
   /// The CSV files of the strings a project may hold, relative to its
   /// folder: the place of the CSV in a Fiber app, then the one of the
   /// examples of `fiber_app` that are not laid out as an app.
-  static const List<String> stringsFiles = <String>[
-    'lib/src/common/strings/strings.csv',
-    'assets/strings.csv',
-  ];
+  static const List<String> stringsFiles = <String>['lib/src/common/strings/strings.csv', 'assets/strings.csv'];
 
   /// The accessors of the assets of a Fiber app, relative to its folder.
   static const String assetsFile = 'lib/gen/assets.g.dart';
@@ -153,20 +145,14 @@ enum CodeGenerator {
 
   /// The commands that write the generated files of the project in
   /// [directory], relative to the repository root, whose files are [files].
-  List<String> commandsFor({
-    required String directory,
-    required Set<String> files,
-  }) => switch (this) {
+  List<String> commandsFor({required String directory, required Set<String> files}) => switch (this) {
     CodeGenerator.fiberApp => <String>[
       'dart run fiber_app:build',
       for (final strings in stringsFiles)
-        if (files.contains('$directory/$strings'))
-          'dart run fiber_app:strings $strings',
+        if (files.contains('$directory/$strings')) 'dart run fiber_app:strings $strings',
       if (files.contains('$directory/$assetsFile')) 'dart run fiber_app:assets',
     ],
-    CodeGenerator.fiberServices => const <String>[
-      'dart run fiber_services:build',
-    ],
+    CodeGenerator.fiberServices => const <String>['dart run fiber_services:build'],
     CodeGenerator.buildRunner => const <String>['dart run build_runner build'],
     CodeGenerator.none => const <String>[],
   };
@@ -176,11 +162,7 @@ enum CodeGenerator {
 /// and the commands that write them.
 final class CodeGeneration {
   /// No generated file to check.
-  static const CodeGeneration none = CodeGeneration(
-    generator: CodeGenerator.none,
-    folder: '',
-    commands: <String>[],
-  );
+  static const CodeGeneration none = CodeGeneration(generator: CodeGenerator.none, folder: '', commands: <String>[]);
 
   /// The generator, [CodeGenerator.none] when there is nothing to check.
   final CodeGenerator generator;
@@ -193,25 +175,15 @@ final class CodeGeneration {
   final List<String> commands;
 
   /// A check of [generator] in [folder], running [commands].
-  const CodeGeneration({
-    required this.generator,
-    required this.folder,
-    required this.commands,
-  });
+  const CodeGeneration({required this.generator, required this.folder, required this.commands});
 
   /// The generation of [package], whose files are [files] (every file of
   /// the repository).
   ///
   /// The package itself is checked first, then its example, and the first
   /// one that has a generator is the one checked.
-  factory CodeGeneration.of({
-    required Package package,
-    required Set<String> files,
-  }) {
-    final generator = CodeGenerator.of(
-      pubspec: package.pubspec,
-      isExample: false,
-    );
+  factory CodeGeneration.of({required Package package, required Set<String> files}) {
+    final generator = CodeGenerator.of(pubspec: package.pubspec, isExample: false);
     if (generator != CodeGenerator.none) {
       return CodeGeneration(
         generator: generator,
@@ -221,18 +193,12 @@ final class CodeGeneration {
     }
     final example = package.example;
     if (example == null) return none;
-    final exampleGenerator = CodeGenerator.of(
-      pubspec: example,
-      isExample: true,
-    );
+    final exampleGenerator = CodeGenerator.of(pubspec: example, isExample: true);
     if (exampleGenerator == CodeGenerator.none) return none;
     return CodeGeneration(
       generator: exampleGenerator,
       folder: 'example',
-      commands: exampleGenerator.commandsFor(
-        directory: example.directory,
-        files: files,
-      ),
+      commands: exampleGenerator.commandsFor(directory: example.directory, files: files),
     );
   }
 }
@@ -242,13 +208,7 @@ final class CodeGeneration {
 /// Its fields become `matrix.<field>` in the workflow, so the workflow decides
 /// each step from them, without knowing the packages by name.
 final class MatrixEntry {
-  static const List<String> _dartFolders = <String>[
-    'lib',
-    'test',
-    'bin',
-    'tool',
-    'integration_test',
-  ];
+  static const List<String> _dartFolders = <String>['lib', 'test', 'bin', 'tool', 'integration_test'];
 
   /// The name of the package.
   final String name;
@@ -310,25 +270,17 @@ final class MatrixEntry {
 
   /// The entry of [affected], whose files are [files] (every file of the
   /// repository).
-  factory MatrixEntry.of({
-    required AffectedPackage affected,
-    required Set<String> files,
-  }) {
+  factory MatrixEntry.of({required AffectedPackage affected, required Set<String> files}) {
     final package = affected.package;
     final example = package.example;
     final packageFolders = <String>[
       for (final folder in _dartFolders)
-        if (_hasDartFile(files: files, prefix: '${package.path}/$folder/'))
-          folder,
+        if (_hasDartFile(files: files, prefix: '${package.path}/$folder/')) folder,
     ];
     final exampleFolders = <String>[
       if (example != null)
         for (final folder in _dartFolders)
-          if (_hasDartFile(
-            files: files,
-            prefix: '${example.directory}/$folder/',
-          ))
-            'example/$folder',
+          if (_hasDartFile(files: files, prefix: '${example.directory}/$folder/')) 'example/$folder',
     ];
     return MatrixEntry(
       name: package.name,
@@ -340,12 +292,9 @@ final class MatrixEntry {
       formatPaths: <String>[...packageFolders, ...exampleFolders],
       override: packageOverrides[package.name] ?? const PackageOverride(),
       native: package.pubspec.isPlugin,
-      sqlite3mc:
-          package.pubspec.usesSqlite3mc || (example?.usesSqlite3mc ?? false),
+      sqlite3mc: package.pubspec.usesSqlite3mc || (example?.usesSqlite3mc ?? false),
       exampleKind: example == null ? null : PackageKind.of(example),
-      exampleTestRunner: example == null
-          ? TestRunner.none
-          : TestRunner.of(pubspec: example, files: files),
+      exampleTestRunner: example == null ? TestRunner.none : TestRunner.of(pubspec: example, files: files),
       codeGeneration: CodeGeneration.of(package: package, files: files),
     );
   }
@@ -367,19 +316,15 @@ final class MatrixEntry {
     'has_example': exampleKind != null,
     'example_kind': exampleKind?.value ?? '',
     'example_test_runner': exampleTestRunner.value,
-    'example_analysis': override.expectedExampleDiagnostics.isEmpty
-        ? 'strict'
-        : 'showcase',
+    'example_analysis': override.expectedExampleDiagnostics.isEmpty ? 'strict' : 'showcase',
     'expected_diagnostics': override.expectedExampleDiagnostics.join(' '),
     'codegen': codeGeneration.generator.value,
     'codegen_path': codeGeneration.folder,
     'codegen_commands': codeGeneration.commands.join('\n'),
   };
 
-  static bool _hasDartFile({
-    required Set<String> files,
-    required String prefix,
-  }) => files.any((file) => file.startsWith(prefix) && file.endsWith('.dart'));
+  static bool _hasDartFile({required Set<String> files, required String prefix}) =>
+      files.any((file) => file.startsWith(prefix) && file.endsWith('.dart'));
 }
 
 /// A platform a Flutter plugin builds its native code for.
@@ -408,10 +353,7 @@ enum NativePlatform {
   const NativePlatform({required this.id, required this.runner});
 
   /// Whether the platform is a desktop, where the integration tests run.
-  bool get isDesktop =>
-      this == NativePlatform.macos ||
-      this == NativePlatform.windows ||
-      this == NativePlatform.linux;
+  bool get isDesktop => this == NativePlatform.macos || this == NativePlatform.windows || this == NativePlatform.linux;
 
   /// The platform named [id], or null when the CI does not build it.
   static NativePlatform? fromId(String id) {
@@ -449,26 +391,17 @@ final class NativeEntry {
   /// The native jobs of [affected]: every platform of every plugin that is
   /// tested for a reason other than its documentation, and whose example has
   /// the folder of that platform.
-  static List<NativeEntry> of({
-    required List<AffectedPackage> affected,
-    required Set<String> files,
-  }) {
+  static List<NativeEntry> of({required List<AffectedPackage> affected, required Set<String> files}) {
     final entries = <NativeEntry>[];
     for (final item in affected) {
       final package = item.package;
       final example = package.example;
-      if (!package.pubspec.isPlugin ||
-          example == null ||
-          item.reason == AffectedReason.documentation) {
+      if (!package.pubspec.isPlugin || example == null || item.reason == AffectedReason.documentation) {
         continue;
       }
       for (final id in package.pubspec.pluginPlatforms) {
         final platform = NativePlatform.fromId(id);
-        if (platform == null ||
-            !_hasFile(
-              files: files,
-              prefix: '${example.directory}/${platform.id}/',
-            )) {
+        if (platform == null || !_hasFile(files: files, prefix: '${example.directory}/${platform.id}/')) {
           continue;
         }
         entries.add(
@@ -478,16 +411,9 @@ final class NativeEntry {
             unitTests:
                 platform != NativePlatform.ios &&
                 platform != NativePlatform.macos &&
-                _hasTestFolder(
-                  files: files,
-                  folder: '${package.path}/${platform.id}/',
-                ),
+                _hasTestFolder(files: files, folder: '${package.path}/${platform.id}/'),
             integrationTests:
-                platform.isDesktop &&
-                _hasFile(
-                  files: files,
-                  prefix: '${example.directory}/integration_test/',
-                ),
+                platform.isDesktop && _hasFile(files: files, prefix: '${example.directory}/integration_test/'),
           ),
         );
       }
@@ -512,17 +438,7 @@ final class NativeEntry {
   /// Whether one of [files] sits in a `test` folder somewhere below
   /// [folder]: `android/src/test/` for Kotlin, or the `test/` of a group of
   /// native code such as `linux/daemon/test/`.
-  static bool _hasTestFolder({
-    required Set<String> files,
-    required String folder,
-  }) => files.any(
-    (file) =>
-        file.startsWith(folder) &&
-        file
-            .substring(folder.length)
-            .split('/')
-            .reversed
-            .skip(1)
-            .contains('test'),
+  static bool _hasTestFolder({required Set<String> files, required String folder}) => files.any(
+    (file) => file.startsWith(folder) && file.substring(folder.length).split('/').reversed.skip(1).contains('test'),
   );
 }

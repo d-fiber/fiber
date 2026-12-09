@@ -40,8 +40,7 @@ extension type const ReleaseTag._(String name) {
   ReleaseTag.of(String version) : name = 'v$version';
 
   /// The tag named [name], or null when [name] is not `v<version>`.
-  static ReleaseTag? parse(String name) =>
-      _pattern.hasMatch(name) ? ReleaseTag._(name) : null;
+  static ReleaseTag? parse(String name) => _pattern.hasMatch(name) ? ReleaseTag._(name) : null;
 
   /// The version the tag names, such as `1.0.1`.
   String get version => name.substring(1);

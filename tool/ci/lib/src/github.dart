@@ -38,8 +38,7 @@ final class GitHubActions {
   final Map<String, String> _environment;
 
   /// The GitHub Actions of the process [environment].
-  GitHubActions([Map<String, String>? environment])
-    : _environment = environment ?? Platform.environment;
+  GitHubActions([Map<String, String>? environment]) : _environment = environment ?? Platform.environment;
 
   /// Whether the script runs in a GitHub Actions job.
   bool get isActive => _environment['GITHUB_ACTIONS'] == 'true';
@@ -52,10 +51,7 @@ final class GitHubActions {
     final path = _environment['GITHUB_OUTPUT'];
     if (path == null || path.isEmpty) return;
     final delimiter = 'CALEB_CI_${DateTime.now().microsecondsSinceEpoch}';
-    File(path).writeAsStringSync(
-      '$name<<$delimiter\n$value\n$delimiter\n',
-      mode: FileMode.append,
-    );
+    File(path).writeAsStringSync('$name<<$delimiter\n$value\n$delimiter\n', mode: FileMode.append);
   }
 
   /// The url of the repository of the workflow, such as
@@ -81,21 +77,11 @@ final class GitHubActions {
   /// Outside GitHub Actions it is a plain `file:line: message` line.
   String errorLine({required String message, String? file, int? line}) {
     if (!isActive) {
-      final location = file == null
-          ? ''
-          : '$file${line == null ? '' : ':$line'}: ';
+      final location = file == null ? '' : '$file${line == null ? '' : ':$line'}: ';
       return '$location$message';
     }
-    final properties = <String>[
-      if (file != null) 'file=$file',
-      if (line != null) 'line=$line',
-    ].join(',');
-    final escaped = message
-        .replaceAll('%', '%25')
-        .replaceAll('\r', '%0D')
-        .replaceAll('\n', '%0A');
-    return properties.isEmpty
-        ? '::error::$escaped'
-        : '::error $properties::$escaped';
+    final properties = <String>[if (file != null) 'file=$file', if (line != null) 'line=$line'].join(',');
+    final escaped = message.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
+    return properties.isEmpty ? '::error::$escaped' : '::error $properties::$escaped';
   }
 }

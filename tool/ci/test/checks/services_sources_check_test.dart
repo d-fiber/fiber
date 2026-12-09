@@ -43,16 +43,13 @@ void main() {
 
   final layout = <String, String>{
     '$src/service/service_impl.dart': 'abstract class ServiceImpl {}\n',
-    '$src/device/models/network/device_network.dart':
-        'final class DeviceNetwork {}\n',
-    '$src/jobs/jobs.dart':
-        "import 'package:fiber_services/src/device/daemon.dart';\n",
+    '$src/device/models/network/device_network.dart': 'final class DeviceNetwork {}\n',
+    '$src/jobs/jobs.dart': "import 'package:fiber_services/src/device/daemon.dart';\n",
     '$src/preferences/preferences.dart': 'final class Preferences {}\n',
     '$src/testing/in_memory_database.dart': 'void openInMemoryDatabase() {}\n',
     '$src/tooling/services/writing/services_writer.dart':
         "import 'package:fiber_services/src/service/service_impl.dart';\n",
-    'fiber/services/test/src/device/models/network/deep/x_test.dart':
-        'void main() {}\n',
+    'fiber/services/test/src/device/models/network/deep/x_test.dart': 'void main() {}\n',
   };
 
   test('the families and three levels pass', () {
@@ -83,24 +80,18 @@ void main() {
 
   test('a fourth folder below lib/src fails', () {
     // Arrange
-    final files = <String, String>{
-      ...layout,
-      '$src/jobs/host/worker/isolate/run_worker.dart': 'void runWorker() {}\n',
-    };
+    final files = <String, String>{...layout, '$src/jobs/host/worker/isolate/run_worker.dart': 'void runWorker() {}\n'};
 
     // Act
     final findings = run(files);
 
     // Assert
-    expect(findings, <Matcher>[
-      startsWith('$src/jobs/host/worker/isolate/run_worker.dart: 4 folders'),
-    ]);
+    expect(findings, <Matcher>[startsWith('$src/jobs/host/worker/isolate/run_worker.dart: 4 folders')]);
   });
 
   test('a runtime file that imports tooling fails, in any form', () {
     // Arrange
-    const writer =
-        'package:fiber_services/src/tooling/services/writing/services_writer.dart';
+    const writer = 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
     final files = <String, String>{
       ...layout,
       '$src/testing/jobs/start_jobs_for_test.dart':
@@ -115,9 +106,7 @@ void main() {
 
     // Assert
     expect(findings, <Matcher>[
-      startsWith(
-        '$src/testing/jobs/start_jobs_for_test.dart:1: imports $writer,',
-      ),
+      startsWith('$src/testing/jobs/start_jobs_for_test.dart:1: imports $writer,'),
       startsWith(
         '$src/testing/jobs/start_jobs_for_test.dart:2: imports '
         '../../tooling/jobs/jobs_builder.dart,',
@@ -176,8 +165,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...layout,
-      '$src/device/daemon.dart':
-          "import 'package:fiber_app/src/tooling/format/x.dart';\n",
+      '$src/device/daemon.dart': "import 'package:fiber_app/src/tooling/format/x.dart';\n",
     };
 
     // Act

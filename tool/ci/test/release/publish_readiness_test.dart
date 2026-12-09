@@ -32,8 +32,7 @@ import 'package:caleb_ci/src/workspace/pubspec.dart';
 import 'package:test/test.dart';
 
 void main() {
-  Pubspec parse(String source) =>
-      Pubspec.parse(directory: 'fiber_app', source: source);
+  Pubspec parse(String source) => Pubspec.parse(directory: 'fiber_app', source: source);
 
   test('a package with hosted dependencies only is ready', () {
     // Arrange
@@ -43,10 +42,7 @@ void main() {
     );
 
     // Act
-    final readiness = PublishReadiness.of(
-      pubspec: pubspec,
-      tagVersion: '1.0.1',
-    );
+    final readiness = PublishReadiness.of(pubspec: pubspec, tagVersion: '1.0.1');
 
     // Assert
     expect(readiness.isReady, isTrue);
@@ -64,14 +60,11 @@ void main() {
     final readiness = PublishReadiness.of(pubspec: pubspec);
 
     // Assert
-    expect(
-      readiness.blockers.map((blocker) => blocker.kind),
-      <PublishBlockerKind>[
-        PublishBlockerKind.privatePackage,
-        PublishBlockerKind.pathDependency,
-        PublishBlockerKind.gitDependency,
-      ],
-    );
+    expect(readiness.blockers.map((blocker) => blocker.kind), <PublishBlockerKind>[
+      PublishBlockerKind.privatePackage,
+      PublishBlockerKind.pathDependency,
+      PublishBlockerKind.gitDependency,
+    ]);
     expect(readiness.blockers[1].detail, contains('packages/core/log'));
   });
 
@@ -80,10 +73,7 @@ void main() {
     final pubspec = parse('name: fiber_app\nversion: 1.0.1\n');
 
     // Act
-    final readiness = PublishReadiness.of(
-      pubspec: pubspec,
-      tagVersion: '1.0.2',
-    );
+    final readiness = PublishReadiness.of(pubspec: pubspec, tagVersion: '1.0.2');
 
     // Assert
     expect(readiness.blockers.single.kind, PublishBlockerKind.versionMismatch);

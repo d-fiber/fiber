@@ -19,41 +19,13 @@ const ModuleHistory databaseHistory = ModuleHistory(
         TableSchema(
           name: 'services_items',
           columns: [
-            ColumnSchema(
-              name: 'id',
-              kind: ValueKind.integer,
-              notNull: true,
-              primary: true,
-              autoIncrement: true,
-            ),
+            ColumnSchema(name: 'id', kind: ValueKind.integer, notNull: true, primary: true, autoIncrement: true),
             ColumnSchema(name: 'title', kind: ValueKind.text, notNull: true),
-            ColumnSchema(
-              name: 'cost_minor_units',
-              kind: ValueKind.integer,
-              notNull: true,
-            ),
-            ColumnSchema(
-              name: 'cost_currency',
-              kind: ValueKind.text,
-              notNull: true,
-            ),
-            ColumnSchema(
-              name: 'is_done',
-              kind: ValueKind.boolean,
-              notNull: true,
-              defaultSql: '0',
-            ),
-            ColumnSchema(
-              name: 'created_at',
-              kind: ValueKind.dateTime,
-              notNull: true,
-            ),
-            ColumnSchema(
-              name: 'updated_at',
-              kind: ValueKind.dateTime,
-              notNull: true,
-              hasIndex: true,
-            ),
+            ColumnSchema(name: 'cost_minor_units', kind: ValueKind.integer, notNull: true),
+            ColumnSchema(name: 'cost_currency', kind: ValueKind.text, notNull: true),
+            ColumnSchema(name: 'is_done', kind: ValueKind.boolean, notNull: true, defaultSql: '0'),
+            ColumnSchema(name: 'created_at', kind: ValueKind.dateTime, notNull: true),
+            ColumnSchema(name: 'updated_at', kind: ValueKind.dateTime, notNull: true, hasIndex: true),
           ],
         ),
       ],

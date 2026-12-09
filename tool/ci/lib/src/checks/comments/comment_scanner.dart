@@ -195,8 +195,7 @@ final class SlashCommentScanner implements CommentScanner {
     final before = cursor.peek(-1);
     if (before == null || !_identifier.hasMatch(before)) return true;
     final prefix = cursor.peek(-2);
-    final isEncoding =
-        before == 'L' || before == 'u' || before == 'U' || before == '8';
+    final isEncoding = before == 'L' || before == 'u' || before == 'U' || before == '8';
     return isEncoding && (prefix == null || !_identifier.hasMatch(prefix));
   }
 
@@ -229,20 +228,13 @@ final class SlashCommentScanner implements CommentScanner {
 final class HashCommentScanner implements CommentScanner {
   /// The CMake scanner: `"..."` strings, `[[...]]` bracket arguments and
   /// `#[[...]]` bracket comments.
-  static const HashCommentScanner cmake = HashCommentScanner(
-    cmakeBrackets: true,
-  );
+  static const HashCommentScanner cmake = HashCommentScanner(cmakeBrackets: true);
 
   /// The Ruby scanner, for podspecs and Podfiles: `"..."` and `'...'`.
-  static const HashCommentScanner ruby = HashCommentScanner(
-    quotes: <String>['"', "'"],
-  );
+  static const HashCommentScanner ruby = HashCommentScanner(quotes: <String>['"', "'"]);
 
   /// The properties scanner: a line whose first character is `#` or `!`.
-  static const HashCommentScanner properties = HashCommentScanner(
-    quotes: <String>[],
-    lineCommentsOnly: true,
-  );
+  static const HashCommentScanner properties = HashCommentScanner(quotes: <String>[], lineCommentsOnly: true);
 
   /// The characters that open and close a string.
   final List<String> quotes;
@@ -267,9 +259,7 @@ final class HashCommentScanner implements CommentScanner {
       final lines = source.split('\n');
       return <int>[
         for (var index = 0; index < lines.length; index++)
-          if (lines[index].trimLeft().startsWith('#') ||
-              lines[index].trimLeft().startsWith('!'))
-            index + 1,
+          if (lines[index].trimLeft().startsWith('#') || lines[index].trimLeft().startsWith('!')) index + 1,
       ];
     }
     final cursor = _Cursor(source);
@@ -278,9 +268,7 @@ final class HashCommentScanner implements CommentScanner {
       final char = cursor.current;
       if (char == '#') {
         lines.add(cursor.line);
-        final bracket = cmakeBrackets
-            ? _bracketOpen.matchAsPrefix(source, cursor.index + 1)
-            : null;
+        final bracket = cmakeBrackets ? _bracketOpen.matchAsPrefix(source, cursor.index + 1) : null;
         if (bracket != null) {
           cursor
             ..moveTo(bracket.end)
@@ -341,9 +329,7 @@ final class XmlCommentScanner implements CommentScanner {
 /// So `url: https://example.com/#top`, `title: "a # b"` and a `#` inside a
 /// shell script of a workflow are not comments.
 final class YamlCommentScanner implements CommentScanner {
-  static final RegExp _blockScalar = RegExp(
-    r'(?:^|:\s+|-\s+|^---\s+)[|>][0-9+-]*$',
-  );
+  static final RegExp _blockScalar = RegExp(r'(?:^|:\s+|-\s+|^---\s+)[|>][0-9+-]*$');
   static const String _flowOpeners = '[{,';
   static const String _indicators = ':-?';
 
@@ -388,8 +374,7 @@ final class YamlCommentScanner implements CommentScanner {
           }
           continue;
         }
-        final afterSpace =
-            column == 0 || text[column - 1] == ' ' || text[column - 1] == '\t';
+        final afterSpace = column == 0 || text[column - 1] == ' ' || text[column - 1] == '\t';
         if (char == '#' && afterSpace) {
           commentStart = column;
           break;
@@ -409,9 +394,7 @@ final class YamlCommentScanner implements CommentScanner {
       if (commentStart != null) {
         result.add(index + 1);
       }
-      final code =
-          (commentStart == null ? text : text.substring(0, commentStart))
-              .trimRight();
+      final code = (commentStart == null ? text : text.substring(0, commentStart)).trimRight();
       if (quote == null && _blockScalar.hasMatch(code.trimLeft())) {
         blockThreshold = _keyColumn(code);
       }

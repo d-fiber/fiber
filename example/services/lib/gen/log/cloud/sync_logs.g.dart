@@ -16,12 +16,8 @@ final class _$SyncLogs extends LogGroupWriter implements SyncLogs {
   void skippedOffline() => super.writeInfo(message: 'Sync skipped: offline.');
 
   @override
-  void skippedMetered() =>
-      super.writeInfo(message: 'Sync skipped: metered network.');
+  void skippedMetered() => super.writeInfo(message: 'Sync skipped: metered network.');
 
   @override
-  void synced({required tasks}) => super.writeInfo(
-    message: 'Tasks synced.',
-    data: <String, Object?>{'tasks': tasks},
-  );
+  void synced({required tasks}) => super.writeInfo(message: 'Tasks synced.', data: <String, Object?>{'tasks': tasks});
 }

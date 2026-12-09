@@ -109,9 +109,7 @@ final class AddTaskProvider extends ProviderNotifier<AddTaskState> {
 }
 
 extension AddTaskStateExtension on AddTaskState {
-  String? get titleError =>
-      _error == AddTaskError.emptyTitle ? S.add.emptyTitle : null;
+  String? get titleError => _error == AddTaskError.emptyTitle ? S.add.emptyTitle : null;
 
-  String? get costError =>
-      _error == AddTaskError.invalidCost ? S.add.invalidCost : null;
+  String? get costError => _error == AddTaskError.invalidCost ? S.add.invalidCost : null;
 }

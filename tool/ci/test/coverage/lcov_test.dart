@@ -44,10 +44,7 @@ void main() {
     final percent = report.percent;
 
     // Assert
-    expect(report.files.map((file) => file.path), <String>[
-      'lib/a.dart',
-      'lib/b.dart',
-    ]);
+    expect(report.files.map((file) => file.path), <String>['lib/a.dart', 'lib/b.dart']);
     expect(report.found, 6);
     expect(report.hit, 4);
     expect(percent, closeTo(66.7, 0.1));
@@ -75,10 +72,7 @@ void main() {
     // Assert
     expect(markdown, contains('## Coverage of `sample`'));
     expect(markdown, contains('66.7 % of the lines (4 of 6, 2 files).'));
-    expect(
-      markdown.indexOf('lib/a.dart'),
-      lessThan(markdown.indexOf('lib/b.dart')),
-    );
+    expect(markdown.indexOf('lib/a.dart'), lessThan(markdown.indexOf('lib/b.dart')));
   });
 
   test('an empty report is fully covered', () {
@@ -94,11 +88,7 @@ void main() {
 
   test('an absolute path is shown from its lib folder', () {
     // Arrange
-    const file = FileCoverage(
-      path: '/home/runner/work/caleb/packages/a/lib/src/a.dart',
-      found: 1,
-      hit: 1,
-    );
+    const file = FileCoverage(path: '/home/runner/work/caleb/packages/a/lib/src/a.dart', found: 1, hit: 1);
 
     // Act
     final path = file.displayPath;

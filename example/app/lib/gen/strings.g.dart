@@ -74,8 +74,7 @@ final class S {
 
   /// The strings, for a widget that must rebuild when the language of the
   /// app changes: [context] depends on it. Needs [delegate] in the app.
-  static S of(BuildContext context) =>
-      Localizations.of<S>(context, S) ?? const S._();
+  static S of(BuildContext context) => Localizations.of<S>(context, S) ?? const S._();
 
   /// The strings in [language], whatever [current] is: for a text that
   /// must not follow the app, such as a notification in the language of
@@ -113,16 +112,8 @@ final class S {
       }
       final score =
           1 +
-          _subtagScore(
-            candidate: candidate.scriptCode,
-            wanted: locale.scriptCode,
-            weight: 4,
-          ) +
-          _subtagScore(
-            candidate: candidate.countryCode,
-            wanted: locale.countryCode,
-            weight: 2,
-          );
+          _subtagScore(candidate: candidate.scriptCode, wanted: locale.scriptCode, weight: 4) +
+          _subtagScore(candidate: candidate.countryCode, wanted: locale.countryCode, weight: 2);
       if (score > bestScore) {
         best = language;
         bestScore = score;
@@ -134,11 +125,7 @@ final class S {
   /// How well the subtag [candidate] of a column fits the subtag [wanted]
   /// of a locale: [weight] when equal, half of it when the column has none,
   /// else nothing.
-  static int _subtagScore({
-    required String? candidate,
-    required String? wanted,
-    required int weight,
-  }) {
+  static int _subtagScore({required String? candidate, required String? wanted, required int weight}) {
     if (candidate == wanted) {
       return weight;
     }
@@ -199,8 +186,7 @@ final class StringsDelegate extends LocalizationsDelegate<S> {
 
   static String _currentTag() => S.current.tag;
 
-  static String? _phoneRegion() =>
-      PlatformDispatcher.instance.locale.countryCode;
+  static String? _phoneRegion() => PlatformDispatcher.instance.locale.countryCode;
 }
 
 /// The strings in one language, whatever [S.current] is. Get it from

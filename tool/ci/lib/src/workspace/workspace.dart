@@ -53,8 +53,7 @@ final class Package {
   /// The directories the package or its example depend on through `path:`,
   /// the package itself left out.
   Set<String> get pathDependencies =>
-      <String>{...pubspec.pathDependencies, ...?example?.pathDependencies}
-        ..remove(path);
+      <String>{...pubspec.pathDependencies, ...?example?.pathDependencies}..remove(path);
 
   /// Whether [file], relative to the repository root, is inside this package.
   bool contains(String file) => file.startsWith('$path/');
@@ -78,9 +77,7 @@ final class Workspace {
 
   /// A workspace of [packages], sorted by path.
   Workspace(List<Package> packages)
-    : packages = List<Package>.unmodifiable(
-        packages.toList()..sort((a, b) => a.path.compareTo(b.path)),
-      );
+    : packages = List<Package>.unmodifiable(packages.toList()..sort((a, b) => a.path.compareTo(b.path)));
 
   /// The workspace of [repository], read from every `pubspec.yaml` it holds.
   ///
@@ -93,35 +90,22 @@ final class Workspace {
     final directories =
         <String>[
               for (final file in repository.files())
-                if (p.posix.basename(file) == 'pubspec.yaml')
-                  p.posix.dirname(file),
+                if (p.posix.basename(file) == 'pubspec.yaml') p.posix.dirname(file),
             ]
             .where((directory) => directory != '.')
             .where(
-              (directory) => !ignoredDirectories.any(
-                (ignored) =>
-                    directory == ignored || directory.startsWith('$ignored/'),
-              ),
+              (directory) =>
+                  !ignoredDirectories.any((ignored) => directory == ignored || directory.startsWith('$ignored/')),
             );
     final pubspecs = <String, Pubspec>{
       for (final directory in directories)
-        directory: Pubspec.parse(
-          directory: directory,
-          source: repository.read('$directory/pubspec.yaml'),
-        ),
+        directory: Pubspec.parse(directory: directory, source: repository.read('$directory/pubspec.yaml')),
     };
     final packages = <Package>[];
     for (final directory in pubspecs.keys) {
-      final isExample =
-          p.posix.basename(directory) == 'example' &&
-          pubspecs.containsKey(p.posix.dirname(directory));
+      final isExample = p.posix.basename(directory) == 'example' && pubspecs.containsKey(p.posix.dirname(directory));
       if (!isExample) {
-        packages.add(
-          Package(
-            pubspec: pubspecs[directory]!,
-            example: pubspecs['$directory/example'],
-          ),
-        );
+        packages.add(Package(pubspec: pubspecs[directory]!, example: pubspecs['$directory/example']));
       }
     }
     return Workspace(packages);
@@ -142,8 +126,7 @@ final class Workspace {
   Package? ownerOf(String file) {
     Package? owner;
     for (final package in packages) {
-      if (package.contains(file) &&
-          (owner == null || package.path.length > owner.path.length)) {
+      if (package.contains(file) && (owner == null || package.path.length > owner.path.length)) {
         owner = package;
       }
     }
@@ -162,9 +145,7 @@ final class Workspace {
   /// The seeds themselves are not in the result.
   Map<Package, Package> dependentsOf(Set<Package> seeds) {
     final reached = <Package, Package>{};
-    final queue = Queue<_Visit>.of(<_Visit>[
-      for (final seed in seeds) _Visit(package: seed, origin: seed),
-    ]);
+    final queue = Queue<_Visit>.of(<_Visit>[for (final seed in seeds) _Visit(package: seed, origin: seed)]);
     while (queue.isNotEmpty) {
       final visit = queue.removeFirst();
       for (final candidate in packages) {

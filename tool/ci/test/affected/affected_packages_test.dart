@@ -41,9 +41,7 @@ void main() {
     final affected = detector.detect(<String>['packages/core/lib/core.dart']);
 
     // Assert
-    final reasons = <String, AffectedReason>{
-      for (final item in affected.packages) item.package.name: item.reason,
-    };
+    final reasons = <String, AffectedReason>{for (final item in affected.packages) item.package.name: item.reason};
     expect(reasons, <String, AffectedReason>{
       'core': AffectedReason.changed,
       'shell': AffectedReason.dependency,
@@ -60,9 +58,7 @@ void main() {
     final affected = detector.detect(<String>['packages/core/lib/core.dart']);
 
     // Assert
-    final shell = affected.packages.singleWhere(
-      (item) => item.package.name == 'shell',
-    );
+    final shell = affected.packages.singleWhere((item) => item.package.name == 'shell');
     expect(shell.description, 'depends on a changed package (core)');
   });
 
@@ -105,10 +101,7 @@ void main() {
       // Assert
       expect(affected.isFullRun, isTrue);
       expect(affected.packages, hasLength(5));
-      expect(
-        affected.packages.map((item) => item.reason).toSet(),
-        <AffectedReason>{AffectedReason.fullRun},
-      );
+      expect(affected.packages.map((item) => item.reason).toSet(), <AffectedReason>{AffectedReason.fullRun});
     });
   }
 
@@ -117,9 +110,7 @@ void main() {
     final detector = AffectedDetector(sampleWorkspace());
 
     // Act
-    final affected = detector.detect(<String>[
-      'packages/lonely/analysis_options.yaml',
-    ]);
+    final affected = detector.detect(<String>['packages/lonely/analysis_options.yaml']);
 
     // Assert
     expect(affected.isFullRun, isFalse);

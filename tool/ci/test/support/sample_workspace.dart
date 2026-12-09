@@ -43,8 +43,7 @@ import 'fixture_repository.dart';
 const Map<String, String> sampleFiles = <String, String>{
   'README.md': '# Sample\n',
   'analysis_options.yaml': 'linter:\n  rules: {}\n',
-  'packages/core/pubspec.yaml':
-      'name: core\nversion: 1.0.0\ndev_dependencies:\n  test: ^1.26.0\n',
+  'packages/core/pubspec.yaml': 'name: core\nversion: 1.0.0\ndev_dependencies:\n  test: ^1.26.0\n',
   'packages/core/lib/core.dart': 'const int core = 1;\n',
   'packages/core/test/core_test.dart': 'void main() {}\n',
   'packages/core/README.md': '# core\n',
@@ -84,6 +83,4 @@ const Map<String, String> sampleFiles = <String, String>{
 };
 
 /// The workspace of a fresh repository holding [sampleFiles].
-Workspace sampleWorkspace() => Workspace.load(
-  repository: FixtureRepository.create(sampleFiles).repository,
-);
+Workspace sampleWorkspace() => Workspace.load(repository: FixtureRepository.create(sampleFiles).repository);

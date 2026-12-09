@@ -53,8 +53,7 @@ final class HeaderCheck implements RepositoryCheck {
   @override
   List<Finding> run(Repository repository) => <Finding>[
     for (final path in repository.files())
-      if (path.endsWith('.dart'))
-        ...check(path: path, source: repository.read(path)),
+      if (path.endsWith('.dart')) ...check(path: path, source: repository.read(path)),
   ];
 
   /// The findings of the file at [path], whose text is [source].
@@ -74,13 +73,7 @@ final class HeaderCheck implements RepositoryCheck {
     final rest = source.substring(header.length);
     if (rest.isNotEmpty && !rest.startsWith('\n')) {
       final line = '\n'.allMatches(header).length + 1;
-      return <Finding>[
-        Finding(
-          path: path,
-          line: line,
-          message: 'the Fiber header must be followed by a blank line.',
-        ),
-      ];
+      return <Finding>[Finding(path: path, line: line, message: 'the Fiber header must be followed by a blank line.')];
     }
     return const <Finding>[];
   }

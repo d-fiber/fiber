@@ -52,26 +52,18 @@ final class AddTaskView extends StatelessWidget {
                   return TextField(
                     key: const ValueKey<String>('title'),
                     autofocus: true,
-                    decoration: InputDecoration(
-                      labelText: S.add.name,
-                      errorText: provider.state.titleError,
-                    ),
+                    decoration: InputDecoration(labelText: S.add.name, errorText: provider.state.titleError),
                     onChanged: provider.setTitle,
                   );
                 },
               ),
               const SizedBox(height: 16),
               ProviderBuilder<AddTaskProvider>(
-                select: (provider) => [
-                  provider.state.costError,
-                  provider.currency,
-                ],
+                select: (provider) => [provider.state.costError, provider.currency],
                 builder: (provider) {
                   return TextField(
                     key: const ValueKey<String>('cost'),
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     decoration: InputDecoration(
                       labelText: S.add.cost,
                       suffixText: Format.currency.symbol(provider.currency),
@@ -84,10 +76,7 @@ final class AddTaskView extends StatelessWidget {
               const SizedBox(height: 24),
               Tracked(
                 id: const AnalytikaId('save_task'),
-                child: FilledButton(
-                  onPressed: () => provider.save(context),
-                  child: Text(S.add.save),
-                ),
+                child: FilledButton(onPressed: () => provider.save(context), child: Text(S.add.save)),
               ),
             ],
           ),

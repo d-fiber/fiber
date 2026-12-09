@@ -91,15 +91,11 @@ abstract base class SourcesLayoutCheck implements RepositoryCheck {
   @override
   List<Finding> run(Repository repository) => <Finding>[
     for (final path in repository.files())
-      if (path.startsWith('$sources/'))
-        ...check(path: path, read: repository.read),
+      if (path.startsWith('$sources/')) ...check(path: path, read: repository.read),
   ];
 
   /// The findings of the file at [path], whose text [read] gives.
-  List<Finding> check({
-    required String path,
-    required String Function(String path) read,
-  }) {
+  List<Finding> check({required String path, required String Function(String path) read}) {
     final parts = path.substring(sources.length + 1).split('/');
     if (parts.length == 1) {
       return rootFiles.contains(parts.single)
@@ -132,22 +128,17 @@ abstract base class SourcesLayoutCheck implements RepositoryCheck {
               '${parts.length - 1} folders below $sources: keep at most '
               '$maxDepth, such as $deepExample.',
         ),
-      if (family != tooling && path.endsWith('.dart'))
-        ..._toolingImports(path: path, source: read(path)),
+      if (family != tooling && path.endsWith('.dart')) ..._toolingImports(path: path, source: read(path)),
     ];
   }
 
-  List<Finding> _toolingImports({
-    required String path,
-    required String source,
-  }) {
+  List<Finding> _toolingImports({required String path, required String source}) {
     final unit = parseString(content: source, throwIfDiagnostics: false).unit;
     return <Finding>[
       for (final directive in unit.directives.whereType<NamespaceDirective>())
         for (final uri in <String?>[
           directive.uri.stringValue,
-          for (final configuration in directive.configurations)
-            configuration.uri.stringValue,
+          for (final configuration in directive.configurations) configuration.uri.stringValue,
         ])
           if (uri != null && _isTooling(from: path, uri: uri))
             Finding(
@@ -164,13 +155,9 @@ abstract base class SourcesLayoutCheck implements RepositoryCheck {
     final packageSources = 'package:$package/src/';
     final folder = '$sources/$tooling/';
     if (uri.startsWith(packageSources)) {
-      return '$sources/${uri.substring(packageSources.length)}'.startsWith(
-        folder,
-      );
+      return '$sources/${uri.substring(packageSources.length)}'.startsWith(folder);
     }
     if (uri.contains(':')) return false;
-    return p.posix
-        .normalize(p.posix.join(p.posix.dirname(from), uri))
-        .startsWith(folder);
+    return p.posix.normalize(p.posix.join(p.posix.dirname(from), uri)).startsWith(folder);
   }
 }

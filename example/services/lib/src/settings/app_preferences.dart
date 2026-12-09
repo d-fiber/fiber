@@ -32,16 +32,9 @@ import 'package:fiber_services/fiber_services.dart';
 import '../tasks/cost.dart';
 
 abstract final class AppPreferences {
-  static final PreferenceBoolean showDone = PreferenceBoolean(
-    key: 'show_done',
-    defaultValue: true,
-  );
-  static final PreferenceBoolean syncOnMeteredNetwork = PreferenceBoolean(
-    key: 'sync_on_metered_network',
-  );
-  static final PreferenceDateTimeOrNull lastSyncedAt = PreferenceDateTimeOrNull(
-    key: 'last_synced_at',
-  );
+  static final PreferenceBoolean showDone = PreferenceBoolean(key: 'show_done', defaultValue: true);
+  static final PreferenceBoolean syncOnMeteredNetwork = PreferenceBoolean(key: 'sync_on_metered_network');
+  static final PreferenceDateTimeOrNull lastSyncedAt = PreferenceDateTimeOrNull(key: 'last_synced_at');
   static final PreferenceObject<Cost> budget = PreferenceObject(
     key: 'budget',
     defaultValue: const Cost(minorUnits: 5000, currencyCode: 'EUR'),

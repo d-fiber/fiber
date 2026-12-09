@@ -44,64 +44,50 @@ import 'package:path/path.dart' as p;
 final class CommentCheck implements RepositoryCheck {
   /// The packages, to find the plugins.
   final Workspace workspace;
-  static const SlashCommentScanner _kotlin = SlashCommentScanner(
-    tripleQuotes: true,
-    nestedBlockComments: true,
-  );
+  static const SlashCommentScanner _kotlin = SlashCommentScanner(tripleQuotes: true, nestedBlockComments: true);
   static const SlashCommentScanner _java = SlashCommentScanner();
-  static const SlashCommentScanner _groovy = SlashCommentScanner(
-    tripleQuotes: true,
-    singleTripleQuotes: true,
-  );
+  static const SlashCommentScanner _groovy = SlashCommentScanner(tripleQuotes: true, singleTripleQuotes: true);
   static const SlashCommentScanner _swift = SlashCommentScanner(
     characterLiterals: false,
     tripleQuotes: true,
     nestedBlockComments: true,
     swiftRawStrings: true,
   );
-  static const SlashCommentScanner _c = SlashCommentScanner(
-    cppRawStrings: true,
-    preprocessor: true,
-  );
-  static const SlashCommentScanner _json = SlashCommentScanner(
-    characterLiterals: false,
-  );
-  static const Map<String, CommentScanner> _nativeByExtension =
-      <String, CommentScanner>{
-        '.kt': _kotlin,
-        '.kts': _kotlin,
-        '.java': _java,
-        '.gradle': _groovy,
-        '.swift': _swift,
-        '.c': _c,
-        '.cc': _c,
-        '.cpp': _c,
-        '.cxx': _c,
-        '.h': _c,
-        '.hh': _c,
-        '.hpp': _c,
-        '.m': _c,
-        '.mm': _c,
-        '.cmake': HashCommentScanner.cmake,
-        '.podspec': HashCommentScanner.ruby,
-        '.rb': HashCommentScanner.ruby,
-        '.properties': HashCommentScanner.properties,
-        '.xml': XmlCommentScanner(),
-        '.plist': XmlCommentScanner(),
-        '.xib': XmlCommentScanner(),
-        '.storyboard': XmlCommentScanner(),
-      };
-  static const Map<String, CommentScanner> _nativeByName =
-      <String, CommentScanner>{
-        'CMakeLists.txt': HashCommentScanner.cmake,
-        'Podfile': HashCommentScanner.ruby,
-      };
-  static const Map<String, CommentScanner> _dataByExtension =
-      <String, CommentScanner>{
-        '.yaml': YamlCommentScanner(),
-        '.yml': YamlCommentScanner(),
-        '.json': _json,
-      };
+  static const SlashCommentScanner _c = SlashCommentScanner(cppRawStrings: true, preprocessor: true);
+  static const SlashCommentScanner _json = SlashCommentScanner(characterLiterals: false);
+  static const Map<String, CommentScanner> _nativeByExtension = <String, CommentScanner>{
+    '.kt': _kotlin,
+    '.kts': _kotlin,
+    '.java': _java,
+    '.gradle': _groovy,
+    '.swift': _swift,
+    '.c': _c,
+    '.cc': _c,
+    '.cpp': _c,
+    '.cxx': _c,
+    '.h': _c,
+    '.hh': _c,
+    '.hpp': _c,
+    '.m': _c,
+    '.mm': _c,
+    '.cmake': HashCommentScanner.cmake,
+    '.podspec': HashCommentScanner.ruby,
+    '.rb': HashCommentScanner.ruby,
+    '.properties': HashCommentScanner.properties,
+    '.xml': XmlCommentScanner(),
+    '.plist': XmlCommentScanner(),
+    '.xib': XmlCommentScanner(),
+    '.storyboard': XmlCommentScanner(),
+  };
+  static const Map<String, CommentScanner> _nativeByName = <String, CommentScanner>{
+    'CMakeLists.txt': HashCommentScanner.cmake,
+    'Podfile': HashCommentScanner.ruby,
+  };
+  static const Map<String, CommentScanner> _dataByExtension = <String, CommentScanner>{
+    '.yaml': YamlCommentScanner(),
+    '.yml': YamlCommentScanner(),
+    '.json': _json,
+  };
   static const List<String> _generatedMarkers = <String>[
     'Generated file. Do not edit.',
     'Generated file, do not edit.',
@@ -123,10 +109,7 @@ final class CommentCheck implements RepositoryCheck {
     ];
     final findings = <Finding>[];
     for (final path in repository.files()) {
-      final scanner = scannerFor(
-        path: path,
-        native: plugins.any((plugin) => plugin.contains(path)),
-      );
+      final scanner = scannerFor(path: path, native: plugins.any((plugin) => plugin.contains(path)));
       if (scanner == null) continue;
       final source = repository.read(path);
       if (isGeneratedNative(source)) continue;
@@ -149,16 +132,12 @@ final class CommentCheck implements RepositoryCheck {
   ///
   /// YAML and JSON files are always checked; native files only when [native]
   /// is true, that is inside a plugin.
-  static CommentScanner? scannerFor({
-    required String path,
-    required bool native,
-  }) {
+  static CommentScanner? scannerFor({required String path, required bool native}) {
     final extension = p.posix.extension(path);
     final data = _dataByExtension[extension];
     if (data != null) return data;
     if (!native) return null;
-    return _nativeByName[p.posix.basename(path)] ??
-        _nativeByExtension[extension];
+    return _nativeByName[p.posix.basename(path)] ?? _nativeByExtension[extension];
   }
 
   /// Whether [source] was written by a tool, such as the plugin registrant
@@ -172,14 +151,8 @@ final class CommentCheck implements RepositoryCheck {
 
   /// Whether the comment at [line] is a directive a tool requires, such as
   /// the `// swift-tools-version` first line of a `Package.swift`.
-  static bool _isDirective({
-    required String path,
-    required String source,
-    required int line,
-  }) =>
-      line == 1 &&
-      p.posix.basename(path) == 'Package.swift' &&
-      source.startsWith('// swift-tools-version');
+  static bool _isDirective({required String path, required String source, required int line}) =>
+      line == 1 && p.posix.basename(path) == 'Package.swift' && source.startsWith('// swift-tools-version');
 
   static String _message({required String source, required int line}) {
     final lines = source.split('\n');

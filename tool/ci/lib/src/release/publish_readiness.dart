@@ -91,21 +91,16 @@ final class PublishReadiness {
               '${pubspec.version}',
         ),
       if (pubspec.isPrivate)
-        const PublishBlocker(
-          kind: PublishBlockerKind.privatePackage,
-          detail: 'pubspec.yaml has publish_to: none',
-        ),
+        const PublishBlocker(kind: PublishBlockerKind.privatePackage, detail: 'pubspec.yaml has publish_to: none'),
       for (final dependency in pubspec.dependencies)
-        if (dependency.section != DependencySection.overrides &&
-            dependency.source == DependencySource.path)
+        if (dependency.section != DependencySection.overrides && dependency.source == DependencySource.path)
           PublishBlocker(
             kind: PublishBlockerKind.pathDependency,
             detail:
                 '${dependency.name} comes from path: ${dependency.path} '
                 '(${dependency.section.key})',
           )
-        else if (dependency.section != DependencySection.overrides &&
-            dependency.source == DependencySource.git)
+        else if (dependency.section != DependencySection.overrides && dependency.source == DependencySource.git)
           PublishBlocker(
             kind: PublishBlockerKind.gitDependency,
             detail:
@@ -125,8 +120,7 @@ final class PublishReadiness {
     final name = pubspec.name;
     final version = pubspec.version ?? 'unknown';
     final tag = ReleaseTag.of(version);
-    final buffer = StringBuffer()
-      ..writeln('$name $version cannot be published on pub.dev yet:');
+    final buffer = StringBuffer()..writeln('$name $version cannot be published on pub.dev yet:');
     for (final blocker in blockers) {
       buffer.writeln('- ${blocker.detail}.');
     }
@@ -145,11 +139,7 @@ final class PublishReadiness {
         'dependency, with the same ref for fiber_app and fiber_services:',
       )
       ..writeln();
-    GitDependency(
-      name: name,
-      directory: pubspec.directory,
-      tag: tag,
-    ).lines('  ').forEach(buffer.writeln);
+    GitDependency(name: name, directory: pubspec.directory, tag: tag).lines('  ').forEach(buffer.writeln);
     buffer
       ..writeln()
       ..writeln(

@@ -71,10 +71,7 @@ void main() {
 
     await Services.cloud.sync.sync();
 
-    final event = Analytika.events
-        .ofSession(Analytika.sessions.currentId!)
-        .value
-        .last;
+    final event = Analytika.events.ofSession(Analytika.sessions.currentId!).value.last;
     expect(event.name, TasksSyncSkipped.eventName);
     expect(event.fields, {'reason': 'offline'});
   });

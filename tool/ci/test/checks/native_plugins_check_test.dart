@@ -40,20 +40,16 @@ void main() {
     return check.run(repository).map((finding) => finding.toString()).toList();
   }
 
-  String plugin({required String name, required List<String> platforms}) =>
-      pubspec(
-        name: name,
-        extra: <String>[
-          'flutter:',
-          '  plugin:',
-          '    platforms:',
-          for (final platform in platforms) ...<String>[
-            '      $platform:',
-            '        pluginClass: FiberServicesPlugin',
-          ],
-          '',
-        ].join('\n'),
-      );
+  String plugin({required String name, required List<String> platforms}) => pubspec(
+    name: name,
+    extra: <String>[
+      'flutter:',
+      '  plugin:',
+      '    platforms:',
+      for (final platform in platforms) ...<String>['      $platform:', '        pluginClass: FiberServicesPlugin'],
+      '',
+    ].join('\n'),
+  );
 
   final repository = <String, String>{
     'fiber/services/pubspec.yaml': plugin(
@@ -79,10 +75,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'packages/core/log/pubspec.yaml': plugin(
-        name: 'fiber_log',
-        platforms: <String>['android', 'ios'],
-      ),
+      'packages/core/log/pubspec.yaml': plugin(name: 'fiber_log', platforms: <String>['android', 'ios']),
     };
 
     // Act
@@ -101,10 +94,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'packages/core/log/pubspec.yaml': pubspec(
-        name: 'fiber_log',
-        extra: 'flutter:\n  uses-material-design: true\n',
-      ),
+      'packages/core/log/pubspec.yaml': pubspec(name: 'fiber_log', extra: 'flutter:\n  uses-material-design: true\n'),
     };
 
     // Act

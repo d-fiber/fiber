@@ -47,12 +47,7 @@ final class GitDependency {
 
   /// The dependency on the package [name] in [directory] of the repository
   /// at [url], at [tag].
-  const GitDependency({
-    required this.name,
-    required this.directory,
-    required this.tag,
-    this.url,
-  });
+  const GitDependency({required this.name, required this.directory, required this.tag, this.url});
 
   /// The lines of the dependency in a pubspec, indented by [indent].
   List<String> lines([String indent = '']) => <String>[

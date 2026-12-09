@@ -64,15 +64,10 @@ final class AffectedPackage {
   final Package? origin;
 
   /// The [package] to test for [reason].
-  const AffectedPackage({
-    required this.package,
-    required this.reason,
-    this.origin,
-  });
+  const AffectedPackage({required this.package, required this.reason, this.origin});
 
   /// The reason in words, with the package it depends on.
-  String get description =>
-      origin == null ? reason.label : '${reason.label} (${origin!.name})';
+  String get description => origin == null ? reason.label : '${reason.label} (${origin!.name})';
 }
 
 /// The packages a run tests.
@@ -87,11 +82,7 @@ final class AffectedPackages {
   final String? fullRunCause;
 
   /// The [packages] a run tests, for the [changedFiles].
-  const AffectedPackages({
-    required this.packages,
-    required this.changedFiles,
-    this.fullRunCause,
-  });
+  const AffectedPackages({required this.packages, required this.changedFiles, this.fullRunCause});
 
   /// Whether every package is tested.
   bool get isFullRun => fullRunCause != null;
@@ -152,28 +143,17 @@ final class AffectedDetector {
         if (changed.contains(package))
           AffectedPackage(package: package, reason: AffectedReason.changed)
         else if (dependents.containsKey(package))
-          AffectedPackage(
-            package: package,
-            reason: AffectedReason.dependency,
-            origin: dependents[package],
-          )
+          AffectedPackage(package: package, reason: AffectedReason.dependency, origin: dependents[package])
         else if (documented.contains(package))
-          AffectedPackage(
-            package: package,
-            reason: AffectedReason.documentation,
-          ),
+          AffectedPackage(package: package, reason: AffectedReason.documentation),
     ];
     return AffectedPackages(packages: affected, changedFiles: changedFiles);
   }
 
   /// Every package, tested for [cause].
-  AffectedPackages all({
-    required String cause,
-    List<String> changedFiles = const <String>[],
-  }) => AffectedPackages(
+  AffectedPackages all({required String cause, List<String> changedFiles = const <String>[]}) => AffectedPackages(
     packages: <AffectedPackage>[
-      for (final package in workspace.packages)
-        AffectedPackage(package: package, reason: AffectedReason.fullRun),
+      for (final package in workspace.packages) AffectedPackage(package: package, reason: AffectedReason.fullRun),
     ],
     changedFiles: changedFiles,
     fullRunCause: cause,
@@ -181,9 +161,7 @@ final class AffectedDetector {
 
   String? _globalTrigger(String file) {
     for (final trigger in globalTriggers) {
-      final matches = trigger.endsWith('/')
-          ? file.startsWith(trigger)
-          : file == trigger;
+      final matches = trigger.endsWith('/') ? file.startsWith(trigger) : file == trigger;
       if (matches) return trigger;
     }
     return null;
@@ -191,8 +169,6 @@ final class AffectedDetector {
 
   static bool _isDocumentation(String file) {
     final name = p.posix.basename(file);
-    return name.endsWith('.md') ||
-        name == 'LICENSE' ||
-        name == 'THIRD_PARTY_NOTICES';
+    return name.endsWith('.md') || name == 'LICENSE' || name == 'THIRD_PARTY_NOTICES';
   }
 }

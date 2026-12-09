@@ -58,8 +58,7 @@ void main() {
 
   notifierTest<AddTaskProvider>(
     'a cost that is not an amount is refused',
-    build: () =>
-        withFakes(tasks: FakeTaskService(), build: AddTaskProvider.new),
+    build: () => withFakes(tasks: FakeTaskService(), build: AddTaskProvider.new),
     act: (provider) async {
       provider
         ..setTitle('Buy bread')
@@ -72,8 +71,7 @@ void main() {
 
   notifierTest<AddTaskProvider>(
     'a negative cost is refused',
-    build: () =>
-        withFakes(tasks: FakeTaskService(), build: AddTaskProvider.new),
+    build: () => withFakes(tasks: FakeTaskService(), build: AddTaskProvider.new),
     act: (provider) async {
       provider
         ..setTitle('Buy bread')
@@ -85,8 +83,7 @@ void main() {
 
   notifierTest<AddTaskProvider>(
     'typing in the field at fault clears its error',
-    build: () =>
-        withFakes(tasks: FakeTaskService(), build: AddTaskProvider.new),
+    build: () => withFakes(tasks: FakeTaskService(), build: AddTaskProvider.new),
     act: (provider) async {
       await provider.save(_form);
       provider.setTitle('Buy bread');

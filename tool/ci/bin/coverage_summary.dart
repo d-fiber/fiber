@@ -56,8 +56,7 @@ void main(List<String> arguments) {
     github.appendSummary(message);
     return;
   }
-  final markdown = LcovReport.parse(file.readAsStringSync())
-      .markdown(packageName: name);
+  final markdown = LcovReport.parse(file.readAsStringSync()).markdown(packageName: name);
   stdout.writeln(markdown);
   github.appendSummary(markdown);
 }

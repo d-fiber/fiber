@@ -36,9 +36,7 @@ import '../support/fixture_repository.dart';
 void main() {
   List<String> run(Map<String, String> files) {
     final repository = FixtureRepository.create(files).repository;
-    final check = SharedVersionCheck(
-      workspace: Workspace.load(repository: repository),
-    );
+    final check = SharedVersionCheck(workspace: Workspace.load(repository: repository));
     return check.run(repository).map((finding) => finding.toString()).toList();
   }
 
@@ -46,10 +44,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       'fiber_app/pubspec.yaml': pubspec(name: 'fiber_app', version: '1.1.0'),
-      'fiber_services/pubspec.yaml': pubspec(
-        name: 'fiber_services',
-        version: '1.1.0',
-      ),
+      'fiber_services/pubspec.yaml': pubspec(name: 'fiber_services', version: '1.1.0'),
     };
 
     // Act
@@ -79,10 +74,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       'fiber_app/pubspec.yaml': pubspec(name: 'fiber_app', version: '1.1.0'),
-      'fiber_services/pubspec.yaml': pubspec(
-        name: 'fiber_services',
-        version: '1.1.0',
-      ),
+      'fiber_services/pubspec.yaml': pubspec(name: 'fiber_services', version: '1.1.0'),
       'cli/pubspec.yaml': pubspec(name: 'fiber_cli'),
     };
 

@@ -45,9 +45,7 @@ import 'task_title_empty_error.dart';
 @Service()
 final class TaskServiceImpl extends ServiceImpl implements TaskService {
   final ClockService _clock;
-  final ObservableObject<List<Task>> _tasks = ObservableObject<List<Task>>(
-    value: const <Task>[],
-  );
+  final ObservableObject<List<Task>> _tasks = ObservableObject<List<Task>>(value: const <Task>[]);
   late final ServicesTables _database;
 
   TaskServiceImpl(this._clock);
@@ -84,10 +82,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   List<Task> changedSince(DateTime? since) {
     final rows = since == null
         ? _database.items.order(column: (o) => o.id).get()
-        : _database.items
-              .where((o) => o.updatedAt.gt(since))
-              .order(column: (o) => o.id)
-              .get();
+        : _database.items.where((o) => o.updatedAt.gt(since)).order(column: (o) => o.id).get();
     return <Task>[for (final row in rows) _taskOf(row)];
   }
 
@@ -120,9 +115,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
     final task = _database.items.find(id);
     if (task == null) return;
     final now = _clock.now().toUtc();
-    _database.items
-        .where((o) => o.id.eq(id))
-        .update((o) => o.isDone(!task.isDone)..updatedAt(now));
+    _database.items.where((o) => o.id.eq(id)).update((o) => o.isDone(!task.isDone)..updatedAt(now));
     _reload();
     if (task.isDone) {
       log.tasks.reopened(id: id);
@@ -140,8 +133,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   }
 
   @override
-  Future<void> setShowDone(bool isShown) =>
-      AppPreferences.showDone.set(isShown);
+  Future<void> setShowDone(bool isShown) => AppPreferences.showDone.set(isShown);
 
   @override
   Future<void> dispose() async {
@@ -151,9 +143,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
 
   void _reload() {
     final rows = _database.items.order(column: (o) => o.id).get();
-    _tasks.value = List<Task>.unmodifiable(<Task>[
-      for (final row in rows) _taskOf(row),
-    ]);
+    _tasks.value = List<Task>.unmodifiable(<Task>[for (final row in rows) _taskOf(row)]);
   }
 
   static Task _taskOf(TaskRow row) => Task(

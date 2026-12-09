@@ -37,16 +37,10 @@ import '../support/sample_fiber_project.dart';
 
 void main() {
   Map<String, Map<String, Object?>> entriesOf(AffectedPackages affected) {
-    final report = AffectedReport.of(
-      affected: affected,
-      files: sampleFiberProjectFiles.keys.toSet(),
-    );
+    final report = AffectedReport.of(affected: affected, files: sampleFiberProjectFiles.keys.toSet());
     final matrix = jsonDecode(report.matrixJson) as Map<String, Object?>;
-    final include = (matrix['include']! as List<Object?>)
-        .cast<Map<String, Object?>>();
-    return <String, Map<String, Object?>>{
-      for (final entry in include) entry['name']! as String: entry,
-    };
+    final include = (matrix['include']! as List<Object?>).cast<Map<String, Object?>>();
+    return <String, Map<String, Object?>>{for (final entry in include) entry['name']! as String: entry};
   }
 
   test('the two parts of the example are packages of their own', () {
@@ -66,16 +60,10 @@ void main() {
     final detector = AffectedDetector(sampleFiberProject());
 
     // Act
-    final affected = detector.detect(<String>[
-      'fiber_services/lib/fiber_services.dart',
-    ]);
+    final affected = detector.detect(<String>['fiber_services/lib/fiber_services.dart']);
 
     // Assert
-    expect(affected.packages.map((item) => item.package.name), <String>[
-      'app',
-      'services',
-      'fiber_services',
-    ]);
+    expect(affected.packages.map((item) => item.package.name), <String>['app', 'services', 'fiber_services']);
   });
 
   test('a change in the services tests the app that depends on them', () {
@@ -83,14 +71,10 @@ void main() {
     final detector = AffectedDetector(sampleFiberProject());
 
     // Act
-    final affected = detector.detect(<String>[
-      'example/services/lib/services.dart',
-    ]);
+    final affected = detector.detect(<String>['example/services/lib/services.dart']);
 
     // Assert
-    final app = affected.packages.singleWhere(
-      (item) => item.package.name == 'app',
-    );
+    final app = affected.packages.singleWhere((item) => item.package.name == 'app');
     expect(app.reason, AffectedReason.dependency);
     expect(app.origin!.name, 'services');
   });

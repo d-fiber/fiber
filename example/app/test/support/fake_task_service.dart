@@ -38,8 +38,7 @@ final class FakeTaskService implements TaskService {
   );
   final List<String> addedTitles = <String>[];
 
-  FakeTaskService([List<Task> tasks = const <Task>[]])
-    : storedTasks = ObservableObject<List<Task>>(value: tasks);
+  FakeTaskService([List<Task> tasks = const <Task>[]]) : storedTasks = ObservableObject<List<Task>>(value: tasks);
 
   @override
   Observable<List<Task>> get tasks => storedTasks.asObservable();
@@ -52,9 +51,7 @@ final class FakeTaskService implements TaskService {
 
   @override
   Cost get openTotal => Cost(
-    minorUnits: storedTasks.value
-        .where((task) => !task.isDone)
-        .fold(0, (total, task) => total + task.cost.minorUnits),
+    minorUnits: storedTasks.value.where((task) => !task.isDone).fold(0, (total, task) => total + task.cost.minorUnits),
     currencyCode: storedBudget.value.currencyCode,
   );
 
@@ -64,11 +61,7 @@ final class FakeTaskService implements TaskService {
   @override
   Future<Task> add({required String title, required Cost cost}) async {
     addedTitles.add(title);
-    final task = taskNamed(
-      title: title,
-      id: storedTasks.value.length + 1,
-      cost: cost,
-    );
+    final task = taskNamed(title: title, id: storedTasks.value.length + 1, cost: cost);
     storedTasks.value = <Task>[...storedTasks.value, task];
     return task;
   }
@@ -76,15 +69,7 @@ final class FakeTaskService implements TaskService {
   @override
   Future<void> toggle(TaskId id) async => storedTasks.value = <Task>[
     for (final task in storedTasks.value)
-      if (task.id == id)
-        taskNamed(
-          title: task.title,
-          id: id.value,
-          cost: task.cost,
-          isDone: !task.isDone,
-        )
-      else
-        task,
+      if (task.id == id) taskNamed(title: task.title, id: id.value, cost: task.cost, isDone: !task.isDone) else task,
   ];
 
   @override
@@ -102,13 +87,6 @@ Task taskNamed({
   required int id,
   Cost cost = const Cost(minorUnits: 250, currencyCode: 'EUR'),
   bool isDone = false,
-}) => Task(
-  id: TaskId(id),
-  title: title,
-  cost: cost,
-  isDone: isDone,
-  createdAt: _createdAt,
-  updatedAt: _createdAt,
-);
+}) => Task(id: TaskId(id), title: title, cost: cost, isDone: isDone, createdAt: _createdAt, updatedAt: _createdAt);
 
 final DateTime _createdAt = DateTime.utc(2026, 11, 28, 9);

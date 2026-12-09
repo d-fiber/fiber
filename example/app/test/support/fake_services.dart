@@ -30,11 +30,7 @@
 import 'package:fiber_app/testing.dart';
 import 'package:services/services.dart';
 
-T withFakes<T>({
-  required T Function() build,
-  TaskService? tasks,
-  SyncService? sync,
-}) {
+T withFakes<T>({required T Function() build, TaskService? tasks, SyncService? sync}) {
   if (tasks != null) {
     Services.register<TaskService>(service: tasks);
   }

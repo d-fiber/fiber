@@ -48,11 +48,7 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 void main(List<String> arguments) {
   final parser = ArgParser()
     ..addOption('version', mandatory: true, help: 'The version.')
-    ..addMultiOption(
-      'packages',
-      defaultsTo: ReleasePlanner.releasedPackages,
-      help: 'The packages released together.',
-    );
+    ..addMultiOption('packages', defaultsTo: ReleasePlanner.releasedPackages, help: 'The packages released together.');
   final options = parser.parse(arguments);
   final repository = Repository.locate();
   final workspace = Workspace.load(repository: repository);
@@ -67,11 +63,7 @@ void main(List<String> arguments) {
     packages.add(package);
   }
   final version = options.option('version')!;
-  final notes = ReleaseNotes.collect(
-    repository: repository,
-    packages: packages,
-    version: version,
-  );
+  final notes = ReleaseNotes.collect(repository: repository, packages: packages, version: version);
   switch (notes) {
     case CompleteReleaseNotes(:final markdown):
       stdout.writeln(markdown);

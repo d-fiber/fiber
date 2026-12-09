@@ -66,10 +66,7 @@ void main() {
     final dependents = workspace.dependentsOf(<Package>{core});
 
     // Assert
-    expect(dependents.keys.map((package) => package.name).toSet(), <String>{
-      'widgets',
-      'shell',
-    });
+    expect(dependents.keys.map((package) => package.name).toSet(), <String>{'widgets', 'shell'});
     expect(dependents.values.toSet(), <Package>{core});
   });
 
@@ -90,10 +87,7 @@ void main() {
     // Arrange
     final repository = FixtureRepository.create(<String, String>{
       'fiber/app/pubspec.yaml': pubspec(name: 'app'),
-      'fiber/app/devtools/pubspec.yaml': pubspec(
-        name: 'app_devtools',
-        paths: <String, String>{'app': '..'},
-      ),
+      'fiber/app/devtools/pubspec.yaml': pubspec(name: 'app_devtools', paths: <String, String>{'app': '..'}),
       'fiber/app/devtools/example/pubspec.yaml': pubspec(
         name: 'app_devtools_example',
         paths: <String, String>{'app': '../..'},
@@ -109,8 +103,6 @@ void main() {
     // Assert
     expect(owner!.name, 'app_devtools');
     expect(owner.example!.name, 'app_devtools_example');
-    expect(dependents.keys.map((package) => package.name), <String>[
-      'app_devtools',
-    ]);
+    expect(dependents.keys.map((package) => package.name), <String>['app_devtools']);
   });
 }

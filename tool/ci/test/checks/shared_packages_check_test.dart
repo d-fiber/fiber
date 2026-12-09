@@ -42,9 +42,7 @@ void main() {
 
   const shared = 'packages/shared/analytika';
   final repository = <String, String>{
-    '$shared/foundation/pubspec.yaml': pubspec(
-      name: 'fiber_analytika_foundation',
-    ),
+    '$shared/foundation/pubspec.yaml': pubspec(name: 'fiber_analytika_foundation'),
     '$shared/app/pubspec.yaml': pubspec(
       name: 'fiber_analytika_app',
       paths: <String, String>{'fiber_analytika_foundation': '../foundation'},
@@ -53,17 +51,14 @@ void main() {
       name: 'fiber_analytika_services',
       paths: <String, String>{'fiber_analytika_foundation': '../foundation'},
     ),
-    '$shared/app/lib/src/capture.dart':
-        "import 'package:fiber_analytika_foundation/recording.dart';\n",
+    '$shared/app/lib/src/capture.dart': "import 'package:fiber_analytika_foundation/recording.dart';\n",
     'fiber/app/pubspec.yaml': pubspec(
       name: 'fiber_app',
       paths: <String, String>{'fiber_analytika_app': '../../$shared/app'},
     ),
     'fiber/services/pubspec.yaml': pubspec(
       name: 'fiber_services',
-      paths: <String, String>{
-        'fiber_analytika_services': '../../$shared/services',
-      },
+      paths: <String, String>{'fiber_analytika_services': '../../$shared/services'},
     ),
   };
 
@@ -133,15 +128,12 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'packages/shared/network_media/services/pubspec.yaml': pubspec(
-        name: 'fiber_network_media_services',
-      ),
+      'packages/shared/network_media/services/pubspec.yaml': pubspec(name: 'fiber_network_media_services'),
       'fiber/app/pubspec.yaml': pubspec(
         name: 'fiber_app',
         paths: <String, String>{
           'fiber_analytika_app': '../../$shared/app',
-          'fiber_network_media_services':
-              '../../packages/shared/network_media/services',
+          'fiber_network_media_services': '../../packages/shared/network_media/services',
         },
       ),
       'fiber/services/pubspec.yaml': pubspec(
@@ -235,14 +227,10 @@ void main() {
     const library = 'network_media_foundation.dart';
     final files = <String, String>{
       ...repository,
-      'packages/shared/network_media/foundation/pubspec.yaml': pubspec(
-        name: 'fiber_network_media_foundation',
-      ),
+      'packages/shared/network_media/foundation/pubspec.yaml': pubspec(name: 'fiber_network_media_foundation'),
       'packages/shared/network_media/app/pubspec.yaml': pubspec(
         name: 'fiber_network_media_app',
-        paths: <String, String>{
-          'fiber_network_media_foundation': '../foundation',
-        },
+        paths: <String, String>{'fiber_network_media_foundation': '../foundation'},
       ),
       'packages/shared/network_media/app/lib/src/image.dart':
           "import 'package:fiber_network_media_foundation/$library';\n",

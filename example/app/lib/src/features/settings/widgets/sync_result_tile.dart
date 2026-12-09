@@ -41,9 +41,7 @@ final class SyncResultTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (result) {
       null => const SizedBox.shrink(),
-      SyncDone(:final sentTasks) => ListTile(
-        title: Text('${S.settings.sent}: $sentTasks'),
-      ),
+      SyncDone(:final sentTasks) => ListTile(title: Text('${S.settings.sent}: $sentTasks')),
       SyncSkipped(:final reason) => ListTile(title: Text(_skippedText(reason))),
     };
   }

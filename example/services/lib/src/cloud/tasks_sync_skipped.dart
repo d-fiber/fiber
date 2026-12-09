@@ -32,9 +32,7 @@ import 'package:fiber_services/fiber_services.dart';
 import 'sync_skip_reason.dart';
 
 final class TasksSyncSkipped extends AnalytikaEvent {
-  static const AnalytikaEventName eventName = AnalytikaEventName(
-    'tasks_sync_skipped',
-  );
+  static const AnalytikaEventName eventName = AnalytikaEventName('tasks_sync_skipped');
   final SyncSkipReason reason;
 
   const TasksSyncSkipped(this.reason);

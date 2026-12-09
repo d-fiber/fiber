@@ -13,21 +13,9 @@ import 'package:app/src/features/tasks/tasks/tasks_view.dart' as _i2;
 /// Every screen of the app, one per `@NavigatorView`, the most
 /// precise paths first (`/store/map` before `/store/:storeId`).
 final List<ViewRoute> _appRoutes = [
-  ViewRoute(
-    path: '/settings',
-    view: _i0.SettingsView,
-    build: ($state) => _i0.SettingsView(),
-  ),
-  ViewRoute(
-    path: '/tasks/add-task',
-    view: _i1.AddTaskView,
-    build: ($state) => _i1.AddTaskView(),
-  ),
-  ViewRoute(
-    path: '/tasks/tasks',
-    view: _i2.TasksView,
-    build: ($state) => _i2.TasksView(),
-  ),
+  ViewRoute(path: '/settings', view: _i0.SettingsView, build: ($state) => _i0.SettingsView()),
+  ViewRoute(path: '/tasks/add-task', view: _i1.AddTaskView, build: ($state) => _i1.AddTaskView()),
+  ViewRoute(path: '/tasks/tasks', view: _i2.TasksView, build: ($state) => _i2.TasksView()),
 ];
 
 /// The location the app starts on.
@@ -59,8 +47,7 @@ AppRouter router({
 extension AppRouterContextExtension on BuildContext {
   /// Opens a screen (`context.navigator.settings()`), tells where the user
   /// is (`context.navigator.current.value`).
-  AppNavigator get navigator =>
-      AppNavigator._(RouteNavigation(router: AppRouter.of(this)));
+  AppNavigator get navigator => AppNavigator._(RouteNavigation(router: AppRouter.of(this)));
 }
 
 /// The screens of the app.
@@ -80,8 +67,7 @@ final class AppNavigator {
   /// The next screen comes in with [transition], whatever its
   /// `@NavigatorView` says:
   /// `context.navigator.transition(NavigatorTransition.fade).search()`.
-  AppNavigator transition(NavigatorTransition transition) =>
-      AppNavigator._(_nav.withTransition(transition));
+  AppNavigator transition(NavigatorTransition transition) => AppNavigator._(_nav.withTransition(transition));
 
   /// The screen on top: `.value` now, `.stream` for each new screen.
   Observable<RouteState?> get current => _nav.router.current;
@@ -137,8 +123,7 @@ final class AppNavigatorSettings {
 
   /// Opens [SettingsView] (`/settings`), and completes
   /// with the result it is closed with.
-  Future<T?> call<T extends Object?>() =>
-      _nav.open<T>(routeLocation(path: '/settings', query: const {}));
+  Future<T?> call<T extends Object?>() => _nav.open<T>(routeLocation(path: '/settings', query: const {}));
 }
 
 /// The screens of the folder tasks.
@@ -162,8 +147,7 @@ final class AppNavigatorTasksAddTask {
 
   /// Opens [AddTaskView] (`/tasks/add-task`), and completes
   /// with the result it is closed with.
-  Future<T?> call<T extends Object?>() =>
-      _nav.open<T>(routeLocation(path: '/tasks/add-task', query: const {}));
+  Future<T?> call<T extends Object?>() => _nav.open<T>(routeLocation(path: '/tasks/add-task', query: const {}));
 }
 
 /// The screens of the folder tasks/tasks.
@@ -174,8 +158,7 @@ final class AppNavigatorTasksTasks {
 
   /// Opens [TasksView] (`/tasks/tasks`), and completes
   /// with the result it is closed with.
-  Future<T?> call<T extends Object?>() =>
-      _nav.open<T>(routeLocation(path: '/tasks/tasks', query: const {}));
+  Future<T?> call<T extends Object?>() => _nav.open<T>(routeLocation(path: '/tasks/tasks', query: const {}));
 }
 
 /// The location of each screen, for the redirect of the

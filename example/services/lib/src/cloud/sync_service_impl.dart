@@ -54,8 +54,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   Observable<bool> get isSyncing => _isSyncing.asObservable();
 
   @override
-  Observable<bool> get syncOnMeteredNetwork =>
-      AppPreferences.syncOnMeteredNetwork;
+  Observable<bool> get syncOnMeteredNetwork => AppPreferences.syncOnMeteredNetwork;
 
   @override
   Future<SyncResult> sync() async {
@@ -69,8 +68,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   }
 
   @override
-  Future<void> setSyncOnMeteredNetwork(bool isAllowed) =>
-      AppPreferences.syncOnMeteredNetwork.set(isAllowed);
+  Future<void> setSyncOnMeteredNetwork(bool isAllowed) => AppPreferences.syncOnMeteredNetwork.set(isAllowed);
 
   @override
   Future<void> dispose() => _isSyncing.close();
@@ -81,8 +79,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
       log.sync.skippedOffline();
       return _skip(SyncSkipReason.offline);
     }
-    if (network.isMetered == true &&
-        !AppPreferences.syncOnMeteredNetwork.value) {
+    if (network.isMetered == true && !AppPreferences.syncOnMeteredNetwork.value) {
       log.sync.skippedMetered();
       return _skip(SyncSkipReason.meteredNetwork);
     }

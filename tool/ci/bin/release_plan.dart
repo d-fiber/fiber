@@ -56,11 +56,7 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 void main(List<String> arguments) {
   final parser = ArgParser()
     ..addOption('base', defaultsTo: 'HEAD^', help: 'The commit before.')
-    ..addMultiOption(
-      'packages',
-      defaultsTo: ReleasePlanner.releasedPackages,
-      help: 'The packages released together.',
-    );
+    ..addMultiOption('packages', defaultsTo: ReleasePlanner.releasedPackages, help: 'The packages released together.');
   final options = parser.parse(arguments);
   final repository = Repository.locate();
   final github = GitHubActions();
@@ -80,18 +76,8 @@ void main(List<String> arguments) {
   ).plan(base: base, packageNames: options.multiOption('packages'));
   plan.descriptions.forEach(stdout.writeln);
   github
-    ..setOutput(
-      name: 'has_release',
-      value: '${plan.action == ReleaseAction.release}',
-    )
-    ..appendSummary(
-      <String>[
-        '## Release plan',
-        '',
-        for (final line in plan.descriptions) '- $line',
-        '',
-      ].join('\n'),
-    );
+    ..setOutput(name: 'has_release', value: '${plan.action == ReleaseAction.release}')
+    ..appendSummary(<String>['## Release plan', '', for (final line in plan.descriptions) '- $line', ''].join('\n'));
   switch (plan.action) {
     case ReleaseAction.release:
       _setReleaseOutputs(github: github, plan: plan);
@@ -104,10 +90,7 @@ void main(List<String> arguments) {
   }
 }
 
-void _setReleaseOutputs({
-  required GitHubActions github,
-  required ReleasePlan plan,
-}) {
+void _setReleaseOutputs({required GitHubActions github, required ReleasePlan plan}) {
   final tag = plan.tag!;
   final dependencies = <String>[
     for (final package in plan.packages)
@@ -122,17 +105,11 @@ void _setReleaseOutputs({
   github
     ..setOutput(name: 'version', value: tag.version)
     ..setOutput(name: 'tag', value: tag.name)
-    ..setOutput(
-      name: 'packages',
-      value: plan.packages.map((package) => package.package.name).join(','),
-    )
+    ..setOutput(name: 'packages', value: plan.packages.map((package) => package.package.name).join(','))
     ..setOutput(name: 'dependencies', value: dependencies.join('\n'));
 }
 
-void _reportMissingNotes({
-  required GitHubActions github,
-  required ReleasePlan plan,
-}) {
+void _reportMissingNotes({required GitHubActions github, required ReleasePlan plan}) {
   final notes = plan.notes;
   if (notes is! MissingReleaseNotes) return;
   for (final path in notes.changelogPaths) {
@@ -148,13 +125,8 @@ void _reportMissingNotes({
   exitCode = 1;
 }
 
-void _reportVersionMismatch({
-  required GitHubActions github,
-  required ReleasePlan plan,
-}) {
-  final versions = plan.packages
-      .map((package) => '${package.package.name} ${package.version ?? 'none'}')
-      .join(', ');
+void _reportVersionMismatch({required GitHubActions github, required ReleasePlan plan}) {
+  final versions = plan.packages.map((package) => '${package.package.name} ${package.version ?? 'none'}').join(', ');
   stdout.writeln(
     github.errorLine(
       message:

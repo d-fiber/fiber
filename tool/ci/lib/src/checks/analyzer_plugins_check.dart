@@ -64,11 +64,7 @@ final class AnalyzerPluginsCheck implements RepositoryCheck {
   static const String pluginPackage = 'analysis_server_plugin';
 
   /// The hosted packages known to run build hooks.
-  static const List<String> hookPackages = <String>[
-    'jni',
-    'objective_c',
-    'sqlite3',
-  ];
+  static const List<String> hookPackages = <String>['jni', 'objective_c', 'sqlite3'];
 
   /// The packages of the Flutter SDK.
   static const List<String> flutterPackages = <String>['flutter', 'sky_engine'];
@@ -89,15 +85,10 @@ final class AnalyzerPluginsCheck implements RepositoryCheck {
   ];
 
   static bool _isPlugin(Pubspec pubspec) => pubspec.dependencies.any(
-    (dependency) =>
-        dependency.name == pluginPackage &&
-        dependency.section == DependencySection.dependencies,
+    (dependency) => dependency.name == pluginPackage && dependency.section == DependencySection.dependencies,
   );
 
-  List<Finding> _declaredFindings({
-    required Repository repository,
-    required Package plugin,
-  }) {
+  List<Finding> _declaredFindings({required Repository repository, required Package plugin}) {
     final findings = <Finding>[];
     final seen = <String>{plugin.path};
     final queue = <List<Pubspec>>[
@@ -107,21 +98,13 @@ final class AnalyzerPluginsCheck implements RepositoryCheck {
       final chain = queue.removeAt(0);
       final pubspec = chain.last;
       final through = chain.map((link) => link.name).join(' -> ');
-      if (pubspec != plugin.pubspec &&
-          repository.isFile('${pubspec.directory}/hook/build.dart')) {
-        findings.add(
-          _finding(plugin: plugin, reason: '$through has build hooks'),
-        );
+      if (pubspec != plugin.pubspec && repository.isFile('${pubspec.directory}/hook/build.dart')) {
+        findings.add(_finding(plugin: plugin, reason: '$through has build hooks'));
       }
       for (final dependency in pubspec.dependencies) {
         if (dependency.section != DependencySection.dependencies) continue;
         if (dependency.source == DependencySource.sdk) {
-          findings.add(
-            _finding(
-              plugin: plugin,
-              reason: '$through declares ${dependency.name} from an SDK',
-            ),
-          );
+          findings.add(_finding(plugin: plugin, reason: '$through declares ${dependency.name} from an SDK'));
         } else if (hookPackages.contains(dependency.name)) {
           findings.add(
             _finding(
@@ -141,10 +124,7 @@ final class AnalyzerPluginsCheck implements RepositoryCheck {
     return findings;
   }
 
-  List<Finding> _resolvedFindings({
-    required Repository repository,
-    required Package plugin,
-  }) {
+  List<Finding> _resolvedFindings({required Repository repository, required Package plugin}) {
     final config = '${plugin.path}/.dart_tool/package_config.json';
     if (!repository.isFile(config)) return const <Finding>[];
     final folder = p.dirname(repository.absolute(config));
@@ -154,15 +134,11 @@ final class AnalyzerPluginsCheck implements RepositoryCheck {
     if (packages is! List<Object?>) return const <Finding>[];
     return <Finding>[
       for (final entry in packages.whereType<Map<String, Object?>>())
-        if (_resolvedReason(entry: entry, folder: folder) case final reason?)
-          _finding(plugin: plugin, reason: reason),
+        if (_resolvedReason(entry: entry, folder: folder) case final reason?) _finding(plugin: plugin, reason: reason),
     ];
   }
 
-  static String? _resolvedReason({
-    required Map<String, Object?> entry,
-    required String folder,
-  }) {
+  static String? _resolvedReason({required Map<String, Object?> entry, required String folder}) {
     final name = entry['name'];
     final rootUri = entry['rootUri'];
     if (name is! String || rootUri is! String) return null;
@@ -170,9 +146,7 @@ final class AnalyzerPluginsCheck implements RepositoryCheck {
       return 'its resolution holds $name, a package of Flutter';
     }
     final root = Uri.parse(rootUri);
-    final directory = root.hasScheme
-        ? root.toFilePath()
-        : p.normalize(p.join(folder, root.toFilePath()));
+    final directory = root.hasScheme ? root.toFilePath() : p.normalize(p.join(folder, root.toFilePath()));
     if (File(p.join(directory, 'hook', 'build.dart')).existsSync()) {
       return 'its resolution holds $name, which has build hooks';
     }
@@ -186,11 +160,10 @@ final class AnalyzerPluginsCheck implements RepositoryCheck {
     return null;
   }
 
-  static Finding _finding({required Package plugin, required String reason}) =>
-      Finding(
-        path: '${plugin.path}/pubspec.yaml',
-        message:
-            '${plugin.name} is an analyzer plugin, but $reason: the analysis '
-            'server cannot compile it.',
-      );
+  static Finding _finding({required Package plugin, required String reason}) => Finding(
+    path: '${plugin.path}/pubspec.yaml',
+    message:
+        '${plugin.name} is an analyzer plugin, but $reason: the analysis '
+        'server cannot compile it.',
+  );
 }

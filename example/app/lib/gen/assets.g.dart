@@ -21,9 +21,7 @@ abstract final class Assets {
   static const List<String> all = ['assets/images/empty_tasks.png'];
 
   /// Every image, to precache them before a screen opens.
-  static const List<GenAssetImage> allImages = [
-    GenAssetImage('assets/images/empty_tasks.png'),
-  ];
+  static const List<GenAssetImage> allImages = [GenAssetImage('assets/images/empty_tasks.png')];
 }
 
 /// The folder assets/images.
@@ -31,6 +29,5 @@ final class _Images {
   const _Images._();
 
   /// assets/images/empty_tasks.png
-  GenAssetImage get emptyTasks =>
-      const GenAssetImage('assets/images/empty_tasks.png');
+  GenAssetImage get emptyTasks => const GenAssetImage('assets/images/empty_tasks.png');
 }

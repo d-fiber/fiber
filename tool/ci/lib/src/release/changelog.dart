@@ -39,13 +39,10 @@
 /// ```
 final class Changelog {
   final List<String> _lines;
-  static final RegExp _version = RegExp(
-    r'\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?',
-  );
+  static final RegExp _version = RegExp(r'\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?');
 
   /// The changelog whose text is [source].
-  Changelog(String source)
-    : _lines = source.replaceAll('\r\n', '\n').split('\n');
+  Changelog(String source) : _lines = source.replaceAll('\r\n', '\n').split('\n');
 
   /// The version of the first `## ` heading, or null when there is none.
   String? get latestVersion => latestHeading?.version;

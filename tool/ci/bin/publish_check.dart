@@ -57,12 +57,7 @@ void main(List<String> arguments) {
   final tagName = options.option('tag')!;
   final tag = ReleaseTag.parse(tagName);
   if (tag == null) {
-    stdout.writeln(
-      github.errorLine(
-        message:
-            '$tagName is not a release tag: expected v<version>, such as v1.0.1.',
-      ),
-    );
+    stdout.writeln(github.errorLine(message: '$tagName is not a release tag: expected v<version>, such as v1.0.1.'));
     exitCode = 1;
     return;
   }
@@ -75,10 +70,7 @@ void main(List<String> arguments) {
     return;
   }
   final version = tag.version;
-  final readiness = PublishReadiness.of(
-    pubspec: package.pubspec,
-    tagVersion: version,
-  );
+  final readiness = PublishReadiness.of(pubspec: package.pubspec, tagVersion: version);
   github
     ..setOutput(name: 'directory', value: package.path)
     ..setOutput(name: 'version', value: version)

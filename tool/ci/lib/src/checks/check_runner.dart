@@ -97,37 +97,17 @@ enum RepositoryRule {
 
   /// The check of this rule on [repository].
   RepositoryCheck checkFor(Repository repository) => switch (this) {
-    RepositoryRule.header => HeaderCheck(
-      repository.read(HeaderCheck.referencePath),
-    ),
-    RepositoryRule.comments => CommentCheck(
-      Workspace.load(repository: repository),
-    ),
+    RepositoryRule.header => HeaderCheck(repository.read(HeaderCheck.referencePath)),
+    RepositoryRule.comments => CommentCheck(Workspace.load(repository: repository)),
     RepositoryRule.records => const RecordCheck(),
-    RepositoryRule.versions => VersionCheck(
-      Workspace.load(repository: repository),
-    ),
-    RepositoryRule.sharedVersion => SharedVersionCheck(
-      workspace: Workspace.load(repository: repository),
-    ),
-    RepositoryRule.innerPackages => InnerPackagesCheck(
-      workspace: Workspace.load(repository: repository),
-    ),
-    RepositoryRule.nativePlugins => NativePluginsCheck(
-      Workspace.load(repository: repository),
-    ),
-    RepositoryRule.servicesApp => ServicesAppCheck(
-      Workspace.load(repository: repository),
-    ),
-    RepositoryRule.layers => LayersCheck(
-      Workspace.load(repository: repository),
-    ),
-    RepositoryRule.sharedPackages => SharedPackagesCheck(
-      Workspace.load(repository: repository),
-    ),
-    RepositoryRule.analyzerPlugins => AnalyzerPluginsCheck(
-      Workspace.load(repository: repository),
-    ),
+    RepositoryRule.versions => VersionCheck(Workspace.load(repository: repository)),
+    RepositoryRule.sharedVersion => SharedVersionCheck(workspace: Workspace.load(repository: repository)),
+    RepositoryRule.innerPackages => InnerPackagesCheck(workspace: Workspace.load(repository: repository)),
+    RepositoryRule.nativePlugins => NativePluginsCheck(Workspace.load(repository: repository)),
+    RepositoryRule.servicesApp => ServicesAppCheck(Workspace.load(repository: repository)),
+    RepositoryRule.layers => LayersCheck(Workspace.load(repository: repository)),
+    RepositoryRule.sharedPackages => SharedPackagesCheck(Workspace.load(repository: repository)),
+    RepositoryRule.analyzerPlugins => AnalyzerPluginsCheck(Workspace.load(repository: repository)),
     RepositoryRule.appSources => const AppSourcesCheck(),
     RepositoryRule.servicesSources => const ServicesSourcesCheck(),
   };
@@ -143,11 +123,7 @@ int runRules(List<RepositoryRule> rules) {
   final repository = Repository.locate();
   final github = GitHubActions();
   final outcomes = <CheckOutcome>[
-    for (final rule in rules)
-      CheckOutcome.run(
-        check: rule.checkFor(repository),
-        repository: repository,
-      ),
+    for (final rule in rules) CheckOutcome.run(check: rule.checkFor(repository), repository: repository),
   ];
   for (final outcome in outcomes) {
     outcome.lines(github).forEach(stdout.writeln);

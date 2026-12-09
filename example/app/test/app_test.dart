@@ -33,17 +33,14 @@ import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:services/services.dart';
-import 'package:services/testing.dart'
-    show Analytika, Log, ScreenArrival, TapInteraction;
+import 'package:services/testing.dart' show Analytika, Log, ScreenArrival, TapInteraction;
 
 import 'support/app_harness.dart';
 import 'support/fake_sync_service.dart';
 import 'support/fake_task_service.dart';
 
 void main() {
-  testWidgets('the app opens on an empty list with its services ready', (
-    tester,
-  ) async {
+  testWidgets('the app opens on an empty list with its services ready', (tester) async {
     await startApp(tester);
 
     expect(find.text(S.tasks.empty), findsOneWidget);
@@ -53,16 +50,10 @@ void main() {
     expect(AnalytikaApp.isRunning.value, isTrue);
   });
 
-  testWidgets('a task added through the form is listed, priced and stored', (
-    tester,
-  ) async {
+  testWidgets('a task added through the form is listed, priced and stored', (tester) async {
     final bed = await startApp(tester);
 
-    await addTaskThroughForm(
-      tester: tester,
-      title: 'Buy flowers',
-      cost: '12.5',
-    );
+    await addTaskThroughForm(tester: tester, title: 'Buy flowers', cost: '12.5');
 
     expect(find.text('Buy flowers'), findsOneWidget);
     expect(find.text('€12.50'), findsOneWidget);
@@ -72,9 +63,7 @@ void main() {
     expect(loggedMessages(), contains('Task added.'));
   });
 
-  testWidgets('a cost written with a comma is read as a decimal', (
-    tester,
-  ) async {
+  testWidgets('a cost written with a comma is read as a decimal', (tester) async {
     await startApp(tester);
 
     await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2,50');
@@ -92,9 +81,7 @@ void main() {
     expect(find.text('€0.00'), findsOneWidget);
   });
 
-  testWidgets('a form without a title shows its error and logs it', (
-    tester,
-  ) async {
+  testWidgets('a form without a title shows its error and logs it', (tester) async {
     await startApp(tester);
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
@@ -106,9 +93,7 @@ void main() {
     expect(loggedMessages(), contains('Task form refused.'));
   });
 
-  testWidgets('a tracked tap is captured and the router follows the screens', (
-    tester,
-  ) async {
+  testWidgets('a tracked tap is captured and the router follows the screens', (tester) async {
     await startApp(tester);
 
     await tester.tap(find.byType(FloatingActionButton));
@@ -116,16 +101,12 @@ void main() {
 
     final tap = currentInteractions().whereType<TapInteraction>().single;
     expect(tap.target.label, 'add_task');
-    final visits = Analytika.screens
-        .visits(Analytika.sessions.currentId!)
-        .value;
+    final visits = Analytika.screens.visits(Analytika.sessions.currentId!).value;
     expect(visits, hasLength(2));
     expect(visits.last.arrival, ScreenArrival.push);
   });
 
-  testWidgets('a done task leaves the list once the done tasks are hidden', (
-    tester,
-  ) async {
+  testWidgets('a done task leaves the list once the done tasks are hidden', (tester) async {
     await startApp(tester);
     await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
     await tester.tap(find.byType(Checkbox));
@@ -141,9 +122,7 @@ void main() {
     expect(find.text('${S.tasks.openTotal}: €0.00'), findsOneWidget);
   });
 
-  testWidgets('an online sync from the settings tells what it sent', (
-    tester,
-  ) async {
+  testWidgets('an online sync from the settings tells what it sent', (tester) async {
     await startApp(tester);
     reportNetwork(wifi);
     await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
@@ -159,9 +138,7 @@ void main() {
     expect(loggedMessages(), contains('Tasks synced.'));
   });
 
-  testWidgets('an offline sync from the settings asks to try again later', (
-    tester,
-  ) async {
+  testWidgets('an offline sync from the settings asks to try again later', (tester) async {
     await startApp(tester);
     reportNetwork(offline);
     await tester.tap(find.byIcon(Icons.settings));
@@ -175,17 +152,9 @@ void main() {
     expect(find.text(S.settings.neverSynced), findsOneWidget);
   });
 
-  testWidgets('the app shows fake services put behind the real getters', (
-    tester,
-  ) async {
-    Services.register<TaskService>(
-      service: FakeTaskService(<Task>[
-        taskNamed(title: 'Water the plants', id: 1),
-      ]),
-    );
-    Services.register<SyncService>(
-      service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)),
-    );
+  testWidgets('the app shows fake services put behind the real getters', (tester) async {
+    Services.register<TaskService>(service: FakeTaskService(<Task>[taskNamed(title: 'Water the plants', id: 1)]));
+    Services.register<SyncService>(service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)));
     addTearDown(Services.dispose);
 
     await tester.pumpWidget(app());
@@ -194,9 +163,7 @@ void main() {
     expect(find.text('Water the plants'), findsOneWidget);
   });
 
-  testWidgets('dispose releases the services, the logs and the analytics', (
-    tester,
-  ) async {
+  testWidgets('dispose releases the services, the logs and the analytics', (tester) async {
     await startApp(tester);
     await tester.pumpWidget(const SizedBox());
 
@@ -210,9 +177,7 @@ void main() {
 
   testWidgets('the app starts on fakes without the services', (tester) async {
     Services.register<TaskService>(service: FakeTaskService());
-    Services.register<SyncService>(
-      service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)),
-    );
+    Services.register<SyncService>(service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)));
     addTearDown(Services.dispose);
 
     await tester.pumpFiberApp(app());

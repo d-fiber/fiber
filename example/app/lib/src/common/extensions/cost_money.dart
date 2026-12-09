@@ -31,10 +31,7 @@ import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
 extension CostMoneyExtension on Cost {
-  Money toMoney() => Money.minor(
-    minorUnits: minorUnits,
-    currency: Currency.ofCode(currencyCode) ?? Currency.eur,
-  );
+  Money toMoney() => Money.minor(minorUnits: minorUnits, currency: Currency.ofCode(currencyCode) ?? Currency.eur);
 }
 
 extension MoneyCostExtension on Money {

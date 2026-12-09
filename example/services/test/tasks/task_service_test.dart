@@ -41,10 +41,7 @@ void main() {
     final service = Services.tasks.task;
 
     expect(service.tasks.value, isEmpty);
-    expect(
-      service.budget.value,
-      const Cost(minorUnits: 5000, currencyCode: 'EUR'),
-    );
+    expect(service.budget.value, const Cost(minorUnits: 5000, currencyCode: 'EUR'));
     expect(service.openTotal, const Cost(minorUnits: 0, currencyCode: 'EUR'));
     expect(loggedMessages(), contains('0 tasks loaded.'));
   });
@@ -52,17 +49,12 @@ void main() {
   test('an added task is kept in the database and logged', () async {
     final bed = await startServices();
 
-    final task = await Services.tasks.task.add(
-      title: '  Buy bread ',
-      cost: bread,
-    );
+    final task = await Services.tasks.task.add(title: '  Buy bread ', cost: bread);
 
     expect(task.title, 'Buy bread');
     expect(task.isDone, isFalse);
     expect(Services.tasks.task.tasks.value, <Task>[task]);
-    final rows = bed.database.select(
-      'SELECT title, cost_minor_units, cost_currency FROM services_items',
-    );
+    final rows = bed.database.select('SELECT title, cost_minor_units, cost_currency FROM services_items');
     expect(rows.single['title'], 'Buy bread');
     expect(rows.single['cost_minor_units'], 250);
     expect(rows.single['cost_currency'], 'EUR');
@@ -154,16 +146,11 @@ void main() {
   });
 
   test('the budget is read from the stored preferences', () async {
-    final preferences = MemoryPreferencesStorage(<String, String>{
-      'budget': '{"minor_units":9900,"currency":"CHF"}',
-    });
+    final preferences = MemoryPreferencesStorage(<String, String>{'budget': '{"minor_units":9900,"currency":"CHF"}'});
 
     await startServices(preferences);
 
-    expect(
-      Services.tasks.task.budget.value,
-      const Cost(minorUnits: 9900, currencyCode: 'CHF'),
-    );
+    expect(Services.tasks.task.budget.value, const Cost(minorUnits: 9900, currencyCode: 'CHF'));
   });
 
   test('hiding the done tasks is kept in the preferences', () async {
@@ -176,17 +163,14 @@ void main() {
     expect(preferences.values['show_done'], 'false');
   });
 
-  test(
-    'the tasks changed since a time are the ones updated after it',
-    () async {
-      await startServices();
-      final service = Services.tasks.task;
-      final first = await service.add(title: 'Buy bread', cost: bread);
+  test('the tasks changed since a time are the ones updated after it', () async {
+    await startServices();
+    final service = Services.tasks.task;
+    final first = await service.add(title: 'Buy bread', cost: bread);
 
-      final changed = service.changedSince(first.updatedAt);
+    final changed = service.changedSince(first.updatedAt);
 
-      expect(service.changedSince(null), <Task>[first]);
-      expect(changed, isEmpty);
-    },
-  );
+    expect(service.changedSince(null), <Task>[first]);
+    expect(changed, isEmpty);
+  });
 }

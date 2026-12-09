@@ -13,30 +13,18 @@ final class _$TaskLogs extends LogGroupWriter implements TaskLogs {
   const _$TaskLogs() : super('tasks');
 
   @override
-  void loaded({required count}) => super.writeInfo(
-    message: '${count} tasks loaded.',
-    data: <String, Object?>{'count': count},
-  );
+  void loaded({required count}) =>
+      super.writeInfo(message: '${count} tasks loaded.', data: <String, Object?>{'count': count});
 
   @override
-  void added({required tasks}) => super.writeInfo(
-    message: 'Task added.',
-    data: <String, Object?>{'tasks': tasks},
-  );
+  void added({required tasks}) => super.writeInfo(message: 'Task added.', data: <String, Object?>{'tasks': tasks});
 
   @override
-  void reopened({required id}) => super.writeInfo(
-    message: 'Task opened again.',
-    data: <String, Object?>{'id': id},
-  );
+  void reopened({required id}) => super.writeInfo(message: 'Task opened again.', data: <String, Object?>{'id': id});
 
   @override
-  void done({required id}) =>
-      super.writeInfo(message: 'Task done.', data: <String, Object?>{'id': id});
+  void done({required id}) => super.writeInfo(message: 'Task done.', data: <String, Object?>{'id': id});
 
   @override
-  void removed({required id}) => super.writeInfo(
-    message: 'Task removed.',
-    data: <String, Object?>{'id': id},
-  );
+  void removed({required id}) => super.writeInfo(message: 'Task removed.', data: <String, Object?>{'id': id});
 }

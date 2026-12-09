@@ -16,8 +16,6 @@ final class _$AddTaskLogs extends LogGroupWriter implements AddTaskLogs {
   void saved() => super.writeInfo(message: 'Task form saved.');
 
   @override
-  void formRefused({required reason}) => super.writeWarning(
-    message: 'Task form refused.',
-    data: <String, Object?>{'reason': reason},
-  );
+  void formRefused({required reason}) =>
+      super.writeWarning(message: 'Task form refused.', data: <String, Object?>{'reason': reason});
 }

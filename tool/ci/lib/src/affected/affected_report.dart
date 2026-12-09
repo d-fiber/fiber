@@ -49,38 +49,24 @@ final class AffectedReport {
   final List<NativeEntry> nativeEntries;
 
   /// A report of [affected] with its [entries] and [nativeEntries].
-  const AffectedReport({
-    required this.affected,
-    required this.entries,
-    required this.nativeEntries,
-  });
+  const AffectedReport({required this.affected, required this.entries, required this.nativeEntries});
 
   /// The report of [affected], whose files are [files] (every file of the
   /// repository).
-  factory AffectedReport.of({
-    required AffectedPackages affected,
-    required Set<String> files,
-  }) => AffectedReport(
+  factory AffectedReport.of({required AffectedPackages affected, required Set<String> files}) => AffectedReport(
     affected: affected,
-    entries: <MatrixEntry>[
-      for (final item in affected.packages)
-        MatrixEntry.of(affected: item, files: files),
-    ],
+    entries: <MatrixEntry>[for (final item in affected.packages) MatrixEntry.of(affected: item, files: files)],
     nativeEntries: NativeEntry.of(affected: affected.packages, files: files),
   );
 
   /// The package matrix, as `strategy.matrix` reads it with `fromJSON`.
   String get matrixJson => jsonEncode(<String, Object>{
-    'include': <Map<String, Object>>[
-      for (final entry in entries) entry.toJson(),
-    ],
+    'include': <Map<String, Object>>[for (final entry in entries) entry.toJson()],
   });
 
   /// The native matrix, as `strategy.matrix` reads it with `fromJSON`.
   String get nativeMatrixJson => jsonEncode(<String, Object>{
-    'include': <Map<String, Object>>[
-      for (final entry in nativeEntries) entry.toJson(),
-    ],
+    'include': <Map<String, Object>>[for (final entry in nativeEntries) entry.toJson()],
   });
 
   /// The summary of the run in Markdown, shown on the page of the job.
@@ -106,9 +92,7 @@ final class AffectedReport {
       return buffer.toString();
     }
     buffer
-      ..writeln(
-        '| Package | Path | Reason | SDK | Tests | Example | Generator |',
-      )
+      ..writeln('| Package | Path | Reason | SDK | Tests | Example | Generator |')
       ..writeln('| --- | --- | --- | --- | --- | --- | --- |');
     for (final entry in entries) {
       final example = entry.exampleKind == null
@@ -124,9 +108,7 @@ final class AffectedReport {
     if (nativeEntries.isEmpty) {
       buffer.writeln('No native build.');
     } else {
-      final builds = nativeEntries
-          .map((entry) => '`${entry.package.name}` on ${entry.platform.id}')
-          .join(', ');
+      final builds = nativeEntries.map((entry) => '`${entry.package.name}` on ${entry.platform.id}').join(', ');
       buffer.writeln('Native builds: $builds.');
     }
     return buffer.toString();

@@ -24,22 +24,15 @@ final class ServicesTables extends db.ModuleDatabase {
     sql.CommonDatabase? database,
     db.DatabaseKeyStore keys = const db.DatabaseKeyStore.secure(),
     db.DatabaseClock clock = db.systemClock,
-  }) async => ServicesTables._(
-    await db.Database.open(
-      module: module,
-      database: database,
-      keys: keys,
-      clock: clock,
-    ),
-  ).._purgeExpired();
+  }) async =>
+      ServicesTables._(await db.Database.open(module: module, database: database, keys: keys, clock: clock))
+        .._purgeExpired();
 
   /// Opens the tables on an empty database in memory, for a test.
   ///
   /// [clock] replaces the time the tables read (`@CreatedAt`, `@UpdatedAt`, expiry, trash), in a test.
   static Future<ServicesTables> inMemory({db.DatabaseClock? clock}) async =>
-      ServicesTables._(
-        await db.ModuleDatabase.leaseInMemory(module, clock: clock),
-      ).._purgeExpired();
+      ServicesTables._(await db.ModuleDatabase.leaseInMemory(module, clock: clock)).._purgeExpired();
 
   @override
   List<String> get tableNames => const ['services_items'];
@@ -50,14 +43,10 @@ final class ServicesTables extends db.ModuleDatabase {
   void _purgeExpired() {}
 
   /// The table of [TaskRow].
-  late final db.TableClient<
-    TaskRow,
-    TaskId,
-    TaskRowWhere,
-    TaskRowUpdates,
-    TaskRowDraft
-  >
-  items = db.TableClient(database: this, shape: _taskRowShape);
+  late final db.TableClient<TaskRow, TaskId, TaskRowWhere, TaskRowUpdates, TaskRowDraft> items = db.TableClient(
+    database: this,
+    shape: _taskRowShape,
+  );
 }
 
 /// The name and the migrations of the module.
@@ -77,28 +66,12 @@ final class _ServicesModule extends db.DatabaseModule {
 }
 
 /// The shape of the table of [TaskRow].
-const db.TableShape<TaskRow, TaskId, TaskRowWhere, TaskRowUpdates, TaskRowDraft>
-_taskRowShape = db.TableShape(
+const db.TableShape<TaskRow, TaskId, TaskRowWhere, TaskRowUpdates, TaskRowDraft> _taskRowShape = db.TableShape(
   name: 'services_items',
-  columns: [
-    'id',
-    'title',
-    'cost_minor_units',
-    'cost_currency',
-    'is_done',
-    'created_at',
-    'updated_at',
-  ],
+  columns: ['id', 'title', 'cost_minor_units', 'cost_currency', 'is_done', 'created_at', 'updated_at'],
   key: 'id',
   keyGeneration: db.KeyGeneration.autoIncrement,
-  draftColumns: [
-    'title',
-    'cost_minor_units',
-    'cost_currency',
-    'is_done',
-    'created_at',
-    'updated_at',
-  ],
+  draftColumns: ['title', 'cost_minor_units', 'cost_currency', 'is_done', 'created_at', 'updated_at'],
   fields: {
     'id': 'id',
     'title': 'title',
@@ -228,8 +201,7 @@ base class TaskRowColumns<R extends Object> extends db.Columns<R> {
 }
 
 /// The typed columns of the table of [TaskRow], to write the conditions of a query.
-final class TaskRowWhere extends TaskRowColumns<TaskRowWhere>
-    with db.Where<TaskRowWhere> {
+final class TaskRowWhere extends TaskRowColumns<TaskRowWhere> with db.Where<TaskRowWhere> {
   /// The columns of the table called [alias] in the query.
   TaskRowWhere(String alias) : super(db.ColumnScope(alias));
 
@@ -246,28 +218,22 @@ final class TaskRowUpdates extends db.Updates<TaskRowUpdates> {
   TaskRowUpdates title(String value) => assign(name: 'title', value: value);
 
   /// Sets [TaskRow.costMinorUnits] to [value].
-  TaskRowUpdates costMinorUnits(int value) =>
-      assign(name: 'cost_minor_units', value: value);
+  TaskRowUpdates costMinorUnits(int value) => assign(name: 'cost_minor_units', value: value);
 
   /// Adds [by] to [TaskRow.costMinorUnits] in the database.
-  TaskRowUpdates incrementCostMinorUnits(int by) =>
-      increase(name: 'cost_minor_units', delta: by);
+  TaskRowUpdates incrementCostMinorUnits(int by) => increase(name: 'cost_minor_units', delta: by);
 
   /// Sets [TaskRow.costCurrency] to [value].
-  TaskRowUpdates costCurrency(String value) =>
-      assign(name: 'cost_currency', value: value);
+  TaskRowUpdates costCurrency(String value) => assign(name: 'cost_currency', value: value);
 
   /// Sets [TaskRow.isDone] to [value].
-  TaskRowUpdates isDone(bool value) =>
-      assign(name: 'is_done', value: db.SqlValues.boolean(value));
+  TaskRowUpdates isDone(bool value) => assign(name: 'is_done', value: db.SqlValues.boolean(value));
 
   /// Sets [TaskRow.createdAt] to [value].
-  TaskRowUpdates createdAt(DateTime value) =>
-      assign(name: 'created_at', value: db.SqlValues.dateTime(value));
+  TaskRowUpdates createdAt(DateTime value) => assign(name: 'created_at', value: db.SqlValues.dateTime(value));
 
   /// Sets [TaskRow.updatedAt] to [value].
-  TaskRowUpdates updatedAt(DateTime value) =>
-      assign(name: 'updated_at', value: db.SqlValues.dateTime(value));
+  TaskRowUpdates updatedAt(DateTime value) => assign(name: 'updated_at', value: db.SqlValues.dateTime(value));
 }
 
 /// A new [TaskRow], before the table gives its id: what an insert takes.

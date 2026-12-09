@@ -45,10 +45,7 @@ void main() {
       name: 'fiber_app',
       paths: <String, String>{'fiber_log': '../../packages/core/log'},
     ),
-    'example/app/pubspec.yaml': pubspec(
-      name: 'app',
-      paths: <String, String>{'fiber_app': '../../fiber/app'},
-    ),
+    'example/app/pubspec.yaml': pubspec(name: 'app', paths: <String, String>{'fiber_app': '../../fiber/app'}),
     'fiber/services/pubspec.yaml': pubspec(
       name: 'fiber_services',
       paths: <String, String>{'fiber_log': '../../packages/core/log'},
@@ -68,10 +65,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/services/pubspec.yaml': pubspec(
-        name: 'fiber_services',
-        paths: <String, String>{'fiber_app': '../app'},
-      ),
+      'fiber/services/pubspec.yaml': pubspec(name: 'fiber_services', paths: <String, String>{'fiber_app': '../app'}),
     };
 
     // Act
@@ -104,9 +98,7 @@ void main() {
         name: 'insights_example',
         paths: <String, String>{'fiber_app': '../../../../fiber/app'},
       ),
-      'packages/services/insights/pubspec.yaml': pubspec(
-        name: 'fiber_insights',
-      ),
+      'packages/services/insights/pubspec.yaml': pubspec(name: 'fiber_insights'),
     };
 
     // Act
@@ -167,11 +159,6 @@ void main() {
     final findings = run(files);
 
     // Assert
-    expect(
-      findings.single,
-      startsWith(
-        'example/services/pubspec.yaml: dependencies declares fiber_app,',
-      ),
-    );
+    expect(findings.single, startsWith('example/services/pubspec.yaml: dependencies declares fiber_app,'));
   });
 }

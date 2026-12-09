@@ -59,10 +59,7 @@ void main() {
   Map<String, String> raised(String version) => <String, String>{
     'fiber_app/pubspec.yaml': pubspec(name: 'fiber_app', version: version),
     'fiber_app/CHANGELOG.md': '## $version\n\n- Fix.\n\n## 1.0.0\n',
-    'fiber_services/pubspec.yaml': pubspec(
-      name: 'fiber_services',
-      version: version,
-    ),
+    'fiber_services/pubspec.yaml': pubspec(name: 'fiber_services', version: version),
     'fiber_services/CHANGELOG.md': '## $version\n\n- Cache.\n\n## 1.0.0\n',
     'cli/pubspec.yaml': pubspec(name: 'fiber_cli', version: version),
     'cli/CHANGELOG.md': '## $version\n\n- Doctor.\n\n## 1.0.0\n',
@@ -144,10 +141,7 @@ void main() {
     final fixture = released();
     final base = fixture.commit('Nothing');
     fixture
-      ..write(<String, String>{
-        ...raised('1.1.0'),
-        'fiber_services/CHANGELOG.md': '## 1.0.0\n',
-      })
+      ..write(<String, String>{...raised('1.1.0'), 'fiber_services/CHANGELOG.md': '## 1.0.0\n'})
       ..commit('Raise without notes');
 
     // Act
@@ -157,11 +151,9 @@ void main() {
     expect(result.action, ReleaseAction.missingNotes);
     expect(
       result.notes,
-      isA<MissingReleaseNotes>().having(
-        (missing) => missing.changelogPaths,
-        'changelogPaths',
-        <String>['fiber_services/CHANGELOG.md'],
-      ),
+      isA<MissingReleaseNotes>().having((missing) => missing.changelogPaths, 'changelogPaths', <String>[
+        'fiber_services/CHANGELOG.md',
+      ]),
     );
   });
 

@@ -33,8 +33,7 @@ import 'package:services/services.dart';
 final class FakeSyncService implements SyncService {
   SyncResult nextResult;
   int syncs = 0;
-  final ObservableObjectOrNull<DateTime> _lastSyncedAt =
-      ObservableObjectOrNull<DateTime>();
+  final ObservableObjectOrNull<DateTime> _lastSyncedAt = ObservableObjectOrNull<DateTime>();
   final ObservableBoolean _isSyncing = ObservableBoolean();
   final ObservableBoolean _syncOnMeteredNetwork = ObservableBoolean();
 
@@ -47,8 +46,7 @@ final class FakeSyncService implements SyncService {
   Observable<bool> get isSyncing => _isSyncing.asObservable();
 
   @override
-  Observable<bool> get syncOnMeteredNetwork =>
-      _syncOnMeteredNetwork.asObservable();
+  Observable<bool> get syncOnMeteredNetwork => _syncOnMeteredNetwork.asObservable();
 
   @override
   Future<SyncResult> sync() async {
@@ -61,6 +59,5 @@ final class FakeSyncService implements SyncService {
   }
 
   @override
-  Future<void> setSyncOnMeteredNetwork(bool isAllowed) async =>
-      _syncOnMeteredNetwork.value = isAllowed;
+  Future<void> setSyncOnMeteredNetwork(bool isAllowed) async => _syncOnMeteredNetwork.value = isAllowed;
 }

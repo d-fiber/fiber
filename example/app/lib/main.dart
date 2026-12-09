@@ -44,9 +44,7 @@ FiberApp app() {
   return FiberApp(
     router: router(),
     title: () => S.common.tasks,
-    localization: const FiberLocalization(
-      delegates: GlobalMaterialLocalizations.delegates,
-    ),
+    localization: const FiberLocalization(delegates: GlobalMaterialLocalizations.delegates),
     builder: (_, child) {
       return Theme(data: _theme, child: child ?? const SizedBox());
     },

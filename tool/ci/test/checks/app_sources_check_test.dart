@@ -47,8 +47,7 @@ void main() {
     '$src/values/format/cldr/by_style.dart': 'final class ByStyle {}\n',
     '$src/tooling/format/writing/locales_file.dart':
         "import 'package:fiber_app/src/values/format/cldr/by_style.dart';\n",
-    'fiber/app/lints/lib/src/assets/tree/reading/deep/folder.dart':
-        'final class Folder {}\n',
+    'fiber/app/lints/lib/src/assets/tree/reading/deep/folder.dart': 'final class Folder {}\n',
   };
 
   test('the families, run_app.dart and three levels pass', () {
@@ -73,9 +72,7 @@ void main() {
     // Assert
     expect(findings, <Matcher>[
       startsWith('$src/helpers.dart: a file directly in $src:'),
-      startsWith(
-        '$src/provider/provider.dart: provider is not a family of $src:',
-      ),
+      startsWith('$src/provider/provider.dart: provider is not a family of $src:'),
     ]);
   });
 
@@ -83,23 +80,19 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...layout,
-      '$src/values/format/time/dates/date_helper.dart':
-          'final class DateHelper {}\n',
+      '$src/values/format/time/dates/date_helper.dart': 'final class DateHelper {}\n',
     };
 
     // Act
     final findings = run(files);
 
     // Assert
-    expect(findings, <Matcher>[
-      startsWith('$src/values/format/time/dates/date_helper.dart: 4 folders'),
-    ]);
+    expect(findings, <Matcher>[startsWith('$src/values/format/time/dates/date_helper.dart: 4 folders')]);
   });
 
   test('a runtime file that imports tooling fails, in any form', () {
     // Arrange
-    const writer =
-        'package:fiber_app/src/tooling/format/writing/locales_file.dart';
+    const writer = 'package:fiber_app/src/tooling/format/writing/locales_file.dart';
     final files = <String, String>{
       ...layout,
       '$src/values/format/format.dart':

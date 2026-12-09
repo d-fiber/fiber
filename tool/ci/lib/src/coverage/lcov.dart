@@ -39,11 +39,7 @@ final class FileCoverage {
   final int hit;
 
   /// The coverage of [path]: [hit] of its [found] lines ran.
-  const FileCoverage({
-    required this.path,
-    required this.found,
-    required this.hit,
-  });
+  const FileCoverage({required this.path, required this.found, required this.hit});
 
   /// [path] from its `lib/` folder, the same whichever command wrote the
   /// report.
@@ -132,8 +128,7 @@ final class LcovReport {
         '${percent.toStringAsFixed(1)} % of the lines '
         '($hit of $found, ${files.length} files).',
       );
-    final sorted = files.where((file) => file.found > 0).toList()
-      ..sort((a, b) => a.percent.compareTo(b.percent));
+    final sorted = files.where((file) => file.found > 0).toList()..sort((a, b) => a.percent.compareTo(b.percent));
     if (sorted.isEmpty) return buffer.toString();
     buffer
       ..writeln()

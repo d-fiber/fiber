@@ -48,16 +48,10 @@ void main() {
 
   final repository = <String, String>{
     'packages/core/parity/pubspec.yaml': pubspec(name: 'fiber_parity'),
-    'packages/core/log/pubspec.yaml': pubspec(
-      name: 'fiber_log',
-      extra: '  sqlite3: ^3.9.2\n',
-    ),
+    'packages/core/log/pubspec.yaml': pubspec(name: 'fiber_log', extra: '  sqlite3: ^3.9.2\n'),
     'fiber/app/pubspec.yaml': pubspec(
       name: 'fiber_app',
-      paths: <String, String>{
-        'fiber_app_lints': 'lints',
-        'fiber_log': '../../packages/core/log',
-      },
+      paths: <String, String>{'fiber_app_lints': 'lints', 'fiber_log': '../../packages/core/log'},
       extra: '  flutter:\n    sdk: flutter\n',
     ),
     'fiber/app/lints/pubspec.yaml': pubspec(
@@ -172,18 +166,13 @@ void main() {
       ..createSync(recursive: true)
       ..writeAsStringSync('void main() {}\n');
     fixture.write(<String, String>{
-      'fiber/app/lints/.dart_tool/package_config.json': jsonEncode(
-        <String, Object>{
-          'configVersion': 2,
-          'packages': <Map<String, String>>[
-            <String, String>{
-              'name': 'native_thing',
-              'rootUri': Uri.directory(hosted.path).toString(),
-            },
-            <String, String>{'name': 'fiber_app_lints', 'rootUri': '../'},
-          ],
-        },
-      ),
+      'fiber/app/lints/.dart_tool/package_config.json': jsonEncode(<String, Object>{
+        'configVersion': 2,
+        'packages': <Map<String, String>>[
+          <String, String>{'name': 'native_thing', 'rootUri': Uri.directory(hosted.path).toString()},
+          <String, String>{'name': 'fiber_app_lints', 'rootUri': '../'},
+        ],
+      }),
     });
 
     // Act
@@ -203,17 +192,12 @@ void main() {
     // Arrange
     final fixture = FixtureRepository.create(repository)
       ..write(<String, String>{
-        'fiber/app/lints/.dart_tool/package_config.json': jsonEncode(
-          <String, Object>{
-            'configVersion': 2,
-            'packages': <Map<String, String>>[
-              <String, String>{
-                'name': 'sky_engine',
-                'rootUri': 'file:///flutter/bin/cache/pkg/sky_engine/',
-              },
-            ],
-          },
-        ),
+        'fiber/app/lints/.dart_tool/package_config.json': jsonEncode(<String, Object>{
+          'configVersion': 2,
+          'packages': <Map<String, String>>[
+            <String, String>{'name': 'sky_engine', 'rootUri': 'file:///flutter/bin/cache/pkg/sky_engine/'},
+          ],
+        }),
       });
 
     // Act

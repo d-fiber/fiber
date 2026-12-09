@@ -73,14 +73,11 @@ final class ServicesAppCheck implements RepositoryCheck {
   List<Finding> run(Repository repository) => <Finding>[
     for (final package in workspace.packages)
       if (_isServicesSide(package))
-        for (final pubspec in <Pubspec>[package.pubspec, ?package.example])
-          ..._declarations(pubspec),
+        for (final pubspec in <Pubspec>[package.pubspec, ?package.example]) ..._declarations(pubspec),
   ];
 
-  static bool _isServicesSide(Package package) => servicesSide.any(
-    (directory) =>
-        package.path == directory || package.path.startsWith('$directory/'),
-  );
+  static bool _isServicesSide(Package package) =>
+      servicesSide.any((directory) => package.path == directory || package.path.startsWith('$directory/'));
 
   List<Finding> _declarations(Pubspec pubspec) => <Finding>[
     for (final dependency in pubspec.dependencies)

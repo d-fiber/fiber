@@ -19,8 +19,7 @@ import 'package:fiber_services/fiber_services.dart'
         ServicesNotInitializedError;
 import 'package:fiber_services/src/service/scope/service_scope.dart'
     show CreatedService, ServiceDispose, ServiceScope, ServiceSlot;
-import 'package:fiber_services/src/service/startup/services_startup.dart'
-    show ServicesStartup;
+import 'package:fiber_services/src/service/startup/services_startup.dart' show ServicesStartup;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:services/src/analytics/analytics_service.dart';
 import 'package:services/src/clock/clock_service.dart';
@@ -39,8 +38,7 @@ import 'package:services/src/tasks/task_service_impl.dart';
 abstract final class Services {
   static final ServiceScope _scope = ServiceScope();
 
-  static final ServiceSlot<AnalyticsService> _analyticsAnalytics = _scope
-      .slot();
+  static final ServiceSlot<AnalyticsService> _analyticsAnalytics = _scope.slot();
   static final ServiceSlot<ClockService> _clockClock = _scope.slot();
   static final ServiceSlot<TaskService> _tasksTask = _scope.slot();
   static final ServiceSlot<SyncService> _cloudSync = _scope.slot();
@@ -75,20 +73,10 @@ abstract final class Services {
     final $analyticsAnalytics = AnalyticsService();
     final $clockClock = SystemClockService();
     _clockClock.set(service: $clockClock);
-    await _analyticsAnalytics.start(
-      service: $analyticsAnalytics,
-      init: $analyticsAnalytics.init,
-    );
+    await _analyticsAnalytics.start(service: $analyticsAnalytics, init: $analyticsAnalytics.init);
     final $tasksTask = TaskServiceImpl(_clockClock.service);
-    await _tasksTask.start(
-      service: $tasksTask,
-      init: $tasksTask.init,
-      dispose: $tasksTask.dispose,
-    );
-    final $cloudSync = SyncServiceImpl(
-      tasks: _tasksTask.service,
-      clock: _clockClock.service,
-    );
+    await _tasksTask.start(service: $tasksTask, init: $tasksTask.init, dispose: $tasksTask.dispose);
+    final $cloudSync = SyncServiceImpl(tasks: _tasksTask.service, clock: _clockClock.service);
     _cloudSync.set(service: $cloudSync, dispose: $cloudSync.dispose);
   }
 
@@ -130,15 +118,9 @@ abstract final class Services {
   /// Throws a [ServiceNotRegistrableError] when no service is read as [T],
   /// and a [ServiceAlreadyRegisteredError] when the service read as [T] is
   /// already there.
-  static void register<T extends Object>({
-    required T service,
-    ServiceDispose? dispose,
-  }) {
+  static void register<T extends Object>({required T service, ServiceDispose? dispose}) {
     if (T == AnalyticsService) {
-      _analyticsAnalytics.set(
-        service: service as AnalyticsService,
-        dispose: dispose,
-      );
+      _analyticsAnalytics.set(service: service as AnalyticsService, dispose: dispose);
       return;
     }
     if (T == ClockService) {

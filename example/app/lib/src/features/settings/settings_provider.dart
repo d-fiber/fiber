@@ -49,11 +49,7 @@ final class SettingsState {
   bool syncOnMeteredNetwork;
   SyncResult? lastResult;
 
-  SettingsState({
-    required this._lastSyncedAt,
-    required this._isSyncing,
-    required this.syncOnMeteredNetwork,
-  });
+  SettingsState({required this._lastSyncedAt, required this._isSyncing, required this.syncOnMeteredNetwork});
 }
 
 final class SettingsProvider extends ProviderNotifier<SettingsState> {
@@ -74,8 +70,7 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
 
   Future<void> Function()? get onSyncNow => state._isSyncing ? null : _syncNow;
 
-  Future<void> setSyncOnMeteredNetwork(bool isAllowed) =>
-      _sync.setSyncOnMeteredNetwork(isAllowed);
+  Future<void> setSyncOnMeteredNetwork(bool isAllowed) => _sync.setSyncOnMeteredNetwork(isAllowed);
 
   Future<void> _syncNow() async {
     final result = await _sync.sync();
@@ -112,8 +107,6 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
 extension SettingsStateExtension on SettingsState {
   String get lastSyncedText {
     final at = _lastSyncedAt;
-    return at == null
-        ? S.settings.neverSynced
-        : '${S.settings.lastSynced}: ${Format.date.dateTime(at.toLocal())}';
+    return at == null ? S.settings.neverSynced : '${S.settings.lastSynced}: ${Format.date.dateTime(at.toLocal())}';
   }
 }

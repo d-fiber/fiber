@@ -36,15 +36,9 @@ void main() {
   final repository = Repository.locate();
   final yamlFiles = repository
       .files()
-      .where(
-        (path) =>
-            path.startsWith('.github/') &&
-            (path.endsWith('.yaml') || path.endsWith('.yml')),
-      )
+      .where((path) => path.startsWith('.github/') && (path.endsWith('.yaml') || path.endsWith('.yml')))
       .toList();
-  final workflows = yamlFiles
-      .where((path) => path.startsWith('.github/workflows/'))
-      .toList();
+  final workflows = yamlFiles.where((path) => path.startsWith('.github/workflows/')).toList();
 
   YamlMap load(String path) => loadYaml(repository.read(path)) as YamlMap;
 
@@ -92,11 +86,7 @@ void main() {
       for (final entry in jobs.entries) {
         final job = entry.value as YamlMap;
         expect(job['runs-on'], isNotNull, reason: '${entry.key} has a runner');
-        expect(
-          job.containsKey('permissions'),
-          isTrue,
-          reason: '${entry.key} declares its permissions',
-        );
+        expect(job.containsKey('permissions'), isTrue, reason: '${entry.key} declares its permissions');
       }
     });
 
@@ -108,9 +98,7 @@ void main() {
       ).allMatches(repository.read(path)).map((match) => match.group(1)!);
 
       // Act
-      final unpinned = uses.where(
-        (action) => !action.startsWith('./') && !action.contains('@'),
-      );
+      final unpinned = uses.where((action) => !action.startsWith('./') && !action.contains('@'));
 
       // Assert
       expect(unpinned, isEmpty);
@@ -147,23 +135,12 @@ void main() {
 
     // Act
     final job = (workflow['jobs'] as YamlMap)['executables'] as YamlMap;
-    final include =
-        ((job['strategy'] as YamlMap)['matrix'] as YamlMap)['include']
-            as YamlList;
-    final runners = <Object?>[
-      for (final entry in include) (entry as YamlMap)['os'],
-    ];
+    final include = ((job['strategy'] as YamlMap)['matrix'] as YamlMap)['include'] as YamlList;
+    final runners = <Object?>[for (final entry in include) (entry as YamlMap)['os']];
 
     // Assert
-    expect(runners, <String>[
-      'ubuntu-latest',
-      'macos-latest',
-      'windows-latest',
-    ]);
-    expect(
-      repository.read('.github/workflows/release.yaml'),
-      contains('dart compile exe bin/fiber.dart'),
-    );
+    expect(runners, <String>['ubuntu-latest', 'macos-latest', 'windows-latest']);
+    expect(repository.read('.github/workflows/release.yaml'), contains('dart compile exe bin/fiber.dart'));
   });
 
   test('a new version of fiber_cli starts the release workflow', () {
