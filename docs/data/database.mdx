@@ -3,8 +3,6 @@ title: "database"
 description: "One encrypted SQLite database for the whole app, shared by every package that stores data."
 ---
 
-{/* Generated from packages/database/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
-
 One encrypted SQLite database for the whole app, shared by every package that stores data.
 
 You describe your tables as plain Dart classes marked `@Table`, and the builder writes their typed tables and their migrations, so you never write SQL. Every query is synchronous. The key never leaves the device, so a lost key means lost data: the database moves the unreadable file aside and starts empty. On the web, the database is not encrypted.

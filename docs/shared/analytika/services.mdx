@@ -3,8 +3,6 @@ title: "Services"
 description: "Local analytics of how people use a Flutter app: launches, sessions, screens, taps and your own typed events, kept encrypted on the device and read back as typed reports."
 ---
 
-{/* Generated from packages/shared/analytika/services/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
-
 Local analytics of how people use a Flutter app: launches, sessions, screens, taps and your own typed events, kept encrypted on the device and read back as typed reports.
 
 Everything is recorded from the moment `Analytika.initialize()` runs, with no consent to ask and nothing to configure, and nothing leaves the device unless you send it: the package has no network code and no tracking id. In a Fiber project you don't add it yourself: `fiber_services` depends on it, exports `Analytika` and gives every service an `analytika` getter. The screens, taps and scrolls are recorded on the app side by `fiber_analytika_app`, which `fiber_app` brings, and written into the sessions this package records; this package never sees a widget.
@@ -132,7 +130,7 @@ for (final section in Analytika.screens.sections(const ScreenName('/')).value) {
 
 **Context.** Each session and each visit keeps the `AnalytikaContext` it happened in: the `DeviceClass` worked out from the view size, orientation, dark mode, text scale, locale, accessibility settings, network kind and low battery.
 
-What the app side names, and its edge cases, are in the README of [fiber_analytika_app](/shared/analytika/app).
+What the app side names, and its edge cases, are on the page of [fiber_analytika_app](/shared/analytika/app).
 
 ## Reading it back
 

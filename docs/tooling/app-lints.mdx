@@ -3,8 +3,6 @@ title: "fiber_app_lints"
 description: "The analyzer plugin of fiber_app: the rules of the app side of a Fiber project and those of provider, with their quick fixes."
 ---
 
-{/* Generated from fiber/app/lints/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
-
 The analyzer plugin of [fiber_app](/app): the rules of the app side of a Fiber project and those of provider, with their quick fixes.
 
 You never declare this package. `fiber_app` depends on it, and `include: package:fiber_app/lints.yaml` turns it on, so `dart analyze` and your editor point at a broken rule while you type. The rules of a Fiber app only run in a package that lists `fiber_app` under `dependencies`; they never look at the tests or the generated files. The rules about provider run wherever the plugin does.

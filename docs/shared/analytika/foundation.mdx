@@ -3,8 +3,6 @@ title: "Foundation"
 description: "The tables, the DAOs and the shared values that keep the analytics of a Fiber app on the device."
 ---
 
-{/* Generated from packages/shared/analytika/foundation/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
-
 The tables, the DAOs and the shared values that keep the analytics of a Fiber app on the device.
 
 It is the part both sides of the analytics build on: `fiber_analytika_app` writes the visits of the screens through it, and `fiber_analytika_services` records the sessions and reads, sends and deletes everything through it. It knows rows, columns and SQL, never a widget, a captured tap or a report. In a Fiber project you don't add it yourself: `fiber_app` and `fiber_services` bring it, and export the values your code names. You use it directly when you work on one of the analytika packages or test them.

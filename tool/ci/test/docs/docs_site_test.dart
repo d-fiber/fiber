@@ -27,118 +27,100 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'dart:convert';
-
 import 'package:caleb_ci/src/docs/docs_site.dart';
 import 'package:test/test.dart';
 
-import '../support/sample_site.dart';
-
 void main() {
-  test('the home page and the routes that others continue are index files', () {
-    // Arrange
-    final files = <String>[for (final page in sampleSite.pages) sampleSite.fileOf(page)];
+  group('DocsSite.parse', () {
+    test('reads the routes of the sidebar, the tabs and the redirects', () {
+      // Arrange
+      const json = '''
+{
+  "name": "Sample",
+  "tabs": [{"id": "home", "title": "Home", "href": "/"}, {"id": "tools", "title": "Tools", "href": "/tools"}],
+  "sidebar": [
+    {"group": "Sample", "tab": "home", "pages": [{"title": "Introduction", "href": "/"}]},
+    {"group": "Tools", "tab": "tools", "pages": [{"title": "cli", "href": "/tools/cli"}]}
+  ],
+  "redirects": {"/tools": "/tools/cli"}
+}
+''';
 
-    // Act
-    final routes = <String>[for (final page in sampleSite.pages) page.route];
+      // Act
+      final site = DocsSite.parse(json);
 
-    // Assert
-    expect(routes, <String>['/', '/getting-started', '/app', '/app/provider', '/tools/cli']);
-    expect(files, <String>[
-      'docs/index.mdx',
-      'docs/getting-started.mdx',
-      'docs/app/index.mdx',
-      'docs/app/provider.mdx',
-      'docs/tools/cli.mdx',
-    ]);
+      // Assert
+      expect(site.routes, <String>['/', '/tools/cli']);
+      expect(site.tabs, <String>['/', '/tools']);
+      expect(site.redirects, <String, String>{'/tools': '/tools/cli'});
+    });
+
+    test('refuses a page of the sidebar without href', () {
+      // Arrange
+      const json = '{"sidebar": [{"group": "Sample", "pages": [{"title": "Introduction"}]}]}';
+
+      // Act
+      DocsSite parse() => DocsSite.parse(json);
+
+      // Assert
+      expect(parse, throwsFormatException);
+    });
+
+    test('refuses a text that is not a JSON object', () {
+      // Arrange
+      const json = '[]';
+
+      // Act
+      DocsSite parse() => DocsSite.parse(json);
+
+      // Assert
+      expect(parse, throwsFormatException);
+    });
   });
 
-  test('a source is linked to the page that holds all of it', () {
-    // Arrange
-    const source = 'README.md';
+  group('the files of a route', () {
+    test('the home page is the index of docs/', () {
+      // Arrange
+      const route = '/';
 
-    // Act
-    final page = sampleSite.pageOf(source);
+      // Act
+      final files = DocsSite.filesOf(route);
 
-    // Assert
-    expect(page?.route, '/');
-    expect(sampleSite.pageOf('missing.md'), isNull);
+      // Assert
+      expect(files, <String>['docs/index.mdx']);
+    });
+
+    test('another route is its own file or the index of its folder', () {
+      // Arrange
+      const route = '/app';
+
+      // Act
+      final files = DocsSite.filesOf(route);
+
+      // Assert
+      expect(files, <String>['docs/app.mdx', 'docs/app/index.mdx']);
+    });
+
+    test('a file gives back its route', () {
+      // Arrange
+      const files = <String>['docs/index.mdx', 'docs/app/index.mdx', 'docs/app/provider.mdx', 'docs/logo.png'];
+
+      // Act
+      final routes = files.map(DocsSite.routeOf).toList();
+
+      // Assert
+      expect(routes, <String?>['/', '/app', '/app/provider', null]);
+    });
   });
 
-  test('the sidebar lists the groups and the pages in order, each group in its tab', () {
+  test('a route opens when it is a page or a redirect', () {
     // Arrange
-    final config = jsonDecode(sampleSite.config) as Map<String, Object?>;
+    const site = DocsSite(routes: <String>['/tools/cli'], redirects: <String, String>{'/tools': '/tools/cli'});
 
     // Act
-    final sidebar = config['sidebar']! as List<Object?>;
+    final opened = <bool>[site.opens('/tools/cli'), site.opens('/tools'), site.opens('/app')];
 
     // Assert
-    expect(
-      jsonEncode(sidebar),
-      jsonEncode(<Object>[
-        <String, Object>{
-          'group': 'Start',
-          'tab': 'home',
-          'pages': <Object>[
-            <String, String>{'title': 'Introduction', 'href': '/'},
-            <String, String>{'title': 'Getting started', 'href': '/getting-started'},
-          ],
-        },
-        <String, Object>{
-          'group': 'Guides',
-          'tab': 'app',
-          'pages': <Object>[
-            <String, String>{'title': 'Overview', 'href': '/app'},
-            <String, String>{'title': 'provider', 'href': '/app/provider'},
-          ],
-        },
-        <String, Object>{
-          'group': 'Command line',
-          'tab': 'tools',
-          'pages': <Object>[
-            <String, String>{'title': 'fiber', 'href': '/tools/cli'},
-          ],
-        },
-      ]),
-    );
-  });
-
-  test('the tabs keep their order, and a tab without its own page redirects to its first page', () {
-    // Arrange
-    final config = jsonDecode(sampleSite.config) as Map<String, Object?>;
-
-    // Act
-    final tabs = <Object?>[for (final tab in config['tabs']! as List<Object?>) (tab! as Map<String, Object?>)['href']];
-
-    // Assert
-    expect(tabs, <String>['/', '/app', '/tools']);
-    expect(config['redirects'], <String, String>{'/tools': '/tools/cli'});
-    expect(config['name'], 'Sample');
-  });
-
-  test('a link to the repository points at the branch on GitHub', () {
-    // Arrange
-    const path = 'example/lib';
-
-    // Act
-    final folder = sampleSite.githubUrl(path, folder: true);
-    final file = sampleSite.githubUrl('$path/main.dart', folder: false);
-
-    // Assert
-    expect(folder, 'https://github.com/acme/sample/tree/main/example/lib');
-    expect(file, 'https://github.com/acme/sample/blob/main/example/lib/main.dart');
-  });
-
-  test('the config is JSON that ends with a line break', () {
-    // Arrange
-    final config = sampleSite.config;
-
-    // Act
-    final lastCharacter = config.substring(config.length - 1);
-
-    // Assert
-    expect(lastCharacter, '\n');
-    expect(() => jsonDecode(config), returnsNormally);
-    expect(DocsSite.configPath, 'docs.json');
+    expect(opened, <bool>[true, true, false]);
   });
 }

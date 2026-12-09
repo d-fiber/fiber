@@ -3,11 +3,9 @@ title: "fiber_lint_foundation"
 description: "The lint rules that hold on both sides of a Fiber project, with their quick fixes and the engine that applies them to a whole package."
 ---
 
-{/* Generated from packages/lint/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
-
 The lint rules that hold on both sides of a Fiber project, with their quick fixes and the engine that applies them to a whole package.
 
-It is not a plugin of its own, and you never add it to a project. The two analyzer plugins of Fiber, `fiber_app_lints` ([fiber/app/doc/lints.md](/app/lints)) and `fiber_services_lints` ([fiber/services/lints](/tooling/services-lints)), register its rules next to their own, so a project gets them through `fiber_app` and `fiber_services`. In the app, they run only in a package that depends on `fiber_app`. The package is pure Dart, as the analysis server needs to compile a plugin.
+It is not a plugin of its own, and you never add it to a project. The two analyzer plugins of Fiber, `fiber_app_lints` ([lints guide](/app/lints)) and `fiber_services_lints` ([fiber_services_lints](/tooling/services-lints)), register its rules next to their own, so a project gets them through `fiber_app` and `fiber_services`. In the app, they run only in a package that depends on `fiber_app`. The package is pure Dart, as the analysis server needs to compile a plugin.
 
 ## Usage
 

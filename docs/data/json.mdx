@@ -3,8 +3,6 @@ title: "json"
 description: "Models that read and write themselves as JSON, with errors that name the key at fault."
 ---
 
-{/* Generated from packages/core/json/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
-
 Models that read and write themselves as JSON, with errors that name the key at fault.
 
 You annotate a class with `@Json()`, and a builder writes its `fromJson` and `toJson`. When a server sends something that doesn't fit, you get a `JsonException` that says exactly where: `tasks[2].due_at: expected a date written as text, found 42 (int)`. The package reads what `jsonDecode` gives and writes what `jsonEncode` takes; it doesn't parse text itself. Generic models such as `Page<T>` aren't written yet. It is pure Dart and runs the same on the VM and on the web.

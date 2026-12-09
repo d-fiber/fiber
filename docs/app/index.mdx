@@ -3,8 +3,6 @@ title: "Overview"
 description: "The widget side of a Fiber app in one dependency: screens and their state, routes, texts, assets, dates and prices, the analytics of the screens, and the tools that generate, check and test them."
 ---
 
-{/* Generated from fiber/app/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
-
 The widget side of a Fiber app in one dependency: screens and their state, routes, texts, assets, dates and prices, the analytics of the screens, and the tools that generate, check and test them.
 
 Your app imports `package:fiber_app/fiber_app.dart` and nothing else, not even `package:flutter`: the lints report any other import in `lib/`. `fiber_app` never starts your services. It always comes with its sibling, [fiber_services](/services), and `main` starts the services before the app. It draws nothing either: the root widget behaves like the system it runs on and leaves the look to your screens.

@@ -3,8 +3,6 @@ title: "service_core"
 description: "service_core, the core of fiber_services, creates the services of your app from their classes."
 ---
 
-{/* Generated from fiber/services/doc/service_core.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
-
 service_core, the core of `fiber_services`, creates the services of your app from their classes. You write each service as a class annotated with `@Service()`, run `dart run fiber_services:build`, and read it from anywhere with a typed getter such as `Services.app.localization`. The builder works out the order the services have to be created in, awaits what they need to prepare, and gives you one call to start everything: `FiberServices.initialize()`.
 
 ## Why
@@ -1116,7 +1114,7 @@ final level = Daemon.instance.battery.map((battery) => battery?.level);
 
 ### Words
 
-The code and this README use these words, each with one meaning:
+The code and this page use these words, each with one meaning:
 
 | Word | Meaning |
 | --- | --- |
@@ -1276,7 +1274,7 @@ import 'package:fiber_services/fiber_services.dart';
 
 The jobs are saved in the encrypted database of the app (see [Storage](#storage)), so the
 pubspec of the app needs the `hooks` block described in the
-[database README](/data/database#encryption).
+[database page](/data/database#encryption).
 
 ### Getting started
 

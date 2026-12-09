@@ -3,8 +3,6 @@ title: "Services"
 description: "A store that lists, counts and deletes the media the app keeps from the network, kind by kind, for a storage screen or a cleanup job of the services."
 ---
 
-{/* Generated from packages/shared/network_media/services/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
-
 A store that lists, counts and deletes the media the app keeps from the network, kind by kind, for a storage screen or a cleanup job of the services.
 
 The app stores its images by itself, with `fiber_network_media_app`, and keeps them under its own budget; this package gives the services the rest: how much room each kind takes, which media are kept, and the deletions on demand. It reads the same table and the same folders as the app, so what it deletes is gone for the app too, and it draws nothing. In a Fiber project you never add it: `fiber_services` exports `NetworkMediaStore`, `StoredMedia`, `MediaKind` and `MediaUsage`, and a screen reaches them through a service, never by importing the package.

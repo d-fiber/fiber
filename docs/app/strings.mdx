@@ -3,8 +3,6 @@ title: "strings"
 description: "The strings of fiber_app turn one CSV file of translations into typed Dart getters."
 ---
 
-{/* Generated from fiber/app/doc/strings.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
-
 The strings of `fiber_app` turn one CSV file of translations into typed Dart getters. You
 keep every string of your app in a spreadsheet, one row per string and one
 column per language, and one command writes a class `S` you use like this:
@@ -45,7 +43,7 @@ pubspec. The commands run under the names of `fiber_app`:
 | `dart run fiber_app:strings_clean` | Removes their rows, after asking |
 | `dart run fiber_app:strings_common` | Moves the texts written on several rows to `common` |
 
-The [fiber_app README](/app) shows the whole setup.
+The [fiber_app overview](/app) shows the whole setup.
 
 The generated file only needs Flutter, and `fiber_app` when the app has
 it. Your app never imports the code of the commands.
@@ -456,7 +454,7 @@ which handle the plural forms of every language.
 
 ## How the code is organized
 
-The words below mean one thing each, in the code as in this README:
+The words below mean one thing each, in the code as on this page:
 
 | Word | Meaning |
 | --- | --- |

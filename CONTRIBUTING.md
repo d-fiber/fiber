@@ -21,6 +21,29 @@ the maintainer, and only the maintainer merges.
 Contributors without write access work from a fork: push the branch there and open the
 pull request from it.
 
+## Working on the repository
+
+The packages depend on each other through `path:`, and so does the example, so a change
+is seen everywhere at once. Fetch the dependencies in the package you work on, with
+`flutter pub get` or `dart pub get`, then run its checks.
+
+`tool/ci/bin/check_all.dart` runs every `tool/ci/bin/check_*.dart` script: the license
+header, no comments in YAML, JSON and native files, no records, versions that match
+their CHANGELOG, the rules of [Architecture](https://docs.page/d-fiber/fiber_flutter/architecture)
+and the docs site. Each script also runs alone from the root, such as
+`dart run tool/ci/bin/check_layers.dart`.
+
+The generated files are committed, and the CI fails when one is out of date. After a
+change to a generator or to the example, write them again:
+
+```sh
+(cd example/services && dart run fiber_services:build)
+(cd example/app && dart run fiber_app:strings lib/src/common/strings/strings.csv)
+(cd example/app && dart run fiber_app:assets && dart run fiber_app:build)
+```
+
+The services go first, since the screens read `Services`.
+
 ## Running the CI locally
 
 The CI runs on the Flutter version pinned as the default of `flutter-version` in
@@ -29,7 +52,7 @@ matches the CI:
 
 ```sh
 dart run tool/ci/bin/check_all.dart
-cd packages/core/parity && dart analyze . && dart test
+cd packages/core/parity && dart analyze --fatal-infos . && dart test
 ```
 
 Once a week, the CI also runs every package on the latest stable Flutter. When that run
@@ -40,25 +63,30 @@ then move the pin in `.github/actions/setup-flutter/action.yml`.
 
 [docs.page](https://use.docs.page) publishes the site from `docs.json` and `docs/` on
 `main`, at `https://docs.page/d-fiber/fiber_flutter`, and only serves public
-repositories: until this one is public, the site exists only as a local preview. Both
-are generated from the READMEs, the guides of `doc/` and `doc/architecture.md`, so never
-edit them by hand:
+repositories: until this one is public, the site exists only as a local preview.
 
-1. Edit the README or the guide itself.
-2. Write the site again from the root:
+The site is the documentation of Fiber. The README of a package only gives its pitch,
+its limits, a short example and a link to its page; `doc/internals.md` stays in the
+package, for the maintainers. To change the documentation:
+
+1. Edit the MDX pages of `docs/` directly. Each page starts with a frontmatter that has
+   a `title` and a `description`. Link another page by its route, such as
+   `/app/provider#testing`, and a file or a folder of the repository by its URL on
+   GitHub, such as `https://github.com/d-fiber/fiber_flutter/blob/main/example/app/lib/main.dart`.
+2. To add, move or remove a page, edit the `sidebar` of `docs.json` too: a route
+   `/app/provider` is the file `docs/app/provider.mdx`, or `docs/app/provider/index.mdx`
+   when other routes continue it. Its order there is the order of the site.
+3. Validate from the root:
 
    ```sh
-   dart run tool/ci/bin/generate_docs.dart
+   dart run tool/ci/bin/check_docs.dart
    ```
 
-3. Commit the source and the generated files together. `check_docs.dart`, run by
-   `check_all.dart` and by the CI, fails while `docs/` differs from what the generator
-   writes, or when a link of a source leads nowhere.
-
-The pages, their order, their tabs and their sidebar groups are the list of
-`tool/ci/lib/src/docs/fiber_docs.dart`: add a page there, then run the generator. A
-link between two sources becomes a link between their pages, and a link to any other
-file of the repository, such as an example or a `doc/internals.md`, opens it on GitHub.
+   It fails when a page of `docs.json` has no file or a file of `docs/` no entry, when a
+   tab or a redirect opens no page, when a frontmatter lacks its title or description,
+   and when a link of a page, or a link to the site from a README or a Dart comment,
+   opens no page, no heading or no file of the repository. `check_all.dart` and the CI
+   run it too.
 
 To preview the site before pushing, with Node.js installed, run from the root:
 
@@ -67,10 +95,10 @@ npx @docs.page/cli preview
 ```
 
 It opens `https://docs.page/preview` in the browser, which renders the local files and
-reloads when they change; run the generator again after each change to a source.
-`npx @docs.page/cli check --external-links off` checks the links of the generated pages.
-Once pushed, a branch is shown at `https://docs.page/d-fiber/fiber_flutter~<branch>`
-and a pull request at `https://docs.page/d-fiber/fiber_flutter~<number>`.
+reloads when they change. `npx @docs.page/cli check --external-links off` also checks
+the pages with the rules of docs.page. Once pushed, a branch is shown at
+`https://docs.page/d-fiber/fiber_flutter~<branch>` and a pull request at
+`https://docs.page/d-fiber/fiber_flutter~<number>`.
 
 ## Releasing
 

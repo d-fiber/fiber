@@ -31,11 +31,11 @@ import 'dart:io';
 
 import 'package:caleb_ci/src/checks/check_runner.dart';
 
-/// Checks that `docs.json` and `docs/` are what `generate_docs.dart` writes
-/// from the READMEs and the guides, and that no link of those leads nowhere.
+/// Checks the docs site written in `docs.json` and `docs/`: every page listed
+/// and present, with a title and a description, and every link opening a
+/// page, a heading or a file of the repository.
 ///
-/// Exits with 1 when a file is missing, out of date or not a page, after
-/// printing each one.
+/// Exits with 1 when something is wrong, after printing each finding.
 ///
 /// ```sh
 /// dart run bin/check_docs.dart

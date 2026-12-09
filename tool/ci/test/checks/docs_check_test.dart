@@ -28,82 +28,162 @@
 // in legal action.
 
 import 'package:caleb_ci/src/checks/docs_check.dart';
-import 'package:caleb_ci/src/docs/docs_build.dart';
+import 'package:caleb_ci/src/docs/docs_site.dart';
 import 'package:test/test.dart';
 
 import '../support/fixture_repository.dart';
-import '../support/sample_site.dart';
 
 void main() {
-  const check = DocsCheck(sampleSite);
+  const check = DocsCheck();
 
-  /// A repository holding the sources of the sample site and the files the
-  /// generator writes from them.
-  FixtureRepository generated() {
-    final fixture = FixtureRepository.create(sampleSiteFiles);
-    fixture.write(DocsBuild.of(site: sampleSite, repository: fixture.repository).files);
-    return fixture;
-  }
+  const config = '''
+{
+  "name": "Sample",
+  "tabs": [{"id": "home", "title": "Home", "href": "/"}, {"id": "tools", "title": "Tools", "href": "/tools"}],
+  "sidebar": [
+    {"group": "Sample", "tab": "home", "pages": [{"title": "Introduction", "href": "/"}]},
+    {"group": "Tools", "tab": "tools", "pages": [{"title": "cli", "href": "/tools/cli"}]}
+  ],
+  "redirects": {"/tools": "/tools/cli"}
+}
+''';
 
-  List<String> messages(FixtureRepository fixture) =>
-      check.run(fixture.repository).map((finding) => finding.toString()).toList();
+  String page({required String title, String body = ''}) =>
+      '---\ntitle: "$title"\ndescription: "The $title page."\n---\n\n$body';
 
-  test('the generated files pass', () {
+  /// A repository holding a valid site of two pages that link to each other,
+  /// to a file of the repository and to a folder.
+  Map<String, String> site() => <String, String>{
+    'docs.json': config,
+    'docs/index.mdx': page(
+      title: 'Introduction',
+      body:
+          '## Packages\n\n'
+          'Read [cli](/tools/cli#usage), the [tools](/tools), [the packages](#packages), '
+          'the [README](https://github.com/d-fiber/fiber_flutter/blob/main/cli/README.md), '
+          'the [example](https://github.com/d-fiber/fiber_flutter/tree/main/cli/example) and [Dart](https://dart.dev).\n',
+    ),
+    'docs/tools/cli.mdx': page(title: 'cli', body: '## Usage\n\nBack to [the introduction](/).\n'),
+    'cli/README.md': '# cli\n\nSee ${DocsSite.url}/tools/cli#usage.\n',
+    'cli/example/main.dart': 'void main() {}\n',
+  };
+
+  List<String> messages(Map<String, String> files) =>
+      check.run(FixtureRepository.create(files).repository).map((finding) => finding.toString()).toList();
+
+  test('a site whose pages are listed and whose links open something passes', () {
     // Arrange
-    final fixture = generated();
+    final files = site();
 
     // Act
-    final found = messages(fixture);
+    final found = messages(files);
 
     // Assert
     expect(found, isEmpty);
   });
 
-  test('a source changed without generating again is found', () {
+  test('a missing docs.json is found', () {
     // Arrange
-    final fixture = generated()..write(<String, String>{'app/doc/provider.md': '# provider\n\nNew text.\n'});
+    final files = site()..remove('docs.json');
 
     // Act
-    final found = messages(fixture);
+    final found = messages(files);
 
     // Assert
-    expect(found, <String>['docs/app/provider.mdx: is out of date: run `${DocsCheck.command}`.']);
+    expect(found, <String>['docs.json: is missing.']);
   });
 
-  test('a page never generated is found', () {
+  test('a docs.json that is not JSON is found', () {
     // Arrange
-    final fixture = FixtureRepository.create(sampleSiteFiles);
+    final files = site()..['docs.json'] = '{';
 
     // Act
-    final found = messages(fixture);
+    final found = messages(files);
 
     // Assert
-    expect(found, hasLength(6));
-    expect(found.first, 'docs.json: is missing: run `${DocsCheck.command}`.');
+    expect(found, hasLength(1));
+    expect(found.single, startsWith('docs.json: cannot be read:'));
   });
 
-  test('a file of docs/ that no page writes is found', () {
+  test('a page of the sidebar without its file is found', () {
     // Arrange
-    final fixture = generated()..write(<String, String>{'docs/old.mdx': '# old\n'});
+    final files = site()..remove('docs/tools/cli.mdx');
 
     // Act
-    final found = messages(fixture);
-
-    // Assert
-    expect(found, <String>['docs/old.mdx: is not a page of the site: run `${DocsCheck.command}` to remove it.']);
-  });
-
-  test('a link of a source that leads nowhere is found', () {
-    // Arrange
-    final fixture = generated()..write(<String, String>{'cli/README.md': '# cli\n\n[x](missing.md)\n'});
-
-    // Act
-    final found = messages(fixture);
+    final found = messages(files);
 
     // Assert
     expect(found, <String>[
-      'cli/README.md:3: links to missing.md, which is neither a page nor a repository file.',
-      'docs/tools/cli.mdx: is out of date: run `${DocsCheck.command}`.',
+      'docs.json: lists the page /tools/cli, but docs/tools/cli.mdx and docs/tools/cli/index.mdx do not exist.',
     ]);
+  });
+
+  test('a page missing from the sidebar is found', () {
+    // Arrange
+    final files = site()..['docs/tools/old.mdx'] = page(title: 'old');
+
+    // Act
+    final found = messages(files);
+
+    // Assert
+    expect(found, <String>['docs/tools/old.mdx: is not listed in the sidebar of docs.json.']);
+  });
+
+  test('a page without title or description is found', () {
+    // Arrange
+    final files = site()..['docs/tools/cli.mdx'] = '---\ntitle: "cli"\n---\n\n## Usage\n';
+
+    // Act
+    final found = messages(files);
+
+    // Assert
+    expect(found, <String>['docs/tools/cli.mdx:1: has no description in its frontmatter.']);
+  });
+
+  test('a link to a page, a heading or a file that does not exist is found', () {
+    // Arrange
+    final files = site()
+      ..['docs/tools/cli.mdx'] = page(
+        title: 'cli',
+        body:
+            '## Usage\n\n'
+            '[a](/tools/old) [b](/#nothing) [c](#nothing)\n'
+            '[d](https://github.com/d-fiber/fiber_flutter/blob/main/cli/missing.md) [e](../README.md)\n',
+      );
+
+    // Act
+    final found = messages(files);
+
+    // Assert
+    expect(found, <String>[
+      'docs/tools/cli.mdx:8: links to /tools/old, which is no page of the site.',
+      'docs/tools/cli.mdx:8: links to /#nothing, which is no heading of /.',
+      'docs/tools/cli.mdx:8: links to #nothing, which is no heading of the page.',
+      'docs/tools/cli.mdx:9: links to https://github.com/d-fiber/fiber_flutter/blob/main/cli/missing.md, but cli/missing.md does not exist.',
+      'docs/tools/cli.mdx:9: links to ../README.md: use the route of a page, or the GitHub URL of a file.',
+    ]);
+  });
+
+  test('a link to the site from a file of the repository that opens no page is found', () {
+    // Arrange
+    final files = site()
+      ..['cli/lib/cli.dart'] = '/// See ${DocsSite.url}/tools/cli#options.\nvoid run() {}\n';
+
+    // Act
+    final found = messages(files);
+
+    // Assert
+    expect(found, <String>['cli/lib/cli.dart:1: links to /tools/cli#options, which is no heading of /tools/cli.']);
+  });
+
+  test('a tab or a redirect that opens no page is found', () {
+    // Arrange
+    final files = site()..['docs.json'] = config.replaceFirst('"/tools": "/tools/cli"', '"/tools": "/tools/gone"');
+
+    // Act
+    final found = messages(files);
+
+    // Assert
+    expect(found, <String>['docs.json: redirects /tools to /tools/gone, which is not a page.']);
   });
 }

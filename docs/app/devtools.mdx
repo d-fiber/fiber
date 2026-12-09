@@ -3,8 +3,6 @@ title: "Provider DevTools"
 description: "The DevTools extension of provider: a tab that shows, live, every ProviderBuilder of your app, the notifier it listens to, each time it rebuilds and why, and each notifyListeners() that rebuilt nothing."
 ---
 
-{/* Generated from fiber/app/devtools/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
-
 The DevTools extension of [provider](/app/provider): a tab that shows, live, every `ProviderBuilder` of your app, the notifier it listens to, each time it rebuilds and why, and each `notifyListeners()` that rebuilt nothing.
 
 You never add this package to your app. It is the Flutter web app behind the tab, built into the `extension/devtools` folder of [fiber_app](/app), so every app that depends on `fiber_app` gets the tab, named `fiber_app` after the package that ships it. It follows a debug build only, and needs a running app connected to DevTools.

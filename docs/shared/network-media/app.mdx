@@ -3,8 +3,6 @@ title: "App"
 description: "Images of URLs for a Flutter app, downloaded once, kept on the device for a time you choose and under a budget, and drawn with their blurhash by NetworkImageView."
 ---
 
-{/* Generated from packages/shared/network_media/app/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
-
 Images of URLs for a Flutter app, downloaded once, kept on the device for a time you choose and under a budget, and drawn with their blurhash by `NetworkImageView`.
 
 The first time a URL is shown, the image downloads and fades in; every time after, its blurhash is drawn in the first frame and the image right after, even after a restart of the app. The package keeps images only, and its files are not encrypted, so keep the images only the user may see in a store of your own. Listing and clearing what is kept, for a settings screen, belongs to the services, with `fiber_network_media_services`. In a Fiber project you never add this package: `fiber_app` exports it whole and its `runApp` starts the cache.

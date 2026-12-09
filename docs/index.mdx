@@ -3,8 +3,6 @@ title: "Introduction"
 description: "A Flutter framework in two dependencies: fiber_app for the screens and fiber_services for the data, built on shared core packages, an encrypted database, lint plugins and the fiber command."
 ---
 
-{/* Generated from README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
-
 A Flutter framework in two dependencies: `fiber_app` for the screens and `fiber_services` for the data, built on shared core packages, an encrypted database, lint plugins and the `fiber` command.
 
 Fiber is not on pub.dev. A project gets `fiber_app` and `fiber_services` from this repository as git dependencies, both at the same release tag, and never declares the inner packages they are made of. The encrypted database needs a `hooks` block in each pubspec, without which the app cannot open it. The device is read by the native code of `fiber_services`, and by the browser on the web, where the database and the preferences are kept unencrypted:
@@ -29,6 +27,7 @@ Fiber is not on pub.dev. A project gets `fiber_app` and `fiber_services` from th
 | [fiber_observable](/data/observable) | `packages/core/observable` | Values you read now and follow after |
 | [fiber_parity](/data/parity) | `packages/core/parity` | Value equality from a list of `props`, without code generation |
 | [fiber_database](/data/database) | `packages/database` | One encrypted SQLite database shared by the packages that store data |
+| [fiber_database_devtools](/data/database-devtools) | `packages/database/devtools` | The DevTools tab of the database, shipped inside `fiber_database` |
 | [fiber_lint_foundation](/tooling/lint-foundation) | `packages/lint` | The lint rules both analyzer plugins check |
 | [fiber_analytika_foundation](/shared/analytika/foundation) | `packages/shared/analytika/foundation` | The tables of the analytics, shared by both sides |
 | [fiber_analytika_app](/shared/analytika/app) | `packages/shared/analytika/app` | `AnalytikaApp`, which records the taps, scrolls and screens, exported by `fiber_app` |
@@ -50,4 +49,4 @@ A few rules shape every package, and the CI fails when one is broken:
 - **A shared feature is three packages.** `packages/shared/<name>/` holds a `foundation` used by both sides, an `app` package for `fiber_app` and a `services` package for `fiber_services`. `app` and `services` never depend on each other.
 - **Native code lives in `fiber_services` alone**, the one Flutter plugin of the repository.
 
-[doc/architecture.md](/architecture) explains each rule and the check that enforces it.
+[Architecture](/architecture) explains each rule and the check that enforces it.

@@ -3,8 +3,6 @@ title: "lints"
 description: "The analyzer plugin of fiber_app, fiber_app_lints, for the app side of a Fiber project: its screens, providers, routes, texts and assets."
 ---
 
-{/* Generated from fiber/app/doc/lints.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
-
 The analyzer plugin of `fiber_app`, `fiber_app_lints`, for the app side of a Fiber project: its screens, providers, routes, texts and assets. It holds the rules of how a Fiber app is written, so `dart analyze` and your editor point at a broken rule while you type, instead of a review weeks later.
 
 It also holds the rules of [provider](/app/provider) itself, such as a `select` that misses what its builder reads: they hold in any code that uses provider, so they run wherever the plugin does. The rules of a Fiber app only run in a package that lists `fiber_app` under `dependencies`, so a package that uses provider without being an app, such as the [example](https://github.com/d-fiber/fiber_flutter/tree/main/fiber/app/lints/example), gets nothing but the rules about provider.

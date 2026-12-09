@@ -44,7 +44,6 @@ import 'package:caleb_ci/src/checks/services_sources_check.dart';
 import 'package:caleb_ci/src/checks/shared_packages_check.dart';
 import 'package:caleb_ci/src/checks/shared_version_check.dart';
 import 'package:caleb_ci/src/checks/version_check.dart';
-import 'package:caleb_ci/src/docs/fiber_docs.dart';
 import 'package:caleb_ci/src/github.dart';
 import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
@@ -97,8 +96,8 @@ enum RepositoryRule {
   /// levels deep, and no runtime family imports `tooling`.
   servicesSources,
 
-  /// `docs.json` and `docs/` are what `generate_docs.dart` writes from the
-  /// READMEs and the guides.
+  /// Every page of `docs.json` has its file in `docs/` and the reverse, with a
+  /// title, a description and links that open a page or a repository file.
   docs;
 
   /// The check of this rule on [repository].
@@ -116,7 +115,7 @@ enum RepositoryRule {
     RepositoryRule.analyzerPlugins => AnalyzerPluginsCheck(Workspace.load(repository: repository)),
     RepositoryRule.appSources => const AppSourcesCheck(),
     RepositoryRule.servicesSources => const ServicesSourcesCheck(),
-    RepositoryRule.docs => const DocsCheck(fiberDocs),
+    RepositoryRule.docs => const DocsCheck(),
   };
 }
 

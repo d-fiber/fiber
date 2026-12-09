@@ -3,8 +3,6 @@ title: "App"
 description: "The analytics of the app side: the screens, taps, scrolls, text fields and sections a user goes through, written as visits into the sessions of the services."
 ---
 
-{/* Generated from packages/shared/analytika/app/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
-
 The analytics of the app side: the screens, taps, scrolls, text fields and sections a user goes through, written as visits into the sessions of the services.
 
 In a Fiber project you don't add it yourself: `fiber_app` depends on it, exports it, starts `AnalytikaApp` in its `runApp` and places an `AnalytikaRoot` in `FiberApp`. It only writes: reading, sending and deleting what was recorded is the job of `fiber_analytika_services`, which `fiber_services` brings. Nothing is written until a service calls `Analytika.initialize()`, what is typed in a text field is never read, and a tap is kept as a position from 0 to 1 on each axis, never in pixels.
@@ -221,4 +219,4 @@ addFrameTimingsForTest([timing]);
 
 ### Nothing is recorded
 
-No service called `Analytika.initialize()`. The app side never starts the analytics itself: it waits for the services, and stays silent when they never start, which is how an app turns them off. Call it in the `init()` of one of your services, as the [README of fiber_analytika_services](/shared/analytika/services#usage) shows.
+No service called `Analytika.initialize()`. The app side never starts the analytics itself: it waits for the services, and stays silent when they never start, which is how an app turns them off. Call it in the `init()` of one of your services, as the [fiber_analytika_services page](/shared/analytika/services#usage) shows.
