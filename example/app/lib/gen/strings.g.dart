@@ -384,10 +384,4 @@ final class _Settings {
     Language.fr => 'Synchroniser sur les données mobiles',
     _ => 'Sync on mobile data',
   };
-
-  /// Share usage statistics
-  String get analytics => switch (_language ?? S.current) {
-    Language.fr => 'Partager les statistiques d\'utilisation',
-    _ => 'Share usage statistics',
-  };
 }

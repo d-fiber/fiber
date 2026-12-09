@@ -34,16 +34,12 @@ T withFakes<T>({
   required T Function() build,
   TaskService? tasks,
   SyncService? sync,
-  ConsentService? consent,
 }) {
   if (tasks != null) {
     Services.register<TaskService>(service: tasks);
   }
   if (sync != null) {
     Services.register<SyncService>(service: sync);
-  }
-  if (consent != null) {
-    Services.register<ConsentService>(service: consent);
   }
   addTearDown(Services.dispose);
   return build();

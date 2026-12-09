@@ -6,8 +6,6 @@
 import 'package:fiber_services/fiber_services.dart'
     show
         AnalytikaDeviceSource,
-        AnalytikaOptions,
-        AnalytikaSender,
         CommonDatabase,
         DatabaseKeyStore,
         JobRegistry,
@@ -24,12 +22,11 @@ import 'package:fiber_services/src/service/scope/service_scope.dart'
 import 'package:fiber_services/src/service/startup/services_startup.dart'
     show ServicesStartup;
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:services/src/analytics/analytics_service.dart';
 import 'package:services/src/clock/clock_service.dart';
 import 'package:services/src/clock/system_clock_service.dart';
 import 'package:services/src/cloud/sync_service.dart';
 import 'package:services/src/cloud/sync_service_impl.dart';
-import 'package:services/src/privacy/consent_service.dart';
-import 'package:services/src/privacy/consent_service_impl.dart';
 import 'package:services/src/tasks/task_service.dart';
 import 'package:services/src/tasks/task_service_impl.dart';
 
@@ -42,7 +39,8 @@ import 'package:services/src/tasks/task_service_impl.dart';
 abstract final class Services {
   static final ServiceScope _scope = ServiceScope();
 
-  static final ServiceSlot<ConsentService> _privacyConsent = _scope.slot();
+  static final ServiceSlot<AnalyticsService> _analyticsAnalytics = _scope
+      .slot();
   static final ServiceSlot<ClockService> _clockClock = _scope.slot();
   static final ServiceSlot<TaskService> _tasksTask = _scope.slot();
   static final ServiceSlot<SyncService> _cloudSync = _scope.slot();
@@ -50,7 +48,7 @@ abstract final class Services {
   /// Creates every service of the app, so that each getter is ready to read.
   ///
   /// The app does not call it: `FiberServices.initialize()` does, once the
-  /// logs, the analytics and the preferences are ready. A test that only
+  /// logs and the preferences are ready. A test that only
   /// needs the services calls it alone:
   ///
   /// ```dart
@@ -74,10 +72,13 @@ abstract final class Services {
   static Future<void> initialize() => _scope.initialize(_create);
 
   static Future<void> _create() async {
-    final $privacyConsent = ConsentServiceImpl();
+    final $analyticsAnalytics = AnalyticsService();
     final $clockClock = SystemClockService();
-    _privacyConsent.set(service: $privacyConsent);
     _clockClock.set(service: $clockClock);
+    await _analyticsAnalytics.start(
+      service: $analyticsAnalytics,
+      init: $analyticsAnalytics.init,
+    );
     final $tasksTask = TaskServiceImpl(_clockClock.service);
     await _tasksTask.start(
       service: $tasksTask,
@@ -133,8 +134,11 @@ abstract final class Services {
     required T service,
     ServiceDispose? dispose,
   }) {
-    if (T == ConsentService) {
-      _privacyConsent.set(service: service as ConsentService, dispose: dispose);
+    if (T == AnalyticsService) {
+      _analyticsAnalytics.set(
+        service: service as AnalyticsService,
+        dispose: dispose,
+      );
       return;
     }
     if (T == ClockService) {
@@ -152,8 +156,8 @@ abstract final class Services {
     throw ServiceNotRegistrableError(T);
   }
 
-  /// The services in the folder `privacy`.
-  static const PrivacyServices privacy = PrivacyServices._();
+  /// The services in the folder `analytics`.
+  static const AnalyticsServices analytics = AnalyticsServices._();
 
   /// The services in the folder `cloud`.
   static const CloudServices cloud = CloudServices._();
@@ -162,15 +166,15 @@ abstract final class Services {
   static const TasksServices tasks = TasksServices._();
 }
 
-/// The services in the folder `privacy`.
-final class PrivacyServices {
-  const PrivacyServices._();
+/// The services in the folder `analytics`.
+final class AnalyticsServices {
+  const AnalyticsServices._();
 
-  /// The [ConsentService] of the app, a [ConsentServiceImpl] created by `Services.initialize()`.
+  /// The [AnalyticsService] of the app, created by `Services.initialize()`.
   ///
   /// Throws a [ServicesNotInitializedError] when read before
   /// `Services.initialize()`.
-  ConsentService get consent => Services._privacyConsent.service;
+  AnalyticsService get analytics => Services._analyticsAnalytics.service;
 }
 
 /// The services in the folder `cloud`.
@@ -196,12 +200,13 @@ final class TasksServices {
 }
 
 /// Starts everything the app needs before its first frame: the logs, the
-/// analytics, the preferences, the jobs and every service.
+/// preferences, the jobs and every service.
 ///
 /// `main` awaits it first, before `runApp`. It makes sure the binding of
 /// Flutter exists, which the plugins of the services need. Once it
-/// completes, `Log`, `Analytika`, `Jobs`, every preference and every
-/// getter of `Services` can be read from anywhere.
+/// completes, `Log`, `Jobs`, every preference and every getter of
+/// `Services` can be read from anywhere, and `Analytika` too when a
+/// service called `Analytika.initialize()` in its `init()`.
 ///
 /// ```dart
 /// Future<void> main() async {
@@ -210,18 +215,19 @@ final class TasksServices {
 /// }
 /// ```
 abstract final class FiberServices {
-  /// Starts the logs, the analytics, the preferences and the jobs, then
-  /// creates the services.
+  /// Starts the logs, the preferences and the jobs, then creates the
+  /// services.
   ///
   /// Every preference is loaded before the first `init()` of a service, and
   /// a service can enqueue jobs from its `init()`: they run once every
   /// service is created. What is logged or captured before the start
   /// completes is not lost.
   ///
-  /// [log], [analytika] and [jobs] set how the logs, the analytics and the
-  /// jobs behave. [analytikaSender] is what `Analytika.share.send()` sends
-  /// the analytics with, to a server the app chooses; without it they stay on
-  /// the device.
+  /// The analytics start with the line `await Analytika.initialize();` in
+  /// the `init()` of a service, which reads the device given here: they
+  /// record from then on, and removing that line turns them off.
+  ///
+  /// [log] and [jobs] set how the logs and the jobs behave.
   ///
   /// Calling it again gives the same future. When it throws, what it started
   /// is released and a later call tries again. It throws the
@@ -242,9 +248,7 @@ abstract final class FiberServices {
   /// ```
   static Future<void> initialize({
     LogOptions log = const LogOptions(),
-    AnalytikaOptions analytika = const AnalytikaOptions(),
     JobsOptions jobs = const JobsOptions(),
-    AnalytikaSender? analytikaSender,
     @visibleForTesting CommonDatabase? database,
     @visibleForTesting DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
     @visibleForTesting LogDeviceSource? logDevice,
@@ -254,10 +258,8 @@ abstract final class FiberServices {
     createServices: Services.initialize,
     disposeServices: Services.dispose,
     log: log,
-    analytika: analytika,
     jobs: jobs,
     jobRegistry: JobRegistry.empty,
-    analytikaSender: analytikaSender,
     database: database,
     keys: keys,
     logDevice: logDevice,

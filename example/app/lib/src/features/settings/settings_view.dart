@@ -84,17 +84,6 @@ final class SettingsView extends StatelessWidget {
                   );
                 },
               ),
-              ProviderBuilder<SettingsProvider>(
-                select: (provider) => provider.state.isAnalyticsShared,
-                builder: (provider) {
-                  return SwitchListTile(
-                    title: Text(S.settings.analytics),
-                    value: provider.state.isAnalyticsShared,
-                    onChanged: (isShared) =>
-                        provider.setAnalyticsShared(isShared),
-                  );
-                },
-              ),
             ],
           ),
         );

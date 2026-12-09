@@ -28,9 +28,18 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:services/services.dart';
+import 'package:services/src/tasks/task_added.dart';
 
-abstract interface class ConsentService {
-  Observable<bool> get isAnalyticsShared;
+import '../support/services_bed.dart';
 
-  void setAnalyticsShared(bool isShared);
-}
+void main() =>
+    test('the analytics record from the start of the services', () async {
+      await startServices();
+
+      await Services.tasks.task.add(title: 'Buy bread', cost: bread);
+
+      expect(Analytika.isInitialized.value, isTrue);
+      expect(trackedEvents(), <AnalytikaEventName>[TaskAdded.eventName]);
+    });

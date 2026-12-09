@@ -22,4 +22,3 @@ settings;offline;No internet, try again later.;Pas d'internet, réessayez plus t
 settings;metered;Waiting for a network that is not metered.;En attente d'un réseau non facturé au volume.
 settings;already_running;A sync is already running.;Une synchronisation est déjà en cours.
 settings;sync_on_metered;Sync on mobile data;Synchroniser sur les données mobiles
-settings;analytics;Share usage statistics;Partager les statistiques d'utilisation

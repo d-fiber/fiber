@@ -34,7 +34,7 @@ import 'package:fiber_app/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:services/services.dart';
 import 'package:services/testing.dart'
-    show Analytika, AnalytikaConsent, Log, ScreenArrival, TapInteraction;
+    show Analytika, Log, ScreenArrival, TapInteraction;
 
 import 'support/app_harness.dart';
 import 'support/fake_sync_service.dart';
@@ -50,7 +50,7 @@ void main() {
     expect(find.text('${S.tasks.openTotal}: €0.00'), findsOneWidget);
     expect(find.text('${S.tasks.budget}: €50.00'), findsOneWidget);
     expect(FiberServices.isInitialized.value, isTrue);
-    expect(AnalytikaCapture.isRunning.value, isTrue);
+    expect(AnalytikaApp.isRunning.value, isTrue);
   });
 
   testWidgets('a task added through the form is listed, priced and stored', (
@@ -110,7 +110,6 @@ void main() {
     tester,
   ) async {
     await startApp(tester);
-    Analytika.consent.set(AnalytikaConsent.granted);
 
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
@@ -176,20 +175,6 @@ void main() {
     expect(find.text(S.settings.neverSynced), findsOneWidget);
   });
 
-  testWidgets('the consent switch of the settings starts the analytics', (
-    tester,
-  ) async {
-    await startApp(tester);
-    await tester.tap(find.byIcon(Icons.settings));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text(S.settings.analytics));
-    await tester.pumpAndSettle();
-
-    expect(Analytika.consent.state.value, AnalytikaConsent.granted);
-    expect(loggedMessages(), contains('Analytics consent changed.'));
-  });
-
   testWidgets('the app shows fake services put behind the real getters', (
     tester,
   ) async {
@@ -234,7 +219,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(FiberServices.isInitialized.value, isFalse);
-    expect(AnalytikaCapture.isRunning.value, isTrue);
+    expect(Analytika.isInitialized.value, isFalse);
+    expect(AnalytikaApp.isRunning.value, isTrue);
     expect(find.text(S.tasks.empty), findsOneWidget);
   });
 }

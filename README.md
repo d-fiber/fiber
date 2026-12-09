@@ -41,7 +41,7 @@ Future<void> main() async {
 }
 ```
 
-`FiberServices.initialize()` opens the encrypted database, starts the logs, the preferences, the analytics and the jobs, then creates your services in the order their constructors need. `runApp` of `fiber_app` then starts the capture of the analytics and shows the app. `router()` is generated from the screens marked `@NavigatorView`, and `S` from the texts of `app/lib/src/common/strings/strings.csv`.
+`FiberServices.initialize()` opens the encrypted database, starts the logs, the preferences and the jobs, then creates your services in the order their constructors need; the one that calls `Analytika.initialize()` in its `init()` starts the analytics. `runApp` of `fiber_app` then starts `AnalytikaApp`, which records the screens, and shows the app. `router()` is generated from the screens marked `@NavigatorView`, and `S` from the texts of `app/lib/src/common/strings/strings.csv`.
 
 ### Write a service
 
@@ -87,8 +87,8 @@ The [example](example) is a complete project, a small task app with preferences,
 | [fiber_database](packages/database/README.md) | `packages/database` | One encrypted SQLite database shared by the packages that store data |
 | [fiber_lint_foundation](packages/lint/README.md) | `packages/lint` | The lint rules both analyzer plugins check |
 | [fiber_analytika_foundation](packages/shared/analytika/foundation/README.md) | `packages/shared/analytika/foundation` | The tables of the analytics, shared by both sides |
-| [fiber_analytika_app](packages/shared/analytika/app/README.md) | `packages/shared/analytika/app` | The capture of taps, scrolls and screens, exported by `fiber_app` |
-| [fiber_analytika_services](packages/shared/analytika/services/README.md) | `packages/shared/analytika/services` | Sessions, consent, custom events, reads and deletions, exported by `fiber_services` |
+| [fiber_analytika_app](packages/shared/analytika/app/README.md) | `packages/shared/analytika/app` | `AnalytikaApp`, which records the taps, scrolls and screens, exported by `fiber_app` |
+| [fiber_analytika_services](packages/shared/analytika/services/README.md) | `packages/shared/analytika/services` | `Analytika`, started by a service: sessions, custom events, reads and deletions, exported by `fiber_services` |
 | [fiber_network_media_foundation](packages/shared/network_media/foundation/README.md) | `packages/shared/network_media/foundation` | The table and the files of the media fetched from the network |
 | [fiber_network_media_app](packages/shared/network_media/app/README.md) | `packages/shared/network_media/app` | Images of URLs kept on the device, exported by `fiber_app` |
 | [fiber_network_media_services](packages/shared/network_media/services/README.md) | `packages/shared/network_media/services` | `NetworkMediaStore`, which lists and deletes the stored media |

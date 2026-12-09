@@ -69,9 +69,8 @@ void main() {
     expect(loggedMessages(), contains('Task added.'));
   });
 
-  test('an added task is recorded once the consent is granted', () async {
+  test('an added task is recorded', () async {
     await startServices();
-    Analytika.consent.set(AnalytikaConsent.granted);
 
     await Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
@@ -89,7 +88,6 @@ void main() {
 
   test('toggling a task marks it done and records it', () async {
     await startServices();
-    Analytika.consent.set(AnalytikaConsent.granted);
     final task = await Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
     await Services.tasks.task.toggle(task.id);

@@ -68,7 +68,6 @@ void main() {
   test('a skipped sync is recorded with its reason', () async {
     await startServices();
     reportNetwork(null);
-    Analytika.consent.set(AnalytikaConsent.granted);
 
     await Services.cloud.sync.sync();
 
@@ -94,7 +93,6 @@ void main() {
   test('an online sync sends the changed tasks and keeps its time', () async {
     await startServices();
     reportNetwork(wifi);
-    Analytika.consent.set(AnalytikaConsent.granted);
     await Services.tasks.task.add(title: 'Buy bread', cost: bread);
     await Services.tasks.task.add(title: 'Buy flowers', cost: flowers);
 

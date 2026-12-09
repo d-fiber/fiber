@@ -47,20 +47,17 @@ final class SettingsState {
   DateTime? _lastSyncedAt;
   bool _isSyncing;
   bool syncOnMeteredNetwork;
-  bool isAnalyticsShared;
   SyncResult? lastResult;
 
   SettingsState({
     required this._lastSyncedAt,
     required this._isSyncing,
     required this.syncOnMeteredNetwork,
-    required this.isAnalyticsShared,
   });
 }
 
 final class SettingsProvider extends ProviderNotifier<SettingsState> {
   final _sync = Services.cloud.sync;
-  final _consent = Services.privacy.consent;
 
   SettingsProvider()
     : super(
@@ -68,22 +65,17 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
           lastSyncedAt: Services.cloud.sync.lastSyncedAt.value,
           isSyncing: Services.cloud.sync.isSyncing.value,
           syncOnMeteredNetwork: Services.cloud.sync.syncOnMeteredNetwork.value,
-          isAnalyticsShared: Services.privacy.consent.isAnalyticsShared.value,
         ),
       ) {
     _sync.lastSyncedAt.stream.listen(_onLastSyncedAt).store(this);
     _sync.isSyncing.stream.listen(_onSyncing).store(this);
     _sync.syncOnMeteredNetwork.stream.listen(_onSyncOnMetered).store(this);
-    _consent.isAnalyticsShared.stream.listen(_onAnalyticsShared).store(this);
   }
 
   Future<void> Function()? get onSyncNow => state._isSyncing ? null : _syncNow;
 
   Future<void> setSyncOnMeteredNetwork(bool isAllowed) =>
       _sync.setSyncOnMeteredNetwork(isAllowed);
-
-  void setAnalyticsShared(bool isShared) =>
-      _consent.setAnalyticsShared(isShared);
 
   Future<void> _syncNow() async {
     final result = await _sync.sync();
@@ -113,12 +105,6 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
   void _onSyncOnMetered(bool isAllowed) {
     if (isAllowed == state.syncOnMeteredNetwork) return;
     state.syncOnMeteredNetwork = isAllowed;
-    notifyListeners();
-  }
-
-  void _onAnalyticsShared(bool isShared) {
-    if (isShared == state.isAnalyticsShared) return;
-    state.isAnalyticsShared = isShared;
     notifyListeners();
   }
 }

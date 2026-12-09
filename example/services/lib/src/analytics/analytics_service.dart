@@ -29,24 +29,10 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
-import 'consent_service.dart';
-
 @Service()
-final class ConsentServiceImpl extends ServiceImpl implements ConsentService {
-  const ConsentServiceImpl();
+final class AnalyticsService extends ServiceImpl {
+  const AnalyticsService();
 
   @override
-  Observable<bool> get isAnalyticsShared => Analytika.consent.isGranted;
-
-  @override
-  void setAnalyticsShared(bool isShared) {
-    final consent = isShared
-        ? AnalytikaConsent.granted
-        : AnalytikaConsent.denied;
-    Analytika.consent.set(consent);
-    log.info(
-      message: 'Analytics consent changed.',
-      data: {'consent': consent.name},
-    );
-  }
+  Future<void> init() => Analytika.initialize();
 }
