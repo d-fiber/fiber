@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/theme/mobile.dart';
 
 import 'colors.dart';
 import 'durations.dart';
@@ -36,12 +36,12 @@ import 'interaction.dart';
 import 'radii.dart';
 import 'spacing.dart';
 
-final class AppTheme extends MobileTheme {
+final class AppTheme extends FiberTheme<AppColors, AppInteraction, AppSpacing, AppRadii, AppDurations> {
   const AppTheme()
     : super(
-        colors: const AppColors(),
+        colors: AppColors.new,
         fonts: const AppFonts(),
-        interaction: const AppInteraction(),
+        interaction: AppInteraction.new,
         spacing: const AppSpacing(),
         radii: const AppRadii(),
         durations: const AppDurations(),

@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/theme/mobile.dart';
 
 final class AppRadii extends ThemeRadii {
   const AppRadii() : super(medium: 12, large: 20);

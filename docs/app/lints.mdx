@@ -55,12 +55,34 @@ import 'dart:io';
 
 // Expected
 import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/theme/mobile.dart';
 import 'package:services/services.dart';
 import 'package:app/tasks/tasks_provider.dart';
 import 'dart:async';
 ```
 
-Each URI of a conditional import (`if (dart.library.io) '...'`) is checked too, and a `file:` URI is reported. The app may also import its own files, by `package:` or by a relative path, and `dart:async`, `dart:collection`, `dart:convert`, `dart:core`, `dart:math` and `dart:typed_data`. When `fiber_app.dart` lacks a widget the app needs, the widget is added to Fiber, in `fiber_app/lib/src/flutter/flutter_surface.dart`. The tests and the generated files are not reported.
+Each URI of a conditional import (`if (dart.library.io) '...'`) is checked too, and a `file:` URI is reported. The app may also import the theme library of its family, `package:fiber_app/theme/mobile.dart`, `desktop.dart` or `web.dart` (see `theme_of_project_family`), its own files, by `package:` or by a relative path, and `dart:async`, `dart:collection`, `dart:convert`, `dart:core`, `dart:math` and `dart:typed_data`. When `fiber_app.dart` lacks a widget the app needs, the widget is added to Fiber, in `fiber_app/lib/src/flutter/flutter_surface.dart`. The tests and the generated files are not reported.
+
+### theme_of_project_family
+
+An app is made for one family of devices, which `fiber create` writes in its `pubspec.yaml`:
+
+```yaml
+fiber:
+  family: mobile
+```
+
+Its theme imports the theme library of that family only: the three libraries give the same names, `FiberTheme`, `ThemeFonts`, `ThemeFont` and `ThemeInteraction`, but the fonts, the targets and the hover colors of other devices. In `lib/`, an import or an export of the library of another family is reported as an error, the URIs of a conditional import too:
+
+```dart
+// Reported, in an app made for mobile
+import 'package:fiber_app/theme/desktop.dart';
+
+// Expected
+import 'package:fiber_app/theme/mobile.dart';
+```
+
+An app whose `pubspec.yaml` names no family is not reported: `fiber doctor` reports the missing family, with the block to add. The tests and the generated files are not reported.
 
 ### services_only_import
 

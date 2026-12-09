@@ -27,8 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/theme/mobile.dart';
 
 final class AppDurations extends ThemeDurations {
   const AppDurations() : super(themeChange: const Duration(milliseconds: 500));
+
+  Duration get pulse => const Duration(milliseconds: 600);
 }

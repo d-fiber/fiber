@@ -28,9 +28,10 @@
 // in legal action.
 
 import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/theme/mobile.dart';
 
-final class AppInteraction extends MobileInteraction {
-  const AppInteraction()
+final class AppInteraction extends ThemeInteraction {
+  const AppInteraction(super.screen)
     : super(
         pressed: const ThemeColor(light: Color(0x1F4F46E5), dark: Color(0x29818CF8)),
       );

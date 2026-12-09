@@ -28,9 +28,10 @@
 // in legal action.
 
 import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/theme/mobile.dart';
 
 final class AppColors extends ThemeColors {
-  const AppColors()
+  const AppColors(super.screen)
     : super(
         action: const ActionColors(
           primary: ThemeColor(light: Color(0xFF4F46E5), dark: Color(0xFF818CF8)),
@@ -52,4 +53,6 @@ final class AppColors extends ThemeColors {
           border: ThemeColor(light: Color(0xFFE2E8F0), dark: Color(0xFF334155)),
         ),
       );
+
+  Color get accent => resolve(const ThemeColor(light: Color(0xFF7C3AED), dark: Color(0xFFA78BFA)));
 }

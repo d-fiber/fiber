@@ -43,7 +43,7 @@ Which devices is the app made for?
 Pick 1, 2 or 3 [1]:
 ```
 
-Type the number or the name; Enter picks mobile. When no one can answer, in a script or a CI job, it makes a mobile app. The family gives the platform folders `flutter create` writes, `android/` and `ios/`, `macos/`, `windows/` and `linux/`, or `web/`, and the theme of the app: a `MobileTheme`, a `DesktopTheme` or a `WebTheme`, whose fonts and interaction follow the systems of the family. See the [theme guide](/app/theme).
+Type the number or the name; Enter picks mobile. When no one can answer, in a script or a CI job, it makes a mobile app. The family gives the platform folders `flutter create` writes, `android/` and `ios/`, `macos/`, `windows/` and `linux/`, or `web/`, and the theme of the app, written with the theme library of the family, `package:fiber_app/theme/mobile.dart`, `desktop.dart` or `web.dart`, whose fonts and interaction follow the systems of the family. The family is recorded in `app/pubspec.yaml`, under `fiber: family:`, where the lints read it. See the [theme guide](/app/theme).
 
 The name must be a valid Dart package name: lowercase letters, digits and underscores, starting with a letter, and not a reserved word. It names the root folder and the app on the phone (`Shop`). The two packages are always named `services` and `app`, so imports read `package:services/services.dart` in every project.
 
@@ -80,6 +80,7 @@ my_app/
     lib/main.dart               starts the services, then runs the app
     lib/src/common/strings/     strings.csv, the texts, one column per language
     lib/src/common/theme/       the theme of the family: colors, fonts, interaction, spacing, radii, durations
+    lib/src/common/extensions/  theme_context.dart, context.theme with the classes of the app
     lib/src/features/home/      home_view.dart and home_provider.dart
     lib/gen/app/                routes.g.dart, strings.g.dart, assets.g.dart, generated
     test/                       a provider test, a widget test of the app, a fake service
@@ -106,6 +107,7 @@ Run it first on a project you just cloned or set up by hand. It prints one line 
 | `app/pubspec.yaml` | the app declares only `fiber_app`, `flutter` and `services`, and `flutter_test` among its dev dependencies | fails for each other package |
 | `fiber ref` | `fiber_app` and `fiber_services` come from git at the same URL and ref, or both from a path | fails; warns when the ref differs from the release of this `fiber` |
 | `app hooks`, `services hooks` | the `hooks` block that builds sqlite3mc, the encrypted database | fails for the app, warns for the services, and prints the block to add |
+| `app family` | `app/pubspec.yaml` names the family of the app, `mobile`, `desktop` or `web`, under `fiber: family:` | fails, and prints the block to add |
 | `services/lib/gen/services.g.dart`, `app/lib/gen/app/routes.g.dart`, `app/lib/gen/app/strings.g.dart`, `app/lib/gen/app/assets.g.dart` | each generated file exists and is newer than what it is generated from | fails when it is missing, warns when it is older, and names the command to run |
 | `tables`, `services/lib/gen/database/schema.g.dart` | a services package with a `@Table` model has the history of its tables and `lib/gen/database/tables.g.dart` | fails when either is missing |
 

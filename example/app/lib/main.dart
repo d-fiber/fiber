@@ -32,6 +32,7 @@ import 'package:services/services.dart';
 
 import 'gen/app/routes.g.dart';
 import 'gen/app/strings.g.dart';
+import 'src/common/extensions/theme_context.dart';
 import 'src/common/theme/theme.dart';
 
 Future<void> main() async {

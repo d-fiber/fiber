@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/theme/mobile.dart';
 
 final class AppSpacing extends ThemeSpacing {
-  const AppSpacing() : super(page: 20);
+  const AppSpacing() : super(pagePadding: 20);
 }

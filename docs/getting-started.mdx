@@ -15,7 +15,7 @@ cd my_app/app
 flutter run
 ```
 
-`fiber create` asks whether the app is for mobile (Android and iOS), desktop (macOS, Windows and Linux) or the web, or takes it from `--family`. It writes both pubspecs on the tag of the command, the lints, `main.dart`, the theme of that family in `app/lib/src/common/theme/`, one service, one screen and its tests, then runs `flutter create` for the platforms of the family, fetches the dependencies and runs the generators. See [fiber_cli](/tooling/cli) for its options and for `fiber build`, `fiber test`, `fiber fix` and `fiber doctor`.
+`fiber create` asks whether the app is for mobile (Android and iOS), desktop (macOS, Windows and Linux) or the web, or takes it from `--family`. It writes both pubspecs on the tag of the command, the lints, `main.dart`, the theme of that family in `app/lib/src/common/theme/`, on its theme library such as `package:fiber_app/theme/mobile.dart`, with the family recorded under `fiber: family:` in `app/pubspec.yaml`, one service, one screen and its tests, then runs `flutter create` for the platforms of the family, fetches the dependencies and runs the generators. See [fiber_cli](/tooling/cli) for its options and for `fiber build`, `fiber test`, `fiber fix` and `fiber doctor`.
 
 ## Start the app
 

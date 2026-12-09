@@ -10,6 +10,7 @@ For the people who change fiber_app: where each part lives, what checks the layo
 | Library | What it holds |
 | --- | --- |
 | `lib/fiber_app.dart` | Everything an app sees: the part of Flutter chosen in `lib/src/flutter/flutter_surface.dart`, `runApp`, `FiberApp`, provider, navigator, the typed assets, format, money and measure, and the packages it re-exports (`fiber_analytika_app`, `fiber_network_media_app`, `fiber_observable`, `fiber_parity`, the annotations `Env` and `EnvKey` of `fiber_env`, and of `fiber_log` the annotations of the log messages, `LogGroups` and `LogGroupWriter`). |
+| `lib/theme/mobile.dart`, `lib/theme/desktop.dart`, `lib/theme/web.dart` | The theme of each family of devices, under the same names: `FiberTheme`, `ThemeFonts`, `ThemeFont`, `ThemeInteraction`, and the parts they share, from `lib/src/app/theme/`. An app imports the one of its family, recorded in its `pubspec.yaml`, and the lint `theme_of_project_family` refuses the others. `lib/fiber_app.dart` exports none of them, only `FiberAppTheme`, the type `FiberApp` takes. |
 | `lib/testing.dart` | `flutter_test`, `pumpFiberApp`, the test kit of provider and `startNetworkImageCacheForTest`. |
 | `lib/builder.dart` | The builders of the routes, named by `build.yaml`. An app never imports it. |
 | `lib/lints.yaml` | Includes the `analysis_options.yaml` at the root of the repository and declares the plugin `fiber_app_lints` by path, `../lints`. |

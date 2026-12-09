@@ -30,6 +30,7 @@
 import 'package:fiber_app/fiber_app.dart';
 
 import '../../../../../gen/app/strings.g.dart';
+import '../../../../common/extensions/theme_context.dart';
 
 final class TotalTile extends StatelessWidget {
   final Money openTotal;
@@ -41,7 +42,10 @@ final class TotalTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      title: Text('${S.tasks.openTotal}: ${Format.currency.format(money: openTotal)}'),
+      title: Text(
+        '${S.tasks.openTotal}: ${Format.currency.format(money: openTotal)}',
+        style: TextStyle(color: context.theme.colors.accent),
+      ),
       subtitle: Text('${S.tasks.budget}: ${Format.currency.format(money: budget)}'),
       trailing: isOverBudget
           ? Text(

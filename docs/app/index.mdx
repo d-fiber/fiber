@@ -274,13 +274,13 @@ NetworkImageView(url: Uri.parse('https://example.com/cover.jpg'), height: 200);
 
 ## Giving the app its look
 
-The `theme` of `FiberApp` holds the colors in the light and the dark mode, the fonts, the interaction, the spaces, the radii and the durations of the app, for its family of devices: a `MobileTheme`, a `DesktopTheme` or a `WebTheme`. `fiber create` writes it in `app/lib/src/common/theme/`. The app follows the light or dark setting of the system by itself, and a widget reads the values of the current system and mode with `context.theme`:
+The `theme` of `FiberApp` holds the colors in the light and the dark mode, the fonts, the interaction, the spaces, the radii and the durations of the app, for its family of devices: its files import `package:fiber_app/theme/mobile.dart`, `desktop.dart` or `web.dart`, which give the same names, `FiberTheme` and its parts, with the values of their devices only. `fiber create` writes it in `app/lib/src/common/theme/`, and the app adds its own colors, spaces, radii and durations as getters of its classes. The app follows the light or dark setting of the system by itself, and a widget reads the values of the current system and mode with `context.theme`:
 
 ```dart
 Text(S.home.title, style: context.theme.fonts.title1.copyWith(color: context.theme.colors.action.primary));
 ```
 
-See the [theme guide](/app/theme) for the families and what each part requires.
+`context.theme` is declared by the app, in `app/lib/src/common/extensions/theme_context.dart`, so it gives the classes of the app and the values it adds. See the [theme guide](/app/theme) for the families and what each part requires.
 
 ## Following the system
 
