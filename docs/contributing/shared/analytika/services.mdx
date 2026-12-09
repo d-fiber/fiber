@@ -1,0 +1,72 @@
+---
+title: "fiber_analytika_services internals"
+description: "For the people who change fiber_analytika_services: the words the code uses, how it joins the app, where the data is stored, where each part lives and what the tests measure."
+---
+
+For the people who change fiber_analytika_services: the words the code uses, how it joins the app, where the data is stored, where each part lives and what the tests measure. The page [fiber_analytika_services](/shared/analytika/services) is for the people who use it.
+
+## Words
+
+| Word | Meaning |
+| --- | --- |
+| run | One launch of the app, from the start of its process to its end, with the app, the device and what changed on it. |
+| session | A stretch of use that ends after `sessionTimeout` in the background; a run holds one or more. |
+| visit | One stay of a screen on top, from its arrival to its exit, with its counters. |
+| screen on top | The route the last `AnalytikaNavigatorObserver` saw on top of the navigator. |
+| section | A named part of a screen, `seen` once it showed long enough. |
+| interaction | What the user did that the package records by itself or through `Analytika.interactions`: a tap, a form, an overlay, a search. |
+| event | A typed custom event of the app, an `AnalytikaEvent`. |
+| capture | The taps, scrolls, fields and frames read from the engine by `fiber_analytika_app`, and written into the sessions through `AnalytikaLink`. |
+| pending | Captured before `Analytika.initialize()` and written once the database is open. |
+| family | One object reached from `Analytika`: a control (`share`) changes a state, a book (`sessions`, `screens`, `events`...) records and reads a kind of data. |
+| read | An `AnalytikaObservable`, an `Observable` of what the database holds: `value` now, `stream` as it changes. |
+| insight | What a report computes from the rows: journeys, retention, exits, frustration, slow screens, adoption, replay and heatmaps. |
+
+## The three packages
+
+analytika is three packages in `packages/shared/analytika`. This one manages the analytics: it opens and closes them, records the runs, the sessions and the custom events, and reads, deletes, exports and sends what was recorded. It never sees a widget and never depends on the app.
+
+[fiber_analytika_app](/shared/analytika/app) records what the user does on the screens. The two never import each other: they meet through `AnalytikaLink` of [fiber_analytika_foundation](/shared/analytika/foundation). When a session starts here, the link hands it to the screens of the app, which open the visit of the screen on top in it and write its taps and scrolls with the `ScreenRecords` this package opened. Every read here sees those writes at once, through the `AnalytikaFeed`. Without the app, as in a test of the services, the runs, the sessions and the events are still recorded, and the interactions a service writes have no visit.
+
+`Analytika.initialize()` is the only switch: it opens the database, counts the launch, starts the first session and opens `AnalytikaLink`, with nothing to ask first. An app that turned the analytics off never calls it, so the link stays closed and the screens of the app write nothing. The call takes no device in a Fiber app: `FiberServices.initialize()` sets `Analytika.defaultDevice`, an internal member, to the real device or the device of a test before it creates the services, and puts back the one that reports nothing in `FiberServices.dispose()`.
+
+## How it is stored
+
+The analytics are the module `analytika` of the shared encrypted database of [fiber_database](/data/database). The tables, their history and every SQL statement live in the foundation: this package reaches them only through `AnalytikaDaos` and never writes SQL itself. A change to a table is made there, with its build and its history.
+
+Every table is named `analytika_*`. Deleting a session deletes its visits, interactions, events and replay, and the sections and scrolls of its visits. The settings, the days of use, the features and the first time of each event are kept apart, so the retention never deletes them.
+
+## How the code is organized
+
+Everything lives under `lib/src/`, one public concept per file:
+
+```
+lib/src/
+  analytika.dart  the facade, with analytika_state.dart and analytika_writer.dart
+  family/         the control (share) and the books (runs, sessions,
+                  screens, interactions, events, reports, breadcrumbs)
+  model/          the public models, grouped by insight
+  read/           AnalytikaObservable and the queries of the reads
+  capture/pending/ what was written before initialize()
+  session/ run/ context/ time/
+                  what records the sessions and the runs, and hands each session
+                  to the screens of the app through AnalytikaLink
+  store/ feed/    the reads and writes over the DAOs of the foundation, and
+                  the streams of its feed
+  share/          the sender and the export
+  options/ error/ testing/
+```
+
+## Tests
+
+The tests mirror this tree under `test/src/`, except `test/src/insights/`, which follows each insight from the recording to its report, and `test/scenarios/`, which runs whole flows and pins down the edge cases the documentation lists. They have no app: `test/support/seed_screens.dart` attaches seeded screens to `AnalytikaLink`, which write the visits, taps, sections and scrolls a report reads. The tests of the taps, the visits, the observer and the widgets live in fiber_analytika_app.
+
+The scenarios also measure the cost, in a debug widget test on a laptop, with generous budgets:
+
+- 100,000 events are stored in about 0.2 seconds, exported as 21 MB of JSON in about 0.3 seconds, and the indicators plus a funnel read in about 60 ms.
+- With 20,000 events and 50,000 interactions kept, the indicators read in about 0.5 ms, and the count of the events of one name in about 0.05 ms.
+- 10,000 sessions of 10 screens give their journeys in about 50 ms.
+- A stream of the events does not update after a tap or a screen: 200 bursts of interactions cost it nothing.
+- Between two changes of the device, nothing runs: no timer, no polling.
+
+The [example](https://github.com/d-fiber/fiber_flutter/blob/main/packages/shared/analytika/services/example/lib/main.dart) is tested with `startAnalytikaForTest`. It has no platform folders: run `flutter create --platforms=android,ios,macos .` there before `flutter run`.

@@ -1,0 +1,60 @@
+---
+title: "Contributing"
+description: "For the people who change Fiber: how a change reaches main, how to check it locally, how to change this site, and how each package is built inside."
+---
+
+For the people who change Fiber: how a change reaches `main`, how to check it locally, how to change this site, and how each package is built inside. The other tabs are for the people who use Fiber.
+
+[CONTRIBUTING.md](https://github.com/d-fiber/fiber_flutter/blob/main/CONTRIBUTING.md), at the root of the repository, holds the whole flow, the local CI and the release, and GitHub shows it to anyone who opens a pull request.
+
+## The flow
+
+Every change reaches `main` through a pull request, on a short branch named after the change, such as `feat/json-unions`, with commits that follow [Conventional Commits](https://www.conventionalcommits.org/). The branch is kept up to date with `git rebase origin/main`, never with a merge. The CI must pass, then the maintainer reviews and squash-merges: the title of the pull request becomes the commit on `main`.
+
+## Checking a change
+
+The packages depend on each other through `path:`, so a change is seen everywhere at once. Fetch the dependencies in the package you work on, with `flutter pub get` or `dart pub get`, then run its checks and the checks of the repository from the root:
+
+```sh
+dart run tool/ci/bin/check_all.dart
+cd packages/core/parity && dart analyze --fatal-infos . && dart test
+```
+
+`check_all.dart` runs every `tool/ci/bin/check_*.dart` script: the license header, no comments in YAML, JSON and native files, no records, versions that match their CHANGELOG, the rules of [Architecture](/architecture) and this site.
+
+## Changing this site
+
+docs.page publishes the site from `docs.json` and `docs/` on `main`. The pages of the other tabs are for the people who use Fiber. The pages of this tab are for the people who change it: one page per package, grouped like the other tabs, says where each part lives and why it works the way it does. A package keeps no documentation folder of its own: its README gives its pitch, its limits, a short example, and links to its page and to its page in this tab.
+
+1. Edit the MDX pages of `docs/` directly. Each page starts with a frontmatter that has a `title` and a `description`. Link another page by its route, such as `/app/provider#testing`, and a file or a folder of the repository by its URL on GitHub, such as `https://github.com/d-fiber/fiber_flutter/blob/main/example/app/lib/main.dart`.
+2. To add, move or remove a page, edit the `sidebar` of `docs.json` too: a route `/app/provider` is the file `docs/app/provider.mdx`, or `docs/app/provider/index.mdx` when other routes continue it. Its order there is the order of the site.
+3. Validate from the root:
+
+   ```sh
+   dart run tool/ci/bin/check_docs.dart
+   ```
+
+   It fails when a page of `docs.json` has no file or a file of `docs/` no entry, when a tab or a redirect opens no page, when a frontmatter lacks its title or description, and when a link of a page, or a link to the site from a README or a Dart comment, opens no page, no heading or no file of the repository.
+
+To preview the site with Node.js installed, run `npx @docs.page/cli preview` from the root: it opens `https://docs.page/preview`, which renders the local files and reloads when they change.
+
+## How each package is built
+
+| Package | Page |
+| --- | --- |
+| `fiber_app` | [fiber_app internals](/contributing/app/fiber-app) |
+| `fiber_provider_devtools` | [fiber_provider_devtools internals](/contributing/app/devtools) |
+| `fiber_services` | [fiber_services internals](/contributing/services/fiber-services) |
+| `fiber_database` | [fiber_database internals](/contributing/data/database) |
+| `fiber_env` | [fiber_env internals](/contributing/data/env) |
+| `fiber_observable` | [fiber_observable internals](/contributing/data/observable) |
+| `fiber_analytika_foundation` | [fiber_analytika_foundation internals](/contributing/shared/analytika/foundation) |
+| `fiber_analytika_app` | [fiber_analytika_app internals](/contributing/shared/analytika/app) |
+| `fiber_analytika_services` | [fiber_analytika_services internals](/contributing/shared/analytika/services) |
+| `fiber_network_media_foundation` | [fiber_network_media_foundation internals](/contributing/shared/network-media/foundation) |
+| `fiber_network_media_app` | [fiber_network_media_app internals](/contributing/shared/network-media/app) |
+| `fiber_network_media_services` | [fiber_network_media_services internals](/contributing/shared/network-media/services) |
+| `fiber_cli` | [fiber_cli internals](/contributing/tooling/cli) |
+| `fiber_app_lints` | [fiber_app_lints internals](/contributing/tooling/app-lints) |
+| `fiber_services_lints` | [fiber_services_lints internals](/contributing/tooling/services-lints) |
+| `fiber_lint_foundation` | [fiber_lint_foundation internals](/contributing/tooling/lint-foundation) |

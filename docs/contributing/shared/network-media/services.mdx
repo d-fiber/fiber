@@ -1,0 +1,37 @@
+---
+title: "fiber_network_media_services internals"
+description: "For the people who change fiber_network_media_services: why it exists next to the app side, how a deletion runs, and where each part lives."
+---
+
+For the people who change fiber_network_media_services: why it exists next to the app side, how a deletion runs, and where each part lives. The page [fiber_network_media_services](/shared/network-media/services) is for the people who use it.
+
+## The three packages of network_media
+
+| Package | Side | What it does |
+| --- | --- | --- |
+| [fiber_network_media_foundation](/shared/network-media/foundation) | both | The table of media, the files, the eviction, the folder of each kind, the signal of what the services removed. |
+| [fiber_network_media_app](/shared/network-media/app) | app | The images of URLs, from the download to the widget, and the budget kept while they are stored. |
+| `fiber_network_media_services` | services | What is stored and the room it takes, and the deletions on demand. |
+
+The app only records: it downloads, stores, draws, and keeps its files under its budget. Showing the room the cache takes, clearing it from a settings screen, deleting what nobody looked at for a month, listing what is on the device for support: none of that draws an image, so it belongs to the services. This package depends on `fiber_network_media_foundation` alone, never on `fiber_app` nor on `fiber_network_media_app`. An app never imports it: the `services_only_import` rule of the lints of `fiber_app` reports it.
+
+## How a deletion runs
+
+`clear`, `pruneExpired`, `pruneOlderThan` and `keepUnder` read at most `NetworkMediaStore.batchSize` (500, the batch of `MediaEviction`) entries at a time, and repeat until a read gives none, so a cache of thousands of media never holds the database for long. Each batch:
+
+1. deletes the entries, in one statement;
+2. deletes their files, kind by kind, in the folder `MediaFiles.ofKind` gives, the one the app writes to;
+3. announces a `MediaRemoval` through `NetworkMediaChanges`, so that `CachedImageProvider` of the app evicts the decoded images of those URLs before the call returns.
+
+A download the app runs meanwhile goes on and saves its entry once done. The partial files of the downloads the app paused stay: the app deletes the ones it no longer needs when its cache opens.
+
+The files of a kind are opened lazily: `deviceFilesOf` prepares the folder at the first deletion, so a store that only reads never touches the disk. In a browser, a conditional import on `dart.library.io` gives a `MediaStore` that keeps no file, and the entries alone are deleted.
+
+## How the code is organized
+
+```
+lib/src/store/   NetworkMediaStore and StoredMedia
+lib/src/files/   the files of each kind: a folder of the device, or none in a browser
+```
+
+`lib/network_media_services.dart` exports `NetworkMediaStore`, `StoredMedia`, and `MediaKind` and `MediaUsage` of the foundation. The example has no platform folders: run `flutter create --platforms=android,ios,macos .` in `example/` before `flutter run`.

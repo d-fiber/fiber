@@ -1,0 +1,70 @@
+---
+title: "fiber_network_media_foundation internals"
+description: "For the people who change fiber_network_media_foundation: the words the code uses, why one table holds every kind, where the data lives and how the eviction stays safe."
+---
+
+For the people who change fiber_network_media_foundation: the words the code uses, why one table holds every kind, where the data lives and how the eviction stays safe. The page [fiber_network_media_foundation](/shared/network-media/foundation) is for the people who use it.
+
+## Words
+
+| Word | Meaning |
+| --- | --- |
+| medium | One thing fetched from one URL: a picture, a clip, a song, a PDF. |
+| kind | What a medium is: `MediaKind.image`, `video`, `audio`, `document` or `other`. |
+| entry | What the device knows about one medium: one row of the table (`MediaEntry`). |
+| key | The SHA-256 of the URL, which names the entry and the file (`MediaKey`). |
+| file | The bytes of a medium on the device, in the folder of its kind (`MediaFiles`). |
+| extras | The facts no column holds, such as the codec of a video (`MediaExtras`). |
+| eviction | Deleting what is no longer kept: expired media, files no entry holds, media over a budget (`MediaEviction`). |
+| removal | The media the services deleted, announced to the app (`MediaRemoval`). |
+
+## The three packages of network_media
+
+| Package | Side | What it does |
+| --- | --- | --- |
+| `fiber_network_media_foundation` | both | The table of media, the files, the eviction, the folder of each kind, the signal of what the services removed. |
+| [fiber_network_media_app](/shared/network-media/app) | app | The images of URLs, from the download to the widget, and the budget kept while they are stored. |
+| [fiber_network_media_services](/shared/network-media/services) | services | What is stored and the room it takes, and the deletions on demand. |
+
+The app records and the services manage, and both read and write the same table and the same folders through this package. It depends on `fiber_database` alone among the packages of Fiber, and never on the two others, which never depend on each other.
+
+The package uses no API of Flutter. It still declares the Flutter SDK, because `fiber_database` keeps its key in the secure storage of the system and `path_provider` finds the cache folder, so its tests run with `flutter test`.
+
+## Why one table for every kind
+
+An image cache, a video player that works offline and a podcast app all need the same things: a key for each URL, a row that says what was downloaded and when it expires, a file written without holding it in memory, and a cleanup that keeps the disk under a budget. Written three times, they drift apart, and three caches fight over one disk. One table keeps them together: each entry carries its kind, so each package counts, evicts and clears its own media, while a settings screen still sees what the whole app keeps.
+
+## Where things are stored
+
+| What | Where | Encrypted |
+| --- | --- | --- |
+| The entries | The table `network_media_cache_entries` of the shared database, module `network_media_cache`, generated into `lib/gen/database/` | Yes |
+| The bytes | The folder of each kind, `MediaFiles.ofKind`, in the cache folder of the app | No |
+
+The module, the table and the image folder `network_media_cache` keep the names they had when the image cache owned them, so that the images a device already keeps stay. The history of the module is in `lib/gen/database/schema.g.dart`:
+
+- version 2 (`dropVideoEntries` in `lib/src/entry/drop_video_entries.dart`) deleted the videos the image cache once kept, and their columns; never remove it, a device still on version 1 runs it on its way up;
+- version 3 added the kinds: every row kept before is an image, with its size and its blurhash, and its file stays where it was.
+
+`test/scenarios/upgrade_test.dart` runs these steps on a table of each older version.
+
+## How the eviction stays safe
+
+Each batch reads and deletes at most `MediaEviction.batchSize` (500) entries, one statement each, then deletes their files at once, so the caller never waits long in a row. The entry always goes before its file, so no entry ever points to a file already deleted.
+
+`sweepOrphans` lists the folder once, then checks each batch of names against the entries and the media in use right before deleting its files, in the same turn of the event loop, so a download that renamed its file or saved its entry meanwhile keeps its file. The key of a file is read back from its name (`MediaFileName.key`), and the files of every kind are checked against the entries of every kind, so a folder shared by two kinds keeps both.
+
+`NetworkMediaChanges` is a synchronous broadcast stream: the app forgets the media before the services tell the user they are gone. The app and the services run in the same process, so nothing crosses an isolate.
+
+## How the code is organized
+
+```
+lib/gen/database/   the generated tables and the history of the module
+lib/src/changes/    NetworkMediaChanges and MediaRemoval
+lib/src/entry/      MediaEntry, MediaEntries, MediaKey, MediaFileName, MediaExtras, MediaUsage, the step of version 2
+lib/src/eviction/   MediaEviction
+lib/src/kind/       MediaKind, from a MIME type or an extension
+lib/src/storage/    MediaStore, MediaFiles, MediaStorageException
+```
+
+`lib/files.dart` exports `MediaFiles` alone, because it imports `dart:io`; `lib/network_media_foundation.dart` exports the rest.

@@ -1,0 +1,136 @@
+---
+title: "fiber_network_media_app internals"
+description: "For the people who change fiber_network_media_app: the words the code uses, how the work stays off the UI thread, where the data lives, what the cache does in the cases that surprise, what it measured, and where each part lives."
+---
+
+For the people who change fiber_network_media_app: the words the code uses, how the work stays off the UI thread, where the data lives, what the cache does in the cases that surprise, what it measured, and where each part lives. The page [fiber_network_media_app](/shared/network-media/app) is for the people who use it.
+
+## Words
+
+| Word | Means |
+| --- | --- |
+| image | A picture at an `http` or `https` URL, in a format the engine of Flutter decodes. |
+| request | What one caller asks for: a URL, a time to live, maybe a blurhash. |
+| download | The transfer of one image from its server, shared by every caller of that URL. |
+| entry | What the cache knows about one image: one `MediaEntry` of the kind image, a row of the table of `fiber_network_media_foundation`. |
+| file | The bytes of an image on the device, named by the key of its URL. |
+| expiry | When an entry stops being fresh, after its time to live. |
+| budget | The most bytes the files may hold, `maxBytes`. |
+| upkeep | The deletions in the background: expired images, files no entry holds, images over the budget. `MediaEviction` of the foundation decides what goes; `CacheUpkeep` decides when. |
+| in use | An image a download writes until its entry is saved, a paused download keeps, or a controller holds: the upkeep leaves its entry and every one of its files. |
+
+## The three packages of network_media
+
+| Package | Side | What it does |
+| --- | --- | --- |
+| [fiber_network_media_foundation](/shared/network-media/foundation) | both | The table of media, the files, the eviction, the folder of each kind, the signal of what the services removed. |
+| `fiber_network_media_app` | app | The images of URLs, from the download to the widget, and the budget kept while they are stored. |
+| [fiber_network_media_services](/shared/network-media/services) | services | What is stored and the room it takes, and the deletions on demand. |
+
+This package records: it downloads, stores, reads back and draws, and keeps its files under its budget. It never lists nor clears what is stored on behalf of a settings screen: a service does that with `NetworkMediaStore`, and announces it through `NetworkMediaChanges`; `CachedImageProvider` listens and evicts the decoded images of those URLs from the image cache of Flutter. It depends on neither `fiber_app`, `fiber_services` nor `fiber_network_media_services`.
+
+The cache is started by the app side on purpose: only widgets show images, and the services of a Fiber app never see a widget. The names stay clear of Flutter's own: `NetworkImage` and `Image.network` are Flutter's.
+
+## Off the UI thread
+
+- The downloads stream to the disk chunk after chunk, through `MediaFiles` of the foundation, so a large photo never sits in memory.
+- `maxConcurrentDownloads` run at once (`DownloadSlots`), the others wait in order, and one URL asked by many callers downloads once (`RunningDownloads`).
+- The engine decodes each image on its own threads to read its size, to `BlurHash.decodedSide` (32) pixels at most, and the blurhash is encoded in a background isolate (`background_blur_hash.dart`).
+- The file is handed to the engine by its path, so its bytes never pass through the memory of Dart.
+- Every file is read and written asynchronously, and each database write is one small statement.
+
+## Where things are stored
+
+| What | Where | Encrypted |
+| --- | --- | --- |
+| The bytes of each image | `MediaFiles.ofKind(MediaKind.image)`, `network_media_cache/` in the cache folder of the app, named by the SHA-256 of the URL and the extension of its type | No |
+| The URL, the size, the dimensions, the blurhash, the `ETag`, the times | The table `network_media_cache_entries` of the foundation, as entries of the kind image | Yes |
+
+This package declares no table and writes no SQL. In a browser, `BrowserImageStorage` keeps no byte: the image stays at its URL (`RemoteImage`), the HTTP cache of the browser keeps it, and the bytes of a download are held only until the blurhash is computed. The Cache Storage API was left out because it needs a secure origin and cannot read back a response the server did not open to CORS. `CacheEnvironment` picks the storage once, through a conditional import on `dart.library.io`.
+
+Expired images are deleted when the table opens, then at most once a day after a download, with no timer left running. Files no entry holds are deleted when the table opens.
+
+## Resuming a paused download
+
+`pause` keeps the bytes in `<key>.<ext>.part` when the server can send the rest. `resume` sends `Range: bytes=<kept>-` and `If-Range`:
+
+| The server answers the resume with | The download |
+| --- | --- |
+| 206 from the byte asked, same `ETag` | goes on from the bytes kept |
+| 200, because it ignores ranges or the image changed | starts again from the first byte, the bytes kept are replaced |
+| 206 from another byte, or with another `ETag` | asks again without a range, and starts from the first byte |
+| 416 | asks again without a range |
+
+A partial file whose size changed, or that is gone, is dropped. The bytes kept live as long as the cache: keeping them across launches would need their version in the table, and a server that still has the same version days later.
+
+Controllers and widgets of one URL share one download. A controller that pauses or cancels only leaves it: the download goes on while another one waits, pauses with its bytes kept once the ones left all paused, and stops with its bytes deleted once they all cancelled or were disposed.
+
+## Edge cases
+
+Each one is covered by a test of `test/scenarios/` or `test/src/`.
+
+| Case | What happens |
+| --- | --- |
+| A widget asks a URL right after the last one waiting for it gave up | It waits for the end of the download being stopped, then starts a new one. |
+| The server closes the connection in the middle of the body | `network`, the partial file deleted. On a device, a body shorter than its `Content-Length` is seen as a closed connection too. |
+| A body without `Content-Length`, or compressed with gzip | Kept whole; `progress.totalBytes` and `progress.fraction` are `null`. |
+| A redirect from `http` to `https`, or back | Followed, up to 5. |
+| A 429 or a 503 | `httpStatus` with `retryAfter`, read from a count of seconds or a date; no automatic retry. |
+| The disk is full, or the folder cannot be written | `storage`, the partial file deleted, no entry. |
+| An image exactly at its expiry | Expired: `peek` gives nothing, and the next request asks the server with its `ETag`. |
+| The clock of the device moves forward, or back | Forward, the images expire sooner and a 304 keeps them; back, they stay fresh longer and the purge runs at the next download. |
+| An image larger than `maxBytes` | Given, kept until the next download, then deleted for room unless a controller holds it. |
+| `clear()` while downloads run | The files of the running downloads stay, and their entries are saved when they end. |
+| A launch after a crash | Partial files and files no entry holds are deleted; an entry whose file is gone downloads again. |
+| A PNG cut short, an SVG, an empty body | `undecodable`, nothing kept. |
+| An animated GIF or WebP | Kept; the size and the blurhash are those of the first frame. |
+| A JPEG with an EXIF orientation | The size and the blurhash are those of the picture turned as shown. |
+| A PNG that announces 30,000 by 30,000 pixels and holds none | `undecodable`, at once. |
+| A transparent PNG | A blurhash has no alpha, so the transparent parts draw as their color. |
+| A blurhash sent by the server that is not one | Ignored, and one is computed. |
+| A video or a sound another package keeps in the same table | Left alone: the purge, the budget and `clear` read the images only, and a URL kept as another kind is downloaded again as an image. |
+| `NetworkImageCache.dispose()` under mounted widgets, as a hot restart does | Their downloads stop and their controllers are cancelled; widgets built after `initialize` load again. |
+| A list scrolled fast | The downloads of the rows that left the screen stop, and their partial files are deleted. |
+
+## Measurements
+
+On a MacBook, in the tests of the package, in debug mode (`test/performance/`). The first number of each range is the test alone, the second one with every test of the package running in parallel:
+
+| What | Time |
+| --- | --- |
+| A cached 640 by 480 PNG, from the provider to its first decoded frame | 0.03 ms median, 12 to 13 ms for the very first one |
+| A blurhash of 32 by 32 pixels | 0.03 to 0.05 ms to encode, 0.24 to 0.39 ms through a background isolate, start of the isolate included |
+| One batch of the purge, 500 entries of 10,000 | 4 to 5 ms on the UI isolate |
+| 10,000 expired images and their files deleted | 0.7 to 1.4 s in the background |
+| 50 images downloading at once, after the first one | every frame under 6 to 11 ms of work on the UI isolate, 1 to 1.5 ms median |
+| An image of 512 MB from the loopback | 0.8 to 1.4 s; the resident memory grows by about 165 MB of garbage the collector reclaims |
+| 5,000 files no entry holds, deleted when the cache opens | 0.4 s in the background |
+| A 6000 by 6000 PNG, sized and hashed | 12 ms |
+| 200 images in a list scrolled in 40 jumps of 300 pixels | 119 downloads started and every one stopped as its row left; frames of 2.5 ms median, 4.7 ms at worst |
+| A download sent in 26 chunks under a widget with a controller | 19 notifications of the controller, the placeholder built once |
+
+The very first download of a launch costs about 40 ms in one frame of a debug build, while the Dart VM compiles the code it runs for the first time.
+
+## How the code is organized
+
+```
+cache/       NetworkImageCache, its options, its environment, its lazy opening, ImageRequest,
+             ImageCancellation, the counts of what callers keep, and CacheUpkeep
+controller/  NetworkImageViewController, ImageDownloadController, the sealed states and their
+             status, the attempts and reservations
+download/    one shared ImageDownload, the running ones, the slots, the ImageDownloader,
+             ImageHttpClient, the sealed queries and answers, ranges, Retry-After, and the
+             partial downloads kept for a resume
+errors/      NetworkImageException and NetworkImageErrorCode
+image/       CachedImage, ImageLocation, the ImageInspector and the ImageFacts it learns,
+             BlurHash, its encoder and decoder
+storage/     the ImageStorage contract, the files of a device through MediaFiles, and the
+             browser, which keeps no byte
+widgets/     NetworkImageView, its binding, box, placeholder and error builder,
+             CachedImageProvider, BlurHashImage and the codec of raw pixels
+testing/     startNetworkImageCacheForTest, exported by lib/testing.dart
+```
+
+The closed sets are sealed classes, read with an exhaustive `switch`: the states of a controller, the location of an image, the queries the cache sends a server and its answers, the reservations a controller makes.
+
+`test/src/` follows the same tree, `test/scenarios/` holds the end-to-end cases above, and `test/performance/` the measurements. The example has no platform folders: run `flutter create --platforms=android,ios,macos,web .` in `example/` before `flutter run`.

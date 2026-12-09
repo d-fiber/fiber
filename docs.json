@@ -35,6 +35,11 @@
       "id": "tooling",
       "title": "Tooling",
       "href": "/tooling"
+    },
+    {
+      "id": "contributing",
+      "title": "Contributing",
+      "href": "/contributing"
     }
   ],
   "sidebar": [
@@ -237,6 +242,116 @@
         {
           "title": "fiber_lint_foundation",
           "href": "/tooling/lint-foundation"
+        }
+      ]
+    },
+    {
+      "group": "Contributing",
+      "tab": "contributing",
+      "pages": [
+        {
+          "title": "Overview",
+          "href": "/contributing"
+        }
+      ]
+    },
+    {
+      "group": "App",
+      "tab": "contributing",
+      "pages": [
+        {
+          "title": "fiber_app",
+          "href": "/contributing/app/fiber-app"
+        },
+        {
+          "title": "Provider DevTools",
+          "href": "/contributing/app/devtools"
+        }
+      ]
+    },
+    {
+      "group": "Services",
+      "tab": "contributing",
+      "pages": [
+        {
+          "title": "fiber_services",
+          "href": "/contributing/services/fiber-services"
+        }
+      ]
+    },
+    {
+      "group": "Data",
+      "tab": "contributing",
+      "pages": [
+        {
+          "title": "database",
+          "href": "/contributing/data/database"
+        },
+        {
+          "title": "env",
+          "href": "/contributing/data/env"
+        },
+        {
+          "title": "observable",
+          "href": "/contributing/data/observable"
+        }
+      ]
+    },
+    {
+      "group": "analytika",
+      "tab": "contributing",
+      "pages": [
+        {
+          "title": "Foundation",
+          "href": "/contributing/shared/analytika/foundation"
+        },
+        {
+          "title": "App",
+          "href": "/contributing/shared/analytika/app"
+        },
+        {
+          "title": "Services",
+          "href": "/contributing/shared/analytika/services"
+        }
+      ]
+    },
+    {
+      "group": "network_media",
+      "tab": "contributing",
+      "pages": [
+        {
+          "title": "Foundation",
+          "href": "/contributing/shared/network-media/foundation"
+        },
+        {
+          "title": "App",
+          "href": "/contributing/shared/network-media/app"
+        },
+        {
+          "title": "Services",
+          "href": "/contributing/shared/network-media/services"
+        }
+      ]
+    },
+    {
+      "group": "Tooling",
+      "tab": "contributing",
+      "pages": [
+        {
+          "title": "fiber",
+          "href": "/contributing/tooling/cli"
+        },
+        {
+          "title": "fiber_app_lints",
+          "href": "/contributing/tooling/app-lints"
+        },
+        {
+          "title": "fiber_services_lints",
+          "href": "/contributing/tooling/services-lints"
+        },
+        {
+          "title": "fiber_lint_foundation",
+          "href": "/contributing/tooling/lint-foundation"
         }
       ]
     }

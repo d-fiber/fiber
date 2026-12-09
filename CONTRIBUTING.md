@@ -66,8 +66,11 @@ then move the pin in `.github/actions/setup-flutter/action.yml`.
 repositories: until this one is public, the site exists only as a local preview.
 
 The site is the documentation of Fiber. The README of a package only gives its pitch,
-its limits, a short example and a link to its page; `doc/internals.md` stays in the
-package, for the maintainers. To change the documentation:
+its limits, a short example and a link to its page. The notes for the maintainers, on
+how each package is built, live in the
+[Contributing](https://docs.page/d-fiber/fiber_flutter/contributing) tab of the site,
+one page per package such as `docs/contributing/app/fiber-app.mdx`, and no package
+keeps a `doc/` folder. To change the documentation:
 
 1. Edit the MDX pages of `docs/` directly. Each page starts with a frontmatter that has
    a `title` and a `description`. Link another page by its route, such as
