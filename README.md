@@ -80,6 +80,7 @@ The [example](example) is a complete project, a small task app with preferences,
 | [fiber_services](fiber/services/README.md) | `fiber/services` | The services side: `@Service` classes, the device, the jobs, the preferences and the test bed |
 | [fiber_services_lints](fiber/services/lints/README.md) | `fiber/services/lints` | The analyzer plugin of the services side, turned on by `package:fiber_services/lints.yaml` |
 | [fiber_cli](fiber/cli/README.md) | `fiber/cli` | The `fiber` command: creates a project and runs its commands from any folder |
+| [fiber_env](packages/core/env/README.md) | `packages/core/env` | `@Env` classes whose fields are typed constants read from a `.env` file at build time |
 | [fiber_json](packages/core/json/README.md) | `packages/core/json` | `@Json` models with a generated `fromJson` and `toJson` |
 | [fiber_log](packages/core/log/README.md) | `packages/core/log` | Encrypted logs, one run per launch, exported as JSON |
 | [fiber_observable](packages/core/observable/README.md) | `packages/core/observable` | Values you read now and follow after |
