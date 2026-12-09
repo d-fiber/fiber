@@ -1,0 +1,85 @@
+---
+title: "Architecture"
+description: "This page explains how the packages of Fiber are laid out, the rules that keep them apart, and the script of tool/ci/bin that enforces each rule."
+---
+
+{/* Generated from doc/architecture.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
+
+This page explains how the packages of Fiber are laid out, the rules that keep them apart, and the script of `tool/ci/bin` that enforces each rule. Every script runs from the root of the repository, and `dart run tool/ci/bin/check_all.dart` runs them all.
+
+## The folders
+
+```
+fiber/                     what a project declares
+  app/                     fiber_app, the app side
+    lints/                 fiber_app_lints, the analyzer plugin of the app side
+    devtools/              fiber_provider_devtools, the provider tab of DevTools
+  services/                fiber_services, the services side and its native code
+    lints/                 fiber_services_lints, the analyzer plugin of the services side
+  cli/                     fiber_cli, the fiber command
+packages/                  the packages fiber_app and fiber_services are made of
+  core/                    env, json, log, observable and parity
+  database/                fiber_database, with its DevTools extension
+  lint/                    fiber_lint_foundation, the rules both plugins check
+  shared/                  the data features both sides use, three packages each
+    analytika/
+    network_media/
+example/
+  services/                the services of the example, on fiber_services alone
+  app/                     the example app, on fiber_app and ../services
+tool/ci/                   the Dart scripts the CI runs
+```
+
+The folders say nothing of the side that uses a package: the umbrellas do, by what they export. A DevTools extension or an analyzer plugin is a package of its own, nested in the package that ships it.
+
+Packages depend on each other through `path:`, so a change is seen everywhere at once. The example does too, so the CI always tests it against the code of the same commit.
+
+## Only the umbrellas are declared
+
+A project, and the example, declares `fiber_app` and `fiber_services`, never a package of `packages/`. The umbrellas bring them at the version they were tested with and export what each side may use. `check_inner_packages.dart` fails when a pubspec outside `packages/` and the umbrellas declares one.
+
+`fiber_app`, `fiber_services` and `fiber_cli` always share one version, since `fiber create` writes projects on the tag of its own version. `check_shared_version.dart` fails when they differ.
+
+## The app side writes, the services side owns the data
+
+`fiber_app` holds the screens, the providers, and the kits only the app needs: format, money and measure. A service keeps an amount or a measure in plain values, which the app turns into `Money` or a measure. `check_services_app.dart` fails when `fiber_services`, the services of the example or a package of `core/`, `database/` or `shared/` declares `fiber_app`.
+
+The `@Json` models live in the services of a project, so `fiber_app` and the packages nested in it never declare `fiber_json`. `check_layers.dart` checks it.
+
+## No dependency cycles
+
+A package may depend on a package of any other folder, as long as no dependency loops back. `fiber_log`, in `core/`, builds on `fiber_observable`, `fiber_parity` and `fiber_database`, so none of those can ever depend on it.
+
+The one arrow the CI checks: `check_layers.dart` fails when a package of `core/`, `database/` or `shared/` declares `fiber_services`. The other cycles are refused by pub itself.
+
+## Shared packages: foundation, app, services
+
+A data feature that the app records and the services manage lives in `packages/shared/<name>/`, as three packages side by side:
+
+- `foundation` holds what is stored: the tables, the models and the files. Both sides use it.
+- `app` holds what the app needs, the widgets included, and only writes. `fiber_app` exports it.
+- `services` lists, measures, sends and deletes what is stored. `fiber_services` exports it.
+
+`app` and `services` depend on `foundation`, never on each other, nor on `fiber_app` or `fiber_services`. In analytika, the sessions belong to the services and the screens to the app, so they meet through `AnalytikaLink` of the foundation, and the app writes only through `package:fiber_analytika_foundation/recording.dart`. The services open the link in `Analytika.initialize()`: an app whose services never call it records nothing, and its screens write nothing and never fail.
+
+`check_shared_packages.dart` fails when an `app` package declares a `services` package or `fiber_services`, when a `services` package declares an `app` package or `fiber_app`, `dev_dependencies` included, when a `foundation` declares either side, and when the app side imports a library that a foundation keeps for the services.
+
+## Native code
+
+The device is read by the native code of `fiber_services`, the one Flutter plugin of the repository. A service reads it through the `daemon` getter of `ServiceImpl`. log, analytika and the jobs declare what they need of the device in an interface of their own, which `fiber_services` fills at `FiberServices.initialize()`, so nothing in `core/` or `database/` points back up to the services. `check_native_plugins.dart` fails when another package declares native code.
+
+## Sources kept by family
+
+Inside `fiber_app`, `lib/src` holds one folder per family, like `packages/flutter/lib/src` of Flutter: `app`, `state`, `navigation`, `media`, `values`, `testing`, `tooling` and `flutter`, with `run_app.dart` beside them. `check_app_sources.dart` fails on any other folder or file there, on a folder deeper than three levels under `lib/src`, and on a runtime family that imports `tooling`, the code that only runs at build time.
+
+`fiber_services` is grouped the same way: `service`, `device`, `jobs`, `preferences`, `testing` and `tooling`, with no file beside them. `check_services_sources.dart` checks it with the same rules.
+
+## The other checks
+
+| Script | Fails when |
+| --- | --- |
+| `check_header.dart` | a Dart file lacks the Fiber license header |
+| `check_comments.dart` | a YAML, JSON or native file holds a comment |
+| `check_records.dart` | Dart code uses a record |
+| `check_versions.dart` | a pubspec version has no matching section in its CHANGELOG |
+| `check_analyzer_plugins.dart` | an analyzer plugin depends on Flutter or on a package with build hooks |

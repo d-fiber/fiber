@@ -1,0 +1,225 @@
+---
+title: "fiber"
+description: "The fiber command line, which creates a Fiber project and runs its commands from any folder of it."
+---
+
+{/* Generated from fiber/cli/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
+
+The `fiber` command line, which creates a Fiber project and runs its commands from any folder of it.
+
+A Fiber project is a small monorepo: `services/` on `fiber_services`, and `app/` on `fiber_app` and `../services`. `fiber create` writes both packages on the same release, and the other commands find the root of the project from the folder you are in, so you type `fiber strings` instead of `cd app && dart run fiber_app:strings lib/src/common/strings/strings.csv`.
+
+The command is not on pub.dev: you install it from the Fiber repository. It needs `dart` and `flutter` on your `PATH`, and it never carries its own copy of the generators: each project command runs the one of the Fiber version the project pins.
+
+## Usage
+
+```sh
+dart pub global activate --source git https://github.com/<organization>/caleb.git \
+  --git-path fiber/cli --git-ref v1.0.0
+
+fiber create my_app --git-url https://github.com/acme/caleb.git
+cd my_app
+fiber doctor
+cd app && flutter run
+```
+
+Make sure the pub cache `bin` folder is on your `PATH`, as pub tells you after the first install.
+
+Each GitHub Release also carries a compiled `fiber` for Linux, macOS and Windows: `fiber-linux-x64`, `fiber-macos-arm64` and `fiber-windows-x64.exe`. Download the one for your machine, rename it `fiber`, make it executable and put it on your `PATH`. It starts without a Dart SDK, but the commands it runs still need Flutter.
+
+`-h, --help` works on every command and subcommand, and `-v, --verbose` prints what `fiber` runs and in which folder.
+
+## Creating a project
+
+```sh
+fiber create shop --org com.acme --platforms android,ios,web
+```
+
+The name must be a valid Dart package name: lowercase letters, digits and underscores, starting with a letter, and not a reserved word. It names the root folder and the app on the phone (`Shop`). The two packages are always named `services` and `app`, so imports read `package:services/services.dart` in every project.
+
+| Option | What it does |
+| --- | --- |
+| `--git-url <url>` | The repository the packages come from. Defaults to the one `fiber` was installed from, or else to `https://github.com/<organization>/caleb.git` |
+| `--org <domain>` | The reversed domain of the organization: the bundle identifier is `<org>.<name>`. `com.example` by default |
+| `--description <text>` | The description in the pubspecs and the README, `A Fiber app.` by default |
+| `--platforms <list>` | The platform folders, `android,ios` by default, out of `android`, `ios`, `web`, `macos`, `windows` and `linux` |
+| `--no-pub` | Writes the files only, and prints the commands that fetch and generate |
+
+What you get:
+
+```text
+my_app/
+  README.md
+  .gitignore                    ignores .env files but .env.example, and lib/gen/env/
+  services/
+    pubspec.yaml                fiber_services at the release tag, hooks block
+    analysis_options.yaml       include: package:fiber_services/lints.yaml
+    build.yaml                  lets the build read the .env files of the package
+    lib/services.dart           exports Services, FiberServices and the interfaces
+    lib/testing.dart            re-exports the test bed for the app tests
+    lib/src/counter/            CounterService and its @Service implementation
+    lib/gen/services.g.dart     generated
+    test/counter/counter_service_test.dart
+  app/
+    pubspec.yaml                fiber_app at the release tag, ../services, assets, hooks block
+    analysis_options.yaml       include: package:fiber_app/lints.yaml
+    build.yaml                  lets the build read the .env files of the package
+    devtools_options.yaml       turns on the provider tab of DevTools
+    android/ ios/ ...           from flutter create
+    assets/images/logo.png
+    lib/main.dart               starts the services, then runs the app
+    lib/src/common/strings/     strings.csv, the texts, one column per language
+    lib/src/features/home/      home_view.dart and home_provider.dart
+    lib/gen/                    app_routes.g.dart, strings.g.dart, assets.g.dart, generated
+    test/                       a provider test, a widget test of the app, a fake service
+```
+
+`fiber create` runs `flutter create` for the platform folders, replaces the files the template owns, then runs `flutter pub get` in `services/` and `app/`, and writes the generated files in the order they need: the services, the strings, the assets, then the routes. The generated files come from the commands of the project, never from the template, so they always match the Fiber version it pins.
+
+When the URL is still the placeholder, `fiber create` writes the project and fetches nothing. Replace `<organization>` in both pubspecs, then run `flutter pub get` in each package and `fiber build --all`.
+
+## Checking a project with fiber doctor
+
+```sh
+fiber doctor
+```
+
+Run it first on a project you just cloned or set up by hand. It prints one line per check, then `No issue found.`, `No check failed, 2 warnings.` or `1 check failed.`:
+
+| Line | What it checks | What it reports when it is wrong |
+| --- | --- | --- |
+| `dart`, `flutter` | `dart --version` and `flutter --version` run | fails when the tool is not on the `PATH` or fails to start |
+| `project` | a folder above you holds `app/pubspec.yaml` and `services/pubspec.yaml` | fails when you are outside a project |
+| `app/pubspec.yaml`, `services/pubspec.yaml` | each package depends on its own umbrella (`fiber_app` or `fiber_services`) and not on the other one, and the app depends on `services` with `path: ../services` | fails; warns on `build_runner`, which both umbrellas already apply, and on the `provider` package of pub.dev, whose name clashes with the provider of Fiber |
+| same | neither package declares a package inside Fiber, such as `fiber_log`, `fiber_json` or `fiber_database` | fails, and tells you to import `package:fiber_app/fiber_app.dart` or `package:fiber_services/fiber_services.dart` instead |
+| `app/pubspec.yaml` | the app declares only `fiber_app`, `flutter` and `services`, and `flutter_test` among its dev dependencies | fails for each other package |
+| `fiber ref` | `fiber_app` and `fiber_services` come from git at the same URL and ref, or both from a path | fails; warns when the ref differs from the release of this `fiber` |
+| `app hooks`, `services hooks` | the `hooks` block that builds sqlite3mc, the encrypted database | fails for the app, warns for the services, and prints the block to add |
+| `services/lib/gen/services.g.dart`, `app/lib/gen/app_routes.g.dart`, `app/lib/gen/strings.g.dart`, `app/lib/gen/assets.g.dart` | each generated file exists and is newer than what it is generated from | fails when it is missing, warns when it is older, and names the command to run |
+| `tables`, `services/lib/gen/database/schema.g.dart` | a services package with a `@Table` model has the history of its tables and `lib/gen/database/tables.g.dart` | fails when either is missing |
+
+`fiber doctor` exits with 1 when a check fails, so a pipeline can run it first; warnings keep the exit code at 0. The age of a generated file is judged by its modification time, so right after a clone, take a warning on it as a hint.
+
+## Applying fixes with fiber fix
+
+```sh
+fiber fix --all                   # services, then app
+fiber fix --app
+fiber fix --services
+fiber fix app/lib/src/features/tasks services/lib/src/tasks/task_service_impl.dart
+```
+
+It applies at once every quick fix the Fiber lint rules offer, such as `prefer_arrow_body`, which rewrites with `=>` a body that does only one thing, and adds every `const` the code can take. Your editor offers them one diagnostic at a time. Give exactly one of `--all`, `--app` or `--services`, or the files and folders to fix; paths are read from the current folder, and each is fixed by the package that holds it. The changed files are formatted.
+
+Each run analyzes the package once, and once more after each pass that fixed something, since a fix can make another one possible: a callback inside a callback, or a `const` declaration that lets a constructor call become `const`.
+
+## Showing lint errors with fiber test
+
+```sh
+fiber test                        # services, then app
+fiber test --app
+fiber test app/lib/src/features/settings/settings_view.dart services/lib/src
+```
+
+It runs `dart analyze --fatal-infos` in each package, which loads the analyzer plugins of `fiber_app` and `fiber_services`, so it reports the Fiber rules, such as `one_class_per_view` or `named_parameters_from_two`, that `flutter analyze` does not. Both packages are analyzed even when the first one reports something, and `fiber test` exits with 1 when either did, infos included. Then `fiber fix` applies the fixes the rules offer.
+
+## Generating code with fiber build and fiber watch
+
+```sh
+fiber build                       # services, then app
+fiber build --all                 # the strings and the assets first
+fiber build --only services
+fiber build -- --verbose          # what follows -- goes to build_runner
+fiber watch
+fiber watch --only app --no-resources
+```
+
+`fiber build` writes `Services` and `FiberServices` into `services/lib/gen/services.g.dart`, the typed tables of the `@Table` models into `services/lib/gen/database/tables.g.dart` with their history in `services/lib/gen/database/schema.g.dart`, the JSON parts of the `@Json` models under `lib/gen/json/` of their package, and the routes of the `@NavigatorView` screens into `app/lib/gen/app_routes.g.dart`. The services go first, since the screens read `Services`.
+
+`fiber watch` runs the builders of both packages side by side, and writes the strings or the assets again when `app/lib/src/common/strings/strings.csv` or a file of `app/assets/` changes, once per burst of changes. Ctrl-C stops everything. When one builder stops by itself, the other is stopped too and `fiber watch` exits with its code.
+
+## Strings and assets
+
+```sh
+fiber strings                     # writes app/lib/gen/strings.g.dart from app/lib/src/common/strings/strings.csv
+fiber strings unused --include-test --fail
+fiber strings clean --dry-run     # lists what clean would remove
+fiber strings clean --yes         # removes it without asking
+fiber strings common --dry-run    # lists the texts written on several rows
+fiber strings common --yes        # moves each to one row of common, renames the code
+fiber assets                      # writes app/lib/gen/assets.g.dart and the asset folders of pubspec.yaml
+fiber assets --root assets --output lib/gen/assets.g.dart
+fiber assets unused --fail
+fiber assets clean --dry-run
+```
+
+`fiber strings` alone is `fiber strings generate`, and `fiber assets` alone is `fiber assets generate`. The CSV file always lives at `app/lib/src/common/strings/strings.csv`. A CSV still at `app/lib/src/common/strings.csv`, where apps kept it before, is not read: `fiber strings`, `fiber build --all`, `fiber feature`, `fiber watch` and `fiber doctor` stop on it with the command to run in `app/`, `mkdir -p lib/src/common/strings && git mv lib/src/common/strings.csv lib/src/common/strings/strings.csv`. `--output`, `--root` and the other paths are read from the app folder. `--fail` makes `unused` exit with 1 when something is unused, and `--include-test` counts what the tests read as used.
+
+## Adding and removing a screen with fiber feature
+
+```sh
+fiber feature add tasks/add_task          # or -a, --a, --add
+fiber feature remove tasks/add_task       # or -r, --r, --remove
+fiber feature remove tasks/add_task --dry-run
+fiber feature remove tasks/add_task --yes # removes without asking
+```
+
+`add` writes `app/lib/src/features/tasks/add_task/` with `add_task_view.dart` and `add_task_provider.dart`, the test of the provider in `app/test/tasks/add_task/`, and an `add_task;title` row in the CSV file. Then it writes the strings and the routes again, so the screen opens right away with `context.navigator.tasks.addTask()`. It refuses a folder that exists, a view name already taken, and a feature inside another one.
+
+`remove` lists what it deletes and asks first: the folder of the feature, its tests and the rows of its group in the CSV file. It writes the strings and the routes again, then names the files that still open the screen, for you to change.
+
+## Versions and upgrades
+
+```sh
+$ fiber version
+fiber_cli 1.0.0
+Dart 3.13.7
+fiber_app: git https://github.com/acme/caleb.git at v1.0.0
+fiber_services: git https://github.com/acme/caleb.git at v1.0.0
+
+$ fiber upgrade                   # the newest release tag of the repository
+$ fiber upgrade --ref v1.1.0
+```
+
+`fiber --version` prints the version alone. A new project gets the release of the command itself: `fiber` 1.0.0 creates projects on `v1.0.0`. To move a project to a new release, change the `ref` of both pubspecs, then run `flutter pub get` in each package and `fiber build --all`. Until you do, the commands keep running the version the project pins.
+
+`fiber upgrade` runs `dart pub global activate` again from the repository `fiber` was installed from. `fiber create`, `fiber doctor` and `fiber version` also tell you when a newer release exists.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Done |
+| 1 | No Fiber project here, a check of `fiber doctor` failed, or `fiber test` reported something |
+| 64 | Wrong call: unknown option, missing name, invalid project name |
+| 69 | A tool could not be started: `flutter`, `dart` or `git` missing from the `PATH` |
+| 70 | A step failed while running, such as `flutter create` |
+| 73 | The folder `fiber create` was asked to create already holds files |
+
+When a project command fails, `fiber` exits with that command's code, so `fiber strings unused --fail` exits with 1 when a string is unused.
+
+## FAQ
+
+### No Fiber project in /Users/me/code or its parents
+
+Every command except `create`, `doctor`, `version` and `upgrade` looks for the first folder, going up from where you are, that holds both `app/pubspec.yaml` and `services/pubspec.yaml`. Run it from inside the project, from the root as well as from `app/lib/src` or `services/test`. A project set up by hand works too, as long as it has those two files; run `fiber doctor` to see what differs from what `fiber` expects.
+
+### The pubspecs point at `https://github.com/<organization>/caleb.git`
+
+`fiber create` did not know where Fiber comes from, because this `fiber` was not installed from git and you gave no `--git-url`. Replace `<organization>` in `services/pubspec.yaml` and `app/pubspec.yaml`, then run `flutter pub get` in each package and `fiber build --all`, or create the project again with `--git-url`.
+
+### older than a file it is generated from: run fiber build.
+
+A source changed after the generated file was written, or the clone gave every file a new time. Run the command the line names, or `fiber build --all` to write everything again.
+
+### the history of the typed tables is missing
+
+`services/lib/gen/database/schema.g.dart` holds every published version of your tables. Restore it from git: without it, the next build starts again at version 1, and phones that hold a later version refuse the tables. Run `fiber build` only when the tables were never published.
+
+### declares fiber_log, a package inside Fiber that only fiber_app and fiber_services declare
+
+Remove the dependency and import `package:fiber_app/fiber_app.dart` in the app, or `package:fiber_services/fiber_services.dart` in the services: they export everything the inner packages offer.
+
+### This fiber was not installed with dart pub global activate from git, so it cannot upgrade itself
+
+A compiled executable cannot replace itself. Download the one of the newest GitHub Release, or install `fiber` with `dart pub global activate` as shown in [Usage](#usage).

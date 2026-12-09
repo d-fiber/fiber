@@ -1,0 +1,66 @@
+---
+title: "Getting started"
+description: "A Fiber project is a small monorepo: services/, a package on fiber_services alone, and app/, the Flutter app on fiber_app and ../services."
+---
+
+{/* Generated from README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
+
+A Fiber project is a small monorepo: `services/`, a package on `fiber_services` alone, and `app/`, the Flutter app on `fiber_app` and `../services`. The services never see a widget, and the app only sees the interfaces that `services` exports.
+
+The `fiber` command writes that layout for you. Install it from this repository, where `<tag>` is a release tag such as `v1.0.0`:
+
+```shell
+dart pub global activate --source git https://github.com/d-fiber/fiber_flutter.git \
+  --git-path fiber/cli --git-ref <tag>
+fiber create my_app
+cd my_app/app
+flutter run
+```
+
+`fiber create` writes both pubspecs on the tag of the command, the lints, `main.dart`, one service, one screen and its tests, then runs `flutter create`, fetches the dependencies and runs the generators. See [fiber_cli](/tooling/cli) for its options and for `fiber build`, `fiber test`, `fiber fix` and `fiber doctor`.
+
+## Start the app
+
+`main` is the same in every Fiber app. It awaits the services first, then runs the app side:
+
+```dart
+import 'package:fiber_app/fiber_app.dart';
+import 'package:services/services.dart';
+
+import 'gen/app_routes.g.dart';
+import 'gen/strings.g.dart';
+
+Future<void> main() async {
+  await FiberServices.initialize();
+  await runApp(FiberApp(router: router(), title: () => S.app.title));
+}
+```
+
+`FiberServices.initialize()` opens the encrypted database, starts the logs, the preferences and the jobs, then creates your services in the order their constructors need; the one that calls `Analytika.initialize()` in its `init()` starts the analytics. `runApp` of `fiber_app` then starts `AnalytikaApp`, which records the screens, and shows the app. `router()` is generated from the screens marked `@NavigatorView`, and `S` from the texts of `app/lib/src/common/strings/strings.csv`.
+
+## Write a service
+
+A service is an interface the app reads, and a class marked `@Service()` that implements it in `services/lib/src/<group>/`:
+
+```dart
+import 'package:fiber_services/fiber_services.dart';
+
+abstract interface class GreetingService {
+  String greet(String name);
+}
+
+@Service()
+final class GreetingServiceImpl extends ServiceImpl implements GreetingService {
+  const GreetingServiceImpl();
+
+  @override
+  String greet(String name) {
+    log.info(message: 'Greeted $name.');
+    return 'Hello, $name';
+  }
+}
+```
+
+`fiber build` (or `dart run fiber_services:build` in `services/`) writes `FiberServices` and `Services` into `services/lib/gen/services.g.dart`. With the class in `lib/src/greeting/`, a provider of the app reads it as `Services.greeting.greeting`. `log`, `analytika` and `daemon` are getters of `ServiceImpl`, with nothing to inject.
+
+The [example](https://github.com/d-fiber/fiber_flutter/tree/main/example) is a complete project, a small task app with preferences, a typed table, a sync that waits for the network, and tests on both sides: start with [example/app/lib/main.dart](https://github.com/d-fiber/fiber_flutter/blob/main/example/app/lib/main.dart) and [example/services/lib/src/tasks](https://github.com/d-fiber/fiber_flutter/tree/main/example/services/lib/src/tasks). The example app has no platform folders: run `flutter create --empty .` in `example/app` before `flutter run`.

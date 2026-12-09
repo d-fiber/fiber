@@ -1,0 +1,188 @@
+---
+title: "Foundation"
+description: "The storage shared by every package that keeps media fetched from the network: one encrypted table of entries for images, videos, sounds and documents, the files streamed to the disk, and the eviction under a budget."
+---
+
+{/* Generated from packages/shared/network_media/foundation/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
+
+The storage shared by every package that keeps media fetched from the network: one encrypted table of entries for images, videos, sounds and documents, the files streamed to the disk, and the eviction under a budget.
+
+It holds no widget, no decoder and no HTTP client: your package downloads and draws, this one remembers what is on the device and deletes what is no longer kept. In a Fiber project you never add it yourself: `fiber_app` brings it through `fiber_network_media_app`, and `fiber_services` through `fiber_network_media_services`. You depend on it only to write a package that keeps media of its own, such as offline videos. `package:fiber_network_media_foundation/files.dart` uses `dart:io`, so it keeps no file in a browser.
+
+## Usage
+
+```dart
+import 'package:fiber_network_media_foundation/files.dart';
+import 'package:fiber_network_media_foundation/network_media_foundation.dart';
+
+Future<String> saveVideo(Uri url, Stream<List<int>> body) async {
+  final entries = await MediaEntries.open();
+  final files = MediaFiles.ofKind(MediaKind.video);
+  await files.prepare();
+
+  final key = MediaKey.of(url);
+  final fileName = MediaFileName.of(
+    key: key,
+    url: url,
+    mimeType: 'video/mp4',
+    kind: MediaKind.video,
+  );
+  final byteSize = await files.write(fileName: fileName, bytes: body);
+  final now = DateTime.now().toUtc();
+  entries.save(
+    MediaEntry(
+      id: key,
+      url: url.toString(),
+      kind: MediaKind.video,
+      mimeType: 'video/mp4',
+      byteSize: byteSize,
+      fileName: fileName,
+      duration: const Duration(minutes: 2),
+      createdAt: now,
+      lastUsedAt: now,
+      expiresAt: now.add(const Duration(days: 30)),
+    ),
+  );
+  return files.pathOf(fileName);
+}
+```
+
+The next time the video is asked, `entries.findByUrl(url)` gives the entry back, and `files.pathOf(entry.fileName)` the file to play. Because the video sits in the folder of its kind, `NetworkMediaStore` of `fiber_network_media_services` lists, counts and clears it with the images.
+
+See [`example/lib/main.dart`](https://github.com/d-fiber/fiber_flutter/blob/main/packages/shared/network_media/foundation/example/lib/main.dart) for an app that saves videos to watch offline under a budget.
+
+## Setup
+
+The entries live in the encrypted database of [fiber_database](/data/database), which needs this block in the `pubspec.yaml` of the app, otherwise opening the entries throws a `DatabaseNotEncryptedError`:
+
+```yaml
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
+```
+
+A Fiber app already has it. `MediaEntries.open()` opens the database when no package opened it yet.
+
+## Describing a medium
+
+Each entry carries its kind, and fills the columns that mean something for it:
+
+| Kind | Columns |
+| --- | --- |
+| `MediaKind.image` | `width`, `height`, `blurHash` |
+| `MediaKind.video` | `width`, `height` of the frames, `duration`, `bitRate`, `blurHash` of a frame |
+| `MediaKind.audio` | `duration`, `bitRate`, `channelCount`, `sampleRate` |
+| `MediaKind.document` | `extras`, such as a page count |
+| `MediaKind.other` | the type and the size only |
+
+Read the kind from the `Content-Type` of the response, which falls back on the extension of the URL when the server sends none:
+
+```dart
+final kind = MediaKind.of(mimeType: contentType, url: url);
+```
+
+Anything no column holds goes in `extras`, kept as one JSON column, so a new fact never needs a migration:
+
+```dart
+final extras = const MediaExtras([
+  MediaExtra(name: 'codec', value: 'avc1'),
+]).withValue(name: 'pages', value: '12');
+
+extras.integerOf('pages'); // 12
+```
+
+`MediaKey.of(url)` is the SHA-256 of the URL, which names the entry. `MediaFileName.of` adds the extension of the type, else of the URL, so a file opened by hand opens in the right viewer. `entry.copyWith` changes a few fields of an entry.
+
+## Reading and writing the entries
+
+Every call is synchronous and reads an index or one aggregate, so none reads the whole table:
+
+| Call | What it does |
+| --- | --- |
+| `find(key)`, `findByUrl(url)` | The entry, or `null`. |
+| `save(entry)`, `saveAll(entries)` | Writes over the entry of the key, or adds it. |
+| `markUsed(keys:, at:)` | Sets the last use, which the budget reads. |
+| `delete(keys)`, `clear(kind:)` | Deletes entries; the files are yours to delete. |
+| `expired(now:, limit:, kind:)` | The expired entries, the oldest expiry first. |
+| `leastRecentlyUsed(limit:, kind:)` | The entries to evict first. |
+| `count(kind:)`, `totalBytes(kind:)`, `usage()` | What each kind holds. |
+| `fileNames(kind:)`, `fileNamesOf(keys)` | The files the entries hold. |
+
+Without `kind`, a call covers every kind, so a package counts and clears its own media and leaves the others alone. `entry.isExpiredAt(now)` tells whether to ask the server again, with the `etag` and `lastModified` of the entry. Call `close()` when your package stops.
+
+## Storing the bytes
+
+`MediaFiles` writes a stream chunk by chunk, so a video of a gigabyte never sits in memory, and reads a range back for a player that seeks:
+
+```dart
+final size = await files.write(fileName: name, bytes: response);
+files.read(name, start: 0, end: 1 << 20).listen(player.add);
+```
+
+A write goes to `<name>.part`, then takes its name once the last byte arrived, so a file under its name is always whole. When the stream fails, the partial file stays: resume with `offset: await files.partSizeOf(name) ?? 0` and send only the rest, as a `Range` request does, or drop it with `deletePart(name)`.
+
+`MediaFiles.ofKind(kind)` opens the folder of a kind in the cache folder of the app, `network_media_cache` for the images and `network_media_<kind>` for the others, so the app that writes the files and the services that delete them open the same folder. `MediaFiles(() async => directory)` takes any other folder, as in a test.
+
+## Evicting under a budget
+
+`MediaEviction` decides what goes; your package decides when, as when it opens and after each download:
+
+```dart
+final eviction = MediaEviction(
+  entries: entries,
+  files: files,
+  kind: MediaKind.video,
+  isInUse: (key) => key == playing,
+);
+await eviction.purgeExpired();
+await eviction.sweepOrphans();
+await eviction.keepUnder(maxBytes: 1 << 30, spared: justSaved);
+```
+
+`purgeExpired` deletes the expired media, `sweepOrphans` the files no entry holds, such as the partial files of the last launch, and `keepUnder` the least recently used media until the kind fits the budget. With a kind, the budget counts that kind only, so the videos never push the avatars out; without one, it covers every kind. A medium in use, and the one `spared`, are never deleted. Call `stop()` when your package closes: a running step ends after its batch.
+
+## Forgetting what the services removed
+
+The services delete media while the app may still hold some in memory, such as a decoded picture or the video playing. They announce each deletion once the entries and the files are gone, and your package forgets them:
+
+```dart
+final subscription = NetworkMediaChanges.removals.listen((removal) {
+  for (final url in removal.urlsOf(MediaKind.video)) {
+    forget(url);
+  }
+});
+```
+
+A listener runs before `NetworkMediaChanges.announce` returns, and a removal announced before the listen is not replayed. Cancel the subscription when your package stops.
+
+## Testing
+
+`MediaEntries.inMemory()` opens the table in a database in memory, without a file or a key of the device, and `MediaFiles` takes a temporary folder:
+
+```dart
+late MediaEntries entries;
+late MediaFiles files;
+
+setUp(() async {
+  entries = await MediaEntries.inMemory();
+  final folder = await Directory.systemTemp.createTemp();
+  files = MediaFiles(() async => folder);
+  await files.prepare();
+});
+tearDown(() => entries.close());
+```
+
+## FAQ
+
+### MediaStorageException: the files are used before prepare() succeeded.
+
+A call of `MediaFiles` ran before `prepare()`, or after a `prepare()` that threw. Await `prepare()` once when your package opens, before any other call.
+
+### MediaStorageException: the folder of the files could not be created
+
+The system gave no cache folder, or the app cannot write in it. `prepare()` tries again on its next call, so your package can retry later or run without files.
+
+### MediaStorageException: \<name> could not be written
+
+The disk refused a byte, most often because it is full. The partial file is already deleted; free some room, for example with `keepUnder`, then download again.

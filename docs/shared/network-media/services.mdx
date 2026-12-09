@@ -1,0 +1,113 @@
+---
+title: "Services"
+description: "A store that lists, counts and deletes the media the app keeps from the network, kind by kind, for a storage screen or a cleanup job of the services."
+---
+
+{/* Generated from packages/shared/network_media/services/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
+
+A store that lists, counts and deletes the media the app keeps from the network, kind by kind, for a storage screen or a cleanup job of the services.
+
+The app stores its images by itself, with `fiber_network_media_app`, and keeps them under its own budget; this package gives the services the rest: how much room each kind takes, which media are kept, and the deletions on demand. It reads the same table and the same folders as the app, so what it deletes is gone for the app too, and it draws nothing. In a Fiber project you never add it: `fiber_services` exports `NetworkMediaStore`, `StoredMedia`, `MediaKind` and `MediaUsage`, and a screen reaches them through a service, never by importing the package.
+
+## Usage
+
+```dart
+import 'package:fiber_network_media_services/network_media_services.dart';
+
+Future<void> main() async {
+  final store = await NetworkMediaStore.open();
+  try {
+    for (final usage in store.usage()) {
+      print('${usage.kind.name}: ${usage.count} files, ${usage.bytes} bytes');
+    }
+    await store.clear(kind: MediaKind.image);
+  } finally {
+    store.close();
+  }
+}
+```
+
+`NetworkMediaStore.open()` takes a lease of the encrypted database: in a Fiber app, open it once `FiberServices.initialize()` ran, and `close()` it when done. Every read is synchronous; every deletion is asynchronous, since it deletes files.
+
+See [`example/lib/main.dart`](https://github.com/d-fiber/fiber_flutter/blob/main/packages/shared/network_media/services/example/lib/main.dart) for the storage screen of the settings of an app: the room each kind takes, the largest media, and the deletions on demand.
+
+## Showing what is stored
+
+```dart
+store.totalBytes(); // every kind
+store.totalBytes(kind: MediaKind.image);
+
+for (final media in store.entries(kind: MediaKind.image)) {
+  print('${media.url}: ${media.byteSize} bytes, used ${media.lastUsedAt}');
+}
+```
+
+`usage()` gives a `MediaUsage` per kind that holds something, in the order of `MediaKind.values`. `entries` lists the media used least recently first, as `StoredMedia`: the URL, the kind, the type, the size in bytes, and when each was stored, last used and expires. Without `kind`, a call covers every kind.
+
+## Deleting media
+
+| Call | What it deletes |
+| --- | --- |
+| `clear()`, `clear(kind: MediaKind.image)` | Every medium, or every medium of a kind. |
+| `remove(url)` | The medium of one URL, when it is stored. |
+| `pruneExpired(kind:)` | The media whose time to live is over. |
+| `pruneOlderThan(const Duration(days: 30), kind:)` | The media not used for that long. |
+| `keepUnder(maxBytes: 100000000, kind:)` | The media used least recently, until their files take that many bytes or fewer. |
+
+Each deletion removes the entries, then their files, then tells the app, which drops the pictures it decoded of them: an image the store deleted is downloaded again the next time it is drawn. A download the app runs meanwhile goes on and stores its medium once done.
+
+In a browser, which keeps the bytes in its own HTTP cache, the store deletes the entries alone. On a device, it deletes the files of the folder the app writes each kind to.
+
+## Trimming the cache in a job
+
+A job of the services keeps the cache small without any screen:
+
+```dart
+@Job('trim_media', every: Duration(days: 7))
+final class TrimMedia extends JobTask {
+  const TrimMedia();
+
+  @override
+  Future<JobOutcome> run(JobContext context) async {
+    final store = await NetworkMediaStore.open();
+    try {
+      await store.pruneExpired();
+      await store.pruneOlderThan(const Duration(days: 30));
+      await store.keepUnder(maxBytes: 200000000);
+    } finally {
+      store.close();
+    }
+    return const JobOutcome.done();
+  }
+}
+```
+
+## Testing
+
+`NetworkMediaStore.of` opens a store on the entries and the files a test gives, such as a database in memory and a temporary folder per kind, built with [fiber_network_media_foundation](/shared/network-media/foundation):
+
+```dart
+import 'dart:io';
+
+import 'package:fiber_network_media_foundation/files.dart';
+import 'package:fiber_network_media_foundation/network_media_foundation.dart';
+import 'package:fiber_network_media_services/network_media_services.dart';
+
+Future<NetworkMediaStore> openTestStore() async {
+  final folder = Directory.systemTemp.createTempSync();
+  return NetworkMediaStore.of(
+    entries: await MediaEntries.inMemory(),
+    files: (kind) => MediaFiles(
+      () async => Directory('${folder.path}/${kind.name}'),
+    ),
+  );
+}
+```
+
+Write the media of the test with `MediaEntries.save` and `MediaFiles.write`, as the app would.
+
+## FAQ
+
+### MediaStorageException: the folder of the files could not be created
+
+A deletion could not open the cache folder of the app: the system gave none, or the app cannot write in it. The entries of the batch are already deleted, and the call can run again later to delete the next ones. In a test, make the store with `NetworkMediaStore.of` and a folder of the test.

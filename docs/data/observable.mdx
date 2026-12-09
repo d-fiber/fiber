@@ -1,0 +1,225 @@
+---
+title: "observable"
+description: "A value you read now and follow after, changed through methods that say what you mean."
+---
+
+{/* Generated from packages/core/observable/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
+
+A value you read now and follow after, changed through methods that say what you mean.
+
+An observable holds a `value` and the `stream` of its changes. You change it with calls such as `items.add(item)`, `quantity.increment()` or `isExpanded.toggle()`, and a change that leaves the value as it was reaches no listener. Use it for the state a service or a ViewModel keeps and a screen shows.
+
+It is pure Dart and works in any package, with or without Flutter. In a Fiber project you don't add it yourself: `fiber_app` and `fiber_services` both export it. Listeners hear about a change at the next microtask, and the items of a collection must be immutable for their changes to be seen.
+
+## Usage
+
+```dart
+import 'package:fiber_observable/observable.dart';
+
+final class CartService {
+  final ObservableList<CartLine> _lines = ObservableList();
+  final ObservableBoolean _acceptsTerms = ObservableBoolean();
+
+  late final ObservableDerived<bool> canCheckout = Combined.of2(
+    a: _lines,
+    b: _acceptsTerms,
+    combine: (a, b) => a.isNotEmpty && b,
+  );
+
+  Observable<List<CartLine>> get lines => _lines.asObservable();
+
+  void add(CartLine line) => _lines.add(line);
+
+  void toggleTerms() => _acceptsTerms.toggle();
+}
+```
+
+A screen reads `cart.lines.value` to build its first frame and listens to `cart.lines.stream` for the rest. `canCheckout` stays up to date by itself.
+
+See [`example/bin/main.dart`](https://github.com/d-fiber/fiber_flutter/blob/main/packages/core/observable/example/bin/main.dart) for every kind of observable in one program.
+
+## Holding a value
+
+Pick the typed value that matches the state. Each one is replaced whole with `value =` or `update`, and brings the methods its type needs:
+
+```dart
+final isExpanded = ObservableBoolean(); // false
+isExpanded.toggle();
+
+final query = ObservableString();
+query.append('par');
+query.isBlank; // false
+
+final quantity = ObservableInt(value: 1, min: 1, max: 9);
+quantity.increment();
+quantity.value = 42; // 9, kept in range
+
+final amount = ObservableNum(value: 10, min: 0); // whole or decimal alike
+amount.increment(2.5);
+
+final mode = ObservableEnum(value: ViewMode.list, values: ViewMode.values);
+mode.next(); // wraps after the last one
+mode.previous(false); // stops on the first one
+```
+
+`ObservableDouble` works like `ObservableInt` for decimals. A number set out of its bounds is brought back to the nearest bound.
+
+`ObservableObject<T>` holds any other type, such as a model. Replace it whole when it is immutable, change it in place with `mutate` when it is not, and follow one field with `select`:
+
+```dart
+final profile = ObservableObject(value: Profile(name: 'Ana', email: 'ana@shop.dev'));
+
+profile.update((profile) => profile.copyWith(name: 'Lea'));
+profile.mutate((profile) => profile.name = 'Lea');
+
+final name = profile.select((profile) => profile.name);
+```
+
+Setting a value equal to the current one reaches no listener. Pass `distinct: false` when every value counts, such as a tap, and call `refresh()` after you changed a value in place.
+
+## Values that may be missing
+
+Each typed value has an `OrNull` variant, `null` by default, for an answer the user has not given yet: `ObservableBooleanOrNull`, `ObservableStringOrNull`, `ObservableIntOrNull`, `ObservableDoubleOrNull`, `ObservableNumOrNull`, `ObservableEnumOrNull<T>` and `ObservableObjectOrNull<T>`. They take the arguments of their counterpart and add `hasValue`, `isNull`, `valueOr(fallback)` and `clear()`, which sets `null`.
+
+The methods of the counterpart act on the value when there is one and do nothing while it is `null`, since there is nothing to toggle, increment or move from:
+
+```dart
+final rating = ObservableIntOrNull(min: 1, max: 5);
+rating.increment(); // still null
+rating.value = 9; // 5, kept in range
+rating.valueOr(3); // 5
+rating.clear(); // null
+
+final selected = ObservableObjectOrNull<Job>();
+selected.value = job;
+final title = selected.select((job) => job.title); // null while no job
+```
+
+## Changing a collection
+
+`ObservableList`, `ObservableMap` and `ObservableSet` change item by item. Their value is always unmodifiable, and each change gives a new collection, so a state compared with `==` sees it:
+
+```dart
+final jobs = ObservableList<Job>();
+jobs.add(job);
+jobs.updateWhere(test: (job) => job.id == id, change: (job) => job.done());
+jobs.move(from: 0, to: 3);
+final urgent = jobs.where((job) => job.isUrgent);
+
+final prices = ObservableMap<String, double>();
+prices['eur'] = 12;
+final euro = prices.watch('eur');
+
+final selection = ObservableSet<String>();
+selection.toggle(job.id);
+```
+
+`modify` groups several changes, so the views rebuild once, and nothing is emitted if the items end up as they were:
+
+```dart
+jobs.modify((items) => items
+  ..removeWhere((job) => job.isDone)
+  ..sort(byDate));
+```
+
+An item changed in place is still equal to itself, so nobody hears about it: keep items immutable and replace them with `updateAt`, `updateWhere` or `[]=`. A map or a set compares its entries without their order.
+
+## Handing out a read-only view
+
+A service keeps the right to change its values and hands out an `Observable<T>`, which has `value` and `stream` and nothing else:
+
+```dart
+final class NetworkServiceImpl extends ServiceImpl implements NetworkService {
+  final ObservableBoolean _isReachable = ObservableBoolean();
+
+  @override
+  Observable<bool> get isReachable => _isReachable.asObservable();
+}
+```
+
+For a value held elsewhere, such as by a plugin, build one with `Observable(value: current, stream: changes)`.
+
+## Deriving and combining values
+
+`map` picks a part of any observable and `combineWith` mixes two of them. Both give an `ObservableDerived`, read-only, which follows its sources and emits only when the result changes:
+
+```dart
+final isOffline = isReachable.map((isReachable) => !isReachable);
+
+final canSync = isOnline.combineWith(
+  other: isLoggedIn,
+  combine: (value, other) => value && other,
+);
+```
+
+`Combined.of2` to `Combined.of9` take two to nine sources of any types, and `Combined.ofList` any number of sources of one type:
+
+```dart
+final allDone = Combined.ofList(
+  sources: steps,
+  combine: (states) => states.every((isDone) => isDone),
+);
+```
+
+To follow a stream that lives elsewhere, use `ObservableDerived.fromStream(source: player.positions, initial: Duration.zero)`. A derived value closes with its source, a combined one once every source has ended, and closing a derived value leaves its sources open.
+
+## Reading a value where it lives
+
+A count of rows or the result of a query should not be copied into an observable: the copy drifts as soon as one write forgets it. A `ComputedObservable<T>` holds nothing, reads the value when asked, and reads it again when a stream says it may have changed:
+
+```dart
+final pendingCount = ComputedObservable<int>(
+  read: store.countPending,
+  changes: () => store.writes,
+);
+
+pendingCount.value; // 3, read now
+pendingCount.stream.listen(show); // 3, then each new count
+```
+
+A burst of changes leads to a single read, and listeners hear only about values that differ from the last one, compared with `==` or the `same` you give. A read that throws reaches the stream as an error, and the stream goes on. The logs, the analytics and the jobs of `fiber_services` build their reads on it.
+
+## Resetting and closing
+
+Every observable remembers the value it was created with, and `reset()` gives it back, for a sign-out or a cleared form. `close()` ends its stream once nothing follows it anymore; close what you own when its owner is disposed:
+
+```dart
+Future<void> dispose() => Future.wait<void>([
+  canCheckout.close(),
+  _lines.close(),
+  _acceptsTerms.close(),
+]);
+```
+
+## Handling errors
+
+A misuse throws an `ObservableError`, a sealed class, whose message says what to change:
+
+| Error | When |
+| --- | --- |
+| `ObservableClosedError` | A change, or a stream to follow, after `close()`. |
+| `ObservableReentrantChangeError` | A change made from inside the function given to another change of the same observable, such as `items.add` inside `items.modify`. |
+| `ObservableInvalidBoundsError` | A number created with `min` greater than `max`, or a NaN bound. |
+| `ObservableNotANumberError` | NaN given to a number that has a bound. |
+| `ObservableInvalidValuesError` | An `ObservableEnum` given no values, or a value twice. |
+| `ObservableUnlistedValueError` | An `ObservableEnum` given a value its `values` do not list. |
+
+A `select` or a `combine` that throws when the observable is created throws to you at once. When it throws later, on a change, the error goes to the zone the observable was made in, and the derived value keeps its last value.
+
+## FAQ
+
+### A derived value still holds the old result right after I changed its source.
+
+Listeners hear about a change at the next microtask, and a derived value is one of them. In a test, `await Future<void>.delayed(Duration.zero)` before you read it.
+
+### Setting the same value does nothing.
+
+A view that rebuilds for an equal value does work for nothing. Create the observable with `distinct: false` if every value counts, or call `refresh()` once.
+
+### I changed my object in place and nothing happened.
+
+An object changed in place is the same instance and equals itself. Use `ObservableObject.mutate`, which tells the listeners anyway, or call `refresh()`.
+
+### Can I use stream operators?
+
+`stream` is a plain `Stream<T>`, so `where`, `asyncMap` and the rest work as usual. Turn the result back into an observable with `ObservableDerived.fromStream`.

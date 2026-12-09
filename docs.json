@@ -1,0 +1,249 @@
+{
+  "$schema": "https://docs.page/schema.json",
+  "name": "Fiber",
+  "description": "A Flutter framework in two dependencies: fiber_app for the screens and fiber_services for the data.",
+  "social": {
+    "github": "d-fiber/fiber_flutter"
+  },
+  "tabs": [
+    {
+      "id": "home",
+      "title": "Home",
+      "href": "/"
+    },
+    {
+      "id": "app",
+      "title": "App",
+      "href": "/app"
+    },
+    {
+      "id": "services",
+      "title": "Services",
+      "href": "/services"
+    },
+    {
+      "id": "data",
+      "title": "Data",
+      "href": "/data"
+    },
+    {
+      "id": "shared",
+      "title": "Shared packages",
+      "href": "/shared"
+    },
+    {
+      "id": "tooling",
+      "title": "Tooling",
+      "href": "/tooling"
+    }
+  ],
+  "sidebar": [
+    {
+      "group": "Fiber",
+      "tab": "home",
+      "pages": [
+        {
+          "title": "Introduction",
+          "href": "/"
+        },
+        {
+          "title": "Getting started",
+          "href": "/getting-started"
+        },
+        {
+          "title": "Architecture",
+          "href": "/architecture"
+        }
+      ]
+    },
+    {
+      "group": "fiber_app",
+      "tab": "app",
+      "pages": [
+        {
+          "title": "Overview",
+          "href": "/app"
+        },
+        {
+          "title": "Provider DevTools",
+          "href": "/app/devtools"
+        }
+      ]
+    },
+    {
+      "group": "Guides",
+      "tab": "app",
+      "pages": [
+        {
+          "title": "provider",
+          "href": "/app/provider"
+        },
+        {
+          "title": "navigator",
+          "href": "/app/navigator"
+        },
+        {
+          "title": "strings",
+          "href": "/app/strings"
+        },
+        {
+          "title": "assets",
+          "href": "/app/assets"
+        },
+        {
+          "title": "format",
+          "href": "/app/format"
+        },
+        {
+          "title": "money",
+          "href": "/app/money"
+        },
+        {
+          "title": "measure",
+          "href": "/app/measure"
+        },
+        {
+          "title": "widgets_app",
+          "href": "/app/widgets-app"
+        },
+        {
+          "title": "kit_common",
+          "href": "/app/kit-common"
+        },
+        {
+          "title": "lints",
+          "href": "/app/lints"
+        }
+      ]
+    },
+    {
+      "group": "fiber_services",
+      "tab": "services",
+      "pages": [
+        {
+          "title": "Overview",
+          "href": "/services"
+        }
+      ]
+    },
+    {
+      "group": "Guides",
+      "tab": "services",
+      "pages": [
+        {
+          "title": "service_core",
+          "href": "/services/service-core"
+        }
+      ]
+    },
+    {
+      "group": "Storage",
+      "tab": "data",
+      "pages": [
+        {
+          "title": "database",
+          "href": "/data/database"
+        },
+        {
+          "title": "Database DevTools",
+          "href": "/data/database-devtools"
+        }
+      ]
+    },
+    {
+      "group": "Core",
+      "tab": "data",
+      "pages": [
+        {
+          "title": "env",
+          "href": "/data/env"
+        },
+        {
+          "title": "json",
+          "href": "/data/json"
+        },
+        {
+          "title": "log",
+          "href": "/data/log"
+        },
+        {
+          "title": "observable",
+          "href": "/data/observable"
+        },
+        {
+          "title": "parity",
+          "href": "/data/parity"
+        }
+      ]
+    },
+    {
+      "group": "analytika",
+      "tab": "shared",
+      "pages": [
+        {
+          "title": "Foundation",
+          "href": "/shared/analytika/foundation"
+        },
+        {
+          "title": "App",
+          "href": "/shared/analytika/app"
+        },
+        {
+          "title": "Services",
+          "href": "/shared/analytika/services"
+        }
+      ]
+    },
+    {
+      "group": "network_media",
+      "tab": "shared",
+      "pages": [
+        {
+          "title": "Foundation",
+          "href": "/shared/network-media/foundation"
+        },
+        {
+          "title": "App",
+          "href": "/shared/network-media/app"
+        },
+        {
+          "title": "Services",
+          "href": "/shared/network-media/services"
+        }
+      ]
+    },
+    {
+      "group": "Command line",
+      "tab": "tooling",
+      "pages": [
+        {
+          "title": "fiber",
+          "href": "/tooling/cli"
+        }
+      ]
+    },
+    {
+      "group": "Lints",
+      "tab": "tooling",
+      "pages": [
+        {
+          "title": "fiber_app_lints",
+          "href": "/tooling/app-lints"
+        },
+        {
+          "title": "fiber_services_lints",
+          "href": "/tooling/services-lints"
+        },
+        {
+          "title": "fiber_lint_foundation",
+          "href": "/tooling/lint-foundation"
+        }
+      ]
+    }
+  ],
+  "redirects": {
+    "/data": "/data/database",
+    "/shared": "/shared/analytika/foundation",
+    "/tooling": "/tooling/cli"
+  }
+}

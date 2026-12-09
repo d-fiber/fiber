@@ -1,0 +1,174 @@
+---
+title: "parity"
+description: "Value equality for immutable Dart classes, without code generation."
+---
+
+{/* Generated from packages/core/parity/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
+
+Value equality for immutable Dart classes, without code generation.
+
+A class mixes in `Parity` and names its fields in `props`. It then gets an `==` that compares those fields, deeply through lists, sets and maps, a `hashCode` that agrees with it, and a `toString` that names each field. It is pure Dart and behaves the same on the VM and on the web.
+
+In a Fiber project you don't add this package yourself: `fiber_app` and `fiber_services` both export it, so a value can travel from a service to a screen.
+
+## Usage
+
+```dart
+import 'package:fiber_parity/parity.dart';
+
+final class Task with Parity {
+  final String id;
+  final String title;
+  final List<String> tags;
+
+  const Task({required this.id, required this.title, this.tags = const []});
+
+  @override
+  void props(ParityProps props) => props
+    ..value('id', id)
+    ..value('title', title)
+    ..value('tags', tags);
+}
+
+void main() {
+  final a = Task(id: '1', title: 'Pay rent', tags: ['home']);
+  final b = Task(id: '1', title: 'Pay rent', tags: ['home']);
+
+  print(a == b); // true: the lists are compared by their contents
+  print({a, b}.length); // 1
+  print(a); // Task(id: '1', title: 'Pay rent', tags: ['home'])
+}
+```
+
+`Parity` is a mixin, so a class that already extends another one takes it too. `const` constructors keep working, and so do `final`, `base` and `sealed` classes, generic classes and nullable fields.
+
+See [`example/bin/main.dart`](https://github.com/d-fiber/fiber_flutter/blob/main/packages/core/parity/example/bin/main.dart) for every case below in one program.
+
+## How fields compare
+
+| A field holds | It equals |
+| --- | --- |
+| a `List`, or any `Iterable` that is not a set | the same elements, in the same order, at any depth |
+| a `Set` | the same elements, in any order |
+| a `Map` | the same keys, in any order, each with an equal value |
+| `double.nan` | `double.nan`, on the VM and on the web |
+| `0.0` | `-0.0`, with the same hash code |
+| another `Parity` value | what its own `==` says |
+| anything else | what its `==` says |
+
+A list never equals a set, even with the same elements. Two values are equal only when they have the same runtime type, so a subclass never equals its superclass and `a == b` always agrees with `b == a`.
+
+## Extending a value
+
+A subclass that adds a field calls the `props` of its superclass first, then names its own:
+
+```dart
+final class ColoredPoint extends Point {
+  final String color;
+
+  const ColoredPoint({required super.x, required super.y, required this.color});
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value('color', color);
+  }
+}
+```
+
+## Leaving a field out
+
+A field that must not count, such as the time a result was received, carries `@ParityIgnore()` and stays out of `props`:
+
+```dart
+final class SearchResult with Parity {
+  final String query;
+  final List<Task> tasks;
+  @ParityIgnore()
+  final DateTime receivedAt;
+
+  const SearchResult({required this.query, required this.tasks, required this.receivedAt});
+
+  @override
+  void props(ParityProps props) => props
+    ..value('query', query)
+    ..value('tasks', tasks);
+}
+```
+
+To hide a field from `toString` only, such as a token, override `toString`:
+
+```dart
+@override
+String toString() => 'Session(user: $user)';
+```
+
+## Catching a forgotten field
+
+A field left out of `props` fails nothing at run time: two values that differ by it are just equal. The Fiber analyzer plugins check it in the app and in the services:
+
+- `parity_missing_prop` reports a field that `props` leaves out, including the new field of a subclass that kept the `props` of its superclass;
+- `parity_unknown_prop` reports a prop that is not a field, a field given twice, or a field given under another name.
+
+Both offer the quick fix "Write every field in props", and `fiber fix` applies it to a whole package. A field marked `@ParityIgnore()` is not reported.
+
+## Comparing outside a value
+
+`DeepEquality` is the same equality for any value, as an `Equality` of `package:collection`. Use it to compare two collections or to key a map by lists:
+
+```dart
+import 'dart:collection';
+
+import 'package:fiber_parity/parity.dart';
+
+const equality = DeepEquality();
+equality.equals(<int>{1, 2}, <int>{2, 1}); // true
+
+final names = LinkedHashMap<List<String>, String>(
+  equals: equality.equals,
+  hashCode: equality.hash,
+);
+```
+
+## Values that hold themselves
+
+A value can hold itself through a list or a map. `==`, `hashCode` and `toString` notice the loop and stop, where equatable overflows the stack, and `toString` writes `…` where the loop closes:
+
+```dart
+final links = <Node>[];
+final node = Node(name: 'a', links: links);
+links.add(node);
+print(node); // Node(name: 'a', links: [Node(…)])
+```
+
+## Performance
+
+`==` and `hashCode` read the fields straight from `props`, without building a list, so they allocate nothing once warm. Against equatable 3.0.0, compiled with `dart compile exe`, best of five runs:
+
+| | fiber_parity | equatable |
+| --- | --- | --- |
+| `==`, three fields | 15.1 ns | 15.4 ns |
+| `hashCode`, three fields | 15.2 ns | 18.5 ns |
+| `==`, a list of 20 values | 387 ns | 348 ns |
+| `hashCode`, a list of 20 values | 324 ns | 558 ns |
+
+The hash code is computed again on each call: a value is immutable and can be `const`, so it has no room to keep it.
+
+## Migrating from equatable
+
+| equatable | fiber_parity |
+| --- | --- |
+| `class Task extends Equatable` | `class Task with Parity` |
+| `List<Object?> get props => [id, title];` | `void props(ParityProps props) => props..value('id', id)..value('title', title);` |
+| `bool? get stringify => true;` | nothing: `toString` always names the fields |
+| `EquatableMixin` | `Parity` |
+
+## FAQ
+
+### My set lost a value after I changed one of its lists.
+
+The hash code of a value follows its fields, so a value whose list changes after it entered a set is looked up under another hash. `Parity` is `@immutable`, which makes the analyzer warn about a field that is not `final`, but a final list can still change. Build the lists of a value once, and wrap one that comes from outside: `tags = List.unmodifiable(tags)`.
+
+### The class name in `toString` is unreadable in an obfuscated build.
+
+`toString` writes the class name from `runtimeType`, which an obfuscated or minified build renames. The field names stay readable, since they are written in `props`. Override `toString` if the class name must be readable in release logs.

@@ -32,6 +32,7 @@ import 'dart:io';
 import 'package:caleb_ci/src/checks/analyzer_plugins_check.dart';
 import 'package:caleb_ci/src/checks/app_sources_check.dart';
 import 'package:caleb_ci/src/checks/comments/comment_check.dart';
+import 'package:caleb_ci/src/checks/docs_check.dart';
 import 'package:caleb_ci/src/checks/finding.dart';
 import 'package:caleb_ci/src/checks/header_check.dart';
 import 'package:caleb_ci/src/checks/inner_packages_check.dart';
@@ -43,6 +44,7 @@ import 'package:caleb_ci/src/checks/services_sources_check.dart';
 import 'package:caleb_ci/src/checks/shared_packages_check.dart';
 import 'package:caleb_ci/src/checks/shared_version_check.dart';
 import 'package:caleb_ci/src/checks/version_check.dart';
+import 'package:caleb_ci/src/docs/fiber_docs.dart';
 import 'package:caleb_ci/src/github.dart';
 import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
@@ -93,7 +95,11 @@ enum RepositoryRule {
 
   /// `fiber/services/lib/src` holds only its family folders, at most three
   /// levels deep, and no runtime family imports `tooling`.
-  servicesSources;
+  servicesSources,
+
+  /// `docs.json` and `docs/` are what `generate_docs.dart` writes from the
+  /// READMEs and the guides.
+  docs;
 
   /// The check of this rule on [repository].
   RepositoryCheck checkFor(Repository repository) => switch (this) {
@@ -110,6 +116,7 @@ enum RepositoryRule {
     RepositoryRule.analyzerPlugins => AnalyzerPluginsCheck(Workspace.load(repository: repository)),
     RepositoryRule.appSources => const AppSourcesCheck(),
     RepositoryRule.servicesSources => const ServicesSourcesCheck(),
+    RepositoryRule.docs => const DocsCheck(fiberDocs),
   };
 }
 

@@ -1,0 +1,297 @@
+---
+title: "Services"
+description: "Local analytics of how people use a Flutter app: launches, sessions, screens, taps and your own typed events, kept encrypted on the device and read back as typed reports."
+---
+
+{/* Generated from packages/shared/analytika/services/README.md by tool/ci/bin/generate_docs.dart: edit the source, not this file. */}
+
+Local analytics of how people use a Flutter app: launches, sessions, screens, taps and your own typed events, kept encrypted on the device and read back as typed reports.
+
+Everything is recorded from the moment `Analytika.initialize()` runs, with no consent to ask and nothing to configure, and nothing leaves the device unless you send it: the package has no network code and no tracking id. In a Fiber project you don't add it yourself: `fiber_services` depends on it, exports `Analytika` and gives every service an `analytika` getter. The screens, taps and scrolls are recorded on the app side by `fiber_analytika_app`, which `fiber_app` brings, and written into the sessions this package records; this package never sees a widget.
+
+## Usage
+
+```dart
+import 'package:fiber_analytika_services/analytika_services.dart';
+
+final class CartPaid extends AnalytikaEvent {
+  static const AnalytikaEventName eventName = AnalytikaEventName('cart_paid');
+
+  final int items;
+
+  const CartPaid({required this.items});
+
+  @override
+  AnalytikaEventName get name => eventName;
+
+  @override
+  Map<String, Object?> toJson() => {'items': items};
+}
+
+Future<void> main() async {
+  await Analytika.initialize();
+  Analytika.events.track(const CartPaid(items: 3));
+  print(Analytika.events.named(CartPaid.eventName).count.value); // 1
+}
+```
+
+In a Fiber project, the analytics start in the `init()` of one of your services, which `FiberServices.initialize()` awaits. It gives `Analytika.initialize()` the real device, so the call needs no argument:
+
+```dart
+@Service()
+final class AnalyticsService extends ServiceImpl {
+  @override
+  Future<void> init() => Analytika.initialize();
+}
+```
+
+From then on, every launch, session, screen and tap is recorded, and a service records its own events through its `analytika` getter:
+
+```dart
+@Service()
+final class CartServiceImpl extends ServiceImpl implements CartService {
+  @override
+  void pay(Cart cart) {
+    // ...
+    analytika.track(CartPaid(items: cart.items.length));
+  }
+}
+```
+
+See [`example/lib/main.dart`](https://github.com/d-fiber/fiber_flutter/blob/main/packages/shared/analytika/services/example/lib/main.dart) for the analytics part of the settings of a shop: a custom event, the funnel of the checkout and the sending to a back end.
+
+## Setup
+
+The database of the analytics is encrypted, which needs this block in the `pubspec.yaml` of the app. Without it, `initialize()` throws an `AnalytikaException` of code `notEncrypted`:
+
+```yaml
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
+```
+
+Without Fiber, call `Analytika.initialize()` in `main`, before `runApp`, and wrap the app in the `AnalytikaRoot` of `fiber_analytika_app`. The analytics read the device only through the `AnalytikaDeviceSource` you give as `device`, so they bring no native code: implement one over the plugin your app uses, or leave it out to record the runs without the device. Call `Analytika.dispose()` to stop them.
+
+## Turning the analytics off
+
+The call `Analytika.initialize()` is the only switch. To record nothing, for the GDPR or any other reason, remove it from your services package, or remove the service that holds it. Nothing else changes in the app.
+
+Nothing is recorded and nothing is written to the device. The app side keeps working as before: `AnalytikaRoot`, `Tracked` and the navigator observer of `fiber_analytika_app` write nothing and never fail, and `analytika.track` in a service keeps at most `Analytika.pendingLimit` events in memory, never written. A read, such as `Analytika.reports.indicators`, throws an `AnalytikaException` of code `notInitialized`, so a screen that shows the analytics checks `Analytika.isInitialized` first.
+
+## Recording your own events
+
+An event is a class with a constant name and typed fields, as `CartPaid` above. In `toJson()`, an enum is written by its name, a `DateTime` in ISO 8601 and a `Duration` in microseconds, and any other value that is not JSON by its `toString()`. Keep the fields to counts, choices and durations: never what the user typed, a name or an id. An event whose `toJson()` throws is dropped and printed in the console.
+
+The interactions only the app knows have their own calls:
+
+```dart
+Analytika.interactions.errorShown(AppIds.loadFailed);
+Analytika.interactions.retried(AppIds.reload);
+Analytika.interactions.searched(queryLength: query.length, resultCount: results.length);
+Analytika.interactions.tabChanged(tabs: AppIds.mainTabs, index: index);
+Analytika.sessions.setEntrySource(EntrySource.notification);
+```
+
+`searched` keeps the length of the query, never the query. An error shown counts in the frustration and the performance of the screen on top. The entry source (launcher, deep link, notification) cannot be guessed, so you set it.
+
+A ViewModel or a service that should not call a static class holds an `AnalytikaWriter`, a `const` value that forwards to `Analytika` and that a test replaces. `ServiceImpl.analytika` is one.
+
+An event or an interaction made before `initialize()`, or after `dispose()`, is kept in memory, up to `Analytika.pendingLimit` (500), the oldest dropped first. `initialize()` writes it at its original time. When `initialize()` never runs, it is never written.
+
+## What is collected automatically
+
+Once `Analytika.initialize()` ran and `fiber_analytika_app` runs, all of this is recorded with no code, and every read shows it as it changes.
+
+**Runs.** A run is one launch of the app, read with `Analytika.runs`. It keeps the app (name, package, version, build number, build mode), the system and the device (maker, model, processor on desktops, memory, storage rounded to 100 MiB, screen size and pixel ratio, languages, time zone, accessibility settings), and the battery, thermal state and network at the start. Its timeline records each change of network, battery, charging, power saving, thermal state, lifecycle, time zone, clock and languages. Its `RunTotals` add up the duration, the foreground time, the battery consumed, the time on the charger, the network changes, the time offline and the trips to the background. A run the system stopped keeps what was written, and the next launch closes it as `stoppedInBackground` or `stoppedInForeground`.
+
+```dart
+Analytika.runs.current.batteryConsumed.stream.listen(showBattery);
+if (Analytika.runs.current.value case final run?) {
+  final changes = Analytika.runs.timeline(run.id).value;
+}
+final perHour = Analytika.runs.statistics.value.batteryPerHour;
+```
+
+Battery consumed adds one point each time the level drops by one while the device is neither charging nor full. `batteryPerHour` divides it by the time on battery, over every run that knew its battery. On the web, the battery and the network kind stay `null`.
+
+**Sessions.** A session starts when the app opens, or comes back after `sessionTimeout` (30 minutes) in the background; a run holds one or more. Each `AnalytikaSession` keeps its number, start and end, its active time without the background, the time since the previous one, the cold start time from `initialize()` to the first frame, the app version, the build mode and the entry source. An inactive app, under a system dialog, is still in the foreground. If the clock of the device moves back, the times never go back nor turn negative.
+
+**Visits.** Each stay of a screen on top is a `ScreenVisit`: its name and parameters, its position in the path and depth in the navigator, how it arrived (`ScreenArrival`) and left (`ScreenExit`: `covered`, `back`, `replaced`, `removed`, `background`, `sessionEnd`), its visible and active time, the time to its first frame and to the first interaction, the taps, dead taps and rage taps, the deepest scroll, the fields focused, the keyboard shown, the errors shown, the frames, janky frames and worst frame, and the sections seen. A dialog, a sheet or a menu is an overlay of the visit, with its `OverlayKind`, how long it stayed and its `OverlayDismissal`. A route with no name is named by its type, such as `MaterialPageRoute<void>`, which an obfuscated build scrambles: name your routes. Each nested navigator reports its own screens, and the visit on top belongs to the one that changed last.
+
+```dart
+final visit = Analytika.screens.current.value;
+Analytika.screens.current.taps.stream.listen(showTaps);
+final home = Analytika.screens.of(const ScreenName('/')).value;
+for (final section in Analytika.screens.sections(const ScreenName('/')).value) {
+  print('${section.section.value}: ${section.seenRate}');
+}
+```
+
+**Interactions.** Each tap is a `TapInteraction` with its `TapKind` (`tap`, `doubleTap`, `longPress`, `deadTap`), its target and its position from 0 to 1 on the view. A burst is also a `RageTapInteraction`. A text field that gained and lost the focus is a `FieldFocusInteraction` with how long it kept it.
+
+**Context.** Each session and each visit keeps the `AnalytikaContext` it happened in: the `DeviceClass` worked out from the view size, orientation, dark mode, text scale, locale, accessibility settings, network kind and low battery.
+
+What the app side names, and its edge cases, are in the README of [fiber_analytika_app](/shared/analytika/app).
+
+## Reading it back
+
+Each family of the analytics is an object on `Analytika`: `runs`, `sessions`, `screens`, `interactions`, `events`, `reports`, `breadcrumbs` and `share`. Every read is an `AnalytikaObservable`: its `value` is the result now, and its `stream` gives it when you listen, then again each time it changes.
+
+```dart
+final latest = Analytika.events.latest(20).value;
+Analytika.sessions.count.stream.listen((count) => print('$count sessions'));
+```
+
+A stream reads again once per burst of writes, and only after a write to what it reads: a stream of the events is not read again after a tap. It gives a result only when it differs from the one before. A read that fails comes as an `AnalytikaException` and the stream goes on. Listened to before `initialize()`, a stream gives the `notInitialized` error and ends, and `dispose()` ends it. The time a visit counts is written when something is recorded, when the app goes to the background or when the visit ends, not as the clock runs. `Analytika.isInitialized` tells whether the analytics can be read.
+
+The sessions, visits, interactions and events read raw, by session, time, name or query:
+
+```dart
+final session = Analytika.sessions.latest(1).value.first;
+Analytika.screens.visits(session.id).value; // the path through the app
+for (final interaction in Analytika.interactions.ofSession(session.id).value) {
+  final label = switch (interaction) {
+    TapInteraction(:final target) => 'Tap on ${target.label}',
+    RageTapInteraction(:final count) => '$count taps in a burst',
+    _ => interaction.runtimeType.toString(),
+  };
+}
+
+final paid = Analytika.events.where(
+  EventQuery(names: {CartPaid.eventName}, from: lastMonday, limit: 50),
+);
+paid.count.stream.listen(showPaymentCount);
+
+var request = const EventPageRequest(size: 50);
+final page = Analytika.events.page(request).value;
+request = page.next ?? request; // null on the last page
+```
+
+A page ends on a cursor that names its last event, so the next pages neither repeat nor skip an event while new ones are tracked. The reports and the queries compare by their fields, so a query built twice is the same key in a map.
+
+## Reports
+
+`Analytika.reports.indicators` gives the counts a dashboard shows: `sessionCount`, `activeDays`, `retention`, `averageActiveTime`, `eventCounts`, `tapCounts`, `topScreens`, `topExitScreens`, `rageTaps`, `deadTaps`. The session count, the first launch and the retention are kept apart, so they survive the retention period.
+
+A funnel is a list of steps: screens, taps on tracked widgets, or events. A session reaches a step when it reached every step before it, in order, and `within` limits the time from the first step:
+
+```dart
+const checkout = Funnel(
+  steps: [
+    FunnelStep.screen(ScreenName('/catalog')),
+    FunnelStep.tap(AppIds.pay),
+    FunnelStep.event(CartPaid.eventName),
+  ],
+  within: Duration(minutes: 30),
+);
+for (final step in Analytika.reports.funnel(checkout).value.steps) {
+  print('${step.step.label}: ${step.reached} (${step.conversion})');
+}
+```
+
+Each step also gives its `dropOff`, and the average and median time from the step before. The other reports answer the usual product questions:
+
+| Read | What it gives |
+| --- | --- |
+| `screens.performance` | Per screen: frames and janky frames, errors, retries |
+| `reports.timeToFirst(eventName)` | The time from the first launch to the first time of an event |
+| `reports.journeys(JourneyQuery(...))` | The most frequent sequences of screens, with the sessions and the `share` that went through them |
+| `reports.nextScreens(screen)`, `previousScreens(screen)` | Where people go after a screen, and where they came from |
+| `reports.retention` | The day of the first use, the day number, the milestones of each `RetentionDay`, the days used and the launches over 7 and 30 days, and the current and longest streaks |
+| `reports.exits` | The screens where sessions end for good, and how (`SessionEnding`) |
+| `screens.frustration(screen)`, `screens.current.frustration` | A `FrustrationScore`: 3 per rage tap, 1 per dead tap, 2 per error, 2 per quick back, 2 per ping-pong |
+| `reports.slowScreens` | The time to a stable render and the slow frames per visit, the slowest first |
+| `reports.adoption` | The sections seen and the named widgets tapped, with their sessions and first and last use |
+| `breadcrumbs.latest(n)` | The last screens and taps, to attach to an error |
+| `sessions.replay(sessionId)` | The structural replay of a session: screens, taps, scroll steps of 10 %, sections, fields, errors, trips to the background |
+| `screens.heatmap(screen)` | Grids of 20 by 40 cells of the taps, dead taps and rage taps |
+
+A quick back is a visit visible less than 2 seconds then closed by a back navigation, and a ping-pong a visit that closes `A`, `B`, `A`, `B`. A replay keeps at most 10,000 steps and then ends with a `ReplayTruncated`. In a Fiber project, `FiberServices.initialize()` attaches the breadcrumbs to each error of the logs, under the key `analytika`. None of these reads keeps a text, a screenshot or a pixel.
+
+## Sending to your server
+
+`Analytika.share.toJson()` returns the sessions a `SessionQuery` takes, every session by default, with their visits, interactions, events and replay, plus the runs, the indicators, the retention, the adoption and the heatmaps. `writeFile()` writes the same JSON, unencrypted, to the temporary folder and returns its path.
+
+To send it, implement `AnalytikaSender` over the client of your app, and give it to `Analytika.initialize(sender: ...)`:
+
+```dart
+final class BackendSender implements AnalytikaSender {
+  @override
+  Future<void> send(String export) => client.post(uri, body: export);
+}
+
+final result = await Analytika.share.send(const SessionQuery(limit: 10));
+if (result == AnalytikaSendResult.noSender) {
+  showExportOnly();
+}
+```
+
+`send()` returns `sent`, or why nothing was sent: `notInitialized` or `noSender`. When your sender throws, `send()` throws an `AnalytikaException` of code `sendFailed` with what it threw as `cause`. Each call sends every session it is asked for, the ones sent before included; the timeout and the retries belong to your sender. `dispose()` does not wait for a send in flight.
+
+## Keeping and deleting
+
+```dart
+await Analytika.initialize(
+  retentionDays: 30, // default 90
+  sessionTimeout: const Duration(minutes: 15), // default 30 minutes
+);
+```
+
+Each time the analytics start, the sessions older than `retentionDays` are deleted with their visits, interactions, events and replay. `Analytika.sessions.clear()` deletes every session and run but the current ones, and `clearBefore(cutoff)` the ones started before a time; the session count, the first launch and the retention stay.
+
+## What is never recorded
+
+The analytics answer UX questions; they do not identify people. They never record what the user typed, the clipboard, a screenshot or a video, an advertising id or any id that survives a reinstall, the location, the contacts or the installed apps, a tap position in pixels, the text of a snack bar or a field error, or route arguments that do not implement `TrackedArguments`. The run keeps only what the system gives without a permission: no device name or id, no brightness, volume or sensor, no security settings of the device.
+
+Names are recorded as they are. A route `/orders/8812`, a `ValueKey(user.email)` or a `Semantics` label holding an id ends up in the analytics: use a `Tracked` id and route patterns, and leave the parameters that must not be kept out of the `ScreenDescriber` of `AnalytikaApp`. A parameter value holding an `@` is always left out.
+
+A write never throws: one that fails is printed in the console, so the analytics never break the app. Every other call throws only an `AnalytikaException`, whose `code` tells the case, `message` what to do, and `cause` what failed below.
+
+## Testing
+
+`startAnalytikaForTest` of `package:fiber_analytika_services/testing.dart` starts the analytics on a database you give, with a device source that reads nothing. Add `sqlite3` to your `dev_dependencies`:
+
+```dart
+import 'package:fiber_analytika_services/analytika_services.dart';
+import 'package:fiber_analytika_services/testing.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
+
+void main() {
+  setUp(() async {
+    await startAnalytikaForTest(database: sqlite3.openInMemory());
+  });
+  tearDown(Analytika.dispose);
+
+  test('a paid cart is counted', () {
+    Analytika.events.track(const CartPaid(items: 3));
+
+    expect(Analytika.events.named(CartPaid.eventName).count.value, 1);
+  });
+}
+```
+
+It takes the `options` and the `sender` that `initialize()` takes, and starts nothing on the app side: a test of your services records runs, sessions and events, and no visit. `abandonAnalytikaForTest()` leaves the analytics as the system does when it stops the app, and `waitForAnalytikaDescription()` completes once the device was read. In a widget test, dispose inside the test so that `tester.pump` moves the clocks of the analytics. With Fiber, `FiberServicesTestBed` starts the services in memory.
+
+## FAQ
+
+### Analytika is not initialized
+
+A read, a share or a deletion ran before `initialize()` completed, or after `dispose()`, or in an app that never calls it. Await `FiberServices.initialize()`, whose services call `Analytika.initialize()`, or `Analytika.initialize()` itself, in `main` before `runApp`. Recording an event never throws this: it waits in memory.
+
+### This app cannot encrypt its analytics
+
+The app is built without the `hooks` block of [Setup](#setup). Add it to the `pubspec.yaml` of the app, then rebuild it.
+
+### The system refused the key that protects the analytics
+
+The key store of the system refused the key, so the analytics cannot open on this launch. On Linux, install libsecret and run a keyring. What was recorded waits in memory for the next try.
+
+### The analytics on this device were written by a newer version of the app
+
+The database comes from a newer version of the app, which this one cannot read. Install the newer version again, or clear the data of the app.
+
+### This platform has no file system to write the analytics to
+
+`writeFile()` was called in a browser. Use the JSON of `Analytika.share.toJson()` instead, for example as a download.

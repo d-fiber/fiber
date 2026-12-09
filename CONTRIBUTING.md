@@ -36,6 +36,42 @@ Once a week, the CI also runs every package on the latest stable Flutter. When t
 fails while the pinned one passes, the next Flutter release breaks something: fix it,
 then move the pin in `.github/actions/setup-flutter/action.yml`.
 
+## Changing the docs site
+
+[docs.page](https://use.docs.page) publishes the site from `docs.json` and `docs/` on
+`main`, at `https://docs.page/d-fiber/fiber_flutter`, and only serves public
+repositories: until this one is public, the site exists only as a local preview. Both
+are generated from the READMEs, the guides of `doc/` and `doc/architecture.md`, so never
+edit them by hand:
+
+1. Edit the README or the guide itself.
+2. Write the site again from the root:
+
+   ```sh
+   dart run tool/ci/bin/generate_docs.dart
+   ```
+
+3. Commit the source and the generated files together. `check_docs.dart`, run by
+   `check_all.dart` and by the CI, fails while `docs/` differs from what the generator
+   writes, or when a link of a source leads nowhere.
+
+The pages, their order, their tabs and their sidebar groups are the list of
+`tool/ci/lib/src/docs/fiber_docs.dart`: add a page there, then run the generator. A
+link between two sources becomes a link between their pages, and a link to any other
+file of the repository, such as an example or a `doc/internals.md`, opens it on GitHub.
+
+To preview the site before pushing, with Node.js installed, run from the root:
+
+```sh
+npx @docs.page/cli preview
+```
+
+It opens `https://docs.page/preview` in the browser, which renders the local files and
+reloads when they change; run the generator again after each change to a source.
+`npx @docs.page/cli check --external-links off` checks the links of the generated pages.
+Once pushed, a branch is shown at `https://docs.page/d-fiber/fiber_flutter~<branch>`
+and a pull request at `https://docs.page/d-fiber/fiber_flutter~<number>`.
+
 ## Releasing
 
 `fiber_app`, `fiber_services` and `fiber_cli` share one version. To release, bump the
