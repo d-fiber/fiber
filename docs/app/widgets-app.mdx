@@ -22,7 +22,7 @@ FiberWidgetsApp(
 | --- | --- |
 | `routerConfig` | the pages and their addresses: the generated `AppRouter` of a Fiber app, or any `RouterConfig` |
 | `title` | the name in the task switcher and in the browser tab, asked again when the language changes |
-| `localization` | a `FiberLocalization`: the languages (`locale`, `supportedLocales`, `delegates`); the direction of the text of every language Flutter knows is added for you |
+| `localization` | a `FiberLocalization`: the languages (`locale`, `supportedLocales`, `delegates`); the direction of the text of every language Flutter knows is added for you. Without a `locale`, the app shows the first language of the device among `supportedLocales`, a language of the same code when the exact one is missing, else the first of them, and picks again when the device changes language or the app comes back to the screen |
 | `builder` | wraps every page: a theme, a banner when the network is down |
 
 It shows no "debug" ribbon, gives the app a blue color in Android's recent apps, and saves no state for the system to bring back.
@@ -44,7 +44,7 @@ A test that sets `debugDefaultTargetPlatformOverride` itself resets it to `null`
 
 It draws nothing. The pages bring their own look, and with it everything that needs a Material or Cupertino ancestor.
 
-A screen made of Material widgets (`Scaffold`, `AppBar`, `ListTile`, `TextField`, `FilledButton`...) runs under it with two additions, both on the side of the app:
+A screen made of Material widgets (`Scaffold`, `AppBar`, `ListTile`, `TextField`, `FilledButton`...) runs under it with two additions. `FiberApp` makes both, from the `strings` and the `theme` it takes; an app that builds a `FiberWidgetsApp` alone makes them itself:
 
 - The texts of Material. `AppBar`, for the tooltip of its back button, and `TextField` stop with "No MaterialLocalizations found" without them, and on iOS the menu of a selected text asks for the texts of Cupertino too. `localization: const FiberLocalization(delegates: GlobalMaterialLocalizations.delegates)` gives both, in every language Flutter knows.
 - A theme. Without one, the widgets take the default theme of Material. `builder: (_, child) { return Theme(data: theme, child: child ?? const SizedBox()); }` gives yours to every page.

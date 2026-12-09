@@ -113,8 +113,24 @@ the file.
 
 ### Following the language of the app
 
-To let Flutter resolve the language and rebuild the widgets when it changes,
-add `S.delegate` to your app:
+In a Fiber app, give `S.delegate` to `FiberApp`, which is all `main.dart`
+needs:
+
+```dart
+FiberApp(router: router(), title: () => S.app.title, theme: const AppTheme(), strings: S.delegate);
+```
+
+`FiberApp` shows the first language of the device that the CSV has, else
+its first column, and changes language when the device does: it listens to
+the system, and checks again each time the app comes back to the screen.
+It then builds every widget again, each keeping its state, so a getter read
+in a `build`, such as `S.common.next`, answers in the new language with no
+`BuildContext`. It also gives the Material and Cupertino widgets their texts.
+When the package of the CSV depends on `fiber_app`, the generated
+`StringsDelegate` is the `FiberStringsDelegate` that `strings` takes.
+
+In an app without `FiberApp`, let Flutter resolve the language and rebuild
+the widgets when it changes by adding `S.delegate` to your root widget:
 
 ```dart
 MaterialApp(
@@ -150,8 +166,9 @@ The generated enum `Language` has one value per column, each with its
 BCP 47 `tag` and its `locale`. `S.languages` lists them, first column first.
 
 The strings always follow the language of the app: there is no second
-setting to keep in sync with it. To let the user pick one, give its locale
-to `MaterialApp.locale`, and `null` to follow the phone again. Flutter
+setting to keep in sync with it. `FiberApp` follows the language of the
+device. In an app built on `MaterialApp`, let the user pick one by giving
+its locale to `MaterialApp.locale`, and `null` to follow the phone again. Flutter
 resolves it, `S.delegate` hands it to `S`, and the widgets rebuild:
 
 ```dart

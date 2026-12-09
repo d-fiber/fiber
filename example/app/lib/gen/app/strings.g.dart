@@ -7,7 +7,7 @@
 
 import 'dart:ui' show PlatformDispatcher;
 
-import 'package:fiber_app/fiber_app.dart' show Currency, Format, TaggedLanguage;
+import 'package:fiber_app/fiber_app.dart' show Currency, FiberStringsDelegate, Format, TaggedLanguage;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -48,17 +48,12 @@ final class S {
   /// fits.
   static const List<Language> languages = Language.values;
 
-  /// Gives the language of the app to the strings, and rebuilds the
-  /// widgets that call [S.of] when it changes.
+  /// Gives the language of the app to the strings: `FiberApp` shows the
+  /// language of the device among them, and builds every widget again when
+  /// it changes, so that the strings read with no context follow it.
   ///
   /// ```dart
-  /// MaterialApp(
-  ///   localizationsDelegates: [
-  ///     S.delegate,
-  ///     ...GlobalMaterialLocalizations.delegates,
-  ///   ],
-  ///   supportedLocales: S.delegate.supportedLocales,
-  /// )
+  /// FiberApp(router: router(), title: () => S.app.title, strings: S.delegate);
   /// ```
   static const StringsDelegate delegate = StringsDelegate._();
 
@@ -69,7 +64,7 @@ final class S {
   /// first language of the phone the strings have, else
   /// [Language.en].
   ///
-  /// To show another language, give its locale to `MaterialApp.locale`.
+  /// `FiberApp` follows the language of the device.
   static Language get current => _fromApp ?? _phoneLanguage();
 
   /// The strings, for a widget that must rebuild when the language of the
@@ -154,17 +149,22 @@ final class S {
   }
 }
 
-/// Gives the language of the app to [S]: put [S.delegate] in the
-/// `localizationsDelegates` of the app, and [supportedLocales] in its
-/// `supportedLocales`.
+/// Gives the language of the app to [S]: give it to `FiberApp`, which
+/// shows the language of the device among [supportedLocales] and follows
+/// it when it changes:
+///
+/// ```dart
+/// FiberApp(router: router(), title: () => S.app.title, strings: S.delegate);
+/// ```
 ///
 /// It also makes `Format` write in that language, and `Currency.current`
 /// follow the region of the phone and that language, each time Flutter
 /// resolves the language of the app.
-final class StringsDelegate extends LocalizationsDelegate<S> {
+final class StringsDelegate extends FiberStringsDelegate<S> {
   const StringsDelegate._();
 
   /// One locale per language of the strings, the first one first.
+  @override
   List<Locale> get supportedLocales => const [
     Locale.fromSubtags(languageCode: 'en'),
     Locale.fromSubtags(languageCode: 'fr'),

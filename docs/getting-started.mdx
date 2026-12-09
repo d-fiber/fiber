@@ -30,11 +30,11 @@ import 'gen/app/strings.g.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();
-  await runApp(FiberApp(router: router(), title: () => S.app.title));
+  await runApp(FiberApp(router: router(), title: () => S.app.title, strings: S.delegate));
 }
 ```
 
-`FiberServices.initialize()` opens the encrypted database, starts the logs, the preferences and the jobs, then creates your services in the order their constructors need; the one that calls `Analytika.initialize()` in its `init()` starts the analytics. `runApp` of `fiber_app` then starts `AnalytikaApp`, which records the screens, and shows the app. `router()` is generated from the screens marked `@NavigatorView`, and `S` from the texts of `app/lib/src/common/strings/strings.csv`. The `main.dart` that `fiber create` writes also gives `FiberApp` the `theme` of the app, `const AppTheme()`; the app then follows the light and dark mode of the system by itself, and the screens read the theme with no `BuildContext`, through the constants of `AppTheme`, such as `AppTheme.colors.accent`. See the [theme guide](/app/theme).
+`FiberServices.initialize()` opens the encrypted database, starts the logs, the preferences and the jobs, then creates your services in the order their constructors need; the one that calls `Analytika.initialize()` in its `init()` starts the analytics. `runApp` of `fiber_app` then starts `AnalytikaApp`, which records the screens, and shows the app. `router()` is generated from the screens marked `@NavigatorView`, and `S` from the texts of `app/lib/src/common/strings/strings.csv`. `strings: S.delegate` gives the app its languages: it shows the language of the device when the CSV has it, and follows it when it changes. The `main.dart` that `fiber create` writes also gives `FiberApp` the `theme` of the app, `const AppTheme()`; the app then follows the light and dark mode of the system by itself, with an animation, and the screens read the theme and the strings with no `BuildContext`, such as `AppTheme.colors.accent` and `S.app.title`. On a phone, the screens stay upright unless `FiberApp` gets another `orientation`. See the [theme guide](/app/theme).
 
 ## Write a service
 

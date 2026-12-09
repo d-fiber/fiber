@@ -21,6 +21,7 @@ import 'package:services/services.dart';
 
 import 'gen/app/routes.g.dart';
 import 'gen/app/strings.g.dart';
+import 'src/common/theme/theme.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();
@@ -28,14 +29,7 @@ Future<void> main() async {
 }
 
 FiberApp app() {
-  return FiberApp(
-    router: router(),
-    title: () => S.common.tasks,
-    localization: FiberLocalization(
-      supportedLocales: S.delegate.supportedLocales,
-      delegates: [S.delegate, ...GlobalMaterialLocalizations.delegates],
-    ),
-  );
+  return FiberApp(router: router(), title: () => S.common.tasks, theme: const AppTheme(), strings: S.delegate);
 }
 ```
 
@@ -122,7 +116,9 @@ Future<void> main() async {
 
 `ProviderDebug.enable()` follows the providers for the DevTools tab; it does nothing in a release build, and `runApp` does not call it. `main` returns the future of `runApp`: when a step fails, the error reaches the error handlers of the platform, the app is not shown, and what had started is stopped again. A second `runApp` shows its `FiberApp` and starts nothing again.
 
-`FiberApp` takes the `router`, the `title`, called again when the language changes, the `localization`, with the languages and their texts, the `theme`, and a `builder` that wraps every page, for a Material theme for example. The app owns its router: create it once, as `app()` does when `main` calls it, and nothing disposes it.
+`FiberApp` takes the `router`, the `title`, called again when the language changes, the `strings`, the `S.delegate` of the app, the `theme`, the `orientation` of the screens on a phone, upright unless given, and a `builder` that wraps every page, for a banner for example. The app owns its router: create it once, as `app()` does when `main` calls it, and nothing disposes it.
+
+`FiberApp` follows the device by itself, with nothing to wire in `main`: the light or dark mode of the system, with an animation, and the language of the device when the strings have it, else their first language. It listens to the system, and checks both again each time the app comes back to the screen. Since the screens read the theme and the strings with no `BuildContext`, `FiberApp` then builds every widget again, each keeping its state, so that each reads the new values.
 
 ## Writing a screen
 
@@ -189,7 +185,7 @@ You write the texts in a CSV file, one column per language, and `dart run fiber_
 Text(S.common.next); // Next, or Suivant on a phone in French
 ```
 
-Put `S.delegate` in the `delegates` of `FiberLocalization`, as in [Usage](#usage): `Format` and `Currency.current` then follow the language the app shows. The [strings guide](/app/strings) covers the CSV file, how the user picks a language, and the commands that find unused and repeated texts. [example/strings](https://github.com/d-fiber/fiber_flutter/blob/main/fiber/app/example/strings/lib/main.dart) has no platform folders: run `flutter create --empty .` there before `flutter run`.
+Give `S.delegate` to the `strings` of `FiberApp`, as in [Usage](#usage): the app shows the language of the device among those of the CSV file, follows it when it changes, and `Format` and `Currency.current` follow the language the app shows. The [strings guide](/app/strings) covers the CSV file, how the user picks a language, and the commands that find unused and repeated texts. [example/strings](https://github.com/d-fiber/fiber_flutter/blob/main/fiber/app/example/strings/lib/main.dart) has no platform folders: run `flutter create --empty .` there before `flutter run`.
 
 ## Using assets
 
@@ -274,7 +270,7 @@ NetworkImageView(url: Uri.parse('https://example.com/cover.jpg'), height: 200);
 
 ## Giving the app its look
 
-The `theme` of `FiberApp` holds the colors in the light and the dark mode, the fonts, the interaction, the spaces, the radii and the durations of the app, for its family of devices: its files import `package:fiber_app/theme/mobile.dart`, `desktop.dart` or `web.dart`, which give the same names, `FiberTheme` and its parts, with the values of their devices only. `fiber create` writes it in `app/lib/src/common/theme/`, where every value is a getter: the app overrides the required ones and those it changes, and adds its own as new getters. The app follows the light or dark setting of the system by itself, and any code reads the values of the current system and mode through the constants of `AppTheme`, with no `BuildContext`:
+The `theme` of `FiberApp` holds the colors in the light and the dark mode, the fonts, the interaction, the spaces, the radii and the durations of the app, for its family of devices: its files import `package:fiber_app/theme/mobile.dart`, `desktop.dart` or `web.dart`, which give the same names, `FiberTheme` and its parts, with the values of their devices only. `fiber create` writes it in `app/lib/src/common/theme/`, where every value is a getter: the app overrides the required ones and those it changes, and adds its own as new getters. The app follows the light or dark setting of the system by itself, and plays the change as the theme says, a circle that grows from the last touch by default, and any code reads the values of the current system and mode through the constants of `AppTheme`, with no `BuildContext`:
 
 ```dart
 Text(S.home.title, style: AppTheme.fonts.title1.copyWith(color: AppTheme.colors.action.primary));
@@ -286,7 +282,7 @@ Text(S.home.title, style: AppTheme.fonts.title1.copyWith(color: AppTheme.colors.
 
 `FiberApp` builds a `FiberWidgetsApp`, built like `MaterialApp` and `CupertinoApp` on Flutter's `WidgetsApp`, with no design: it scrolls, goes back and closes like the system it runs on, `FiberPlatform.current`, in a browser too. A widget reads that system with `FiberPlatformScope.of(context)`.
 
-Material widgets run under it with two additions on your side: the texts of Material, with `GlobalMaterialLocalizations.delegates` in the `delegates` of `FiberLocalization`, and a Material theme, with `builder: (_, child) { return Theme(data: ThemeData(colorSchemeSeed: AppTheme.colors.action.primary, brightness: AppTheme.colors.brightness), child: child ?? const SizedBox()); }`. The [widgets app guide](/app/widgets-app) shows how each system is matched.
+Material and Cupertino widgets run under it with nothing to add: `FiberApp` gives them their texts in every language Flutter knows, and a Material theme made from the colors of the `theme`, which follows the mode. The [widgets app guide](/app/widgets-app) shows how each system is matched.
 
 ## Testing
 
@@ -387,7 +383,7 @@ targets:
 
 ### No MaterialLocalizations found.
 
-`AppBar` and `TextField` need the texts of Material, which `FiberWidgetsApp` does not add. Give them with `FiberLocalization(delegates: [S.delegate, ...GlobalMaterialLocalizations.delegates])`.
+`AppBar` and `TextField` need the texts of Material, which `FiberApp` gives but `FiberWidgetsApp` alone does not. Under a `FiberWidgetsApp`, give them with `FiberLocalization(delegates: [S.delegate, ...GlobalMaterialLocalizations.delegates])`.
 
 ### My screens have no name in the logs.
 

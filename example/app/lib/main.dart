@@ -40,20 +40,5 @@ Future<void> main() async {
 }
 
 FiberApp app() {
-  return FiberApp(
-    router: router(),
-    title: () => S.common.tasks,
-    theme: const AppTheme(),
-    localization: const FiberLocalization(delegates: GlobalMaterialLocalizations.delegates),
-    builder: (_, child) {
-      return Theme(
-        data: ThemeData(
-          colorSchemeSeed: AppTheme.colors.action.primary,
-          brightness: AppTheme.colors.brightness,
-          scaffoldBackgroundColor: AppTheme.colors.background.primary,
-        ),
-        child: child ?? const SizedBox(),
-      );
-    },
-  );
+  return FiberApp(router: router(), title: () => S.common.tasks, theme: const AppTheme(), strings: S.delegate);
 }

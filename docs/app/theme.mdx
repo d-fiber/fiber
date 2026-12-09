@@ -6,11 +6,7 @@ description: "The theme of fiber_app gathers the colors, the fonts, the interact
 The theme of `fiber_app` gathers the look of an app in one class: its colors in the light and the dark mode, its fonts, how its controls answer the user, its spaces, its radii and its durations. You give it to `FiberApp`, and any code reads it through that class, with no `BuildContext`:
 
 ```dart
-FiberApp(
-  router: router(),
-  title: () => S.app.title,
-  theme: const AppTheme(),
-);
+FiberApp(router: router(), title: () => S.app.title, theme: const AppTheme(), strings: S.delegate);
 
 Text(S.home.title, style: AppTheme.fonts.title1.copyWith(color: AppTheme.colors.text.primary));
 ```
@@ -69,7 +65,7 @@ The constants are typed with the classes of the app, so the values it adds read 
 
 The colors come in eight families, each a class: `action`, the brand of the app, `background`, `text`, `feedback`, `outline`, `shadow`, `surface` and `navigation`. `AppColors` overrides the families it changes with classes of its own, and each of those overrides the colors it changes.
 
-A color is the `color` of a constant `ThemeColor`, a color in the light mode and its counterpart in the dark mode. `.color` gives the one of the mode on screen, and the colors between while the mode changes. A color the same in both modes is a plain `Color`:
+A color is the `color` of a constant `ThemeColor`, a color in the light mode and its counterpart in the dark mode. `.color` gives the one of the mode on screen. A color the same in both modes is a plain `Color`:
 
 ```dart
 import 'package:fiber_app/fiber_app.dart';
@@ -238,7 +234,7 @@ They are the same in every family. Every value has a default: override only what
 | --- | --- |
 | `ThemeSpacing` | `size0`, `size4`, `size8`, `size12`, `size16`, `size24`, `size32`, `size40`, `size64`, `padding` (10) and `pagePadding` (16) |
 | `ThemeRadii` | `small` (4), `medium` (8), `large` (16) and `full` (999) |
-| `ThemeDurations` | `d50`, `d100`, `d200`, `d250`, `d300`, `d500`, `d1000` and `d1500`, in milliseconds, and `themeChange` (300), the time the app takes to move between the light and the dark mode |
+| `ThemeDurations` | `d50`, `d100`, `d200`, `d250`, `d300`, `d500`, `d1000` and `d1500`, in milliseconds, and `themeChange` (300), the time the picture of the old mode takes to leave when the system switches between the light and the dark mode |
 
 ```dart
 final class AppDurations extends ThemeDurations {
@@ -271,22 +267,25 @@ Outside a `FiberApp`, in a unit test for example, the theme shows in the light m
 
 ## The light and the dark mode
 
-The app follows the light or dark setting of the system by itself: there is nothing to give `FiberApp` but `theme`. When the user changes the setting, the colors move from one mode to the other in `durations.themeChange`, or at once when the system asks for fewer animations. The colors an app adds move with them.
+The app follows the light or dark setting of the system by itself: there is nothing to give `FiberApp` but `theme`. It listens to the system, and checks the setting again each time the app comes back to the screen, in case a change was missed while it was hidden.
 
-A widget that reads `AppTheme` does not tell Flutter it depends on the theme. So when the mode or the system changes, `FiberApp` builds every widget below it again, as a hot reload does, on each frame of the change: every widget, `const` ones included, reads the new values, and each keeps its state, its scroll position and its text fields. Read the theme where it is built again: in `build`, or in a getter `build` reads. A value kept in a field of a `State`, set once in `initState`, keeps the colors of the mode it was read in.
+When the setting changes, `FiberApp` takes a picture of the screen in the old mode, builds the new mode once beneath it, then takes the picture away in `durations.themeChange`: a circle of the new mode grows from the last place the user touched, or from the middle of the screen. The app picks another way in its `AppTheme`:
+
+```dart
+final class AppTheme extends FiberTheme {
+  // ...the constants of the parts.
+
+  const AppTheme() : super(colors: colors, fonts: fonts, durations: durations);
+
+  @override
+  ThemeChangeAnimation get themeChangeAnimation => ThemeChangeAnimation.fade;
+}
+```
+
+`ThemeChangeAnimation.circle` is the default and `ThemeChangeAnimation.fade` fades the old mode out. The change is instant when `themeChange` is `Duration.zero` or when the system asks for fewer animations. The colors an app adds change with the others.
+
+A widget that reads `AppTheme` does not tell Flutter it depends on the theme. So when the mode or the system changes, `FiberApp` builds every widget below it again, once, as a hot reload does: every widget, `const` ones included, reads the new values, and each keeps its state, its scroll position and its text fields. Read the theme where it is built again: in `build`, or in a getter `build` reads. A value kept in a field of a `State`, set once in `initState`, keeps the colors of the mode it was read in.
 
 ## Material widgets
 
-The theme draws nothing by itself. An app made of Material widgets gives them a Material theme made from it, in the `builder` of `FiberApp`, which is built again when the mode changes:
-
-```dart
-builder: (_, child) {
-  return Theme(
-    data: ThemeData(
-      colorSchemeSeed: AppTheme.colors.action.primary,
-      brightness: AppTheme.colors.brightness,
-    ),
-    child: child ?? const SizedBox(),
-  );
-},
-```
+The theme draws nothing by itself, but `FiberApp` gives the Material widgets a Material theme made from it: `colorSchemeSeed` from the primary action color, `brightness` from the mode on screen and `scaffoldBackgroundColor` from the primary background. It is made again when the mode changes, so an `AppBar` or a `FilledButton` follows the mode with nothing to write. A screen that wants other Material values wraps its widgets in a `Theme` of its own, from `AppTheme`.

@@ -51,6 +51,20 @@ void main() {
     expect(AnalytikaApp.isRunning.value, isTrue);
   });
 
+  testWidgets('the app speaks the language of the phone and follows it when it changes', (tester) async {
+    tester.platformDispatcher.localesTestValue = const <Locale>[Locale('fr', 'FR')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+    await startApp(tester);
+
+    expect(find.text("Rien à faire pour l'instant."), findsOneWidget);
+
+    tester.platformDispatcher.localesTestValue = const <Locale>[Locale('de'), Locale('en', 'GB')];
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nothing to do yet.'), findsOneWidget);
+  });
+
   testWidgets('the app shows its theme in the dark mode of the system', (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
