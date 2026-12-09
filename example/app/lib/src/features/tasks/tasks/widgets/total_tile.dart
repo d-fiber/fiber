@@ -29,7 +29,7 @@
 
 import 'package:fiber_app/fiber_app.dart';
 
-import '../../../../../gen/strings.g.dart';
+import '../../../../../gen/app/strings.g.dart';
 
 final class TotalTile extends StatelessWidget {
   final Money openTotal;

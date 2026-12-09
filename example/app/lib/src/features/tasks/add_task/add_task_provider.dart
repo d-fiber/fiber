@@ -30,8 +30,8 @@
 import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
-import '../../../../gen/app_routes.g.dart';
-import '../../../../gen/strings.g.dart';
+import '../../../../gen/app/routes.g.dart';
+import '../../../../gen/app/strings.g.dart';
 import '../../../common/extensions/cost_money.dart';
 
 part '../../../../gen/log/tasks/add_task/add_task_provider.g.dart';

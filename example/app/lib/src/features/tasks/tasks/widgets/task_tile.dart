@@ -30,7 +30,7 @@
 import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
-import '../../../../../gen/strings.g.dart';
+import '../../../../../gen/app/strings.g.dart';
 import '../../../../common/extensions/cost_money.dart';
 
 final class TaskTile extends StatelessWidget {

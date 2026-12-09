@@ -161,7 +161,7 @@ A file of `assets/` that no code of `lib/` uses still ships in every build and m
 assets/images/old_logo.png is used by no file of lib/.
 ```
 
-An asset counts as used the way `fiber assets unused` sees it: its getter is read (`Assets.images.logo`, or the folder as a whole, `Assets.images`), its path is written, whole or as the start of a path built with a value (`'assets/flags/$code.png'`), or `pubspec.yaml` names it, as a font does. The generated `lib/gen/assets.g.dart`, a comment or a test is not a use. `fiber assets clean` deletes the unused files and writes `Assets` again.
+An asset counts as used the way `fiber assets unused` sees it: its getter is read (`Assets.images.logo`, or the folder as a whole, `Assets.images`), its path is written, whole or as the start of a path built with a value (`'assets/flags/$code.png'`), or `pubspec.yaml` names it, as a font does. The generated `lib/gen/app/assets.g.dart`, a comment or a test is not a use. `fiber assets clean` deletes the unused files and writes `Assets` again.
 
 ### use_typed_navigation
 
@@ -270,7 +270,7 @@ A row of `lib/src/common/strings/strings.csv` that no code of `lib/` reads is a 
 S.tasks.probe is read by no file of lib/ (line 26 of lib/src/common/strings/strings.csv).
 ```
 
-The quick fix removes the row and writes `lib/gen/strings.g.dart` again; `fiber strings clean` removes them all. A group read whole, as `final texts = S.tasks;`, counts as reading each of its rows.
+The quick fix removes the row and writes `lib/gen/app/strings.g.dart` again; `fiber strings clean` removes them all. A group read whole, as `final texts = S.tasks;`, counts as reading each of its rows.
 
 ### repeated_string
 
@@ -281,7 +281,7 @@ tasks;settings;Settings;Réglages
 settings;title;Settings;Réglages
 ```
 
-Every `S.tasks.settings` and `S.settings.title` of `lib/` is reported, with the row of `common` they become. The quick fix moves them to `common;settings;Settings;Réglages`, renames every use in `lib/` and `test/` to `S.common.settings`, and writes `lib/gen/strings.g.dart` again. `fiber strings common` does it for every repeated text at once. A row already in `common` stays where it is, and the others join it. When some code reads one of the groups whole, the quick fix does nothing, since renaming could not reach that code.
+Every `S.tasks.settings` and `S.settings.title` of `lib/` is reported, with the row of `common` they become. The quick fix moves them to `common;settings;Settings;Réglages`, renames every use in `lib/` and `test/` to `S.common.settings`, and writes `lib/gen/app/strings.g.dart` again. `fiber strings common` does it for every repeated text at once. A row already in `common` stays where it is, and the others join it. When some code reads one of the groups whole, the quick fix does nothing, since renaming could not reach that code.
 
 The quick fixes of these two rules change several files, so `fiber fix` leaves them to `fiber strings clean` and `fiber strings common`.
 
@@ -427,7 +427,7 @@ The widgets of `widgets/` follow the same idea with a little more room. They rec
 | `navigation_in_widget` | A widget of `widgets/` that opens a screen through `context.navigator`, also kept in a variable or read in an extension of `BuildContext`. It takes a callback from its view, which calls a method of the provider that navigates. |
 | `one_widget_per_file` | A public declaration, other than the widget named after the file, in a file of `widgets/`: `widgets/task_list.dart` shares `TaskList` and nothing else. What helps build it stays in the file as long as it is private: a small widget such as `_EmptyTasks`, an extension, with or without a name, an enum, a mixin, a function, a `typedef` or a constant. The `State` of a `StatefulWidget` stays next to its widget. A second widget that other files build gets a file of its own. |
 | `widget_in_widgets_folder` | A widget of a feature, other than its view, outside the `widgets/` folder of that feature, such as `lib/src/features/tasks/task_tile.dart` instead of `lib/src/features/tasks/widgets/task_tile.dart`. Only `lib/src/features/` is read: the app of `main.dart` and the widgets `lib/src/common/` shares belong to no feature. |
-| `unused_route` | A view that no file of `lib/` opens: no `context.navigator.tasks.addTask()`, with or without `replace` or `reset`, and no `AppLocations.tasks.addTask` in a redirect. Nobody can reach the screen any more: open it from a provider, or remove the view and its provider. The view the app starts on, `@NavigatorView(initial: true)`, is never reported, and a route in a comment, a string or `lib/gen/app_routes.g.dart` is not a use. |
+| `unused_route` | A view that no file of `lib/` opens: no `context.navigator.tasks.addTask()`, with or without `replace` or `reset`, and no `AppLocations.tasks.addTask` in a redirect. Nobody can reach the screen any more: open it from a provider, or remove the view and its provider. The view the app starts on, `@NavigatorView(initial: true)`, is never reported, and a route in a comment, a string or `lib/gen/app/routes.g.dart` is not a use. |
 | `unused_widget` | A public widget of a `widgets/` folder that no other file of `lib/` builds, names or exports. It is a piece of a screen that is on no screen any more: use it in a view or remove the file. A widget only its tests build is still reported, and a name in a comment or a string is not a use. |
 | `constants_at_top` | A top-level constant, or any top-level variable, declared below a class, an enum, an extension, a function or a `typedef` in a view, a widget of `widgets/` or a provider, their parts included. The constants a file is built on are read first, right after the imports. The quick fix moves every constant that is too low to the top, in the order they were written, with their comments and annotations. |
 | `unused_constant` | A public `const` or `final` top-level variable of a view, a widget of `widgets/` or a provider that nothing in `lib/` reads: not its file, not its parts, not another file. A file that exports it counts as a use; a use in a test, a comment or a string does not. The quick fix removes it, or only its name and value when it shares a declaration such as `const int a = 1, b = 2;`. A private constant nobody reads is already reported by Dart. |

@@ -30,8 +30,8 @@
 import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
-import '../../../../../gen/assets.g.dart';
-import '../../../../../gen/strings.g.dart';
+import '../../../../../gen/app/assets.g.dart';
+import '../../../../../gen/app/strings.g.dart';
 import 'task_tile.dart';
 
 final class TaskList extends StatelessWidget {

@@ -38,7 +38,7 @@ pubspec. The commands run under the names of `fiber_app`:
 
 | Command | What it does |
 | --- | --- |
-| `dart run fiber_app:strings` | Writes `lib/gen/strings.g.dart` from the CSV file |
+| `dart run fiber_app:strings` | Writes `lib/gen/app/strings.g.dart` from the CSV file |
 | `dart run fiber_app:strings_unused` | Lists the strings the code never uses |
 | `dart run fiber_app:strings_clean` | Removes their rows, after asking |
 | `dart run fiber_app:strings_common` | Moves the texts written on several rows to `common` |
@@ -83,16 +83,16 @@ From the root of the app:
 dart run fiber_app:strings lib/src/common/strings/strings.csv
 ```
 
-It writes `lib/gen/strings.g.dart`. Use another path with `--output`:
+It writes `lib/gen/app/strings.g.dart`. Use another path with `--output`:
 
 ```sh
-dart run fiber_app:strings lib/src/common/strings/strings.csv --output lib/gen/strings.g.dart
+dart run fiber_app:strings lib/src/common/strings/strings.csv --output lib/gen/app/strings.g.dart
 ```
 
 Then read your strings:
 
 ```dart
-import 'package:my_app/gen/strings.g.dart';
+import 'package:my_app/gen/app/strings.g.dart';
 
 Text(S.welcome.title);
 Text(S.auth.signIn);
@@ -241,7 +241,7 @@ dart run fiber_app:strings_clean lib/src/common/strings/strings.csv --yes      #
 ```
 
 `clean` removes the rows of the unused strings from the CSV, keeping every
-other character of the file as it was, then writes `lib/gen/strings.g.dart`
+other character of the file as it was, then writes `lib/gen/app/strings.g.dart`
 again. When `--dry-run` and `--yes` are both given, the dry run wins.
 
 ### Moving repeated texts to `common`
@@ -270,7 +270,7 @@ dart run fiber_app:strings_common lib/src/common/strings/strings.csv --yes      
 
 `common` replaces those rows with one row of `common`, renames every
 `S.tasks.settings` and `S.settings.title` of `lib/` and `test/` to
-`S.common.settings`, then writes `lib/gen/strings.g.dart` again. A text
+`S.common.settings`, then writes `lib/gen/app/strings.g.dart` again. A text
 that `common` already holds keeps its row there. Otherwise the new id is the
 text itself when it is short (`Settings` gives `settings`), or the id of
 the first row. A family whose group some code reads whole, as
@@ -285,7 +285,7 @@ The rows only count as the same text when every language agrees: `Open` as
 | Option | Default | Used by |
 | --- | --- | --- |
 | `<strings.csv>` | required, first | all |
-| `--output <file.dart>` | `lib/gen/strings.g.dart` | all |
+| `--output <file.dart>` | `lib/gen/app/strings.g.dart` | all |
 | `--include-test` | off | `unused`, `clean` |
 | `--fail` | off | `unused` |
 | `--dry-run` | off | `clean`, `common` |
@@ -341,7 +341,7 @@ commands and the analyzer plugin share.
 
 ### Does the CSV ship with the app?
 
-No. Every text is compiled into `lib/gen/strings.g.dart`, so the CSV does not
+No. Every text is compiled into `lib/gen/app/strings.g.dart`, so the CSV does not
 need to be declared in `pubspec.yaml` and nothing is loaded at start up.
 
 ### Why a getter and not `S.of(context).common.next`?

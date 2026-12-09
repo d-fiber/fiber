@@ -68,7 +68,7 @@ my_app/
     lib/main.dart               starts the services, then runs the app
     lib/src/common/strings/     strings.csv, the texts, one column per language
     lib/src/features/home/      home_view.dart and home_provider.dart
-    lib/gen/                    app_routes.g.dart, strings.g.dart, assets.g.dart, generated
+    lib/gen/app/                routes.g.dart, strings.g.dart, assets.g.dart, generated
     test/                       a provider test, a widget test of the app, a fake service
 ```
 
@@ -93,7 +93,7 @@ Run it first on a project you just cloned or set up by hand. It prints one line 
 | `app/pubspec.yaml` | the app declares only `fiber_app`, `flutter` and `services`, and `flutter_test` among its dev dependencies | fails for each other package |
 | `fiber ref` | `fiber_app` and `fiber_services` come from git at the same URL and ref, or both from a path | fails; warns when the ref differs from the release of this `fiber` |
 | `app hooks`, `services hooks` | the `hooks` block that builds sqlite3mc, the encrypted database | fails for the app, warns for the services, and prints the block to add |
-| `services/lib/gen/services.g.dart`, `app/lib/gen/app_routes.g.dart`, `app/lib/gen/strings.g.dart`, `app/lib/gen/assets.g.dart` | each generated file exists and is newer than what it is generated from | fails when it is missing, warns when it is older, and names the command to run |
+| `services/lib/gen/services.g.dart`, `app/lib/gen/app/routes.g.dart`, `app/lib/gen/app/strings.g.dart`, `app/lib/gen/app/assets.g.dart` | each generated file exists and is newer than what it is generated from | fails when it is missing, warns when it is older, and names the command to run |
 | `tables`, `services/lib/gen/database/schema.g.dart` | a services package with a `@Table` model has the history of its tables and `lib/gen/database/tables.g.dart` | fails when either is missing |
 
 `fiber doctor` exits with 1 when a check fails, so a pipeline can run it first; warnings keep the exit code at 0. The age of a generated file is judged by its modification time, so right after a clone, take a warning on it as a hint.
@@ -132,21 +132,21 @@ fiber watch
 fiber watch --only app --no-resources
 ```
 
-`fiber build` writes `Services` and `FiberServices` into `services/lib/gen/services.g.dart`, the typed tables of the `@Table` models into `services/lib/gen/database/tables.g.dart` with their history in `services/lib/gen/database/schema.g.dart`, the JSON parts of the `@Json` models under `lib/gen/json/` of their package, and the routes of the `@NavigatorView` screens into `app/lib/gen/app_routes.g.dart`. The services go first, since the screens read `Services`.
+`fiber build` writes `Services` and `FiberServices` into `services/lib/gen/services.g.dart`, the typed tables of the `@Table` models into `services/lib/gen/database/tables.g.dart` with their history in `services/lib/gen/database/schema.g.dart`, the JSON parts of the `@Json` models under `lib/gen/json/` of their package, and the routes of the `@NavigatorView` screens into `app/lib/gen/app/routes.g.dart`. The services go first, since the screens read `Services`.
 
 `fiber watch` runs the builders of both packages side by side, and writes the strings or the assets again when `app/lib/src/common/strings/strings.csv` or a file of `app/assets/` changes, once per burst of changes. Ctrl-C stops everything. When one builder stops by itself, the other is stopped too and `fiber watch` exits with its code.
 
 ## Strings and assets
 
 ```sh
-fiber strings                     # writes app/lib/gen/strings.g.dart from app/lib/src/common/strings/strings.csv
+fiber strings                     # writes app/lib/gen/app/strings.g.dart from app/lib/src/common/strings/strings.csv
 fiber strings unused --include-test --fail
 fiber strings clean --dry-run     # lists what clean would remove
 fiber strings clean --yes         # removes it without asking
 fiber strings common --dry-run    # lists the texts written on several rows
 fiber strings common --yes        # moves each to one row of common, renames the code
-fiber assets                      # writes app/lib/gen/assets.g.dart and the asset folders of pubspec.yaml
-fiber assets --root assets --output lib/gen/assets.g.dart
+fiber assets                      # writes app/lib/gen/app/assets.g.dart and the asset folders of pubspec.yaml
+fiber assets --root assets --output lib/gen/app/assets.g.dart
 fiber assets unused --fail
 fiber assets clean --dry-run
 ```

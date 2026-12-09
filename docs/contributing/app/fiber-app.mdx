@@ -46,7 +46,7 @@ lib/src/
 `build.yaml` declares two builders that apply to every package that depends on `fiber_app`:
 
 - `fiber_app|views` reads each library under `lib/src/features` (its `root` option) and writes the `@NavigatorView` classes it finds to a `.view.json` file in the build cache.
-- `fiber_app|routes` reads every `.view.json` and writes `lib/gen/app_routes.g.dart`.
+- `fiber_app|routes` reads every `.view.json` and writes `lib/gen/app/routes.g.dart`.
 
 Their code lives in `lib/src/tooling/navigator`. `build.yaml` also declares `fiber_app|log` and `fiber_app|env`, the builders of `fiber_log` and `fiber_env`, so that an app gets the parts of its `@LogMessages` groups and `@Env` classes without depending on those packages; both run before `views`. `bin/build.dart` and `bin/watch.dart` run `build_runner` in the package, so an app builds the builders of `fiber_app` and `fiber_services` with one command.
 

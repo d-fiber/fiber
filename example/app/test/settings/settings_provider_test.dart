@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:app/gen/strings.g.dart';
+import 'package:app/gen/app/strings.g.dart';
 import 'package:app/src/features/settings/settings_provider.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:services/services.dart';

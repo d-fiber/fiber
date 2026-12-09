@@ -57,7 +57,7 @@ Your views import one library:
 import 'package:fiber_app/fiber_app.dart';
 ```
 
-Since fiber_app applies the builders to the packages that depend on it, `dart run fiber_app:build` writes `lib/gen/app_routes.g.dart` with nothing else to set up, and `dart run fiber_app:watch` writes it again on each change:
+Since fiber_app applies the builders to the packages that depend on it, `dart run fiber_app:build` writes `lib/gen/app/routes.g.dart` with nothing else to set up, and `dart run fiber_app:watch` writes it again on each change:
 
 ```sh
 dart run fiber_app:build
@@ -380,7 +380,7 @@ What happens with the inputs that are easy to get wrong, all covered by the scen
 
 **Building again.** The generated file depends only on the views, not on the order the files are read in: two builds of the same sources write the same file.
 
-**A project with no view.** Nothing is written, and an existing `lib/gen/app_routes.g.dart` is removed. Add a view before you import the file.
+**A project with no view.** Nothing is written, and an existing `lib/gen/app/routes.g.dart` is removed. Add a view before you import the file.
 
 **Renaming or deleting a view.** The next build writes the file again without it; the callers of the old method no longer compile, which is the point.
 
@@ -438,7 +438,7 @@ A router reads `AppRouter.defaultObservers` when it builds its `Navigator`. A fa
 
 ### Where is the generated code?
 
-In `lib/gen/app_routes.g.dart`, written to your sources. It holds the private list of routes, `router`, the `context.navigator` extension and `AppLocations`. Do not edit it: run `dart run build_runner build` again after you change a view.
+In `lib/gen/app/routes.g.dart`, written to your sources. It holds the private list of routes, `router`, the `context.navigator` extension and `AppLocations`. Do not edit it: run `dart run build_runner build` again after you change a view.
 
 ## Reference
 

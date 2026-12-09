@@ -29,7 +29,7 @@
 
 import 'package:fiber_app/fiber_app.dart';
 
-import '../../../gen/strings.g.dart';
+import '../../../gen/app/strings.g.dart';
 import 'settings_provider.dart';
 import 'widgets/sync_result_tile.dart';
 

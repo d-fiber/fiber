@@ -19,8 +19,8 @@ These are the platforms and minimum versions of `fiber_services`, whose native c
 import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
-import 'gen/app_routes.g.dart';
-import 'gen/strings.g.dart';
+import 'gen/app/routes.g.dart';
+import 'gen/app/strings.g.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();
@@ -39,7 +39,7 @@ FiberApp app() {
 }
 ```
 
-`FiberServices` comes from your services package, which generates it. `router()` and `S` are generated in `lib/gen/` of the app, from your screens and from your texts. `runApp` is the one of Fiber: it starts the app side, then shows the `FiberApp`.
+`FiberServices` comes from your services package, which generates it. `router()` and `S` are generated in `lib/gen/app/` of the app, from your screens and from your texts. `runApp` is the one of Fiber: it starts the app side, then shows the `FiberApp`.
 
 See the [example app](https://github.com/d-fiber/fiber_flutter/blob/main/example/app/lib/main.dart) of the repository for a complete app with its [services](https://github.com/d-fiber/fiber_flutter/blob/main/example/services/lib/services.dart), and [example/lib/main.dart](https://github.com/d-fiber/fiber_flutter/blob/main/fiber/app/example/lib/main.dart) for a `FiberApp` alone.
 
@@ -97,7 +97,7 @@ The [fiber](/tooling/cli) command writes all of this for you with `fiber create 
    flutter run
    ```
 
-   `build` writes `lib/gen/app_routes.g.dart` and every other generated file of the app, `fiber_services` included. `dart run fiber_app:watch` writes them again on each change.
+   `build` writes `lib/gen/app/routes.g.dart` and every other generated file of the app, `fiber_services` included. `dart run fiber_app:watch` writes them again on each change.
 
 ## Starting the app
 
@@ -179,7 +179,7 @@ A widget marked `@NavigatorView` gets a route, built from the folder of its file
 context.navigator.shop.product(id: const ProductId('42'), tab: 2);
 ```
 
-`dart run fiber_app:build` writes the routes and the `router()` function into `lib/gen/app_routes.g.dart`. The [navigator guide](/app/navigator) covers the parameters, the results, the redirects, the transitions and the deep links. [example/navigator](https://github.com/d-fiber/fiber_flutter/blob/main/fiber/app/example/navigator/lib/main.dart) runs with `flutter run -d chrome`.
+`dart run fiber_app:build` writes the routes and the `router()` function into `lib/gen/app/routes.g.dart`. The [navigator guide](/app/navigator) covers the parameters, the results, the redirects, the transitions and the deep links. [example/navigator](https://github.com/d-fiber/fiber_flutter/blob/main/fiber/app/example/navigator/lib/main.dart) runs with `flutter run -d chrome`.
 
 ## Translating the texts
 
@@ -349,15 +349,15 @@ With `devtools_options.yaml` from [Setup](#setup) and `ProviderDebug.enable()` i
 | `dart run fiber_app:build` | Writes the generated files once |
 | `dart run fiber_app:watch` | Writes them again on each change |
 | `dart run fiber_app:fix [files]` | Applies the quick fixes of the lint rules |
-| `dart run fiber_app:assets` | Writes `lib/gen/assets.g.dart` and declares the asset folders in `pubspec.yaml` |
+| `dart run fiber_app:assets` | Writes `lib/gen/app/assets.g.dart` and declares the asset folders in `pubspec.yaml` |
 | `dart run fiber_app:assets_unused` | Lists the assets the code never uses (`--fail` for CI) |
 | `dart run fiber_app:assets_clean` | Deletes them after asking (`--dry-run`, `--yes`) |
-| `dart run fiber_app:strings <csv>` | Writes `lib/gen/strings.g.dart` from the CSV file of the texts |
+| `dart run fiber_app:strings <csv>` | Writes `lib/gen/app/strings.g.dart` from the CSV file of the texts |
 | `dart run fiber_app:strings_unused <csv>` | Lists the texts the code never uses (`--fail` for CI) |
 | `dart run fiber_app:strings_clean <csv>` | Removes their rows after asking (`--dry-run`, `--yes`) |
 | `dart run fiber_app:strings_common <csv>` | Moves each text written on several rows to one row of `common`, and renames the code that reads them |
 
-`build` and `watch` pass extra arguments, such as `--verbose`, to the build. The builders of the routes, `fiber_app|views` and `fiber_app|routes`, apply to every package that depends on `fiber_app`: do not add another generator of `lib/gen/app_routes.g.dart`, or the build stops on two builders writing one file. An app that writes its routes by hand turns them off in `build.yaml`:
+`build` and `watch` pass extra arguments, such as `--verbose`, to the build. The builders of the routes, `fiber_app|views` and `fiber_app|routes`, apply to every package that depends on `fiber_app`: do not add another generator of `lib/gen/app/routes.g.dart`, or the build stops on two builders writing one file. An app that writes its routes by hand turns them off in `build.yaml`:
 
 ```yaml
 targets:

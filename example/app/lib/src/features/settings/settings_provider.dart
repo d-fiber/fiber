@@ -30,7 +30,7 @@
 import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
-import '../../../gen/strings.g.dart';
+import '../../../gen/app/strings.g.dart';
 
 part '../../../gen/log/settings/settings_provider.g.dart';
 

@@ -122,7 +122,7 @@ enum CodeGenerator {
   static const List<String> stringsFiles = <String>['lib/src/common/strings/strings.csv', 'assets/strings.csv'];
 
   /// The accessors of the assets of a Fiber app, relative to its folder.
-  static const String assetsFile = 'lib/gen/assets.g.dart';
+  static const String assetsFile = 'lib/gen/app/assets.g.dart';
 
   const CodeGenerator(this.value);
 

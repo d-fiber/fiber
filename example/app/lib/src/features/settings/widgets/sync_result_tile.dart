@@ -30,7 +30,7 @@
 import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
-import '../../../../gen/strings.g.dart';
+import '../../../../gen/app/strings.g.dart';
 
 final class SyncResultTile extends StatelessWidget {
   final SyncResult? result;

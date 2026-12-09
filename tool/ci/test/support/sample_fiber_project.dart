@@ -61,7 +61,7 @@ const Map<String, String> sampleFiberProjectFiles = <String, String>{
       '  services:\n    path: ../services\n',
   'example/app/lib/src/common/strings/strings.csv': 'group;id;en\napp;title;Tasks\n',
   'example/app/lib/main.dart': 'void main() {}\n',
-  'example/app/lib/gen/assets.g.dart': 'library;\n',
+  'example/app/lib/gen/app/assets.g.dart': 'library;\n',
   'example/app/test/app_test.dart': 'void main() {}\n',
   'example/README.md': '# Example\n',
 };

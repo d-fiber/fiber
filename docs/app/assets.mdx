@@ -37,7 +37,7 @@ pubspec. The commands run under the names of `fiber_app`:
 
 | Command | What it does |
 | --- | --- |
-| `dart run fiber_app:assets` | Writes `lib/gen/assets.g.dart` and declares the folders in `pubspec.yaml` |
+| `dart run fiber_app:assets` | Writes `lib/gen/app/assets.g.dart` and declares the folders in `pubspec.yaml` |
 | `dart run fiber_app:assets_unused` | Lists the assets the code never uses |
 | `dart run fiber_app:assets_clean` | Deletes them, after asking |
 
@@ -83,7 +83,7 @@ Then run, from the root of the app:
 dart run fiber_app:assets
 ```
 
-It writes `lib/gen/assets.g.dart`:
+It writes `lib/gen/app/assets.g.dart`:
 
 ```dart
 import 'package:fiber_app/fiber_app.dart';
@@ -120,7 +120,7 @@ final class _Images {
 Each getter gives a typed asset, which does what its kind of file is for:
 
 ```dart
-import 'package:my_app/gen/assets.g.dart';
+import 'package:my_app/gen/app/assets.g.dart';
 
 Assets.images.icons.cart.image(width: 24);
 
@@ -470,7 +470,7 @@ dart run fiber_app:assets_clean --yes      # deletes without asking (CI)
 
 `clean` deletes the unused files with their resolution variants, then the
 folders it left empty, then their lines in `pubspec.yaml`, and generates
-`lib/gen/assets.g.dart` again. When `--dry-run` and `--yes` are both given,
+`lib/gen/app/assets.g.dart` again. When `--dry-run` and `--yes` are both given,
 the dry run wins. Without a terminal to answer the question (CI), it deletes
 nothing and asks for `--yes`.
 
@@ -491,7 +491,7 @@ Every command takes the same options:
 | Option | Default | Used by |
 | --- | --- | --- |
 | `--root <folder>` | `assets` | all |
-| `--output <file.dart>` | `lib/gen/assets.g.dart` | all |
+| `--output <file.dart>` | `lib/gen/app/assets.g.dart` | all |
 | `--import <library>` | `package:fiber_app/fiber_app.dart` | `assets`, `clean` |
 | `--include-test` | off | `unused`, `clean` |
 | `--fail` | off | `unused` |
@@ -659,7 +659,7 @@ the disk stops them with exit code 73.
 
 ## FAQ
 
-### Do I have to commit `lib/gen/assets.g.dart`?
+### Do I have to commit `lib/gen/app/assets.g.dart`?
 
 Yes. It is plain Dart that your app compiles, and committing it means a fresh
 clone builds without running anything first. It is formatted, and its header
