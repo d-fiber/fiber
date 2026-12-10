@@ -133,9 +133,6 @@ final class Text extends StatelessWidget {
     this.readMoreColor,
   }) : _style = _fontBody1Strong;
 
-  /// The text of most paragraphs, items and fields, which `FiberApp` gives
-  /// every text that names no style.
-  ///
   /// A text in `Theme.fonts.body1`.
   const Text.body1(
     this.data, {

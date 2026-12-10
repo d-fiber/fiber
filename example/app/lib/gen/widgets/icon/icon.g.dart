@@ -4,7 +4,7 @@
 
 // ignore_for_file: type=lint
 
-import 'package:fiber_app/fiber_app.dart' show FamilyIcon, FiberIcon;
+import 'package:fiber_app/fiber_app.dart' show FamilyIcon, FiberIcon, IconAnimation;
 import 'package:fiber_app/theme/mobile.dart' show FiberIcons;
 import 'package:flutter/widgets.dart' show BuildContext, Color, StatelessWidget, Widget;
 
@@ -22,6 +22,13 @@ import 'package:app/src/common/theme/theme.dart' show Theme;
 /// square alike whatever the font it comes from. The icons are those of
 /// `FiberIcons`: an icon that a system of the family cannot draw is not
 /// there.
+///
+/// With an [animation], the icon moves each time [animateOn] changes, a
+/// value of the state of the view model, and never on its first build:
+///
+/// ```dart
+/// Icon.add(animation: IconAnimation.pop(duration: Theme.durations.normal), animateOn: count);
+/// ```
 final class Icon extends StatelessWidget {
   /// The size of an icon that gives none, the size Material and iOS draw
   /// their icons at.
@@ -43,59 +50,129 @@ final class Icon extends StatelessWidget {
   /// as its font draws it.
   final bool useScale;
 
+  /// How the icon moves when [animateOn] changes; it stays still when null.
+  final IconAnimation? animation;
+
+  /// The value that plays [animation] each time it changes, such as
+  /// `isLiked` or a count.
+  final Object? animateOn;
+
   /// android `add`, ios `add`.
   ///
   /// The icon `FiberIcons.add`.
-  const Icon.add({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.add;
+  const Icon.add({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.add;
 
   /// android `add_circle_outline`, ios `add_circled`.
   ///
   /// The icon `FiberIcons.addCircled`.
-  const Icon.addCircled({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.addCircled;
+  const Icon.addCircled({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.addCircled;
 
   /// android `add_circle`, ios `add_circled_solid`.
   ///
   /// The icon `FiberIcons.addCircledSolid`.
-  const Icon.addCircledSolid({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.addCircledSolid;
+  const Icon.addCircledSolid({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.addCircledSolid;
 
   /// android `airplanemode_active`, ios `airplane`.
   ///
   /// The icon `FiberIcons.airplane`.
-  const Icon.airplane({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.airplane;
+  const Icon.airplane({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.airplane;
 
   /// android `access_alarms`, ios `alarm`.
   ///
   /// The icon `FiberIcons.alarm`.
-  const Icon.alarm({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.alarm;
+  const Icon.alarm({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.alarm;
 
   /// android `access_alarms`, ios `alarm_fill`.
   ///
   /// The icon `FiberIcons.alarmFill`.
-  const Icon.alarmFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.alarmFill;
+  const Icon.alarmFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.alarmFill;
 
   /// android `alt_route`, ios `alt`.
   ///
   /// The icon `FiberIcons.alt`.
-  const Icon.alt({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.alt;
+  const Icon.alt({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.alt;
 
   /// android `bug_report_outlined`, ios `ant`.
   ///
   /// The icon `FiberIcons.ant`.
-  const Icon.ant({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.ant;
+  const Icon.ant({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.ant;
 
   /// android `bug_report`, ios `ant_fill`.
   ///
   /// The icon `FiberIcons.antFill`.
-  const Icon.antFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.antFill;
+  const Icon.antFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.antFill;
 
   /// android `settings_input_antenna`, ios `antenna_radiowaves_left_right`.
   ///
@@ -106,31 +183,61 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.antennaRadiowavesLeftRight;
 
   /// android `apps`, ios `app`.
   ///
   /// The icon `FiberIcons.app`.
-  const Icon.app({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.app;
+  const Icon.app({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.app;
 
   /// android `app_badging`, ios `app_badge`.
   ///
   /// The icon `FiberIcons.appBadge`.
-  const Icon.appBadge({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.appBadge;
+  const Icon.appBadge({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.appBadge;
 
   /// android `archive_outlined`, ios `archivebox`.
   ///
   /// The icon `FiberIcons.archivebox`.
-  const Icon.archivebox({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.archivebox;
+  const Icon.archivebox({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.archivebox;
 
   /// android `archive`, ios `archivebox_fill`.
   ///
   /// The icon `FiberIcons.archiveboxFill`.
-  const Icon.archiveboxFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.archiveboxFill;
+  const Icon.archiveboxFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.archiveboxFill;
 
   /// android `autorenew`, ios `arrow_2_circlepath`.
   ///
@@ -141,6 +248,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrow2Circlepath;
 
   /// android `change_circle_outlined`, ios `arrow_2_circlepath_circle`.
@@ -152,6 +261,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrow2CirclepathCircle;
 
   /// android `change_circle`, ios `arrow_2_circlepath_circle_fill`.
@@ -163,6 +274,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrow2CirclepathCircleFill;
 
   /// android `repeat`, ios `arrow_2_squarepath`.
@@ -174,19 +287,35 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrow2Squarepath;
 
   /// android `call_split`, ios `arrow_branch`.
   ///
   /// The icon `FiberIcons.arrowBranch`.
-  const Icon.arrowBranch({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowBranch;
+  const Icon.arrowBranch({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowBranch;
 
   /// android `refresh`, ios `arrow_clockwise`.
   ///
   /// The icon `FiberIcons.arrowClockwise`.
-  const Icon.arrowClockwise({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowClockwise;
+  const Icon.arrowClockwise({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowClockwise;
 
   /// android `refresh`, ios `arrow_counterclockwise`.
   ///
@@ -197,19 +326,35 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowCounterclockwise;
 
   /// android `arrow_downward`, ios `arrow_down`.
   ///
   /// The icon `FiberIcons.arrowDown`.
-  const Icon.arrowDown({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowDown;
+  const Icon.arrowDown({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowDown;
 
   /// android `arrow_circle_down_outlined`, ios `arrow_down_circle`.
   ///
   /// The icon `FiberIcons.arrowDownCircle`.
-  const Icon.arrowDownCircle({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowDownCircle;
+  const Icon.arrowDownCircle({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowDownCircle;
 
   /// android `arrow_circle_down`, ios `arrow_down_circle_fill`.
   ///
@@ -220,19 +365,35 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowDownCircleFill;
 
   /// android `south_west`, ios `arrow_down_left`.
   ///
   /// The icon `FiberIcons.arrowDownLeft`.
-  const Icon.arrowDownLeft({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowDownLeft;
+  const Icon.arrowDownLeft({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowDownLeft;
 
   /// android `south_east`, ios `arrow_down_right`.
   ///
   /// The icon `FiberIcons.arrowDownRight`.
-  const Icon.arrowDownRight({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowDownRight;
+  const Icon.arrowDownRight({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowDownRight;
 
   /// android `hide`, ios `arrow_down_right_arrow_up_left`.
   ///
@@ -243,49 +404,100 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowDownRightArrowUpLeft;
 
   /// android `vertical_align_bottom`, ios `arrow_down_to_line`.
   ///
   /// The icon `FiberIcons.arrowDownToLine`.
-  const Icon.arrowDownToLine({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowDownToLine;
+  const Icon.arrowDownToLine({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowDownToLine;
 
   /// android `arrow_back`, ios `arrow_left`.
   ///
   /// The icon `FiberIcons.arrowLeft`.
-  const Icon.arrowLeft({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowLeft;
+  const Icon.arrowLeft({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowLeft;
 
   /// android `arrow_circle_left`, ios `arrow_left_circle`.
   ///
   /// The icon `FiberIcons.arrowLeftCircle`.
-  const Icon.arrowLeftCircle({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowLeftCircle;
+  const Icon.arrowLeftCircle({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowLeftCircle;
 
   /// android `arrow_range`, ios `arrow_left_right`.
   ///
   /// The icon `FiberIcons.arrowLeftRight`.
-  const Icon.arrowLeftRight({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowLeftRight;
+  const Icon.arrowLeftRight({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowLeftRight;
 
   /// android `keyboard_tab_rtl`, ios `arrow_left_to_line`.
   ///
   /// The icon `FiberIcons.arrowLeftToLine`.
-  const Icon.arrowLeftToLine({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowLeftToLine;
+  const Icon.arrowLeftToLine({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowLeftToLine;
 
   /// android `merge`, ios `arrow_merge`.
   ///
   /// The icon `FiberIcons.arrowMerge`.
-  const Icon.arrowMerge({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowMerge;
+  const Icon.arrowMerge({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowMerge;
 
   /// android `arrow_forward`, ios `arrow_right`.
   ///
   /// The icon `FiberIcons.arrowRight`.
-  const Icon.arrowRight({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowRight;
+  const Icon.arrowRight({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowRight;
 
   /// android `sync_alt`, ios `arrow_right_arrow_left`.
   ///
@@ -296,6 +508,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowRightArrowLeft;
 
   /// android `keyboard_tab`, ios `arrow_right_to_line`.
@@ -307,13 +521,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowRightToLine;
 
   /// android `swap_calls`, ios `arrow_swap`.
   ///
   /// The icon `FiberIcons.arrowSwap`.
-  const Icon.arrowSwap({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowSwap;
+  const Icon.arrowSwap({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowSwap;
 
   /// android `subdirectory_arrow_left`, ios `arrow_turn_down_left`.
   ///
@@ -324,6 +547,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowTurnDownLeft;
 
   /// android `subdirectory_arrow_right`, ios `arrow_turn_down_right`.
@@ -335,13 +560,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowTurnDownRight;
 
   /// android `turn_left`, ios `arrow_turn_up_left`.
   ///
   /// The icon `FiberIcons.arrowTurnUpLeft`.
-  const Icon.arrowTurnUpLeft({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowTurnUpLeft;
+  const Icon.arrowTurnUpLeft({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowTurnUpLeft;
 
   /// android `turn_right`, ios `arrow_turn_up_right`.
   ///
@@ -352,25 +586,48 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowTurnUpRight;
 
   /// android `arrow_upward`, ios `arrow_up`.
   ///
   /// The icon `FiberIcons.arrowUp`.
-  const Icon.arrowUp({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowUp;
+  const Icon.arrowUp({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowUp;
 
   /// android `height`, ios `arrow_up_down`.
   ///
   /// The icon `FiberIcons.arrowUpDown`.
-  const Icon.arrowUpDown({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowUpDown;
+  const Icon.arrowUpDown({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowUpDown;
 
   /// android `north_west`, ios `arrow_up_left`.
   ///
   /// The icon `FiberIcons.arrowUpLeft`.
-  const Icon.arrowUpLeft({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowUpLeft;
+  const Icon.arrowUpLeft({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowUpLeft;
 
   /// android `fullscreen`, ios `arrow_up_left_arrow_down_right`.
   ///
@@ -381,31 +638,61 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowUpLeftArrowDownRight;
 
   /// android `north_east`, ios `arrow_up_right`.
   ///
   /// The icon `FiberIcons.arrowUpRight`.
-  const Icon.arrowUpRight({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowUpRight;
+  const Icon.arrowUpRight({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowUpRight;
 
   /// android `vertical_align_top`, ios `arrow_up_to_line`.
   ///
   /// The icon `FiberIcons.arrowUpToLine`.
-  const Icon.arrowUpToLine({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowUpToLine;
+  const Icon.arrowUpToLine({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowUpToLine;
 
   /// android `u_turn_left`, ios `arrow_uturn_left`.
   ///
   /// The icon `FiberIcons.arrowUturnLeft`.
-  const Icon.arrowUturnLeft({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowUturnLeft;
+  const Icon.arrowUturnLeft({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowUturnLeft;
 
   /// android `u_turn_right`, ios `arrow_uturn_right`.
   ///
   /// The icon `FiberIcons.arrowUturnRight`.
-  const Icon.arrowUturnRight({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.arrowUturnRight;
+  const Icon.arrowUturnRight({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.arrowUturnRight;
 
   /// android `reply_outlined`, ios `arrowshape_turn_up_left`.
   ///
@@ -416,6 +703,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowshapeTurnUpLeft;
 
   /// android `reply_all`, ios `arrowshape_turn_up_left_2`.
@@ -427,6 +716,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowshapeTurnUpLeft2;
 
   /// android `reply_all_outlined`, ios `arrowshape_turn_up_left_2_fill`.
@@ -438,6 +729,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowshapeTurnUpLeft2Fill;
 
   /// android `arrow_drop_down_circle_outlined`, ios `arrowtriangle_down_circle`.
@@ -449,6 +742,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowtriangleDownCircle;
 
   /// android `arrow_drop_down_circle_sharp`, ios `arrowtriangle_down_circle_fill`.
@@ -460,6 +755,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowtriangleDownCircleFill;
 
   /// android `arrow_drop_down`, ios `arrowtriangle_down_fill`.
@@ -471,6 +768,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowtriangleDownFill;
 
   /// android `arrow_left_outlined`, ios `arrowtriangle_left_fill`.
@@ -482,6 +781,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowtriangleLeftFill;
 
   /// android `arrow_right_outlined`, ios `arrowtriangle_right_fill`.
@@ -493,6 +794,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowtriangleRightFill;
 
   /// android `arrow_drop_up`, ios `arrowtriangle_up_fill`.
@@ -504,37 +807,74 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.arrowtriangleUpFill;
 
   /// android `alternate_email`, ios `at`.
   ///
   /// The icon `FiberIcons.at`.
-  const Icon.at({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.at;
+  const Icon.at({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.at;
 
   /// android `fast_rewind`, ios `backward_fill`.
   ///
   /// The icon `FiberIcons.backwardFill`.
-  const Icon.backwardFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.backwardFill;
+  const Icon.backwardFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.backwardFill;
 
   /// android `shopping_bag_outlined`, ios `bag`.
   ///
   /// The icon `FiberIcons.bag`.
-  const Icon.bag({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bag;
+  const Icon.bag({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bag;
 
   /// android `shopping_bag`, ios `bag_fill`.
   ///
   /// The icon `FiberIcons.bagFill`.
-  const Icon.bagFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bagFill;
+  const Icon.bagFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bagFill;
 
   /// android `barcode`, ios `barcode`.
   ///
   /// The icon `FiberIcons.barcode`.
-  const Icon.barcode({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.barcode;
+  const Icon.barcode({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.barcode;
 
   /// android `qr_code_scanner`, ios `barcode_viewfinder`.
   ///
@@ -545,31 +885,61 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.barcodeViewfinder;
 
   /// android `menu`, ios `bars`.
   ///
   /// The icon `FiberIcons.bars`.
-  const Icon.bars({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bars;
+  const Icon.bars({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bars;
 
   /// android `battery_android_0`, ios `battery_0`.
   ///
   /// The icon `FiberIcons.battery0`.
-  const Icon.battery0({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.battery0;
+  const Icon.battery0({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.battery0;
 
   /// android `battery_android_full`, ios `battery_100`.
   ///
   /// The icon `FiberIcons.battery100`.
-  const Icon.battery100({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.battery100;
+  const Icon.battery100({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.battery100;
 
   /// android `battery_android_2`, ios `battery_25`.
   ///
   /// The icon `FiberIcons.battery25`.
-  const Icon.battery25({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.battery25;
+  const Icon.battery25({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.battery25;
 
   /// android `battery_android_6`, ios `battery_75_percent`.
   ///
@@ -580,157 +950,334 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.battery75Percent;
 
   /// android `battery_android_bolt`, ios `battery_charging`.
   ///
   /// The icon `FiberIcons.batteryCharging`.
-  const Icon.batteryCharging({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.batteryCharging;
+  const Icon.batteryCharging({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.batteryCharging;
 
   /// android `battery_android_0`, ios `battery_empty`.
   ///
   /// The icon `FiberIcons.batteryEmpty`.
-  const Icon.batteryEmpty({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.batteryEmpty;
+  const Icon.batteryEmpty({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.batteryEmpty;
 
   /// android `bed_outlined`, ios `bed_double`.
   ///
   /// The icon `FiberIcons.bedDouble`.
-  const Icon.bedDouble({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bedDouble;
+  const Icon.bedDouble({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bedDouble;
 
   /// android `bed`, ios `bed_double_fill`.
   ///
   /// The icon `FiberIcons.bedDoubleFill`.
-  const Icon.bedDoubleFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bedDoubleFill;
+  const Icon.bedDoubleFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bedDoubleFill;
 
   /// android `notifications_none`, ios `bell`.
   ///
   /// The icon `FiberIcons.bell`.
-  const Icon.bell({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bell;
+  const Icon.bell({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bell;
 
   /// android `circle_notifications_outlined`, ios `bell_circle`.
   ///
   /// The icon `FiberIcons.bellCircle`.
-  const Icon.bellCircle({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bellCircle;
+  const Icon.bellCircle({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bellCircle;
 
   /// android `circle_notifications_rounded`, ios `bell_circle_fill`.
   ///
   /// The icon `FiberIcons.bellCircleFill`.
-  const Icon.bellCircleFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bellCircleFill;
+  const Icon.bellCircleFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bellCircleFill;
 
   /// android `notifications_sharp`, ios `bell_fill`.
   ///
   /// The icon `FiberIcons.bellFill`.
-  const Icon.bellFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bellFill;
+  const Icon.bellFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bellFill;
 
   /// android `notifications_off_outlined`, ios `bell_slash`.
   ///
   /// The icon `FiberIcons.bellSlash`.
-  const Icon.bellSlash({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bellSlash;
+  const Icon.bellSlash({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bellSlash;
 
   /// android `notifications_off`, ios `bell_slash_fill`.
   ///
   /// The icon `FiberIcons.bellSlashFill`.
-  const Icon.bellSlashFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bellSlashFill;
+  const Icon.bellSlashFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bellSlashFill;
 
   /// android `notifications_sharp`, ios `bell_solid`.
   ///
   /// The icon `FiberIcons.bellSolid`.
-  const Icon.bellSolid({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bellSolid;
+  const Icon.bellSolid({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bellSolid;
 
   /// android `delete_forever_outlined`, ios `bin_xmark`.
   ///
   /// The icon `FiberIcons.binXmark`.
-  const Icon.binXmark({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.binXmark;
+  const Icon.binXmark({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.binXmark;
 
   /// android `delete_forever`, ios `bin_xmark_fill`.
   ///
   /// The icon `FiberIcons.binXmarkFill`.
-  const Icon.binXmarkFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.binXmarkFill;
+  const Icon.binXmarkFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.binXmarkFill;
 
   /// android `currency_bitcoin`, ios `bitcoin`.
   ///
   /// The icon `FiberIcons.bitcoin`.
-  const Icon.bitcoin({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bitcoin;
+  const Icon.bitcoin({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bitcoin;
 
   /// android `bluetooth`, ios `bluetooth`.
   ///
   /// The icon `FiberIcons.bluetooth`.
-  const Icon.bluetooth({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bluetooth;
+  const Icon.bluetooth({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bluetooth;
 
   /// android `format_bold`, ios `bold`.
   ///
   /// The icon `FiberIcons.bold`.
-  const Icon.bold({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bold;
+  const Icon.bold({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bold;
 
   /// android `bolt`, ios `bolt`.
   ///
   /// The icon `FiberIcons.bolt`.
-  const Icon.bolt({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bolt;
+  const Icon.bolt({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bolt;
 
   /// android `offline_bolt`, ios `bolt_circle`.
   ///
   /// The icon `FiberIcons.boltCircle`.
-  const Icon.boltCircle({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.boltCircle;
+  const Icon.boltCircle({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.boltCircle;
 
   /// android `menu_book_outlined`, ios `book`.
   ///
   /// The icon `FiberIcons.book`.
-  const Icon.book({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.book;
+  const Icon.book({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.book;
 
   /// android `menu_book`, ios `book_fill`.
   ///
   /// The icon `FiberIcons.bookFill`.
-  const Icon.bookFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bookFill;
+  const Icon.bookFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bookFill;
 
   /// android `bookmark_border`, ios `bookmark`.
   ///
   /// The icon `FiberIcons.bookmark`.
-  const Icon.bookmark({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bookmark;
+  const Icon.bookmark({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bookmark;
 
   /// android `bookmark`, ios `bookmark_fill`.
   ///
   /// The icon `FiberIcons.bookmarkFill`.
-  const Icon.bookmarkFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bookmarkFill;
+  const Icon.bookmarkFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bookmarkFill;
 
   /// android `work_outline`, ios `briefcase`.
   ///
   /// The icon `FiberIcons.briefcase`.
-  const Icon.briefcase({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.briefcase;
+  const Icon.briefcase({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.briefcase;
 
   /// android `work`, ios `briefcase_fill`.
   ///
   /// The icon `FiberIcons.briefcaseFill`.
-  const Icon.briefcaseFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.briefcaseFill;
+  const Icon.briefcaseFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.briefcaseFill;
 
   /// android `chat_bubble_outline`, ios `bubble_left`.
   ///
   /// The icon `FiberIcons.bubbleLeft`.
-  const Icon.bubbleLeft({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bubbleLeft;
+  const Icon.bubbleLeft({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bubbleLeft;
 
   /// android `forum`, ios `bubble_left_bubble_right_fill`.
   ///
@@ -741,13 +1288,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.bubbleLeftBubbleRightFill;
 
   /// android `chat_bubble`, ios `bubble_left_fill`.
   ///
   /// The icon `FiberIcons.bubbleLeftFill`.
-  const Icon.bubbleLeftFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bubbleLeftFill;
+  const Icon.bubbleLeftFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bubbleLeftFill;
 
   /// android `tooltip`, ios `bubble_middle_bottom_fill`.
   ///
@@ -758,61 +1314,126 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.bubbleMiddleBottomFill;
 
   /// android `mode_comment_outlined`, ios `bubble_right`.
   ///
   /// The icon `FiberIcons.bubbleRight`.
-  const Icon.bubbleRight({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bubbleRight;
+  const Icon.bubbleRight({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bubbleRight;
 
   /// android `mode_comment`, ios `bubble_right_fill`.
   ///
   /// The icon `FiberIcons.bubbleRightFill`.
-  const Icon.bubbleRightFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bubbleRightFill;
+  const Icon.bubbleRightFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bubbleRightFill;
 
   /// android `apartment`, ios `building_2_fill`.
   ///
   /// The icon `FiberIcons.building2Fill`.
-  const Icon.building2Fill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.building2Fill;
+  const Icon.building2Fill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.building2Fill;
 
   /// android `directions_bus`, ios `bus`.
   ///
   /// The icon `FiberIcons.bus`.
-  const Icon.bus({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.bus;
+  const Icon.bus({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.bus;
 
   /// android `calendar_today`, ios `calendar`.
   ///
   /// The icon `FiberIcons.calendar`.
-  const Icon.calendar({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.calendar;
+  const Icon.calendar({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.calendar;
 
   /// android `calendar_month`, ios `calendar_today`.
   ///
   /// The icon `FiberIcons.calendarToday`.
-  const Icon.calendarToday({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.calendarToday;
+  const Icon.calendarToday({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.calendarToday;
 
   /// android `photo_camera_outlined`, ios `camera`.
   ///
   /// The icon `FiberIcons.camera`.
-  const Icon.camera({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.camera;
+  const Icon.camera({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.camera;
 
   /// android `photo_camera`, ios `camera_fill`.
   ///
   /// The icon `FiberIcons.cameraFill`.
-  const Icon.cameraFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cameraFill;
+  const Icon.cameraFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cameraFill;
 
   /// android `switch_camera_outlined`, ios `camera_rotate`.
   ///
   /// The icon `FiberIcons.cameraRotate`.
-  const Icon.cameraRotate({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cameraRotate;
+  const Icon.cameraRotate({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cameraRotate;
 
   /// android `switch_camera`, ios `camera_rotate_fill`.
   ///
@@ -823,91 +1444,191 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.cameraRotateFill;
 
   /// android `keyboard_capslock`, ios `capslock_fill`.
   ///
   /// The icon `FiberIcons.capslockFill`.
-  const Icon.capslockFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.capslockFill;
+  const Icon.capslockFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.capslockFill;
 
   /// android `subtitles_rounded`, ios `captions_bubble`.
   ///
   /// The icon `FiberIcons.captionsBubble`.
-  const Icon.captionsBubble({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.captionsBubble;
+  const Icon.captionsBubble({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.captionsBubble;
 
   /// android `directions_car_filled_outlined`, ios `car`.
   ///
   /// The icon `FiberIcons.car`.
-  const Icon.car({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.car;
+  const Icon.car({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.car;
 
   /// android `directions_car_filled`, ios `car_fill`.
   ///
   /// The icon `FiberIcons.carFill`.
-  const Icon.carFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.carFill;
+  const Icon.carFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.carFill;
 
   /// android `shopping_cart_outlined`, ios `cart`.
   ///
   /// The icon `FiberIcons.cart`.
-  const Icon.cart({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cart;
+  const Icon.cart({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cart;
 
   /// android `shopping_cart`, ios `cart_fill`.
   ///
   /// The icon `FiberIcons.cartFill`.
-  const Icon.cartFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cartFill;
+  const Icon.cartFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cartFill;
 
   /// android `bar_chart`, ios `chart_bar_fill`.
   ///
   /// The icon `FiberIcons.chartBarFill`.
-  const Icon.chartBarFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.chartBarFill;
+  const Icon.chartBarFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.chartBarFill;
 
   /// android `pie_chart_outline`, ios `chart_pie`.
   ///
   /// The icon `FiberIcons.chartPie`.
-  const Icon.chartPie({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.chartPie;
+  const Icon.chartPie({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.chartPie;
 
   /// android `pie_chart`, ios `chart_pie_fill`.
   ///
   /// The icon `FiberIcons.chartPieFill`.
-  const Icon.chartPieFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.chartPieFill;
+  const Icon.chartPieFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.chartPieFill;
 
   /// android `chat_bubble_outline`, ios `chat_bubble`.
   ///
   /// The icon `FiberIcons.chatBubble`.
-  const Icon.chatBubble({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.chatBubble;
+  const Icon.chatBubble({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.chatBubble;
 
   /// android `forum_outlined`, ios `chat_bubble_2`.
   ///
   /// The icon `FiberIcons.chatBubble2`.
-  const Icon.chatBubble2({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.chatBubble2;
+  const Icon.chatBubble2({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.chatBubble2;
 
   /// android `forum`, ios `chat_bubble_2_fill`.
   ///
   /// The icon `FiberIcons.chatBubble2Fill`.
-  const Icon.chatBubble2Fill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.chatBubble2Fill;
+  const Icon.chatBubble2Fill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.chatBubble2Fill;
 
   /// android `chat_bubble`, ios `chat_bubble_fill`.
   ///
   /// The icon `FiberIcons.chatBubbleFill`.
-  const Icon.chatBubbleFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.chatBubbleFill;
+  const Icon.chatBubbleFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.chatBubbleFill;
 
   /// android `chat`, ios `chat_bubble_text`.
   ///
   /// The icon `FiberIcons.chatBubbleText`.
-  const Icon.chatBubbleText({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.chatBubbleText;
+  const Icon.chatBubbleText({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.chatBubbleText;
 
   /// android `chat`, ios `chat_bubble_text_fill`.
   ///
@@ -918,25 +1639,48 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.chatBubbleTextFill;
 
   /// android `check`, ios `check_mark`.
   ///
   /// The icon `FiberIcons.checkMark`.
-  const Icon.checkMark({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.checkMark;
+  const Icon.checkMark({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.checkMark;
 
   /// android `check`, ios `checkmark`.
   ///
   /// The icon `FiberIcons.checkmark`.
-  const Icon.checkmark({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.checkmark;
+  const Icon.checkmark({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.checkmark;
 
   /// android `done_rounded`, ios `checkmark_alt`.
   ///
   /// The icon `FiberIcons.checkmarkAlt`.
-  const Icon.checkmarkAlt({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.checkmarkAlt;
+  const Icon.checkmarkAlt({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.checkmarkAlt;
 
   /// android `check_circle_outline`, ios `checkmark_alt_circle`.
   ///
@@ -947,6 +1691,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.checkmarkAltCircle;
 
   /// android `check_circle`, ios `checkmark_alt_circle_fill`.
@@ -958,13 +1704,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.checkmarkAltCircleFill;
 
   /// android `check_circle_outline`, ios `checkmark_circle`.
   ///
   /// The icon `FiberIcons.checkmarkCircle`.
-  const Icon.checkmarkCircle({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.checkmarkCircle;
+  const Icon.checkmarkCircle({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.checkmarkCircle;
 
   /// android `check_circle`, ios `checkmark_circle_fill`.
   ///
@@ -975,13 +1730,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.checkmarkCircleFill;
 
   /// android `verified_user_outlined`, ios `checkmark_shield`.
   ///
   /// The icon `FiberIcons.checkmarkShield`.
-  const Icon.checkmarkShield({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.checkmarkShield;
+  const Icon.checkmarkShield({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.checkmarkShield;
 
   /// android `verified_user`, ios `checkmark_shield_fill`.
   ///
@@ -992,13 +1756,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.checkmarkShieldFill;
 
   /// android `check_box_outlined`, ios `checkmark_square`.
   ///
   /// The icon `FiberIcons.checkmarkSquare`.
-  const Icon.checkmarkSquare({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.checkmarkSquare;
+  const Icon.checkmarkSquare({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.checkmarkSquare;
 
   /// android `check_box`, ios `checkmark_square_fill`.
   ///
@@ -1009,13 +1782,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.checkmarkSquareFill;
 
   /// android `arrow_back_ios_new`, ios `chevron_back`.
   ///
   /// The icon `FiberIcons.chevronBack`.
-  const Icon.chevronBack({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.chevronBack;
+  const Icon.chevronBack({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.chevronBack;
 
   /// android `expand_more`, ios `chevron_compact_down`.
   ///
@@ -1026,6 +1808,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.chevronCompactDown;
 
   /// android `chevron_left`, ios `chevron_compact_left`.
@@ -1037,6 +1821,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.chevronCompactLeft;
 
   /// android `chevron_right`, ios `chevron_compact_right`.
@@ -1048,6 +1834,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.chevronCompactRight;
 
   /// android `expand_less`, ios `chevron_compact_up`.
@@ -1059,13 +1847,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.chevronCompactUp;
 
   /// android `expand_more`, ios `chevron_down`.
   ///
   /// The icon `FiberIcons.chevronDown`.
-  const Icon.chevronDown({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.chevronDown;
+  const Icon.chevronDown({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.chevronDown;
 
   /// android `expand_circle_down_outlined`, ios `chevron_down_circle`.
   ///
@@ -1076,6 +1873,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.chevronDownCircle;
 
   /// android `expand_circle_down`, ios `chevron_down_circle_fill`.
@@ -1087,25 +1886,48 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.chevronDownCircleFill;
 
   /// android `arrow_forward_ios`, ios `chevron_forward`.
   ///
   /// The icon `FiberIcons.chevronForward`.
-  const Icon.chevronForward({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.chevronForward;
+  const Icon.chevronForward({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.chevronForward;
 
   /// android `chevron_left`, ios `chevron_left`.
   ///
   /// The icon `FiberIcons.chevronLeft`.
-  const Icon.chevronLeft({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.chevronLeft;
+  const Icon.chevronLeft({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.chevronLeft;
 
   /// android `keyboard_double_arrow_left`, ios `chevron_left_2`.
   ///
   /// The icon `FiberIcons.chevronLeft2`.
-  const Icon.chevronLeft2({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.chevronLeft2;
+  const Icon.chevronLeft2({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.chevronLeft2;
 
   /// android `code`, ios `chevron_left_slash_chevron_right`.
   ///
@@ -1116,25 +1938,48 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.chevronLeftSlashChevronRight;
 
   /// android `chevron_right`, ios `chevron_right`.
   ///
   /// The icon `FiberIcons.chevronRight`.
-  const Icon.chevronRight({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.chevronRight;
+  const Icon.chevronRight({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.chevronRight;
 
   /// android `keyboard_double_arrow_right`, ios `chevron_right_2`.
   ///
   /// The icon `FiberIcons.chevronRight2`.
-  const Icon.chevronRight2({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.chevronRight2;
+  const Icon.chevronRight2({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.chevronRight2;
 
   /// android `expand_less`, ios `chevron_up`.
   ///
   /// The icon `FiberIcons.chevronUp`.
-  const Icon.chevronUp({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.chevronUp;
+  const Icon.chevronUp({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.chevronUp;
 
   /// android `unfold_more`, ios `chevron_up_chevron_down`.
   ///
@@ -1145,25 +1990,48 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.chevronUpChevronDown;
 
   /// android `circle_outlined`, ios `circle`.
   ///
   /// The icon `FiberIcons.circle`.
-  const Icon.circle({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.circle;
+  const Icon.circle({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.circle;
 
   /// android `circle`, ios `circle_fill`.
   ///
   /// The icon `FiberIcons.circleFill`.
-  const Icon.circleFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.circleFill;
+  const Icon.circleFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.circleFill;
 
   /// android `grid_on`, ios `circle_grid_3x3`.
   ///
   /// The icon `FiberIcons.circleGrid3x3`.
-  const Icon.circleGrid3x3({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.circleGrid3x3;
+  const Icon.circleGrid3x3({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.circleGrid3x3;
 
   /// android `contrast`, ios `circle_lefthalf_fill`.
   ///
@@ -1174,49 +2042,100 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.circleLefthalfFill;
 
   /// android `clear`, ios `clear`.
   ///
   /// The icon `FiberIcons.clear`.
-  const Icon.clear({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.clear;
+  const Icon.clear({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.clear;
 
   /// android `access_time_outlined`, ios `clock`.
   ///
   /// The icon `FiberIcons.clock`.
-  const Icon.clock({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.clock;
+  const Icon.clock({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.clock;
 
   /// android `access_time_filled`, ios `clock_fill`.
   ///
   /// The icon `FiberIcons.clockFill`.
-  const Icon.clockFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.clockFill;
+  const Icon.clockFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.clockFill;
 
   /// android `cloud_outlined`, ios `cloud`.
   ///
   /// The icon `FiberIcons.cloud`.
-  const Icon.cloud({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloud;
+  const Icon.cloud({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloud;
 
   /// android `thunderstorm_outlined`, ios `cloud_bolt`.
   ///
   /// The icon `FiberIcons.cloudBolt`.
-  const Icon.cloudBolt({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudBolt;
+  const Icon.cloudBolt({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudBolt;
 
   /// android `thunderstorm`, ios `cloud_bolt_fill`.
   ///
   /// The icon `FiberIcons.cloudBoltFill`.
-  const Icon.cloudBoltFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudBoltFill;
+  const Icon.cloudBoltFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudBoltFill;
 
   /// android `cloud_download_outlined`, ios `cloud_download`.
   ///
   /// The icon `FiberIcons.cloudDownload`.
-  const Icon.cloudDownload({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudDownload;
+  const Icon.cloudDownload({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudDownload;
 
   /// android `cloud_download`, ios `cloud_download_fill`.
   ///
@@ -1227,103 +2146,217 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.cloudDownloadFill;
 
   /// android `cloud`, ios `cloud_fill`.
   ///
   /// The icon `FiberIcons.cloudFill`.
-  const Icon.cloudFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudFill;
+  const Icon.cloudFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudFill;
 
   /// android `foggy`, ios `cloud_fog`.
   ///
   /// The icon `FiberIcons.cloudFog`.
-  const Icon.cloudFog({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudFog;
+  const Icon.cloudFog({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudFog;
 
   /// android `foggy`, ios `cloud_fog_fill`.
   ///
   /// The icon `FiberIcons.cloudFogFill`.
-  const Icon.cloudFogFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudFogFill;
+  const Icon.cloudFogFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudFogFill;
 
   /// android `weather_hail`, ios `cloud_hail`.
   ///
   /// The icon `FiberIcons.cloudHail`.
-  const Icon.cloudHail({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudHail;
+  const Icon.cloudHail({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudHail;
 
   /// android `weather_hail`, ios `cloud_hail_fill`.
   ///
   /// The icon `FiberIcons.cloudHailFill`.
-  const Icon.cloudHailFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudHailFill;
+  const Icon.cloudHailFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudHailFill;
 
   /// android `nightlight_outlined`, ios `cloud_moon`.
   ///
   /// The icon `FiberIcons.cloudMoon`.
-  const Icon.cloudMoon({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudMoon;
+  const Icon.cloudMoon({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudMoon;
 
   /// android `nightlight`, ios `cloud_moon_fill`.
   ///
   /// The icon `FiberIcons.cloudMoonFill`.
-  const Icon.cloudMoonFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudMoonFill;
+  const Icon.cloudMoonFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudMoonFill;
 
   /// android `rainy`, ios `cloud_rain`.
   ///
   /// The icon `FiberIcons.cloudRain`.
-  const Icon.cloudRain({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudRain;
+  const Icon.cloudRain({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudRain;
 
   /// android `rainy`, ios `cloud_rain_fill`.
   ///
   /// The icon `FiberIcons.cloudRainFill`.
-  const Icon.cloudRainFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudRainFill;
+  const Icon.cloudRainFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudRainFill;
 
   /// android `ac_unit_outlined`, ios `cloud_snow`.
   ///
   /// The icon `FiberIcons.cloudSnow`.
-  const Icon.cloudSnow({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudSnow;
+  const Icon.cloudSnow({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudSnow;
 
   /// android `ac_unit`, ios `cloud_snow_fill`.
   ///
   /// The icon `FiberIcons.cloudSnowFill`.
-  const Icon.cloudSnowFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudSnowFill;
+  const Icon.cloudSnowFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudSnowFill;
 
   /// android `partly_cloudy_day`, ios `cloud_sun`.
   ///
   /// The icon `FiberIcons.cloudSun`.
-  const Icon.cloudSun({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudSun;
+  const Icon.cloudSun({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudSun;
 
   /// android `partly_cloudy_day`, ios `cloud_sun_fill`.
   ///
   /// The icon `FiberIcons.cloudSunFill`.
-  const Icon.cloudSunFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudSunFill;
+  const Icon.cloudSunFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudSunFill;
 
   /// android `cloud_upload_outlined`, ios `cloud_upload`.
   ///
   /// The icon `FiberIcons.cloudUpload`.
-  const Icon.cloudUpload({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudUpload;
+  const Icon.cloudUpload({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudUpload;
 
   /// android `cloud_upload`, ios `cloud_upload_fill`.
   ///
   /// The icon `FiberIcons.cloudUploadFill`.
-  const Icon.cloudUploadFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cloudUploadFill;
+  const Icon.cloudUploadFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cloudUploadFill;
 
   /// android `web_stories_outlined`, ios `collections`.
   ///
   /// The icon `FiberIcons.collections`.
-  const Icon.collections({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.collections;
+  const Icon.collections({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.collections;
 
   /// android `web_stories`, ios `collections_solid`.
   ///
@@ -1334,43 +2367,87 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.collectionsSolid;
 
   /// android `filter_vintage_outlined`, ios `color_filter`.
   ///
   /// The icon `FiberIcons.colorFilter`.
-  const Icon.colorFilter({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.colorFilter;
+  const Icon.colorFilter({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.colorFilter;
 
   /// android `filter_vintage`, ios `color_filter_fill`.
   ///
   /// The icon `FiberIcons.colorFilterFill`.
-  const Icon.colorFilterFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.colorFilterFill;
+  const Icon.colorFilterFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.colorFilterFill;
 
   /// android `keyboard_command_key_rounded`, ios `command`.
   ///
   /// The icon `FiberIcons.command`.
-  const Icon.command({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.command;
+  const Icon.command({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.command;
 
   /// android `explore_outlined`, ios `compass`.
   ///
   /// The icon `FiberIcons.compass`.
-  const Icon.compass({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.compass;
+  const Icon.compass({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.compass;
 
   /// android `explore`, ios `compass_fill`.
   ///
   /// The icon `FiberIcons.compassFill`.
-  const Icon.compassFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.compassFill;
+  const Icon.compassFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.compassFill;
 
   /// android `keyboard_control_key`, ios `control`.
   ///
   /// The icon `FiberIcons.control`.
-  const Icon.control({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.control;
+  const Icon.control({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.control;
 
   /// android `chat_bubble_outline`, ios `conversation_bubble`.
   ///
@@ -1381,85 +2458,178 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.conversationBubble;
 
   /// android `credit_card_outlined`, ios `creditcard`.
   ///
   /// The icon `FiberIcons.creditcard`.
-  const Icon.creditcard({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.creditcard;
+  const Icon.creditcard({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.creditcard;
 
   /// android `credit_card`, ios `creditcard_fill`.
   ///
   /// The icon `FiberIcons.creditcardFill`.
-  const Icon.creditcardFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.creditcardFill;
+  const Icon.creditcardFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.creditcardFill;
 
   /// android `crop`, ios `crop`.
   ///
   /// The icon `FiberIcons.crop`.
-  const Icon.crop({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.crop;
+  const Icon.crop({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.crop;
 
   /// android `crop_rotate`, ios `crop_rotate`.
   ///
   /// The icon `FiberIcons.cropRotate`.
-  const Icon.cropRotate({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.cropRotate;
+  const Icon.cropRotate({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.cropRotate;
 
   /// android `format_indent_decrease`, ios `decrease_indent`.
   ///
   /// The icon `FiberIcons.decreaseIndent`.
-  const Icon.decreaseIndent({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.decreaseIndent;
+  const Icon.decreaseIndent({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.decreaseIndent;
 
   /// android `delete_outline`, ios `delete`.
   ///
   /// The icon `FiberIcons.delete`.
-  const Icon.delete({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.delete;
+  const Icon.delete({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.delete;
 
   /// android `backspace_outlined`, ios `delete_left`.
   ///
   /// The icon `FiberIcons.deleteLeft`.
-  const Icon.deleteLeft({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.deleteLeft;
+  const Icon.deleteLeft({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.deleteLeft;
 
   /// android `backspace`, ios `delete_left_fill`.
   ///
   /// The icon `FiberIcons.deleteLeftFill`.
-  const Icon.deleteLeftFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.deleteLeftFill;
+  const Icon.deleteLeftFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.deleteLeftFill;
 
   /// android `delete_outline`, ios `delete_simple`.
   ///
   /// The icon `FiberIcons.deleteSimple`.
-  const Icon.deleteSimple({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.deleteSimple;
+  const Icon.deleteSimple({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.deleteSimple;
 
   /// android `delete`, ios `delete_solid`.
   ///
   /// The icon `FiberIcons.deleteSolid`.
-  const Icon.deleteSolid({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.deleteSolid;
+  const Icon.deleteSolid({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.deleteSolid;
 
   /// android `desktop_windows_outlined`, ios `desktopcomputer`.
   ///
   /// The icon `FiberIcons.desktopcomputer`.
-  const Icon.desktopcomputer({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.desktopcomputer;
+  const Icon.desktopcomputer({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.desktopcomputer;
 
   /// android `desktop_windows_outlined`, ios `device_desktop`.
   ///
   /// The icon `FiberIcons.deviceDesktop`.
-  const Icon.deviceDesktop({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.deviceDesktop;
+  const Icon.deviceDesktop({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.deviceDesktop;
 
   /// android `laptop_outlined`, ios `device_laptop`.
   ///
   /// The icon `FiberIcons.deviceLaptop`.
-  const Icon.deviceLaptop({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.deviceLaptop;
+  const Icon.deviceLaptop({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.deviceLaptop;
 
   /// android `stay_current_landscape`, ios `device_phone_landscape`.
   ///
@@ -1470,6 +2640,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.devicePhoneLandscape;
 
   /// android `stay_current_portrait`, ios `device_phone_portrait`.
@@ -1481,19 +2653,35 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.devicePhonePortrait;
 
   /// android `insert_drive_file_outlined`, ios `doc`.
   ///
   /// The icon `FiberIcons.doc`.
-  const Icon.doc({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.doc;
+  const Icon.doc({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.doc;
 
   /// android `task_outlined`, ios `doc_checkmark`.
   ///
   /// The icon `FiberIcons.docCheckmark`.
-  const Icon.docCheckmark({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.docCheckmark;
+  const Icon.docCheckmark({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.docCheckmark;
 
   /// android `task`, ios `doc_checkmark_fill`.
   ///
@@ -1504,19 +2692,35 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.docCheckmarkFill;
 
   /// android `insert_drive_file`, ios `doc_fill`.
   ///
   /// The icon `FiberIcons.docFill`.
-  const Icon.docFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.docFill;
+  const Icon.docFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.docFill;
 
   /// android `copy_all_outlined`, ios `doc_on_clipboard`.
   ///
   /// The icon `FiberIcons.docOnClipboard`.
-  const Icon.docOnClipboard({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.docOnClipboard;
+  const Icon.docOnClipboard({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.docOnClipboard;
 
   /// android `copy_all`, ios `doc_on_clipboard_fill`.
   ///
@@ -1527,43 +2731,87 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.docOnClipboardFill;
 
   /// android `contact_page_outlined`, ios `doc_person`.
   ///
   /// The icon `FiberIcons.docPerson`.
-  const Icon.docPerson({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.docPerson;
+  const Icon.docPerson({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.docPerson;
 
   /// android `contact_page`, ios `doc_person_fill`.
   ///
   /// The icon `FiberIcons.docPersonFill`.
-  const Icon.docPersonFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.docPersonFill;
+  const Icon.docPersonFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.docPersonFill;
 
   /// android `article_outlined`, ios `doc_plaintext`.
   ///
   /// The icon `FiberIcons.docPlaintext`.
-  const Icon.docPlaintext({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.docPlaintext;
+  const Icon.docPlaintext({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.docPlaintext;
 
   /// android `description_outlined`, ios `doc_text`.
   ///
   /// The icon `FiberIcons.docText`.
-  const Icon.docText({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.docText;
+  const Icon.docText({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.docText;
 
   /// android `description`, ios `doc_text_fill`.
   ///
   /// The icon `FiberIcons.docTextFill`.
-  const Icon.docTextFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.docTextFill;
+  const Icon.docTextFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.docTextFill;
 
   /// android `find_in_page`, ios `doc_text_search`.
   ///
   /// The icon `FiberIcons.docTextSearch`.
-  const Icon.docTextSearch({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.docTextSearch;
+  const Icon.docTextSearch({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.docTextSearch;
 
   /// android `document_scanner_outlined`, ios `doc_text_viewfinder`.
   ///
@@ -1574,43 +2822,87 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.docTextViewfinder;
 
   /// android `water_drop_outlined`, ios `drop`.
   ///
   /// The icon `FiberIcons.drop`.
-  const Icon.drop({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.drop;
+  const Icon.drop({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.drop;
 
   /// android `water_drop`, ios `drop_fill`.
   ///
   /// The icon `FiberIcons.dropFill`.
-  const Icon.dropFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.dropFill;
+  const Icon.dropFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.dropFill;
 
   /// android `hearing`, ios `ear`.
   ///
   /// The icon `FiberIcons.ear`.
-  const Icon.ear({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.ear;
+  const Icon.ear({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.ear;
 
   /// android `eject_outlined`, ios `eject`.
   ///
   /// The icon `FiberIcons.eject`.
-  const Icon.eject({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.eject;
+  const Icon.eject({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.eject;
 
   /// android `eject`, ios `eject_fill`.
   ///
   /// The icon `FiberIcons.ejectFill`.
-  const Icon.ejectFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.ejectFill;
+  const Icon.ejectFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.ejectFill;
 
   /// android `sms_outlined`, ios `ellipses_bubble`.
   ///
   /// The icon `FiberIcons.ellipsesBubble`.
-  const Icon.ellipsesBubble({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.ellipsesBubble;
+  const Icon.ellipsesBubble({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.ellipsesBubble;
 
   /// android `sms`, ios `ellipses_bubble_fill`.
   ///
@@ -1621,19 +2913,35 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.ellipsesBubbleFill;
 
   /// android `more_horiz_outlined`, ios `ellipsis`.
   ///
   /// The icon `FiberIcons.ellipsis`.
-  const Icon.ellipsis({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.ellipsis;
+  const Icon.ellipsis({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.ellipsis;
 
   /// android `pending_outlined`, ios `ellipsis_circle`.
   ///
   /// The icon `FiberIcons.ellipsisCircle`.
-  const Icon.ellipsisCircle({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.ellipsisCircle;
+  const Icon.ellipsisCircle({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.ellipsisCircle;
 
   /// android `pending`, ios `ellipsis_circle_fill`.
   ///
@@ -1644,6 +2952,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.ellipsisCircleFill;
 
   /// android `more_vert`, ios `ellipsis_vertical`.
@@ -1655,19 +2965,35 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.ellipsisVertical;
 
   /// android `mail_outline`, ios `envelope`.
   ///
   /// The icon `FiberIcons.envelope`.
-  const Icon.envelope({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.envelope;
+  const Icon.envelope({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.envelope;
 
   /// android `mark_email_unread_outlined`, ios `envelope_badge`.
   ///
   /// The icon `FiberIcons.envelopeBadge`.
-  const Icon.envelopeBadge({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.envelopeBadge;
+  const Icon.envelopeBadge({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.envelopeBadge;
 
   /// android `mark_email_unread`, ios `envelope_badge_fill`.
   ///
@@ -1678,19 +3004,35 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.envelopeBadgeFill;
 
   /// android `mail`, ios `envelope_fill`.
   ///
   /// The icon `FiberIcons.envelopeFill`.
-  const Icon.envelopeFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.envelopeFill;
+  const Icon.envelopeFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.envelopeFill;
 
   /// android `drafts_outlined`, ios `envelope_open`.
   ///
   /// The icon `FiberIcons.envelopeOpen`.
-  const Icon.envelopeOpen({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.envelopeOpen;
+  const Icon.envelopeOpen({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.envelopeOpen;
 
   /// android `drafts`, ios `envelope_open_fill`.
   ///
@@ -1701,19 +3043,35 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.envelopeOpenFill;
 
   /// android `logout`, ios `escape`.
   ///
   /// The icon `FiberIcons.escape`.
-  const Icon.escape({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.escape;
+  const Icon.escape({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.escape;
 
   /// android `priority_high`, ios `exclamationmark`.
   ///
   /// The icon `FiberIcons.exclamationmark`.
-  const Icon.exclamationmark({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.exclamationmark;
+  const Icon.exclamationmark({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.exclamationmark;
 
   /// android `sms_failed_outlined`, ios `exclamationmark_bubble`.
   ///
@@ -1724,6 +3082,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.exclamationmarkBubble;
 
   /// android `sms_failed`, ios `exclamationmark_bubble_fill`.
@@ -1735,6 +3095,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.exclamationmarkBubbleFill;
 
   /// android `error_outline`, ios `exclamationmark_circle`.
@@ -1746,6 +3108,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.exclamationmarkCircle;
 
   /// android `error`, ios `exclamationmark_circle_fill`.
@@ -1757,6 +3121,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.exclamationmarkCircleFill;
 
   /// android `report_gmailerrorred_outlined`, ios `exclamationmark_octagon`.
@@ -1768,6 +3134,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.exclamationmarkOctagon;
 
   /// android `report_gmailerrorred`, ios `exclamationmark_octagon_fill`.
@@ -1779,6 +3147,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.exclamationmarkOctagonFill;
 
   /// android `warning_amber_outlined`, ios `exclamationmark_triangle`.
@@ -1790,6 +3160,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.exclamationmarkTriangle;
 
   /// android `warning_amber`, ios `exclamationmark_triangle_fill`.
@@ -1801,109 +3173,230 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.exclamationmarkTriangleFill;
 
   /// android `visibility_outlined`, ios `eye`.
   ///
   /// The icon `FiberIcons.eye`.
-  const Icon.eye({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.eye;
+  const Icon.eye({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.eye;
 
   /// android `visibility`, ios `eye_fill`.
   ///
   /// The icon `FiberIcons.eyeFill`.
-  const Icon.eyeFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.eyeFill;
+  const Icon.eyeFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.eyeFill;
 
   /// android `visibility_off_outlined`, ios `eye_slash`.
   ///
   /// The icon `FiberIcons.eyeSlash`.
-  const Icon.eyeSlash({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.eyeSlash;
+  const Icon.eyeSlash({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.eyeSlash;
 
   /// android `visibility_off`, ios `eye_slash_fill`.
   ///
   /// The icon `FiberIcons.eyeSlashFill`.
-  const Icon.eyeSlashFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.eyeSlashFill;
+  const Icon.eyeSlashFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.eyeSlashFill;
 
   /// android `visibility`, ios `eye_solid`.
   ///
   /// The icon `FiberIcons.eyeSolid`.
-  const Icon.eyeSolid({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.eyeSolid;
+  const Icon.eyeSolid({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.eyeSolid;
 
   /// android `colorize_outlined`, ios `eyedropper`.
   ///
   /// The icon `FiberIcons.eyedropper`.
-  const Icon.eyedropper({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.eyedropper;
+  const Icon.eyedropper({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.eyedropper;
 
   /// android `colorize`, ios `eyedropper_full`.
   ///
   /// The icon `FiberIcons.eyedropperFull`.
-  const Icon.eyedropperFull({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.eyedropperFull;
+  const Icon.eyedropperFull({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.eyedropperFull;
 
   /// android `movie_outlined`, ios `film`.
   ///
   /// The icon `FiberIcons.film`.
-  const Icon.film({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.film;
+  const Icon.film({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.film;
 
   /// android `movie`, ios `film_fill`.
   ///
   /// The icon `FiberIcons.filmFill`.
-  const Icon.filmFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.filmFill;
+  const Icon.filmFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.filmFill;
 
   /// android `outlined_flag`, ios `flag`.
   ///
   /// The icon `FiberIcons.flag`.
-  const Icon.flag({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.flag;
+  const Icon.flag({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.flag;
 
   /// android `flag`, ios `flag_fill`.
   ///
   /// The icon `FiberIcons.flagFill`.
-  const Icon.flagFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.flagFill;
+  const Icon.flagFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.flagFill;
 
   /// android `local_fire_department_outlined`, ios `flame`.
   ///
   /// The icon `FiberIcons.flame`.
-  const Icon.flame({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.flame;
+  const Icon.flame({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.flame;
 
   /// android `local_fire_department`, ios `flame_fill`.
   ///
   /// The icon `FiberIcons.flameFill`.
-  const Icon.flameFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.flameFill;
+  const Icon.flameFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.flameFill;
 
   /// android `save_outlined`, ios `floppy_disk`.
   ///
   /// The icon `FiberIcons.floppyDisk`.
-  const Icon.floppyDisk({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.floppyDisk;
+  const Icon.floppyDisk({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.floppyDisk;
 
   /// android `schema_outlined`, ios `flowchart`.
   ///
   /// The icon `FiberIcons.flowchart`.
-  const Icon.flowchart({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.flowchart;
+  const Icon.flowchart({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.flowchart;
 
   /// android `schema`, ios `flowchart_fill`.
   ///
   /// The icon `FiberIcons.flowchartFill`.
-  const Icon.flowchartFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.flowchartFill;
+  const Icon.flowchartFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.flowchartFill;
 
   /// android `folder_open`, ios `folder`.
   ///
   /// The icon `FiberIcons.folder`.
-  const Icon.folder({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.folder;
+  const Icon.folder({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.folder;
 
   /// android `folder_delete_outlined`, ios `folder_badge_minus`.
   ///
@@ -1914,6 +3407,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.folderBadgeMinus;
 
   /// android `folder_shared_outlined`, ios `folder_badge_person_crop`.
@@ -1925,19 +3420,35 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.folderBadgePersonCrop;
 
   /// android `create_new_folder_outlined`, ios `folder_badge_plus`.
   ///
   /// The icon `FiberIcons.folderBadgePlus`.
-  const Icon.folderBadgePlus({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.folderBadgePlus;
+  const Icon.folderBadgePlus({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.folderBadgePlus;
 
   /// android `folder_open`, ios `folder_fill`.
   ///
   /// The icon `FiberIcons.folderFill`.
-  const Icon.folderFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.folderFill;
+  const Icon.folderFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.folderFill;
 
   /// android `folder_delete`, ios `folder_fill_badge_minus`.
   ///
@@ -1948,6 +3459,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.folderFillBadgeMinus;
 
   /// android `folder_shared`, ios `folder_fill_badge_person_crop`.
@@ -1959,6 +3472,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.folderFillBadgePersonCrop;
 
   /// android `create_new_folder`, ios `folder_fill_badge_plus`.
@@ -1970,19 +3485,35 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.folderFillBadgePlus;
 
   /// android `fast_forward`, ios `forward_fill`.
   ///
   /// The icon `FiberIcons.forwardFill`.
-  const Icon.forwardFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.forwardFill;
+  const Icon.forwardFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.forwardFill;
 
   /// android `sports_esports_outlined`, ios `gamecontroller`.
   ///
   /// The icon `FiberIcons.gamecontroller`.
-  const Icon.gamecontroller({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.gamecontroller;
+  const Icon.gamecontroller({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.gamecontroller;
 
   /// android `sports_esports`, ios `gamecontroller_alt_fill`.
   ///
@@ -1993,6 +3524,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.gamecontrollerAltFill;
 
   /// android `sports_esports`, ios `gamecontroller_fill`.
@@ -2004,145 +3537,308 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.gamecontrollerFill;
 
   /// android `speed_outlined`, ios `gauge`.
   ///
   /// The icon `FiberIcons.gauge`.
-  const Icon.gauge({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.gauge;
+  const Icon.gauge({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.gauge;
 
   /// android `settings_outlined`, ios `gear`.
   ///
   /// The icon `FiberIcons.gear`.
-  const Icon.gear({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.gear;
+  const Icon.gear({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.gear;
 
   /// android `settings_outlined`, ios `gear_alt`.
   ///
   /// The icon `FiberIcons.gearAlt`.
-  const Icon.gearAlt({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.gearAlt;
+  const Icon.gearAlt({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.gearAlt;
 
   /// android `settings`, ios `gear_alt_fill`.
   ///
   /// The icon `FiberIcons.gearAltFill`.
-  const Icon.gearAltFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.gearAltFill;
+  const Icon.gearAltFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.gearAltFill;
 
   /// android `card_giftcard_outlined`, ios `gift`.
   ///
   /// The icon `FiberIcons.gift`.
-  const Icon.gift({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.gift;
+  const Icon.gift({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.gift;
 
   /// android `card_giftcard_outlined`, ios `gift_alt`.
   ///
   /// The icon `FiberIcons.giftAlt`.
-  const Icon.giftAlt({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.giftAlt;
+  const Icon.giftAlt({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.giftAlt;
 
   /// android `card_giftcard`, ios `gift_alt_fill`.
   ///
   /// The icon `FiberIcons.giftAltFill`.
-  const Icon.giftAltFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.giftAltFill;
+  const Icon.giftAltFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.giftAltFill;
 
   /// android `card_giftcard`, ios `gift_fill`.
   ///
   /// The icon `FiberIcons.giftFill`.
-  const Icon.giftFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.giftFill;
+  const Icon.giftFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.giftFill;
 
   /// android `public`, ios `globe`.
   ///
   /// The icon `FiberIcons.globe`.
-  const Icon.globe({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.globe;
+  const Icon.globe({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.globe;
 
   /// android `rotate_left`, ios `gobackward`.
   ///
   /// The icon `FiberIcons.gobackward`.
-  const Icon.gobackward({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.gobackward;
+  const Icon.gobackward({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.gobackward;
 
   /// android `replay_10`, ios `gobackward_10`.
   ///
   /// The icon `FiberIcons.gobackward10`.
-  const Icon.gobackward10({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.gobackward10;
+  const Icon.gobackward10({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.gobackward10;
 
   /// android `replay_30`, ios `gobackward_30`.
   ///
   /// The icon `FiberIcons.gobackward30`.
-  const Icon.gobackward30({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.gobackward30;
+  const Icon.gobackward30({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.gobackward30;
 
   /// android `rotate_right`, ios `goforward`.
   ///
   /// The icon `FiberIcons.goforward`.
-  const Icon.goforward({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.goforward;
+  const Icon.goforward({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.goforward;
 
   /// android `forward_10`, ios `goforward_10`.
   ///
   /// The icon `FiberIcons.goforward10`.
-  const Icon.goforward10({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.goforward10;
+  const Icon.goforward10({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.goforward10;
 
   /// android `forward_30`, ios `goforward_30`.
   ///
   /// The icon `FiberIcons.goforward30`.
-  const Icon.goforward30({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.goforward30;
+  const Icon.goforward30({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.goforward30;
 
   /// android `donut_small_outlined`, ios `graph_circle`.
   ///
   /// The icon `FiberIcons.graphCircle`.
-  const Icon.graphCircle({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.graphCircle;
+  const Icon.graphCircle({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.graphCircle;
 
   /// android `donut_small`, ios `graph_circle_fill`.
   ///
   /// The icon `FiberIcons.graphCircleFill`.
-  const Icon.graphCircleFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.graphCircleFill;
+  const Icon.graphCircleFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.graphCircleFill;
 
   /// android `grid_3x3`, ios `grid`.
   ///
   /// The icon `FiberIcons.grid`.
-  const Icon.grid({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.grid;
+  const Icon.grid({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.grid;
 
   /// android `construction_outlined`, ios `hammer`.
   ///
   /// The icon `FiberIcons.hammer`.
-  const Icon.hammer({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.hammer;
+  const Icon.hammer({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.hammer;
 
   /// android `construction`, ios `hammer_fill`.
   ///
   /// The icon `FiberIcons.hammerFill`.
-  const Icon.hammerFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.hammerFill;
+  const Icon.hammerFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.hammerFill;
 
   /// android `draw_outlined`, ios `hand_draw`.
   ///
   /// The icon `FiberIcons.handDraw`.
-  const Icon.handDraw({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.handDraw;
+  const Icon.handDraw({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.handDraw;
 
   /// android `draw`, ios `hand_draw_fill`.
   ///
   /// The icon `FiberIcons.handDrawFill`.
-  const Icon.handDrawFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.handDrawFill;
+  const Icon.handDrawFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.handDrawFill;
 
   /// android `back_hand`, ios `hand_point_left`.
   ///
   /// The icon `FiberIcons.handPointLeft`.
-  const Icon.handPointLeft({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.handPointLeft;
+  const Icon.handPointLeft({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.handPointLeft;
 
   /// android `back_hand`, ios `hand_point_left_fill`.
   ///
@@ -2153,13 +3849,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.handPointLeftFill;
 
   /// android `front_hand`, ios `hand_point_right`.
   ///
   /// The icon `FiberIcons.handPointRight`.
-  const Icon.handPointRight({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.handPointRight;
+  const Icon.handPointRight({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.handPointRight;
 
   /// android `front_hand`, ios `hand_point_right_fill`.
   ///
@@ -2170,25 +3875,48 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.handPointRightFill;
 
   /// android `pan_tool_outlined`, ios `hand_raised`.
   ///
   /// The icon `FiberIcons.handRaised`.
-  const Icon.handRaised({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.handRaised;
+  const Icon.handRaised({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.handRaised;
 
   /// android `pan_tool`, ios `hand_raised_fill`.
   ///
   /// The icon `FiberIcons.handRaisedFill`.
-  const Icon.handRaisedFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.handRaisedFill;
+  const Icon.handRaisedFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.handRaisedFill;
 
   /// android `thumb_down_off_alt`, ios `hand_thumbsdown`.
   ///
   /// The icon `FiberIcons.handThumbsdown`.
-  const Icon.handThumbsdown({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.handThumbsdown;
+  const Icon.handThumbsdown({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.handThumbsdown;
 
   /// android `thumb_down`, ios `hand_thumbsdown_fill`.
   ///
@@ -2199,13 +3927,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.handThumbsdownFill;
 
   /// android `thumb_up_off_alt`, ios `hand_thumbsup`.
   ///
   /// The icon `FiberIcons.handThumbsup`.
-  const Icon.handThumbsup({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.handThumbsup;
+  const Icon.handThumbsup({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.handThumbsup;
 
   /// android `thumb_up`, ios `hand_thumbsup_fill`.
   ///
@@ -2216,55 +3953,113 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.handThumbsupFill;
 
   /// android `headphones_outlined`, ios `headphones`.
   ///
   /// The icon `FiberIcons.headphones`.
-  const Icon.headphones({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.headphones;
+  const Icon.headphones({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.headphones;
 
   /// android `favorite_border`, ios `heart`.
   ///
   /// The icon `FiberIcons.heart`.
-  const Icon.heart({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.heart;
+  const Icon.heart({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.heart;
 
   /// android `favorite`, ios `heart_fill`.
   ///
   /// The icon `FiberIcons.heartFill`.
-  const Icon.heartFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.heartFill;
+  const Icon.heartFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.heartFill;
 
   /// android `hexagon_outlined`, ios `hexagon`.
   ///
   /// The icon `FiberIcons.hexagon`.
-  const Icon.hexagon({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.hexagon;
+  const Icon.hexagon({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.hexagon;
 
   /// android `hexagon`, ios `hexagon_fill`.
   ///
   /// The icon `FiberIcons.hexagonFill`.
-  const Icon.hexagonFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.hexagonFill;
+  const Icon.hexagonFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.hexagonFill;
 
   /// android `speaker_outlined`, ios `hifispeaker`.
   ///
   /// The icon `FiberIcons.hifispeaker`.
-  const Icon.hifispeaker({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.hifispeaker;
+  const Icon.hifispeaker({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.hifispeaker;
 
   /// android `speaker`, ios `hifispeaker_fill`.
   ///
   /// The icon `FiberIcons.hifispeakerFill`.
-  const Icon.hifispeakerFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.hifispeakerFill;
+  const Icon.hifispeakerFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.hifispeakerFill;
 
   /// android `hourglass_empty`, ios `hourglass`.
   ///
   /// The icon `FiberIcons.hourglass`.
-  const Icon.hourglass({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.hourglass;
+  const Icon.hourglass({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.hourglass;
 
   /// android `hourglass_bottom`, ios `hourglass_bottomhalf_fill`.
   ///
@@ -2275,6 +4070,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.hourglassBottomhalfFill;
 
   /// android `hourglass_top`, ios `hourglass_tophalf_fill`.
@@ -2286,79 +4083,165 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.hourglassTophalfFill;
 
   /// android `home_outlined`, ios `house`.
   ///
   /// The icon `FiberIcons.house`.
-  const Icon.house({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.house;
+  const Icon.house({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.house;
 
   /// android `house_outlined`, ios `house_alt`.
   ///
   /// The icon `FiberIcons.houseAlt`.
-  const Icon.houseAlt({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.houseAlt;
+  const Icon.houseAlt({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.houseAlt;
 
   /// android `house`, ios `house_alt_fill`.
   ///
   /// The icon `FiberIcons.houseAltFill`.
-  const Icon.houseAltFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.houseAltFill;
+  const Icon.houseAltFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.houseAltFill;
 
   /// android `home`, ios `house_fill`.
   ///
   /// The icon `FiberIcons.houseFill`.
-  const Icon.houseFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.houseFill;
+  const Icon.houseFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.houseFill;
 
   /// android `cyclone`, ios `hurricane`.
   ///
   /// The icon `FiberIcons.hurricane`.
-  const Icon.hurricane({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.hurricane;
+  const Icon.hurricane({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.hurricane;
 
   /// android `format_indent_increase`, ios `increase_indent`.
   ///
   /// The icon `FiberIcons.increaseIndent`.
-  const Icon.increaseIndent({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.increaseIndent;
+  const Icon.increaseIndent({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.increaseIndent;
 
   /// android `all_inclusive`, ios `infinite`.
   ///
   /// The icon `FiberIcons.infinite`.
-  const Icon.infinite({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.infinite;
+  const Icon.infinite({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.infinite;
 
   /// android `info_outline`, ios `info`.
   ///
   /// The icon `FiberIcons.info`.
-  const Icon.info({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.info;
+  const Icon.info({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.info;
 
   /// android `info_outline`, ios `info_circle`.
   ///
   /// The icon `FiberIcons.infoCircle`.
-  const Icon.infoCircle({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.infoCircle;
+  const Icon.infoCircle({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.infoCircle;
 
   /// android `info`, ios `info_circle_fill`.
   ///
   /// The icon `FiberIcons.infoCircleFill`.
-  const Icon.infoCircleFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.infoCircleFill;
+  const Icon.infoCircleFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.infoCircleFill;
 
   /// android `format_italic`, ios `italic`.
   ///
   /// The icon `FiberIcons.italic`.
-  const Icon.italic({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.italic;
+  const Icon.italic({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.italic;
 
   /// android `keyboard_outlined`, ios `keyboard`.
   ///
   /// The icon `FiberIcons.keyboard`.
-  const Icon.keyboard({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.keyboard;
+  const Icon.keyboard({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.keyboard;
 
   /// android `keyboard_hide`, ios `keyboard_chevron_compact_down`.
   ///
@@ -2369,73 +4252,152 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.keyboardChevronCompactDown;
 
   /// android `science_outlined`, ios `lab_flask`.
   ///
   /// The icon `FiberIcons.labFlask`.
-  const Icon.labFlask({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.labFlask;
+  const Icon.labFlask({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.labFlask;
 
   /// android `science`, ios `lab_flask_solid`.
   ///
   /// The icon `FiberIcons.labFlaskSolid`.
-  const Icon.labFlaskSolid({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.labFlaskSolid;
+  const Icon.labFlaskSolid({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.labFlaskSolid;
 
   /// android `layers_outlined`, ios `layers`.
   ///
   /// The icon `FiberIcons.layers`.
-  const Icon.layers({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.layers;
+  const Icon.layers({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.layers;
 
   /// android `layers_outlined`, ios `layers_alt`.
   ///
   /// The icon `FiberIcons.layersAlt`.
-  const Icon.layersAlt({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.layersAlt;
+  const Icon.layersAlt({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.layersAlt;
 
   /// android `layers`, ios `layers_alt_fill`.
   ///
   /// The icon `FiberIcons.layersAltFill`.
-  const Icon.layersAltFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.layersAltFill;
+  const Icon.layersAltFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.layersAltFill;
 
   /// android `layers`, ios `layers_fill`.
   ///
   /// The icon `FiberIcons.layersFill`.
-  const Icon.layersFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.layersFill;
+  const Icon.layersFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.layersFill;
 
   /// android `brightness_high`, ios `light_max`.
   ///
   /// The icon `FiberIcons.lightMax`.
-  const Icon.lightMax({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.lightMax;
+  const Icon.lightMax({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.lightMax;
 
   /// android `brightness_low`, ios `light_min`.
   ///
   /// The icon `FiberIcons.lightMin`.
-  const Icon.lightMin({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.lightMin;
+  const Icon.lightMin({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.lightMin;
 
   /// android `lightbulb_outline`, ios `lightbulb`.
   ///
   /// The icon `FiberIcons.lightbulb`.
-  const Icon.lightbulb({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.lightbulb;
+  const Icon.lightbulb({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.lightbulb;
 
   /// android `lightbulb`, ios `lightbulb_fill`.
   ///
   /// The icon `FiberIcons.lightbulbFill`.
-  const Icon.lightbulbFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.lightbulbFill;
+  const Icon.lightbulbFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.lightbulbFill;
 
   /// android `dehaze`, ios `line_horizontal_3`.
   ///
   /// The icon `FiberIcons.lineHorizontal3`.
-  const Icon.lineHorizontal3({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.lineHorizontal3;
+  const Icon.lineHorizontal3({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.lineHorizontal3;
 
   /// android `filter_list`, ios `line_horizontal_3_decrease`.
   ///
@@ -2446,49 +4408,100 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.lineHorizontal3Decrease;
 
   /// android `link`, ios `link`.
   ///
   /// The icon `FiberIcons.link`.
-  const Icon.link({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.link;
+  const Icon.link({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.link;
 
   /// android `format_list_bulleted`, ios `list_bullet`.
   ///
   /// The icon `FiberIcons.listBullet`.
-  const Icon.listBullet({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.listBullet;
+  const Icon.listBullet({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.listBullet;
 
   /// android `format_list_numbered`, ios `list_number`.
   ///
   /// The icon `FiberIcons.listNumber`.
-  const Icon.listNumber({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.listNumber;
+  const Icon.listNumber({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.listNumber;
 
   /// android `format_list_numbered_rtl`, ios `list_number_rtl`.
   ///
   /// The icon `FiberIcons.listNumberRtl`.
-  const Icon.listNumberRtl({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.listNumberRtl;
+  const Icon.listNumberRtl({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.listNumberRtl;
 
   /// android `near_me_outlined`, ios `location`.
   ///
   /// The icon `FiberIcons.location`.
-  const Icon.location({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.location;
+  const Icon.location({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.location;
 
   /// android `near_me`, ios `location_fill`.
   ///
   /// The icon `FiberIcons.locationFill`.
-  const Icon.locationFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.locationFill;
+  const Icon.locationFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.locationFill;
 
   /// android `navigation_outlined`, ios `location_north`.
   ///
   /// The icon `FiberIcons.locationNorth`.
-  const Icon.locationNorth({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.locationNorth;
+  const Icon.locationNorth({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.locationNorth;
 
   /// android `navigation`, ios `location_north_fill`.
   ///
@@ -2499,421 +4512,906 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.locationNorthFill;
 
   /// android `location_on`, ios `location_solid`.
   ///
   /// The icon `FiberIcons.locationSolid`.
-  const Icon.locationSolid({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.locationSolid;
+  const Icon.locationSolid({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.locationSolid;
 
   /// android `lock_outline`, ios `lock`.
   ///
   /// The icon `FiberIcons.lock`.
-  const Icon.lock({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.lock;
+  const Icon.lock({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.lock;
 
   /// android `lock`, ios `lock_fill`.
   ///
   /// The icon `FiberIcons.lockFill`.
-  const Icon.lockFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.lockFill;
+  const Icon.lockFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.lockFill;
 
   /// android `lock_open_outlined`, ios `lock_open`.
   ///
   /// The icon `FiberIcons.lockOpen`.
-  const Icon.lockOpen({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.lockOpen;
+  const Icon.lockOpen({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.lockOpen;
 
   /// android `lock_open`, ios `lock_open_fill`.
   ///
   /// The icon `FiberIcons.lockOpenFill`.
-  const Icon.lockOpenFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.lockOpenFill;
+  const Icon.lockOpenFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.lockOpenFill;
 
   /// android `sync_lock`, ios `lock_rotation`.
   ///
   /// The icon `FiberIcons.lockRotation`.
-  const Icon.lockRotation({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.lockRotation;
+  const Icon.lockRotation({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.lockRotation;
 
   /// android `no_encryption_outlined`, ios `lock_slash`.
   ///
   /// The icon `FiberIcons.lockSlash`.
-  const Icon.lockSlash({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.lockSlash;
+  const Icon.lockSlash({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.lockSlash;
 
   /// android `no_encryption`, ios `lock_slash_fill`.
   ///
   /// The icon `FiberIcons.lockSlashFill`.
-  const Icon.lockSlashFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.lockSlashFill;
+  const Icon.lockSlashFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.lockSlashFill;
 
   /// android `all_inclusive`, ios `loop`.
   ///
   /// The icon `FiberIcons.loop`.
-  const Icon.loop({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.loop;
+  const Icon.loop({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.loop;
 
   /// android `desktop_windows_outlined`, ios `macwindow`.
   ///
   /// The icon `FiberIcons.macwindow`.
-  const Icon.macwindow({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.macwindow;
+  const Icon.macwindow({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.macwindow;
 
   /// android `mail_outline`, ios `mail`.
   ///
   /// The icon `FiberIcons.mail`.
-  const Icon.mail({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.mail;
+  const Icon.mail({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.mail;
 
   /// android `mail`, ios `mail_solid`.
   ///
   /// The icon `FiberIcons.mailSolid`.
-  const Icon.mailSolid({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.mailSolid;
+  const Icon.mailSolid({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.mailSolid;
 
   /// android `map_outlined`, ios `map`.
   ///
   /// The icon `FiberIcons.map`.
-  const Icon.map({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.map;
+  const Icon.map({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.map;
 
   /// android `map`, ios `map_fill`.
   ///
   /// The icon `FiberIcons.mapFill`.
-  const Icon.mapFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.mapFill;
+  const Icon.mapFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.mapFill;
 
   /// android `location_pin`, ios `map_pin`.
   ///
   /// The icon `FiberIcons.mapPin`.
-  const Icon.mapPin({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.mapPin;
+  const Icon.mapPin({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.mapPin;
 
   /// android `pin_drop`, ios `map_pin_ellipse`.
   ///
   /// The icon `FiberIcons.mapPinEllipse`.
-  const Icon.mapPinEllipse({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.mapPinEllipse;
+  const Icon.mapPinEllipse({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.mapPinEllipse;
 
   /// android `location_off`, ios `map_pin_slash`.
   ///
   /// The icon `FiberIcons.mapPinSlash`.
-  const Icon.mapPinSlash({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.mapPinSlash;
+  const Icon.mapPinSlash({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.mapPinSlash;
 
   /// android `mic_none`, ios `mic`.
   ///
   /// The icon `FiberIcons.mic`.
-  const Icon.mic({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.mic;
+  const Icon.mic({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.mic;
 
   /// android `mic`, ios `mic_fill`.
   ///
   /// The icon `FiberIcons.micFill`.
-  const Icon.micFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.micFill;
+  const Icon.micFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.micFill;
 
   /// android `mic_off_outlined`, ios `mic_slash`.
   ///
   /// The icon `FiberIcons.micSlash`.
-  const Icon.micSlash({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.micSlash;
+  const Icon.micSlash({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.micSlash;
 
   /// android `mic_off`, ios `mic_slash_fill`.
   ///
   /// The icon `FiberIcons.micSlashFill`.
-  const Icon.micSlashFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.micSlashFill;
+  const Icon.micSlashFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.micSlashFill;
 
   /// android `mic`, ios `mic_solid`.
   ///
   /// The icon `FiberIcons.micSolid`.
-  const Icon.micSolid({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.micSolid;
+  const Icon.micSolid({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.micSolid;
 
   /// android `remove`, ios `minus`.
   ///
   /// The icon `FiberIcons.minus`.
-  const Icon.minus({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.minus;
+  const Icon.minus({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.minus;
 
   /// android `attach_money`, ios `money_dollar`.
   ///
   /// The icon `FiberIcons.moneyDollar`.
-  const Icon.moneyDollar({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.moneyDollar;
+  const Icon.moneyDollar({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.moneyDollar;
 
   /// android `euro_symbol`, ios `money_euro`.
   ///
   /// The icon `FiberIcons.moneyEuro`.
-  const Icon.moneyEuro({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.moneyEuro;
+  const Icon.moneyEuro({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.moneyEuro;
 
   /// android `currency_pound`, ios `money_pound`.
   ///
   /// The icon `FiberIcons.moneyPound`.
-  const Icon.moneyPound({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.moneyPound;
+  const Icon.moneyPound({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.moneyPound;
 
   /// android `currency_ruble`, ios `money_rubl`.
   ///
   /// The icon `FiberIcons.moneyRubl`.
-  const Icon.moneyRubl({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.moneyRubl;
+  const Icon.moneyRubl({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.moneyRubl;
 
   /// android `currency_yen`, ios `money_yen`.
   ///
   /// The icon `FiberIcons.moneyYen`.
-  const Icon.moneyYen({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.moneyYen;
+  const Icon.moneyYen({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.moneyYen;
 
   /// android `dark_mode_outlined`, ios `moon`.
   ///
   /// The icon `FiberIcons.moon`.
-  const Icon.moon({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.moon;
+  const Icon.moon({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.moon;
 
   /// android `dark_mode`, ios `moon_fill`.
   ///
   /// The icon `FiberIcons.moonFill`.
-  const Icon.moonFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.moonFill;
+  const Icon.moonFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.moonFill;
 
   /// android `open_with`, ios `move`.
   ///
   /// The icon `FiberIcons.move`.
-  const Icon.move({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.move;
+  const Icon.move({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.move;
 
   /// android `close`, ios `multiply`.
   ///
   /// The icon `FiberIcons.multiply`.
-  const Icon.multiply({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.multiply;
+  const Icon.multiply({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.multiply;
 
   /// android `library_music_outlined`, ios `music_albums`.
   ///
   /// The icon `FiberIcons.musicAlbums`.
-  const Icon.musicAlbums({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.musicAlbums;
+  const Icon.musicAlbums({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.musicAlbums;
 
   /// android `library_music`, ios `music_albums_fill`.
   ///
   /// The icon `FiberIcons.musicAlbumsFill`.
-  const Icon.musicAlbumsFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.musicAlbumsFill;
+  const Icon.musicAlbumsFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.musicAlbumsFill;
 
   /// android `music_note`, ios `music_note`.
   ///
   /// The icon `FiberIcons.musicNote`.
-  const Icon.musicNote({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.musicNote;
+  const Icon.musicNote({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.musicNote;
 
   /// android `music_note`, ios `music_note_2`.
   ///
   /// The icon `FiberIcons.musicNote2`.
-  const Icon.musicNote2({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.musicNote2;
+  const Icon.musicNote2({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.musicNote2;
 
   /// android `queue_music`, ios `music_note_list`.
   ///
   /// The icon `FiberIcons.musicNoteList`.
-  const Icon.musicNoteList({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.musicNoteList;
+  const Icon.musicNoteList({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.musicNoteList;
 
   /// android `article_outlined`, ios `news`.
   ///
   /// The icon `FiberIcons.news`.
-  const Icon.news({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.news;
+  const Icon.news({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.news;
 
   /// android `article`, ios `news_solid`.
   ///
   /// The icon `FiberIcons.newsSolid`.
-  const Icon.newsSolid({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.newsSolid;
+  const Icon.newsSolid({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.newsSolid;
 
   /// android `block`, ios `nosign`.
   ///
   /// The icon `FiberIcons.nosign`.
-  const Icon.nosign({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.nosign;
+  const Icon.nosign({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.nosign;
 
   /// android `tag`, ios `number`.
   ///
   /// The icon `FiberIcons.number`.
-  const Icon.number({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.number;
+  const Icon.number({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.number;
 
   /// android `keyboard_option_key`, ios `option`.
   ///
   /// The icon `FiberIcons.option`.
-  const Icon.option({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.option;
+  const Icon.option({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.option;
 
   /// android `lock_outline`, ios `padlock`.
   ///
   /// The icon `FiberIcons.padlock`.
-  const Icon.padlock({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.padlock;
+  const Icon.padlock({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.padlock;
 
   /// android `lock`, ios `padlock_solid`.
   ///
   /// The icon `FiberIcons.padlockSolid`.
-  const Icon.padlockSolid({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.padlockSolid;
+  const Icon.padlockSolid({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.padlockSolid;
 
   /// android `brush_outlined`, ios `paintbrush`.
   ///
   /// The icon `FiberIcons.paintbrush`.
-  const Icon.paintbrush({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.paintbrush;
+  const Icon.paintbrush({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.paintbrush;
 
   /// android `brush`, ios `paintbrush_fill`.
   ///
   /// The icon `FiberIcons.paintbrushFill`.
-  const Icon.paintbrushFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.paintbrushFill;
+  const Icon.paintbrushFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.paintbrushFill;
 
   /// android `panorama_horizontal`, ios `pano`.
   ///
   /// The icon `FiberIcons.pano`.
-  const Icon.pano({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.pano;
+  const Icon.pano({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.pano;
 
   /// android `panorama_horizontal`, ios `pano_fill`.
   ///
   /// The icon `FiberIcons.panoFill`.
-  const Icon.panoFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.panoFill;
+  const Icon.panoFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.panoFill;
 
   /// android `attach_file`, ios `paperclip`.
   ///
   /// The icon `FiberIcons.paperclip`.
-  const Icon.paperclip({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.paperclip;
+  const Icon.paperclip({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.paperclip;
 
   /// android `send_outlined`, ios `paperplane`.
   ///
   /// The icon `FiberIcons.paperplane`.
-  const Icon.paperplane({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.paperplane;
+  const Icon.paperplane({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.paperplane;
 
   /// android `send`, ios `paperplane_fill`.
   ///
   /// The icon `FiberIcons.paperplaneFill`.
-  const Icon.paperplaneFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.paperplaneFill;
+  const Icon.paperplaneFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.paperplaneFill;
 
   /// android `format_textdirection_l_to_r`, ios `paragraph`.
   ///
   /// The icon `FiberIcons.paragraph`.
-  const Icon.paragraph({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.paragraph;
+  const Icon.paragraph({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.paragraph;
 
   /// android `pause_outlined`, ios `pause`.
   ///
   /// The icon `FiberIcons.pause`.
-  const Icon.pause({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.pause;
+  const Icon.pause({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.pause;
 
   /// android `pause`, ios `pause_fill`.
   ///
   /// The icon `FiberIcons.pauseFill`.
-  const Icon.pauseFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.pauseFill;
+  const Icon.pauseFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.pauseFill;
 
   /// android `pets_outlined`, ios `paw`.
   ///
   /// The icon `FiberIcons.paw`.
-  const Icon.paw({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.paw;
+  const Icon.paw({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.paw;
 
   /// android `pets`, ios `paw_solid`.
   ///
   /// The icon `FiberIcons.pawSolid`.
-  const Icon.pawSolid({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.pawSolid;
+  const Icon.pawSolid({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.pawSolid;
 
   /// android `edit_outlined`, ios `pen`.
   ///
   /// The icon `FiberIcons.pen`.
-  const Icon.pen({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.pen;
+  const Icon.pen({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.pen;
 
   /// android `create_outlined`, ios `pencil`.
   ///
   /// The icon `FiberIcons.pencil`.
-  const Icon.pencil({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.pencil;
+  const Icon.pencil({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.pencil;
 
   /// android `percent`, ios `percent`.
   ///
   /// The icon `FiberIcons.percent`.
-  const Icon.percent({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.percent;
+  const Icon.percent({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.percent;
 
   /// android `person_outline`, ios `person`.
   ///
   /// The icon `FiberIcons.person`.
-  const Icon.person({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.person;
+  const Icon.person({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.person;
 
   /// android `people_alt_outlined`, ios `person_2`.
   ///
   /// The icon `FiberIcons.person2`.
-  const Icon.person2({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.person2;
+  const Icon.person2({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.person2;
 
   /// android `group_outlined`, ios `person_2_alt`.
   ///
   /// The icon `FiberIcons.person2Alt`.
-  const Icon.person2Alt({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.person2Alt;
+  const Icon.person2Alt({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.person2Alt;
 
   /// android `people`, ios `person_2_fill`.
   ///
   /// The icon `FiberIcons.person2Fill`.
-  const Icon.person2Fill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.person2Fill;
+  const Icon.person2Fill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.person2Fill;
 
   /// android `groups_outlined`, ios `person_3`.
   ///
   /// The icon `FiberIcons.person3`.
-  const Icon.person3({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.person3;
+  const Icon.person3({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.person3;
 
   /// android `groups`, ios `person_3_fill`.
   ///
   /// The icon `FiberIcons.person3Fill`.
-  const Icon.person3Fill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.person3Fill;
+  const Icon.person3Fill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.person3Fill;
 
   /// android `person_add_outlined`, ios `person_add`.
   ///
   /// The icon `FiberIcons.personAdd`.
-  const Icon.personAdd({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.personAdd;
+  const Icon.personAdd({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.personAdd;
 
   /// android `person_add`, ios `person_add_solid`.
   ///
   /// The icon `FiberIcons.personAddSolid`.
-  const Icon.personAddSolid({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.personAddSolid;
+  const Icon.personAddSolid({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.personAddSolid;
 
   /// android `person`, ios `person_alt`.
   ///
   /// The icon `FiberIcons.personAlt`.
-  const Icon.personAlt({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.personAlt;
+  const Icon.personAlt({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.personAlt;
 
   /// android `account_circle_outlined`, ios `person_alt_circle`.
   ///
   /// The icon `FiberIcons.personAltCircle`.
-  const Icon.personAltCircle({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.personAltCircle;
+  const Icon.personAltCircle({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.personAltCircle;
 
   /// android `account_circle`, ios `person_alt_circle_fill`.
   ///
@@ -2924,6 +5422,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.personAltCircleFill;
 
   /// android `person_remove_outlined`, ios `person_badge_minus`.
@@ -2935,6 +5435,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.personBadgeMinus;
 
   /// android `person_remove`, ios `person_badge_minus_fill`.
@@ -2946,13 +5448,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.personBadgeMinusFill;
 
   /// android `person_add_outlined`, ios `person_badge_plus`.
   ///
   /// The icon `FiberIcons.personBadgePlus`.
-  const Icon.personBadgePlus({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.personBadgePlus;
+  const Icon.personBadgePlus({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.personBadgePlus;
 
   /// android `person_add`, ios `person_badge_plus_fill`.
   ///
@@ -2963,13 +5474,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.personBadgePlusFill;
 
   /// android `account_circle_outlined`, ios `person_circle`.
   ///
   /// The icon `FiberIcons.personCircle`.
-  const Icon.personCircle({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.personCircle;
+  const Icon.personCircle({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.personCircle;
 
   /// android `account_circle`, ios `person_circle_fill`.
   ///
@@ -2980,6 +5500,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.personCircleFill;
 
   /// android `account_circle_outlined`, ios `person_crop_circle`.
@@ -2991,6 +5513,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.personCropCircle;
 
   /// android `verified_user`, ios `person_crop_circle_badge_checkmark`.
@@ -3002,6 +5526,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.personCropCircleBadgeCheckmark;
 
   /// android `person_add_outlined`, ios `person_crop_circle_badge_plus`.
@@ -3013,6 +5539,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.personCropCircleBadgePlus;
 
   /// android `person_off_outlined`, ios `person_crop_circle_badge_xmark`.
@@ -3024,6 +5552,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.personCropCircleBadgeXmark;
 
   /// android `account_circle`, ios `person_crop_circle_fill`.
@@ -3035,6 +5565,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.personCropCircleFill;
 
   /// android `verified_user_outlined`, ios `person_crop_circle_fill_badge_checkmark`.
@@ -3046,25 +5578,48 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.personCropCircleFillBadgeCheckmark;
 
   /// android `person`, ios `person_fill`.
   ///
   /// The icon `FiberIcons.personFill`.
-  const Icon.personFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.personFill;
+  const Icon.personFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.personFill;
 
   /// android `wifi_tethering`, ios `personalhotspot`.
   ///
   /// The icon `FiberIcons.personalhotspot`.
-  const Icon.personalhotspot({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.personalhotspot;
+  const Icon.personalhotspot({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.personalhotspot;
 
   /// android `phone_outlined`, ios `phone`.
   ///
   /// The icon `FiberIcons.phone`.
-  const Icon.phone({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.phone;
+  const Icon.phone({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.phone;
 
   /// android `call_received`, ios `phone_arrow_down_left`.
   ///
@@ -3075,13 +5630,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.phoneArrowDownLeft;
 
   /// android `phone_forwarded_outlined`, ios `phone_arrow_right`.
   ///
   /// The icon `FiberIcons.phoneArrowRight`.
-  const Icon.phoneArrowRight({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.phoneArrowRight;
+  const Icon.phoneArrowRight({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.phoneArrowRight;
 
   /// android `call_made`, ios `phone_arrow_up_right`.
   ///
@@ -3092,31 +5656,61 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.phoneArrowUpRight;
 
   /// android `add_ic_call_outlined`, ios `phone_badge_plus`.
   ///
   /// The icon `FiberIcons.phoneBadgePlus`.
-  const Icon.phoneBadgePlus({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.phoneBadgePlus;
+  const Icon.phoneBadgePlus({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.phoneBadgePlus;
 
   /// android `call_end_outlined`, ios `phone_down`.
   ///
   /// The icon `FiberIcons.phoneDown`.
-  const Icon.phoneDown({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.phoneDown;
+  const Icon.phoneDown({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.phoneDown;
 
   /// android `call_end`, ios `phone_down_fill`.
   ///
   /// The icon `FiberIcons.phoneDownFill`.
-  const Icon.phoneDownFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.phoneDownFill;
+  const Icon.phoneDownFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.phoneDownFill;
 
   /// android `phone`, ios `phone_fill`.
   ///
   /// The icon `FiberIcons.phoneFill`.
-  const Icon.phoneFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.phoneFill;
+  const Icon.phoneFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.phoneFill;
 
   /// android `call_received`, ios `phone_fill_arrow_down_left`.
   ///
@@ -3127,6 +5721,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.phoneFillArrowDownLeft;
 
   /// android `phone_forwarded`, ios `phone_fill_arrow_right`.
@@ -3138,6 +5734,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.phoneFillArrowRight;
 
   /// android `call_made`, ios `phone_fill_arrow_up_right`.
@@ -3149,6 +5747,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.phoneFillArrowUpRight;
 
   /// android `add_ic_call`, ios `phone_fill_badge_plus`.
@@ -3160,25 +5760,48 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.phoneFillBadgePlus;
 
   /// android `phone`, ios `phone_solid`.
   ///
   /// The icon `FiberIcons.phoneSolid`.
-  const Icon.phoneSolid({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.phoneSolid;
+  const Icon.phoneSolid({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.phoneSolid;
 
   /// android `photo_outlined`, ios `photo`.
   ///
   /// The icon `FiberIcons.photo`.
-  const Icon.photo({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.photo;
+  const Icon.photo({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.photo;
 
   /// android `photo_camera_outlined`, ios `photo_camera`.
   ///
   /// The icon `FiberIcons.photoCamera`.
-  const Icon.photoCamera({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.photoCamera;
+  const Icon.photoCamera({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.photoCamera;
 
   /// android `photo_camera`, ios `photo_camera_solid`.
   ///
@@ -3189,13 +5812,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.photoCameraSolid;
 
   /// android `photo`, ios `photo_fill`.
   ///
   /// The icon `FiberIcons.photoFill`.
-  const Icon.photoFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.photoFill;
+  const Icon.photoFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.photoFill;
 
   /// android `photo_library`, ios `photo_fill_on_rectangle_fill`.
   ///
@@ -3206,6 +5838,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.photoFillOnRectangleFill;
 
   /// android `photo_library`, ios `photo_on_rectangle`.
@@ -3217,109 +5851,230 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.photoOnRectangle;
 
   /// android `piano`, ios `piano`.
   ///
   /// The icon `FiberIcons.piano`.
-  const Icon.piano({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.piano;
+  const Icon.piano({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.piano;
 
   /// android `push_pin_outlined`, ios `pin`.
   ///
   /// The icon `FiberIcons.pin`.
-  const Icon.pin({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.pin;
+  const Icon.pin({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.pin;
 
   /// android `push_pin`, ios `pin_fill`.
   ///
   /// The icon `FiberIcons.pinFill`.
-  const Icon.pinFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.pinFill;
+  const Icon.pinFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.pinFill;
 
   /// android `location_on_outlined`, ios `placemark`.
   ///
   /// The icon `FiberIcons.placemark`.
-  const Icon.placemark({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.placemark;
+  const Icon.placemark({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.placemark;
 
   /// android `location_on`, ios `placemark_fill`.
   ///
   /// The icon `FiberIcons.placemarkFill`.
-  const Icon.placemarkFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.placemarkFill;
+  const Icon.placemarkFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.placemarkFill;
 
   /// android `play_arrow_outlined`, ios `play`.
   ///
   /// The icon `FiberIcons.play`.
-  const Icon.play({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.play;
+  const Icon.play({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.play;
 
   /// android `play_arrow`, ios `play_fill`.
   ///
   /// The icon `FiberIcons.playFill`.
-  const Icon.playFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.playFill;
+  const Icon.playFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.playFill;
 
   /// android `add`, ios `plus`.
   ///
   /// The icon `FiberIcons.plus`.
-  const Icon.plus({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.plus;
+  const Icon.plus({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.plus;
 
   /// android `add_box_outlined`, ios `plus_app`.
   ///
   /// The icon `FiberIcons.plusApp`.
-  const Icon.plusApp({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.plusApp;
+  const Icon.plusApp({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.plusApp;
 
   /// android `add_box`, ios `plus_app_fill`.
   ///
   /// The icon `FiberIcons.plusAppFill`.
-  const Icon.plusAppFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.plusAppFill;
+  const Icon.plusAppFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.plusAppFill;
 
   /// android `add_circle_outline`, ios `plus_circle`.
   ///
   /// The icon `FiberIcons.plusCircle`.
-  const Icon.plusCircle({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.plusCircle;
+  const Icon.plusCircle({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.plusCircle;
 
   /// android `add_circle`, ios `plus_circle_fill`.
   ///
   /// The icon `FiberIcons.plusCircleFill`.
-  const Icon.plusCircleFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.plusCircleFill;
+  const Icon.plusCircleFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.plusCircleFill;
 
   /// android `power`, ios `power`.
   ///
   /// The icon `FiberIcons.power`.
-  const Icon.power({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.power;
+  const Icon.power({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.power;
 
   /// android `print_outlined`, ios `printer`.
   ///
   /// The icon `FiberIcons.printer`.
-  const Icon.printer({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.printer;
+  const Icon.printer({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.printer;
 
   /// android `print`, ios `printer_fill`.
   ///
   /// The icon `FiberIcons.printerFill`.
-  const Icon.printerFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.printerFill;
+  const Icon.printerFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.printerFill;
 
   /// android `shopping_bag`, ios `purchased`.
   ///
   /// The icon `FiberIcons.purchased`.
-  const Icon.purchased({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.purchased;
+  const Icon.purchased({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.purchased;
 
   /// android `qr_code`, ios `qrcode`.
   ///
   /// The icon `FiberIcons.qrcode`.
-  const Icon.qrcode({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.qrcode;
+  const Icon.qrcode({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.qrcode;
 
   /// android `qr_code_scanner`, ios `qrcode_viewfinder`.
   ///
@@ -3330,19 +6085,35 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.qrcodeViewfinder;
 
   /// android `question_mark`, ios `question`.
   ///
   /// The icon `FiberIcons.question`.
-  const Icon.question({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.question;
+  const Icon.question({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.question;
 
   /// android `help_outline`, ios `question_circle`.
   ///
   /// The icon `FiberIcons.questionCircle`.
-  const Icon.questionCircle({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.questionCircle;
+  const Icon.questionCircle({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.questionCircle;
 
   /// android `help`, ios `question_circle_fill`.
   ///
@@ -3353,25 +6124,48 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.questionCircleFill;
 
   /// android `wb_sunny_outlined`, ios `rays`.
   ///
   /// The icon `FiberIcons.rays`.
-  const Icon.rays({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.rays;
+  const Icon.rays({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.rays;
 
   /// android `voicemail`, ios `recordingtape`.
   ///
   /// The icon `FiberIcons.recordingtape`.
-  const Icon.recordingtape({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.recordingtape;
+  const Icon.recordingtape({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.recordingtape;
 
   /// android `crop_7_5`, ios `rectangle`.
   ///
   /// The icon `FiberIcons.rectangle`.
-  const Icon.rectangle({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.rectangle;
+  const Icon.rectangle({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.rectangle;
 
   /// android `dashboard_outlined`, ios `rectangle_3_offgrid`.
   ///
@@ -3382,6 +6176,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.rectangle3Offgrid;
 
   /// android `open_in_full`, ios `rectangle_arrow_up_right_arrow_down_left`.
@@ -3393,6 +6189,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.rectangleArrowUpRightArrowDownLeft;
 
   /// android `vertical_align_center`, ios `rectangle_compress_vertical`.
@@ -3404,13 +6202,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.rectangleCompressVertical;
 
   /// android `dock`, ios `rectangle_dock`.
   ///
   /// The icon `FiberIcons.rectangleDock`.
-  const Icon.rectangleDock({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.rectangleDock;
+  const Icon.rectangleDock({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.rectangleDock;
 
   /// android `vertical_distribute`, ios `rectangle_expand_vertical`.
   ///
@@ -3421,6 +6228,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.rectangleExpandVertical;
 
   /// android `view_agenda_outlined`, ios `rectangle_grid_1x2`.
@@ -3432,6 +6241,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.rectangleGrid1x2;
 
   /// android `view_agenda`, ios `rectangle_grid_1x2_fill`.
@@ -3443,6 +6254,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.rectangleGrid1x2Fill;
 
   /// android `grid_view_outlined`, ios `rectangle_grid_2x2`.
@@ -3454,6 +6267,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.rectangleGrid2x2;
 
   /// android `grid_view`, ios `rectangle_grid_2x2_fill`.
@@ -3465,6 +6280,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.rectangleGrid2x2Fill;
 
   /// android `view_module_outlined`, ios `rectangle_grid_3x2`.
@@ -3476,6 +6293,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.rectangleGrid3x2;
 
   /// android `view_module`, ios `rectangle_grid_3x2_fill`.
@@ -3487,6 +6306,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.rectangleGrid3x2Fill;
 
   /// android `view_column_outlined`, ios `rectangle_split_3x1`.
@@ -3498,6 +6319,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.rectangleSplit3x1;
 
   /// android `view_column`, ios `rectangle_split_3x1_fill`.
@@ -3509,6 +6332,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.rectangleSplit3x1Fill;
 
   /// android `grid_on_outlined`, ios `rectangle_split_3x3`.
@@ -3520,6 +6345,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.rectangleSplit3x3;
 
   /// android `grid_on`, ios `rectangle_split_3x3_fill`.
@@ -3531,13 +6358,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.rectangleSplit3x3Fill;
 
   /// android `web_stories_outlined`, ios `rectangle_stack`.
   ///
   /// The icon `FiberIcons.rectangleStack`.
-  const Icon.rectangleStack({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.rectangleStack;
+  const Icon.rectangleStack({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.rectangleStack;
 
   /// android `web_stories`, ios `rectangle_stack_fill`.
   ///
@@ -3548,175 +6384,373 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.rectangleStackFill;
 
   /// android `repeat`, ios `repeat`.
   ///
   /// The icon `FiberIcons.repeat`.
-  const Icon.repeat({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.repeat;
+  const Icon.repeat({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.repeat;
 
   /// android `repeat_one`, ios `repeat_1`.
   ///
   /// The icon `FiberIcons.repeat1`.
-  const Icon.repeat1({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.repeat1;
+  const Icon.repeat1({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.repeat1;
 
   /// android `open_in_full`, ios `resize`.
   ///
   /// The icon `FiberIcons.resize`.
-  const Icon.resize({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.resize;
+  const Icon.resize({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.resize;
 
   /// android `swap_horiz`, ios `resize_h`.
   ///
   /// The icon `FiberIcons.resizeH`.
-  const Icon.resizeH({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.resizeH;
+  const Icon.resizeH({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.resizeH;
 
   /// android `height`, ios `resize_v`.
   ///
   /// The icon `FiberIcons.resizeV`.
-  const Icon.resizeV({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.resizeV;
+  const Icon.resizeV({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.resizeV;
 
   /// android `keyboard_return`, ios `return_icon`.
   ///
   /// The icon `FiberIcons.returnIcon`.
-  const Icon.returnIcon({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.returnIcon;
+  const Icon.returnIcon({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.returnIcon;
 
   /// android `rocket_launch_outlined`, ios `rocket`.
   ///
   /// The icon `FiberIcons.rocket`.
-  const Icon.rocket({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.rocket;
+  const Icon.rocket({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.rocket;
 
   /// android `rocket_launch`, ios `rocket_fill`.
   ///
   /// The icon `FiberIcons.rocketFill`.
-  const Icon.rocketFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.rocketFill;
+  const Icon.rocketFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.rocketFill;
 
   /// android `rotate_left_outlined`, ios `rotate_left`.
   ///
   /// The icon `FiberIcons.rotateLeft`.
-  const Icon.rotateLeft({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.rotateLeft;
+  const Icon.rotateLeft({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.rotateLeft;
 
   /// android `rotate_left`, ios `rotate_left_fill`.
   ///
   /// The icon `FiberIcons.rotateLeftFill`.
-  const Icon.rotateLeftFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.rotateLeftFill;
+  const Icon.rotateLeftFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.rotateLeftFill;
 
   /// android `rotate_right_outlined`, ios `rotate_right`.
   ///
   /// The icon `FiberIcons.rotateRight`.
-  const Icon.rotateRight({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.rotateRight;
+  const Icon.rotateRight({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.rotateRight;
 
   /// android `rotate_right`, ios `rotate_right_fill`.
   ///
   /// The icon `FiberIcons.rotateRightFill`.
-  const Icon.rotateRightFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.rotateRightFill;
+  const Icon.rotateRightFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.rotateRightFill;
 
   /// android `content_cut`, ios `scissors`.
   ///
   /// The icon `FiberIcons.scissors`.
-  const Icon.scissors({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.scissors;
+  const Icon.scissors({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.scissors;
 
   /// android `cut_outlined`, ios `scissors_alt`.
   ///
   /// The icon `FiberIcons.scissorsAlt`.
-  const Icon.scissorsAlt({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.scissorsAlt;
+  const Icon.scissorsAlt({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.scissorsAlt;
 
   /// android `filter_center_focus`, ios `scope`.
   ///
   /// The icon `FiberIcons.scope`.
-  const Icon.scope({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.scope;
+  const Icon.scope({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.scope;
 
   /// android `gesture`, ios `scribble`.
   ///
   /// The icon `FiberIcons.scribble`.
-  const Icon.scribble({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.scribble;
+  const Icon.scribble({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.scribble;
 
   /// android `search`, ios `search`.
   ///
   /// The icon `FiberIcons.search`.
-  const Icon.search({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.search;
+  const Icon.search({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.search;
 
   /// android `settings_outlined`, ios `settings`.
   ///
   /// The icon `FiberIcons.settings`.
-  const Icon.settings({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.settings;
+  const Icon.settings({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.settings;
 
   /// android `settings`, ios `settings_solid`.
   ///
   /// The icon `FiberIcons.settingsSolid`.
-  const Icon.settingsSolid({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.settingsSolid;
+  const Icon.settingsSolid({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.settingsSolid;
 
   /// android `shield_outlined`, ios `shield`.
   ///
   /// The icon `FiberIcons.shield`.
-  const Icon.shield({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.shield;
+  const Icon.shield({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.shield;
 
   /// android `shield`, ios `shield_fill`.
   ///
   /// The icon `FiberIcons.shieldFill`.
-  const Icon.shieldFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.shieldFill;
+  const Icon.shieldFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.shieldFill;
 
   /// android `arrow_upward`, ios `shift`.
   ///
   /// The icon `FiberIcons.shift`.
-  const Icon.shift({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.shift;
+  const Icon.shift({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.shift;
 
   /// android `arrow_upward`, ios `shift_fill`.
   ///
   /// The icon `FiberIcons.shiftFill`.
-  const Icon.shiftFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.shiftFill;
+  const Icon.shiftFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.shiftFill;
 
   /// android `shuffle`, ios `shuffle_medium`.
   ///
   /// The icon `FiberIcons.shuffleMedium`.
-  const Icon.shuffleMedium({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.shuffleMedium;
+  const Icon.shuffleMedium({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.shuffleMedium;
 
   /// android `view_sidebar_outlined`, ios `sidebar_left`.
   ///
   /// The icon `FiberIcons.sidebarLeft`.
-  const Icon.sidebarLeft({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.sidebarLeft;
+  const Icon.sidebarLeft({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.sidebarLeft;
 
   /// android `view_sidebar`, ios `sidebar_right`.
   ///
   /// The icon `FiberIcons.sidebarRight`.
-  const Icon.sidebarRight({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.sidebarRight;
+  const Icon.sidebarRight({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.sidebarRight;
 
   /// android `gesture`, ios `signature`.
   ///
   /// The icon `FiberIcons.signature`.
-  const Icon.signature({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.signature;
+  const Icon.signature({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.signature;
 
   /// android `transform`, ios `skew`.
   ///
   /// The icon `FiberIcons.skew`.
-  const Icon.skew({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.skew;
+  const Icon.skew({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.skew;
 
   /// android `tune`, ios `slider_horizontal_3`.
   ///
@@ -3727,13 +6761,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.sliderHorizontal3;
 
   /// android `slow_motion_video`, ios `slowmo`.
   ///
   /// The icon `FiberIcons.slowmo`.
-  const Icon.slowmo({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.slowmo;
+  const Icon.slowmo({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.slowmo;
 
   /// android `adjust_outlined`, ios `smallcircle_circle`.
   ///
@@ -3744,6 +6787,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.smallcircleCircle;
 
   /// android `adjust`, ios `smallcircle_circle_fill`.
@@ -3755,109 +6800,230 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.smallcircleCircleFill;
 
   /// android `sentiment_satisfied_outlined`, ios `smiley`.
   ///
   /// The icon `FiberIcons.smiley`.
-  const Icon.smiley({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.smiley;
+  const Icon.smiley({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.smiley;
 
   /// android `sentiment_satisfied`, ios `smiley_fill`.
   ///
   /// The icon `FiberIcons.smileyFill`.
-  const Icon.smileyFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.smileyFill;
+  const Icon.smileyFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.smileyFill;
 
   /// android `cloud_outlined`, ios `smoke`.
   ///
   /// The icon `FiberIcons.smoke`.
-  const Icon.smoke({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.smoke;
+  const Icon.smoke({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.smoke;
 
   /// android `cloud`, ios `smoke_fill`.
   ///
   /// The icon `FiberIcons.smokeFill`.
-  const Icon.smokeFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.smokeFill;
+  const Icon.smokeFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.smokeFill;
 
   /// android `ac_unit_outlined`, ios `snow`.
   ///
   /// The icon `FiberIcons.snow`.
-  const Icon.snow({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.snow;
+  const Icon.snow({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.snow;
 
   /// android `move_down`, ios `sort_down`.
   ///
   /// The icon `FiberIcons.sortDown`.
-  const Icon.sortDown({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.sortDown;
+  const Icon.sortDown({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.sortDown;
 
   /// android `move_up`, ios `sort_up`.
   ///
   /// The icon `FiberIcons.sortUp`.
-  const Icon.sortUp({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.sortUp;
+  const Icon.sortUp({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.sortUp;
 
   /// android `auto_awesome_outlined`, ios `sparkles`.
   ///
   /// The icon `FiberIcons.sparkles`.
-  const Icon.sparkles({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.sparkles;
+  const Icon.sparkles({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.sparkles;
 
   /// android `volume_mute_outlined`, ios `speaker`.
   ///
   /// The icon `FiberIcons.speaker`.
-  const Icon.speaker({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.speaker;
+  const Icon.speaker({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.speaker;
 
   /// android `volume_down_outlined`, ios `speaker_1`.
   ///
   /// The icon `FiberIcons.speaker1`.
-  const Icon.speaker1({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.speaker1;
+  const Icon.speaker1({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.speaker1;
 
   /// android `volume_down`, ios `speaker_1_fill`.
   ///
   /// The icon `FiberIcons.speaker1Fill`.
-  const Icon.speaker1Fill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.speaker1Fill;
+  const Icon.speaker1Fill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.speaker1Fill;
 
   /// android `volume_up_outlined`, ios `speaker_2`.
   ///
   /// The icon `FiberIcons.speaker2`.
-  const Icon.speaker2({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.speaker2;
+  const Icon.speaker2({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.speaker2;
 
   /// android `volume_up`, ios `speaker_2_fill`.
   ///
   /// The icon `FiberIcons.speaker2Fill`.
-  const Icon.speaker2Fill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.speaker2Fill;
+  const Icon.speaker2Fill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.speaker2Fill;
 
   /// android `volume_up_outlined`, ios `speaker_3`.
   ///
   /// The icon `FiberIcons.speaker3`.
-  const Icon.speaker3({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.speaker3;
+  const Icon.speaker3({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.speaker3;
 
   /// android `volume_up`, ios `speaker_3_fill`.
   ///
   /// The icon `FiberIcons.speaker3Fill`.
-  const Icon.speaker3Fill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.speaker3Fill;
+  const Icon.speaker3Fill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.speaker3Fill;
 
   /// android `volume_mute`, ios `speaker_fill`.
   ///
   /// The icon `FiberIcons.speakerFill`.
-  const Icon.speakerFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.speakerFill;
+  const Icon.speakerFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.speakerFill;
 
   /// android `volume_off_outlined`, ios `speaker_slash`.
   ///
   /// The icon `FiberIcons.speakerSlash`.
-  const Icon.speakerSlash({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.speakerSlash;
+  const Icon.speakerSlash({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.speakerSlash;
 
   /// android `volume_off`, ios `speaker_slash_fill`.
   ///
@@ -3868,6 +7034,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.speakerSlashFill;
 
   /// android `volume_off`, ios `speaker_slash_fill_rtl`.
@@ -3879,43 +7047,87 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.speakerSlashFillRtl;
 
   /// android `volume_off_outlined`, ios `speaker_slash_rtl`.
   ///
   /// The icon `FiberIcons.speakerSlashRtl`.
-  const Icon.speakerSlashRtl({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.speakerSlashRtl;
+  const Icon.speakerSlashRtl({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.speakerSlashRtl;
 
   /// android `speed`, ios `speedometer`.
   ///
   /// The icon `FiberIcons.speedometer`.
-  const Icon.speedometer({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.speedometer;
+  const Icon.speedometer({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.speedometer;
 
   /// android `stadium_outlined`, ios `sportscourt`.
   ///
   /// The icon `FiberIcons.sportscourt`.
-  const Icon.sportscourt({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.sportscourt;
+  const Icon.sportscourt({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.sportscourt;
 
   /// android `stadium`, ios `sportscourt_fill`.
   ///
   /// The icon `FiberIcons.sportscourtFill`.
-  const Icon.sportscourtFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.sportscourtFill;
+  const Icon.sportscourtFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.sportscourtFill;
 
   /// android `crop_square_outlined`, ios `square`.
   ///
   /// The icon `FiberIcons.square`.
-  const Icon.square({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.square;
+  const Icon.square({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.square;
 
   /// android `save_alt_outlined`, ios `square_arrow_down`.
   ///
   /// The icon `FiberIcons.squareArrowDown`.
-  const Icon.squareArrowDown({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.squareArrowDown;
+  const Icon.squareArrowDown({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.squareArrowDown;
 
   /// android `save_alt`, ios `square_arrow_down_fill`.
   ///
@@ -3926,13 +7138,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.squareArrowDownFill;
 
   /// android `share_outlined`, ios `square_arrow_up`.
   ///
   /// The icon `FiberIcons.squareArrowUp`.
-  const Icon.squareArrowUp({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.squareArrowUp;
+  const Icon.squareArrowUp({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.squareArrowUp;
 
   /// android `share`, ios `square_arrow_up_fill`.
   ///
@@ -3943,19 +7164,35 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.squareArrowUpFill;
 
   /// android `crop_square`, ios `square_fill`.
   ///
   /// The icon `FiberIcons.squareFill`.
-  const Icon.squareFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.squareFill;
+  const Icon.squareFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.squareFill;
 
   /// android `grid_view_outlined`, ios `square_grid_2x2`.
   ///
   /// The icon `FiberIcons.squareGrid2x2`.
-  const Icon.squareGrid2x2({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.squareGrid2x2;
+  const Icon.squareGrid2x2({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.squareGrid2x2;
 
   /// android `grid_view`, ios `square_grid_2x2_fill`.
   ///
@@ -3966,13 +7203,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.squareGrid2x2Fill;
 
   /// android `view_module_outlined`, ios `square_grid_3x2`.
   ///
   /// The icon `FiberIcons.squareGrid3x2`.
-  const Icon.squareGrid3x2({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.squareGrid3x2;
+  const Icon.squareGrid3x2({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.squareGrid3x2;
 
   /// android `view_module`, ios `square_grid_3x2_fill`.
   ///
@@ -3983,13 +7229,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.squareGrid3x2Fill;
 
   /// android `create_outlined`, ios `square_pencil`.
   ///
   /// The icon `FiberIcons.squarePencil`.
-  const Icon.squarePencil({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.squarePencil;
+  const Icon.squarePencil({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.squarePencil;
 
   /// android `create`, ios `square_pencil_fill`.
   ///
@@ -4000,13 +7255,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.squarePencilFill;
 
   /// android `view_agenda_outlined`, ios `square_split_1x2`.
   ///
   /// The icon `FiberIcons.squareSplit1x2`.
-  const Icon.squareSplit1x2({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.squareSplit1x2;
+  const Icon.squareSplit1x2({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.squareSplit1x2;
 
   /// android `view_agenda`, ios `square_split_1x2_fill`.
   ///
@@ -4017,13 +7281,22 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.squareSplit1x2Fill;
 
   /// android `window_outlined`, ios `square_split_2x2`.
   ///
   /// The icon `FiberIcons.squareSplit2x2`.
-  const Icon.squareSplit2x2({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.squareSplit2x2;
+  const Icon.squareSplit2x2({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.squareSplit2x2;
 
   /// android `window`, ios `square_split_2x2_fill`.
   ///
@@ -4034,19 +7307,35 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.squareSplit2x2Fill;
 
   /// android `star_outline`, ios `star`.
   ///
   /// The icon `FiberIcons.star`.
-  const Icon.star({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.star;
+  const Icon.star({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.star;
 
   /// android `star`, ios `star_fill`.
   ///
   /// The icon `FiberIcons.starFill`.
-  const Icon.starFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.starFill;
+  const Icon.starFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.starFill;
 
   /// android `star_half`, ios `star_lefthalf_fill`.
   ///
@@ -4057,145 +7346,308 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.starLefthalfFill;
 
   /// android `stop_outlined`, ios `stop`.
   ///
   /// The icon `FiberIcons.stop`.
-  const Icon.stop({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.stop;
+  const Icon.stop({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.stop;
 
   /// android `stop_circle_outlined`, ios `stop_circle`.
   ///
   /// The icon `FiberIcons.stopCircle`.
-  const Icon.stopCircle({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.stopCircle;
+  const Icon.stopCircle({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.stopCircle;
 
   /// android `stop_circle`, ios `stop_circle_fill`.
   ///
   /// The icon `FiberIcons.stopCircleFill`.
-  const Icon.stopCircleFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.stopCircleFill;
+  const Icon.stopCircleFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.stopCircleFill;
 
   /// android `stop`, ios `stop_fill`.
   ///
   /// The icon `FiberIcons.stopFill`.
-  const Icon.stopFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.stopFill;
+  const Icon.stopFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.stopFill;
 
   /// android `timer_outlined`, ios `stopwatch`.
   ///
   /// The icon `FiberIcons.stopwatch`.
-  const Icon.stopwatch({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.stopwatch;
+  const Icon.stopwatch({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.stopwatch;
 
   /// android `timer`, ios `stopwatch_fill`.
   ///
   /// The icon `FiberIcons.stopwatchFill`.
-  const Icon.stopwatchFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.stopwatchFill;
+  const Icon.stopwatchFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.stopwatchFill;
 
   /// android `light_mode_outlined`, ios `sun_max`.
   ///
   /// The icon `FiberIcons.sunMax`.
-  const Icon.sunMax({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.sunMax;
+  const Icon.sunMax({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.sunMax;
 
   /// android `light_mode`, ios `sun_max_fill`.
   ///
   /// The icon `FiberIcons.sunMaxFill`.
-  const Icon.sunMaxFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.sunMaxFill;
+  const Icon.sunMaxFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.sunMaxFill;
 
   /// android `brightness_low_outlined`, ios `sun_min`.
   ///
   /// The icon `FiberIcons.sunMin`.
-  const Icon.sunMin({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.sunMin;
+  const Icon.sunMin({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.sunMin;
 
   /// android `brightness_low`, ios `sun_min_fill`.
   ///
   /// The icon `FiberIcons.sunMinFill`.
-  const Icon.sunMinFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.sunMinFill;
+  const Icon.sunMinFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.sunMinFill;
 
   /// android `view_week_outlined`, ios `table`.
   ///
   /// The icon `FiberIcons.table`.
-  const Icon.table({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.table;
+  const Icon.table({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.table;
 
   /// android `view_week`, ios `table_fill`.
   ///
   /// The icon `FiberIcons.tableFill`.
-  const Icon.tableFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.tableFill;
+  const Icon.tableFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.tableFill;
 
   /// android `label_outline`, ios `tag`.
   ///
   /// The icon `FiberIcons.tag`.
-  const Icon.tag({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.tag;
+  const Icon.tag({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.tag;
 
   /// android `label`, ios `tag_fill`.
   ///
   /// The icon `FiberIcons.tagFill`.
-  const Icon.tagFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.tagFill;
+  const Icon.tagFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.tagFill;
 
   /// android `label_outline`, ios `tags`.
   ///
   /// The icon `FiberIcons.tags`.
-  const Icon.tags({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.tags;
+  const Icon.tags({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.tags;
 
   /// android `format_align_center`, ios `text_aligncenter`.
   ///
   /// The icon `FiberIcons.textAligncenter`.
-  const Icon.textAligncenter({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.textAligncenter;
+  const Icon.textAligncenter({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.textAligncenter;
 
   /// android `format_align_left`, ios `text_alignleft`.
   ///
   /// The icon `FiberIcons.textAlignleft`.
-  const Icon.textAlignleft({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.textAlignleft;
+  const Icon.textAlignleft({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.textAlignleft;
 
   /// android `format_align_right`, ios `text_alignright`.
   ///
   /// The icon `FiberIcons.textAlignright`.
-  const Icon.textAlignright({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.textAlignright;
+  const Icon.textAlignright({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.textAlignright;
 
   /// android `edit_note_outlined`, ios `text_append`.
   ///
   /// The icon `FiberIcons.textAppend`.
-  const Icon.textAppend({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.textAppend;
+  const Icon.textAppend({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.textAppend;
 
   /// android `text_fields`, ios `text_cursor`.
   ///
   /// The icon `FiberIcons.textCursor`.
-  const Icon.textCursor({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.textCursor;
+  const Icon.textCursor({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.textCursor;
 
   /// android `input`, ios `text_insert`.
   ///
   /// The icon `FiberIcons.textInsert`.
-  const Icon.textInsert({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.textInsert;
+  const Icon.textInsert({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.textInsert;
 
   /// android `format_align_justify`, ios `text_justify`.
   ///
   /// The icon `FiberIcons.textJustify`.
-  const Icon.textJustify({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.textJustify;
+  const Icon.textJustify({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.textJustify;
 
   /// android `format_align_left`, ios `text_justifyleft`.
   ///
   /// The icon `FiberIcons.textJustifyleft`.
-  const Icon.textJustifyleft({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.textJustifyleft;
+  const Icon.textJustifyleft({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.textJustifyleft;
 
   /// android `format_align_right`, ios `text_justifyright`.
   ///
@@ -4206,31 +7658,61 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.textJustifyright;
 
   /// android `format_quote`, ios `text_quote`.
   ///
   /// The icon `FiberIcons.textQuote`.
-  const Icon.textQuote({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.textQuote;
+  const Icon.textQuote({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.textQuote;
 
   /// android `text_format`, ios `textformat`.
   ///
   /// The icon `FiberIcons.textformat`.
-  const Icon.textformat({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.textformat;
+  const Icon.textformat({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.textformat;
 
   /// android `pin`, ios `textformat_123`.
   ///
   /// The icon `FiberIcons.textformat123`.
-  const Icon.textformat123({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.textformat123;
+  const Icon.textformat123({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.textformat123;
 
   /// android `abc`, ios `textformat_abc`.
   ///
   /// The icon `FiberIcons.textformatAbc`.
-  const Icon.textformatAbc({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.textformatAbc;
+  const Icon.textformatAbc({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.textformatAbc;
 
   /// android `format_underline`, ios `textformat_abc_dottedunderline`.
   ///
@@ -4241,19 +7723,35 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.textformatAbcDottedunderline;
 
   /// android `text_format`, ios `textformat_alt`.
   ///
   /// The icon `FiberIcons.textformatAlt`.
-  const Icon.textformatAlt({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.textformatAlt;
+  const Icon.textformatAlt({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.textformatAlt;
 
   /// android `format_size`, ios `textformat_size`.
   ///
   /// The icon `FiberIcons.textformatSize`.
-  const Icon.textformatSize({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.textformatSize;
+  const Icon.textformatSize({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.textformatSize;
 
   /// android `subscript`, ios `textformat_subscript`.
   ///
@@ -4264,6 +7762,8 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.textformatSubscript;
 
   /// android `superscript`, ios `textformat_superscript`.
@@ -4275,193 +7775,412 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.textformatSuperscript;
 
   /// android `thermostat_outlined`, ios `thermometer`.
   ///
   /// The icon `FiberIcons.thermometer`.
-  const Icon.thermometer({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.thermometer;
+  const Icon.thermometer({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.thermometer;
 
   /// android `confirmation_num_outlined`, ios `ticket`.
   ///
   /// The icon `FiberIcons.ticket`.
-  const Icon.ticket({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.ticket;
+  const Icon.ticket({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.ticket;
 
   /// android `confirmation_num`, ios `ticket_fill`.
   ///
   /// The icon `FiberIcons.ticketFill`.
-  const Icon.ticketFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.ticketFill;
+  const Icon.ticketFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.ticketFill;
 
   /// android `local_activity_outlined`, ios `tickets`.
   ///
   /// The icon `FiberIcons.tickets`.
-  const Icon.tickets({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.tickets;
+  const Icon.tickets({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.tickets;
 
   /// android `local_activity`, ios `tickets_fill`.
   ///
   /// The icon `FiberIcons.ticketsFill`.
-  const Icon.ticketsFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.ticketsFill;
+  const Icon.ticketsFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.ticketsFill;
 
   /// android `timelapse`, ios `timelapse`.
   ///
   /// The icon `FiberIcons.timelapse`.
-  const Icon.timelapse({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.timelapse;
+  const Icon.timelapse({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.timelapse;
 
   /// android `timer_outlined`, ios `timer`.
   ///
   /// The icon `FiberIcons.timer`.
-  const Icon.timer({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.timer;
+  const Icon.timer({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.timer;
 
   /// android `timer`, ios `timer_fill`.
   ///
   /// The icon `FiberIcons.timerFill`.
-  const Icon.timerFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.timerFill;
+  const Icon.timerFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.timerFill;
 
   /// android `calendar_today_outlined`, ios `today`.
   ///
   /// The icon `FiberIcons.today`.
-  const Icon.today({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.today;
+  const Icon.today({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.today;
 
   /// android `calendar_today`, ios `today_fill`.
   ///
   /// The icon `FiberIcons.todayFill`.
-  const Icon.todayFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.todayFill;
+  const Icon.todayFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.todayFill;
 
   /// android `storm`, ios `tornado`.
   ///
   /// The icon `FiberIcons.tornado`.
-  const Icon.tornado({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.tornado;
+  const Icon.tornado({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.tornado;
 
   /// android `train_outlined`, ios `train_style_one`.
   ///
   /// The icon `FiberIcons.trainStyleOne`.
-  const Icon.trainStyleOne({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.trainStyleOne;
+  const Icon.trainStyleOne({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.trainStyleOne;
 
   /// android `train`, ios `train_style_two`.
   ///
   /// The icon `FiberIcons.trainStyleTwo`.
-  const Icon.trainStyleTwo({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.trainStyleTwo;
+  const Icon.trainStyleTwo({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.trainStyleTwo;
 
   /// android `tram`, ios `tram_fill`.
   ///
   /// The icon `FiberIcons.tramFill`.
-  const Icon.tramFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.tramFill;
+  const Icon.tramFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.tramFill;
 
   /// android `delete_outline`, ios `trash`.
   ///
   /// The icon `FiberIcons.trash`.
-  const Icon.trash({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.trash;
+  const Icon.trash({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.trash;
 
   /// android `delete`, ios `trash_fill`.
   ///
   /// The icon `FiberIcons.trashFill`.
-  const Icon.trashFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.trashFill;
+  const Icon.trashFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.trashFill;
 
   /// android `delete_forever_outlined`, ios `trash_slash`.
   ///
   /// The icon `FiberIcons.trashSlash`.
-  const Icon.trashSlash({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.trashSlash;
+  const Icon.trashSlash({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.trashSlash;
 
   /// android `delete_forever`, ios `trash_slash_fill`.
   ///
   /// The icon `FiberIcons.trashSlashFill`.
-  const Icon.trashSlashFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.trashSlashFill;
+  const Icon.trashSlashFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.trashSlashFill;
 
   /// android `inbox_outlined`, ios `tray`.
   ///
   /// The icon `FiberIcons.tray`.
-  const Icon.tray({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.tray;
+  const Icon.tray({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.tray;
 
   /// android `all_inbox_outlined`, ios `tray_2`.
   ///
   /// The icon `FiberIcons.tray2`.
-  const Icon.tray2({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.tray2;
+  const Icon.tray2({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.tray2;
 
   /// android `all_inbox`, ios `tray_2_fill`.
   ///
   /// The icon `FiberIcons.tray2Fill`.
-  const Icon.tray2Fill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.tray2Fill;
+  const Icon.tray2Fill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.tray2Fill;
 
   /// android `outbox_outlined`, ios `tray_arrow_up`.
   ///
   /// The icon `FiberIcons.trayArrowUp`.
-  const Icon.trayArrowUp({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.trayArrowUp;
+  const Icon.trayArrowUp({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.trayArrowUp;
 
   /// android `outbox`, ios `tray_arrow_up_fill`.
   ///
   /// The icon `FiberIcons.trayArrowUpFill`.
-  const Icon.trayArrowUpFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.trayArrowUpFill;
+  const Icon.trayArrowUpFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.trayArrowUpFill;
 
   /// android `inbox`, ios `tray_fill`.
   ///
   /// The icon `FiberIcons.trayFill`.
-  const Icon.trayFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.trayFill;
+  const Icon.trayFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.trayFill;
 
   /// android `move_to_inbox_outlined`, ios `tray_full`.
   ///
   /// The icon `FiberIcons.trayFull`.
-  const Icon.trayFull({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.trayFull;
+  const Icon.trayFull({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.trayFull;
 
   /// android `move_to_inbox`, ios `tray_full_fill`.
   ///
   /// The icon `FiberIcons.trayFullFill`.
-  const Icon.trayFullFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.trayFullFill;
+  const Icon.trayFullFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.trayFullFill;
 
   /// android `nature_outlined`, ios `tree`.
   ///
   /// The icon `FiberIcons.tree`.
-  const Icon.tree({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.tree;
+  const Icon.tree({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.tree;
 
   /// android `change_history_outlined`, ios `triangle`.
   ///
   /// The icon `FiberIcons.triangle`.
-  const Icon.triangle({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.triangle;
+  const Icon.triangle({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.triangle;
 
   /// android `change_history`, ios `triangle_fill`.
   ///
   /// The icon `FiberIcons.triangleFill`.
-  const Icon.triangleFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.triangleFill;
+  const Icon.triangleFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.triangleFill;
 
   /// android `tv_outlined`, ios `tv`.
   ///
   /// The icon `FiberIcons.tv`.
-  const Icon.tv({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.tv;
+  const Icon.tv({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.tv;
 
   /// android `tv`, ios `tv_fill`.
   ///
   /// The icon `FiberIcons.tvFill`.
-  const Icon.tvFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.tvFill;
+  const Icon.tvFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.tvFill;
 
   /// android `view_week_outlined`, ios `uiwindow_split_2x1`.
   ///
@@ -4472,55 +8191,113 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.uiwindowSplit2x1;
 
   /// android `umbrella_outlined`, ios `umbrella`.
   ///
   /// The icon `FiberIcons.umbrella`.
-  const Icon.umbrella({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.umbrella;
+  const Icon.umbrella({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.umbrella;
 
   /// android `umbrella`, ios `umbrella_fill`.
   ///
   /// The icon `FiberIcons.umbrellaFill`.
-  const Icon.umbrellaFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.umbrellaFill;
+  const Icon.umbrellaFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.umbrellaFill;
 
   /// android `format_underlined`, ios `underline`.
   ///
   /// The icon `FiberIcons.underline`.
-  const Icon.underline({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.underline;
+  const Icon.underline({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.underline;
 
   /// android `videocam_outlined`, ios `videocam`.
   ///
   /// The icon `FiberIcons.videocam`.
-  const Icon.videocam({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.videocam;
+  const Icon.videocam({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.videocam;
 
   /// android `videocam`, ios `videocam_fill`.
   ///
   /// The icon `FiberIcons.videocamFill`.
-  const Icon.videocamFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.videocamFill;
+  const Icon.videocamFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.videocamFill;
 
   /// android `auto_fix_high`, ios `wand_stars`.
   ///
   /// The icon `FiberIcons.wandStars`.
-  const Icon.wandStars({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.wandStars;
+  const Icon.wandStars({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.wandStars;
 
   /// android `graphic_eq`, ios `waveform`.
   ///
   /// The icon `FiberIcons.waveform`.
-  const Icon.waveform({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.waveform;
+  const Icon.waveform({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.waveform;
 
   /// android `wifi`, ios `wifi`.
   ///
   /// The icon `FiberIcons.wifi`.
-  const Icon.wifi({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.wifi;
+  const Icon.wifi({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.wifi;
 
   /// android `wifi_tethering_error_rounded`, ios `wifi_exclamationmark`.
   ///
@@ -4531,55 +8308,113 @@ final class Icon extends StatelessWidget {
     this.color,
     this.semanticLabel,
     this.useScale = true,
+    this.animation,
+    this.animateOn,
   }) : _icon = FiberIcons.wifiExclamationmark;
 
   /// android `wifi_off`, ios `wifi_slash`.
   ///
   /// The icon `FiberIcons.wifiSlash`.
-  const Icon.wifiSlash({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.wifiSlash;
+  const Icon.wifiSlash({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.wifiSlash;
 
   /// android `air_outlined`, ios `wind`.
   ///
   /// The icon `FiberIcons.wind`.
-  const Icon.wind({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.wind;
+  const Icon.wind({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.wind;
 
   /// android `build_outlined`, ios `wrench`.
   ///
   /// The icon `FiberIcons.wrench`.
-  const Icon.wrench({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.wrench;
+  const Icon.wrench({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.wrench;
 
   /// android `build`, ios `wrench_fill`.
   ///
   /// The icon `FiberIcons.wrenchFill`.
-  const Icon.wrenchFill({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.wrenchFill;
+  const Icon.wrenchFill({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.wrenchFill;
 
   /// android `clear`, ios `xmark`.
   ///
   /// The icon `FiberIcons.xmark`.
-  const Icon.xmark({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.xmark;
+  const Icon.xmark({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.xmark;
 
   /// android `zoom_in`, ios `zoom_in`.
   ///
   /// The icon `FiberIcons.zoomIn`.
-  const Icon.zoomIn({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.zoomIn;
+  const Icon.zoomIn({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.zoomIn;
 
   /// android `zoom_out`, ios `zoom_out`.
   ///
   /// The icon `FiberIcons.zoomOut`.
-  const Icon.zoomOut({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.zoomOut;
+  const Icon.zoomOut({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.zoomOut;
 
   /// android `bedtime`, ios `zzz`.
   ///
   /// The icon `FiberIcons.zzz`.
-  const Icon.zzz({super.key, this.size = defaultSize, this.color, this.semanticLabel, this.useScale = true})
-    : _icon = FiberIcons.zzz;
+  const Icon.zzz({
+    super.key,
+    this.size = defaultSize,
+    this.color,
+    this.semanticLabel,
+    this.useScale = true,
+    this.animation,
+    this.animateOn,
+  }) : _icon = FiberIcons.zzz;
 
   @override
   Widget build(BuildContext context) => FiberIcon(
@@ -4588,5 +8423,7 @@ final class Icon extends StatelessWidget {
     color: color ?? Theme.colors.text.primary,
     semanticLabel: semanticLabel,
     useScale: useScale,
+    animation: animation,
+    animateOn: animateOn,
   );
 }

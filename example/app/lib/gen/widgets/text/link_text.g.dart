@@ -115,9 +115,6 @@ final class LinkText extends StatelessWidget {
     this.hapticFeedback = true,
   }) : _style = _fontBody1Strong;
 
-  /// The text of most paragraphs, items and fields, which `FiberApp` gives
-  /// every text that names no style.
-  ///
   /// A link in `Theme.fonts.body1`.
   const LinkText.body1(
     this.data, {

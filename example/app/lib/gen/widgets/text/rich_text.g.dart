@@ -104,9 +104,6 @@ final class RichText extends StatelessWidget {
     this.iconSpacing = 12,
   }) : _style = _fontBody1Strong;
 
-  /// The text of most paragraphs, items and fields, which `FiberApp` gives
-  /// every text that names no style.
-  ///
   /// A line in `Theme.fonts.body1`.
   const RichText.body1({
     required this.items,

@@ -31,6 +31,7 @@ import 'package:app/gen/app/strings.g.dart';
 import 'package:app/src/common/theme/theme.dart';
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
+import 'package:fiber_app/theme/mobile.dart' show FiberIcons;
 import 'package:flutter/material.dart' show Brightness, Checkbox, Locale, Switch, Title;
 import 'package:services/services.dart';
 import 'package:services/testing.dart' show Analytika, Log, ScreenArrival, TapInteraction;
@@ -38,6 +39,8 @@ import 'package:services/testing.dart' show Analytika, Log, ScreenArrival, TapIn
 import 'support/app_harness.dart';
 import 'support/fake_sync_service.dart';
 import 'support/fake_task_service.dart';
+
+Finder _markOf(FamilyIcon icon) => find.byWidgetPredicate((widget) => widget is FiberIcon && widget.icon == icon);
 
 void main() {
   testWidgets('the app opens on an empty list with its services ready', (tester) async {
@@ -99,6 +102,17 @@ void main() {
     final rows = bed.database.select('SELECT title FROM services_items');
     expect(rows.single['title'], 'Buy flowers');
     expect(loggedMessages(), contains('Task added.'));
+  });
+
+  testWidgets('a task over the budget flips the mark of the total to a warning', (tester) async {
+    await startApp(tester);
+    expect(_markOf(FiberIcons.checkmarkCircle), findsOneWidget);
+
+    await addTaskThroughForm(tester: tester, title: 'Buy a bike', cost: '60');
+
+    expect(_markOf(FiberIcons.exclamationmarkCircle), findsOneWidget);
+    expect(_markOf(FiberIcons.checkmarkCircle), findsNothing);
+    expect(tester.hasRunningAnimations, isFalse);
   });
 
   testWidgets('a cost written with a comma is read as a decimal', (tester) async {

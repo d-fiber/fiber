@@ -222,6 +222,45 @@ The glyphs of a font do not fill their box alike: a plus is a thin cross in the 
 
 The scales are measured by drawing each glyph at 256 logical pixels in a larger square, reading the pixels of its ink, and dividing half the side by the farthest reach of the ink from the center. They agree with scales measured by hand, a glyph grown in a bordered square until it touches the border, within 0.05 for nearly every glyph.
 
+### Animations
+
+An icon moves when a value of the screen changes: `animation` says how, and `animateOn` gives the value, read from the state of the view model like everything else the view shows. The icon plays the animation each time `animateOn` differs from the value of the build before, compared with `==`, and stays still on its first build, so a screen that opens on a liked post does not burst:
+
+```dart
+// The heart fills with a burst when the post is liked.
+Icon.heartFill(
+  color: Theme.colors.action.primary,
+  animation: IconAnimation.particles(duration: Theme.durations.slow),
+  animateOn: post.isLiked,
+);
+
+// The outline turns into the filled heart, and back.
+final flip = IconAnimation.flip(duration: Theme.durations.normal);
+post.isLiked ? Icon.heartFill(animation: flip, animateOn: post.isLiked) : Icon.heart(animation: flip, animateOn: post.isLiked);
+
+// The bell pops at each new notification.
+Icon.bell(animation: IconAnimation.pop(duration: Theme.durations.normal), animateOn: state.unreadCount);
+
+// The dot pulses for as long as the recording lasts.
+Icon.circleFill(
+  color: Theme.colors.feedback.error,
+  animation: state.isRecording ? IconAnimation.pulse(duration: Theme.durations.slower, isRepeating: true) : null,
+);
+```
+
+| Animation | What the icon does |
+| --- | --- |
+| `IconAnimation.pop` | grows to 125 %, dips to 95 % and settles, like a press |
+| `IconAnimation.pulse` | swells to 115 % while it fades to 60 %, then comes back; once, or again and again with `isRepeating: true` |
+| `IconAnimation.flip` | turns half around its vertical axis: the icon of the build before turns away, the icon of this build turns in |
+| `IconAnimation.particles` | a ring and two rings of dots burst out to twice its size, in its color or the `color` given, the icon still |
+
+A view model never reaches the icon: it changes its state, `isLiked = true` then `notifyListeners()`, and the icon follows. An event that changes nothing else, a new message for example, plays through a value that counts the events. That is why there is no controller: nothing to create in the state, to hand down through the widgets, or to dispose of. The icon owns the ticker that plays its animation, creates it with the first play and releases it when it leaves the screen, even in the middle of a play. The ticker is muted with the screen, behind another screen or under a `TickerMode` that is off, like any animation of a page.
+
+A repeating pulse is the one animation that follows no value: it plays from the first build that gives it and stops, the icon at rest, at the first build that does not. Each animation takes its `duration` from `Theme.durations`, so every icon moves at the pace of the design; the shape of each animation, its steps and its easing, is part of it. The animation keeps the box of the icon: a pop or a burst draws past its square and moves nothing around it.
+
+When the system asks for less motion, `MediaQuery.disableAnimations`, the icon skips every animation and shows its final state at once: a flip shows the new icon, a pop and a burst draw nothing, and a repeating pulse does not play. An animation that plays when the system starts asking stops at rest.
+
 ### The fonts and their licences
 
 Material Icons, Material Symbols (Apache 2.0), Cupertino Icons and Fluent UI System Icons (MIT) come from their packages. The Yaru icons are the font of the Ubuntu theme, under CC-BY-SA 4.0, shipped unmodified in `fiber_app` with their licence; the Lucide icons, under ISC, come from `flutter_lucide`. The app adds both licences to its licence page when it starts. A release build keeps only the glyphs the app draws; a debug build carries the fonts whole.
