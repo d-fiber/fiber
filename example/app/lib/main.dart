@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/fiber_app.dart' hide Colors, Theme;
 import 'package:services/services.dart';
 
 import 'gen/app/routes.g.dart';
@@ -40,5 +40,5 @@ Future<void> main() async {
 }
 
 FiberApp app() {
-  return FiberApp(router: router(), title: () => S.common.tasks, theme: const AppTheme(), strings: S.delegate);
+  return FiberApp(router: router(), title: () => S.common.tasks, theme: const Theme(), strings: S.delegate);
 }

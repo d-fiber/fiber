@@ -218,7 +218,7 @@ Text('Welcome', style: Assets.fonts.poppins.style(fontSize: 24));
 ThemeData(fontFamily: Assets.fonts.poppins.family);
 ```
 
-The getter is also the font family of the [theme](/app/theme#fonts) of the app: `ThemeFonts(family: Assets.fonts.poppins)`.
+The getter is also the font family of the [theme](/app/theme#fonts) of the app: `ThemeFontFamily get family => Assets.fonts.poppins;` in its `Fonts`.
 
 The command reads the family, the weight and the style inside each file (its
 `name`, `OS/2` and `head` tables), so `Poppins-SemiBoldItalic.ttf`,

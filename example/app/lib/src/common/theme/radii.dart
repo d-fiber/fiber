@@ -29,12 +29,18 @@
 
 import 'package:fiber_app/theme/mobile.dart';
 
-final class AppRadii extends ThemeRadii {
-  const AppRadii();
+final class Radii extends FiberRadii {
+  const Radii();
 
   @override
-  double get medium => 12;
+  double get small => 4;
 
   @override
-  double get large => 20;
+  double get medium => 8;
+
+  @override
+  double get large => 16;
+
+  @override
+  double get full => 999;
 }

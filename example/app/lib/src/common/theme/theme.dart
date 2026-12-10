@@ -36,13 +36,16 @@ import 'interaction.dart';
 import 'radii.dart';
 import 'spacing.dart';
 
-final class AppTheme extends FiberTheme {
-  static const AppColors colors = AppColors();
-  static const AppFonts fonts = AppFonts();
-  static const AppInteraction interaction = AppInteraction();
-  static const AppSpacing spacing = AppSpacing();
-  static const AppRadii radii = AppRadii();
-  static const AppDurations durations = AppDurations();
+final class Theme extends FiberTheme {
+  static const Colors colors = Colors();
+  static const Fonts fonts = Fonts();
+  static const Interaction interaction = Interaction();
+  static const Spacing spacing = Spacing();
+  static const Radii radii = Radii();
+  static const Durations durations = Durations();
 
-  const AppTheme() : super(colors: colors, fonts: fonts, durations: durations);
+  const Theme() : super(colors: colors, fonts: fonts, durations: durations);
+
+  @override
+  ThemeChangeAnimation get themeChangeAnimation => ThemeChangeAnimation.circle;
 }

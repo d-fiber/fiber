@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/fiber_app.dart' hide Colors, Theme;
 
 import '../../../../../gen/app/strings.g.dart';
 import '../../../../common/theme/theme.dart';
@@ -44,13 +44,13 @@ final class TotalTile extends StatelessWidget {
     return ListTile(
       title: Text(
         '${S.tasks.openTotal}: ${Format.currency.format(money: openTotal)}',
-        style: TextStyle(color: AppTheme.colors.accent),
+        style: TextStyle(color: Theme.colors.accent),
       ),
       subtitle: Text('${S.tasks.budget}: ${Format.currency.format(money: budget)}'),
       trailing: isOverBudget
           ? Text(
               S.tasks.overBudget,
-              style: AppTheme.fonts.caption1Strong.copyWith(color: AppTheme.colors.feedback.error),
+              style: Theme.fonts.caption1Strong.copyWith(color: Theme.colors.feedback.error),
             )
           : null,
     );

@@ -72,7 +72,7 @@ fiber:
   family: mobile
 ```
 
-Its theme imports the theme library of that family only: the three libraries give the same names, `FiberTheme`, `ThemeFonts`, `ThemeFont` and `ThemeInteraction`, but the fonts, the targets and the hover colors of other devices. In `lib/`, an import or an export of the library of another family is reported as an error, the URIs of a conditional import too:
+Its theme imports the theme library of that family only: the three libraries give the same names, `FiberTheme`, `FiberFonts`, `ThemeFont` and `FiberInteraction`, but the fonts, the targets and the hover colors of other devices. In `lib/`, an import or an export of the library of another family is reported as an error, the URIs of a conditional import too:
 
 ```dart
 // Reported, in an app made for mobile

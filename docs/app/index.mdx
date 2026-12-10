@@ -16,7 +16,7 @@ These are the platforms and minimum versions of `fiber_services`, whose native c
 ## Usage
 
 ```dart
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/fiber_app.dart' hide Colors, Theme;
 import 'package:services/services.dart';
 
 import 'gen/app/routes.g.dart';
@@ -29,7 +29,7 @@ Future<void> main() async {
 }
 
 FiberApp app() {
-  return FiberApp(router: router(), title: () => S.common.tasks, theme: const AppTheme(), strings: S.delegate);
+  return FiberApp(router: router(), title: () => S.common.tasks, theme: const Theme(), strings: S.delegate);
 }
 ```
 
@@ -270,13 +270,13 @@ NetworkImageView(url: Uri.parse('https://example.com/cover.jpg'), height: 200);
 
 ## Giving the app its look
 
-The `theme` of `FiberApp` holds the colors in the light and the dark mode, the fonts, the interaction, the spaces, the radii and the durations of the app, for its family of devices: its files import `package:fiber_app/theme/mobile.dart`, `desktop.dart` or `web.dart`, which give the same names, `FiberTheme` and its parts, with the values of their devices only. `fiber create` writes it in `app/lib/src/common/theme/`, where every value is a getter: the app overrides the required ones and those it changes, and adds its own as new getters. The app follows the light or dark setting of the system by itself, and plays the change as the theme says, a circle that grows from the last touch by default, and any code reads the values of the current system and mode through the constants of `AppTheme`, with no `BuildContext`:
+The `theme` of `FiberApp` holds the colors in the light and the dark mode, the fonts, the interaction, the spaces, the radii and the durations of the app, for its family of devices: its files import `package:fiber_app/theme/mobile.dart`, `desktop.dart` or `web.dart`, which give the same names, `FiberTheme` and its parts, with the values of their devices only. `fiber create` writes it in `app/lib/src/common/theme/`, where every base value is a getter the app writes out, so that nothing stays hidden in Fiber: the app changes those it wants in place, and adds its own as new getters. The app follows the light or dark setting of the system by itself, and plays the change as the theme says, a circle that grows from the last touch by default, and any code reads the values of the current system and mode through the constants of `Theme`, with no `BuildContext`:
 
 ```dart
-Text(S.home.title, style: AppTheme.fonts.title1.copyWith(color: AppTheme.colors.action.primary));
+Text(S.home.title, style: Theme.fonts.title1.copyWith(color: Theme.colors.action.primary));
 ```
 
-`AppTheme` is declared by the app, in `app/lib/src/common/theme/theme.dart`, so it gives the classes of the app and the values it adds. When the mode changes, `FiberApp` builds every widget again, each keeping its state, so that each reads the new values. See the [theme guide](/app/theme) for the families and what each part requires.
+`Theme` is declared by the app, in `app/lib/src/common/theme/theme.dart`, so it gives the classes of the app and the values it adds; a file that reads it imports `package:fiber_app/fiber_app.dart` with `hide Colors, Theme`, the names of Material. When the mode changes, `FiberApp` builds every widget again, each keeping its state, so that each reads the new values. See the [theme guide](/app/theme) for the names, the families and every base value of each part.
 
 ## Following the system
 

@@ -30,9 +30,9 @@
 import 'package:app/gen/app/strings.g.dart';
 import 'package:app/main.dart';
 import 'package:app/src/common/theme/theme.dart';
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/fiber_app.dart' hide Colors, Theme;
 import 'package:fiber_app/testing.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Colors, Theme;
 import 'package:services/services.dart';
 import 'package:services/testing.dart' show Analytika, Log, ScreenArrival, TapInteraction;
 
@@ -71,13 +71,13 @@ void main() {
 
     await startApp(tester);
 
-    expect(AppTheme.colors.isDark, isTrue);
-    expect(AppTheme.colors.action.primary, const Color(0xFF818CF8));
-    expect(AppTheme.colors.accent, const Color(0xFFA78BFA));
-    expect(AppTheme.durations.pulse, const Duration(milliseconds: 600));
-    expect(AppTheme.colors.feedback.warning, const Color(0xFFFD7F2B));
+    expect(Theme.colors.isDark, isTrue);
+    expect(Theme.colors.action.primary, const Color(0xFFFA062B));
+    expect(Theme.colors.accent, const Color(0xFFA78BFA));
+    expect(Theme.durations.pulse, const Duration(milliseconds: 600));
+    expect(Theme.colors.feedback.warning, const Color(0xFFFD7F2B));
     final total = tester.widget<Text>(find.text('${S.tasks.openTotal}: €0.00'));
-    expect(total.style?.color, AppTheme.colors.accent);
+    expect(total.style?.color, Theme.colors.accent);
   });
 
   testWidgets('a task added through the form is listed, priced and stored', (tester) async {

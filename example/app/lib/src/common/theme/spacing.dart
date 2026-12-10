@@ -29,9 +29,39 @@
 
 import 'package:fiber_app/theme/mobile.dart';
 
-final class AppSpacing extends ThemeSpacing {
-  const AppSpacing();
+final class Spacing extends FiberSpacing {
+  const Spacing();
 
   @override
-  double get pagePadding => 20;
+  double get size0 => 0;
+
+  @override
+  double get size4 => 4;
+
+  @override
+  double get size8 => 8;
+
+  @override
+  double get size12 => 12;
+
+  @override
+  double get size16 => 16;
+
+  @override
+  double get size24 => 24;
+
+  @override
+  double get size32 => 32;
+
+  @override
+  double get size40 => 40;
+
+  @override
+  double get size64 => 64;
+
+  @override
+  double get padding => 10;
+
+  @override
+  double get pagePadding => 16;
 }
