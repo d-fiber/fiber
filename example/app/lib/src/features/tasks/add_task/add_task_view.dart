@@ -30,6 +30,8 @@
 import 'package:fiber_app/fiber_app.dart';
 
 import '../../../../gen/app/strings.g.dart';
+import '../../../../gen/app/widgets.g.dart';
+import '../../../common/theme/theme.dart';
 import 'add_task_provider.dart';
 
 @NavigatorView(name: 'addTask')
@@ -42,7 +44,7 @@ final class AddTaskView extends StatelessWidget {
       create: (_) => AddTaskProvider(),
       builder: (context, provider, _) {
         return Scaffold(
-          appBar: AppBar(title: Text(S.add.title)),
+          appBar: AppBar(title: Text.title3(S.add.title)),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -57,7 +59,7 @@ final class AddTaskView extends StatelessWidget {
                   );
                 },
               ),
-              const SizedBox(height: 16),
+              const Gap.medium(),
               ProviderBuilder<AddTaskProvider>(
                 select: (provider) => [provider.state.costError, provider.currency],
                 builder: (provider) {
@@ -73,10 +75,13 @@ final class AddTaskView extends StatelessWidget {
                   );
                 },
               ),
-              const SizedBox(height: 24),
+              const Gap.large(),
               Tracked(
                 id: const AnalytikaId('save_task'),
-                child: FilledButton(onPressed: () => provider.save(context), child: Text(S.add.save)),
+                child: FilledButton(
+                  onPressed: () => provider.save(context),
+                  child: Text.body1Strong(S.add.save, color: Theme.colors.action.onPrimary),
+                ),
               ),
             ],
           ),

@@ -30,6 +30,8 @@
 import 'package:fiber_app/fiber_app.dart';
 
 import '../../../gen/app/strings.g.dart';
+import '../../../gen/app/widgets.g.dart';
+import '../../common/theme/theme.dart';
 import 'settings_provider.dart';
 import 'widgets/sync_result_tile.dart';
 
@@ -43,13 +45,13 @@ final class SettingsView extends StatelessWidget {
       create: (_) => SettingsProvider(),
       builder: (_, _, _) {
         return Scaffold(
-          appBar: AppBar(title: Text(S.common.settings)),
+          appBar: AppBar(title: Text.title3(S.common.settings)),
           body: ListView(
             children: [
               ProviderBuilder<SettingsProvider>(
                 select: (provider) => provider.state.lastSyncedText,
                 builder: (provider) {
-                  return ListTile(title: Text(provider.state.lastSyncedText));
+                  return ListTile(title: Text.body1(provider.state.lastSyncedText));
                 },
               ),
               ProviderBuilder<SettingsProvider>(
@@ -65,7 +67,10 @@ final class SettingsView extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Tracked(
                       id: const AnalytikaId('sync_now'),
-                      child: FilledButton(onPressed: provider.onSyncNow, child: Text(S.settings.syncNow)),
+                      child: FilledButton(
+                        onPressed: provider.onSyncNow,
+                        child: Text.body1Strong(S.settings.syncNow, color: Theme.colors.action.onPrimary),
+                      ),
                     ),
                   );
                 },
@@ -74,7 +79,7 @@ final class SettingsView extends StatelessWidget {
                 select: (provider) => provider.state.syncOnMeteredNetwork,
                 builder: (provider) {
                   return SwitchListTile(
-                    title: Text(S.settings.syncOnMetered),
+                    title: Text.body1(S.settings.syncOnMetered),
                     value: provider.state.syncOnMeteredNetwork,
                     onChanged: (isAllowed) => provider.setSyncOnMeteredNetwork(isAllowed),
                   );

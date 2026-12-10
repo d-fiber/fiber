@@ -101,10 +101,10 @@ typedef ErrorBuilder = Widget Function(BuildContext context, Object error);
 
 ```dart
 // Reported
-builder: (context, provider, child) => Text(provider.state.title),
+builder: (context, provider, child) => Text.body1(provider.state.title),
 
 // Expected
-builder: (_, provider, _) => Text(provider.state.title),
+builder: (_, provider, _) => Text.body1(provider.state.title),
 ```
 
 ### Classes and enums
@@ -197,7 +197,7 @@ You don't. The Fiber rules hold the architecture of the project, so what they re
 ```dart
 // Reported
 // ignore: fiber_app_lints/use_format
-Text('$total €');
+Text.body1('$total €');
 ```
 
 The codes of Dart itself, as `// ignore: unused_element`, stay. Its quick fix removes the Fiber code from the comment, and the comment when nothing is left in it. Where a rule allows an exception, the code says it: `@ParityIgnore()` on a field, or a function passed as a value for `named_parameters_from_two`.
@@ -222,11 +222,11 @@ A Fiber project reports, as warnings, a constructor call, a declaration or a lis
 ```dart
 // Before
 final gap = 16.0;
-return Padding(padding: EdgeInsets.all(gap), child: Text('Empty'));
+return Padding(padding: EdgeInsets.all(gap), child: Text.body1('Empty'));
 
 // After
 const gap = 16.0;
-return const Padding(padding: EdgeInsets.all(gap), child: Text('Empty'));
+return const Padding(padding: EdgeInsets.all(gap), child: Text.body1('Empty'));
 ```
 
 A `const` value is built once and shared, so two calls with the same arguments give the same instance. A test that needs two distinct instances of a class with a `const` constructor keeps them apart with an `// ignore: prefer_const_constructors_in_immutables` and its reason.

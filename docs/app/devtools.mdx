@@ -154,7 +154,7 @@ Give them a `debugLabel`. It is the name shown in every panel:
 ProviderBuilder<CartViewModel>(
   debugLabel: 'cart badge',
   select: (cart) => cart.state.itemCount,
-  builder: (cart) => Text('${cart.state.itemCount}'),
+  builder: (cart) => Text.body1('${cart.state.itemCount}'),
 ),
 ```
 

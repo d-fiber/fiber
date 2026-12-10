@@ -8,7 +8,7 @@ keep every string of your app in a spreadsheet, one row per string and one
 column per language, and one command writes a class `S` you use like this:
 
 ```dart
-Text(S.common.next) // Next, or Suivant on a phone in French
+Text.body1(S.common.next) // Next, or Suivant on a phone in French
 ```
 
 No ARB files, no `flutter gen-l10n`, and `flutter_localizations` only if you
@@ -94,9 +94,9 @@ Then read your strings:
 ```dart
 import 'package:my_app/gen/app/strings.g.dart';
 
-Text(S.welcome.title);
-Text(S.auth.signIn);
-Text(S.settings.languageHint);
+Text.body1(S.welcome.title);
+Text.body1(S.auth.signIn);
+Text.body1(S.settings.languageHint);
 ```
 
 Run the command again after each change of the CSV, and commit both files.
@@ -155,7 +155,7 @@ once in its `build`, which makes it depend on the language:
 Widget build(BuildContext context) {
   S.of(context);
   return Scaffold(
-    appBar: AppBar(title: Text(S.common.settings)),
+    appBar: AppBar(title: Text.body1(S.common.settings)),
   );
 }
 ```

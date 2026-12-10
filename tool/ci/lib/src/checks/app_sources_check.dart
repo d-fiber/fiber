@@ -34,7 +34,8 @@ import 'package:caleb_ci/src/checks/sources_layout_check.dart';
 /// and no runtime code that imports the tooling.
 ///
 /// A family is what a reader looks for first: `state` for provider, `values`
-/// for format, measure and money, `tooling` for what only runs at build
+/// for format, measure and money, `widgets` for the unstyled widgets the
+/// generated ones of an app build on, `tooling` for what only runs at build
 /// time, such as the builder of the routes and the commands of the assets.
 /// Three levels, such as `values/format/cldr/`, keep every file one glance
 /// away.
@@ -66,6 +67,7 @@ final class AppSourcesCheck extends SourcesLayoutCheck {
     'testing',
     'tooling',
     'values',
+    'widgets',
   ];
 
   @override

@@ -1,0 +1,149 @@
+---
+title: "widgets"
+description: "fiber_app ships unstyled widgets, and the build writes the styled ones of the app from the names of its theme: Text.title1, Gap.medium, Separator.small."
+---
+
+`fiber_app` gives no styled widget of its own. It ships **primitives** with no look, `FiberText`, `FiberGap` and `FiberSeparator`, which take their style from outside, and the build writes the styled widgets of the app from the names of its own theme, into `lib/gen/app/widgets.g.dart`:
+
+```dart
+Column(
+  children: [
+    Text.title1(S.home.title),
+    const Gap.small(),
+    Text.body1(S.home.subtitle, color: Theme.colors.text.secondary),
+    const Separator.large(),
+    Text.caption1(S.home.legal, maxLines: 2, overflow: TextOverflow.ellipsis),
+  ],
+);
+```
+
+## Why the widgets are generated
+
+A design system written by hand lists its styles twice: once in the theme, once as the constructors of its text, and the two drift apart. Here the theme is the only list. Each style of `Fonts` becomes a constructor of `Text`, each space of `Spacing` a constructor of `Gap` and of `Separator`, with the same name:
+
+| The theme of the app | The widget the build writes |
+| --- | --- |
+| `TextStyle get title1` in `Fonts` | `Text.title1('…')` |
+| `TextStyle get price` in `Fonts` | `Text.price('…')` |
+| `double get medium` in `Spacing` | `Gap.medium()` and `Separator.medium()` |
+| `double get card` in `Spacing` | `Gap.card()` and `Separator.card()` |
+
+A screen never writes a size or a font: it names a step of the theme. Change `title1` in `fonts.dart` and every `Text.title1` follows; rename it and the compiler points at every screen that still says `title1`.
+
+## How a font becomes `Text.title1`
+
+`fiber build`, `dart run fiber_app:build` in the app, reads `lib/src/common/theme/theme.dart` with the analyzer, finds the `Theme` that extends `FiberTheme`, and the class of each of its parts. It writes one constructor for each public getter that gives a `TextStyle` in the fonts, those Fiber asks for, `body1`, included, and one for each `double` of the spacing:
+
+```dart
+// lib/src/common/theme/fonts.dart
+final class Fonts extends FiberFonts {
+  const Fonts();
+
+  @override
+  ThemeFontFamily get family => FontFamily.inter;
+
+  @override
+  TextStyle get body1 => styleOf(const ThemeFont(size: 18, weight: FontWeight.w500, height: 24 / 18));
+
+  TextStyle get title1 => styleOf(const ThemeFont(size: 28, weight: FontWeight.w700, height: 33 / 28));
+}
+```
+
+```dart
+// lib/gen/app/widgets.g.dart, written by the build
+final class Text extends StatelessWidget {
+  // data, color, textAlign, overflow, maxLines, decoration, maxLength, readMore, readMoreColor.
+
+  /// A text in `Theme.fonts.title1`.
+  const Text.title1(this.data, {super.key, this.color, this.textAlign, this.overflow, /* … */}) : _style = _fontTitle1;
+
+  @override
+  Widget build(BuildContext context) => FiberText(
+    data,
+    style: _style(),
+    color: color ?? Theme.colors.text.primary,
+    // …
+    readMoreColor: readMoreColor ?? Theme.colors.action.link,
+  );
+}
+
+TextStyle _fontTitle1() => Theme.fonts.title1;
+```
+
+Every constructor is `const`. The widget reads the theme as it builds, so a text follows the light and the dark mode, and a value changed under a hot reload shows at once. The doc comment of a getter, in the app or in Fiber, becomes the doc comment of its constructor.
+
+In `fiber watch`, `dart run fiber_app:watch`, the build writes the file again each time a file of the theme changes: add a style to `fonts.dart`, save, and `Text.price` exists.
+
+## Text
+
+`Text` writes its text in its style, in `Theme.colors.text.primary` unless `color` says otherwise. It takes the options of a text of Flutter, and two of its own:
+
+| Parameter | What it does |
+| --- | --- |
+| `color` | The color of the text, `Theme.colors.text.primary` by default. |
+| `textAlign`, `overflow`, `maxLines`, `decoration` | As in Flutter. |
+| `maxLength` | The most characters shown, counted as the user sees them, so an emoji is never cut in half. |
+| `readMore` | How a long text opens on a tap instead of being cut. |
+| `readMoreColor` | The color of the button of `readMore`, `Theme.colors.action.link` by default, or `Theme.colors.action.primary` when the action colors have no `link`. |
+
+A long text opens with a `FiberReadMore`, whose words come from the strings of the app:
+
+```dart
+// The last lines fade out, with "Read more" under them.
+Text.body1(store.description, readMore: FiberReadMore.fade(more: S.common.readMore, maxLines: 4));
+
+// The last line ends with "… Read more", and "Read less" once open.
+Text.body1(store.description, readMore: FiberReadMore.inline(more: S.common.readMore, less: S.common.readLess));
+```
+
+A text that fits shows as it is, with no button. `FiberReadMore.fade` takes an `alignment` for its button and a `button` that replaces its words by a widget of the app.
+
+## Gap
+
+`Gap` is an empty space of a step of the spacing, down a column, or along a row with `axis: Axis.horizontal`. It takes room along its axis only, so it never widens the column it spaces:
+
+```dart
+Row(children: [icon, const Gap.tiny(axis: Axis.horizontal), label]);
+```
+
+## Separator
+
+`Separator` is a thin line with a space of the spacing on each side, so `Separator.large()` sits `large` away from what is above and under it, like the separators named by their size in a design system. Its color is `Theme.colors.outline.separator`; a theme without it makes `color` required. It takes `thickness`, 1 by default, `indent` and `endIndent`, and `axis: Axis.horizontal` for a line down a row:
+
+```dart
+Column(children: [identityFields, const Separator.large(), passwordFields]);
+```
+
+The constructors come from the spacing rather than from the colors: the space around a line is what changes from one screen to the next, while its color is almost always the one separator color of the theme, which `color` still overrides.
+
+## Adding a value
+
+Add a getter to the part, then build:
+
+```dart
+final class Spacing extends FiberSpacing {
+  const Spacing();
+
+  // none to massive.
+
+  double get card => 20;
+}
+```
+
+```sh
+fiber build
+```
+
+`Gap.card()` and `Separator.card()` now exist. A getter removed takes its constructors with it, and the compiler lists the screens that used them. A value of the app is a plain getter, with no `@override`; only the values Fiber reads itself are `@override` (see [theme](/app/theme#fiber-asks-for-the-values-it-reads-the-rest-is-the-apps)).
+
+## The primitives
+
+The primitives are there for what the theme has no name for. They take every value as an argument:
+
+```dart
+FiberText(S.cart.total, style: Theme.fonts.body1.copyWith(fontSize: 40), color: Theme.colors.action.primary);
+FiberGap(Theme.spacing.card * 2);
+FiberSeparator(color: Theme.colors.feedback.error, thickness: 2, space: Theme.spacing.small);
+```
+
+`fiber_app.dart` does not export the `Text` of Flutter: a screen writes the `Text` of the app, so that the two never meet in one file. Widgets of your own that compose these, such as a card with a title and a separator, live in the `widgets/` folder of their feature.

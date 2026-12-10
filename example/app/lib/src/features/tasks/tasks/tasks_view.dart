@@ -30,6 +30,7 @@
 import 'package:fiber_app/fiber_app.dart';
 
 import '../../../../gen/app/strings.g.dart';
+import '../../../../gen/app/widgets.g.dart';
 import 'tasks_provider.dart';
 import 'widgets/task_list.dart';
 import 'widgets/total_tile.dart';
@@ -45,7 +46,7 @@ final class TasksView extends StatelessWidget {
       builder: (context, provider, _) {
         return Scaffold(
           appBar: AppBar(
-            title: Text(S.common.tasks),
+            title: Text.title3(S.common.tasks),
             actions: [
               Tracked(
                 id: TasksAction.openSettings.analytikaId,
@@ -73,7 +74,7 @@ final class TasksView extends StatelessWidget {
                 select: (provider) => provider.state.showDone,
                 builder: (provider) {
                   return SwitchListTile(
-                    title: Text(S.tasks.showDone),
+                    title: Text.body1(S.tasks.showDone),
                     value: provider.state.showDone,
                     onChanged: (isShown) => provider.setShowDone(isShown),
                   );

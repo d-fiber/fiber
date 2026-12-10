@@ -8,19 +8,20 @@ The theme of `fiber_app` gathers the look of an app in one class: its colors in 
 ```dart
 FiberApp(router: router(), title: () => S.app.title, theme: const Theme(), strings: S.delegate);
 
-Text(S.home.title, style: Theme.fonts.title1.copyWith(color: Theme.colors.text.primary));
+Text.title1(S.home.title);
+Padding(padding: EdgeInsets.all(Theme.spacing.pagePadding), child: content);
 ```
 
-`fiber create` writes the theme of a new project in `app/lib/src/common/theme/`, one file per part, with every base value written out: change the values there. The seven files stay there, under these names: the lint `theme_files_in_common_theme` and `fiber doctor` report any of them missing (see [lints](/app/lints)).
+`fiber create` writes the theme of a new project in `app/lib/src/common/theme/`, one file per part, with a full set of values written out: change, rename, add or remove them there. The build turns the names of the fonts and of the spaces into the `Text`, `Gap` and `Separator` of the app (see [widgets](/app/widgets)). The seven files stay there, under these names: the lint `theme_files_in_common_theme` and `fiber doctor` report any of them missing (see [lints](/app/lints)).
 
 ## The names
 
-The app names its theme after what it is, with no prefix: `Theme`, `Colors`, `ActionColors`, `BackgroundColors`, `TextColors`, `FeedbackColors`, `OutlineColors`, `ShadowColors`, `SurfaceColors`, `NavigationColors`, `Fonts`, `Interaction`, `Spacing`, `Radii` and `Durations`. Each extends the class of Fiber of the same role, whose name starts with `Fiber`:
+The app names its theme after what it is, with no prefix: `Theme`, `Colors`, `ActionColors`, `BackgroundColors`, `TextColors`, `FeedbackColors`, `OutlineColors`, `ShadowColors`, `SurfaceColors`, `NavigationColors`, `Fonts`, `Interaction`, `Spacing`, `Radii` and `Durations`. Each part extends the class of Fiber of the same role, whose name starts with `Fiber`; the families of colors Fiber reads nothing from, such as `OutlineColors`, are plain classes of the app:
 
 | Part | Class of the app | Class of Fiber | File |
 | --- | --- | --- | --- |
 | The theme | `Theme` | `FiberTheme` | `theme.dart` |
-| The colors | `Colors` and its eight families, such as `ActionColors` | `FiberColors`, `FiberActionColors`… | `colors.dart` |
+| The colors | `Colors` and its eight families, such as `ActionColors` | `FiberColors`, `FiberActionColors`, `FiberBackgroundColors`, `FiberTextColors` | `colors.dart` |
 | The fonts | `Fonts` | `FiberFonts` | `fonts.dart` |
 | The interaction | `Interaction` | `FiberInteraction` | `interaction.dart` |
 | The spaces | `Spacing` | `FiberSpacing` | `spacing.dart` |
@@ -50,24 +51,27 @@ fiber:
 
 The lint `theme_of_project_family` reads it and reports an import of the library of another family (see [lints](/app/lints)), and `fiber doctor` fails when the family is missing. See [fiber_cli](/tooling/cli#creating-a-project).
 
-## Every base value is written by the app
+## Fiber asks for the values it reads, the rest is the app's
 
-Fiber keeps no hidden default. Every base value of the theme is an abstract getter: the compiler refuses a class of the app until it writes all of them. So every base value of an app sits in its own files, in plain sight, and `fiber create` writes each with the values of the standard theme, and nothing else:
+Fiber keeps no hidden default, and asks for no value it does not use. A value Fiber reads itself is an abstract getter: the compiler refuses a class of the app until it writes it, with `@override`. Every other value is a plain getter of the app, which it renames, removes or adds to as it likes:
 
-| File | Base values | Count |
+| File | Values Fiber asks for (`@override`) | Values of the app that `fiber create` writes |
 | --- | --- | --- |
-| `colors.dart` | the eight families, and their 22 colors and the `highlight` of `action` | 31 |
-| `fonts.dart` | `family` and every style of the scale of the family | 14 on mobile, 15 on desktop, 17 on the web |
-| `interaction.dart` | `scrollbarThickness`, `pressed`, `hovered` and `focused` | 4 |
-| `spacing.dart` | `none` to `massive`, `padding` and `pagePadding` | 11 |
-| `radii.dart` | `small`, `medium`, `large` and `full` | 4 |
-| `durations.dart` | `instant` to `slowest` and `themeChange` | 9 |
-| `theme.dart` | `themeChangeAnimation` | 1 |
+| `colors.dart` | `action`, `background` and `text`, each with its `primary` | the other five families and their colors, `onPrimary`, `link`, `highlight`, `secondary`… |
+| `fonts.dart` | `family` and `body1` | every other style of the scale of the family |
+| `interaction.dart` | `scrollbarThickness`, `pressed`, `hovered` and `focused` | none |
+| `spacing.dart` | none | `none` to `massive`, `padding` and `pagePadding` |
+| `radii.dart` | none | `small`, `medium`, `large` and `full` |
+| `durations.dart` | `themeChange` | `instant` to `slowest` |
+| `theme.dart` | `themeChangeAnimation` | none |
 
-From there, the app does two things:
+So every value of an app sits in its own files, in plain sight, and `fiber create` writes a full set with the values of the standard theme. From there, the app:
 
-- it **changes** a value where it is written, such as the brand in `ActionColors` or `pagePadding` in `Spacing`;
-- it **adds** a value of its own as a new getter of its class, read like the others, such as an `accent` in `Colors` or a `pulse` in `Durations`, as the examples below show. `fiber create` writes none: a new app starts with the base values only.
+- **changes** a value where it is written, such as the brand in `ActionColors` or `pagePadding` in `Spacing`;
+- **adds** a value of its own as a new getter of its class, read like the others, such as an `accent` in `Colors` or a `card` in `Spacing`;
+- **renames** or **removes** a value Fiber does not ask for, such as `caption2` or `massive`. The compiler then points at every screen that still reads the old name.
+
+A style of the fonts and a space of the spacing are more than a value: the build writes one constructor of `Text` for each style and one of `Gap` and of `Separator` for each space, so `TextStyle get price` in `Fonts` gives `Text.price(...)` at the next build (see [widgets](/app/widgets)).
 
 `theme.dart` declares `Theme`, which holds each part as a constant, and gives all six of them to `super`, the same way, so that the theme `FiberApp` holds is the whole theme of the app, with no part left aside:
 
@@ -108,7 +112,7 @@ The constants are typed with the classes of the app, so the values it adds read 
 
 | Part | What `FiberApp` does with it |
 | --- | --- |
-| `colors` | Paints the primary background behind every page, writes the texts in the primary text color, and seeds the Material theme with the primary action color. |
+| `colors` | Paints `background.primary` behind every page, writes the texts in `text.primary`, and seeds the Material theme with `action.primary`. |
 | `fonts` | Writes every text that gives no style in `body1`. |
 | `interaction` | Draws the scrollbars of a computer at `scrollbarThickness`, and gives the Material widgets `pressed`, `hovered` and `focused` (see [Material widgets](#material-widgets)). |
 | `spacing` | Nothing: only the screens read it. |
@@ -117,7 +121,7 @@ The constants are typed with the classes of the app, so the values it adds read 
 
 ### Colors
 
-The colors come in eight families, each a class: `action`, the brand of the app, `background`, `text`, `feedback`, `outline`, `shadow`, `surface` and `navigation`. `Colors` gives each family with a class of the app, and each of those writes all its colors.
+`fiber create` writes eight families, each a class: `action`, the brand of the app, `background`, `text`, `feedback`, `outline`, `shadow`, `surface` and `navigation`. Fiber asks for the first three, each with its `primary`; the other families, and the other colors of the first three, are the app's own.
 
 A color is the `color` of a constant `ThemeColor`, a color in the light mode and its counterpart in the dark mode. `.color` gives the one of the mode on screen:
 
@@ -134,7 +138,12 @@ final class Colors extends FiberColors {
   @override
   BackgroundColors get background => const BackgroundColors();
 
-  // text, feedback, outline, shadow, surface and navigation, the same way.
+  @override
+  TextColors get text => const TextColors();
+
+  OutlineColors get outline => const OutlineColors();
+
+  // feedback, shadow, surface and navigation, the same way.
 
   Color get accent => const ThemeColor(light: Color(0xFF7C3AED), dark: Color(0xFFA78BFA)).color;
 }
@@ -145,14 +154,19 @@ final class ActionColors extends FiberActionColors {
   @override
   Color get primary => const ThemeColor(light: Color(0xFFFA062B), dark: Color(0xFFFA062B)).color;
 
-  @override
   Color get onPrimary => const ThemeColor(light: Color(0xFFFFFFFF), dark: Color(0xFFFFFFFF)).color;
 
-  @override
   Color get link => const ThemeColor(light: Color(0xFF1680D1), dark: Color(0xFF1680D1)).color;
 
-  @override
   Color get highlight => primary.withAlpha(125);
+}
+
+final class OutlineColors {
+  const OutlineColors();
+
+  Color get border => const ThemeColor(light: Color(0xFFDCDEDE), dark: Color(0xFF333333)).color;
+
+  Color get separator => const ThemeColor(light: Color(0x6696969C), dark: Color(0xFF2B303B)).color;
 }
 ```
 
@@ -190,7 +204,7 @@ The screens read plain `Color`s, never a `ThemeColor`: `Theme.colors.accent` goe
 
 ### Fonts
 
-The fonts give `family` and each style of text of the scale of the family. The family is typed: no font is named by a text, where a typo would show the font of the system with no error. A style is the `styleOf` a constant `ThemeFont`, a size, a weight, a line height, a letter spacing and, for one style only, another `family`, which `styleOf` writes in the family of the theme:
+The fonts give `family`, `body1`, which Fiber asks for, and each other style of text of the scale of the family, the app's own. The family is typed: no font is named by a text, where a typo would show the font of the system with no error. A style is the `styleOf` a constant `ThemeFont`, a size, a weight, a line height, a letter spacing and, for one style only, another `family`, which `styleOf` writes in the family of the theme:
 
 ```dart
 import 'package:fiber_app/fiber_app.dart';
@@ -203,6 +217,9 @@ final class Fonts extends FiberFonts {
   ThemeFontFamily get family => FontFamily.inter;
 
   @override
+  TextStyle get body1 =>
+      styleOf(const ThemeFont(size: 18, weight: FontWeight.w500, height: 24 / 18, letterSpacing: -0.5));
+
   TextStyle get display =>
       styleOf(const ThemeFont(size: 48, weight: FontWeight.w800, height: 56 / 48, letterSpacing: -0.48));
 
@@ -212,7 +229,7 @@ final class Fonts extends FiberFonts {
 }
 ```
 
-Each family has its own scale, which `fiber create` writes, size over line height:
+Each family has its own scale, which `fiber create` writes, size over line height. Each style becomes a constructor of the `Text` of the app, such as `Text.title1`:
 
 | Style | Mobile | Desktop | Web |
 | --- | --- | --- | --- |
@@ -286,7 +303,7 @@ final class Interaction extends FiberInteraction {
 
 ### Spaces, radii and durations
 
-They are the same in every family. `fiber create` writes these values:
+They are the same in every family. Fiber reads none of them but `themeChange`: they are the app's own, and `fiber create` writes these values. Each space also becomes a constructor of `Gap` and of `Separator`, such as `Gap.medium()`:
 
 | Part | Values |
 | --- | --- |
@@ -300,7 +317,6 @@ The names of the spaces and the durations describe a step of the scale, not a nu
 final class Durations extends FiberDurations {
   const Durations();
 
-  @override
   Duration get instant => const Duration(milliseconds: 50);
 
   // fastest to slowest, the same way.
@@ -337,11 +353,11 @@ The fonts need nothing per system: the app writes each style once, and it is the
 Container(
   padding: EdgeInsets.all(Theme.spacing.pagePadding),
   color: Theme.colors.background.secondary,
-  child: Text(S.home.title, style: Theme.fonts.largeTitle),
+  child: Text.largeTitle(S.home.title),
 );
 ```
 
-`Theme.fonts` holds every style of the scale of the family, such as `body2` in a mobile app or `title1Strong` in a desktop one. `Theme.interaction.minTarget` is the target Fiber works out for the current system, and `Theme.colors.isDark` and `Theme.colors.brightness` the current mode. The texts of the app use `fonts.body1` in the primary text color by default, and the pages are drawn on the primary background.
+`Theme.fonts` holds every style the app writes, such as `body2` in a mobile app or `title1Strong` in a desktop one, and the `Text` of the app one constructor for each. `Theme.interaction.minTarget` is the target Fiber works out for the current system, and `Theme.colors.isDark` and `Theme.colors.brightness` the current mode. A text that names no style uses `fonts.body1` in the primary text color, and the pages are drawn on the primary background.
 
 Outside a `FiberApp`, in a unit test for example, the theme shows in the light mode, on the system the test runs on.
 

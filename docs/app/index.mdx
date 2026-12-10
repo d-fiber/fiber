@@ -151,7 +151,7 @@ final class CounterView extends StatelessWidget {
           body: ProviderBuilder<CounterProvider>(
             select: (provider) => provider.state.value,
             builder: (provider) {
-              return Text(Format.number.integer(provider.state.value));
+              return Text.body1(Format.number.integer(provider.state.value));
             },
           ),
           floatingActionButton: FloatingActionButton(
@@ -182,7 +182,7 @@ context.navigator.shop.product(id: const ProductId('42'), tab: 2);
 You write the texts in a CSV file, one column per language, and `dart run fiber_app:strings lib/src/common/strings/strings.csv` turns it into typed getters:
 
 ```dart
-Text(S.common.next); // Next, or Suivant on a phone in French
+Text.body1(S.common.next); // Next, or Suivant on a phone in French
 ```
 
 Give `S.delegate` to the `strings` of `FiberApp`, as in [Usage](#usage): the app shows the language of the device among those of the CSV file, follows it when it changes, and `Format` and `Currency.current` follow the language the app shows. The [strings guide](/app/strings) covers the CSV file, how the user picks a language, and the commands that find unused and repeated texts. [example/strings](https://github.com/d-fiber/fiber_flutter/blob/main/fiber/app/example/strings/lib/main.dart) has no platform folders: run `flutter create --empty .` there before `flutter run`.
@@ -270,13 +270,13 @@ NetworkImageView(url: Uri.parse('https://example.com/cover.jpg'), height: 200);
 
 ## Giving the app its look
 
-The `theme` of `FiberApp` holds the colors in the light and the dark mode, the fonts, the interaction, the spaces, the radii and the durations of the app, for its family of devices: its files import `package:fiber_app/theme/mobile.dart`, `desktop.dart` or `web.dart`, which give the same names, `FiberTheme` and its parts, with the values of their devices only. `fiber create` writes it in `app/lib/src/common/theme/`, where every base value is a getter the app writes out, so that nothing stays hidden in Fiber: the app changes those it wants in place, and adds its own as new getters. The app follows the light or dark setting of the system by itself, and plays the change as the theme says, a circle that grows from the last touch by default, and any code reads the values of the current system and mode through the constants of `Theme`, with no `BuildContext`:
+The `theme` of `FiberApp` holds the colors in the light and the dark mode, the fonts, the interaction, the spaces, the radii and the durations of the app, for its family of devices: its files import `package:fiber_app/theme/mobile.dart`, `desktop.dart` or `web.dart`, which give the same names, `FiberTheme` and its parts, with the values of their devices only. `fiber create` writes it in `app/lib/src/common/theme/`, where every value is a getter the app writes out, so that nothing stays hidden in Fiber: Fiber asks only for the few it reads itself, and the app changes, renames, removes or adds the others in place. The build turns the styles of its fonts and its spaces into its own `Text`, `Gap` and `Separator`, such as `Text.title1` and `Gap.medium()` (see [widgets](/app/widgets)). The app follows the light or dark setting of the system by itself, and plays the change as the theme says, a circle that grows from the last touch by default, and any code reads the values of the current system and mode through the constants of `Theme`, with no `BuildContext`:
 
 ```dart
-Text(S.home.title, style: Theme.fonts.title1.copyWith(color: Theme.colors.action.primary));
+Text.title1(S.home.title, color: Theme.colors.action.primary);
 ```
 
-`Theme` is declared by the app, in `app/lib/src/common/theme/theme.dart`, so it gives the classes of the app and the values it adds. When the mode changes, `FiberApp` builds every widget again, each keeping its state, so that each reads the new values. See the [theme guide](/app/theme) for the names, the families and every base value of each part.
+`Theme` is declared by the app, in `app/lib/src/common/theme/theme.dart`, so it gives the classes of the app and the values it adds. When the mode changes, `FiberApp` builds every widget again, each keeping its state, so that each reads the new values. See the [theme guide](/app/theme) for the names, the families and the values of each part.
 
 ## Following the system
 

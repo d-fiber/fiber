@@ -30,6 +30,7 @@
 import 'package:fiber_app/fiber_app.dart';
 
 import '../../../../../gen/app/strings.g.dart';
+import '../../../../../gen/app/widgets.g.dart';
 import '../../../../common/theme/theme.dart';
 
 final class TotalTile extends StatelessWidget {
@@ -42,14 +43,15 @@ final class TotalTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      title: Text(
+      title: Text.body1(
         '${S.tasks.openTotal}: ${Format.currency.format(money: openTotal)}',
-        style: TextStyle(color: Theme.colors.action.primary),
+        color: Theme.colors.action.primary,
       ),
-      subtitle: Text('${S.tasks.budget}: ${Format.currency.format(money: budget)}'),
-      trailing: isOverBudget
-          ? Text(S.tasks.overBudget, style: Theme.fonts.caption1Strong.copyWith(color: Theme.colors.feedback.error))
-          : null,
+      subtitle: Text.caption1(
+        '${S.tasks.budget}: ${Format.currency.format(money: budget)}',
+        color: Theme.colors.text.secondary,
+      ),
+      trailing: isOverBudget ? Text.caption1Strong(S.tasks.overBudget, color: Theme.colors.feedback.error) : null,
     );
   }
 }

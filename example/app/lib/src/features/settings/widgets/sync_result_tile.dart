@@ -31,6 +31,7 @@ import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
 import '../../../../gen/app/strings.g.dart';
+import '../../../../gen/app/widgets.g.dart';
 
 final class SyncResultTile extends StatelessWidget {
   final SyncResult? result;
@@ -41,8 +42,8 @@ final class SyncResultTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (result) {
       null => const SizedBox.shrink(),
-      SyncDone(:final sentTasks) => ListTile(title: Text('${S.settings.sent}: $sentTasks')),
-      SyncSkipped(:final reason) => ListTile(title: Text(_skippedText(reason))),
+      SyncDone(:final sentTasks) => ListTile(title: Text.body1('${S.settings.sent}: $sentTasks')),
+      SyncSkipped(:final reason) => ListTile(title: Text.body1(_skippedText(reason))),
     };
   }
 

@@ -31,7 +31,9 @@ import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
 import '../../../../../gen/app/strings.g.dart';
+import '../../../../../gen/app/widgets.g.dart';
 import '../../../../common/extensions/cost_money.dart';
+import '../../../../common/theme/theme.dart';
 
 final class TaskTile extends StatelessWidget {
   final Task task;
@@ -46,8 +48,8 @@ final class TaskTile extends StatelessWidget {
       controlAffinity: ListTileControlAffinity.leading,
       value: task.isDone,
       onChanged: (_) => onToggle(),
-      title: Text(task.title),
-      subtitle: Text(Format.currency.format(money: task.cost.toMoney())),
+      title: Text.body1(task.title),
+      subtitle: Text.caption1(Format.currency.format(money: task.cost.toMoney()), color: Theme.colors.text.secondary),
       secondary: IconButton(tooltip: S.tasks.remove, onPressed: onRemove, icon: const Icon(Icons.delete_outline)),
     );
   }

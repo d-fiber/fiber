@@ -27,7 +27,7 @@ final class PayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Tracked(
     id: ShopIds.pay,
-    child: FilledButton(onPressed: onPay, child: const Text('Pay')),
+    child: FilledButton(onPressed: onPay, child: const Text.body1('Pay')),
   );
 }
 ```
@@ -80,7 +80,7 @@ TrackedForm(
             TrackedForm.submitted(context);
             signUp();
           },
-          child: const Text('Sign up'),
+          child: const Text.body1('Sign up'),
         ),
       ),
     ],

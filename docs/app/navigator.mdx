@@ -178,7 +178,7 @@ final added = await context.navigator.shop.product<bool>(
 );
 if (context.mounted && added == true) {
   ScaffoldMessenger.of(context)
-      .showSnackBar(const SnackBar(content: Text('Added to the cart')));
+      .showSnackBar(const SnackBar(content: Text.body1('Added to the cart')));
 }
 
 // In ProductView:

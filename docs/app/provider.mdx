@@ -143,11 +143,11 @@ final class CounterView extends StatelessWidget {
       create: (_) => CounterProvider(),
       // Built once: notifyListeners() never rebuilds the Scaffold.
       builder: (context, provider, child) => Scaffold(
-        appBar: AppBar(title: const Text('Counter')),
+        appBar: AppBar(title: const Text.body1('Counter')),
         body: Center(
           child: ProviderBuilder<CounterProvider>(
             select: (p) => p.state.value,
-            builder: (p) => Text('${p.state.value}'),
+            builder: (p) => Text.body1('${p.state.value}'),
           ),
         ),
         floatingActionButton: FloatingActionButton(
@@ -181,13 +181,13 @@ rebuilds its `builder` when that view model notifies:
 ```dart
 // Rebuilds on every notifyListeners():
 ProviderBuilder<CounterProvider>(
-  builder: (p) => Text(p.state.title),
+  builder: (p) => Text.body1(p.state.title),
 )
 
 // Rebuilds only when the title changes:
 ProviderBuilder<CounterProvider>(
   select: (p) => p.state.title,
-  builder: (p) => Text(p.state.title),
+  builder: (p) => Text.body1(p.state.title),
 )
 ```
 
@@ -255,7 +255,7 @@ ProviderBuilder<ProviderTodo>(
       select: (p) => [p.state.todos[i].title, p.state.todos[i].done],
       builder: (p) => CheckboxListTile(
         value: p.state.todos[i].done,
-        title: Text(p.state.todos[i].title),
+        title: Text.body1(p.state.todos[i].title),
         onChanged: (_) => p.toggle(i),
       ),
     ),
@@ -324,12 +324,12 @@ ProviderMulti2(
     appBar: AppBar(
       title: ProviderBuilder<ProviderUser>(
         select: (p) => p.state.name,
-        builder: (p) => Text('Hello ${p.state.name}'),
+        builder: (p) => Text.body1('Hello ${p.state.name}'),
       ),
     ),
     body: ProviderBuilder<ProviderServer>(
       select: (p) => p.state.status,
-      builder: (p) => Text('Server: ${p.state.status.name}'),
+      builder: (p) => Text.body1('Server: ${p.state.status.name}'),
     ),
   ),
 )
@@ -542,7 +542,7 @@ Give a builder a `debugLabel` to see a readable name in the reports:
 ProviderBuilder<CartViewModel>(
   debugLabel: 'total',
   select: (provider) => provider.state.total,
-  builder: (provider) => Text('${provider.state.total}'),
+  builder: (provider) => Text.body1('${provider.state.total}'),
 )
 ```
 

@@ -112,6 +112,10 @@
           "href": "/app/theme"
         },
         {
+          "title": "widgets",
+          "href": "/app/widgets"
+        },
+        {
           "title": "widgets_app",
           "href": "/app/widgets-app"
         },

@@ -32,6 +32,7 @@ import 'package:services/services.dart';
 
 import '../../../../../gen/app/assets.g.dart';
 import '../../../../../gen/app/strings.g.dart';
+import '../../../../../gen/app/widgets.g.dart';
 import 'task_tile.dart';
 
 final class TaskList extends StatelessWidget {
@@ -47,7 +48,7 @@ final class TaskList extends StatelessWidget {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: [Assets.images.emptyTasks.image(height: 96), const SizedBox(height: 16), Text(S.tasks.empty)],
+          children: [Assets.images.emptyTasks.image(height: 96), const Gap.medium(), Text.body1(S.tasks.empty)],
         ),
       );
     }

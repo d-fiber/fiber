@@ -34,7 +34,7 @@ To silence one line, prefix the rule with the name of the plugin:
 
 ```dart
 // ignore: fiber_app_lints/stale_provider_read
-Text('Opened with ${provider.state.messages.length} messages'),
+Text.body1('Opened with ${provider.state.messages.length} messages'),
 ```
 
 ## Rules
@@ -135,11 +135,11 @@ A text shown to the user comes from `lib/src/common/strings/strings.csv`, throug
 
 ```dart
 // Reported
-Text('Tasks')
+Text.body1('Tasks')
 InputDecoration(hintText: 'Search')
 
 // Expected
-Text(S.tasks.title)
+Text.body1(S.tasks.title)
 InputDecoration(hintText: S.tasks.search)
 ```
 
@@ -221,14 +221,14 @@ A price, a date, a duration or a decimal number is written with `Format`, which 
 
 ```dart
 // Reported
-Text('${price.amount} €')
-Text('${date.day}/${date.month}')
-Text(ratio.toStringAsFixed(2))
+Text.body1('${price.amount} €')
+Text.body1('${date.day}/${date.month}')
+Text.body1(ratio.toStringAsFixed(2))
 
 // Expected
-Text(Format.currency.format(money: price))
-Text(Format.date.dayMonth(date))
-Text(Format.number.decimal(value: ratio, digits: 2))
+Text.body1(Format.currency.format(money: price))
+Text.body1(Format.date.dayMonth(date))
+Text.body1(Format.number.decimal(value: ratio, digits: 2))
 ```
 
 A `toString()` or a `toStringAsPrecision` of such a value is reported as well, such as `date.toString()` or `'${date.day.toString().padLeft(2, '0')}'`.
@@ -339,7 +339,7 @@ What a tool or a person reads as an instruction stays too: `// ignore:` and `// 
 
 ```dart
 // ignore: fiber_app_lints/stale_provider_read
-appBar: AppBar(title: Text(provider.state.title)),
+appBar: AppBar(title: Text.body1(provider.state.title)),
 
 // TODO: read the total from the services
 //   once they give it.
@@ -499,7 +499,7 @@ final class CounterView extends StatelessWidget {
           body: ProviderBuilder<CounterProvider>(
             select: (counter) => counter.state.count,
             builder: (counter) {
-              return Text('${counter.state.count}');
+              return Text.body1('${counter.state.count}');
             },
           ),
           floatingActionButton: IncrementButton(onPressed: provider.increment),
@@ -575,7 +575,7 @@ ProviderMulti2(
   builder: (context, provider1, provider2) =>
       Column(
         children: [
-          Text('Restarts: ${provider1.state.restarts}'), // never updates
+          Text.body1('Restarts: ${provider1.state.restarts}'), // never updates
         ],
       ),
 );
@@ -586,7 +586,7 @@ Good: read it inside a `ProviderBuilder`, which follows the notifier.
 ```dart
 ProviderBuilder<ProviderServer>(
   select: (p) => p.state.restarts,
-  builder: (p) => Text('Restarts: ${p.state.restarts}'),
+  builder: (p) => Text.body1('Restarts: ${p.state.restarts}'),
 ),
 ```
 
@@ -609,7 +609,7 @@ ProviderBuilder<ChatViewModel>(
   select: (p) => p.state.isSending,
   builder: (p) => ElevatedButton(
     onPressed: p.state.isSending ? null : p.send,
-    child: Text('Send to ${p.filter}'), // p.filter is not selected
+    child: Text.body1('Send to ${p.filter}'), // p.filter is not selected
   ),
 ),
 ```
@@ -621,7 +621,7 @@ ProviderBuilder<ChatViewModel>(
   select: (p) => [p.state.isSending, p.filter],
   builder: (p) => ElevatedButton(
     onPressed: p.state.isSending ? null : p.send,
-    child: Text('Send to ${p.filter}'),
+    child: Text.body1('Send to ${p.filter}'),
   ),
 ),
 ```
@@ -644,7 +644,7 @@ Bad:
 ```dart
 ProviderBuilder<ProviderServer>(
   select: (p) => p.state.owner, // the same Owner instance after rename()
-  builder: (p) => Text(p.state.owner.name),
+  builder: (p) => Text.body1(p.state.owner.name),
 ),
 ```
 
@@ -658,7 +658,7 @@ sets and maps are copied and compared by content.
 ```dart
 ProviderBuilder<ProviderServer>(
   select: (p) => p.state.owner.name,
-  builder: (p) => Text(p.state.owner.name),
+  builder: (p) => Text.body1(p.state.owner.name),
 ),
 ```
 
@@ -680,7 +680,7 @@ is an info, a suggestion rather than a bug.
 Bad:
 
 ```dart
-ProviderBuilder<ChatViewModel>(builder: (p) => Text(p.error ?? '')),
+ProviderBuilder<ChatViewModel>(builder: (p) => Text.body1(p.error ?? '')),
 ```
 
 Good:
@@ -688,7 +688,7 @@ Good:
 ```dart
 ProviderBuilder<ChatViewModel>(
   select: (p) => p.error,
-  builder: (p) => Text(p.error ?? ''),
+  builder: (p) => Text.body1(p.error ?? ''),
 ),
 ```
 
@@ -707,13 +707,13 @@ Provider\<ChangeNotifier> found".
 Bad:
 
 ```dart
-ProviderBuilder(builder: (p) => Text('$p')),
+ProviderBuilder(builder: (p) => Text.body1('$p')),
 ```
 
 Good:
 
 ```dart
-ProviderBuilder<ProviderCounter>(builder: (p) => Text('${p.count}')),
+ProviderBuilder<ProviderCounter>(builder: (p) => Text.body1('${p.count}')),
 ```
 
 `context.read()` without a type argument is reported too: it looks for a `Provider<ChangeNotifier>` and fails the same way.

@@ -32,7 +32,7 @@ final class CounterView extends StatelessWidget {
     return Provider(
       create: (_) => CounterProvider(),
       builder: (_, provider, _) {
-        return Text('${provider.state.count}');
+        return Text.body1('${provider.state.count}');
       },
     );
   }
@@ -71,7 +71,7 @@ Prefix the name of the rule with the name of the plugin:
 
 ```dart
 // ignore: fiber_app_lints/stale_provider_read
-Text('Opened with ${provider.state.messages.length} messages'),
+Text.body1('Opened with ${provider.state.messages.length} messages'),
 ```
 
 ## Applying the fixes
