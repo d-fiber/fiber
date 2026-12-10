@@ -43,15 +43,16 @@ Allocation.tryOf([1, 1, 1])?.share(BigInt.from(1000)); // 334, 333, 333
 
 ## The generators
 
-`lib/src/tooling/kit_common/` serves the generators of the kits only. It
-uses `dart:io` and never runs in an app.
+`lib/src/tooling/shared/` serves the generators of the kits, along with the
+commands and the builder of `fiber_app`. It uses `dart:io` and never runs in
+an app.
 
 | Name | What it does |
 | --- | --- |
 | `cldrVersion` | The release of Unicode CLDR every generator reads, `49.0.0` |
 | `CldrSource` | Downloads a JSON file of that release, and the `availableLocales` and `likelySubtags` both generators read |
 | `jsonObjectOf`, `jsonArrayOf` | Read a path of the JSON that CLDR may leave out as nothing |
-| `generatedHeader` | The first lines of every generated file |
+| `generatedHeader` | The first lines of every generated file of data |
 | `formatGeneratedFiles`, `printGeneratedSizes` | Format what was written with `dart format`, and print its size |
 
 Nothing of CLDR is kept in the repository. Each generator downloads the files
@@ -75,10 +76,12 @@ lib/src/values/kit_common/
   arithmetic/       exact decimals, rounding modes, allocation and safe sums, on whole numbers
   comparison/       Ordered, the comparisons Money, DataSize, Temperature and Quantity share
   errors/           KitError, the base of FormatError, MeasureError and MoneyError
-lib/src/tooling/kit_common/
-                    the CLDR release, its JSON, the header and the formatting of generated files
+lib/src/tooling/shared/
+  cldr/             the CLDR release and its JSON
+  code/             the header of generated files
+  files/            the formatting and the size of generated files
 ```
 
 The tests follow the same layout under `test/src/values/kit_common/` and
-`test/src/tooling/kit_common/`. Nothing here
+`test/src/tooling/shared/`. Nothing here
 imports format, measure or money, so no import loops back.

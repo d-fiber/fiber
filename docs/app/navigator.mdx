@@ -475,11 +475,12 @@ lib/src/navigation/
   transitions/          NavigatorTransition and its animations
   platform/             the link with deep links and the browser, the navigator and its observers
 lib/src/tooling/navigator/
-  passes/               read each library, then write the routes
+  builders/             read each library, then write the routes
   model/                a view, its parameters, its path
   naming/               the spellings of a name
   reading/              the views, their parameters and transitions
-  checking/             everything that can stop the build, one refusal class per reason
+  checking/             the checks that can stop the build
+  errors/               one refusal class per reason the build stops
   writing/              the generated file
 ```
 

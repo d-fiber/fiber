@@ -744,12 +744,11 @@ the package `fiber_app_lints`:
 | `input/` | the command line and the app, checked before anything changes |
 | `tree/` | the assets folder as files, groups and folders |
 | `naming/` | turning file names into getters |
-| `generation/` | the source of `assets.g.dart` |
+| `writing/` | the source of `assets.g.dart`, and writing the files of the app |
 | `media/assets/` | the typed assets the generated file gives, for the app, by nature: `data/` for the files that decode themselves, `visuals/` for what draws on screen (images, SVG, Lottie, shaders, fonts), `bytes/` for sounds and other files, `reading/` for loading and decoding, `errors/` for `GenAssetException` |
 | `pubspec/` | reading and editing `pubspec.yaml` |
 | `usage/` | the search for unused assets |
 | `clean/` | deleting files and folders, and renaming the getters that changed |
-| `io/` | finding and writing the files of the app |
 | `errors/` | `AssetsException`, one case per reason a command stops |
 
 `test/assets/scenarios/` runs the commands end to end, the scale ones on 5,000

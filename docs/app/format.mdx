@@ -413,7 +413,7 @@ dart run tool/generate_cldr.dart
 
 It downloads the data and prints the languages that fall back on another one.
 To move to a newer CLDR, change `cldrVersion` in
-`lib/src/tooling/kit_common/cldr_source.dart`, run this generator and the
+`lib/src/tooling/shared/cldr/cldr_source.dart`, run this generator and the
 one of money, and review the diff. A unit added to
 `TimeUnit` or `MeasureUnit` does not compile in the generator until you give
 it its CLDR key.
