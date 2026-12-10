@@ -73,11 +73,9 @@ void main() {
 
     expect(Theme.colors.isDark, isTrue);
     expect(Theme.colors.action.primary, const Color(0xFFFA062B));
-    expect(Theme.colors.accent, const Color(0xFFA78BFA));
-    expect(Theme.durations.pulse, const Duration(milliseconds: 600));
     expect(Theme.colors.feedback.warning, const Color(0xFFFD7F2B));
     final total = tester.widget<Text>(find.text('${S.tasks.openTotal}: €0.00'));
-    expect(total.style?.color, Theme.colors.accent);
+    expect(total.style?.color, Theme.colors.action.primary);
   });
 
   testWidgets('a task added through the form is listed, priced and stored', (tester) async {

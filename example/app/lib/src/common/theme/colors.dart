@@ -56,8 +56,6 @@ final class Colors extends FiberColors {
 
   @override
   NavigationColors get navigation => const NavigationColors();
-
-  Color get accent => const ThemeColor(light: Color(0xFF7C3AED), dark: Color(0xFFA78BFA)).color;
 }
 
 final class ActionColors extends FiberActionColors {

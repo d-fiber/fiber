@@ -58,6 +58,4 @@ final class Durations extends FiberDurations {
 
   @override
   Duration get themeChange => const Duration(milliseconds: 300);
-
-  Duration get pulse => const Duration(milliseconds: 600);
 }

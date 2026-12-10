@@ -27,7 +27,7 @@ The app names its theme after what it is, with no prefix: `Theme`, `Colors`, `Ac
 | The radii | `Radii` | `FiberRadii` | `radii.dart` |
 | The durations | `Durations` | `FiberDurations` | `durations.dart` |
 
-The values the app builds keep their names: a color is a `ThemeColor`, a style of text a `ThemeFont`, a change of a style on one system a `FontOverride`, and a family a `ThemeFontFamily`, such as `FontFamily.inter`.
+The values the app builds keep their names: a color is a `ThemeColor`, a style of text a `ThemeFont`, and a family a `ThemeFontFamily`, such as `FontFamily.inter`.
 
 `package:fiber_app/fiber_app.dart` shows the `Theme` and the `Colors` of Material too. A file that reads or declares the theme of the app imports it without them, so that `Theme` and `Colors` are the ones of the app:
 
@@ -45,11 +45,11 @@ An app is made for one family of devices, and its theme imports the theme librar
 
 | Family | Library | Systems | What it adapts |
 | --- | --- | --- | --- |
-| mobile | `package:fiber_app/theme/mobile.dart` | Android, iOS | The fonts of Android and of iOS, and the smallest touch target of each. |
-| desktop | `package:fiber_app/theme/desktop.dart` | macOS, Windows, Linux | The fonts of each of the three systems, the target of macOS and the one of Windows and Linux, and hover colors. |
-| web | `package:fiber_app/theme/web.dart` | Every browser | One set of fonts, one target and hover colors. |
+| mobile | `package:fiber_app/theme/mobile.dart` | Android, iOS | A scale of text made for a phone, and the smallest touch target of Android and of iOS. |
+| desktop | `package:fiber_app/theme/desktop.dart` | macOS, Windows, Linux | A denser scale of text, the smallest target of macOS and the one of Windows and Linux, and hover colors. |
+| web | `package:fiber_app/theme/web.dart` | Every browser | A scale of text for a page, one target and hover colors. |
 
-The three libraries give the same names, `FiberTheme`, `FiberFonts`, `ThemeFont` and `FiberInteraction`, with the parts every family shares, `FiberColors`, `FiberSpacing`, `FiberRadii` and `FiberDurations`. Only what they hold changes: a mobile app writes its fonts for Android and iOS, and never sees Windows. `package:fiber_app/fiber_app.dart` exports none of them.
+The three libraries give the same names, `FiberTheme`, `FiberFonts`, `ThemeFont` and `FiberInteraction`, with the parts every family shares, `FiberColors`, `FiberSpacing`, `FiberRadii` and `FiberDurations`. Only what they hold changes: a mobile app gets the scale and the targets of a phone, and never sees the ones of a computer. `package:fiber_app/fiber_app.dart` exports none of them.
 
 `fiber create` asks for the family, or takes it from `--family mobile`, `--family desktop` or `--family web`, writes the import of its library, and records it in the `pubspec.yaml` of the app:
 
@@ -62,13 +62,13 @@ The lint `theme_of_project_family` reads it and reports an import of the library
 
 ## Every base value is written by the app
 
-Fiber keeps no hidden default. Every base value of the theme is an abstract getter: the compiler refuses a class of the app until it writes all of them. So every base value of an app sits in its own files, in plain sight, and `fiber create` writes each with the values of the standard theme:
+Fiber keeps no hidden default. Every base value of the theme is an abstract getter: the compiler refuses a class of the app until it writes all of them. So every base value of an app sits in its own files, in plain sight, and `fiber create` writes each with the values of the standard theme, and nothing else:
 
 | File | Base values | Count |
 | --- | --- | --- |
 | `colors.dart` | the eight families, and their 22 colors and the `highlight` of `action` | 31 |
 | `fonts.dart` | `family` and every style of the scale of the family | 14 on mobile, 15 on desktop, 17 on the web |
-| `interaction.dart` | the targets of the family, `scrollbarThickness`, `pressed`, `hovered` and `focused` | 6 on mobile and desktop, 5 on the web |
+| `interaction.dart` | `scrollbarThickness`, `pressed`, `hovered` and `focused` | 4 |
 | `spacing.dart` | `size0` to `size64`, `padding` and `pagePadding` | 11 |
 | `radii.dart` | `small`, `medium`, `large` and `full` | 4 |
 | `durations.dart` | `d50` to `d1500` and `themeChange` | 9 |
@@ -77,9 +77,7 @@ Fiber keeps no hidden default. Every base value of the theme is an abstract gett
 From there, the app does two things:
 
 - it **changes** a value where it is written, such as the brand in `ActionColors` or `pagePadding` in `Spacing`;
-- it **adds** a value of its own as a new getter of its class, read like the others, such as the `accent` of `Colors` or the `pulse` of `Durations` that `fiber create` writes to show how.
-
-What Fiber still works out by itself is no value to choose: `minTarget`, the target of the system the app runs on, `hasPointer`, true on a computer and in a browser, and `isDark` and `brightness`, the mode on screen.
+- it **adds** a value of its own as a new getter of its class, read like the others, such as an `accent` in `Colors` or a `pulse` in `Durations`, as the examples below show. `fiber create` writes none: a new app starts with the base values only.
 
 `theme.dart` declares `Theme`, which holds each part as a constant, and gives `FiberApp` the parts it reads itself, the colors, the fonts and the durations:
 
@@ -185,7 +183,7 @@ The screens read plain `Color`s, never a `ThemeColor`: `Theme.colors.accent` goe
 
 ### Fonts
 
-The fonts give `family` and each style of text of the scale of the family. The family is typed: no font is named by a text, where a typo would show the font of the system with no error. A style is the `styleOf` a constant `ThemeFont`, a size, a weight, a line height, a letter spacing and, for one style only, another `family`, which `styleOf` writes in the family of the theme for the system the app runs on:
+The fonts give `family` and each style of text of the scale of the family. The family is typed: no font is named by a text, where a typo would show the font of the system with no error. A style is the `styleOf` a constant `ThemeFont`, a size, a weight, a line height, a letter spacing and, for one style only, another `family`, which `styleOf` writes in the family of the theme:
 
 ```dart
 import 'package:fiber_app/fiber_app.dart' hide Colors, Theme;
@@ -233,7 +231,7 @@ Each family has its own scale, which `fiber create` writes, size over line heigh
 | `caption2` | Medium 11/16 | | Regular 10/14 |
 | `caption2Strong` | Semibold 11/16 | | Semibold 10/14 |
 
-The mobile scale is the same on Android and iOS, each style with its own letter spacing: the `android` and `ios` overrides of a `ThemeFont` change what differs on one of them. The desktop scale is the one of macOS, changed for Windows and Linux by the `windows` and `linux` overrides, such as the `body1` of 14 points there. A `FontOverride` holds only what changes, the rest comes from the font. The web has one set of fonts, and no override.
+Each style is written once and is the same on every system of the family: the app writes no style per system, and Fiber changes none.
 
 The family is a `FontFamily` or a font of the app, and every kind works for every family of devices:
 
@@ -254,7 +252,7 @@ ThemeFontFamily get family => Assets.fonts.poppins;
 
 ### Interaction
 
-The interaction says how the controls answer: the smallest target a finger or a pointer hits, the colors over a control when it is pressed, hovered or focused, and the thickness of the scrollbars. `fiber create` writes the targets each system asks for, 48 on Android and 44 on iOS, 28 on macOS and 32 on Windows and Linux, 40 on the web, and scrollbars of 4 on mobile and 8 elsewhere. The colors are the brand, faded with `brandAt`: 16% when pressed, 8% when hovered and 12% when focused. A finger does not hover, so the hovered color of a mobile app only shows with the pointer of a tablet:
+The interaction says how the controls answer: the colors over a control when it is pressed, hovered or focused, and the thickness of the scrollbars. `fiber create` writes scrollbars of 4 on mobile and 8 elsewhere. The smallest target a finger or a pointer hits, `minTarget`, is not written: Fiber works it out from the system (see [what Fiber works out per system](#what-fiber-works-out-per-system)). The colors are the brand, faded with `brandAt`: 16% when pressed, 8% when hovered and 12% when focused. A finger does not hover, so the hovered color of a mobile app only shows with the pointer of a tablet:
 
 ```dart
 import 'package:fiber_app/fiber_app.dart' hide Colors, Theme;
@@ -262,12 +260,6 @@ import 'package:fiber_app/theme/desktop.dart';
 
 final class Interaction extends FiberInteraction {
   const Interaction();
-
-  @override
-  double get macosTarget => 28;
-
-  @override
-  double get target => 32;
 
   @override
   double get scrollbarThickness => 8;
@@ -313,9 +305,24 @@ final class Durations extends FiberDurations {
 AnimatedOpacity(opacity: opacity, duration: Theme.durations.pulse, child: child);
 ```
 
+## What Fiber works out per system
+
+No value the app writes names a system: there is no `android`, `ios`, `macos`, `windows` or `linux` in its theme. What has to differ from one system to another is a fact of the system, not a choice of the app, so Fiber works it out from the system the app runs on, and the app reads it but never writes it:
+
+| Value | Read as | Android | iOS | macOS | Windows and Linux | Browser |
+| --- | --- | --- | --- | --- | --- | --- |
+| The smallest side of a control | `Theme.interaction.minTarget` | 48 | 44 | 28 | 32 | 40 |
+| Whether a mouse hovers the controls | `Theme.interaction.hasPointer` | false | false | true | true | true |
+
+Each number is the one the guidelines of the system give: 48 for Material, 44 for iOS, 28 for a control of macOS, 32 for Fluent and the toolkits of Linux, and 40 in a browser, where a page opens on a phone as well as on a computer. A mobile app run on a computer, in a test for instance, takes the closest system of its family: 44 on macOS, 48 on Windows and Linux; a desktop app takes 28 on iOS and 32 on Android.
+
+Fiber works out the mode on screen the same way, `isDark` and `brightness`.
+
+The fonts need nothing per system: the app writes each style once, and it is the same everywhere. A font of Google Fonts or of the app draws the same letters on every system, and `FontFamily.system` already takes the font each system draws its own texts with.
+
 ## Reading the theme
 
-`Theme` gives the theme for the system the app runs on and the current mode: `colors` give plain `Color`s and `fonts` give `TextStyle`s, with no light, dark, Android or iOS left to pick. It needs no `BuildContext`, so a view model or a helper reads it as well as a widget:
+`Theme` gives the theme for the system the app runs on and the current mode: `colors` give plain `Color`s and `fonts` give `TextStyle`s, with no light, dark or system left to pick. It needs no `BuildContext`, so a view model or a helper reads it as well as a widget:
 
 ```dart
 Container(
@@ -325,7 +332,7 @@ Container(
 );
 ```
 
-`Theme.fonts` holds every style of the scale of the family, such as `body2` in a mobile app or `title1Strong` in a desktop one. `Theme.interaction.minTarget` is the target of the current system, and `Theme.colors.isDark` and `Theme.colors.brightness` the current mode. The texts of the app use `fonts.body1` in the primary text color by default, and the pages are drawn on the primary background.
+`Theme.fonts` holds every style of the scale of the family, such as `body2` in a mobile app or `title1Strong` in a desktop one. `Theme.interaction.minTarget` is the target Fiber works out for the current system, and `Theme.colors.isDark` and `Theme.colors.brightness` the current mode. The texts of the app use `fonts.body1` in the primary text color by default, and the pages are drawn on the primary background.
 
 Outside a `FiberApp`, in a unit test for example, the theme shows in the light mode, on the system the test runs on.
 
