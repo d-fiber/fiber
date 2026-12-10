@@ -64,7 +64,7 @@ final class SettingsView extends StatelessWidget {
                 select: (provider) => provider.onSyncNow,
                 builder: (provider) {
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: EdgeInsets.symmetric(horizontal: Theme.spacing.medium),
                     child: Tracked(
                       id: const AnalytikaId('sync_now'),
                       child: FilledButton(

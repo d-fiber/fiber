@@ -47,7 +47,7 @@ The [lints guide](/app/lints) lists every rule, with what it reports and what to
 
 ## Turning on the opt-in rules
 
-Three rules are off by default: `unguarded_notify` and `unremoved_listener`, about provider, and `unused_theme_value`, which would report most of the theme `fiber create` writes until the app makes it its own. The analyzer does not merge a `plugins:` block with the one of an included file, so your app writes the whole block again, with the source of the plugin, and turns them on under `diagnostics:`:
+Two rules about provider are off by default: `unguarded_notify` and `unremoved_listener`. The analyzer does not merge a `plugins:` block with the one of an included file, so your app writes the whole block again, with the source of the plugin, and turns them on under `diagnostics:`:
 
 ```yaml
 include: package:fiber_app/lints.yaml
@@ -61,19 +61,15 @@ plugins:
     diagnostics:
       unguarded_notify: true
       unremoved_listener: true
-      unused_theme_value: true
 ```
 
 Give it the same `ref` as `fiber_app`. This is the only case where your app names the plugin.
 
-## Silencing one line
+Under `diagnostics:`, `false` turns a rule off and `error`, `warning` or `info` changes its severity, such as `theme_scale_order: warning`. The `errors:` of `analyzer:` only reach the codes of Dart itself: it calls a rule of the plugin an unknown code.
 
-Prefix the name of the rule with the name of the plugin:
+## Silencing a rule
 
-```dart
-// ignore: fiber_app_lints/stale_provider_read
-Text.body1('Opened with ${provider.state.messages.length} messages'),
-```
+You don't: `no_fiber_ignore` reports an `// ignore: fiber_app_lints/<rule>` and an `// ignore_for_file:` that names a rule of the plugin, and its quick fix removes them. Fix the code instead; [Silencing a rule](/tooling/lint-foundation#silencing-a-rule) lists the exceptions a rule allows.
 
 ## Applying the fixes
 

@@ -46,7 +46,7 @@ final class AddTaskView extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: Text.title3(S.add.title)),
           body: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(Theme.spacing.medium),
             children: [
               ProviderBuilder<AddTaskProvider>(
                 select: (provider) => provider.state.titleError,
