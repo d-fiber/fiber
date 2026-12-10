@@ -61,7 +61,7 @@ void main() {
     final detector = AffectedDetector(workspace);
 
     // Act
-    final affected = detector.detect(<String>['fiber/cli/lib/src/tool/commands/doctor/doctor.dart']);
+    final affected = detector.detect(<String>['fiber/cli/lib/src/tool/commands/common/doctor/doctor.dart']);
     final entry = entryOf(affected);
 
     // Assert
