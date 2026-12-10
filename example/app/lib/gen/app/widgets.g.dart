@@ -4,9 +4,20 @@
 
 // ignore_for_file: type=lint
 
-import 'package:fiber_app/fiber_app.dart' show FiberGap, FiberReadMore, FiberSeparator, FiberText;
+import 'package:fiber_app/fiber_app.dart'
+    show FiberGap, FiberLinkText, FiberReadMore, FiberRichText, FiberRichTextItem, FiberSeparator, FiberText;
 import 'package:flutter/widgets.dart'
-    show Axis, BuildContext, Color, StatelessWidget, TextAlign, TextDecoration, TextOverflow, TextStyle, Widget;
+    show
+        Axis,
+        BuildContext,
+        Color,
+        StatelessWidget,
+        TextAlign,
+        TextDecoration,
+        TextOverflow,
+        TextStyle,
+        VoidCallback,
+        Widget;
 
 import 'package:app/src/common/theme/theme.dart' show Theme;
 
@@ -246,6 +257,390 @@ final class Text extends StatelessWidget {
     maxLength: maxLength,
     readMore: readMore,
     readMoreColor: readMoreColor ?? Theme.colors.action.link,
+  );
+}
+
+/// A line of text made of [items], each with its own style, color, icon or
+/// action, in a style of `Theme.fonts`, one constructor for each. A piece
+/// is in `Theme.colors.text.primary`, and a piece with an action in
+/// `Theme.colors.action.link`, unless [color], [linkColor] or the piece says
+/// otherwise; a piece takes another style of the fonts with its `style`:
+///
+/// ```dart
+/// RichText.display(
+///   items: [
+///     FiberRichTextItem(S.signUp.accept),
+///     FiberRichTextItem(S.signUp.terms, style: Theme.fonts.body1Strong, onTap: openTerms),
+///   ],
+/// );
+/// ```
+///
+/// A style added to the fonts of the theme gets its constructor at the next
+/// build, and a style removed loses it.
+final class RichText extends StatelessWidget {
+  /// The pieces of the line, in order; two are joined by a space.
+  final List<FiberRichTextItem> items;
+
+  final TextStyle Function() _style;
+
+  /// The color of a piece with no action, `Theme.colors.text.primary` when null.
+  final Color? color;
+
+  /// The color of a piece with an action, `Theme.colors.action.link` when null.
+  final Color? linkColor;
+
+  /// How the lines align, the start of the line when null.
+  final TextAlign? textAlign;
+
+  /// The space between the icon of a piece and its text.
+  final double iconSpacing;
+
+  /// A line in `Theme.fonts.display`.
+  const RichText.display({
+    required this.items,
+    super.key,
+    this.color,
+    this.linkColor,
+    this.textAlign,
+    this.iconSpacing = 12,
+  }) : _style = _fontDisplay;
+
+  /// A line in `Theme.fonts.largeTitle`.
+  const RichText.largeTitle({
+    required this.items,
+    super.key,
+    this.color,
+    this.linkColor,
+    this.textAlign,
+    this.iconSpacing = 12,
+  }) : _style = _fontLargeTitle;
+
+  /// A line in `Theme.fonts.title1`.
+  const RichText.title1({
+    required this.items,
+    super.key,
+    this.color,
+    this.linkColor,
+    this.textAlign,
+    this.iconSpacing = 12,
+  }) : _style = _fontTitle1;
+
+  /// A line in `Theme.fonts.title2`.
+  const RichText.title2({
+    required this.items,
+    super.key,
+    this.color,
+    this.linkColor,
+    this.textAlign,
+    this.iconSpacing = 12,
+  }) : _style = _fontTitle2;
+
+  /// A line in `Theme.fonts.title3`.
+  const RichText.title3({
+    required this.items,
+    super.key,
+    this.color,
+    this.linkColor,
+    this.textAlign,
+    this.iconSpacing = 12,
+  }) : _style = _fontTitle3;
+
+  /// A line in `Theme.fonts.body1Strong`.
+  const RichText.body1Strong({
+    required this.items,
+    super.key,
+    this.color,
+    this.linkColor,
+    this.textAlign,
+    this.iconSpacing = 12,
+  }) : _style = _fontBody1Strong;
+
+  /// The text of most paragraphs, items and fields, which `FiberApp` gives
+  /// every text that names no style.
+  ///
+  /// A line in `Theme.fonts.body1`.
+  const RichText.body1({
+    required this.items,
+    super.key,
+    this.color,
+    this.linkColor,
+    this.textAlign,
+    this.iconSpacing = 12,
+  }) : _style = _fontBody1;
+
+  /// A line in `Theme.fonts.body2Strong`.
+  const RichText.body2Strong({
+    required this.items,
+    super.key,
+    this.color,
+    this.linkColor,
+    this.textAlign,
+    this.iconSpacing = 12,
+  }) : _style = _fontBody2Strong;
+
+  /// A line in `Theme.fonts.body2`.
+  const RichText.body2({
+    required this.items,
+    super.key,
+    this.color,
+    this.linkColor,
+    this.textAlign,
+    this.iconSpacing = 12,
+  }) : _style = _fontBody2;
+
+  /// A line in `Theme.fonts.caption1Strong`.
+  const RichText.caption1Strong({
+    required this.items,
+    super.key,
+    this.color,
+    this.linkColor,
+    this.textAlign,
+    this.iconSpacing = 12,
+  }) : _style = _fontCaption1Strong;
+
+  /// A line in `Theme.fonts.caption1`.
+  const RichText.caption1({
+    required this.items,
+    super.key,
+    this.color,
+    this.linkColor,
+    this.textAlign,
+    this.iconSpacing = 12,
+  }) : _style = _fontCaption1;
+
+  /// A line in `Theme.fonts.caption2Strong`.
+  const RichText.caption2Strong({
+    required this.items,
+    super.key,
+    this.color,
+    this.linkColor,
+    this.textAlign,
+    this.iconSpacing = 12,
+  }) : _style = _fontCaption2Strong;
+
+  /// A line in `Theme.fonts.caption2`.
+  const RichText.caption2({
+    required this.items,
+    super.key,
+    this.color,
+    this.linkColor,
+    this.textAlign,
+    this.iconSpacing = 12,
+  }) : _style = _fontCaption2;
+
+  @override
+  Widget build(BuildContext context) => FiberRichText(
+    items: items,
+    style: _style(),
+    color: color ?? Theme.colors.text.primary,
+    linkColor: linkColor ?? Theme.colors.action.link,
+    textAlign: textAlign,
+    iconSpacing: iconSpacing,
+  );
+}
+
+/// A text that runs [onTap] on a tap, in a style of `Theme.fonts`, one
+/// constructor for each, in `Theme.colors.action.link` unless [color] says otherwise:
+///
+/// ```dart
+/// LinkText.display(S.login.forgotPassword, onTap: () => context.navigator.forgotPassword());
+/// ```
+///
+/// A style added to the fonts of the theme gets its constructor at the next
+/// build, and a style removed loses it.
+final class LinkText extends StatelessWidget {
+  /// The text of the link.
+  final String data;
+
+  final TextStyle Function() _style;
+
+  /// Called on a tap.
+  final VoidCallback onTap;
+
+  /// The color of the link, `Theme.colors.action.link` when null.
+  final Color? color;
+
+  /// Whether a tap runs [onTap]; a disabled link is drawn at half opacity.
+  final bool isEnabled;
+
+  /// How the lines align, the start of the line when null.
+  final TextAlign? textAlign;
+
+  /// A line drawn with the text, such as an underline.
+  final TextDecoration? decoration;
+
+  /// Whether a tap makes the device vibrate briefly.
+  final bool hapticFeedback;
+
+  /// A link in `Theme.fonts.display`.
+  const LinkText.display(
+    this.data, {
+    required this.onTap,
+    super.key,
+    this.color,
+    this.isEnabled = true,
+    this.textAlign,
+    this.decoration,
+    this.hapticFeedback = true,
+  }) : _style = _fontDisplay;
+
+  /// A link in `Theme.fonts.largeTitle`.
+  const LinkText.largeTitle(
+    this.data, {
+    required this.onTap,
+    super.key,
+    this.color,
+    this.isEnabled = true,
+    this.textAlign,
+    this.decoration,
+    this.hapticFeedback = true,
+  }) : _style = _fontLargeTitle;
+
+  /// A link in `Theme.fonts.title1`.
+  const LinkText.title1(
+    this.data, {
+    required this.onTap,
+    super.key,
+    this.color,
+    this.isEnabled = true,
+    this.textAlign,
+    this.decoration,
+    this.hapticFeedback = true,
+  }) : _style = _fontTitle1;
+
+  /// A link in `Theme.fonts.title2`.
+  const LinkText.title2(
+    this.data, {
+    required this.onTap,
+    super.key,
+    this.color,
+    this.isEnabled = true,
+    this.textAlign,
+    this.decoration,
+    this.hapticFeedback = true,
+  }) : _style = _fontTitle2;
+
+  /// A link in `Theme.fonts.title3`.
+  const LinkText.title3(
+    this.data, {
+    required this.onTap,
+    super.key,
+    this.color,
+    this.isEnabled = true,
+    this.textAlign,
+    this.decoration,
+    this.hapticFeedback = true,
+  }) : _style = _fontTitle3;
+
+  /// A link in `Theme.fonts.body1Strong`.
+  const LinkText.body1Strong(
+    this.data, {
+    required this.onTap,
+    super.key,
+    this.color,
+    this.isEnabled = true,
+    this.textAlign,
+    this.decoration,
+    this.hapticFeedback = true,
+  }) : _style = _fontBody1Strong;
+
+  /// The text of most paragraphs, items and fields, which `FiberApp` gives
+  /// every text that names no style.
+  ///
+  /// A link in `Theme.fonts.body1`.
+  const LinkText.body1(
+    this.data, {
+    required this.onTap,
+    super.key,
+    this.color,
+    this.isEnabled = true,
+    this.textAlign,
+    this.decoration,
+    this.hapticFeedback = true,
+  }) : _style = _fontBody1;
+
+  /// A link in `Theme.fonts.body2Strong`.
+  const LinkText.body2Strong(
+    this.data, {
+    required this.onTap,
+    super.key,
+    this.color,
+    this.isEnabled = true,
+    this.textAlign,
+    this.decoration,
+    this.hapticFeedback = true,
+  }) : _style = _fontBody2Strong;
+
+  /// A link in `Theme.fonts.body2`.
+  const LinkText.body2(
+    this.data, {
+    required this.onTap,
+    super.key,
+    this.color,
+    this.isEnabled = true,
+    this.textAlign,
+    this.decoration,
+    this.hapticFeedback = true,
+  }) : _style = _fontBody2;
+
+  /// A link in `Theme.fonts.caption1Strong`.
+  const LinkText.caption1Strong(
+    this.data, {
+    required this.onTap,
+    super.key,
+    this.color,
+    this.isEnabled = true,
+    this.textAlign,
+    this.decoration,
+    this.hapticFeedback = true,
+  }) : _style = _fontCaption1Strong;
+
+  /// A link in `Theme.fonts.caption1`.
+  const LinkText.caption1(
+    this.data, {
+    required this.onTap,
+    super.key,
+    this.color,
+    this.isEnabled = true,
+    this.textAlign,
+    this.decoration,
+    this.hapticFeedback = true,
+  }) : _style = _fontCaption1;
+
+  /// A link in `Theme.fonts.caption2Strong`.
+  const LinkText.caption2Strong(
+    this.data, {
+    required this.onTap,
+    super.key,
+    this.color,
+    this.isEnabled = true,
+    this.textAlign,
+    this.decoration,
+    this.hapticFeedback = true,
+  }) : _style = _fontCaption2Strong;
+
+  /// A link in `Theme.fonts.caption2`.
+  const LinkText.caption2(
+    this.data, {
+    required this.onTap,
+    super.key,
+    this.color,
+    this.isEnabled = true,
+    this.textAlign,
+    this.decoration,
+    this.hapticFeedback = true,
+  }) : _style = _fontCaption2;
+
+  @override
+  Widget build(BuildContext context) => FiberLinkText(
+    data,
+    style: _style(),
+    onTap: onTap,
+    color: color ?? Theme.colors.action.link,
+    isEnabled: isEnabled,
+    textAlign: textAlign,
+    decoration: decoration,
+    hapticFeedback: hapticFeedback,
   );
 }
 

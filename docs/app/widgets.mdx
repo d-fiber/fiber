@@ -1,9 +1,9 @@
 ---
 title: "widgets"
-description: "fiber_app ships unstyled widgets, and the build writes the styled ones of the app from the names of its theme: Text.title1, Gap.medium, Separator.small."
+description: "fiber_app ships unstyled widgets, and the build writes the styled ones of the app from the names of its theme: Text.title1, RichText.body1, LinkText.body2, Gap.medium, Separator.small."
 ---
 
-`fiber_app` gives no styled widget of its own. It ships **primitives** with no look, `FiberText`, `FiberGap` and `FiberSeparator`, which take their style from outside, and the build writes the styled widgets of the app from the names of its own theme, into `lib/gen/app/widgets.g.dart`:
+`fiber_app` gives no styled widget of its own. It ships **primitives** with no look, `FiberText`, `FiberRichText`, `FiberLinkText`, `FiberGap` and `FiberSeparator`, which take their style from outside, and the build writes the styled widgets of the app from the names of its own theme, into `lib/gen/app/widgets.g.dart`:
 
 ```dart
 Column(
@@ -13,18 +13,20 @@ Column(
     Text.body1(S.home.subtitle, color: Theme.colors.text.secondary),
     const Separator.large(),
     Text.caption1(S.home.legal, maxLines: 2, overflow: TextOverflow.ellipsis),
+    RichText.caption1(items: [FiberRichTextItem(S.signUp.accept), FiberRichTextItem(S.signUp.terms, onTap: openTerms)]),
+    LinkText.body2(S.login.forgotPassword, onTap: () => context.navigator.forgotPassword()),
   ],
 );
 ```
 
 ## Why the widgets are generated
 
-A design system written by hand lists its styles twice: once in the theme, once as the constructors of its text, and the two drift apart. Here the theme is the only list. Each style of `Fonts` becomes a constructor of `Text`, each space of `Spacing` a constructor of `Gap` and of `Separator`, with the same name:
+A design system written by hand lists its styles twice: once in the theme, once as the constructors of its text, and the two drift apart. Here the theme is the only list. Each style of `Fonts` becomes a constructor of `Text`, of `RichText` and of `LinkText`, each space of `Spacing` a constructor of `Gap` and of `Separator`, with the same name:
 
 | The theme of the app | The widget the build writes |
 | --- | --- |
-| `TextStyle get title1` in `Fonts` | `Text.title1('…')` |
-| `TextStyle get price` in `Fonts` | `Text.price('…')` |
+| `TextStyle get title1` in `Fonts` | `Text.title1('…')`, `RichText.title1(items: […])` and `LinkText.title1('…', onTap: …)` |
+| `TextStyle get price` in `Fonts` | `Text.price('…')`, `RichText.price(items: […])` and `LinkText.price('…', onTap: …)` |
 | `double get medium` in `Spacing` | `Gap.medium()` and `Separator.medium()` |
 | `double get card` in `Spacing` | `Gap.card()` and `Separator.card()` |
 
@@ -98,6 +100,62 @@ Text.body1(store.description, readMore: FiberReadMore.inline(more: S.common.read
 
 A text that fits shows as it is, with no button. `FiberReadMore.fade` takes an `alignment` for its button and a `button` that replaces its words by a widget of the app.
 
+## RichText
+
+`RichText` writes one line made of pieces, each a `FiberRichTextItem` with its own style, color, icon or action, in the style of its constructor. Two pieces are joined by a space, unless the first already ends with one:
+
+```dart
+RichText.caption1(
+  items: [
+    FiberRichTextItem(S.signUp.accept),
+    FiberRichTextItem(S.signUp.terms, onTap: () => context.navigator.terms()),
+    FiberRichTextItem(S.signUp.and),
+    FiberRichTextItem(S.signUp.privacy, style: Theme.fonts.caption1Strong, onTap: () => context.navigator.privacy()),
+  ],
+);
+```
+
+| Parameter | What it does |
+| --- | --- |
+| `items` | The pieces of the line, in order. |
+| `color` | The color of a piece with no action, `Theme.colors.text.primary` by default. |
+| `linkColor` | The color of a piece with an action, `Theme.colors.action.link` by default, or `Theme.colors.action.primary` when the action colors have no `link`. |
+| `textAlign` | As in Flutter. |
+| `iconSpacing` | The space between the icon of a piece and its text, 12 by default. |
+
+A piece takes:
+
+| Parameter | What it does |
+| --- | --- |
+| `style` | Another style of the theme for this piece, such as `Theme.fonts.body1Strong`, the style of the line by default. |
+| `color` | Its own color, over the one of the line. |
+| `icon` and `iconPosition` | An icon such as `Icons.arrow_forward`, at 0.7 of the size of its font, `FiberRichTextIconPosition.left` of the text by default, or `.right`. |
+| `onTap` | Makes the piece a link: a tap runs it, after a brief vibration, and the pointer becomes a hand over it. |
+| `isEnabled` | `false` keeps a tap from running `onTap`, and draws a link with no color of its own at half opacity. |
+| `hapticFeedback` | `false` taps with no vibration. |
+
+```dart
+RichText.body1(
+  items: [
+    FiberRichTextItem(S.cart.total),
+    FiberRichTextItem(Format.currency.format(money: total), style: Theme.fonts.body1Strong),
+    FiberRichTextItem(S.common.next, icon: Icons.arrow_forward, iconPosition: FiberRichTextIconPosition.right, onTap: next),
+  ],
+);
+```
+
+## LinkText
+
+`LinkText` is a text that runs `onTap` on a tap, after a brief vibration, in `Theme.colors.action.link` unless `color` says otherwise, with the same fallback on `Theme.colors.action.primary` as `RichText`. Over a mouse, the pointer becomes a hand:
+
+```dart
+LinkText.body2(S.login.forgotPassword, onTap: () => context.navigator.forgotPassword());
+LinkText.caption1(S.login.help, onTap: openHelp, decoration: TextDecoration.underline);
+LinkText.body2(S.login.resend, onTap: provider.onResend, isEnabled: provider.state.canResend);
+```
+
+A disabled link, `isEnabled: false`, is drawn at half opacity and ignores taps; `hapticFeedback: false` taps with no vibration. What a tap does is up to the screen, usually a route of its navigator: a link opens nothing by itself, neither a screen nor a web page.
+
 ## Gap
 
 `Gap` is an empty space of a step of the spacing, down a column, or along a row with `axis: Axis.horizontal`. It takes room along its axis only, so it never widens the column it spaces:
@@ -142,8 +200,10 @@ The primitives are there for what the theme has no name for. They take every val
 
 ```dart
 FiberText(S.cart.total, style: Theme.fonts.body1.copyWith(fontSize: 40), color: Theme.colors.action.primary);
+FiberRichText(items: items, style: Theme.fonts.body1.copyWith(fontSize: 40), linkColor: Theme.colors.action.primary);
+FiberLinkText(S.login.help, style: Theme.fonts.body1.copyWith(fontSize: 40), onTap: openHelp);
 FiberGap(Theme.spacing.card * 2);
 FiberSeparator(color: Theme.colors.feedback.error, thickness: 2, space: Theme.spacing.small);
 ```
 
-`fiber_app.dart` does not export the `Text` of Flutter: a screen writes the `Text` of the app, so that the two never meet in one file. Widgets of your own that compose these, such as a card with a title and a separator, live in the `widgets/` folder of their feature.
+`fiber_app.dart` exports neither the `Text` nor the `RichText` of Flutter: a screen writes the `Text` and the `RichText` of the app, so that the two never meet in one file. Widgets of your own that compose these, such as a card with a title and a separator, live in the `widgets/` folder of their feature.
