@@ -54,7 +54,6 @@ final class Fonts extends FiberFonts {
   TextStyle get body1Strong =>
       const ThemeFont.all(Font(size: 18, weight: FontWeight.w700, height: 24 / 18, letterSpacing: -0.5)).style;
 
-  @override
   TextStyle get body1 =>
       const ThemeFont.all(Font(size: 18, weight: FontWeight.w500, height: 24 / 18, letterSpacing: -0.5)).style;
 

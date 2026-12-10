@@ -57,7 +57,7 @@ A screen imports the barrel, `widgets.g.dart`, never a file of the tree, so a wi
 
 ## How a font becomes `Text.title1`
 
-`fiber build`, `dart run fiber_app:build` in the app, reads `lib/src/common/theme/theme.dart` with the analyzer, finds the `Theme` that extends `FiberTheme`, and the class of each of its parts. It writes one constructor for each public getter that gives a `TextStyle` in the fonts, those Fiber asks for, `body1`, included, and one for each `double` of the spacing. The paddings of the layout, such as `Theme.layout.page`, are `EdgeInsets` a `Padding` takes as they are, and give no `Gap` and no `Separator`:
+`fiber build`, `dart run fiber_app:build` in the app, reads `lib/src/common/theme/theme.dart` with the analyzer, finds the `Theme` that extends `FiberTheme`, and the class of each of its parts. It writes one constructor for each public getter that gives a `TextStyle` in the fonts, `body1` included, and one for each `double` of the spacing. The paddings of the layout, such as `Theme.layout.page`, are `EdgeInsets` a `Padding` takes as they are, and give no `Gap` and no `Separator`:
 
 ```dart
 // lib/src/common/theme/fonts.dart
@@ -67,7 +67,6 @@ final class Fonts extends FiberFonts {
   @override
   ThemeFontFamily get family => FontFamily.inter;
 
-  @override
   TextStyle get body1 => const ThemeFont.all(Font(size: 18, weight: FontWeight.w500, height: 24 / 18)).style;
 
   TextStyle get title1 => const ThemeFont.all(Font(size: 28, weight: FontWeight.w700, height: 33 / 28)).style;
@@ -246,7 +245,7 @@ final class Spacing extends FiberSpacing {
 fiber build
 ```
 
-`Gap.card()` and `Separator.card()` now exist. A getter removed takes its constructors with it, and the compiler lists the screens that used them. A value of the app is a plain getter, with no `@override`; only the values Fiber reads itself are `@override` (see [theme](/app/theme#fiber-asks-for-the-values-it-reads-the-rest-is-the-apps)).
+`Gap.card()` and `Separator.card()` now exist. A getter removed takes its constructors with it, and the compiler lists the screens that used them. A value of the app is a plain getter, with no `@override`; only the values Fiber requires are `@override` (see [theme](/app/theme#fiber-asks-for-few-values-the-rest-is-the-apps)).
 
 ## The primitives
 

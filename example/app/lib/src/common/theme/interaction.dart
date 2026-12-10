@@ -33,15 +33,11 @@ import 'package:fiber_app/theme/mobile.dart';
 final class Interaction extends FiberInteraction {
   const Interaction();
 
-  @override
   double get scrollbarThickness => 4;
 
-  @override
   Color get pressed => brandAt(0.16);
 
-  @override
   Color get hovered => brandAt(0.08);
 
-  @override
   Color get focused => brandAt(0.12);
 }

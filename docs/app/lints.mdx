@@ -275,13 +275,14 @@ Write the missing file as `fiber create` does, with the theme library of the fam
 
 ### Theme rules
 
-The theme of an app is a list of values, read the same way in every app: `Theme.colors.feedback.error`, `Theme.spacing.medium`, `Text.title1(...)`. Sixteen rules keep it that way. The first fourteen read the files of `lib/src/common/theme/`; `theme_static_access` reads every file of `lib/`, the theme included, and `no_hardcoded_theme_value` the views and their widgets. The tests and the generated files are never read. Each file and each value below is written as `fiber create` writes it (see [theme](/app/theme)), so a new project and the [example app](https://github.com/d-fiber/fiber_flutter/tree/main/example/app) report nothing.
+The theme of an app is a list of values, read the same way in every app: `Theme.colors.feedback.error`, `Theme.spacing.medium`, `Text.title1(...)`. Seventeen rules keep it that way. The first fifteen read the files of `lib/src/common/theme/`; `theme_static_access` reads every file of `lib/`, the theme included, and `no_hardcoded_theme_value` the views and their widgets. The tests and the generated files are never read. Each file and each value below is written as `fiber create` writes it (see [theme](/app/theme)), so a new project and the [example app](https://github.com/d-fiber/fiber_flutter/tree/main/example/app) report nothing.
 
 | Rule | Severity | Quick fix |
 | --- | --- | --- |
 | `theme_file_classes` | error | |
 | `theme_class_naming` | error | renames the class in `lib/` and `test/` |
 | `theme_class_shape` | error | adds the missing `final` or `const` |
+| `theme_override_only_required` | info | removes the `@override` |
 | `theme_value_getter` | error | |
 | `theme_value_type` | error | |
 | `theme_color_groups_linked` | warning | removes the group |
@@ -347,6 +348,17 @@ final class Radii extends FiberRadii {
 ```
 
 The quick fix adds `final`, or `const` when the constructor can take it: no field, no body, and constant arguments to `super(...)`.
+
+#### theme_override_only_required
+
+In the theme, `@override` marks only the values Fiber requires, those it declares abstract, such as the `family` of the fonts or the `primary` of the action colors: the app cannot leave them out. A value Fiber gives a default for, such as the `pressed` color or the `scrollbarThickness` of the interaction, is written as a plain getter, the way the values the app adds are, and an `@override` on it is reported. The quick fix removes it:
+
+```dart
+@override
+ThemeFontFamily get family => FontFamily.inter; // required by Fiber
+
+Color get pressed => brandAt(0.16); // not `@override Color get pressed`
+```
 
 #### theme_value_getter
 
@@ -514,7 +526,7 @@ fiber theme unused --fail
 fiber theme clean --yes
 ```
 
-A value is read when the code reaches its getter, as the analyzer resolves it: through `Theme`, a variable, or another value of the theme, such as `primary.withAlpha(125)`. A name that only looks alike, such as the `spacing.huge` of another class, is not a read, and neither is a comment or a string. A part or a group read whole, as in `final spacing = Theme.spacing;`, reads all its values. A space is also read by its generated `Gap.huge()` or `Separator.huge()`, and a style by its `Text.title1(...)`, `RichText.title1(...)` or `LinkText.title1(...)`. The generated widgets read every space and every style to build these constructors, so those reads do not count; their other reads do, such as the `Theme.colors.action.link` of `LinkText` or the `Theme.colors.outline.separator` of `Separator`, since the widgets would break without them. A group of colors none of whose colors is read is listed once, and `clean` removes its getter in `Colors` and its class. A value Fiber asks for (`@override`) is always read. `--include-test` counts the reads of the tests too.
+A value is read when the code reaches its getter, as the analyzer resolves it: through `Theme`, a variable, or another value of the theme, such as `primary.withAlpha(125)`. A name that only looks alike, such as the `spacing.huge` of another class, is not a read, and neither is a comment or a string. A part or a group read whole, as in `final spacing = Theme.spacing;`, reads all its values. A space is also read by its generated `Gap.huge()` or `Separator.huge()`, and a style by its `Text.title1(...)`, `RichText.title1(...)` or `LinkText.title1(...)`. The generated widgets read every space and every style to build these constructors, so those reads do not count; their other reads do, such as the `Theme.colors.action.link` of `LinkText` or the `Theme.colors.outline.separator` of `Separator`, since the widgets would break without them. A group of colors none of whose colors is read is listed once, and `clean` removes its getter in `Colors` and its class. A value that overrides one of Fiber is always read, by Fiber itself: one it requires, written with `@override`, or one it gives a default for, such as `interaction.pressed`, written without. `--include-test` counts the reads of the tests too.
 
 `clean` removes the values in rounds, since a value read only by a removed one is unused in turn. It is a command and not a lint rule: a rule runs again only on the file that changed, so a value read for the first time in a screen would stay reported on its theme file in the editor.
 
@@ -570,6 +582,19 @@ void _keptForTheNextRelease() {}
 ```
 
 `TODO`, `FIXME`, `HACK` and `UNDONE` stay in a `///` comment and on a line of a block comment too.
+
+### annotate_overrides_outside_theme
+
+The lints of `fiber_app` turn off the `annotate_overrides` of Dart, and this rule takes its place: a member that overrides another one is written with `@override`, so that the build breaks once the member it overrides is gone, but for the values of the theme Fiber gives a default for, which the files of `lib/src/common/theme/` write as plain getters (see [theme_override_only_required](#theme_override_only_required)). The values Fiber requires, such as the `family` of the fonts, keep their `@override`. The quick fix adds it:
+
+```dart
+// lib/src/common/theme/interaction.dart
+Color get pressed => brandAt(0.16); // fine: Fiber gives pressed a default
+
+// lib/src/features/home/widgets/task_tile.dart
+@override
+Widget build(BuildContext context) => ...;
+```
 
 ### literal_family_in_enum
 
