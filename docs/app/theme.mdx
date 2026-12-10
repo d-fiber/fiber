@@ -28,7 +28,7 @@ The app names its theme after what it is, with no prefix: `Theme`, `Colors`, `Ac
 | The radii | `Radii` | `FiberRadii` | `radii.dart` |
 | The durations | `Durations` | `FiberDurations` | `durations.dart` |
 
-The values the app builds keep their names: a color is a `ThemeColor`, a style of text a `ThemeFont`, and a family a `ThemeFontFamily`, such as `FontFamily.inter`.
+The values the app builds keep their names: a color is a `ThemeColor`, a style of text a `ThemeFont` of one `Font` or more, and a family a `ThemeFontFamily`, such as `FontFamily.inter`.
 
 ## One library per family
 
@@ -36,11 +36,11 @@ An app is made for one family of devices, and its theme imports the theme librar
 
 | Family | Library | Systems | What it adapts |
 | --- | --- | --- | --- |
-| mobile | `package:fiber_app/theme/mobile.dart` | Android, iOS | A scale of text made for a phone, and the smallest touch target of Android and of iOS. |
-| desktop | `package:fiber_app/theme/desktop.dart` | macOS, Windows, Linux | A denser scale of text, the smallest target of macOS and the one of Windows and Linux, and hover colors. |
-| web | `package:fiber_app/theme/web.dart` | Every browser | A scale of text for a page, one target and hover colors. |
+| mobile | `package:fiber_app/theme/mobile.dart` | Android, iOS | A scale of text made for a phone, a `ThemeFont` with a `Font` for `android` and one for `ios`, and the smallest touch target of Android and of iOS. |
+| desktop | `package:fiber_app/theme/desktop.dart` | macOS, Windows, Linux | A denser scale of text, a `ThemeFont` with a `Font` for `macos`, `windows` and `linux`, the smallest target of macOS and the one of Windows and Linux, and hover colors. |
+| web | `package:fiber_app/theme/web.dart` | Every browser | A scale of text for a page, a `ThemeFont` of one `Font`, one target and hover colors. |
 
-The three libraries give the same names, `FiberTheme`, `FiberFonts`, `ThemeFont` and `FiberInteraction`, with the parts every family shares, `FiberColors`, `FiberSpacing`, `FiberRadii` and `FiberDurations`. Only what they hold changes: a mobile app gets the scale and the targets of a phone, and never sees the ones of a computer. `package:fiber_app/fiber_app.dart` exports none of them.
+The three libraries give the same names, `FiberTheme`, `FiberFonts`, `ThemeFont` and `FiberInteraction`, with the parts every family shares, `FiberColors`, `FiberSpacing`, `FiberRadii` and `FiberDurations`. Only what they hold changes: a mobile app gets the scale, the `ThemeFont` and the targets of a phone, and never sees the ones of a computer: no `windows:` in a mobile theme. `package:fiber_app/fiber_app.dart` exports none of them.
 
 `fiber create` asks for the family, or takes it from `--family mobile`, `--family desktop` or `--family web`, writes the import of its library, and records it in the `pubspec.yaml` of the app:
 
@@ -204,7 +204,7 @@ The screens read plain `Color`s, never a `ThemeColor`: `Theme.colors.accent` goe
 
 ### Fonts
 
-The fonts give `family`, `body1`, which Fiber asks for, and each other style of text of the scale of the family, the app's own. The family is typed: no font is named by a text, where a typo would show the font of the system with no error. A style is the `styleOf` a constant `ThemeFont`, a size, a weight, a line height, a letter spacing and, for one style only, another `family`, which `styleOf` writes in the family of the theme:
+The fonts give `family`, `body1`, which Fiber asks for, and each other style of text of the scale of the family, the app's own. The family is typed: no font is named by a text, where a typo would show the font of the system with no error. A style is the `style` of a constant `ThemeFont`, the way a color is the `color` of a `ThemeColor`. A `Font` describes the letters: a size, a weight, a line height, a letter spacing and, for one style only, another `family`. The `ThemeFont` says on which system each `Font` shows, and its `style` gives the `TextStyle` of the system the app runs on, in the family of the theme unless the `Font` names its own:
 
 ```dart
 import 'package:fiber_app/fiber_app.dart';
@@ -218,16 +218,41 @@ final class Fonts extends FiberFonts {
 
   @override
   TextStyle get body1 =>
-      styleOf(const ThemeFont(size: 18, weight: FontWeight.w500, height: 24 / 18, letterSpacing: -0.5));
+      const ThemeFont.all(Font(size: 18, weight: FontWeight.w500, height: 24 / 18, letterSpacing: -0.5)).style;
 
   TextStyle get display =>
-      styleOf(const ThemeFont(size: 48, weight: FontWeight.w800, height: 56 / 48, letterSpacing: -0.48));
+      const ThemeFont.all(Font(size: 48, weight: FontWeight.w800, height: 56 / 48, letterSpacing: -0.48)).style;
+
+  TextStyle get title1 => const ThemeFont(
+    android: Font(size: 28, weight: FontWeight.w700, height: 33 / 28, letterSpacing: -1.75),
+    ios: Font(size: 28, weight: FontWeight.w700, height: 34 / 28, letterSpacing: 0.36),
+  ).style;
 
   // largeTitle to caption2, the same way.
 
-  TextStyle get price => styleOf(const ThemeFont(size: 20, weight: FontWeight.w700));
+  TextStyle get price => const ThemeFont.all(Font(size: 20, weight: FontWeight.w700)).style;
 }
 ```
+
+`ThemeFont.all` gives the same `Font` to every system of the family. The other constructor takes a `Font` for each system, and only the systems of the family of the app, so a mobile theme never names a computer:
+
+| Family | One `Font` for every system | A `Font` per system |
+| --- | --- | --- |
+| mobile | `ThemeFont.all(font)` | `ThemeFont(android: ..., ios: ...)` |
+| desktop | `ThemeFont.all(font)` | `ThemeFont(macos: ..., windows: ..., linux: ...)` |
+| web | `ThemeFont.all(font)` | |
+
+```dart
+import 'package:fiber_app/theme/desktop.dart';
+
+TextStyle get body1 => const ThemeFont(
+  macos: Font(size: 13, height: 16 / 13),
+  windows: Font(size: 14, height: 20 / 14),
+  linux: Font(size: 14, height: 20 / 14),
+).style;
+```
+
+A mobile app run on a computer, in a test for instance, takes the `Font` of the closest system of its family: `ios` on macOS, `android` on Windows and Linux; a desktop app takes `macos` on iOS and `windows` on Android. When the system or the theme changes, `FiberApp` builds the screens again, and each style gives the new `TextStyle`.
 
 Each family has its own scale, which `fiber create` writes, size over line height. Each style becomes a constructor of the `Text` of the app, such as `Text.title1`:
 
@@ -255,7 +280,7 @@ Each family has its own scale, which `fiber create` writes, size over line heigh
 | `caption2` | Medium 11/16 | | Regular 10/14 |
 | `caption2Strong` | Semibold 11/16 | | Semibold 10/14 |
 
-Each style is written once and is the same on every system of the family: the app writes no style per system, and Fiber changes none.
+`fiber create` writes every style with `ThemeFont.all`, the same on every system of the family, and Fiber changes none: the app splits a style per system where its design asks for it.
 
 The family is a `FontFamily` or a font of the app, and every kind works for every family of devices:
 
@@ -332,7 +357,7 @@ AnimatedOpacity(opacity: opacity, duration: Theme.durations.pulse, child: child)
 
 ## What Fiber works out per system
 
-No value the app writes names a system: there is no `android`, `ios`, `macos`, `windows` or `linux` in its theme. What has to differ from one system to another is a fact of the system, not a choice of the app, so Fiber works it out from the system the app runs on, and the app reads it but never writes it:
+No value the app writes names a system, but the `Font`s of a `ThemeFont`: there is no `android`, `ios`, `macos`, `windows` or `linux` elsewhere in its theme. What has to differ from one system to another is a fact of the system, not a choice of the app, so Fiber works it out from the system the app runs on, and the app reads it but never writes it:
 
 | Value | Read as | Android | iOS | macOS | Windows and Linux | Browser |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -343,7 +368,7 @@ Each number is the one the guidelines of the system give: 48 for Material, 44 fo
 
 Fiber works out the mode on screen the same way, `isDark` and `brightness`.
 
-The fonts need nothing per system: the app writes each style once, and it is the same everywhere. A font of Google Fonts or of the app draws the same letters on every system, and `FontFamily.system` already takes the font each system draws its own texts with.
+The fonts are a choice of the app: a style is the same everywhere with `ThemeFont.all`, and the app gives a `Font` per system with the other constructor of `ThemeFont` when its design differs. A font of Google Fonts or of the app draws the same letters on every system, and `FontFamily.system` already takes the font each system draws its own texts with.
 
 ## Reading the theme
 

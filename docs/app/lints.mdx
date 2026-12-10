@@ -298,7 +298,7 @@ The theme of an app is a list of values, read the same way in every app: `Theme.
 | `theme_value_type` | error | |
 | `theme_color_groups_linked` | warning | removes the group |
 | `theme_color_light_dark` | error | |
-| `theme_font_style_of` | error | |
+| `theme_font_style` | error | |
 | `no_platform_value_in_theme` | error | |
 | `no_logic_in_theme` | error | |
 | `theme_scale_name_not_value` | error | |
@@ -392,24 +392,27 @@ Color get highlight => primary.withAlpha(125);                                  
 Color get pressed => brandAt(0.16);                                                          // expected, in Interaction
 ```
 
-#### theme_font_style_of
+#### theme_font_style
 
-A style of text goes through `styleOf(const ThemeFont(...))`, which applies the family of the fonts, the sizes Fiber fits to each system and the fonts of the assets. A `TextStyle(...)` written by hand, and a family of fonts written as a `String`, are reported. A style derived from another style of the fonts, such as `body1.copyWith(decoration: TextDecoration.underline)`, keeps what `styleOf` gave, and is not reported:
+A style of text is the `style` of a constant `ThemeFont`, with any of its constructors, which picks the `Font` of the system the app runs on and writes it in the family of the fonts, the fonts of the assets included. A `TextStyle(...)` written by hand, a style no `ThemeFont` gives, such as one of another package, and a family of fonts written as a `String`, are reported. A style derived from another style of the fonts, such as `body1.copyWith(decoration: TextDecoration.underline)`, keeps what its `ThemeFont` gave, and is not reported:
 
 ```dart
-TextStyle get title1 => const TextStyle(fontSize: 28, fontFamily: 'Inter');           // reported
-TextStyle get title1 => styleOf(const ThemeFont(size: 28, weight: FontWeight.w700)); // expected
+TextStyle get title1 => const TextStyle(fontSize: 28, fontFamily: 'Inter');                     // reported
+TextStyle get title1 => GoogleFonts.inter(fontSize: 28);                                        // reported
+TextStyle get title1 => const ThemeFont.all(Font(size: 28, weight: FontWeight.w700)).style;     // expected
+TextStyle get title1 => const ThemeFont(android: Font(size: 28), ios: Font(size: 34)).style;    // expected, mobile
 ```
 
 The family is `FontFamily.inter`, `FontFamily.system` or a font of the assets, `Assets.fonts.brand`.
 
 #### no_platform_value_in_theme
 
-The theme library of the family already fits the theme to each system: the scale of text, and the smallest size of what the user touches (`Theme.interaction.minTarget`). A value of the app is the same everywhere. `Platform`, `defaultTargetPlatform`, `TargetPlatform`, `kIsWeb`, `FiberPlatform`, `FiberPlatformFamily` and the `platform` of `Interaction` are reported, and so is a value named after a system, with `ios`, `android`, `macos`, `windows`, `linux`, `web` or `fuchsia` as one of its words:
+The theme library of the family already fits the theme to each system: Fiber works out the smallest size of what the user touches (`Theme.interaction.minTarget`), and a style of text that differs from one system to another is a `ThemeFont` with a `Font` for each system of the family. Any other value of the app is the same everywhere. The names of the arguments of a `ThemeFont`, `android:`, `ios:`, `macos:`, `windows:` and `linux:`, are not reported. `Platform`, `defaultTargetPlatform`, `TargetPlatform`, `kIsWeb`, `FiberPlatform`, `FiberPlatformFamily` and the `platform` of `Interaction` are reported, and so is a value named after a system, with `ios`, `android`, `macos`, `windows`, `linux`, `web` or `fuchsia` as one of its words:
 
 ```dart
 double get target => Platform.isIOS ? 44 : 48;   // reported: Theme.interaction.minTarget
 double get iosPadding => 20;                     // reported: double get padding => 20;
+TextStyle get iosTitle => title1;                // reported: const ThemeFont(android: ..., ios: ...).style
 ```
 
 #### no_logic_in_theme
@@ -465,11 +468,12 @@ A part is created in `theme.dart` only, a group in `colors.dart` only, and `Them
 
 #### no_hardcoded_theme_value
 
-A view or a widget reads its look from the theme, so a change of the design is one line of the theme, the dark mode follows, and two screens never drift apart by a pixel. A `Color`, a color of Flutter, a `TextStyle`, a `Duration`, a `BorderRadius.circular` or `Radius.circular` of a number, and a `SizedBox` with a number as its height or its width and no child, are reported as warnings:
+A view or a widget reads its look from the theme, so a change of the design is one line of the theme, the dark mode follows, and two screens never drift apart by a pixel. A `Color`, a color of Flutter, a `TextStyle`, a `ThemeFont`, a `Duration`, a `BorderRadius.circular` or `Radius.circular` of a number, and a `SizedBox` with a number as its height or its width and no child, are reported as warnings:
 
 ```dart
 Color(0xFFE34F45)              // Theme.colors.feedback.error
 TextStyle(fontSize: 13)        // Text.caption1(...), or Theme.fonts.caption1
+ThemeFont.all(Font(size: 13))  // Text.caption1(...), or Theme.fonts.caption1
 Duration(milliseconds: 300)    // Theme.durations.normal
 BorderRadius.circular(8)       // BorderRadius.circular(Theme.radii.medium)
 SizedBox(height: 16)           // Gap.medium()
