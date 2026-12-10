@@ -30,9 +30,9 @@
 import 'package:app/gen/app/strings.g.dart';
 import 'package:app/main.dart';
 import 'package:app/src/common/theme/theme.dart';
-import 'package:fiber_app/fiber_app.dart' hide Colors, Theme;
+import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
-import 'package:flutter/material.dart' hide Colors, Theme;
+import 'package:flutter/material.dart' show Brightness, Checkbox, Locale, Switch;
 import 'package:services/services.dart';
 import 'package:services/testing.dart' show Analytika, Log, ScreenArrival, TapInteraction;
 

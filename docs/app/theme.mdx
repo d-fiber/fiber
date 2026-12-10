@@ -29,16 +29,6 @@ The app names its theme after what it is, with no prefix: `Theme`, `Colors`, `Ac
 
 The values the app builds keep their names: a color is a `ThemeColor`, a style of text a `ThemeFont`, and a family a `ThemeFontFamily`, such as `FontFamily.inter`.
 
-`package:fiber_app/fiber_app.dart` shows the `Theme` and the `Colors` of Material too. A file that reads or declares the theme of the app imports it without them, so that `Theme` and `Colors` are the ones of the app:
-
-```dart
-import 'package:fiber_app/fiber_app.dart' hide Colors, Theme;
-
-import '../../common/theme/theme.dart';
-```
-
-`fiber create` writes this import in every file of the theme, in `main.dart`, in the home screen and in the test of the app. A test that imports `package:flutter/material.dart` hides them there too. Without it, the compiler reports `Theme` as ambiguous.
-
 ## One library per family
 
 An app is made for one family of devices, and its theme imports the theme library of that family, and no other:
@@ -115,7 +105,7 @@ The colors come in eight families, each a class: `action`, the brand of the app,
 A color is the `color` of a constant `ThemeColor`, a color in the light mode and its counterpart in the dark mode. `.color` gives the one of the mode on screen:
 
 ```dart
-import 'package:fiber_app/fiber_app.dart' hide Colors, Theme;
+import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Colors extends FiberColors {
@@ -186,7 +176,7 @@ The screens read plain `Color`s, never a `ThemeColor`: `Theme.colors.accent` goe
 The fonts give `family` and each style of text of the scale of the family. The family is typed: no font is named by a text, where a typo would show the font of the system with no error. A style is the `styleOf` a constant `ThemeFont`, a size, a weight, a line height, a letter spacing and, for one style only, another `family`, which `styleOf` writes in the family of the theme:
 
 ```dart
-import 'package:fiber_app/fiber_app.dart' hide Colors, Theme;
+import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/theme/mobile.dart';
 
 final class Fonts extends FiberFonts {
@@ -255,7 +245,7 @@ ThemeFontFamily get family => Assets.fonts.poppins;
 The interaction says how the controls answer: the colors over a control when it is pressed, hovered or focused, and the thickness of the scrollbars. `fiber create` writes scrollbars of 4 on mobile and 8 elsewhere. The smallest target a finger or a pointer hits, `minTarget`, is not written: Fiber works it out from the system (see [what Fiber works out per system](#what-fiber-works-out-per-system)). The colors are the brand, faded with `brandAt`: 16% when pressed, 8% when hovered and 12% when focused. A finger does not hover, so the hovered color of a mobile app only shows with the pointer of a tablet:
 
 ```dart
-import 'package:fiber_app/fiber_app.dart' hide Colors, Theme;
+import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/theme/desktop.dart';
 
 final class Interaction extends FiberInteraction {

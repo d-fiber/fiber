@@ -16,7 +16,7 @@ These are the platforms and minimum versions of `fiber_services`, whose native c
 ## Usage
 
 ```dart
-import 'package:fiber_app/fiber_app.dart' hide Colors, Theme;
+import 'package:fiber_app/fiber_app.dart';
 import 'package:services/services.dart';
 
 import 'gen/app/routes.g.dart';
@@ -276,7 +276,7 @@ The `theme` of `FiberApp` holds the colors in the light and the dark mode, the f
 Text(S.home.title, style: Theme.fonts.title1.copyWith(color: Theme.colors.action.primary));
 ```
 
-`Theme` is declared by the app, in `app/lib/src/common/theme/theme.dart`, so it gives the classes of the app and the values it adds; a file that reads it imports `package:fiber_app/fiber_app.dart` with `hide Colors, Theme`, the names of Material. When the mode changes, `FiberApp` builds every widget again, each keeping its state, so that each reads the new values. See the [theme guide](/app/theme) for the names, the families and every base value of each part.
+`Theme` is declared by the app, in `app/lib/src/common/theme/theme.dart`, so it gives the classes of the app and the values it adds. When the mode changes, `FiberApp` builds every widget again, each keeping its state, so that each reads the new values. See the [theme guide](/app/theme) for the names, the families and every base value of each part.
 
 ## Following the system
 

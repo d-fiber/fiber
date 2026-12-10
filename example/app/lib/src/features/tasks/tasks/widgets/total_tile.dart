@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/fiber_app.dart' hide Colors, Theme;
+import 'package:fiber_app/fiber_app.dart';
 
 import '../../../../../gen/app/strings.g.dart';
 import '../../../../common/theme/theme.dart';
