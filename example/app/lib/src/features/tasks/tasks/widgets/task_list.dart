@@ -32,7 +32,7 @@ import 'package:services/services.dart';
 
 import '../../../../../gen/app/assets.g.dart';
 import '../../../../../gen/app/strings.g.dart';
-import '../../../../../gen/app/widgets.g.dart';
+import '../../../../../gen/widgets/widgets.g.dart';
 import 'task_tile.dart';
 
 final class TaskList extends StatelessWidget {

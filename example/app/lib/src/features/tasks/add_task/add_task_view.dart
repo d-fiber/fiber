@@ -30,7 +30,7 @@
 import 'package:fiber_app/fiber_app.dart';
 
 import '../../../../gen/app/strings.g.dart';
-import '../../../../gen/app/widgets.g.dart';
+import '../../../../gen/widgets/widgets.g.dart';
 import '../../../common/theme/theme.dart';
 import 'add_task_provider.dart';
 

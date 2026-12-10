@@ -82,6 +82,7 @@ my_app/
     lib/src/common/theme/       the theme of the family: colors, fonts, interaction, spacing, radii, durations, and Theme in theme.dart
     lib/src/features/home/      home_view.dart and home_provider.dart
     lib/gen/app/                routes.g.dart, strings.g.dart, assets.g.dart, generated
+    lib/gen/widgets/            Text, RichText, LinkText in text/, Gap, Separator in layout/, and widgets.g.dart that exports them, generated
     test/                       a provider test, a widget test of the app, a fake service
 ```
 
@@ -115,7 +116,7 @@ Run it first on a project you just cloned or set up by hand. It prints one line 
 | `app hooks`, `services hooks` | the `hooks` block that builds sqlite3mc, the encrypted database | fails for the app, warns for the services, and prints the block to add |
 | `app family` | `app/pubspec.yaml` names the family of the app, `mobile`, `desktop` or `web`, under `fiber: family:` | fails, and prints the block to add |
 | `app/lib/src/common/theme` | the theme of the app has its seven files: `colors.dart`, `durations.dart`, `fonts.dart`, `interaction.dart`, `radii.dart`, `spacing.dart` and `theme.dart` | fails, and names the missing files |
-| `services/lib/gen/services.g.dart`, `app/lib/gen/app/routes.g.dart`, `app/lib/gen/app/strings.g.dart`, `app/lib/gen/app/assets.g.dart` | each generated file exists and is newer than what it is generated from | fails when it is missing, warns when it is older, and names the command to run |
+| `services/lib/gen/services.g.dart`, `app/lib/gen/app/routes.g.dart`, `app/lib/gen/widgets/widgets.g.dart`, `app/lib/gen/app/strings.g.dart`, `app/lib/gen/app/assets.g.dart` | each generated file exists and is newer than what it is generated from; the barrel of the widgets counts as new as the newest file of `app/lib/gen/widgets/`, which the build leaves alone when it would write it the same | fails when it is missing, warns when it is older, and names the command to run |
 | `tables`, `services/lib/gen/database/schema.g.dart` | a services package with a `@Table` model has the history of its tables and `lib/gen/database/tables.g.dart` | fails when either is missing |
 
 `fiber doctor` exits with 1 when a check fails, so a pipeline can run it first; warnings keep the exit code at 0. The age of a generated file is judged by its modification time, so right after a clone, take a warning on it as a hint.
@@ -154,7 +155,7 @@ fiber watch
 fiber watch --only app --no-resources
 ```
 
-`fiber build` writes `Services` and `FiberServices` into `services/lib/gen/services.g.dart`, the typed tables of the `@Table` models into `services/lib/gen/database/tables.g.dart` with their history in `services/lib/gen/database/schema.g.dart`, the JSON parts of the `@Json` models under `lib/gen/json/` of their package, and the routes of the `@NavigatorView` screens into `app/lib/gen/app/routes.g.dart`. The services go first, since the screens read `Services`.
+`fiber build` writes `Services` and `FiberServices` into `services/lib/gen/services.g.dart`, the typed tables of the `@Table` models into `services/lib/gen/database/tables.g.dart` with their history in `services/lib/gen/database/schema.g.dart`, the JSON parts of the `@Json` models under `lib/gen/json/` of their package, the routes of the `@NavigatorView` screens into `app/lib/gen/app/routes.g.dart`, and the widgets of the theme into `app/lib/gen/widgets/`, one file per widget in the tree of the widgets of `fiber_app`, `text/text.g.dart` to `layout/separator.g.dart`, with the barrel `widgets.g.dart` a screen imports. The services go first, since the screens read `Services`.
 
 `fiber watch` runs the builders of both packages side by side, and writes the strings or the assets again when `app/lib/src/common/strings/strings.csv` or a file of `app/assets/` changes, once per burst of changes. Ctrl-C stops everything. When one builder stops by itself, the other is stopped too and `fiber watch` exits with its code.
 

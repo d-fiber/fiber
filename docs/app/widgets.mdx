@@ -3,9 +3,11 @@ title: "widgets"
 description: "fiber_app ships unstyled widgets, and the build writes the styled ones of the app from the names of its theme: Text.title1, RichText.body1, LinkText.body2, Gap.medium, Separator.small."
 ---
 
-`fiber_app` gives no styled widget of its own. It ships **primitives** with no look, `FiberText`, `FiberRichText`, `FiberLinkText`, `FiberGap` and `FiberSeparator`, which take their style from outside, and the build writes the styled widgets of the app from the names of its own theme, into `lib/gen/app/widgets.g.dart`:
+`fiber_app` gives no styled widget of its own. It ships **primitives** with no look, `FiberText`, `FiberRichText`, `FiberLinkText`, `FiberGap` and `FiberSeparator`, which take their style from outside, and the build writes the styled widgets of the app from the names of its own theme, into `lib/gen/widgets/`, one file per widget, that a screen imports with one line:
 
 ```dart
+import '../../../gen/widgets/widgets.g.dart';
+
 Column(
   children: [
     Text.title1(S.home.title),
@@ -32,6 +34,24 @@ A design system written by hand lists its styles twice: once in the theme, once 
 
 A screen never writes a size or a font: it names a step of the theme. Change `title1` in `fonts.dart` and every `Text.title1` follows; rename it and the compiler points at every screen that still says `title1`.
 
+## Where the files go
+
+The files follow the tree of the primitives in `fiber_app`, each named after the widget it holds:
+
+```
+lib/gen/widgets/
+  widgets.g.dart        exports every file below
+  layout/
+    gap.g.dart          Gap, on FiberGap
+    separator.g.dart    Separator, on FiberSeparator
+  text/
+    link_text.g.dart    LinkText, on FiberLinkText
+    rich_text.g.dart    RichText, on FiberRichText
+    text.g.dart         Text, on FiberText
+```
+
+A screen imports the barrel, `widgets.g.dart`, never a file of the tree, so a widget that moves or comes in changes no import. Each file reads the theme through functions of its own, private to it: the app sees `Text`, `RichText`, `LinkText`, `Gap` and `Separator`, and no other name. The texts are written when the fonts have a style, the layout when the spacing has a value, and the barrel exports the files written. Add a space and build: only `gap.g.dart` and `separator.g.dart` change.
+
 ## How a font becomes `Text.title1`
 
 `fiber build`, `dart run fiber_app:build` in the app, reads `lib/src/common/theme/theme.dart` with the analyzer, finds the `Theme` that extends `FiberTheme`, and the class of each of its parts. It writes one constructor for each public getter that gives a `TextStyle` in the fonts, those Fiber asks for, `body1`, included, and one for each `double` of the spacing:
@@ -52,7 +72,7 @@ final class Fonts extends FiberFonts {
 ```
 
 ```dart
-// lib/gen/app/widgets.g.dart, written by the build
+// lib/gen/widgets/text/text.g.dart, written by the build
 final class Text extends StatelessWidget {
   // data, color, textAlign, overflow, maxLines, decoration, maxLength, readMore, readMoreColor.
 
@@ -74,7 +94,7 @@ TextStyle _fontTitle1() => Theme.fonts.title1;
 
 Every constructor is `const`. The widget reads the theme as it builds, so a text follows the light and the dark mode, and a value changed under a hot reload shows at once. The doc comment of a getter, in the app or in Fiber, becomes the doc comment of its constructor.
 
-In `fiber watch`, `dart run fiber_app:watch`, the build writes the file again each time a file of the theme changes: add a style to `fonts.dart`, save, and `Text.price` exists.
+In `fiber watch`, `dart run fiber_app:watch`, the build writes the files again each time a file of the theme changes: add a style to `fonts.dart`, save, and `Text.price` exists.
 
 ## Text
 
