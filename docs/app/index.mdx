@@ -110,7 +110,7 @@ Future<void> main() async {
 }
 ```
 
-`ProviderDebug.enable()` follows the providers for the DevTools tab; it does nothing in a release build, and `runApp` does not call it. `main` returns the future of `runApp`: when a step fails, the error reaches the error handlers of the platform, the app is not shown, and what had started is stopped again. A second `runApp` shows its `FiberApp` and starts nothing again.
+`ProviderDebug.enable()` follows the providers for the DevTools tab; it does nothing in a release build, and `runApp` does not call it. `main` returns the future of `runApp`: when a step fails, the error reaches the error handlers of the platform, the app is not shown, and what the start had done is undone, the last part first: `AnalytikaApp` stops, the observers leave `AppRouter.defaultObservers` and the cache of the images is disposed, keeping the options of `configure`. An error while undoing goes to `FlutterError.reportError`, so the future still fails with the error of the start, and a later `runApp` starts over from a clean state. A second `runApp` after one that succeeded shows its `FiberApp` and starts nothing again.
 
 `FiberApp` takes the `router`, the `title`, called again when the language changes, the `strings`, the `S.delegate` of the app, the `theme`, the `orientation` of the screens on a phone, upright unless given, and a `builder` that wraps every page, for a banner for example. The app owns its router: create it once, as `main` does when it builds the `FiberApp`, and nothing disposes it.
 

@@ -40,7 +40,7 @@ lib/src/
 
 ## The start of the app side
 
-`runApp` and `tester.pumpFiberApp` both call `AppStartup.start`, in `lib/src/app/app_startup.dart`, which points `Format` and `Currency` to the locale of the device, adds `LogNavigatorObserver.new` and `AnalytikaNavigatorObserver.new` to `AppRouter.defaultObservers`, starts `AnalytikaApp` and initializes `NetworkImageCache`. `AppStartup.dispose` undoes each step, stops `AnalytikaApp` and gives the cache its default options again; only `pumpFiberApp` calls it, in a tear down. A start that throws is forgotten, so the next one starts over.
+`runApp` and `tester.pumpFiberApp` both call `AppStartup.start`, in `lib/src/app/app_startup.dart`, which points `Format` and `Currency` to the locale of the device, adds `LogNavigatorObserver.new` and `AnalytikaNavigatorObserver.new` to `AppRouter.defaultObservers`, starts `AnalytikaApp` and initializes `NetworkImageCache`. `AppStartup.dispose` undoes each step, stops `AnalytikaApp` and gives the cache its default options again; only `pumpFiberApp` calls it, in a tear down. Each step is an `AppStartupStep` with its `start` and its `stop`. When a step throws, `AppStartup.start` stops the steps that ran, the last one first, reports an error of a `stop` with `FlutterError.reportError`, rethrows the error of the step with its stack trace and forgets the future, so the next start begins from a clean state. A test inserts a throwing step in `AppStartup.steps` to check it.
 
 ## The builders and the commands
 
