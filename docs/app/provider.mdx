@@ -1143,6 +1143,15 @@ lib/src/state/
   navigation/    ProviderRouteObserver
   debug/         ProviderDebug, the rebuild overlay, the DevTools data
 lib/src/testing/  the test kit, exported by lib/testing.dart
+  budget/        expectBudget, Budget, and the meter that counts a cost
+  rebuilds/      expectRebuilds, expectRebuildProfile and its files
+  stats/         expectNoUselessNotifies, resetProviderStats
+  notifier_test/ notifierTest
+  model_test/    notifierModelTest, its runs, its steps and their shrinking
+  monkey/        monkeyTest, its actions and its targets
+  lifecycle/     what a run listens to, and the leaks it finds
+  tester/        pumpFiberApp
+  common/        the failure messages, seeds, weighted choices and frame pumps the checks share
 ```
 
 The tests under `test/src/state` and `test/src/testing` mirror
