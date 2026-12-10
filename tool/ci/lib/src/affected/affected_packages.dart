@@ -169,6 +169,6 @@ final class AffectedDetector {
 
   static bool _isDocumentation(String file) {
     final name = p.posix.basename(file);
-    return name.endsWith('.md') || name == 'LICENSE' || name == 'THIRD_PARTY_NOTICES';
+    return name.endsWith('.md') || name == 'LICENSE';
   }
 }
