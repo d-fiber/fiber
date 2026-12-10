@@ -5,8 +5,8 @@
 
 import 'package:fiber_database/database.dart' as db;
 import 'package:sqlite3/common.dart' as sql;
-import 'package:services/src/tasks/task_id.dart';
-import 'package:services/src/tasks/task_row.dart';
+import 'package:services/models/tasks/task_id.dart';
+import 'package:services/models/tasks/task_row.dart';
 
 /// The tables of this package: open them once with [open], then read and write each table through its getter.
 final class ServicesTables extends db.ModuleDatabase {

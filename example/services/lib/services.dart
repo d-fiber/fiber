@@ -30,11 +30,11 @@
 library;
 
 export 'package:services/gen/services.g.dart';
-export 'package:services/src/cloud/sync_result.dart';
+export 'package:services/models/cloud/sync_result.dart';
+export 'package:services/models/cloud/sync_skip_reason.dart';
+export 'package:services/models/tasks/cost.dart';
+export 'package:services/models/tasks/task.dart';
+export 'package:services/models/tasks/task_id.dart';
+export 'package:services/models/tasks/task_title_empty_error.dart';
 export 'package:services/src/cloud/sync_service.dart' show SyncService;
-export 'package:services/src/cloud/sync_skip_reason.dart';
-export 'package:services/src/tasks/cost.dart';
-export 'package:services/src/tasks/task.dart';
-export 'package:services/src/tasks/task_id.dart';
 export 'package:services/src/tasks/task_service.dart' show TaskService;
-export 'package:services/src/tasks/task_title_empty_error.dart';

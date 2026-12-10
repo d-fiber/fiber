@@ -123,7 +123,7 @@ Extra arguments, such as `--verbose`, are passed on to build_runner. The service
 - `lib/gen/services.g.dart`, with `FiberServices` and `Services`;
 - `lib/gen/jobs.g.dart`, the registry of your `@Job` tasks, when there is one;
 - `lib/gen/database/tables.g.dart` and `lib/gen/database/schema.g.dart` for your `@Table` models. Commit the schema file: it is the history of your tables;
-- the part of each file of `@Json` models, under `lib/gen/json/` in the same tree as `lib/`: `lib/src/task.dart` declares `part '../gen/json/src/task.g.dart';`;
+- the part of each file of `@Json` models, under `lib/gen/json/` in the same tree as `lib/`: `lib/models/task.dart` declares `part '../gen/json/models/task.g.dart';`;
 - the part of each file of `@Env` classes, under `lib/gen/env/`, with the values of their `.env` file as typed constants. See [env](/data/env).
 
 Export the generated file from the library of your services package, as [the example](https://github.com/d-fiber/fiber_flutter/blob/main/example/services/lib/services.dart) does, so the app imports `package:services/services.dart` alone.
@@ -170,6 +170,8 @@ No configuration required.
 ## Writing services
 
 A service can take other services in its constructor: the builder creates it after them, and runs the `init()` of services that do not need each other at the same time. The folder of the file gives the group of its getter, and the interface name without `Service` gives the getter, so `lib/src/stats/launch_counter_service.dart` is read as `Services.stats.launchCounter`.
+
+The models the services exchange, with their enums, ids, errors and events, live in `lib/models/`, in the folders of the features, and `lib/src/` holds the services alone: `lib/models/tasks/task.dart` next to `lib/src/tasks/task_service.dart`. The library of the package exports the models the app reads.
 
 `@Service()` takes `lazy`, `order`, `internal` and `name`. A mistake in the graph, such as a missing service or two services that need each other, stops the build with a message that says what to write.
 

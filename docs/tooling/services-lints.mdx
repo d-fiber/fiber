@@ -38,7 +38,7 @@ final class ClockServiceImpl extends ServiceImpl implements ClockService {
 }
 ```
 
-Both live in one file, named after the contract. The file declares, from the top, its constants, its group of log messages, the contract, then the implementation:
+Both live in one file, named after the contract. The file declares, from the top, its constants, its group of log messages, the contract, the implementation, then the unnamed extension that holds the helpers of the implementation:
 
 ```dart
 // lib/src/cloud/sync_service.dart
@@ -62,12 +62,45 @@ abstract interface class SyncService {
 final class SyncServiceImpl extends ServiceImpl implements SyncService {
   final TaskService _tasks;
   final ClockService _clock;
-  final ObservableBoolean _isSyncing = ObservableBoolean();
 
   SyncServiceImpl({required this._tasks, required this._clock});
 
-  ...
+  final ObservableBoolean _isSyncing = ObservableBoolean();
+
+  @override
+  Observable<bool> get isSyncing => _isSyncing.toObservable();
+
+  @override
+  Future<void> sync() async {
+    _isSyncing.setTrue();
+    await send(_tasks.changedSince(_clock.now()));
+    _isSyncing.setFalse();
+  }
+
+  @override
+  Future<void> dispose() => _isSyncing.close();
 }
+
+extension on SyncServiceImpl {
+  Future<void> send(List<Task> tasks) async {
+    await Future<void>.delayed(_timeout);
+    log.sync.synced(tasks: tasks.length);
+  }
+}
+```
+
+The implementation declares, from the top, the fields its constructor sets, its constructors, its other fields, the members of its contract in the order the contract declares them, then the hooks of `ServiceImpl`, `init()` first and `dispose()` last. It only turns its contract into `@override` members: its helpers live in one unnamed extension right below it, which is seen only in its file, reads the private fields of the class, and names its members without `_`.
+
+Everything else the services exchange, the models, enums, ids, errors, events, tables and preferences, lives in `lib/models/`, in the folders of the features, and the library of the package exports what the app reads:
+
+```text
+lib/
+  services.dart                   exports the contracts and the models the app reads
+  models/tasks/task.dart          Task
+  models/tasks/task_id.dart       TaskId
+  models/cloud/sync_result.dart   SyncResult, SyncDone, SyncSkipped
+  src/tasks/task_service.dart     TaskService and TaskServiceImpl
+  src/cloud/sync_service.dart     SyncService and SyncServiceImpl
 ```
 
 The rules read as a service a class annotated with `@Service()` or a class that extends or implements `ServiceImpl`, and as its contract the type it is read as, by the rule of the builder: its abstract superclass, else its only interface.
@@ -83,9 +116,14 @@ The rules read as a service a class annotated with `@Service()` or a class that 
 | `service_annotation` | A class that extends `ServiceImpl` without `@Service()`, which the builder would never create. | Writes `@Service()`, whose arguments all have a default. |
 | `private_service_dependencies` | A public field of an implementation, or a parameter of its constructor that is not a private field, `this._tasks`: `'tasks' of 'SyncServiceImpl' is public: a service keeps its dependencies in private fields that its constructor sets.` A field marked `@override` belongs to the contract and is not reported. | None. |
 | `log_messages_in_service` | A `@LogMessages` group in a file that declares no service, such as `sync_logs.dart`, and a second group in a file of services: `'SyncLogs' is a group of log messages in a file that declares no service.` | None: moving a group means merging its imports into those of the service and pointing its `part` at the file of the service. |
+| `model_in_models_folder` | In `lib/src/`, a public declaration that is not part of a service, such as a model, an enum, an id, an error, an event, a named extension, a typedef or a function: `'Task' is not part of a service: a services package keeps its models, enums, ids, errors and events in 'lib/models/'.` A file of `lib/src/` keeps its constants, its group of log messages, its contract, its implementations and their extension, its private declarations and its jobs. | None: moving a declaration means creating a file and changing every import of it. Move it to the same path under `lib/models/`, such as `lib/models/tasks/task.dart`, and export it from the library of the package if the app reads it. |
+| `service_in_src_folder` | In `lib/models/`, a service, or an abstract class whose name ends with `Service`: `'ClockService' is a service, declared in 'lib/models/': a service lives in 'lib/src/', and 'lib/models/' holds only what the services exchange.` | None: move it to `lib/src/`, in the file named after its contract. |
+| `service_helpers_in_extension` | A method, getter, setter or operator of an implementation that overrides nothing, such as `_reload()` or `static Task _taskOf(TaskRow row)`: `'_reload' overrides nothing: 'TaskServiceImpl' only declares its fields, its constructors and the members of its contract.` | Moves it into the unnamed extension below the class, creating it when there is none, drops its `_` when the name is free in the file, turns a static member into an instance one, since an unnamed extension has no name to call a static member with, and renames its uses in the file. Not offered when a use has no instance, such as in a static member or an initializer, or when the helper reads a static member of the class by its bare name. |
+| `service_extension_layout` | An extension on an implementation of the file that has a name, that is not right below the implementation, or that is a second one: `This extension on 'TaskServiceImpl' has a name: the helpers of a service live in one unnamed extension, right below it.` | None: remove the name, move the extension below the class, or merge the two extensions. |
+| `service_impl_member_order` | A member of an implementation written below one that comes after it, in the order: the fields its constructor sets, its constructors, its other fields, the members of its contract in the order of the contract, then `init`, `log`, `analytika`, `daemon` and `dispose`: `'add' is declared above 'toggle' in 'TaskService', so it comes above 'toggle'.` An override of another supertype, such as `toString`, comes after the members of the contract. | Writes the members of the class again in that order, each group in the order it was written, with their comments. |
 | `observable_in_contract` | A contract that gives one state as a value and as a stream, `bool get isInit` with `Stream<bool> get isInitStream` (or `isInitChanges`, `onIsInitChanged`, `watchIsInit()`): `'isInit' and 'isInitStream' give the same state as a value and as a stream: give one 'Observable<bool> get isInit' instead.` | In the contract only, gives the value the type `Observable<bool>` and removes the stream; the implementation then keeps a private observable and returns its `toObservable()`, by hand. |
 
-A dependency is a private field that the constructor sets: one is positional, `const ClockServiceImpl(this._example)`, and from two on they are named, `{required this._tasks, required this._clock}`, as `named_parameters_from_two` asks. The fields come first, then the constructor, as `fields_first` asks. A `static const` of the implementation stays in it; only top-level `const` and `final` variables are constants of the file. The other declarations of the file, such as an enum the logs use, may sit anywhere.
+A dependency is a private field that the constructor sets: one is positional, `const ClockServiceImpl(this._example)`, and from two on they are named, `{required this._tasks, required this._clock}`, as `named_parameters_from_two` asks. The dependencies come before the constructor, and the other fields, such as an observable the service keeps or a `late final` table, after it: `fields_first` leaves an implementation to `service_impl_member_order`. A `static const` of the implementation stays in it, with its other fields; only top-level `const` and `final` variables are constants of the file. The private declarations of the file, such as an enum only its implementation uses, may sit anywhere.
 
 A group of log messages that several services write lives in the file of one of them, the one whose tag it carries; the rules do not ask which. The app has the same rules for its providers, `log_messages_in_provider` and `log_messages_at_top` of [app_lints](/app/lints).
 
@@ -94,7 +132,7 @@ What the rules leave alone:
 - a contract of another package, or of a generated file such as a Pigeon interface: it cannot be moved, so its implementation stays where it is;
 - a contract that no service of the package implements, such as an interface the native code implements: it is not a service;
 - a stream alone in a contract, with no value next to it;
-- the other files of `lib/src/`, the models, errors, events and logs, such as `task.dart` or `sync_result.dart`, whatever their name;
+- the jobs of `lib/src/`, the classes that extend `JobTask`, and its private declarations;
 - the generated files, `.g.dart`, `.freezed.dart` and every file of `lib/gen/`, and the files outside `lib/`, such as the tests and their fakes.
 
 ## Fixing a whole package

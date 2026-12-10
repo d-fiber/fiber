@@ -86,6 +86,8 @@ my_app/
     test/                       a provider test, a widget test of the app, a fake service
 ```
 
+The services keep `lib/src/` for their services alone: the models they exchange, their enums, ids, errors and events, go in `lib/models/`, in the folders of the features, as `lib/models/counter/count_step.dart`. [fiber_services_lints](/tooling/services-lints#a-service) reports a model left in `lib/src/`.
+
 The CSV holds one row, `common;name`, which `main.dart` gives `FiberApp` as the title of the app and the home screen shows in its bar. Its text is the project name in words, `My app` for `my_app`, in English and in French:
 
 ```

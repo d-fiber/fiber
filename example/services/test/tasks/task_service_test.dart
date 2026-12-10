@@ -28,9 +28,9 @@
 // in legal action.
 
 import 'package:fiber_services/testing.dart';
+import 'package:services/models/tasks/task_added.dart';
+import 'package:services/models/tasks/task_completed.dart';
 import 'package:services/services.dart';
-import 'package:services/src/tasks/task_added.dart';
-import 'package:services/src/tasks/task_completed.dart';
 
 import '../support/services_bed.dart';
 

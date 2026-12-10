@@ -29,8 +29,8 @@
 
 import 'package:fiber_services/fiber_services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:services/models/tasks/task_added.dart';
 import 'package:services/services.dart';
-import 'package:services/src/tasks/task_added.dart';
 
 import '../support/services_bed.dart';
 

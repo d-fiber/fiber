@@ -46,7 +46,7 @@ Each rule is a warning, reported by `dart analyze`, your editor and the CI under
 | `positional_callback_parameters` | A named parameter in a callback type | None |
 | `unused_callback_parameter` | A callback parameter never read and not named `_` | Renames it `_` |
 | `extension_name_suffix` | A public extension whose name does not end with `Extension` | Adds `Extension` |
-| `fields_first` | A field below a constructor or a method | Moves the fields up |
+| `fields_first` | A field below a constructor or a method, except in a service of `fiber_services` | Moves the fields up |
 | `guard_on_one_line` | An `if` block that only holds a `return`, `continue` or `break` | Writes it on one line |
 | `no_blank_line_between_fields` | A blank line between two fields or two enum values | Removes the line |
 | `single_value_holder` | An enum with one value, or a class that holds one constant | None |
@@ -111,7 +111,7 @@ builder: (_, provider, _) => Text.body1(provider.state.title),
 
 `extension_name_suffix`: a public extension ends with `Extension`, as `extension AddTaskStateExtension on AddTaskState`. A private or unnamed extension is not reported. The quick fix also renames the uses in the same file; you rename a use in another file by hand.
 
-`fields_first`: the fields of a class, static ones included, come before its constructors and its methods. The quick fix moves them up with their comments, in the order they were written.
+`fields_first`: the fields of a class, static ones included, come before its constructors and its methods. The quick fix moves them up with their comments, in the order they were written. A service of `fiber_services`, a class marked `@Service()` or extending `ServiceImpl`, is left to `service_impl_member_order` of [fiber_services_lints](/tooling/services-lints), which puts the fields its constructor does not set below its constructors.
 
 `no_blank_line_between_fields`: no blank line between two fields of a class, or two values of an enum, unless a comment sits above the second one. The blank line between the last field and the constructor stays.
 

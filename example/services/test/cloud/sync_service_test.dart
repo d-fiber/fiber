@@ -28,9 +28,9 @@
 // in legal action.
 
 import 'package:fiber_services/testing.dart';
+import 'package:services/models/cloud/tasks_sync_skipped.dart';
+import 'package:services/models/cloud/tasks_synced.dart';
 import 'package:services/services.dart';
-import 'package:services/src/cloud/tasks_sync_skipped.dart';
-import 'package:services/src/cloud/tasks_synced.dart';
 
 import '../support/services_bed.dart';
 

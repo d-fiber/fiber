@@ -29,13 +29,13 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
+import '../../models/cloud/sync_result.dart';
+import '../../models/cloud/sync_skip_reason.dart';
+import '../../models/cloud/tasks_sync_skipped.dart';
+import '../../models/cloud/tasks_synced.dart';
+import '../../models/settings/app_preferences.dart';
 import '../clock/clock_service.dart';
-import '../settings/app_preferences.dart';
 import '../tasks/task_service.dart';
-import 'sync_result.dart';
-import 'sync_skip_reason.dart';
-import 'tasks_sync_skipped.dart';
-import 'tasks_synced.dart';
 
 part '../../gen/log/cloud/sync_service.g.dart';
 
@@ -67,9 +67,10 @@ abstract interface class SyncService {
 final class SyncServiceImpl extends ServiceImpl implements SyncService {
   final TaskService _tasks;
   final ClockService _clock;
-  final ObservableBoolean _isSyncing = ObservableBoolean();
 
   SyncServiceImpl({required this._tasks, required this._clock});
+
+  final ObservableBoolean _isSyncing = ObservableBoolean();
 
   @override
   Observable<DateTime?> get lastSyncedAt => AppPreferences.lastSyncedAt;
@@ -82,10 +83,10 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 
   @override
   Future<SyncResult> sync() async {
-    if (_isSyncing.value) return _skip(SyncSkipReason.alreadyRunning);
+    if (_isSyncing.value) return skip(SyncSkipReason.alreadyRunning);
     _isSyncing.setTrue();
     try {
-      return await _syncWhenAllowed();
+      return await syncWhenAllowed();
     } finally {
       _isSyncing.setFalse();
     }
@@ -96,16 +97,18 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 
   @override
   Future<void> dispose() => _isSyncing.close();
+}
 
-  Future<SyncResult> _syncWhenAllowed() async {
+extension on SyncServiceImpl {
+  Future<SyncResult> syncWhenAllowed() async {
     final network = await daemon.network.read();
     if (network == null || !network.isOnline) {
       log.sync.skippedOffline();
-      return _skip(SyncSkipReason.offline);
+      return skip(SyncSkipReason.offline);
     }
     if (network.isMetered == true && !AppPreferences.syncOnMeteredNetwork.value) {
       log.sync.skippedMetered();
-      return _skip(SyncSkipReason.meteredNetwork);
+      return skip(SyncSkipReason.meteredNetwork);
     }
     final changed = _tasks.changedSince(AppPreferences.lastSyncedAt.value);
     final completedAt = _clock.now();
@@ -115,7 +118,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
     return SyncDone(sentTasks: changed.length, completedAt: completedAt);
   }
 
-  SyncSkipped _skip(SyncSkipReason reason) {
+  SyncSkipped skip(SyncSkipReason reason) {
     analytika.track(TasksSyncSkipped(reason));
     return SyncSkipped(reason);
   }

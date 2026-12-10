@@ -30,15 +30,15 @@
 import 'package:fiber_services/fiber_services.dart';
 
 import '../../gen/database/tables.g.dart';
+import '../../models/settings/app_preferences.dart';
+import '../../models/tasks/cost.dart';
+import '../../models/tasks/task.dart';
+import '../../models/tasks/task_added.dart';
+import '../../models/tasks/task_completed.dart';
+import '../../models/tasks/task_id.dart';
+import '../../models/tasks/task_row.dart';
+import '../../models/tasks/task_title_empty_error.dart';
 import '../clock/clock_service.dart';
-import '../settings/app_preferences.dart';
-import 'cost.dart';
-import 'task.dart';
-import 'task_added.dart';
-import 'task_completed.dart';
-import 'task_id.dart';
-import 'task_row.dart';
-import 'task_title_empty_error.dart';
 
 part '../../gen/log/tasks/task_service.g.dart';
 
@@ -83,10 +83,11 @@ abstract interface class TaskService {
 @Service()
 final class TaskServiceImpl extends ServiceImpl implements TaskService {
   final ClockService _clock;
-  final ObservableObject<List<Task>> _tasks = ObservableObject<List<Task>>(value: const <Task>[]);
-  late final ServicesTables _database;
 
   TaskServiceImpl(this._clock);
+
+  final ObservableObject<List<Task>> _tasks = ObservableObject<List<Task>>(value: const <Task>[]);
+  late final ServicesTables _database;
 
   @override
   Observable<List<Task>> get tasks => _tasks.toObservable();
@@ -110,18 +111,11 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   }
 
   @override
-  Future<void> init() async {
-    _database = await ServicesTables.open();
-    _reload();
-    log.tasks.loaded(count: _tasks.value.length);
-  }
-
-  @override
   List<Task> changedSince(DateTime? since) {
     final rows = since == null
         ? _database.items.order(column: (o) => o.id).get()
         : _database.items.where((o) => o.updatedAt.gt(since)).order(column: (o) => o.id).get();
-    return <Task>[for (final row in rows) _taskOf(row)];
+    return <Task>[for (final row in rows) taskOf(row)];
   }
 
   @override
@@ -142,10 +136,10 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
           ),
         )
         .orThrow();
-    _reload();
+    reload();
     log.tasks.added(tasks: _tasks.value.length);
     analytika.track(TaskAdded(cost));
-    return _taskOf(row);
+    return taskOf(row);
   }
 
   @override
@@ -154,7 +148,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
     if (task == null) return;
     final now = _clock.now().toUtc();
     _database.items.where((o) => o.id.eq(id)).update((o) => o.isDone(!task.isDone)..updatedAt(now));
-    _reload();
+    reload();
     if (task.isDone) {
       log.tasks.reopened(id: id);
       return;
@@ -166,7 +160,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   @override
   Future<void> remove(TaskId id) async {
     if (_database.items.deleteEach([id]).orThrow() == 0) return;
-    _reload();
+    reload();
     log.tasks.removed(id: id);
   }
 
@@ -174,17 +168,26 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   Future<void> setShowDone(bool isShown) => AppPreferences.showDone.set(isShown);
 
   @override
+  Future<void> init() async {
+    _database = await ServicesTables.open();
+    reload();
+    log.tasks.loaded(count: _tasks.value.length);
+  }
+
+  @override
   Future<void> dispose() async {
     _database.close();
     await _tasks.close();
   }
+}
 
-  void _reload() {
+extension on TaskServiceImpl {
+  void reload() {
     final rows = _database.items.order(column: (o) => o.id).get();
-    _tasks.value = List<Task>.unmodifiable(<Task>[for (final row in rows) _taskOf(row)]);
+    _tasks.value = List<Task>.unmodifiable(<Task>[for (final row in rows) taskOf(row)]);
   }
 
-  static Task _taskOf(TaskRow row) => Task(
+  Task taskOf(TaskRow row) => Task(
     id: row.id,
     title: row.title,
     cost: Cost(minorUnits: row.costMinorUnits, currencyCode: row.costCurrency),

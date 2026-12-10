@@ -60,6 +60,8 @@ final class GreetingServiceImpl extends ServiceImpl implements GreetingService {
 }
 ```
 
+What the service exchanges with the app, its models, enums, ids and errors, lives in `services/lib/models/`, such as `services/lib/models/greeting/greeting.dart`, and `services/lib/services.dart` exports it; `services/lib/src/` holds the services alone. Below the class, an unnamed `extension on GreetingServiceImpl` holds the helpers the overrides call.
+
 `fiber build` (or `dart run fiber_services:build` in `services/`) writes `FiberServices` and `Services` into `services/lib/gen/services.g.dart`. With the class in `lib/src/greeting/`, a provider of the app reads it as `Services.greeting.greeting`. `log`, `analytika` and `daemon` are getters of `ServiceImpl`, with nothing to inject.
 
 The [example](https://github.com/d-fiber/fiber_flutter/tree/main/example) is a complete project, a small task app with preferences, a typed table, a sync that waits for the network, and tests on both sides: start with [example/app/lib/main.dart](https://github.com/d-fiber/fiber_flutter/blob/main/example/app/lib/main.dart) and [example/services/lib/src/tasks](https://github.com/d-fiber/fiber_flutter/tree/main/example/services/lib/src/tasks). The example app has no platform folders: run `flutter create --empty .` in `example/app` before `flutter run`.

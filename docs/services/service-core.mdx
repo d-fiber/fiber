@@ -68,16 +68,22 @@ final class ClockServiceImpl extends ServiceImpl implements ClockService {
 }
 ```
 
-Both live in one file named after the contract, the contract first, and the implementation is named after the contract followed by `Impl`. What it needs, it receives in private fields that its constructor sets, `const ClockServiceImpl(this._example)`. [fiber_services_lints](/tooling/services-lints#a-service) reports a service written otherwise. A fuller one:
+Both live in one file named after the contract, the contract first, and the implementation is named after the contract followed by `Impl`. What it needs, it receives in private fields that its constructor sets, `const ClockServiceImpl(this._example)`. The models it exchanges, its enums, ids, errors and events, live in `lib/models/`, never in `lib/src/`. [fiber_services_lints](/tooling/services-lints#a-service) reports a service written otherwise. A fuller one:
 
 ```dart
 // lib/src/device/network_service.dart
 abstract interface class NetworkService {
   Observable<bool> get isOnline;
+
+  Future<void> check();
 }
 
 @Service()
 final class NetworkServiceImpl extends ServiceImpl implements NetworkService {
+  final ClockService _clock;
+
+  NetworkServiceImpl(this._clock);
+
   final ObservableBoolean _isOnline = ObservableBoolean();
   Timer? _timer;
 
@@ -85,12 +91,12 @@ final class NetworkServiceImpl extends ServiceImpl implements NetworkService {
   Observable<bool> get isOnline => _isOnline.toObservable();
 
   @override
+  Future<void> check() async => _isOnline.value = await isReachable();
+
+  @override
   Future<void> init() async {
-    _isOnline.setTrue();
-    _timer = Timer.periodic(
-      const Duration(minutes: 1),
-      (_) => _isOnline.setTrue(),
-    );
+    await check();
+    _timer = Timer.periodic(const Duration(minutes: 1), (_) => check());
   }
 
   @override
@@ -99,7 +105,17 @@ final class NetworkServiceImpl extends ServiceImpl implements NetworkService {
     await _isOnline.close();
   }
 }
+
+extension on NetworkServiceImpl {
+  Future<bool> isReachable() async {
+    final network = await daemon.network.read();
+    log.info(message: 'Network read at ${_clock.now()}.');
+    return network?.isOnline ?? false;
+  }
+}
 ```
+
+The implementation reads in one order: the fields its constructor sets, its constructor, its other fields, the members of its contract in the order the contract declares them, then `init()` and `dispose()`. It only turns the contract into `@override` members: what helps them, such as `isReachable()`, goes in the unnamed extension right below the class. An unnamed extension is seen only in its file, so its members need no `_`, and it reads the private fields of the class.
 
 Then run the builder:
 
@@ -122,7 +138,7 @@ From the class, the builder takes:
 - **its getter**: that type without its `Service` suffix, so `network`;
 - **its group**: the folder of its file, under `lib`, a first `src` folder skipped. Here, `Services.device`.
 
-A class that is read as itself works too: `PackageInfoService extends ServiceImpl` is read as a `PackageInfoService` with `Services.app.packageInfo`.
+The builder also reads a class that is read as itself, `PackageInfoService extends ServiceImpl` as a `PackageInfoService` with `Services.app.packageInfo`, but `service_impl_contract` reports it: write a contract and its implementation.
 
 ### Starting the services
 
@@ -146,6 +162,8 @@ Calling it a second time gives you the future of the first call. If it throws, w
 `FiberServices.initialize()` also takes `log` (`LogOptions`), `jobs` (`JobsOptions`: how many jobs run at once, the default retry policy, the timeout of an attempt, how long finished jobs are kept, how many worker isolates run the `@Job.background` tasks and what each runs first). The options of the analytics, the retention, the session timeout and the `AnalytikaSender` that sends them to a server you choose, are given to `Analytika.initialize()` in the service that starts them:
 
 ```dart
+abstract interface class AnalyticsService {}
+
 @Service()
 final class AnalyticsServiceImpl extends ServiceImpl implements AnalyticsService {
   @override
@@ -163,19 +181,28 @@ Remove that line and the analytics record nothing.
 `init()` runs once, right after the service is created. This is where you read what has to be awaited, add listeners and start timers. Nothing else reads the service before its `init()` completes, so you store the awaited values in `late final` fields and read them later without `await`:
 
 ```dart
+abstract interface class PackageInfoService {
+  String get appName;
+
+  String get version;
+}
+
 @Service()
-final class PackageInfoService extends ServiceImpl {
+final class PackageInfoServiceImpl extends ServiceImpl implements PackageInfoService {
   late final String _appName;
   late final String _version;
+
+  @override
+  String get appName => _appName;
+
+  @override
+  String get version => _version;
 
   @override
   Future<void> init() async {
     _appName = await Future.value('Example');
     _version = await Future.value('1.0.0');
   }
-
-  String get appName => _appName;
-  String get version => _version;
 }
 ```
 
@@ -188,20 +215,23 @@ You only override the ones you need. The builder does not call an `init()` or a 
 Ask for another service in your constructor, typed as the type it is read as:
 
 ```dart
+abstract interface class ErrorReportingService {
+  void report(Object error);
+}
+
 @Service()
-final class ErrorReportingServiceImpl extends ServiceImpl
-    implements ErrorReportingService {
+final class ErrorReportingServiceImpl extends ServiceImpl implements ErrorReportingService {
   final PackageInfoService _packageInfo;
 
   const ErrorReportingServiceImpl(this._packageInfo);
 
   @override
-  void log(String message) =>
-      log.info(message: message, data: {'version': _packageInfo.version});
+  void report(Object error) =>
+      log.info(message: '$error', data: <String, Object?>{'version': _packageInfo.version});
 }
 ```
 
-The builder passes the `PackageInfoService` it created, and creates `ErrorReportingServiceImpl` only once `PackageInfoService.init()` completed.
+The builder passes the `PackageInfoService` it created, and creates `ErrorReportingServiceImpl` only once `PackageInfoServiceImpl.init()` completed.
 
 A required parameter whose type is not a service stops the build. An optional one keeps its default value.
 
@@ -244,7 +274,7 @@ const Service({String? name, bool lazy = false, int? order, bool internal = fals
 
 ```dart
 @Service(name: 'preferences')
-final class SharedPreferencesService extends ServiceImpl { ... }
+final class SharedPreferencesServiceImpl extends ServiceImpl implements SharedPreferencesService { ... }
 
 Services.settings.preferences; // rather than Services.settings.sharedPreferences
 ```
@@ -255,10 +285,14 @@ Services.settings.preferences; // rather than Services.settings.sharedPreference
 @Service(lazy: true)
 final class SynchronizationRequestServiceImpl extends ServiceImpl
     implements SynchronizationRequestService {
+  final NetworkService _network;
+  final ClockService _clock;
+
   SynchronizationRequestServiceImpl({
     required this._network,
     required this._clock,
   });
+
   ...
 }
 ```
@@ -445,6 +479,10 @@ through the `daemon` getter of `ServiceImpl`, with the types that
 `fiber_services` exports:
 
 ```dart
+abstract interface class SyncService {
+  Stream<bool> get canSync;
+}
+
 @Service()
 final class SyncServiceImpl extends ServiceImpl implements SyncService {
   @override
