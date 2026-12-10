@@ -47,5 +47,5 @@ final class Theme extends FiberTheme {
   const Theme() : super(colors: colors, fonts: fonts, durations: durations);
 
   @override
-  ThemeChangeAnimation get themeChangeAnimation => ThemeChangeAnimation.circle;
+  ThemeChangeAnimation get themeChangeAnimation => const ThemeChangeAnimation.circle();
 }

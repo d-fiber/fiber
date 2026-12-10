@@ -92,7 +92,7 @@ final class Theme extends FiberTheme {
   const Theme() : super(colors: colors, fonts: fonts, durations: durations);
 
   @override
-  ThemeChangeAnimation get themeChangeAnimation => ThemeChangeAnimation.circle;
+  ThemeChangeAnimation get themeChangeAnimation => const ThemeChangeAnimation.circle();
 }
 ```
 
@@ -332,14 +332,55 @@ Outside a `FiberApp`, in a unit test for example, the theme shows in the light m
 
 The app follows the light or dark setting of the system by itself: there is nothing to give `FiberApp` but `theme`. It listens to the system, and checks the setting again each time the app comes back to the screen, in case a change was missed while it was hidden.
 
-When the setting changes, `FiberApp` takes a picture of the screen in the old mode, builds the new mode once beneath it, then takes the picture away in `durations.themeChange`, as `themeChangeAnimation` says: `ThemeChangeAnimation.circle`, which `fiber create` writes, grows a circle of the new mode from the last place the user touched, or from the middle of the screen, and `ThemeChangeAnimation.fade` fades the old mode out:
+When the setting changes, `FiberApp` takes a picture of the screen in the old mode, builds the new mode once beneath it, then takes the picture away in `durations.themeChange`, as `themeChangeAnimation` says. There are three kinds:
+
+- `ThemeChangeAnimation.circle()`, which `fiber create` writes, grows a circle of the new mode from the last place the user touched, or from the middle of the screen.
+- `ThemeChangeAnimation.fade()` fades the old mode out.
+- `ThemeChangeAnimation.custom(builder: ...)` lets the app draw the change itself.
 
 ```dart
 @override
-ThemeChangeAnimation get themeChangeAnimation => ThemeChangeAnimation.fade;
+ThemeChangeAnimation get themeChangeAnimation => const ThemeChangeAnimation.fade();
 ```
 
-The change is instant when `themeChange` is `Duration.zero` or when the system asks for fewer animations. The colors an app adds change with the others.
+### A change of your own
+
+The `builder` of `ThemeChangeAnimation.custom` is called on every frame of the change with a `ThemeChangeFrame`, and returns what still shows of the old screen over the new one:
+
+- `progress` goes from 0, the old screen whole, to 1, the new screen alone, with the curve already applied: `Curves.easeInOut`, unless `custom` is given its own `curve`.
+- `origin` is where the user last touched the screen, or its middle, where a circle would grow from.
+- `size` is the size of the screen.
+- `previousScreen` is a picture of the screen in the old mode, a widget at `size`, to clip, move, fade or transform.
+
+The returned widget fills the screen and lets the touches through to the new one, which is already live beneath it. A static function keeps the animation `const`. A wipe that uncovers the new mode from the top down:
+
+```dart
+import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Theme extends FiberTheme {
+  // ...
+
+  @override
+  ThemeChangeAnimation get themeChangeAnimation =>
+      const ThemeChangeAnimation.custom(builder: _wipe, curve: Curves.easeOutCubic);
+
+  static Widget _wipe(ThemeChangeFrame frame) {
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: ClipRect(
+        child: Align(alignment: Alignment.bottomCenter, heightFactor: 1 - frame.progress, child: frame.previousScreen),
+      ),
+    );
+  }
+}
+```
+
+The theme library of the family gives `ThemeChangeFrame` and the few names of Flutter a change is drawn with, such as `Align`, `ClipRect`, `ClipPath`, `Opacity`, `Transform` and `Curves`; `fiber_app.dart` gives `Widget`.
+
+The old screen can also slide away, with `Transform.translate(offset: Offset(0, -frame.size.height * frame.progress), child: frame.previousScreen)`, or shrink into the place of the touch, with `frame.origin`.
+
+The change is instant, whatever the animation, custom ones included, when `themeChange` is `Duration.zero` or when the system asks for fewer animations. The colors an app adds change with the others.
 
 A widget that reads `Theme` does not tell Flutter it depends on the theme. So when the mode or the system changes, `FiberApp` builds every widget below it again, once, as a hot reload does: every widget, `const` ones included, reads the new values, and each keeps its state, its scroll position and its text fields. Read the theme where it is built again: in `build`, or in a getter `build` reads. A value kept in a field of a `State`, set once in `initState`, keeps the colors of the mode it was read in.
 
