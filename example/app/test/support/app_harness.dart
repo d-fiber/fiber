@@ -46,8 +46,9 @@ import 'package:services/testing.dart'
         Log,
         NetworkKind;
 
-FiberApp buildApp() =>
-    FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
+FiberApp buildApp() {
+  return FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
+}
 
 Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
   final bed = await tester.runAsync(

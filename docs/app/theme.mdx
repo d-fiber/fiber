@@ -12,7 +12,7 @@ Text.title1(S.home.title);
 Padding(padding: EdgeInsets.all(Theme.spacing.pagePadding), child: content);
 ```
 
-`fiber create` writes the theme of a new project in `app/lib/src/common/theme/`, one file per part, with a full set of values written out: change, rename, add or remove them there. The build turns the names of the fonts and of the spaces into the `Text`, `RichText`, `LinkText`, `Gap` and `Separator` of the app, one file each in `app/lib/gen/widgets/` (see [widgets](/app/widgets)). The seven files stay there, under these names: the lint `theme_files_in_common_theme` and `fiber doctor` report any of them missing (see [lints](/app/lints)).
+`fiber create` writes the theme of a new project in `app/lib/src/common/theme/`, one file per part, with a full set of values written out: change, rename, add or remove them there. The build turns the names of the fonts and of the spaces into the `Text`, `RichText`, `LinkText`, `Gap` and `Separator` of the app, one file each in `app/lib/gen/widgets/` (see [widgets](/app/widgets)). The seven files stay there, under these names: the lint `theme_files_in_common_theme` and `fiber doctor` report any of them missing, and the [theme rules](/app/lints#theme-rules) check what each holds and how the screens read it.
 
 ## The names
 

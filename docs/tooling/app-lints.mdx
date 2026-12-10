@@ -47,7 +47,7 @@ The [lints guide](/app/lints) lists every rule, with what it reports and what to
 
 ## Turning on the opt-in rules
 
-Two rules about provider, `unguarded_notify` and `unremoved_listener`, are off by default. The analyzer does not merge a `plugins:` block with the one of an included file, so your app writes the whole block again, with the source of the plugin, and turns them on under `diagnostics:`:
+Three rules are off by default: `unguarded_notify` and `unremoved_listener`, about provider, and `unused_theme_value`, which would report most of the theme `fiber create` writes until the app makes it its own. The analyzer does not merge a `plugins:` block with the one of an included file, so your app writes the whole block again, with the source of the plugin, and turns them on under `diagnostics:`:
 
 ```yaml
 include: package:fiber_app/lints.yaml
@@ -61,6 +61,7 @@ plugins:
     diagnostics:
       unguarded_notify: true
       unremoved_listener: true
+      unused_theme_value: true
 ```
 
 Give it the same `ref` as `fiber_app`. This is the only case where your app names the plugin.

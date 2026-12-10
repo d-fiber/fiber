@@ -306,8 +306,9 @@ void main() {
 To start the whole app, a test starts the services itself, then hands the `FiberApp` to `tester.pumpFiberApp`, which starts the app side as `runApp` does and undoes it at the end of the test. Your services package re-exports `package:fiber_services/testing.dart` for `FiberServicesTestBed`:
 
 ```dart
-FiberApp buildApp() =>
-    FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
+FiberApp buildApp() {
+  return FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
+}
 
 Future<void> startApp(WidgetTester tester) async {
   await tester.runAsync(
@@ -327,7 +328,7 @@ Start the services before `pumpFiberApp`, so that the app side stops first at th
 
 `include: package:fiber_app/lints.yaml` turns on the lint rules of the repository and the [fiber_app_lints](/tooling/app-lints) plugin, with the rules of a Fiber app and those of provider. The [lints guide](/app/lints) lists them. `dart run fiber_app:fix` applies their quick fixes to the app, or to the files and folders you give it, and adds every `const` the code can take.
 
-Two rules, `unguarded_notify` and `unremoved_listener`, are off by default. The analyzer does not merge a `plugins:` block with the one of the included file, so to turn them on, write the whole block, with the source of the plugin:
+Three rules, `unguarded_notify`, `unremoved_listener` and `unused_theme_value`, are off by default. The analyzer does not merge a `plugins:` block with the one of the included file, so to turn them on, write the whole block, with the source of the plugin:
 
 ```yaml
 include: package:fiber_app/lints.yaml
@@ -341,6 +342,7 @@ plugins:
     diagnostics:
       unguarded_notify: true
       unremoved_listener: true
+      unused_theme_value: true
 ```
 
 ## Following the rebuilds in DevTools
