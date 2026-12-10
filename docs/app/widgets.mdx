@@ -188,7 +188,7 @@ Row(children: [icon, const Gap.tiny(axis: Axis.horizontal), label]);
 
 ## Separator
 
-`Separator` is a thin line with a space of the spacing on each side, so `Separator.large()` sits `large` away from what is above and under it, like the separators named by their size in a design system. Its color is `Theme.colors.outline.separator`; a theme without it makes `color` required. It takes `thickness`, 1 by default, `indent` and `endIndent`, and `axis: Axis.horizontal` for a line down a row:
+`Separator` is a thin line with a space of the spacing on each side, so `Separator.large()` sits `large` away from what is above and under it, like the separators named by their size in a design system. Its color is `Theme.colors.outline.separator`; a theme without it makes `color` required. Its line is as thick as the first width of the borders of the theme, `Theme.borders.thin`, unless `thickness` says otherwise, and 1 in a theme without borders. It takes `indent` and `endIndent`, and `axis: Axis.horizontal` for a line down a row:
 
 ```dart
 Column(children: [identityFields, const Separator.large(), passwordFields]);
@@ -198,7 +198,7 @@ The constructors come from the spacing rather than from the colors: the space ar
 
 ## Icon
 
-`Icon` draws an icon of the family of the app, one constructor per icon, with the glyph of the system the app runs on: a Material glyph on Android and a Cupertino one on iOS for the same `Icon.heartFill()`. It is 24 logical pixels wide, `Icon.defaultSize`, in `Theme.colors.text.primary`, unless `size` and `color` say otherwise, and `semanticLabel` gives what a screen reader says:
+`Icon` draws an icon of the family of the app, one constructor per icon, with the glyph of the system the app runs on: a Material glyph on Android and a Cupertino one on iOS for the same `Icon.heartFill()`. It is drawn at `Theme.sizes.icon.standard`, the size Fiber works out for the system (24 on Android and in a browser, 22 on iOS, 16 on a computer, see [theme](/app/theme#sizes)), in `Theme.colors.text.primary`, unless `size` and `color` say otherwise, and `semanticLabel` gives what a screen reader says:
 
 ```dart
 FloatingActionButton(onPressed: provider.add, child: const Icon.add());

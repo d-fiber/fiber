@@ -25,8 +25,8 @@ final class Separator extends StatelessWidget {
   /// The color of the line, `Theme.colors.outline.separator` when null.
   final Color? color;
 
-  /// The thickness of the line, in logical pixels.
-  final double thickness;
+  /// The thickness of the line, in logical pixels, `Theme.borders.thin` when null.
+  final double? thickness;
 
   /// The space left empty before the start of the line.
   final double indent;
@@ -41,7 +41,7 @@ final class Separator extends StatelessWidget {
   const Separator.none({
     super.key,
     this.color,
-    this.thickness = 1,
+    this.thickness,
     this.indent = 0,
     this.endIndent = 0,
     this.axis = Axis.vertical,
@@ -51,7 +51,7 @@ final class Separator extends StatelessWidget {
   const Separator.tiny({
     super.key,
     this.color,
-    this.thickness = 1,
+    this.thickness,
     this.indent = 0,
     this.endIndent = 0,
     this.axis = Axis.vertical,
@@ -61,7 +61,7 @@ final class Separator extends StatelessWidget {
   const Separator.extraSmall({
     super.key,
     this.color,
-    this.thickness = 1,
+    this.thickness,
     this.indent = 0,
     this.endIndent = 0,
     this.axis = Axis.vertical,
@@ -71,7 +71,7 @@ final class Separator extends StatelessWidget {
   const Separator.small({
     super.key,
     this.color,
-    this.thickness = 1,
+    this.thickness,
     this.indent = 0,
     this.endIndent = 0,
     this.axis = Axis.vertical,
@@ -81,7 +81,7 @@ final class Separator extends StatelessWidget {
   const Separator.medium({
     super.key,
     this.color,
-    this.thickness = 1,
+    this.thickness,
     this.indent = 0,
     this.endIndent = 0,
     this.axis = Axis.vertical,
@@ -91,7 +91,7 @@ final class Separator extends StatelessWidget {
   const Separator.large({
     super.key,
     this.color,
-    this.thickness = 1,
+    this.thickness,
     this.indent = 0,
     this.endIndent = 0,
     this.axis = Axis.vertical,
@@ -101,7 +101,7 @@ final class Separator extends StatelessWidget {
   const Separator.extraLarge({
     super.key,
     this.color,
-    this.thickness = 1,
+    this.thickness,
     this.indent = 0,
     this.endIndent = 0,
     this.axis = Axis.vertical,
@@ -111,7 +111,7 @@ final class Separator extends StatelessWidget {
   const Separator.huge({
     super.key,
     this.color,
-    this.thickness = 1,
+    this.thickness,
     this.indent = 0,
     this.endIndent = 0,
     this.axis = Axis.vertical,
@@ -121,7 +121,7 @@ final class Separator extends StatelessWidget {
   const Separator.massive({
     super.key,
     this.color,
-    this.thickness = 1,
+    this.thickness,
     this.indent = 0,
     this.endIndent = 0,
     this.axis = Axis.vertical,
@@ -130,7 +130,7 @@ final class Separator extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FiberSeparator(
     color: color ?? Theme.colors.outline.separator,
-    thickness: thickness,
+    thickness: thickness ?? Theme.borders.thin,
     space: _space(),
     indent: indent,
     endIndent: endIndent,

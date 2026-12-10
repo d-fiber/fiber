@@ -1,9 +1,9 @@
 ---
 title: "theme"
-description: "The theme of fiber_app gathers the colors, the fonts, the interaction, the spaces, the radii, the durations, the layout and the transitions of an app, for mobile, desktop or the web."
+description: "The theme of fiber_app gathers the colors, the fonts, the interaction, the spaces, the radii, the borders, the shadows, the opacities, the sizes, the durations, the easings, the layout and the transitions of an app, for mobile, desktop or the web."
 ---
 
-The theme of `fiber_app` gathers the look of an app in one class: its colors in the light and the dark mode, its fonts, how its controls answer the user, its spaces, its radii, its durations, the paddings of its screens and how it changes mode. You give it to `FiberApp`, and any code reads it through that class, with no `BuildContext`:
+The theme of `fiber_app` gathers the look of an app in one class: its colors in the light and the dark mode, its fonts, how its controls answer the user, its spaces, its radii, the widths of its borders, its shadows, its opacities, the sizes of its icons and controls, its durations, its easings, the paddings of its screens and how it changes mode. You give it to `FiberApp`, and any code reads it through that class, with no `BuildContext`:
 
 ```dart
 FiberApp(router: router(), title: () => S.app.title, theme: const Theme(), strings: S.delegate);
@@ -12,11 +12,11 @@ Text.title1(S.home.title);
 Padding(padding: Theme.layout.page, child: content);
 ```
 
-`fiber create` writes the theme of a new project in `app/lib/src/common/theme/`, one file per part, with a full set of values written out: change, rename, add or remove them there. The build turns the names of the fonts and of the spaces into the `Text`, `RichText`, `LinkText`, `Gap` and `Separator` of the app, one file each in `app/lib/gen/widgets/` (see [widgets](/app/widgets)). The nine files stay there, under these names: the lint `theme_files_in_common_theme` and `fiber doctor` report any of them missing, and the [theme rules](/app/lints#theme-rules) check what each holds and how the screens read it.
+`fiber create` writes the theme of a new project in `app/lib/src/common/theme/`, one file per part, with a full set of values written out: change, rename, add or remove them there. The build turns the names of the fonts and of the spaces into the `Text`, `RichText`, `LinkText`, `Gap` and `Separator` of the app, one file each in `app/lib/gen/widgets/`, draws the line of `Separator` in the thinnest border and the `Icon` at the standard size of the icons (see [widgets](/app/widgets)). The fourteen files stay there, under these names: the lint `theme_files_in_common_theme` and `fiber doctor` report any of them missing, and the [theme rules](/app/lints#theme-rules) check what each holds and how the screens read it.
 
 ## The names
 
-The app names its theme after what it is, with no prefix: `Theme`, `Colors`, `ActionColors`, `BackgroundColors`, `TextColors`, `FeedbackColors`, `OutlineColors`, `ShadowColors`, `SurfaceColors`, `NavigationColors`, `Fonts`, `Interaction`, `Spacing`, `Radii`, `Durations`, `Layout` and `Transitions`. Each part extends the class of Fiber of the same role, whose name starts with `Fiber`; the families of colors Fiber reads nothing from, such as `OutlineColors`, are plain classes of the app:
+The app names its theme after what it is, with no prefix: `Theme`, `Colors`, `ActionColors`, `BackgroundColors`, `TextColors`, `FeedbackColors`, `OutlineColors`, `ShadowColors`, `SurfaceColors`, `NavigationColors`, `Fonts`, `Interaction`, `Spacing`, `Radii`, `Borders`, `Shadows`, `Opacities`, `Sizes`, `IconSizes`, `ControlSizes`, `AvatarSizes`, `Durations`, `Easings`, `Layout` and `Transitions`. Each part extends the class of Fiber of the same role, whose name starts with `Fiber`; the families of colors and the groups of sizes Fiber reads nothing from, such as `OutlineColors` or `ControlSizes`, are plain classes of the app:
 
 | Part | Class of the app | Class of Fiber | File |
 | --- | --- | --- | --- |
@@ -26,11 +26,18 @@ The app names its theme after what it is, with no prefix: `Theme`, `Colors`, `Ac
 | The interaction | `Interaction` | `FiberInteraction` | `interaction.dart` |
 | The spaces | `Spacing` | `FiberSpacing` | `spacing.dart` |
 | The radii | `Radii` | `FiberRadii` | `radii.dart` |
+| The borders | `Borders` | `FiberBorders` | `borders.dart` |
+| The shadows | `Shadows` | `FiberShadows` | `shadows.dart` |
+| The opacities | `Opacities` | `FiberOpacities` | `opacities.dart` |
+| The sizes | `Sizes` and its groups, `IconSizes`, `ControlSizes` and `AvatarSizes` | `FiberSizes`, `FiberIconSizes` | `sizes.dart` |
 | The durations | `Durations` | `FiberDurations` | `durations.dart` |
+| The easings | `Easings` | `FiberEasings` | `easings.dart` |
 | The layout | `Layout` | `FiberLayout` | `layout.dart` |
 | The transitions | `Transitions` | `FiberTransitions` | `transitions.dart` |
 
 The values the app builds keep their names: a color is a `ThemeColor`, a style of text a `ThemeFont` of one `Font` or more, and a family a `ThemeFontFamily`, such as `FontFamily.inter`.
+
+The curves of the app are called `Easings`, not `Curves`: `Curves` is the class of Flutter that holds `Curves.easeIn` and the others, which a file of the app could no longer name if its theme took the same name.
 
 ## One library per family
 
@@ -42,7 +49,7 @@ An app is made for one family of devices, and its theme imports the theme librar
 | desktop | `package:fiber_app/theme/desktop.dart` | macOS, Windows, Linux | A denser scale of text, a `ThemeFont` with a `Font` for `macos`, `windows` and `linux`, the smallest target of macOS and the one of Windows and Linux, and hover colors. |
 | web | `package:fiber_app/theme/web.dart` | Every browser | A scale of text for a page, a `ThemeFont` of one `Font`, one target and hover colors. |
 
-The three libraries give the same names, `FiberTheme`, `FiberFonts`, `ThemeFont` and `FiberInteraction`, with the parts every family shares, `FiberColors`, `FiberSpacing`, `FiberRadii`, `FiberDurations`, `FiberLayout` and `FiberTransitions`. Only what they hold changes: a mobile app gets the scale, the `ThemeFont` and the targets of a phone, and never sees the ones of a computer: no `windows:` in a mobile theme. `package:fiber_app/fiber_app.dart` exports none of them.
+The three libraries give the same names, `FiberTheme`, `FiberFonts`, `ThemeFont`, `FiberInteraction` and `FiberIconSizes`, with the parts every family shares, `FiberColors`, `FiberSpacing`, `FiberRadii`, `FiberBorders`, `FiberShadows`, `FiberOpacities`, `FiberSizes`, `FiberDurations`, `FiberEasings`, `FiberLayout` and `FiberTransitions`. Only what they hold changes: a mobile app gets the scale, the `ThemeFont` and the targets of a phone, and never sees the ones of a computer: no `windows:` in a mobile theme. `package:fiber_app/fiber_app.dart` exports none of them.
 
 `fiber create` asks for the families, or takes them from `--families mobile`, `--families desktop,web` or any other mix, writes in each app the import of the library of its family, and records the family in the `pubspec.yaml` of the app:
 
@@ -64,7 +71,12 @@ Fiber asks for no value it does not use, and for no value it can work out. A val
 | `interaction.dart` | none | `scrollbarThickness`, `pressed`, `hovered` and `focused`, which replace the defaults of Fiber |
 | `spacing.dart` | none | `none` to `massive` |
 | `radii.dart` | none | `small`, `medium`, `large` and `full` |
+| `borders.dart` | none | `thin`, `thick` and `focus` |
+| `shadows.dart` | none | `card`, `raised` and `overlay` |
+| `opacities.dart` | none | `disabled`, `scrim` and `highlight` |
+| `sizes.dart` | none | the groups `icon`, `control` and `avatar`, each `small`, `medium` and `large`; `icon` also gives `standard`, the default of Fiber |
 | `durations.dart` | none | `instant` to `slowest` |
+| `easings.dart` | none | `standard`, `enter`, `exit` and `emphasized` |
 | `layout.dart` | none | `page` and `content` |
 | `transitions.dart` | `themeChange` | none |
 | `theme.dart` | none | none: it only holds the parts |
@@ -77,17 +89,22 @@ So every value of an app sits in its own files, in plain sight, and `fiber creat
 
 A style of the fonts and a space of the spacing are more than a value: the build writes one constructor of `Text` for each style and one of `Gap` and of `Separator` for each space, so `TextStyle get price` in `Fonts` gives `Text.price(...)` at the next build (see [widgets](/app/widgets)).
 
-`theme.dart` declares `Theme`, which holds each part as a constant, and gives all eight of them to `super`, the same way, so that the theme `FiberApp` holds is the whole theme of the app, with no part left aside. It holds nothing else: every value belongs to a part, the change of mode included:
+`theme.dart` declares `Theme`, which holds each part as a constant, and gives all thirteen of them to `super`, the same way, so that the theme `FiberApp` holds is the whole theme of the app, with no part left aside. It holds nothing else: every value belongs to a part, the change of mode included:
 
 ```dart
 import 'package:fiber_app/theme/mobile.dart';
 
+import 'borders.dart';
 import 'colors.dart';
 import 'durations.dart';
+import 'easings.dart';
 import 'fonts.dart';
 import 'interaction.dart';
 import 'layout.dart';
+import 'opacities.dart';
 import 'radii.dart';
+import 'shadows.dart';
+import 'sizes.dart';
 import 'spacing.dart';
 import 'transitions.dart';
 
@@ -97,7 +114,12 @@ final class Theme extends FiberTheme {
   static const Interaction interaction = Interaction();
   static const Spacing spacing = Spacing();
   static const Radii radii = Radii();
+  static const Borders borders = Borders();
+  static const Shadows shadows = Shadows();
+  static const Opacities opacities = Opacities();
+  static const Sizes sizes = Sizes();
   static const Durations durations = Durations();
+  static const Easings easings = Easings();
   static const Layout layout = Layout();
   static const Transitions transitions = Transitions();
 
@@ -108,7 +130,12 @@ final class Theme extends FiberTheme {
         interaction: interaction,
         spacing: spacing,
         radii: radii,
+        borders: borders,
+        shadows: shadows,
+        opacities: opacities,
+        sizes: sizes,
         durations: durations,
+        easings: easings,
         layout: layout,
         transitions: transitions,
       );
@@ -124,7 +151,12 @@ The constants are typed with the classes of the app, so the values it adds read 
 | `interaction` | Draws the scrollbars of a computer at `scrollbarThickness`, and gives the Material widgets `pressed`, `hovered` and `focused` (see [Material widgets](#material-widgets)), the defaults of Fiber unless the app writes its own. |
 | `spacing` | Nothing: only the screens read it. |
 | `radii` | Nothing: only the screens read it. |
+| `borders` | Nothing: the screens read it, and the generated `Separator` draws its line in its first width. |
+| `shadows` | Nothing: only the screens read it. |
+| `opacities` | Nothing: only the screens read it. |
+| `sizes` | Nothing: the screens read it, and the generated `Icon` draws at the `standard` size of its icons. |
 | `durations` | Nothing: only the screens read it. |
+| `easings` | Nothing: only the screens read it. |
 | `layout` | Nothing: only the screens read it. |
 | `transitions` | Plays the change of mode as `themeChange` says, in its duration. |
 
@@ -167,7 +199,7 @@ final class ActionColors extends FiberActionColors {
 
   Color get link => const ThemeColor(light: Color(0xFF1680D1), dark: Color(0xFF1680D1)).color;
 
-  Color get highlight => primary.withAlpha(125);
+  Color get highlight => primary.withValues(alpha: const Opacities().highlight);
 }
 
 final class OutlineColors {
@@ -392,6 +424,102 @@ Padding(padding: Theme.layout.page, child: content);
 
 Add the paddings of your own design there, such as `EdgeInsets get card => const EdgeInsets.symmetric(horizontal: 20, vertical: 12);`. A screen that writes a padding equal to one of the layout, such as `EdgeInsets.all(16)`, is told to read `Theme.layout.page` instead (see [lints](/app/lints#theme-rules)).
 
+### Borders
+
+The widths of the lines of the app, in logical pixels: `thin` for a separator or the outline of a field, `thick` for a border that stands out, and `focus` for the ring around the control the keyboard is on. Fiber reads none of them, but the generated `Separator` draws its line in the first width the class writes, `thin`, unless it is given a `thickness`. `fiber create` writes these values:
+
+| Family | `thin` | `thick` | `focus` |
+| --- | --- | --- | --- |
+| mobile | 1 | 2 | 3 |
+| desktop | 1 | 2 | 2 |
+| web | 1 | 2 | 2 |
+
+```dart
+DecoratedBox(
+  decoration: BoxDecoration(border: Border.all(color: Theme.colors.outline.border, width: Theme.borders.thin)),
+  child: field,
+);
+```
+
+### Shadows
+
+Each shadow is a list of `BoxShadow`, the type a `BoxDecoration` takes, built from the colors of `ShadowColors`, so that it follows the mode: `card` lies on the page, `raised` lifts a control, `overlay` floats above the screen, such as a menu or a dialog. Fiber reads none of them. `fiber create` writes:
+
+| Family | `card` | `raised` | `overlay` |
+| --- | --- | --- | --- |
+| mobile | 1 down, 3 of blur | 2 down, 6 of blur | 8 down, 24 of blur |
+| desktop | 1 down, 2 of blur | 2 down, 4 of blur | 8 down, 16 of blur |
+| web | 1 down, 3 of blur | 4 down, 8 of blur | 12 down, 32 of blur |
+
+```dart
+import 'package:fiber_app/theme/mobile.dart';
+
+import 'colors.dart';
+
+final class Shadows extends FiberShadows {
+  const Shadows();
+
+  List<BoxShadow> get card => <BoxShadow>[
+    BoxShadow(color: const ShadowColors().secondary, offset: const Offset(0, 1), blurRadius: 3),
+  ];
+
+  // raised and overlay, the same way.
+}
+
+DecoratedBox(decoration: BoxDecoration(boxShadow: Theme.shadows.card), child: card);
+```
+
+A file of the theme cannot import `theme.dart`, which imports it: `shadows.dart` creates the group of colors it reads, `const ShadowColors()`, and the lint `theme_static_access` lets a file of the theme do so.
+
+### Opacities
+
+The opacities of the app, between 0 and 1: `disabled` for a control the user cannot use, `scrim` for the veil behind a dialog, `highlight` for a color drawn over another. Fiber reads none of them. `ActionColors.highlight` is the brand at the opacity `highlight`, written `primary.withValues(alpha: const Opacities().highlight)`. `fiber create` writes:
+
+| Family | `disabled` | `scrim` | `highlight` |
+| --- | --- | --- | --- |
+| mobile | 0.38 | 0.32 | 0.5 |
+| desktop | 0.4 | 0.4 | 0.5 |
+| web | 0.5 | 0.5 | 0.5 |
+
+```dart
+Opacity(opacity: Theme.opacities.disabled, child: button);
+```
+
+### Sizes
+
+The sizes of the app are grouped by what they size, each group a class of `sizes.dart` with `small`, `medium` and `large`: `icon`, the side of an icon, `control`, the height of a button or a field, and `avatar`, the side of a picture of a person. They are not steps of the scale of spaces: an icon of 24 sits in a gap of 16 whatever the rhythm of the screen. `fiber create` writes:
+
+| Family | `icon` | `control` | `avatar` |
+| --- | --- | --- | --- |
+| mobile | 16, 24, 32 | 36, 48, 56 | 32, 40, 56 |
+| desktop | 12, 16, 20 | 24, 32, 40 | 24, 32, 48 |
+| web | 16, 20, 24 | 32, 40, 48 | 32, 40, 64 |
+
+`IconSizes` extends `FiberIconSizes`, which gives `standard`, the size the generated `Icon` draws at when it is given no `size`. Fiber works it out per system (see [what Fiber works out per system](#what-fiber-works-out-per-system)); the app writes its own as a plain getter, `double get standard => 20;`, when its design asks for another:
+
+```dart
+Icon.heart(size: Theme.sizes.icon.large);
+SizedBox(height: Theme.sizes.control.medium, child: button);
+```
+
+Add a group of your own as another getter of `Sizes` and its class, such as `BadgeSizes get badge => const BadgeSizes();`.
+
+### Easings
+
+The curves of the animations of the app, each a `Curve`, written as a `Cubic` of four numbers so the curve is plain to read and to change: `standard` for a move on the screen, `enter` for what comes in, `exit` for what goes out, and `emphasized` for a move the user should notice. Fiber reads none of them. `fiber create` writes the curves the guidelines of the family give:
+
+| Family | `standard` | `enter` | `exit` | `emphasized` |
+| --- | --- | --- | --- | --- |
+| mobile | `Cubic(0.2, 0, 0, 1)` | `Cubic(0, 0, 0, 1)` | `Cubic(0.3, 0, 1, 1)` | `Cubic(0.05, 0.7, 0.1, 1)` |
+| desktop | `Cubic(0.33, 0, 0.67, 1)` | `Cubic(0, 0, 0, 1)` | `Cubic(1, 0, 1, 1)` | `Cubic(0.1, 0.9, 0.2, 1)` |
+| web | `Cubic(0.25, 0.1, 0.25, 1)` | `Cubic(0, 0, 0.58, 1)` | `Cubic(0.42, 0, 1, 1)` | `Cubic(0.05, 0.7, 0.1, 1)` |
+
+```dart
+AnimatedOpacity(opacity: opacity, duration: Theme.durations.normal, curve: Theme.easings.standard, child: child);
+```
+
+A screen that writes a `Cubic`, a curve of `Curves`, a `BoxShadow`, a width of border, an opacity or the size of an icon by hand is told to read the theme instead, and the quick fix writes the value of the theme that gives the same number or curve (see [lints](/app/lints#theme-rules)).
+
 ## What Fiber works out per system
 
 No value the app writes names a system, but the `Font`s of a `ThemeFont`: there is no `android`, `ios`, `macos`, `windows` or `linux` elsewhere in its theme. What has to differ from one system to another is a fact of the system, not a choice of the app, so Fiber works it out from the system the app runs on, and the app reads it but never writes it:
@@ -400,8 +528,11 @@ No value the app writes names a system, but the `Font`s of a `ThemeFont`: there 
 | --- | --- | --- | --- | --- | --- | --- |
 | The smallest side of a control | `Theme.interaction.minTarget` | 48 | 44 | 28 | 32 | 40 |
 | Whether a mouse hovers the controls | `Theme.interaction.hasPointer` | false | false | true | true | true |
+| The size an icon is drawn at | `Theme.sizes.icon.standard` | 24 | 22 | 16 | 16 | 24 |
 
 Each number is the one the guidelines of the system give: 48 for Material, 44 for iOS, 28 for a control of macOS, 32 for Fluent and the toolkits of Linux, and 40 in a browser, where a page opens on a phone as well as on a computer. A mobile app run on a computer, in a test for instance, takes the closest system of its family: 44 on macOS, 48 on Windows and Linux; a desktop app takes 28 on iOS and 32 on Android.
+
+The size of the icons follows the same guidelines: 24 for the icons of Material, 22 for the glyphs of a bar of iOS, 16 for an icon of a sidebar or a toolbar of macOS, for the Segoe Fluent Icons of a command bar of Windows and for the symbolic icons of GNOME, and 24 for Material Symbols and Lucide in a browser. The app may still write its own `standard` in `IconSizes`, the same on every system.
 
 Fiber works out the mode on screen the same way, `isDark` and `brightness`.
 

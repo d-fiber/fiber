@@ -11,7 +11,7 @@ import 'package:flutter/widgets.dart' show BuildContext, Color, StatelessWidget,
 import 'package:app/src/common/theme/theme.dart' show Theme;
 
 /// An icon of the family of the app, one constructor for each, drawn with
-/// the glyph of the system it runs on, [defaultSize] logical pixels wide, in
+/// the glyph of the system it runs on, `Theme.sizes.icon.standard` logical pixels wide, in
 /// `Theme.colors.text.primary` unless [size] and [color] say otherwise:
 ///
 /// ```dart
@@ -30,14 +30,11 @@ import 'package:app/src/common/theme/theme.dart' show Theme;
 /// Icon.add(animation: IconAnimation.pop(duration: Theme.durations.normal), animateOn: count);
 /// ```
 final class Icon extends StatelessWidget {
-  /// The size of an icon that gives none, the size Material and iOS draw
-  /// their icons at.
-  static const double defaultSize = 24;
-
   final FamilyIcon _icon;
 
-  /// The side of the square of the icon, in logical pixels.
-  final double size;
+  /// The side of the square of the icon, in logical pixels, `Theme.sizes.icon.standard`,
+  /// the size the system the app runs on draws its icons at, when null.
+  final double? size;
 
   /// The color of the icon, `Theme.colors.text.primary` when null.
   final Color? color;
@@ -62,7 +59,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.add`.
   const Icon.add({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -75,7 +72,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.addCircled`.
   const Icon.addCircled({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -88,7 +85,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.addCircledSolid`.
   const Icon.addCircledSolid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -101,7 +98,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.airplane`.
   const Icon.airplane({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -114,7 +111,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.alarm`.
   const Icon.alarm({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -127,7 +124,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.alarmFill`.
   const Icon.alarmFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -140,7 +137,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.alt`.
   const Icon.alt({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -153,7 +150,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.ant`.
   const Icon.ant({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -166,7 +163,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.antFill`.
   const Icon.antFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -179,7 +176,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.antennaRadiowavesLeftRight`.
   const Icon.antennaRadiowavesLeftRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -192,7 +189,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.app`.
   const Icon.app({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -205,7 +202,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.appBadge`.
   const Icon.appBadge({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -218,7 +215,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.archivebox`.
   const Icon.archivebox({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -231,7 +228,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.archiveboxFill`.
   const Icon.archiveboxFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -244,7 +241,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrow2Circlepath`.
   const Icon.arrow2Circlepath({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -257,7 +254,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrow2CirclepathCircle`.
   const Icon.arrow2CirclepathCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -270,7 +267,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrow2CirclepathCircleFill`.
   const Icon.arrow2CirclepathCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -283,7 +280,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrow2Squarepath`.
   const Icon.arrow2Squarepath({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -296,7 +293,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowBranch`.
   const Icon.arrowBranch({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -309,7 +306,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowClockwise`.
   const Icon.arrowClockwise({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -322,7 +319,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowCounterclockwise`.
   const Icon.arrowCounterclockwise({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -335,7 +332,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowDown`.
   const Icon.arrowDown({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -348,7 +345,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowDownCircle`.
   const Icon.arrowDownCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -361,7 +358,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowDownCircleFill`.
   const Icon.arrowDownCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -374,7 +371,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowDownLeft`.
   const Icon.arrowDownLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -387,7 +384,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowDownRight`.
   const Icon.arrowDownRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -400,7 +397,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowDownRightArrowUpLeft`.
   const Icon.arrowDownRightArrowUpLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -413,7 +410,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowDownToLine`.
   const Icon.arrowDownToLine({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -426,7 +423,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowLeft`.
   const Icon.arrowLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -439,7 +436,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowLeftCircle`.
   const Icon.arrowLeftCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -452,7 +449,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowLeftRight`.
   const Icon.arrowLeftRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -465,7 +462,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowLeftToLine`.
   const Icon.arrowLeftToLine({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -478,7 +475,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowMerge`.
   const Icon.arrowMerge({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -491,7 +488,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowRight`.
   const Icon.arrowRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -504,7 +501,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowRightArrowLeft`.
   const Icon.arrowRightArrowLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -517,7 +514,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowRightToLine`.
   const Icon.arrowRightToLine({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -530,7 +527,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowSwap`.
   const Icon.arrowSwap({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -543,7 +540,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowTurnDownLeft`.
   const Icon.arrowTurnDownLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -556,7 +553,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowTurnDownRight`.
   const Icon.arrowTurnDownRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -569,7 +566,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowTurnUpLeft`.
   const Icon.arrowTurnUpLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -582,7 +579,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowTurnUpRight`.
   const Icon.arrowTurnUpRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -595,7 +592,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowUp`.
   const Icon.arrowUp({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -608,7 +605,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowUpDown`.
   const Icon.arrowUpDown({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -621,7 +618,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowUpLeft`.
   const Icon.arrowUpLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -634,7 +631,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowUpLeftArrowDownRight`.
   const Icon.arrowUpLeftArrowDownRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -647,7 +644,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowUpRight`.
   const Icon.arrowUpRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -660,7 +657,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowUpToLine`.
   const Icon.arrowUpToLine({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -673,7 +670,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowUturnLeft`.
   const Icon.arrowUturnLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -686,7 +683,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowUturnRight`.
   const Icon.arrowUturnRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -699,7 +696,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowshapeTurnUpLeft`.
   const Icon.arrowshapeTurnUpLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -712,7 +709,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowshapeTurnUpLeft2`.
   const Icon.arrowshapeTurnUpLeft2({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -725,7 +722,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowshapeTurnUpLeft2Fill`.
   const Icon.arrowshapeTurnUpLeft2Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -738,7 +735,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowtriangleDownCircle`.
   const Icon.arrowtriangleDownCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -751,7 +748,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowtriangleDownCircleFill`.
   const Icon.arrowtriangleDownCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -764,7 +761,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowtriangleDownFill`.
   const Icon.arrowtriangleDownFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -777,7 +774,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowtriangleLeftFill`.
   const Icon.arrowtriangleLeftFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -790,7 +787,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowtriangleRightFill`.
   const Icon.arrowtriangleRightFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -803,7 +800,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.arrowtriangleUpFill`.
   const Icon.arrowtriangleUpFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -816,7 +813,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.at`.
   const Icon.at({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -829,7 +826,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.backwardFill`.
   const Icon.backwardFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -842,7 +839,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bag`.
   const Icon.bag({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -855,7 +852,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bagFill`.
   const Icon.bagFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -868,7 +865,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.barcode`.
   const Icon.barcode({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -881,7 +878,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.barcodeViewfinder`.
   const Icon.barcodeViewfinder({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -894,7 +891,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bars`.
   const Icon.bars({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -907,7 +904,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.battery0`.
   const Icon.battery0({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -920,7 +917,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.battery100`.
   const Icon.battery100({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -933,7 +930,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.battery25`.
   const Icon.battery25({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -946,7 +943,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.battery75Percent`.
   const Icon.battery75Percent({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -959,7 +956,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.batteryCharging`.
   const Icon.batteryCharging({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -972,7 +969,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.batteryEmpty`.
   const Icon.batteryEmpty({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -985,7 +982,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bedDouble`.
   const Icon.bedDouble({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -998,7 +995,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bedDoubleFill`.
   const Icon.bedDoubleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1011,7 +1008,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bell`.
   const Icon.bell({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1024,7 +1021,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bellCircle`.
   const Icon.bellCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1037,7 +1034,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bellCircleFill`.
   const Icon.bellCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1050,7 +1047,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bellFill`.
   const Icon.bellFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1063,7 +1060,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bellSlash`.
   const Icon.bellSlash({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1076,7 +1073,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bellSlashFill`.
   const Icon.bellSlashFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1089,7 +1086,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bellSolid`.
   const Icon.bellSolid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1102,7 +1099,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.binXmark`.
   const Icon.binXmark({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1115,7 +1112,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.binXmarkFill`.
   const Icon.binXmarkFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1128,7 +1125,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bitcoin`.
   const Icon.bitcoin({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1141,7 +1138,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bluetooth`.
   const Icon.bluetooth({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1154,7 +1151,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bold`.
   const Icon.bold({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1167,7 +1164,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bolt`.
   const Icon.bolt({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1180,7 +1177,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.boltCircle`.
   const Icon.boltCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1193,7 +1190,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.book`.
   const Icon.book({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1206,7 +1203,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bookFill`.
   const Icon.bookFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1219,7 +1216,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bookmark`.
   const Icon.bookmark({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1232,7 +1229,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bookmarkFill`.
   const Icon.bookmarkFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1245,7 +1242,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.briefcase`.
   const Icon.briefcase({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1258,7 +1255,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.briefcaseFill`.
   const Icon.briefcaseFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1271,7 +1268,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bubbleLeft`.
   const Icon.bubbleLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1284,7 +1281,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bubbleLeftBubbleRightFill`.
   const Icon.bubbleLeftBubbleRightFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1297,7 +1294,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bubbleLeftFill`.
   const Icon.bubbleLeftFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1310,7 +1307,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bubbleMiddleBottomFill`.
   const Icon.bubbleMiddleBottomFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1323,7 +1320,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bubbleRight`.
   const Icon.bubbleRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1336,7 +1333,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bubbleRightFill`.
   const Icon.bubbleRightFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1349,7 +1346,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.building2Fill`.
   const Icon.building2Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1362,7 +1359,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.bus`.
   const Icon.bus({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1375,7 +1372,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.calendar`.
   const Icon.calendar({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1388,7 +1385,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.calendarToday`.
   const Icon.calendarToday({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1401,7 +1398,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.camera`.
   const Icon.camera({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1414,7 +1411,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cameraFill`.
   const Icon.cameraFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1427,7 +1424,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cameraRotate`.
   const Icon.cameraRotate({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1440,7 +1437,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cameraRotateFill`.
   const Icon.cameraRotateFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1453,7 +1450,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.capslockFill`.
   const Icon.capslockFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1466,7 +1463,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.captionsBubble`.
   const Icon.captionsBubble({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1479,7 +1476,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.car`.
   const Icon.car({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1492,7 +1489,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.carFill`.
   const Icon.carFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1505,7 +1502,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cart`.
   const Icon.cart({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1518,7 +1515,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cartFill`.
   const Icon.cartFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1531,7 +1528,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chartBarFill`.
   const Icon.chartBarFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1544,7 +1541,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chartPie`.
   const Icon.chartPie({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1557,7 +1554,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chartPieFill`.
   const Icon.chartPieFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1570,7 +1567,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chatBubble`.
   const Icon.chatBubble({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1583,7 +1580,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chatBubble2`.
   const Icon.chatBubble2({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1596,7 +1593,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chatBubble2Fill`.
   const Icon.chatBubble2Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1609,7 +1606,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chatBubbleFill`.
   const Icon.chatBubbleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1622,7 +1619,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chatBubbleText`.
   const Icon.chatBubbleText({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1635,7 +1632,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chatBubbleTextFill`.
   const Icon.chatBubbleTextFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1648,7 +1645,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.checkMark`.
   const Icon.checkMark({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1661,7 +1658,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.checkmark`.
   const Icon.checkmark({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1674,7 +1671,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.checkmarkAlt`.
   const Icon.checkmarkAlt({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1687,7 +1684,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.checkmarkAltCircle`.
   const Icon.checkmarkAltCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1700,7 +1697,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.checkmarkAltCircleFill`.
   const Icon.checkmarkAltCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1713,7 +1710,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.checkmarkCircle`.
   const Icon.checkmarkCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1726,7 +1723,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.checkmarkCircleFill`.
   const Icon.checkmarkCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1739,7 +1736,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.checkmarkShield`.
   const Icon.checkmarkShield({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1752,7 +1749,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.checkmarkShieldFill`.
   const Icon.checkmarkShieldFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1765,7 +1762,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.checkmarkSquare`.
   const Icon.checkmarkSquare({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1778,7 +1775,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.checkmarkSquareFill`.
   const Icon.checkmarkSquareFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1791,7 +1788,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chevronBack`.
   const Icon.chevronBack({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1804,7 +1801,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chevronCompactDown`.
   const Icon.chevronCompactDown({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1817,7 +1814,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chevronCompactLeft`.
   const Icon.chevronCompactLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1830,7 +1827,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chevronCompactRight`.
   const Icon.chevronCompactRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1843,7 +1840,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chevronCompactUp`.
   const Icon.chevronCompactUp({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1856,7 +1853,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chevronDown`.
   const Icon.chevronDown({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1869,7 +1866,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chevronDownCircle`.
   const Icon.chevronDownCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1882,7 +1879,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chevronDownCircleFill`.
   const Icon.chevronDownCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1895,7 +1892,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chevronForward`.
   const Icon.chevronForward({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1908,7 +1905,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chevronLeft`.
   const Icon.chevronLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1921,7 +1918,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chevronLeft2`.
   const Icon.chevronLeft2({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1934,7 +1931,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chevronLeftSlashChevronRight`.
   const Icon.chevronLeftSlashChevronRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1947,7 +1944,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chevronRight`.
   const Icon.chevronRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1960,7 +1957,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chevronRight2`.
   const Icon.chevronRight2({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1973,7 +1970,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chevronUp`.
   const Icon.chevronUp({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1986,7 +1983,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.chevronUpChevronDown`.
   const Icon.chevronUpChevronDown({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -1999,7 +1996,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.circle`.
   const Icon.circle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2012,7 +2009,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.circleFill`.
   const Icon.circleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2025,7 +2022,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.circleGrid3x3`.
   const Icon.circleGrid3x3({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2038,7 +2035,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.circleLefthalfFill`.
   const Icon.circleLefthalfFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2051,7 +2048,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.clear`.
   const Icon.clear({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2064,7 +2061,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.clock`.
   const Icon.clock({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2077,7 +2074,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.clockFill`.
   const Icon.clockFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2090,7 +2087,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloud`.
   const Icon.cloud({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2103,7 +2100,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudBolt`.
   const Icon.cloudBolt({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2116,7 +2113,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudBoltFill`.
   const Icon.cloudBoltFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2129,7 +2126,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudDownload`.
   const Icon.cloudDownload({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2142,7 +2139,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudDownloadFill`.
   const Icon.cloudDownloadFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2155,7 +2152,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudFill`.
   const Icon.cloudFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2168,7 +2165,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudFog`.
   const Icon.cloudFog({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2181,7 +2178,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudFogFill`.
   const Icon.cloudFogFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2194,7 +2191,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudHail`.
   const Icon.cloudHail({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2207,7 +2204,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudHailFill`.
   const Icon.cloudHailFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2220,7 +2217,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudMoon`.
   const Icon.cloudMoon({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2233,7 +2230,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudMoonFill`.
   const Icon.cloudMoonFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2246,7 +2243,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudRain`.
   const Icon.cloudRain({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2259,7 +2256,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudRainFill`.
   const Icon.cloudRainFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2272,7 +2269,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudSnow`.
   const Icon.cloudSnow({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2285,7 +2282,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudSnowFill`.
   const Icon.cloudSnowFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2298,7 +2295,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudSun`.
   const Icon.cloudSun({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2311,7 +2308,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudSunFill`.
   const Icon.cloudSunFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2324,7 +2321,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudUpload`.
   const Icon.cloudUpload({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2337,7 +2334,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cloudUploadFill`.
   const Icon.cloudUploadFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2350,7 +2347,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.collections`.
   const Icon.collections({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2363,7 +2360,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.collectionsSolid`.
   const Icon.collectionsSolid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2376,7 +2373,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.colorFilter`.
   const Icon.colorFilter({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2389,7 +2386,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.colorFilterFill`.
   const Icon.colorFilterFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2402,7 +2399,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.command`.
   const Icon.command({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2415,7 +2412,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.compass`.
   const Icon.compass({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2428,7 +2425,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.compassFill`.
   const Icon.compassFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2441,7 +2438,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.control`.
   const Icon.control({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2454,7 +2451,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.conversationBubble`.
   const Icon.conversationBubble({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2467,7 +2464,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.creditcard`.
   const Icon.creditcard({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2480,7 +2477,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.creditcardFill`.
   const Icon.creditcardFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2493,7 +2490,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.crop`.
   const Icon.crop({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2506,7 +2503,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.cropRotate`.
   const Icon.cropRotate({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2519,7 +2516,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.decreaseIndent`.
   const Icon.decreaseIndent({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2532,7 +2529,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.delete`.
   const Icon.delete({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2545,7 +2542,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.deleteLeft`.
   const Icon.deleteLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2558,7 +2555,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.deleteLeftFill`.
   const Icon.deleteLeftFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2571,7 +2568,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.deleteSimple`.
   const Icon.deleteSimple({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2584,7 +2581,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.deleteSolid`.
   const Icon.deleteSolid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2597,7 +2594,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.desktopcomputer`.
   const Icon.desktopcomputer({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2610,7 +2607,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.deviceDesktop`.
   const Icon.deviceDesktop({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2623,7 +2620,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.deviceLaptop`.
   const Icon.deviceLaptop({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2636,7 +2633,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.devicePhoneLandscape`.
   const Icon.devicePhoneLandscape({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2649,7 +2646,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.devicePhonePortrait`.
   const Icon.devicePhonePortrait({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2662,7 +2659,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.doc`.
   const Icon.doc({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2675,7 +2672,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.docCheckmark`.
   const Icon.docCheckmark({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2688,7 +2685,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.docCheckmarkFill`.
   const Icon.docCheckmarkFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2701,7 +2698,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.docFill`.
   const Icon.docFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2714,7 +2711,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.docOnClipboard`.
   const Icon.docOnClipboard({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2727,7 +2724,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.docOnClipboardFill`.
   const Icon.docOnClipboardFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2740,7 +2737,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.docPerson`.
   const Icon.docPerson({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2753,7 +2750,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.docPersonFill`.
   const Icon.docPersonFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2766,7 +2763,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.docPlaintext`.
   const Icon.docPlaintext({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2779,7 +2776,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.docText`.
   const Icon.docText({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2792,7 +2789,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.docTextFill`.
   const Icon.docTextFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2805,7 +2802,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.docTextSearch`.
   const Icon.docTextSearch({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2818,7 +2815,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.docTextViewfinder`.
   const Icon.docTextViewfinder({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2831,7 +2828,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.drop`.
   const Icon.drop({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2844,7 +2841,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.dropFill`.
   const Icon.dropFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2857,7 +2854,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.ear`.
   const Icon.ear({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2870,7 +2867,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.eject`.
   const Icon.eject({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2883,7 +2880,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.ejectFill`.
   const Icon.ejectFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2896,7 +2893,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.ellipsesBubble`.
   const Icon.ellipsesBubble({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2909,7 +2906,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.ellipsesBubbleFill`.
   const Icon.ellipsesBubbleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2922,7 +2919,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.ellipsis`.
   const Icon.ellipsis({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2935,7 +2932,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.ellipsisCircle`.
   const Icon.ellipsisCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2948,7 +2945,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.ellipsisCircleFill`.
   const Icon.ellipsisCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2961,7 +2958,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.ellipsisVertical`.
   const Icon.ellipsisVertical({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2974,7 +2971,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.envelope`.
   const Icon.envelope({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -2987,7 +2984,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.envelopeBadge`.
   const Icon.envelopeBadge({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3000,7 +2997,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.envelopeBadgeFill`.
   const Icon.envelopeBadgeFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3013,7 +3010,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.envelopeFill`.
   const Icon.envelopeFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3026,7 +3023,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.envelopeOpen`.
   const Icon.envelopeOpen({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3039,7 +3036,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.envelopeOpenFill`.
   const Icon.envelopeOpenFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3052,7 +3049,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.escape`.
   const Icon.escape({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3065,7 +3062,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.exclamationmark`.
   const Icon.exclamationmark({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3078,7 +3075,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.exclamationmarkBubble`.
   const Icon.exclamationmarkBubble({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3091,7 +3088,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.exclamationmarkBubbleFill`.
   const Icon.exclamationmarkBubbleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3104,7 +3101,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.exclamationmarkCircle`.
   const Icon.exclamationmarkCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3117,7 +3114,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.exclamationmarkCircleFill`.
   const Icon.exclamationmarkCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3130,7 +3127,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.exclamationmarkOctagon`.
   const Icon.exclamationmarkOctagon({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3143,7 +3140,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.exclamationmarkOctagonFill`.
   const Icon.exclamationmarkOctagonFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3156,7 +3153,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.exclamationmarkTriangle`.
   const Icon.exclamationmarkTriangle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3169,7 +3166,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.exclamationmarkTriangleFill`.
   const Icon.exclamationmarkTriangleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3182,7 +3179,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.eye`.
   const Icon.eye({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3195,7 +3192,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.eyeFill`.
   const Icon.eyeFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3208,7 +3205,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.eyeSlash`.
   const Icon.eyeSlash({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3221,7 +3218,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.eyeSlashFill`.
   const Icon.eyeSlashFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3234,7 +3231,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.eyeSolid`.
   const Icon.eyeSolid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3247,7 +3244,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.eyedropper`.
   const Icon.eyedropper({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3260,7 +3257,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.eyedropperFull`.
   const Icon.eyedropperFull({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3273,7 +3270,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.film`.
   const Icon.film({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3286,7 +3283,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.filmFill`.
   const Icon.filmFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3299,7 +3296,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.flag`.
   const Icon.flag({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3312,7 +3309,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.flagFill`.
   const Icon.flagFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3325,7 +3322,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.flame`.
   const Icon.flame({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3338,7 +3335,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.flameFill`.
   const Icon.flameFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3351,7 +3348,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.floppyDisk`.
   const Icon.floppyDisk({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3364,7 +3361,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.flowchart`.
   const Icon.flowchart({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3377,7 +3374,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.flowchartFill`.
   const Icon.flowchartFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3390,7 +3387,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.folder`.
   const Icon.folder({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3403,7 +3400,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.folderBadgeMinus`.
   const Icon.folderBadgeMinus({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3416,7 +3413,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.folderBadgePersonCrop`.
   const Icon.folderBadgePersonCrop({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3429,7 +3426,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.folderBadgePlus`.
   const Icon.folderBadgePlus({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3442,7 +3439,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.folderFill`.
   const Icon.folderFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3455,7 +3452,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.folderFillBadgeMinus`.
   const Icon.folderFillBadgeMinus({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3468,7 +3465,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.folderFillBadgePersonCrop`.
   const Icon.folderFillBadgePersonCrop({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3481,7 +3478,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.folderFillBadgePlus`.
   const Icon.folderFillBadgePlus({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3494,7 +3491,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.forwardFill`.
   const Icon.forwardFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3507,7 +3504,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.gamecontroller`.
   const Icon.gamecontroller({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3520,7 +3517,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.gamecontrollerAltFill`.
   const Icon.gamecontrollerAltFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3533,7 +3530,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.gamecontrollerFill`.
   const Icon.gamecontrollerFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3546,7 +3543,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.gauge`.
   const Icon.gauge({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3559,7 +3556,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.gear`.
   const Icon.gear({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3572,7 +3569,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.gearAlt`.
   const Icon.gearAlt({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3585,7 +3582,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.gearAltFill`.
   const Icon.gearAltFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3598,7 +3595,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.gift`.
   const Icon.gift({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3611,7 +3608,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.giftAlt`.
   const Icon.giftAlt({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3624,7 +3621,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.giftAltFill`.
   const Icon.giftAltFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3637,7 +3634,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.giftFill`.
   const Icon.giftFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3650,7 +3647,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.globe`.
   const Icon.globe({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3663,7 +3660,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.gobackward`.
   const Icon.gobackward({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3676,7 +3673,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.gobackward10`.
   const Icon.gobackward10({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3689,7 +3686,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.gobackward30`.
   const Icon.gobackward30({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3702,7 +3699,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.goforward`.
   const Icon.goforward({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3715,7 +3712,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.goforward10`.
   const Icon.goforward10({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3728,7 +3725,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.goforward30`.
   const Icon.goforward30({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3741,7 +3738,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.graphCircle`.
   const Icon.graphCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3754,7 +3751,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.graphCircleFill`.
   const Icon.graphCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3767,7 +3764,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.grid`.
   const Icon.grid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3780,7 +3777,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.hammer`.
   const Icon.hammer({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3793,7 +3790,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.hammerFill`.
   const Icon.hammerFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3806,7 +3803,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.handDraw`.
   const Icon.handDraw({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3819,7 +3816,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.handDrawFill`.
   const Icon.handDrawFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3832,7 +3829,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.handPointLeft`.
   const Icon.handPointLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3845,7 +3842,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.handPointLeftFill`.
   const Icon.handPointLeftFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3858,7 +3855,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.handPointRight`.
   const Icon.handPointRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3871,7 +3868,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.handPointRightFill`.
   const Icon.handPointRightFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3884,7 +3881,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.handRaised`.
   const Icon.handRaised({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3897,7 +3894,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.handRaisedFill`.
   const Icon.handRaisedFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3910,7 +3907,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.handThumbsdown`.
   const Icon.handThumbsdown({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3923,7 +3920,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.handThumbsdownFill`.
   const Icon.handThumbsdownFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3936,7 +3933,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.handThumbsup`.
   const Icon.handThumbsup({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3949,7 +3946,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.handThumbsupFill`.
   const Icon.handThumbsupFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3962,7 +3959,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.headphones`.
   const Icon.headphones({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3975,7 +3972,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.heart`.
   const Icon.heart({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -3988,7 +3985,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.heartFill`.
   const Icon.heartFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4001,7 +3998,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.hexagon`.
   const Icon.hexagon({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4014,7 +4011,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.hexagonFill`.
   const Icon.hexagonFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4027,7 +4024,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.hifispeaker`.
   const Icon.hifispeaker({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4040,7 +4037,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.hifispeakerFill`.
   const Icon.hifispeakerFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4053,7 +4050,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.hourglass`.
   const Icon.hourglass({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4066,7 +4063,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.hourglassBottomhalfFill`.
   const Icon.hourglassBottomhalfFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4079,7 +4076,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.hourglassTophalfFill`.
   const Icon.hourglassTophalfFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4092,7 +4089,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.house`.
   const Icon.house({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4105,7 +4102,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.houseAlt`.
   const Icon.houseAlt({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4118,7 +4115,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.houseAltFill`.
   const Icon.houseAltFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4131,7 +4128,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.houseFill`.
   const Icon.houseFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4144,7 +4141,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.hurricane`.
   const Icon.hurricane({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4157,7 +4154,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.increaseIndent`.
   const Icon.increaseIndent({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4170,7 +4167,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.infinite`.
   const Icon.infinite({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4183,7 +4180,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.info`.
   const Icon.info({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4196,7 +4193,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.infoCircle`.
   const Icon.infoCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4209,7 +4206,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.infoCircleFill`.
   const Icon.infoCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4222,7 +4219,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.italic`.
   const Icon.italic({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4235,7 +4232,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.keyboard`.
   const Icon.keyboard({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4248,7 +4245,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.keyboardChevronCompactDown`.
   const Icon.keyboardChevronCompactDown({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4261,7 +4258,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.labFlask`.
   const Icon.labFlask({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4274,7 +4271,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.labFlaskSolid`.
   const Icon.labFlaskSolid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4287,7 +4284,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.layers`.
   const Icon.layers({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4300,7 +4297,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.layersAlt`.
   const Icon.layersAlt({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4313,7 +4310,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.layersAltFill`.
   const Icon.layersAltFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4326,7 +4323,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.layersFill`.
   const Icon.layersFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4339,7 +4336,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.lightMax`.
   const Icon.lightMax({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4352,7 +4349,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.lightMin`.
   const Icon.lightMin({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4365,7 +4362,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.lightbulb`.
   const Icon.lightbulb({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4378,7 +4375,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.lightbulbFill`.
   const Icon.lightbulbFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4391,7 +4388,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.lineHorizontal3`.
   const Icon.lineHorizontal3({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4404,7 +4401,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.lineHorizontal3Decrease`.
   const Icon.lineHorizontal3Decrease({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4417,7 +4414,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.link`.
   const Icon.link({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4430,7 +4427,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.listBullet`.
   const Icon.listBullet({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4443,7 +4440,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.listNumber`.
   const Icon.listNumber({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4456,7 +4453,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.listNumberRtl`.
   const Icon.listNumberRtl({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4469,7 +4466,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.location`.
   const Icon.location({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4482,7 +4479,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.locationFill`.
   const Icon.locationFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4495,7 +4492,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.locationNorth`.
   const Icon.locationNorth({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4508,7 +4505,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.locationNorthFill`.
   const Icon.locationNorthFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4521,7 +4518,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.locationSolid`.
   const Icon.locationSolid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4534,7 +4531,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.lock`.
   const Icon.lock({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4547,7 +4544,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.lockFill`.
   const Icon.lockFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4560,7 +4557,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.lockOpen`.
   const Icon.lockOpen({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4573,7 +4570,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.lockOpenFill`.
   const Icon.lockOpenFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4586,7 +4583,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.lockRotation`.
   const Icon.lockRotation({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4599,7 +4596,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.lockSlash`.
   const Icon.lockSlash({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4612,7 +4609,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.lockSlashFill`.
   const Icon.lockSlashFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4625,7 +4622,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.loop`.
   const Icon.loop({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4638,7 +4635,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.macwindow`.
   const Icon.macwindow({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4651,7 +4648,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.mail`.
   const Icon.mail({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4664,7 +4661,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.mailSolid`.
   const Icon.mailSolid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4677,7 +4674,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.map`.
   const Icon.map({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4690,7 +4687,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.mapFill`.
   const Icon.mapFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4703,7 +4700,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.mapPin`.
   const Icon.mapPin({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4716,7 +4713,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.mapPinEllipse`.
   const Icon.mapPinEllipse({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4729,7 +4726,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.mapPinSlash`.
   const Icon.mapPinSlash({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4742,7 +4739,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.mic`.
   const Icon.mic({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4755,7 +4752,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.micFill`.
   const Icon.micFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4768,7 +4765,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.micSlash`.
   const Icon.micSlash({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4781,7 +4778,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.micSlashFill`.
   const Icon.micSlashFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4794,7 +4791,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.micSolid`.
   const Icon.micSolid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4807,7 +4804,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.minus`.
   const Icon.minus({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4820,7 +4817,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.moneyDollar`.
   const Icon.moneyDollar({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4833,7 +4830,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.moneyEuro`.
   const Icon.moneyEuro({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4846,7 +4843,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.moneyPound`.
   const Icon.moneyPound({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4859,7 +4856,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.moneyRubl`.
   const Icon.moneyRubl({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4872,7 +4869,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.moneyYen`.
   const Icon.moneyYen({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4885,7 +4882,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.moon`.
   const Icon.moon({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4898,7 +4895,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.moonFill`.
   const Icon.moonFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4911,7 +4908,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.move`.
   const Icon.move({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4924,7 +4921,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.multiply`.
   const Icon.multiply({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4937,7 +4934,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.musicAlbums`.
   const Icon.musicAlbums({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4950,7 +4947,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.musicAlbumsFill`.
   const Icon.musicAlbumsFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4963,7 +4960,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.musicNote`.
   const Icon.musicNote({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4976,7 +4973,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.musicNote2`.
   const Icon.musicNote2({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -4989,7 +4986,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.musicNoteList`.
   const Icon.musicNoteList({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5002,7 +4999,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.news`.
   const Icon.news({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5015,7 +5012,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.newsSolid`.
   const Icon.newsSolid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5028,7 +5025,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.nosign`.
   const Icon.nosign({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5041,7 +5038,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.number`.
   const Icon.number({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5054,7 +5051,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.option`.
   const Icon.option({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5067,7 +5064,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.padlock`.
   const Icon.padlock({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5080,7 +5077,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.padlockSolid`.
   const Icon.padlockSolid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5093,7 +5090,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.paintbrush`.
   const Icon.paintbrush({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5106,7 +5103,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.paintbrushFill`.
   const Icon.paintbrushFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5119,7 +5116,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.pano`.
   const Icon.pano({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5132,7 +5129,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.panoFill`.
   const Icon.panoFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5145,7 +5142,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.paperclip`.
   const Icon.paperclip({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5158,7 +5155,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.paperplane`.
   const Icon.paperplane({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5171,7 +5168,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.paperplaneFill`.
   const Icon.paperplaneFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5184,7 +5181,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.paragraph`.
   const Icon.paragraph({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5197,7 +5194,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.pause`.
   const Icon.pause({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5210,7 +5207,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.pauseFill`.
   const Icon.pauseFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5223,7 +5220,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.paw`.
   const Icon.paw({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5236,7 +5233,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.pawSolid`.
   const Icon.pawSolid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5249,7 +5246,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.pen`.
   const Icon.pen({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5262,7 +5259,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.pencil`.
   const Icon.pencil({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5275,7 +5272,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.percent`.
   const Icon.percent({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5288,7 +5285,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.person`.
   const Icon.person({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5301,7 +5298,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.person2`.
   const Icon.person2({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5314,7 +5311,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.person2Alt`.
   const Icon.person2Alt({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5327,7 +5324,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.person2Fill`.
   const Icon.person2Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5340,7 +5337,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.person3`.
   const Icon.person3({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5353,7 +5350,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.person3Fill`.
   const Icon.person3Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5366,7 +5363,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personAdd`.
   const Icon.personAdd({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5379,7 +5376,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personAddSolid`.
   const Icon.personAddSolid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5392,7 +5389,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personAlt`.
   const Icon.personAlt({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5405,7 +5402,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personAltCircle`.
   const Icon.personAltCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5418,7 +5415,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personAltCircleFill`.
   const Icon.personAltCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5431,7 +5428,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personBadgeMinus`.
   const Icon.personBadgeMinus({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5444,7 +5441,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personBadgeMinusFill`.
   const Icon.personBadgeMinusFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5457,7 +5454,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personBadgePlus`.
   const Icon.personBadgePlus({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5470,7 +5467,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personBadgePlusFill`.
   const Icon.personBadgePlusFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5483,7 +5480,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personCircle`.
   const Icon.personCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5496,7 +5493,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personCircleFill`.
   const Icon.personCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5509,7 +5506,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personCropCircle`.
   const Icon.personCropCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5522,7 +5519,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personCropCircleBadgeCheckmark`.
   const Icon.personCropCircleBadgeCheckmark({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5535,7 +5532,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personCropCircleBadgePlus`.
   const Icon.personCropCircleBadgePlus({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5548,7 +5545,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personCropCircleBadgeXmark`.
   const Icon.personCropCircleBadgeXmark({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5561,7 +5558,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personCropCircleFill`.
   const Icon.personCropCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5574,7 +5571,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personCropCircleFillBadgeCheckmark`.
   const Icon.personCropCircleFillBadgeCheckmark({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5587,7 +5584,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personFill`.
   const Icon.personFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5600,7 +5597,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.personalhotspot`.
   const Icon.personalhotspot({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5613,7 +5610,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.phone`.
   const Icon.phone({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5626,7 +5623,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.phoneArrowDownLeft`.
   const Icon.phoneArrowDownLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5639,7 +5636,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.phoneArrowRight`.
   const Icon.phoneArrowRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5652,7 +5649,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.phoneArrowUpRight`.
   const Icon.phoneArrowUpRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5665,7 +5662,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.phoneBadgePlus`.
   const Icon.phoneBadgePlus({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5678,7 +5675,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.phoneDown`.
   const Icon.phoneDown({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5691,7 +5688,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.phoneDownFill`.
   const Icon.phoneDownFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5704,7 +5701,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.phoneFill`.
   const Icon.phoneFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5717,7 +5714,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.phoneFillArrowDownLeft`.
   const Icon.phoneFillArrowDownLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5730,7 +5727,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.phoneFillArrowRight`.
   const Icon.phoneFillArrowRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5743,7 +5740,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.phoneFillArrowUpRight`.
   const Icon.phoneFillArrowUpRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5756,7 +5753,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.phoneFillBadgePlus`.
   const Icon.phoneFillBadgePlus({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5769,7 +5766,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.phoneSolid`.
   const Icon.phoneSolid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5782,7 +5779,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.photo`.
   const Icon.photo({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5795,7 +5792,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.photoCamera`.
   const Icon.photoCamera({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5808,7 +5805,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.photoCameraSolid`.
   const Icon.photoCameraSolid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5821,7 +5818,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.photoFill`.
   const Icon.photoFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5834,7 +5831,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.photoFillOnRectangleFill`.
   const Icon.photoFillOnRectangleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5847,7 +5844,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.photoOnRectangle`.
   const Icon.photoOnRectangle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5860,7 +5857,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.piano`.
   const Icon.piano({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5873,7 +5870,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.pin`.
   const Icon.pin({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5886,7 +5883,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.pinFill`.
   const Icon.pinFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5899,7 +5896,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.placemark`.
   const Icon.placemark({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5912,7 +5909,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.placemarkFill`.
   const Icon.placemarkFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5925,7 +5922,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.play`.
   const Icon.play({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5938,7 +5935,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.playFill`.
   const Icon.playFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5951,7 +5948,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.plus`.
   const Icon.plus({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5964,7 +5961,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.plusApp`.
   const Icon.plusApp({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5977,7 +5974,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.plusAppFill`.
   const Icon.plusAppFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -5990,7 +5987,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.plusCircle`.
   const Icon.plusCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6003,7 +6000,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.plusCircleFill`.
   const Icon.plusCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6016,7 +6013,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.power`.
   const Icon.power({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6029,7 +6026,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.printer`.
   const Icon.printer({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6042,7 +6039,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.printerFill`.
   const Icon.printerFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6055,7 +6052,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.purchased`.
   const Icon.purchased({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6068,7 +6065,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.qrcode`.
   const Icon.qrcode({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6081,7 +6078,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.qrcodeViewfinder`.
   const Icon.qrcodeViewfinder({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6094,7 +6091,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.question`.
   const Icon.question({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6107,7 +6104,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.questionCircle`.
   const Icon.questionCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6120,7 +6117,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.questionCircleFill`.
   const Icon.questionCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6133,7 +6130,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rays`.
   const Icon.rays({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6146,7 +6143,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.recordingtape`.
   const Icon.recordingtape({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6159,7 +6156,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangle`.
   const Icon.rectangle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6172,7 +6169,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangle3Offgrid`.
   const Icon.rectangle3Offgrid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6185,7 +6182,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangleArrowUpRightArrowDownLeft`.
   const Icon.rectangleArrowUpRightArrowDownLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6198,7 +6195,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangleCompressVertical`.
   const Icon.rectangleCompressVertical({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6211,7 +6208,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangleDock`.
   const Icon.rectangleDock({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6224,7 +6221,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangleExpandVertical`.
   const Icon.rectangleExpandVertical({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6237,7 +6234,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangleGrid1x2`.
   const Icon.rectangleGrid1x2({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6250,7 +6247,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangleGrid1x2Fill`.
   const Icon.rectangleGrid1x2Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6263,7 +6260,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangleGrid2x2`.
   const Icon.rectangleGrid2x2({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6276,7 +6273,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangleGrid2x2Fill`.
   const Icon.rectangleGrid2x2Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6289,7 +6286,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangleGrid3x2`.
   const Icon.rectangleGrid3x2({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6302,7 +6299,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangleGrid3x2Fill`.
   const Icon.rectangleGrid3x2Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6315,7 +6312,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangleSplit3x1`.
   const Icon.rectangleSplit3x1({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6328,7 +6325,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangleSplit3x1Fill`.
   const Icon.rectangleSplit3x1Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6341,7 +6338,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangleSplit3x3`.
   const Icon.rectangleSplit3x3({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6354,7 +6351,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangleSplit3x3Fill`.
   const Icon.rectangleSplit3x3Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6367,7 +6364,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangleStack`.
   const Icon.rectangleStack({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6380,7 +6377,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rectangleStackFill`.
   const Icon.rectangleStackFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6393,7 +6390,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.repeat`.
   const Icon.repeat({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6406,7 +6403,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.repeat1`.
   const Icon.repeat1({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6419,7 +6416,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.resize`.
   const Icon.resize({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6432,7 +6429,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.resizeH`.
   const Icon.resizeH({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6445,7 +6442,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.resizeV`.
   const Icon.resizeV({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6458,7 +6455,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.returnIcon`.
   const Icon.returnIcon({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6471,7 +6468,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rocket`.
   const Icon.rocket({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6484,7 +6481,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rocketFill`.
   const Icon.rocketFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6497,7 +6494,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rotateLeft`.
   const Icon.rotateLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6510,7 +6507,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rotateLeftFill`.
   const Icon.rotateLeftFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6523,7 +6520,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rotateRight`.
   const Icon.rotateRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6536,7 +6533,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.rotateRightFill`.
   const Icon.rotateRightFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6549,7 +6546,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.scissors`.
   const Icon.scissors({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6562,7 +6559,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.scissorsAlt`.
   const Icon.scissorsAlt({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6575,7 +6572,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.scope`.
   const Icon.scope({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6588,7 +6585,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.scribble`.
   const Icon.scribble({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6601,7 +6598,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.search`.
   const Icon.search({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6614,7 +6611,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.settings`.
   const Icon.settings({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6627,7 +6624,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.settingsSolid`.
   const Icon.settingsSolid({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6640,7 +6637,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.shield`.
   const Icon.shield({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6653,7 +6650,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.shieldFill`.
   const Icon.shieldFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6666,7 +6663,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.shift`.
   const Icon.shift({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6679,7 +6676,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.shiftFill`.
   const Icon.shiftFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6692,7 +6689,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.shuffleMedium`.
   const Icon.shuffleMedium({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6705,7 +6702,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.sidebarLeft`.
   const Icon.sidebarLeft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6718,7 +6715,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.sidebarRight`.
   const Icon.sidebarRight({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6731,7 +6728,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.signature`.
   const Icon.signature({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6744,7 +6741,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.skew`.
   const Icon.skew({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6757,7 +6754,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.sliderHorizontal3`.
   const Icon.sliderHorizontal3({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6770,7 +6767,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.slowmo`.
   const Icon.slowmo({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6783,7 +6780,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.smallcircleCircle`.
   const Icon.smallcircleCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6796,7 +6793,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.smallcircleCircleFill`.
   const Icon.smallcircleCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6809,7 +6806,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.smiley`.
   const Icon.smiley({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6822,7 +6819,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.smileyFill`.
   const Icon.smileyFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6835,7 +6832,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.smoke`.
   const Icon.smoke({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6848,7 +6845,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.smokeFill`.
   const Icon.smokeFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6861,7 +6858,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.snow`.
   const Icon.snow({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6874,7 +6871,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.sortDown`.
   const Icon.sortDown({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6887,7 +6884,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.sortUp`.
   const Icon.sortUp({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6900,7 +6897,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.sparkles`.
   const Icon.sparkles({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6913,7 +6910,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.speaker`.
   const Icon.speaker({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6926,7 +6923,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.speaker1`.
   const Icon.speaker1({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6939,7 +6936,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.speaker1Fill`.
   const Icon.speaker1Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6952,7 +6949,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.speaker2`.
   const Icon.speaker2({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6965,7 +6962,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.speaker2Fill`.
   const Icon.speaker2Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6978,7 +6975,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.speaker3`.
   const Icon.speaker3({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -6991,7 +6988,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.speaker3Fill`.
   const Icon.speaker3Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7004,7 +7001,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.speakerFill`.
   const Icon.speakerFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7017,7 +7014,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.speakerSlash`.
   const Icon.speakerSlash({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7030,7 +7027,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.speakerSlashFill`.
   const Icon.speakerSlashFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7043,7 +7040,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.speakerSlashFillRtl`.
   const Icon.speakerSlashFillRtl({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7056,7 +7053,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.speakerSlashRtl`.
   const Icon.speakerSlashRtl({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7069,7 +7066,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.speedometer`.
   const Icon.speedometer({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7082,7 +7079,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.sportscourt`.
   const Icon.sportscourt({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7095,7 +7092,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.sportscourtFill`.
   const Icon.sportscourtFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7108,7 +7105,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.square`.
   const Icon.square({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7121,7 +7118,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.squareArrowDown`.
   const Icon.squareArrowDown({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7134,7 +7131,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.squareArrowDownFill`.
   const Icon.squareArrowDownFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7147,7 +7144,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.squareArrowUp`.
   const Icon.squareArrowUp({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7160,7 +7157,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.squareArrowUpFill`.
   const Icon.squareArrowUpFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7173,7 +7170,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.squareFill`.
   const Icon.squareFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7186,7 +7183,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.squareGrid2x2`.
   const Icon.squareGrid2x2({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7199,7 +7196,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.squareGrid2x2Fill`.
   const Icon.squareGrid2x2Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7212,7 +7209,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.squareGrid3x2`.
   const Icon.squareGrid3x2({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7225,7 +7222,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.squareGrid3x2Fill`.
   const Icon.squareGrid3x2Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7238,7 +7235,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.squarePencil`.
   const Icon.squarePencil({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7251,7 +7248,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.squarePencilFill`.
   const Icon.squarePencilFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7264,7 +7261,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.squareSplit1x2`.
   const Icon.squareSplit1x2({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7277,7 +7274,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.squareSplit1x2Fill`.
   const Icon.squareSplit1x2Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7290,7 +7287,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.squareSplit2x2`.
   const Icon.squareSplit2x2({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7303,7 +7300,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.squareSplit2x2Fill`.
   const Icon.squareSplit2x2Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7316,7 +7313,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.star`.
   const Icon.star({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7329,7 +7326,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.starFill`.
   const Icon.starFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7342,7 +7339,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.starLefthalfFill`.
   const Icon.starLefthalfFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7355,7 +7352,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.stop`.
   const Icon.stop({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7368,7 +7365,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.stopCircle`.
   const Icon.stopCircle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7381,7 +7378,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.stopCircleFill`.
   const Icon.stopCircleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7394,7 +7391,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.stopFill`.
   const Icon.stopFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7407,7 +7404,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.stopwatch`.
   const Icon.stopwatch({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7420,7 +7417,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.stopwatchFill`.
   const Icon.stopwatchFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7433,7 +7430,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.sunMax`.
   const Icon.sunMax({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7446,7 +7443,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.sunMaxFill`.
   const Icon.sunMaxFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7459,7 +7456,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.sunMin`.
   const Icon.sunMin({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7472,7 +7469,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.sunMinFill`.
   const Icon.sunMinFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7485,7 +7482,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.table`.
   const Icon.table({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7498,7 +7495,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.tableFill`.
   const Icon.tableFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7511,7 +7508,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.tag`.
   const Icon.tag({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7524,7 +7521,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.tagFill`.
   const Icon.tagFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7537,7 +7534,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.tags`.
   const Icon.tags({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7550,7 +7547,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textAligncenter`.
   const Icon.textAligncenter({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7563,7 +7560,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textAlignleft`.
   const Icon.textAlignleft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7576,7 +7573,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textAlignright`.
   const Icon.textAlignright({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7589,7 +7586,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textAppend`.
   const Icon.textAppend({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7602,7 +7599,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textCursor`.
   const Icon.textCursor({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7615,7 +7612,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textInsert`.
   const Icon.textInsert({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7628,7 +7625,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textJustify`.
   const Icon.textJustify({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7641,7 +7638,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textJustifyleft`.
   const Icon.textJustifyleft({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7654,7 +7651,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textJustifyright`.
   const Icon.textJustifyright({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7667,7 +7664,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textQuote`.
   const Icon.textQuote({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7680,7 +7677,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textformat`.
   const Icon.textformat({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7693,7 +7690,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textformat123`.
   const Icon.textformat123({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7706,7 +7703,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textformatAbc`.
   const Icon.textformatAbc({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7719,7 +7716,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textformatAbcDottedunderline`.
   const Icon.textformatAbcDottedunderline({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7732,7 +7729,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textformatAlt`.
   const Icon.textformatAlt({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7745,7 +7742,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textformatSize`.
   const Icon.textformatSize({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7758,7 +7755,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textformatSubscript`.
   const Icon.textformatSubscript({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7771,7 +7768,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.textformatSuperscript`.
   const Icon.textformatSuperscript({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7784,7 +7781,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.thermometer`.
   const Icon.thermometer({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7797,7 +7794,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.ticket`.
   const Icon.ticket({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7810,7 +7807,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.ticketFill`.
   const Icon.ticketFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7823,7 +7820,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.tickets`.
   const Icon.tickets({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7836,7 +7833,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.ticketsFill`.
   const Icon.ticketsFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7849,7 +7846,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.timelapse`.
   const Icon.timelapse({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7862,7 +7859,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.timer`.
   const Icon.timer({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7875,7 +7872,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.timerFill`.
   const Icon.timerFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7888,7 +7885,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.today`.
   const Icon.today({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7901,7 +7898,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.todayFill`.
   const Icon.todayFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7914,7 +7911,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.tornado`.
   const Icon.tornado({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7927,7 +7924,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.trainStyleOne`.
   const Icon.trainStyleOne({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7940,7 +7937,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.trainStyleTwo`.
   const Icon.trainStyleTwo({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7953,7 +7950,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.tramFill`.
   const Icon.tramFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7966,7 +7963,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.trash`.
   const Icon.trash({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7979,7 +7976,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.trashFill`.
   const Icon.trashFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -7992,7 +7989,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.trashSlash`.
   const Icon.trashSlash({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8005,7 +8002,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.trashSlashFill`.
   const Icon.trashSlashFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8018,7 +8015,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.tray`.
   const Icon.tray({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8031,7 +8028,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.tray2`.
   const Icon.tray2({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8044,7 +8041,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.tray2Fill`.
   const Icon.tray2Fill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8057,7 +8054,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.trayArrowUp`.
   const Icon.trayArrowUp({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8070,7 +8067,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.trayArrowUpFill`.
   const Icon.trayArrowUpFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8083,7 +8080,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.trayFill`.
   const Icon.trayFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8096,7 +8093,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.trayFull`.
   const Icon.trayFull({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8109,7 +8106,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.trayFullFill`.
   const Icon.trayFullFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8122,7 +8119,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.tree`.
   const Icon.tree({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8135,7 +8132,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.triangle`.
   const Icon.triangle({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8148,7 +8145,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.triangleFill`.
   const Icon.triangleFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8161,7 +8158,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.tv`.
   const Icon.tv({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8174,7 +8171,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.tvFill`.
   const Icon.tvFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8187,7 +8184,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.uiwindowSplit2x1`.
   const Icon.uiwindowSplit2x1({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8200,7 +8197,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.umbrella`.
   const Icon.umbrella({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8213,7 +8210,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.umbrellaFill`.
   const Icon.umbrellaFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8226,7 +8223,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.underline`.
   const Icon.underline({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8239,7 +8236,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.videocam`.
   const Icon.videocam({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8252,7 +8249,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.videocamFill`.
   const Icon.videocamFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8265,7 +8262,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.wandStars`.
   const Icon.wandStars({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8278,7 +8275,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.waveform`.
   const Icon.waveform({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8291,7 +8288,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.wifi`.
   const Icon.wifi({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8304,7 +8301,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.wifiExclamationmark`.
   const Icon.wifiExclamationmark({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8317,7 +8314,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.wifiSlash`.
   const Icon.wifiSlash({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8330,7 +8327,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.wind`.
   const Icon.wind({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8343,7 +8340,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.wrench`.
   const Icon.wrench({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8356,7 +8353,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.wrenchFill`.
   const Icon.wrenchFill({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8369,7 +8366,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.xmark`.
   const Icon.xmark({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8382,7 +8379,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.zoomIn`.
   const Icon.zoomIn({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8395,7 +8392,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.zoomOut`.
   const Icon.zoomOut({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8408,7 +8405,7 @@ final class Icon extends StatelessWidget {
   /// The icon `FiberIcons.zzz`.
   const Icon.zzz({
     super.key,
-    this.size = defaultSize,
+    this.size,
     this.color,
     this.semanticLabel,
     this.useScale = true,
@@ -8419,7 +8416,7 @@ final class Icon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FiberIcon(
     _icon,
-    size: size,
+    size: size ?? Theme.sizes.icon.standard,
     color: color ?? Theme.colors.text.primary,
     semanticLabel: semanticLabel,
     useScale: useScale,

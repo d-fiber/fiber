@@ -30,6 +30,8 @@
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/theme/mobile.dart';
 
+import 'opacities.dart';
+
 final class Colors extends FiberColors {
   const Colors();
 
@@ -63,7 +65,7 @@ final class ActionColors extends FiberActionColors {
 
   Color get link => const ThemeColor(light: Color(0xFF1680D1), dark: Color(0xFF1680D1)).color;
 
-  Color get highlight => primary.withAlpha(125);
+  Color get highlight => primary.withValues(alpha: const Opacities().highlight);
 }
 
 final class BackgroundColors extends FiberBackgroundColors {

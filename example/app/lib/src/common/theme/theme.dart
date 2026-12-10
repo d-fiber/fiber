@@ -29,12 +29,17 @@
 
 import 'package:fiber_app/theme/mobile.dart';
 
+import 'borders.dart';
 import 'colors.dart';
 import 'durations.dart';
+import 'easings.dart';
 import 'fonts.dart';
 import 'interaction.dart';
 import 'layout.dart';
+import 'opacities.dart';
 import 'radii.dart';
+import 'shadows.dart';
+import 'sizes.dart';
 import 'spacing.dart';
 import 'transitions.dart';
 
@@ -44,7 +49,12 @@ final class Theme extends FiberTheme {
   static const Interaction interaction = Interaction();
   static const Spacing spacing = Spacing();
   static const Radii radii = Radii();
+  static const Borders borders = Borders();
+  static const Shadows shadows = Shadows();
+  static const Opacities opacities = Opacities();
+  static const Sizes sizes = Sizes();
   static const Durations durations = Durations();
+  static const Easings easings = Easings();
   static const Layout layout = Layout();
   static const Transitions transitions = Transitions();
 
@@ -55,7 +65,12 @@ final class Theme extends FiberTheme {
         interaction: interaction,
         spacing: spacing,
         radii: radii,
+        borders: borders,
+        shadows: shadows,
+        opacities: opacities,
+        sizes: sizes,
         durations: durations,
+        easings: easings,
         layout: layout,
         transitions: transitions,
       );
