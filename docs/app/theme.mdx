@@ -34,7 +34,7 @@ The values the app builds keep their names: a color is a `ThemeColor`, a style o
 
 ## One library per family
 
-An app is made for one family of devices, and its theme imports the theme library of that family, and no other:
+An app is made for one family of devices, and its theme imports the theme library of that family, and no other. A project made for several families holds one app per family, `app/`, `desktop/` and `web/`, each with its own theme:
 
 | Family | Library | Systems | What it adapts |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ An app is made for one family of devices, and its theme imports the theme librar
 
 The three libraries give the same names, `FiberTheme`, `FiberFonts`, `ThemeFont` and `FiberInteraction`, with the parts every family shares, `FiberColors`, `FiberSpacing`, `FiberRadii`, `FiberDurations`, `FiberLayout` and `FiberTransitions`. Only what they hold changes: a mobile app gets the scale, the `ThemeFont` and the targets of a phone, and never sees the ones of a computer: no `windows:` in a mobile theme. `package:fiber_app/fiber_app.dart` exports none of them.
 
-`fiber create` asks for the family, or takes it from `--family mobile`, `--family desktop` or `--family web`, writes the import of its library, and records it in the `pubspec.yaml` of the app:
+`fiber create` asks for the families, or takes them from `--families mobile`, `--families desktop,web` or any other mix, writes in each app the import of the library of its family, and records the family in the `pubspec.yaml` of the app:
 
 ```yaml
 fiber:

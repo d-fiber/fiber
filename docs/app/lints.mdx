@@ -62,7 +62,7 @@ Each URI of a conditional import (`if (dart.library.io) '...'`) is checked too, 
 
 ### theme_of_project_family
 
-An app is made for one family of devices, which `fiber create` writes in its `pubspec.yaml`:
+An app is made for one family of devices, which `fiber create` writes in its `pubspec.yaml`; a project of several families has one app per family, each read on its own:
 
 ```yaml
 fiber:
@@ -557,7 +557,7 @@ The quick fix changes several files, so `fiber fix` leaves it to `fiber strings 
 
 ### no_comment_in_app
 
-An app only assembles what Fiber and the services give, so its code reads without comments: what a screen does is in the names of its provider, its getters and its methods. Every comment of `lib/` and `test/` is reported, doc comments included; the license header at the top of a file stays. The quick fix removes the comment, and `fiber fix --app` removes them all.
+An app only assembles what Fiber and the services give, so its code reads without comments: what a screen does is in the names of its provider, its getters and its methods. Every comment of `lib/` and `test/` is reported, doc comments included; the license header at the top of a file stays. The quick fix removes the comment, and `fiber fix --app mobile` removes them all from the mobile app.
 
 What a tool or a person reads as an instruction stays too: `// ignore:` and `// ignore_for_file:`, `// @dart=`, `// dart format off`, `// coverage:ignore-line`, and the `TODO`, `FIXME`, `HACK` and `UNDONE` of work left to do, with the lines indented under them:
 

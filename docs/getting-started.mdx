@@ -15,7 +15,18 @@ cd my_app/app
 flutter run
 ```
 
-`fiber create` asks whether the app is for mobile (Android and iOS), desktop (macOS, Windows and Linux) or the web, or takes it from `--family`. It writes both pubspecs on the tag of the command, the lints, `main.dart`, the theme of that family in `app/lib/src/common/theme/`, on its theme library such as `package:fiber_app/theme/mobile.dart`, with the family recorded under `fiber: family:` in `app/pubspec.yaml`, one service, one screen and its tests, then runs `flutter create` for the platforms of the family, fetches the dependencies and runs the generators. See [fiber_cli](/tooling/cli) for its options and for `fiber build`, `fiber test`, `fiber fix` and `fiber doctor`.
+`fiber create` asks in a menu which devices the project is for, mobile (Android and iOS), desktop (macOS, Windows and Linux), the web, or several of them: move with the arrows, pick with the space bar, confirm with Enter. `--families mobile,desktop,web` answers it in a script. It writes `services/` and one app per family, side by side on those services, each a complete Fiber app:
+
+```text
+my_app/
+  README.md
+  services/   the services every app reads
+  app/        the mobile app, with android/ and ios/
+  desktop/    the desktop app, with macos/, windows/ and linux/
+  web/        the web app, with web/
+```
+
+Each package gets its pubspec on the tag of the command, the lints, `main.dart`, the theme of its family in `lib/src/common/theme/`, on its theme library such as `package:fiber_app/theme/mobile.dart`, with the family recorded under `fiber: family:` in its `pubspec.yaml`, one screen and its tests; the services get one service. Then it runs `flutter create` for the platforms of each family, fetches the dependencies and runs the generators. To add an app later, run `fiber create --families web .` in the project, as `flutter create --platforms web .` adds a platform: it writes `web/` and changes nothing else. The commands of the project work on every app, or on the one you run them in, or on the one `--app web` names. See [fiber_cli](/tooling/cli) for its options and for `fiber build`, `fiber test`, `fiber fix` and `fiber doctor`.
 
 ## Start the app
 
