@@ -280,7 +280,7 @@ quantity is refused: reading what a user typed in their language belongs to
 
 ### Errors
 
-Every mistake throws a subclass of the sealed `MeasureError`:
+Every mistake but a bad share throws a subclass of the sealed `MeasureError`:
 
 | Error | When | Fields |
 | --- | --- | --- |
@@ -289,14 +289,20 @@ Every mistake throws a subclass of the sealed `MeasureError`:
 | `UnknownUnitError` | a text whose unit its quantity does not know | `text`, `unitText` |
 | `MeasureDivisionByZeroError` | a division by zero, a zero duration, speed or power | `measure` |
 | `InvalidStepError` | a step of zero or below | `step` |
-| `InvalidMeasureRatiosError` | `allocate` with no ratio, a negative one, or ratios adding up to zero | `ratios` |
-| `InvalidMeasurePartsError` | `split` in fewer than one part | `parts` |
 | `BelowAbsoluteZeroError` | a temperature below 0 K | `kelvin` |
 | `DataSizeOverflowError` | a data size beyond what a 64-bit integer counts | `bytes` |
 | `DurationOverflowError` | a computed time a `Duration` does not hold | `seconds` |
 
 Each one has a `message` in English, for a log or a debugger. `tryParse`
 returns `null` instead of throwing.
+
+Sharing a measure badly throws the errors `Money` throws too, outside
+`MeasureError`:
+
+| Error | When | Fields |
+| --- | --- | --- |
+| `InvalidRatiosError` | `allocate` with no ratio, a negative one, or ratios adding up to zero | `ratios` |
+| `InvalidPartsError` | `split` in fewer than one part | `parts` |
 
 ## FAQ
 

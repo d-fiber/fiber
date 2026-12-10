@@ -119,6 +119,7 @@ a - b;                         // EUR -3.20
 Money.sum(amounts: [a, b], currency: .eur);       // EUR 11.60
 Money.sum(amounts: [], currency: .jpy);           // JPY 0
 a.min(b);                      // EUR 4.20
+b.clamp(lower: Money.zero(.eur), upper: a); // EUR 4.20
 a < b;                         // true
 Money.of(amount: 0.1, currency: .eur) + Money.of(amount: 0.2, currency: .eur) == Money.of(amount: 0.3, currency: .eur); // true
 ```
@@ -196,7 +197,7 @@ Convert first, then compute.
 
 ### Errors
 
-Every mistake throws a subclass of the sealed `MoneyError`, so you can match
+Every mistake but a bad share throws a subclass of the sealed `MoneyError`, so you can match
 the case you expect:
 
 ```dart
@@ -213,10 +214,16 @@ try {
 | `MoneyDivisionByZeroError` | a division by zero | `minorUnits`, `currency`, and `dividend` as a `Money` |
 | `InvalidAmountError` | a text that is not a plain decimal, or a number that is not finite | `text` |
 | `MoneyOverflowError` | a result beyond what a 64-bit integer counts | `minorUnits`, `currency` |
-| `InvalidRatiosError` | `allocate` with no ratio, a negative one, or ratios adding up to zero | `ratios` |
-| `InvalidPartsError` | `split` in fewer than one part | `parts` |
 
 Each one also has a `message` in English, for a log or a debugger.
+
+Sharing an amount badly throws the errors the measures throw too, outside
+`MoneyError`, so one `on` clause catches both kits:
+
+| Error | When | Fields |
+| --- | --- | --- |
+| `InvalidRatiosError` | `allocate` with no ratio, a negative one, or ratios adding up to zero | `ratios` |
+| `InvalidPartsError` | `split` in fewer than one part | `parts` |
 
 ### Currency
 

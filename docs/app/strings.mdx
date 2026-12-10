@@ -312,6 +312,22 @@ The CSV file and the options may come in any order. A command refuses an
 option it does not use (`unused --yes`), with its usage line, rather than
 ignoring it.
 
+The commands are also classes of `fiber_app`, in `lib/src/tooling/strings/command`
+(`GenerateStringsCommand`, `UnusedStringsCommand`, `CleanStringsCommand`,
+`CommonStringsCommand`), which the scripts of `bin/` run, like the commands
+of the assets. `run` works on the current folder and sets the exit code of
+the process; `execute` works on the package at `project`, reads the CSV file
+and the options from there, writes to the `CommandConsole` you give it and
+returns the `CommandExit`, which is handy in a test:
+
+```dart
+final exit = await const GenerateStringsCommand().execute(
+  arguments: const ['lib/src/common/strings/strings.csv'],
+  project: 'path/to/app',
+  console: CommandConsole(out: out, err: err, confirm: (_) => false),
+);
+```
+
 ## CSV rules
 
 - Cells are separated by `;`, not `,`, so commas in a sentence need no quotes.

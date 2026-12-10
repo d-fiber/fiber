@@ -146,7 +146,8 @@ Format.date.format(moment: date, date: .abbrMonthWeekdayDay, time: .hourMinute);
 
 The `TimeStyle` values with `hour` in their name follow the clock of the
 language (24 hours in French, 12 hours with AM and PM in English); the ones
-with `hour24` always count 24 hours. When you really need a fixed pattern,
+with `hour24` always count 24 hours. Both are a `MomentStyle`, whose
+`skeleton` gives the fields in date pattern letters, `yMMMd` or `jm`. When you really need a fixed pattern,
 `Format.date.pattern(date: date, pattern: 'EEE d MMM')` takes the symbols of `DateFormat`.
 
 A date is written with the fields it holds. A UTC `DateTime` shows its UTC
@@ -502,7 +503,7 @@ and sharing it belong to [measure](/app/measure).
 | `Format` | The facade: `date`, `relative`, `number`, `currency`, `duration`, `unit`, `languageOf`, `set` |
 | `FormatIn` | The same helpers in one language, from `Format.languageOf` |
 | `TaggedLanguage` | What `Format.languageOf` takes, implemented by the generated `Language`, from kit_common |
-| `DateHelper` | Dates and times, with `DateStyle` and `TimeStyle` |
+| `DateHelper` | Dates and times, with `DateStyle` and `TimeStyle`, both a `MomentStyle` |
 | `RelativeTimeHelper` | "5 minutes ago", with `TimeUnit` and `RelativeNumeric` |
 | `NumberHelper` | Decimals, percentages, compact numbers, parsing |
 | `CurrencyHelper` | Prices and `Money`, with `Currency` |
@@ -526,7 +527,7 @@ lib/src/values/format/
   format_in.dart     FormatIn, the helpers of Format.languageOf
   format_style.dart  FormatStyle, which every helper takes
   language/          the language the helpers write in, read by LocaleTag of kit_common
-  time/              DurationHelper, DateHelper, DateStyle, TimeStyle,
+  time/              DurationHelper, DateHelper, DateStyle, TimeStyle, MomentStyle,
                      RelativeTimeHelper, TimeUnit and RelativeNumeric
   numbers/           NumberHelper, CurrencyHelper, the reader of typed numbers
                      and the writing of digits
