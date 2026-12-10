@@ -22,6 +22,8 @@ cd packages/core/parity && dart analyze --fatal-infos . && dart test
 
 `check_all.dart` runs every `tool/ci/bin/check_*.dart` script: the license header, no comments in YAML, JSON and native files, no records, versions that match their CHANGELOG, the rules of [Architecture](/architecture) and this site.
 
+`tool/ci/bin/analyze_packages.dart` analyzes every package and every example as the CI does, the examples of `fiber_app`, its DevTools app and the example of its lints included, so a change that breaks a package it does not touch fails before the pull request. `--package` keeps only the packages named, such as `dart run tool/ci/bin/analyze_packages.dart --package navigator_example`.
+
 ## Changing this site
 
 docs.page publishes the site from `docs.json` and `docs/` on `main`. The pages of the other tabs are for the people who use Fiber. The pages of this tab are for the people who change it: one page per package, grouped like the other tabs, says where each part lives and why it works the way it does. A package keeps no documentation folder of its own: its README gives its pitch, its limits, a short example, and links to its page and to its page in this tab.

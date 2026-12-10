@@ -166,8 +166,7 @@ void main() {
 
   test('a link to the site from a file of the repository that opens no page is found', () {
     // Arrange
-    final files = site()
-      ..['cli/lib/cli.dart'] = '/// See ${DocsSite.url}/tools/cli#options.\nvoid run() {}\n';
+    final files = site()..['cli/lib/cli.dart'] = '/// See ${DocsSite.url}/tools/cli#options.\nvoid run() {}\n';
 
     // Act
     final found = messages(files);

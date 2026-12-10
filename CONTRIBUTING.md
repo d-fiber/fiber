@@ -55,6 +55,15 @@ dart run tool/ci/bin/check_all.dart
 cd packages/core/parity && dart analyze --fatal-infos . && dart test
 ```
 
+`tool/ci/bin/analyze_packages.dart` analyzes every package and every example as the CI
+does, the examples of `fiber_app`, its DevTools app and the example of its lints
+included, so a change that breaks a package it does not touch fails before the pull
+request. `--package` keeps only the packages named:
+
+```sh
+dart run tool/ci/bin/analyze_packages.dart --package navigator_example
+```
+
 Once a week, the CI also runs every package on the latest stable Flutter. When that run
 fails while the pinned one passes, the next Flutter release breaks something: fix it,
 then move the pin in `.github/actions/setup-flutter/action.yml`.
