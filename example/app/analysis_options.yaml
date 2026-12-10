@@ -3,3 +3,5 @@ include: package:fiber_app/lints.yaml
 analyzer:
   exclude:
     - build/**
+    - android/**
+    - ios/**
