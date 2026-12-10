@@ -246,6 +246,7 @@ lib/
     common/                   what the screens share
       extensions/             the extensions the screens share
       strings/strings.csv     the texts
+      theme/                  the theme, one file for each part
     features/                 one folder for each screen
   main.dart                   the start, and the app on its router
 ```
@@ -259,6 +260,29 @@ mkdir -p lib/src/common/strings && git mv lib/src/common/strings.csv lib/src/com
 A package without `lib/main.dart` is not an app, and is not read. Every app is then read the same way, and the commands of Fiber always find the CSV they generate from.
 
 In `assets/`, only a CSV file that starts with `group;id` is a table of texts out of its place; a CSV file of data is an asset like any other.
+
+### theme_files_in_common_theme
+
+Every app keeps its theme in `lib/src/common/theme/`, one file for each part, as `fiber create` writes it:
+
+```
+lib/src/common/theme/
+  colors.dart        the colors, those the app adds included
+  durations.dart     the durations of the animations
+  fonts.dart         the styles of text of the family
+  interaction.dart   the targets, and the colors of a press, a hover, a focus
+  radii.dart         the radii of the corners
+  spacing.dart       the spaces
+  theme.dart         the Theme that holds every part
+```
+
+A screen then finds the color it needs in `colors.dart`, whichever app it belongs to, and no part of the theme ends up inside another one. This rule reports, as an error, each file of the seven that is missing, or all of them when the folder is. A file that does not exist cannot be highlighted, so the error shows on `lib/main.dart`, which gives the theme to `FiberApp`:
+
+```
+The theme of the app has no radii.dart in lib/src/common/theme/.
+```
+
+Write the missing file as `fiber create` does, with the theme library of the family of the app (see [theme](/app/theme)); `fiber doctor` names the same files. The rule only asks that the files exist: what each declares is up to the compiler, which refuses a part that misses a base value. The tests and a package without `lib/main.dart` are not read.
 
 ### extension_in_common_extensions
 

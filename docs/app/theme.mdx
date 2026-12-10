@@ -11,7 +11,7 @@ FiberApp(router: router(), title: () => S.app.title, theme: const Theme(), strin
 Text(S.home.title, style: Theme.fonts.title1.copyWith(color: Theme.colors.text.primary));
 ```
 
-`fiber create` writes the theme of a new project in `app/lib/src/common/theme/`, one file per part, with every base value written out: change the values there.
+`fiber create` writes the theme of a new project in `app/lib/src/common/theme/`, one file per part, with every base value written out: change the values there. The seven files stay there, under these names: the lint `theme_files_in_common_theme` and `fiber doctor` report any of them missing (see [lints](/app/lints)).
 
 ## The names
 
