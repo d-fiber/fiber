@@ -127,7 +127,7 @@ Run it first on a project you just cloned or set up by hand. It prints one line 
 fiber fix --all                   # services, then app
 fiber fix --app
 fiber fix --services
-fiber fix app/lib/src/features/tasks services/lib/src/tasks/task_service_impl.dart
+fiber fix app/lib/src/features/tasks services/lib/src/tasks/task_service.dart
 ```
 
 It applies at once every quick fix the Fiber lint rules offer, such as `prefer_arrow_body`, which rewrites with `=>` a body that does only one thing, and adds every `const` the code can take. Your editor offers them one diagnostic at a time. Give exactly one of `--all`, `--app` or `--services`, or the files and folders to fix; paths are read from the current folder, and each is fixed by the package that holds it. The changed files are formatted.

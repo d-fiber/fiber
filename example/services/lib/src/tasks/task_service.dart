@@ -29,9 +29,36 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
+import '../../gen/database/tables.g.dart';
+import '../clock/clock_service.dart';
+import '../settings/app_preferences.dart';
 import 'cost.dart';
 import 'task.dart';
+import 'task_added.dart';
+import 'task_completed.dart';
 import 'task_id.dart';
+import 'task_row.dart';
+import 'task_title_empty_error.dart';
+
+part '../../gen/log/tasks/task_service.g.dart';
+
+@LogMessages(tag: 'tasks')
+abstract final class TaskLogs {
+  @InfoLog('{count} tasks loaded.')
+  void loaded({required int count});
+
+  @InfoLog('Task added.')
+  void added({required int tasks});
+
+  @InfoLog('Task opened again.')
+  void reopened({required TaskId id});
+
+  @InfoLog('Task done.')
+  void done({required TaskId id});
+
+  @InfoLog('Task removed.')
+  void removed({required TaskId id});
+}
 
 abstract interface class TaskService {
   Observable<List<Task>> get tasks;
@@ -51,4 +78,118 @@ abstract interface class TaskService {
   Future<void> remove(TaskId id);
 
   Future<void> setShowDone(bool isShown);
+}
+
+@Service()
+final class TaskServiceImpl extends ServiceImpl implements TaskService {
+  final ClockService _clock;
+  final ObservableObject<List<Task>> _tasks = ObservableObject<List<Task>>(value: const <Task>[]);
+  late final ServicesTables _database;
+
+  TaskServiceImpl(this._clock);
+
+  @override
+  Observable<List<Task>> get tasks => _tasks.toObservable();
+
+  @override
+  Observable<bool> get showDone => AppPreferences.showDone;
+
+  @override
+  Observable<Cost> get budget => AppPreferences.budget;
+
+  @override
+  Cost get openTotal {
+    final currencyCode = AppPreferences.budget.value.currencyCode;
+    var minorUnits = 0;
+    for (final task in _tasks.value) {
+      if (!task.isDone && task.cost.currencyCode == currencyCode) {
+        minorUnits += task.cost.minorUnits;
+      }
+    }
+    return Cost(minorUnits: minorUnits, currencyCode: currencyCode);
+  }
+
+  @override
+  Future<void> init() async {
+    _database = await ServicesTables.open();
+    _reload();
+    log.tasks.loaded(count: _tasks.value.length);
+  }
+
+  @override
+  List<Task> changedSince(DateTime? since) {
+    final rows = since == null
+        ? _database.items.order(column: (o) => o.id).get()
+        : _database.items.where((o) => o.updatedAt.gt(since)).order(column: (o) => o.id).get();
+    return <Task>[for (final row in rows) _taskOf(row)];
+  }
+
+  @override
+  Future<Task> add({required String title, required Cost cost}) async {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) {
+      throw TaskTitleEmptyError();
+    }
+    final now = _clock.now().toUtc();
+    final row = _database.items
+        .insert(
+          TaskRowDraft(
+            title: trimmed,
+            costMinorUnits: cost.minorUnits,
+            costCurrency: cost.currencyCode,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        )
+        .orThrow();
+    _reload();
+    log.tasks.added(tasks: _tasks.value.length);
+    analytika.track(TaskAdded(cost));
+    return _taskOf(row);
+  }
+
+  @override
+  Future<void> toggle(TaskId id) async {
+    final task = _database.items.find(id);
+    if (task == null) return;
+    final now = _clock.now().toUtc();
+    _database.items.where((o) => o.id.eq(id)).update((o) => o.isDone(!task.isDone)..updatedAt(now));
+    _reload();
+    if (task.isDone) {
+      log.tasks.reopened(id: id);
+      return;
+    }
+    log.tasks.done(id: id);
+    analytika.track(TaskCompleted(now.difference(task.createdAt)));
+  }
+
+  @override
+  Future<void> remove(TaskId id) async {
+    if (_database.items.deleteEach([id]).orThrow() == 0) return;
+    _reload();
+    log.tasks.removed(id: id);
+  }
+
+  @override
+  Future<void> setShowDone(bool isShown) => AppPreferences.showDone.set(isShown);
+
+  @override
+  Future<void> dispose() async {
+    _database.close();
+    await _tasks.close();
+  }
+
+  void _reload() {
+    final rows = _database.items.order(column: (o) => o.id).get();
+    _tasks.value = List<Task>.unmodifiable(<Task>[for (final row in rows) _taskOf(row)]);
+  }
+
+  static Task _taskOf(TaskRow row) => Task(
+    id: row.id,
+    title: row.title,
+    cost: Cost(minorUnits: row.costMinorUnits, currencyCode: row.costCurrency),
+    isDone: row.isDone,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
 }

@@ -302,9 +302,10 @@ messages declares each event once, with its severity, its text and its values, a
 the call site only names it:
 
 ```dart
+// services/lib/src/tasks/task_service.dart
 import 'package:fiber_services/fiber_services.dart';
 
-part '../../gen/log/tasks/task_logs.g.dart';
+part '../../gen/log/tasks/task_service.g.dart';
 
 @LogMessages(tag: 'tasks')
 abstract final class TaskLogs {
@@ -333,13 +334,18 @@ folders: `src/features/` when the file is in it, otherwise `src/`.
 | File of the group | Its part |
 | --- | --- |
 | `lib/src/features/tasks/tasks_provider.dart` | `lib/gen/log/tasks/tasks_provider.g.dart` |
-| `lib/src/tasks/task_logs.dart` | `lib/gen/log/tasks/task_logs.g.dart` |
+| `lib/src/tasks/task_service.dart` | `lib/gen/log/tasks/task_service.g.dart` |
 | `lib/task_logs.dart` | `lib/gen/log/task_logs.g.dart` |
 | `test/support/task_logs.dart` | `test/gen/log/support/task_logs.g.dart` |
 
 Two files whose parts would be one, such as `lib/src/features/tasks/tasks.dart` and
 `lib/src/tasks/tasks.dart`, stop the build before it starts, with `outputs collide`
 and the path of the part: rename or move one of them.
+
+In a services package, a group lives in the file of the service that writes it,
+above its contract: the file reads as the messages, the contract, then its
+implementations. [fiber_services_lints](/tooling/services-lints#a-service)
+reports a group in a file that declares no service, and a group below the contract.
 
 An app declares its groups in its providers the same way, with `fiber_app.dart` as
 its only import. There, `log` is a `LogGroups`, which has no member of its own: it

@@ -29,7 +29,27 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
+import '../clock/clock_service.dart';
+import '../settings/app_preferences.dart';
+import '../tasks/task_service.dart';
 import 'sync_result.dart';
+import 'sync_skip_reason.dart';
+import 'tasks_sync_skipped.dart';
+import 'tasks_synced.dart';
+
+part '../../gen/log/cloud/sync_service.g.dart';
+
+@LogMessages(tag: 'sync')
+abstract final class SyncLogs {
+  @InfoLog('Sync skipped: offline.')
+  void skippedOffline();
+
+  @InfoLog('Sync skipped: metered network.')
+  void skippedMetered();
+
+  @InfoLog('Tasks synced.')
+  void synced({required int tasks});
+}
 
 abstract interface class SyncService {
   Observable<DateTime?> get lastSyncedAt;
@@ -41,4 +61,62 @@ abstract interface class SyncService {
   Future<SyncResult> sync();
 
   Future<void> setSyncOnMeteredNetwork(bool isAllowed);
+}
+
+@Service()
+final class SyncServiceImpl extends ServiceImpl implements SyncService {
+  final TaskService _tasks;
+  final ClockService _clock;
+  final ObservableBoolean _isSyncing = ObservableBoolean();
+
+  SyncServiceImpl({required this._tasks, required this._clock});
+
+  @override
+  Observable<DateTime?> get lastSyncedAt => AppPreferences.lastSyncedAt;
+
+  @override
+  Observable<bool> get isSyncing => _isSyncing.toObservable();
+
+  @override
+  Observable<bool> get syncOnMeteredNetwork => AppPreferences.syncOnMeteredNetwork;
+
+  @override
+  Future<SyncResult> sync() async {
+    if (_isSyncing.value) return _skip(SyncSkipReason.alreadyRunning);
+    _isSyncing.setTrue();
+    try {
+      return await _syncWhenAllowed();
+    } finally {
+      _isSyncing.setFalse();
+    }
+  }
+
+  @override
+  Future<void> setSyncOnMeteredNetwork(bool isAllowed) => AppPreferences.syncOnMeteredNetwork.set(isAllowed);
+
+  @override
+  Future<void> dispose() => _isSyncing.close();
+
+  Future<SyncResult> _syncWhenAllowed() async {
+    final network = await daemon.network.read();
+    if (network == null || !network.isOnline) {
+      log.sync.skippedOffline();
+      return _skip(SyncSkipReason.offline);
+    }
+    if (network.isMetered == true && !AppPreferences.syncOnMeteredNetwork.value) {
+      log.sync.skippedMetered();
+      return _skip(SyncSkipReason.meteredNetwork);
+    }
+    final changed = _tasks.changedSince(AppPreferences.lastSyncedAt.value);
+    final completedAt = _clock.now();
+    await AppPreferences.lastSyncedAt.set(completedAt);
+    log.sync.synced(tasks: changed.length);
+    analytika.track(TasksSynced(changed.length));
+    return SyncDone(sentTasks: changed.length, completedAt: completedAt);
+  }
+
+  SyncSkipped _skip(SyncSkipReason reason) {
+    analytika.track(TasksSyncSkipped(reason));
+    return SyncSkipped(reason);
+  }
 }

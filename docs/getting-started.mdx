@@ -38,9 +38,10 @@ Future<void> main() async {
 
 ## Write a service
 
-A service is an interface the app reads, and a class marked `@Service()` that implements it in `services/lib/src/<group>/`:
+A service is an interface the app reads, and a class marked `@Service()` that implements it, both in one file of `services/lib/src/<group>/` named after the interface, the interface first:
 
 ```dart
+// services/lib/src/greeting/greeting_service.dart
 import 'package:fiber_services/fiber_services.dart';
 
 abstract interface class GreetingService {

@@ -35,3 +35,5 @@ Then it is one `Lint` in the list of `lib/src/services_lints.dart`. A rule about
 dart pub get
 dart test
 ```
+
+A test of a rule extends `ServicesRuleTest` of `test/support/services_rule_test_base.dart`, which reduces `fiber_services` to `@Service` and `ServiceImpl`, and writes each file at its path in `lib/`: the rules about services read the `package:` URI of a file, so `lib/src/clock/clock_service.dart` and a file of `lib/gen/` are told apart. `FixRunner` of `test/support/fix_runner.dart` applies the quick fix of the first diagnostic of a file and gives back its text. `lib/src/analysis/services/` holds what the rules share: `ServiceDeclaration` finds a service and its contract by the rule of the builder, `ServiceSource` the hand-written files of `lib/`, and `ServiceNames` the name a file is named after.

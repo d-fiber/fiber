@@ -55,7 +55,20 @@ import 'package:fiber_services/fiber_services.dart';
 
 ### Writing a service
 
-A service is a public class annotated with `@Service()` that extends (or implements) `ServiceImpl`. The usual shape is an interface that the rest of the app reads, and an implementation that the builder creates:
+A service is a contract, the interface the rest of the app reads, and its implementation, a class annotated with `@Service()` that extends `ServiceImpl`, which the builder creates. The smallest one:
+
+```dart
+// lib/src/clock/clock_service.dart
+abstract interface class ClockService {
+}
+
+@Service(internal: true)
+final class ClockServiceImpl extends ServiceImpl implements ClockService {
+  const ClockServiceImpl();
+}
+```
+
+Both live in one file named after the contract, the contract first, and the implementation is named after the contract followed by `Impl`. What it needs, it receives in private fields that its constructor sets, `const ClockServiceImpl(this._example)`. [fiber_services_lints](/tooling/services-lints#a-service) reports a service written otherwise. A fuller one:
 
 ```dart
 // lib/src/device/network_service.dart
@@ -69,7 +82,7 @@ final class NetworkServiceImpl extends ServiceImpl implements NetworkService {
   Timer? _timer;
 
   @override
-  Observable<bool> get isOnline => _isOnline.asObservable();
+  Observable<bool> get isOnline => _isOnline.toObservable();
 
   @override
   Future<void> init() async {
@@ -134,7 +147,7 @@ Calling it a second time gives you the future of the first call. If it throws, w
 
 ```dart
 @Service()
-final class AnalyticsService extends ServiceImpl {
+final class AnalyticsServiceImpl extends ServiceImpl implements AnalyticsService {
   @override
   Future<void> init() =>
       Analytika.initialize(retentionDays: 30, sender: BackendSender());
@@ -198,7 +211,7 @@ A required parameter whose type is not a service stops the build. An optional on
 
 | Getter | What it is |
 |---|---|
-| `log` | Writes to the logs of the app: `log.info(message: 'Cart synced.', tag: AppTags.sync)`, or a typed message of a `@LogMessages` group, `log.cart.synced(items: 3)`, which `dart run fiber_services:build` writes in `lib/gen/log/`, in the tree of `lib/src/` (`lib/src/cart/cart_logs.dart` gets `lib/gen/log/cart/cart_logs.g.dart`; see [log messages](/data/log#log-messages)). |
+| `log` | Writes to the logs of the app: `log.info(message: 'Cart synced.', tag: AppTags.sync)`, or a typed message of a `@LogMessages` group, `log.cart.synced(items: 3)`, which `dart run fiber_services:build` writes in `lib/gen/log/`, in the tree of `lib/src/` (`lib/src/cart/cart_service.dart`, which declares the group above its contract, gets `lib/gen/log/cart/cart_service.g.dart`; see [log messages](/data/log#log-messages)). |
 | `analytika` | Records to the analytics: `analytika.track(const CartPaid(items: 3, method: PaymentMethod.card))`. Nothing is recorded until a service calls `Analytika.initialize()`. |
 | `daemon` | The device: network, battery, memory, window and the other parts of `Daemon`. |
 
@@ -264,9 +277,14 @@ final class LocalizationServiceImpl extends ServiceImpl
 **`internal: true`** keeps the service out of `Services`. It is still created once, in the right order, given to the services that ask for it, and released, but no screen can read it. Use it for plumbing such as an HTTP client or a clock:
 
 ```dart
+// lib/src/clock/clock_service.dart
+abstract interface class ClockService {
+  DateTime now();
+}
+
 @Service(internal: true)
-final class SystemClockService extends ServiceImpl implements ClockService {
-  const SystemClockService();
+final class ClockServiceImpl extends ServiceImpl implements ClockService {
+  const ClockServiceImpl();
 
   @override
   DateTime now() => DateTime.now().toUtc();

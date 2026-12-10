@@ -29,9 +29,11 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
+abstract interface class AnalyticsService {}
+
 @Service()
-final class AnalyticsService extends ServiceImpl {
-  const AnalyticsService();
+final class AnalyticsServiceImpl extends ServiceImpl implements AnalyticsService {
+  const AnalyticsServiceImpl();
 
   @override
   Future<void> init() => Analytika.initialize();

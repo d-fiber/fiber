@@ -36,8 +36,10 @@ Future<void> main() async {
 In a Fiber project, the analytics start in the `init()` of one of your services, which `FiberServices.initialize()` awaits. It gives `Analytika.initialize()` the real device, so the call needs no argument:
 
 ```dart
+abstract interface class AnalyticsService {}
+
 @Service()
-final class AnalyticsService extends ServiceImpl {
+final class AnalyticsServiceImpl extends ServiceImpl implements AnalyticsService {
   @override
   Future<void> init() => Analytika.initialize();
 }

@@ -27,6 +27,16 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/fiber_services.dart';
+
 abstract interface class ClockService {
   DateTime now();
+}
+
+@Service(internal: true)
+final class ClockServiceImpl extends ServiceImpl implements ClockService {
+  const ClockServiceImpl();
+
+  @override
+  DateTime now() => DateTime.now().toUtc();
 }

@@ -24,7 +24,7 @@ final class CartService {
     combine: (a, b) => a.isNotEmpty && b,
   );
 
-  Observable<List<CartLine>> get lines => _lines.asObservable();
+  Observable<List<CartLine>> get lines => _lines.toObservable();
 
   void add(CartLine line) => _lines.add(line);
 
@@ -131,7 +131,7 @@ final class NetworkServiceImpl extends ServiceImpl implements NetworkService {
   final ObservableBoolean _isReachable = ObservableBoolean();
 
   @override
-  Observable<bool> get isReachable => _isReachable.asObservable();
+  Observable<bool> get isReachable => _isReachable.toObservable();
 }
 ```
 

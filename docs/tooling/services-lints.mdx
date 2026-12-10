@@ -21,7 +21,81 @@ The rules cannot be silenced: `no_fiber_ignore` reports an `// ignore: fiber_ser
 
 ## Rules
 
-The plugin checks the rules that hold on both sides of a Fiber project, such as `prefer_arrow_body`, `use_log` and `no_fiber_ignore`, and has no rule of its own yet. Each rule is documented, with what it reports and how to fix it, in [the rules of fiber_lint_foundation](/tooling/lint-foundation#the-rules).
+The plugin checks the rules that hold on both sides of a Fiber project, such as `prefer_arrow_body`, `use_log`, `fields_first` and `no_fiber_ignore`, each documented, with what it reports and how to fix it, in [the rules of fiber_lint_foundation](/tooling/lint-foundation#the-rules), and the rules of the services below.
+
+### A service
+
+A service is a contract, the interface the rest of the app reads, and its implementation, which the builder creates. The smallest one:
+
+```dart
+// lib/src/clock/clock_service.dart
+abstract interface class ClockService {
+}
+
+@Service(internal: true)
+final class ClockServiceImpl extends ServiceImpl implements ClockService {
+  const ClockServiceImpl();
+}
+```
+
+Both live in one file, named after the contract. The file declares, from the top, its constants, its group of log messages, the contract, then the implementation:
+
+```dart
+// lib/src/cloud/sync_service.dart
+part '../../gen/log/cloud/sync_service.g.dart';
+
+const Duration _timeout = Duration(seconds: 10);
+
+@LogMessages(tag: 'sync')
+abstract final class SyncLogs {
+  @InfoLog('Tasks synced.')
+  void synced({required int tasks});
+}
+
+abstract interface class SyncService {
+  Observable<bool> get isSyncing;
+
+  Future<void> sync();
+}
+
+@Service()
+final class SyncServiceImpl extends ServiceImpl implements SyncService {
+  final TaskService _tasks;
+  final ClockService _clock;
+  final ObservableBoolean _isSyncing = ObservableBoolean();
+
+  SyncServiceImpl({required this._tasks, required this._clock});
+
+  ...
+}
+```
+
+The rules read as a service a class annotated with `@Service()` or a class that extends or implements `ServiceImpl`, and as its contract the type it is read as, by the rule of the builder: its abstract superclass, else its only interface.
+
+| Rule | Reports | Quick fix |
+| --- | --- | --- |
+| `service_in_contract_file` | A service declared in another file than its contract: `'ClockServiceImpl' implements 'ClockService', which is declared in another file: a service lives in the file of its contract.` | None: moving the class means merging the imports of two files. Cut the class, paste it below its contract, and delete the file left empty. |
+| `service_file_order` | A declaration of a file of services written below one that comes after it, in the order constants, log messages, contract, implementations: `'_timeout' is a constant, so it comes before 'SyncLogs', a group of log messages.` | Moves the declaration, with its comments, above the first one that comes after it, so the constants keep their order. |
+| `service_name_suffix` | In `lib/src/`, a contract whose name does not end with `Service`: `'Clock' is the name a service is read as, so it ends with 'Service'.` | Adds `Service` to the name and to its uses in the same file. |
+| `service_file_name` | In `lib/src/`, a file of a service not named after its contract in snake case: `'ClockService' is the name a service is read as, so its file is named 'clock_service.dart'.` | None: a quick fix cannot rename a file. Rename it, then its imports. |
+| `service_impl_name` | An implementation not named after its contract followed by `Impl`: `'SystemClockService' implements 'ClockService', so it is named 'ClockServiceImpl'.` A contract has one implementation, so a second one is reported too. | Renames the class and its uses in the same file. |
+| `service_impl_contract` | A service that does not extend `ServiceImpl`, such as one that implements it, or that implements no contract, such as `AnalyticsService extends ServiceImpl`: `'AnalyticsService' is a service, so it extends 'ServiceImpl' and implements its contract: it implements no contract.` | None: only you can write what the contract offers. |
+| `service_annotation` | A class that extends `ServiceImpl` without `@Service()`, which the builder would never create. | Writes `@Service()`, whose arguments all have a default. |
+| `private_service_dependencies` | A public field of an implementation, or a parameter of its constructor that is not a private field, `this._tasks`: `'tasks' of 'SyncServiceImpl' is public: a service keeps its dependencies in private fields that its constructor sets.` A field marked `@override` belongs to the contract and is not reported. | None. |
+| `log_messages_in_service` | A `@LogMessages` group in a file that declares no service, such as `sync_logs.dart`, and a second group in a file of services: `'SyncLogs' is a group of log messages in a file that declares no service.` | None: moving a group means merging its imports into those of the service and pointing its `part` at the file of the service. |
+| `observable_in_contract` | A contract that gives one state as a value and as a stream, `bool get isInit` with `Stream<bool> get isInitStream` (or `isInitChanges`, `onIsInitChanged`, `watchIsInit()`): `'isInit' and 'isInitStream' give the same state as a value and as a stream: give one 'Observable<bool> get isInit' instead.` | In the contract only, gives the value the type `Observable<bool>` and removes the stream; the implementation then keeps a private observable and returns its `toObservable()`, by hand. |
+
+A dependency is a private field that the constructor sets: one is positional, `const ClockServiceImpl(this._example)`, and from two on they are named, `{required this._tasks, required this._clock}`, as `named_parameters_from_two` asks. The fields come first, then the constructor, as `fields_first` asks. A `static const` of the implementation stays in it; only top-level `const` and `final` variables are constants of the file. The other declarations of the file, such as an enum the logs use, may sit anywhere.
+
+A group of log messages that several services write lives in the file of one of them, the one whose tag it carries; the rules do not ask which. The app has the same rules for its providers, `log_messages_in_provider` and `log_messages_at_top` of [app_lints](/app/lints).
+
+What the rules leave alone:
+
+- a contract of another package, or of a generated file such as a Pigeon interface: it cannot be moved, so its implementation stays where it is;
+- a contract that no service of the package implements, such as an interface the native code implements: it is not a service;
+- a stream alone in a contract, with no value next to it;
+- the other files of `lib/src/`, the models, errors, events and logs, such as `task.dart` or `sync_result.dart`, whatever their name;
+- the generated files, `.g.dart`, `.freezed.dart` and every file of `lib/gen/`, and the files outside `lib/`, such as the tests and their fakes.
 
 ## Fixing a whole package
 

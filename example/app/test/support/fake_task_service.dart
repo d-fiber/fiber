@@ -41,13 +41,13 @@ final class FakeTaskService implements TaskService {
   FakeTaskService([List<Task> tasks = const <Task>[]]) : storedTasks = ObservableObject<List<Task>>(value: tasks);
 
   @override
-  Observable<List<Task>> get tasks => storedTasks.asObservable();
+  Observable<List<Task>> get tasks => storedTasks.toObservable();
 
   @override
-  Observable<bool> get showDone => _showDone.asObservable();
+  Observable<bool> get showDone => _showDone.toObservable();
 
   @override
-  Observable<Cost> get budget => storedBudget.asObservable();
+  Observable<Cost> get budget => storedBudget.toObservable();
 
   @override
   Cost get openTotal => Cost(

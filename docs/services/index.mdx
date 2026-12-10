@@ -13,7 +13,7 @@ The services side of a Fiber app in one dependency: services created from your `
 
 ## Usage
 
-A service is an interface that the rest of the app reads, and a class marked `@Service()` that extends `ServiceImpl`:
+A service is an interface that the rest of the app reads, and a class marked `@Service()` that extends `ServiceImpl`, written below the interface in one file named after it:
 
 ```dart
 // services/lib/src/stats/launch_counter_service.dart
@@ -189,8 +189,10 @@ analytika.track(TasksSynced(changed.length));
 The app only records the analytics of its screens. A custom event, an error shown or a retry is recorded by a service. Nothing is recorded until one of your services starts the analytics in its `init()`:
 
 ```dart
+abstract interface class AnalyticsService {}
+
 @Service()
-final class AnalyticsService extends ServiceImpl {
+final class AnalyticsServiceImpl extends ServiceImpl implements AnalyticsService {
   @override
   Future<void> init() => Analytika.initialize();
 }
