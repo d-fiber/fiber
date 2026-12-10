@@ -28,7 +28,6 @@
 // in legal action.
 
 import 'package:app/gen/app/strings.g.dart';
-import 'package:app/main.dart';
 import 'package:app/src/common/theme/theme.dart';
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
@@ -196,7 +195,7 @@ void main() {
     Services.register<SyncService>(service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)));
     addTearDown(Services.dispose);
 
-    await tester.pumpWidget(app());
+    await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Water the plants'), findsOneWidget);
@@ -219,7 +218,7 @@ void main() {
     Services.register<SyncService>(service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)));
     addTearDown(Services.dispose);
 
-    await tester.pumpFiberApp(app());
+    await tester.pumpFiberApp(buildApp());
     await tester.pumpAndSettle();
 
     expect(FiberServices.isInitialized.value, isFalse);

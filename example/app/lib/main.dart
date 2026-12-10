@@ -36,9 +36,5 @@ import 'src/common/theme/theme.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();
-  await runApp(app());
-}
-
-FiberApp app() {
-  return FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
+  await runApp(FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
 }

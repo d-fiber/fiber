@@ -25,11 +25,7 @@ import 'src/common/theme/theme.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();
-  await runApp(app());
-}
-
-FiberApp app() {
-  return FiberApp(router: router(), title: () => S.common.tasks, theme: const Theme(), strings: S.delegate);
+  await runApp(FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
 }
 ```
 
@@ -110,13 +106,13 @@ Future<void> main() async {
   await FiberServices.initialize();
   NetworkImageCache.configure(ttl: const Duration(days: 7));
   ProviderDebug.enable();
-  await runApp(app());
+  await runApp(FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
 }
 ```
 
 `ProviderDebug.enable()` follows the providers for the DevTools tab; it does nothing in a release build, and `runApp` does not call it. `main` returns the future of `runApp`: when a step fails, the error reaches the error handlers of the platform, the app is not shown, and what had started is stopped again. A second `runApp` shows its `FiberApp` and starts nothing again.
 
-`FiberApp` takes the `router`, the `title`, called again when the language changes, the `strings`, the `S.delegate` of the app, the `theme`, the `orientation` of the screens on a phone, upright unless given, and a `builder` that wraps every page, for a banner for example. The app owns its router: create it once, as `app()` does when `main` calls it, and nothing disposes it.
+`FiberApp` takes the `router`, the `title`, called again when the language changes, the `strings`, the `S.delegate` of the app, the `theme`, the `orientation` of the screens on a phone, upright unless given, and a `builder` that wraps every page, for a banner for example. The app owns its router: create it once, as `main` does when it builds the `FiberApp`, and nothing disposes it.
 
 `FiberApp` follows the device by itself, with nothing to wire in `main`: the light or dark mode of the system, with an animation, and the language of the device when the strings have it, else their first language. It listens to the system, and checks both again each time the app comes back to the screen. Since the screens read the theme and the strings with no `BuildContext`, `FiberApp` then builds every widget again, each keeping its state, so that each reads the new values.
 
@@ -310,6 +306,9 @@ void main() {
 To start the whole app, a test starts the services itself, then hands the `FiberApp` to `tester.pumpFiberApp`, which starts the app side as `runApp` does and undoes it at the end of the test. Your services package re-exports `package:fiber_services/testing.dart` for `FiberServicesTestBed`:
 
 ```dart
+FiberApp buildApp() =>
+    FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
+
 Future<void> startApp(WidgetTester tester) async {
   await tester.runAsync(
     () => FiberServicesTestBed.start(
@@ -317,12 +316,12 @@ Future<void> startApp(WidgetTester tester) async {
       dispose: () async => tester.runAsync(FiberServices.dispose),
     ),
   );
-  await tester.pumpFiberApp(app());
+  await tester.pumpFiberApp(buildApp());
   await tester.pumpAndSettle();
 }
 ```
 
-Start the services before `pumpFiberApp`, so that the app side stops first at the end. A test that changes what the app side records calls `configure` before `pumpFiberApp`, which gives the defaults back at the end. A test that only needs fakes registers them with `Services.register` and uses `tester.pumpWidget(app())`, which starts nothing. The [example app](https://github.com/d-fiber/fiber_flutter/blob/main/example/app/test/support/app_harness.dart) is tested this way.
+Start the services before `pumpFiberApp`, so that the app side stops first at the end. A test that changes what the app side records calls `configure` before `pumpFiberApp`, which gives the defaults back at the end. A test that only needs fakes registers them with `Services.register` and uses `tester.pumpWidget(buildApp())`, which starts nothing. `main` builds its own `FiberApp`, so the test support builds one with the same arguments. The [example app](https://github.com/d-fiber/fiber_flutter/blob/main/example/app/test/support/app_harness.dart) is tested this way.
 
 ## Checking the code
 

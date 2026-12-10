@@ -51,11 +51,11 @@ import 'package:services/gen/services.g.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();
-  await runApp(app());
+  await runApp(FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
 }
 ```
 
-`app()` returns the `FiberApp` of your app, described in [fiber_app](/app). See the [example services package](https://github.com/d-fiber/fiber_flutter/tree/main/example/services/lib) and the [example app](https://github.com/d-fiber/fiber_flutter/blob/main/example/app/lib/main.dart) for a complete project, and the [plugin example](https://github.com/d-fiber/fiber_flutter/blob/main/fiber/services/example/lib/main.dart) for the device, the jobs and the preferences on their own.
+`FiberApp` is the root of your app, described in [fiber_app](/app), with its `router()`, its strings `S` and its `Theme`. See the [example services package](https://github.com/d-fiber/fiber_flutter/tree/main/example/services/lib) and the [example app](https://github.com/d-fiber/fiber_flutter/blob/main/example/app/lib/main.dart) for a complete project, and the [plugin example](https://github.com/d-fiber/fiber_flutter/blob/main/fiber/services/example/lib/main.dart) for the device, the jobs and the preferences on their own.
 
 ## Setup
 
@@ -298,7 +298,7 @@ final bed = await tester.runAsync(
     dispose: () async => tester.runAsync(FiberServices.dispose),
   ),
 );
-await tester.pumpFiberApp(app());
+await tester.pumpFiberApp(buildApp());
 ```
 
 To replace a service with a fake, register it under the type of its getter:

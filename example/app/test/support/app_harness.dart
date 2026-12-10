@@ -27,7 +27,9 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:app/main.dart';
+import 'package:app/gen/app/routes.g.dart';
+import 'package:app/gen/app/strings.g.dart';
+import 'package:app/src/common/theme/theme.dart';
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:services/services.dart';
@@ -44,6 +46,9 @@ import 'package:services/testing.dart'
         Log,
         NetworkKind;
 
+FiberApp buildApp() =>
+    FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
+
 Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
   final bed = await tester.runAsync(
     () => FiberServicesTestBed.start(
@@ -51,7 +56,7 @@ Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
       dispose: () async => tester.runAsync(FiberServices.dispose),
     ),
   );
-  await tester.pumpFiberApp(app());
+  await tester.pumpFiberApp(buildApp());
   await tester.pumpAndSettle();
   return bed!;
 }

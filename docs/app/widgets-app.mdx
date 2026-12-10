@@ -33,7 +33,7 @@ It always behaves like the system it runs on, `FiberPlatform.current`. A widget 
 
 ```dart
 testWidgets('goes back with Command+[', (tester) async {
-  await tester.pumpFiberApp(app());
+  await tester.pumpFiberApp(buildApp());
   // ...
 }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 ```
