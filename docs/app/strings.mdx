@@ -450,6 +450,18 @@ mkdir -p lib/src/common/strings && git mv lib/src/common/strings.csv lib/src/com
 Two groups spelled differently but equal in lowerCamelCase (`sign_in` and
 `signIn`) are one group, since the code writes them the same way.
 
+### What if a file cannot be written?
+
+A generated file, a CSV or a Dart file that is read-only, or a folder in its
+place, stops the command with exit code 73 and one line naming it:
+
+```text
+Cannot write lib/gen/app/strings.g.dart (Permission denied): make it writable, then run again.
+```
+
+`clean` and `common` write the CSV last, so it still holds its rows when they
+stop: make the file writable and run the same command again to finish.
+
 ### Does `unused` see strings used by another package?
 
 No. It reads the `lib` folder (and `test` with `--include-test`) of the
