@@ -474,7 +474,7 @@ final class Transitions extends FiberTransitions {
 }
 ```
 
-The theme library of the family gives `ThemeChangeFrame` and the few names of Flutter a change is drawn with, such as `Align`, `ClipRect`, `ClipPath`, `Opacity`, `Transform` and `Curves`; `fiber_app.dart` gives `Widget`.
+The theme library of the family gives `ThemeChangeAnimation` and `ThemeChangeFrame`; `fiber_app.dart` gives `Widget` and the names of Flutter a change is drawn with, with the rest of Flutter: `Align`, `Alignment`, `ClipRect`, `ClipOval`, `ClipPath`, `CustomClipper`, `Opacity`, `Transform`, `Offset`, `Size`, `Rect`, `Path`, `Curve` and `Curves`.
 
 The old screen can also slide away, with `Transform.translate(offset: Offset(0, -frame.size.height * frame.progress), child: frame.previousScreen)`, or shrink into the place of the touch, with `frame.origin`.
 
