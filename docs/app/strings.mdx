@@ -117,7 +117,7 @@ In a Fiber app, give `S.delegate` to `FiberApp`, which is all `main.dart`
 needs:
 
 ```dart
-FiberApp(router: router(), title: () => S.app.title, theme: const Theme(), strings: S.delegate);
+FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
 ```
 
 `FiberApp` shows the first language of the device that the CSV has, else

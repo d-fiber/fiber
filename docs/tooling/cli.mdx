@@ -78,11 +78,18 @@ my_app/
     android/ ios/ ...           from flutter create, the platforms of the family
     assets/images/logo.png
     lib/main.dart               starts the services, then runs the app with its theme and its strings
-    lib/src/common/strings/     strings.csv, the texts, one column per language
+    lib/src/common/strings/     strings.csv, the name of the app, one column per language
     lib/src/common/theme/       the theme of the family: colors, fonts, interaction, spacing, radii, durations, and Theme in theme.dart
     lib/src/features/home/      home_view.dart and home_provider.dart
     lib/gen/app/                routes.g.dart, strings.g.dart, assets.g.dart, generated
     test/                       a provider test, a widget test of the app, a fake service
+```
+
+The CSV holds one row, `common;name`, which `main.dart` gives `FiberApp` as the title of the app and the home screen shows in its bar. Its text is the project name in words, `My app` for `my_app`, in English and in French:
+
+```
+group;id;en;fr
+common;name;My app;My app
 ```
 
 `fiber create` runs `flutter create` for the platform folders, replaces the files the template owns, then runs `flutter pub get` in `services/` and `app/`, and writes the generated files in the order they need: the services, the strings, the assets, then the routes. The generated files come from the commands of the project, never from the template, so they always match the Fiber version it pins.

@@ -32,7 +32,7 @@ import 'package:app/main.dart';
 import 'package:app/src/common/theme/theme.dart';
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
-import 'package:flutter/material.dart' show Brightness, Checkbox, Locale, Switch;
+import 'package:flutter/material.dart' show Brightness, Checkbox, Locale, Switch, Title;
 import 'package:services/services.dart';
 import 'package:services/testing.dart' show Analytika, Log, ScreenArrival, TapInteraction;
 
@@ -49,6 +49,17 @@ void main() {
     expect(find.text('${S.tasks.budget}: €50.00'), findsOneWidget);
     expect(FiberServices.isInitialized.value, isTrue);
     expect(AnalytikaApp.isRunning.value, isTrue);
+  });
+
+  testWidgets('the app takes its name from the first row of the strings, in every language', (tester) async {
+    tester.platformDispatcher.localesTestValue = const <Locale>[Locale('fr', 'FR')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+    await startApp(tester);
+
+    expect(tester.widget<Title>(find.byType(Title)).title, 'Tasks');
+    expect(S.languageOf(Language.en).common.name, 'Tasks');
+    expect(S.languageOf(Language.fr).common.name, 'Tasks');
   });
 
   testWidgets('the app speaks the language of the phone and follows it when it changes', (tester) async {

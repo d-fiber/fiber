@@ -76,7 +76,7 @@ final class S {
   /// its receiver.
   ///
   /// ```dart
-  /// S.languageOf(Language.fr).common.tasks
+  /// S.languageOf(Language.fr).common.name
   /// ```
   static StringsIn languageOf(Language language) => StringsIn._(language);
 
@@ -214,6 +214,9 @@ final class _Common {
   final Language? _language;
 
   const _Common._(this._language);
+
+  /// Tasks
+  String get name => 'Tasks';
 
   /// Tasks
   String get tasks => switch (_language ?? S.current) {

@@ -40,5 +40,5 @@ Future<void> main() async {
 }
 
 FiberApp app() {
-  return FiberApp(router: router(), title: () => S.common.tasks, theme: const Theme(), strings: S.delegate);
+  return FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
 }
