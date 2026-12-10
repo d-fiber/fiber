@@ -59,9 +59,9 @@ Fiber keeps no hidden default. Every base value of the theme is an abstract gett
 | `colors.dart` | the eight families, and their 22 colors and the `highlight` of `action` | 31 |
 | `fonts.dart` | `family` and every style of the scale of the family | 14 on mobile, 15 on desktop, 17 on the web |
 | `interaction.dart` | `scrollbarThickness`, `pressed`, `hovered` and `focused` | 4 |
-| `spacing.dart` | `size0` to `size64`, `padding` and `pagePadding` | 11 |
+| `spacing.dart` | `none` to `massive`, `padding` and `pagePadding` | 11 |
 | `radii.dart` | `small`, `medium`, `large` and `full` | 4 |
-| `durations.dart` | `d50` to `d1500` and `themeChange` | 9 |
+| `durations.dart` | `instant` to `slowest` and `themeChange` | 9 |
 | `theme.dart` | `themeChangeAnimation` | 1 |
 
 From there, the app does two things:
@@ -273,18 +273,20 @@ They are the same in every family. `fiber create` writes these values:
 
 | Part | Values |
 | --- | --- |
-| `Spacing` | `size0`, `size4`, `size8`, `size12`, `size16`, `size24`, `size32`, `size40`, `size64`, `padding` (10) and `pagePadding` (16) |
+| `Spacing` | `none` (0), `tiny` (4), `extraSmall` (8), `small` (12), `medium` (16), `large` (24), `extraLarge` (32), `huge` (40), `massive` (64), `padding` (10) and `pagePadding` (16) |
 | `Radii` | `small` (4), `medium` (8), `large` (16) and `full` (999) |
-| `Durations` | `d50`, `d100`, `d200`, `d250`, `d300`, `d500`, `d1000` and `d1500`, in milliseconds, and `themeChange` (300), the time the picture of the old mode takes to leave when the system switches between the light and the dark mode |
+| `Durations` | `instant` (50), `fastest` (100), `faster` (200), `fast` (250), `normal` (300), `slow` (500), `slower` (1000) and `slowest` (1500), in milliseconds, and `themeChange` (300), the time the picture of the old mode takes to leave when the system switches between the light and the dark mode |
+
+The names of the spaces and the durations describe a step of the scale, not a number: `Theme.spacing.medium` stays the medium space whether the app gives it 16 or 20, so a call site still reads right after the app changes a value. Change the values to the rhythm of the app, and keep the names.
 
 ```dart
 final class Durations extends FiberDurations {
   const Durations();
 
   @override
-  Duration get d50 => const Duration(milliseconds: 50);
+  Duration get instant => const Duration(milliseconds: 50);
 
-  // d100 to d1500, the same way.
+  // fastest to slowest, the same way.
 
   @override
   Duration get themeChange => const Duration(milliseconds: 300);
