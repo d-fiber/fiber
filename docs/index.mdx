@@ -35,8 +35,10 @@ Fiber is not on pub.dev. A project gets `fiber_app` and `fiber_services` from th
 | [fiber_network_media_foundation](/shared/network-media/foundation) | `packages/shared/network_media/foundation` | The table and the files of the media fetched from the network |
 | [fiber_network_media_app](/shared/network-media/app) | `packages/shared/network_media/app` | Images of URLs kept on the device, exported by `fiber_app` |
 | [fiber_network_media_services](/shared/network-media/services) | `packages/shared/network_media/services` | `NetworkMediaStore`, which lists and deletes the stored media |
-| [app](https://github.com/d-fiber/fiber_flutter/blob/main/example/app/lib/main.dart) | `example/app` | The example app |
-| [services](https://github.com/d-fiber/fiber_flutter/blob/main/example/services/lib/services.dart) | `example/services` | The services of the example app |
+| [app](https://github.com/d-fiber/fiber_flutter/blob/main/example/app/lib/main.dart) | `example/app` | The mobile example app |
+| [desktop_app](https://github.com/d-fiber/fiber_flutter/blob/main/example/desktop/lib/main.dart) | `example/desktop` | The desktop example app |
+| [web_app](https://github.com/d-fiber/fiber_flutter/blob/main/example/web/lib/main.dart) | `example/web` | The web example app |
+| [services](https://github.com/d-fiber/fiber_flutter/blob/main/example/services/lib/services.dart) | `example/services` | The services the three example apps share |
 
 A project declares only `fiber_app` and `fiber_services`. They bring every other package at the version they were tested with, and export what each side may use.
 

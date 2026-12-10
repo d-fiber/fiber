@@ -1,0 +1,5 @@
+PRODUCT_NAME = tasks
+
+PRODUCT_BUNDLE_IDENTIFIER = dev.fiber.tasks
+
+PRODUCT_COPYRIGHT = Copyright © 2026 Fiber. All rights reserved.

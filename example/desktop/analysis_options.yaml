@@ -1,0 +1,8 @@
+include: package:fiber_app/lints.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - windows/**
+    - macos/**
+    - linux/**

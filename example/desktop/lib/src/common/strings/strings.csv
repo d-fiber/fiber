@@ -1,0 +1,25 @@
+group;id;en;fr
+common;name;Tasks;Tasks
+common;tasks;Tasks;Tâches
+common;settings;Settings;Réglages
+tasks;empty;Nothing to do yet.;Rien à faire pour l'instant.
+tasks;open_total;Open tasks;Tâches ouvertes
+tasks;budget;Budget;Budget
+tasks;over_budget;Over budget;Budget dépassé
+tasks;show_done;Show done tasks;Afficher les tâches faites
+tasks;add;Add a task;Ajouter une tâche
+tasks;remove;Remove;Supprimer
+add;title;New task;Nouvelle tâche
+add;name;Title;Titre
+add;cost;Cost;Coût
+add;save;Save;Enregistrer
+add;empty_title;Write a title.;Écrivez un titre.
+add;invalid_cost;Write a cost such as 2.50.;Écrivez un coût comme 2.50.
+settings;sync_now;Sync now;Synchroniser
+settings;never_synced;Never synced;Jamais synchronisé
+settings;last_synced;Last sync;Dernière synchronisation
+settings;sent;Tasks sent;Tâches envoyées
+settings;offline;No internet, try again later.;Pas d'internet, réessayez plus tard.
+settings;metered;Waiting for a network that is not metered.;En attente d'un réseau non facturé au volume.
+settings;already_running;A sync is already running.;Une synchronisation est déjà en cours.
+settings;sync_on_metered;Sync on mobile data;Synchroniser sur les données mobiles

@@ -38,11 +38,13 @@ change to a generator or to the example, write them again:
 
 ```sh
 (cd example/services && dart run fiber_services:build)
-(cd example/app && dart run fiber_app:strings lib/src/common/strings/strings.csv)
-(cd example/app && dart run fiber_app:assets && dart run fiber_app:build)
+for app in app desktop web; do
+  (cd example/$app && dart run fiber_app:strings lib/src/common/strings/strings.csv)
+  (cd example/$app && dart run fiber_app:assets && dart run fiber_app:build)
+done
 ```
 
-The services go first, since the screens read `Services`.
+The services go first, since the screens of the three apps read `Services`.
 
 ## Running the CI locally
 

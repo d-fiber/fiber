@@ -37,7 +37,7 @@ The documentation is at [docs.page/d-fiber/fiber_flutter](https://docs.page/d-fi
 | [fiber_network_media_app](https://docs.page/d-fiber/fiber_flutter/shared/network-media/app) | [packages/shared/network_media/app](packages/shared/network_media/app) | Images of URLs kept on the device, exported by `fiber_app` |
 | [fiber_network_media_services](https://docs.page/d-fiber/fiber_flutter/shared/network-media/services) | [packages/shared/network_media/services](packages/shared/network_media/services) | `NetworkMediaStore`, which lists and deletes the stored media |
 
-A project declares only `fiber_app` and `fiber_services`. They bring every other package at the version they were tested with, and export what each side may use. [example](example) is a complete project, a small task app with its services and tests on both sides.
+A project declares only `fiber_app` and `fiber_services`. They bring every other package at the version they were tested with, and export what each side may use. [example](example) is a complete project, a small task app for mobile, desktop and the web on one services package, with tests on both sides.
 
 ## Working on the repository
 
