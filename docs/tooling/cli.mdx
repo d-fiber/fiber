@@ -171,12 +171,12 @@ fiber strings common --yes        # moves each to one row of common, renames the
 fiber assets                      # writes app/lib/gen/app/assets.g.dart and the asset folders of pubspec.yaml
 fiber assets --root assets --output lib/gen/app/assets.g.dart
 fiber assets unused --fail
-fiber assets clean --dry-run
+fiber assets clean --yes          # deletes them, then writes app/lib/gen/app/assets.g.dart
 fiber theme unused --fail         # lists the values of the theme nothing reads
 fiber theme clean --yes           # removes them, then runs fiber build
 ```
 
-`fiber strings` alone is `fiber strings generate`, and `fiber assets` alone is `fiber assets generate`. The CSV file always lives at `app/lib/src/common/strings/strings.csv`. A CSV still at `app/lib/src/common/strings.csv`, where apps kept it before, is not read: `fiber strings`, `fiber build --all`, `fiber feature`, `fiber watch` and `fiber doctor` stop on it with the command to run in `app/`, `mkdir -p lib/src/common/strings && git mv lib/src/common/strings.csv lib/src/common/strings/strings.csv`. `--output`, `--root` and the other paths are read from the app folder. `--fail` makes `unused` exit with 1 when something is unused, and `--include-test` counts what the tests read as used. `fiber theme` alone is `fiber theme unused`; `fiber theme clean` builds the app after it, since the generated widgets have a constructor for each space and each style of the theme ([unused values of the theme](/app/lints#unused-values-of-the-theme)).
+`fiber strings` alone is `fiber strings generate`, and `fiber assets` alone is `fiber assets generate`. The CSV file always lives at `app/lib/src/common/strings/strings.csv`. A CSV still at `app/lib/src/common/strings.csv`, where apps kept it before, is not read: `fiber strings`, `fiber build --all`, `fiber feature`, `fiber watch` and `fiber doctor` stop on it with the command to run in `app/`, `mkdir -p lib/src/common/strings && git mv lib/src/common/strings.csv lib/src/common/strings/strings.csv`. `--output`, `--root` and the other paths are read from the app folder. `--fail` makes `unused` exit with 1 when something is unused, and `--include-test` counts what the tests read as used. `fiber theme` alone is `fiber theme unused`; `fiber theme clean` builds the app after it, since the generated widgets have a constructor for each space and each style of the theme ([unused values of the theme](/app/lints#unused-values-of-the-theme)). The unused strings, assets and values of the theme are found by these commands and not by the lints, since a rule that reports on one file from what other files read would go stale in the editor ([unused strings and assets](/app/lints#unused-strings-and-assets)).
 
 ## Adding and removing a screen with fiber feature
 

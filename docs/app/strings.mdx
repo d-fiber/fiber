@@ -249,6 +249,10 @@ do not. `--include-test` also reads `test/`, and
 Run it from the root of the package: without a `lib` folder the command stops,
 since every string would look unused.
 
+It is a command and not a rule of the lints: the analyzer runs a rule again
+only on the file that changed, so a string read for the first time in a screen
+would stay reported in the editor on a file that did not change.
+
 ### Removing the unused strings
 
 ```sh

@@ -330,8 +330,8 @@ a bug of the model and goes through as it is.
 
 `model` is the name of the class and `import` the library that exports it.
 The mapping lives in `pubspec.yaml` rather than in an option of the command
-so that `fiber build`, `fiber watch` and the lint of unused assets, which run
-the command without options, all see it. A JSON file left out of it keeps
+so that `fiber build` and `fiber watch`, which run the command without
+options, see it. A JSON file left out of it keeps
 `GenAssetJsonFile`.
 
 ### Files that share a name
@@ -461,6 +461,10 @@ dart run fiber_app:assets_unused --include-test --fail
 
 `--include-test` also reads `test/` and `integration_test/`, and `--fail`
 makes the command exit with 1 when something is unused.
+
+It is a command and not a rule of the lints: the analyzer runs a rule again
+only on the file that changed, so an asset used for the first time in a
+screen would stay reported in the editor on a file that did not change.
 
 ### Deleting the unused assets
 
@@ -703,8 +707,8 @@ No. Only the typed assets do: `image()` and `svg()` build widgets, and
 the typed assets, so `dart run fiber_app:assets` runs as a plain Dart
 program; a test of `fiber_app` checks it. The reading of the assets folder,
 of the pubspec and of the getters the code uses lives in `fiber_app_lints`,
-the analyzer plugin nested in `fiber_app`, so the `unused_asset` rule and
-`dart run fiber_app:assets_unused` always agree.
+the analyzer plugin nested in `fiber_app`, so the `no_hardcoded_asset` rule
+and the commands always agree.
 
 ### My assets are not in `assets/`. Can I still use the commands?
 

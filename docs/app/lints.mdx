@@ -17,7 +17,7 @@ include: package:fiber_app/lints.yaml
 
 After the first `pub get`, restart the analysis server once so it loads the plugin.
 
-The plugin is the package `fiber_app_lints`, nested in `fiber_app` at `fiber/app/lints`, the way the DevTools app is nested at `fiber/app/devtools`. It ships with `fiber_app` and an app never declares it. It is a package of its own because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks, and `fiber_app` needs both: Flutter, and `sqlite3` through log and analytika. `fiber_app_lints` is pure Dart. It holds the rules, and the reading of assets and strings that the rules and the commands of `fiber_app` share, so `dart run fiber_app:assets_unused` and `unused_asset` always agree. `fiber_app` depends on it, never the other way round, and the CI fails as soon as the plugin reaches Flutter or a package with build hooks, even through another package.
+The plugin is the package `fiber_app_lints`, nested in `fiber_app` at `fiber/app/lints`, the way the DevTools app is nested at `fiber/app/devtools`. It ships with `fiber_app` and an app never declares it. It is a package of its own because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks, and `fiber_app` needs both: Flutter, and `sqlite3` through log and analytika. `fiber_app_lints` is pure Dart. It holds the rules, and the reading of assets and strings that the rules and the commands of `fiber_app` share, so the rules and `dart run fiber_app:assets` always agree on the assets and the texts. `fiber_app` depends on it, never the other way round, and the CI fails as soon as the plugin reaches Flutter or a package with build hooks, even through another package.
 
 Two rules about provider, `unguarded_notify` and `unremoved_listener`, are opt-in. An app turns them on under `diagnostics:`, with the whole `plugins:` block, since the analyzer does not merge it with the one of the included file:
 
@@ -171,16 +171,6 @@ Assets.images.empty.image()
 The URI of an `import`, an `export` or a `part` is a Dart file and is not reported.
 
 A path behind `./` or `/`, such as `'./assets/a.png'`, is reported too: Flutter loads neither. An asset of another package, `'packages/x/assets/...'`, is not.
-
-### unused_asset
-
-A file of `assets/` that no code of `lib/` uses still ships in every build and makes the app heavier for nothing. It is reported on `lib/main.dart`, since an image cannot be highlighted, with its path:
-
-```
-assets/images/old_logo.png is used by no file of lib/.
-```
-
-An asset counts as used the way `fiber assets unused` sees it: its getter is read (`Assets.images.logo`, or the folder as a whole, `Assets.images`), its path is written, whole or as the start of a path built with a value (`'assets/flags/$code.png'`), or `pubspec.yaml` names it, as a font does. The generated `lib/gen/app/assets.g.dart`, a comment or a test is not a use. `fiber assets clean` deletes the unused files and writes `Assets` again.
 
 ### use_typed_navigation
 
@@ -547,16 +537,6 @@ The files of the folder take the names the app chooses, one per extension or a f
 
 The generated files, the tests and a package without `lib/main.dart` are not read.
 
-### unused_string
-
-A row of `lib/src/common/strings/strings.csv` that no code of `lib/` reads is a text nobody sees, still translated by hand in every language. It is reported on `lib/main.dart`, since nothing can be highlighted inside a CSV file, with its key and its line:
-
-```
-S.tasks.probe is read by no file of lib/ (line 26 of lib/src/common/strings/strings.csv).
-```
-
-The quick fix removes the row and writes `lib/gen/app/strings.g.dart` again; `fiber strings clean` removes them all. A group read whole, as `final texts = S.tasks;`, counts as reading each of its rows.
-
 ### repeated_string
 
 Two rows with the same text in every language are one text, written twice:
@@ -568,7 +548,7 @@ settings;title;Settings;Réglages
 
 Every `S.tasks.settings` and `S.settings.title` of `lib/` is reported, with the row of `common` they become. The quick fix moves them to `common;settings;Settings;Réglages`, renames every use in `lib/` and `test/` to `S.common.settings`, and writes `lib/gen/app/strings.g.dart` again. `fiber strings common` does it for every repeated text at once. A row already in `common` stays where it is, and the others join it. When some code reads one of the groups whole, the quick fix does nothing, since renaming could not reach that code.
 
-The quick fixes of these two rules change several files, so `fiber fix` leaves them to `fiber strings clean` and `fiber strings common`.
+The quick fix changes several files, so `fiber fix` leaves it to `fiber strings common`.
 
 ### no_comment_in_app
 
@@ -606,6 +586,21 @@ Tracked(id: AddTaskAction.save.analytikaId, child: ...),
 ```
 
 The values of Flutter, such as `EdgeInsets.all(8)`, are not a family.
+
+### Unused strings and assets
+
+The strings and the assets nothing uses are not rules: commands list them and remove them for the whole app.
+
+```sh
+fiber strings unused --fail      # the rows of strings.csv no code reads
+fiber strings clean --yes        # removes them, then writes lib/gen/app/strings.g.dart
+fiber assets unused --fail       # the files of assets/ no code uses
+fiber assets clean --yes         # deletes them, then writes lib/gen/app/assets.g.dart
+```
+
+A string is read when the code reaches its getter, as `S.tasks.title`, through an import prefix or `S.languageOf(...)`, or its whole group, as in `final texts = S.tasks;`. An asset is used when its getter is read (`Assets.images.logo`, or the folder as a whole, `Assets.images`), when its path is written, whole or as the start of a path built with a value (`'assets/flags/$code.png'`), or when `pubspec.yaml` names it, as a font does. A comment, a generated file or a test is not a use; `--include-test` counts the tests too. `--fail` exits with 1 when something is unused, for a CI step, `--dry-run` lists what `clean` would remove and changes nothing, and `--yes` removes it without asking.
+
+They are commands for the same reason as [the unused values of the theme](#unused-values-of-the-theme): a rule runs again only on the file that changed, so a string or an asset used for the first time in a screen would stay reported in the editor until the reported file is opened again.
 
 ### Providers
 
@@ -833,7 +828,9 @@ Every notifier parameter is checked (`p1` ... `p6` for `ProviderMultiN`). Reads
 that are fine stay silent: `final` fields (`server.host`), tear-offs and
 callbacks that run later (`onPressed: server.start`), listenables, streams and
 futures (`provider.draft`, a `StreamBuilder`), and anything already inside a
-`ProviderBuilder`. If you really want a one-time read, ignore the line.
+`ProviderBuilder`. A value meant to be read once, such as the count a screen
+opens with, belongs in a `final` field of the provider, set when it is created:
+a `final` field is never reported.
 
 ### select_builder_mismatch
 

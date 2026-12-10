@@ -40,10 +40,22 @@ final class CounterView extends StatelessWidget {
 ```
 
 ```text
-warning - counter_view.dart:13:24 - 'provider.state.count' is read in Provider.builder, which is built only once: the UI will not update when it changes. Read it inside a ProviderBuilder builder, or ignore this line if a one-time read is intended. - stale_provider_read
+warning - counter_view.dart:13:24 - 'provider.state.count' is read in Provider.builder, which is built only once: the UI will not update when it changes. Read it in the builder of a ProviderBuilder whose select returns it, or, for a value read once, keep it in a final field of the provider. - stale_provider_read
 ```
 
 The [lints guide](/app/lints) lists every rule, with what it reports and what to write instead.
+
+## Checks that are commands
+
+Some checks read the whole app to report on one place: the strings of `strings.csv` no code reads, the files of `assets/` no code uses and the values of the theme no file reads. The analyzer runs a rule again only on the file that changed, so in the editor such a report would stay stale until its file is opened again. They are commands instead, which read the app at once:
+
+```shell
+fiber strings unused --fail
+fiber assets unused --fail
+fiber theme unused --fail
+```
+
+Each has a `clean` that removes what it lists, after asking, then writes the generated file again; `--include-test` counts the tests as users (see [Unused strings and assets](/app/lints#unused-strings-and-assets)).
 
 ## Turning on the opt-in rules
 
