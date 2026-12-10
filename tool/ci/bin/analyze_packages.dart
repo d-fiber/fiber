@@ -40,8 +40,10 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// jobs of the CI do: the examples of `fiber_app`, its DevTools app and the
 /// example of its lints included.
 ///
-/// Each project fetches its dependencies, then runs `flutter analyze` or
-/// `dart analyze` with `--fatal-infos`. The example of a package that shows
+/// Each project fetches its dependencies, those of the projects nested in
+/// it included, such as the small apps of the example of `fiber_app`, then
+/// runs `flutter analyze` or `dart analyze` with `--fatal-infos`. So it
+/// passes on a fresh checkout, with no command to run by hand first. The example of a package that shows
 /// diagnostics on purpose may report warnings and infos, but no error, and
 /// must report every code its package expects. `--package` keeps only the
 /// packages named.
@@ -96,10 +98,12 @@ void main(List<String> arguments) {
 String? _analyze({required AnalysisStep step, required Repository repository}) {
   stdout.writeln('${step.directory}: ${step.analyzeCommand.join(' ')}');
   final directory = repository.absolute(step.directory);
-  final fetch = _run(step.fetchCommand, directory: directory);
-  if (fetch.exitCode != 0) {
-    stdout.writeln(_output(fetch));
-    return '  ${step.directory}: ${step.fetchCommand.join(' ')} failed';
+  for (final command in step.fetchCommands) {
+    final fetch = _run(command, directory: directory);
+    if (fetch.exitCode != 0) {
+      stdout.writeln(_output(fetch));
+      return '  ${step.directory}: ${command.join(' ')} failed';
+    }
   }
   final analysis = _run(step.analyzeCommand, directory: directory);
   final report = _output(analysis);

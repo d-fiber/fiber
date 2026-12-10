@@ -31,6 +31,7 @@ import 'package:caleb_ci/src/affected/affected_packages.dart';
 import 'package:caleb_ci/src/affected/package_overrides.dart';
 import 'package:caleb_ci/src/workspace/pubspec.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
+import 'package:path/path.dart' as p;
 
 /// The umbrella packages of the repository, whose libraries for tests
 /// export `flutter_test`.
@@ -245,6 +246,14 @@ final class MatrixEntry {
   /// The SDK of the example, or null when the package has none.
   final PackageKind? exampleKind;
 
+  /// The projects nested in the example, relative to it, such as the small
+  /// apps of the example of `fiber_app`.
+  ///
+  /// The analysis of the example reaches their files, so their dependencies
+  /// are fetched first, with the SDK of the example: without them, their
+  /// imports of their own package do not resolve on a fresh checkout.
+  final List<String> exampleProjects;
+
   /// The command that runs the tests of the example.
   final TestRunner exampleTestRunner;
 
@@ -264,6 +273,7 @@ final class MatrixEntry {
     required this.native,
     required this.sqlite3mc,
     required this.exampleKind,
+    required this.exampleProjects,
     required this.exampleTestRunner,
     required this.codeGeneration,
   });
@@ -294,6 +304,7 @@ final class MatrixEntry {
       native: package.pubspec.isPlugin,
       sqlite3mc: package.pubspec.usesSqlite3mc || (example?.usesSqlite3mc ?? false),
       exampleKind: example == null ? null : PackageKind.of(example),
+      exampleProjects: example == null ? const <String>[] : _projectsIn(files: files, folder: example.directory),
       exampleTestRunner: example == null ? TestRunner.none : TestRunner.of(pubspec: example, files: files),
       codeGeneration: CodeGeneration.of(package: package, files: files),
     );
@@ -315,6 +326,7 @@ final class MatrixEntry {
     'sqlite3mc': sqlite3mc,
     'has_example': exampleKind != null,
     'example_kind': exampleKind?.value ?? '',
+    'example_projects': exampleProjects.join(' '),
     'example_test_runner': exampleTestRunner.value,
     'example_analysis': override.expectedExampleDiagnostics.isEmpty ? 'strict' : 'showcase',
     'expected_diagnostics': override.expectedExampleDiagnostics.join(' '),
@@ -325,6 +337,17 @@ final class MatrixEntry {
 
   static bool _hasDartFile({required Set<String> files, required String prefix}) =>
       files.any((file) => file.startsWith(prefix) && file.endsWith('.dart'));
+
+  /// The folders below [folder] that hold a `pubspec.yaml`, relative to
+  /// [folder], sorted.
+  static List<String> _projectsIn({required Set<String> files, required String folder}) {
+    final prefix = '$folder/';
+    return <String>[
+      for (final file in files)
+        if (file.startsWith(prefix) && p.posix.basename(file) == 'pubspec.yaml' && p.posix.dirname(file) != folder)
+          p.posix.dirname(file).substring(prefix.length),
+    ]..sort();
+  }
 }
 
 /// A platform a Flutter plugin builds its native code for.

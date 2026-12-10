@@ -30,7 +30,7 @@
 import 'package:caleb_ci/src/affected/matrix.dart';
 
 /// One run of the analyzer that a package job of the CI makes: on the
-/// package itself, or on its example.
+/// package itself, or on its example and the projects nested in it.
 ///
 /// `bin/analyze_packages.dart` runs the same steps on the computer, so a
 /// package or an example that no longer compiles fails before the pull
@@ -38,6 +38,7 @@ import 'package:caleb_ci/src/affected/matrix.dart';
 ///
 /// ```dart
 /// for (final step in AnalysisStep.of(entry)) {
+///   step.fetchCommands.forEach(print);
 ///   print('${step.directory}: ${step.analyzeCommand.join(' ')}');
 /// }
 /// ```
@@ -56,12 +57,17 @@ final class AnalysisStep {
   /// shows diagnostics on purpose, or empty when it must report nothing.
   final List<String> expectedDiagnostics;
 
+  /// The projects nested in [directory], relative to it, whose files the
+  /// analysis reaches too.
+  final List<String> projects;
+
   /// The analysis of [paths] in [directory], a project of [kind].
   const AnalysisStep({
     required this.directory,
     required this.kind,
     this.paths = const <String>[],
     this.expectedDiagnostics = const <String>[],
+    this.projects = const <String>[],
   });
 
   /// The analyses of the package of [entry], then of its example, as the
@@ -79,12 +85,20 @@ final class AnalysisStep {
           directory: '${entry.path}/example',
           kind: exampleKind,
           expectedDiagnostics: entry.override.expectedExampleDiagnostics,
+          projects: entry.exampleProjects,
         ),
     ];
   }
 
-  /// The command that fetches the dependencies of the project.
-  List<String> get fetchCommand => <String>[kind.value, 'pub', 'get'];
+  /// The commands that fetch the dependencies of the project, then of each
+  /// of its [projects].
+  ///
+  /// Without them, a nested project does not resolve the imports of its own
+  /// package, and the analysis of [directory] fails on a fresh checkout.
+  List<List<String>> get fetchCommands => <List<String>>[
+    <String>[kind.value, 'pub', 'get'],
+    for (final project in projects) <String>[kind.value, 'pub', 'get', '--directory', project],
+  ];
 
   /// The command that analyzes the project.
   ///

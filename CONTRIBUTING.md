@@ -58,7 +58,10 @@ cd packages/core/parity && dart analyze --fatal-infos . && dart test
 `tool/ci/bin/analyze_packages.dart` analyzes every package and every example as the CI
 does, the examples of `fiber_app`, its DevTools app and the example of its lints
 included, so a change that breaks a package it does not touch fails before the pull
-request. `--package` keeps only the packages named:
+request. It fetches the dependencies of each project first, those of the apps nested in
+an example included, so it passes on a fresh checkout with no command to run by hand:
+the generated files are committed, and the CI checks they are up to date.
+`--package` keeps only the packages named:
 
 ```sh
 dart run tool/ci/bin/analyze_packages.dart --package navigator_example
