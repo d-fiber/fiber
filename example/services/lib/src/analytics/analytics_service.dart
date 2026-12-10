@@ -29,9 +29,10 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
+/// Starts the analytics with the services, so every launch, session and screen is recorded on the device.
 abstract interface class AnalyticsService {}
 
-@Service()
+@Service(internal: true)
 final class AnalyticsServiceImpl extends ServiceImpl implements AnalyticsService {
   const AnalyticsServiceImpl();
 

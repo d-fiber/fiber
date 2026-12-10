@@ -17,6 +17,8 @@ include: package:fiber_services/lints.yaml
 
 After the first `pub get`, restart the analysis server once so it loads the plugin. Every rule is on from then on, as a warning, with nothing to list.
 
+The file also turns on two rules of the Dart linter for a services package: `avoid_positional_boolean_parameters`, so that a contract writes `setShowDone({required bool isShown})` rather than `setShowDone(true)`, and `always_use_package_imports`, so that every file of `lib/` imports the others as `package:services/...`. The apps of a Fiber project keep their relative imports.
+
 The rules cannot be silenced: `no_fiber_ignore` reports an `// ignore: fiber_services_lints/<rule>`, an `// ignore_for_file:` of a rule of the plugin, and `type=lint`. Fix the code instead; [Silencing a rule](/tooling/lint-foundation#silencing-a-rule) lists the exceptions a rule allows.
 
 ## Rules
@@ -29,12 +31,18 @@ A service is a contract, the interface the rest of the app reads, and its implem
 
 ```dart
 // lib/src/clock/clock_service.dart
+/// The time of the device, read in one place so that a test can fix it.
 abstract interface class ClockService {
+  /// The time now, in UTC.
+  DateTime now();
 }
 
 @Service(internal: true)
 final class ClockServiceImpl extends ServiceImpl implements ClockService {
   const ClockServiceImpl();
+
+  @override
+  DateTime now() => DateTime.now().toUtc();
 }
 ```
 
@@ -52,9 +60,12 @@ abstract final class SyncLogs {
   void synced({required int tasks});
 }
 
+/// Sends the tasks changed since the last sync.
 abstract interface class SyncService {
+  /// Whether a sync is running now.
   Observable<bool> get isSyncing;
 
+  /// Sends the changed tasks.
   Future<void> sync();
 }
 
@@ -122,6 +133,20 @@ The rules read as a service a class annotated with `@Service()` or a class that 
 | `service_extension_layout` | An extension on an implementation of the file that has a name, that is not right below the implementation, or that is a second one: `This extension on 'TaskServiceImpl' has a name: the helpers of a service live in one unnamed extension, right below it.` | None: remove the name, move the extension below the class, or merge the two extensions. |
 | `service_impl_member_order` | A member of an implementation written below one that comes after it, in the order: the fields its constructor sets, its constructors, its other fields, the members of its contract in the order of the contract, then `init`, `log`, `analytika`, `daemon` and `dispose`: `'add' is declared above 'toggle' in 'TaskService', so it comes above 'toggle'.` An override of another supertype, such as `toString`, comes after the members of the contract. | Writes the members of the class again in that order, each group in the order it was written, with their comments. |
 | `observable_in_contract` | A contract that gives one state as a value and as a stream, `bool get isInit` with `Stream<bool> get isInitStream` (or `isInitChanges`, `onIsInitChanged`, `watchIsInit()`): `'isInit' and 'isInitStream' give the same state as a value and as a stream: give one 'Observable<bool> get isInit' instead.` | In the contract only, gives the value the type `Observable<bool>` and removes the stream; the implementation then keeps a private observable and returns its `toObservable()`, by hand. |
+| `service_contract_types` | A type a contract exposes, in a return type, a parameter or a type argument, that the app should never hold: a row of a table, a generated type such as `ServicesTables`, a class of preferences, an implementation, a private type, or a type of `lib/src/` that is not a contract: `'rows' of 'TaskService' exposes 'TaskRow', a row of a table: a contract exposes only the models of 'lib/models/', other contracts, and the types of Dart and of other packages.` The types of Dart and of other packages, such as `Observable` or `Money`, the other contracts and the models of `lib/models/` are allowed. | None: write the model the app reads in `lib/models/`, and make it from the row in the implementation. |
+| `read_only_observable_in_contract` | A contract that exposes an observable the app could change, a `MutableObservable` such as an `ObservableBoolean` or an `ObservableObject<T>`, or a preference such as a `PreferenceBoolean`: `'isSyncing' of 'SyncService' exposes 'ObservableBoolean', which the app could change: a contract exposes 'Observable<bool>', which can only be read.` | Declares the type `Observable<bool>` in the contract; the implementation then returns `toObservable()`. |
+| `read_only_observable_from_service` | A member of a contract whose implementation returns an observable or a preference typed as an `Observable<T>`, which the app could cast back and change: `'showDone' returns a 'PreferenceBoolean', which the app could cast and change: a service returns the read-only view of its observables and of its preferences.` | Adds `.toObservable()`, which a `MutableObservable` and a `Preference` both have. |
+| `documented_contract` | A contract, or a member of a contract, with no doc comment: `'sync' has no doc comment: a member of a contract is what the app reads, so it says what it gives and when.` The implementation, its helpers and the models are not checked. | None: write what it gives and when. |
+| `preference_in_service_file` | A preference declared anywhere else than as a top-level `final` of the file of a service, such as a static field of an `AppPreferences` class, a field of an implementation, or a variable of `lib/models/`: `'showDone' is a preference declared in a class: a preference belongs to the service that reads it, as a top-level 'final' of its file.` | None: move it, with the same key so the kept values are read again, to the top of the file of its service. |
+| `preference_from_another_service` | A preference of the package read or written from another file than the one that declares it: `'showDone' is a preference of 'task_service.dart': a service reads and writes only the preferences of its own file.` | None: read it through the contract of its service. |
+| `barrel_exports_contracts` | An export of the library of the package, `lib/services.dart` for the package `services`, that gives the app more than the contracts it reads and their models: a file of a service without `show` or showing more than its contracts, the file of an internal service, a file of `lib/src/` with no service, generated code other than `services.g.dart`, a row of a table or a preference of `lib/models/`: `'package:services/src/tasks/task_service.dart' exports more than the contract of its service: the library of the package exports the contracts the app reads and the models they name.` | Writes `show` with the contracts of the file, or removes the export of an internal service, of a file with no service, and of generated code. An export of a table or a preference is left to you. |
+| `contract_exported` | The contract of a service that is not internal, and that has members, which the library of the package does not export: `'TaskService' is the contract of a service the app reads, but 'lib/services.dart' does not export it.` | Writes `export '...' show TaskService;` in the library, among the other exports in the order of their URIs, or adds the contract to the `show` of the file. |
+| `empty_contract_internal` | A service whose contract has no member that is not `@Service(internal: true)`: `'AnalyticsService' has no member, so the app has nothing to read from 'AnalyticsServiceImpl': a service with an empty contract is internal.` An internal service is still created, started and released, without a getter in `Services`. | Writes `internal: true` in `@Service`. |
+| `service_closes_resources` | A field of an implementation that holds something to release, a value whose type has a `close()`, `cancel()` or `dispose()` method, such as an `ObservableBoolean`, a database opened in `init()`, a `StreamController`, a `StreamSubscription` or a `Timer`, that its `dispose()` never releases: `'_isSyncing' holds a 'ObservableBoolean' that 'SyncServiceImpl' never releases: a service calls '_isSyncing.close()' in its 'dispose()'.` A field its constructor sets is a dependency, released by its own service, and is not reported; the release may sit in a helper that `dispose()` calls. | Adds `await _isSyncing.close();` (or `_timer?.cancel();`) at the end of `dispose()`, turning an arrow `dispose()` into a block, or writes `@override Future<void> dispose() async { ... }` as the last member when there is none. |
+| `late_field_set_in_init` | A `late` field of an implementation that its `init()` does not set, directly or in a helper of its extension that `init()` calls: `'_database' is late, but the 'init()' of 'TaskServiceImpl' does not set it: a late field of a service is set in 'init()', which completes before anything reads the service.` A `late` field given a value where it is declared is not reported. | None: set it in `init()`, or give it a value where it is declared. |
+| `time_from_clock_service` | In `lib/`, `DateTime.now()`, `DateTime.timestamp()` or `clock.now()` of `package:clock` outside the implementation of the `ClockService` and its extension: `'DateTime.now()' reads the time of the device: a service reads it from the 'ClockService', so a test can fix it.` | None: take the `ClockService` as a dependency and call its `now()`, which gives the time in UTC. |
+| `log_group_name` | The group of log messages of a file of services not named after its service: for the contract `<X>Service`, the group is `<X>Logs` and its tag `<X>` in snake case, so `log.<x>` writes it: `'TodoLogs' is the group of log messages of 'TaskService', so it is named 'TaskLogs' with the tag 'task'.` The diagnostic goes on the tag when only the tag differs; a tag that is not a plain string is left alone. | Renames the group and its uses in the file, and writes the tag. Build again, then rename the uses of the old getter, such as `log.tasks`, to `log.task`. |
+| `analytics_event_name` | An analytics event, a class that extends `AnalytikaEvent`, sent with another name than its class in snake case, in its `static const eventName` or its `name` getter: `'new_task' is not the name of the event 'TaskAdded': an event is sent with the name of its class in snake case, 'task_added'.` Renaming the class renames the event: the data sent before stays under the old name. | Writes the name of the class in snake case. |
 
 A dependency is a private field that the constructor sets: one is positional, `const ClockServiceImpl(this._example)`, and from two on they are named, `{required this._tasks, required this._clock}`, as `named_parameters_from_two` asks. The dependencies come before the constructor, and the other fields, such as an observable the service keeps or a `late final` table, after it: `fields_first` leaves an implementation to `service_impl_member_order`. A `static const` of the implementation stays in it, with its other fields; only top-level `const` and `final` variables are constants of the file. The private declarations of the file, such as an enum only its implementation uses, may sit anywhere.
 

@@ -72,6 +72,7 @@ my_app/
     lib/testing.dart            re-exports the test bed for the app tests
     lib/src/counter/            CounterService and its @Service implementation
     lib/gen/services.g.dart     generated
+    test/analytics/analytics_service_test.dart
     test/counter/counter_service_test.dart
   app/                          the mobile app, package app
     pubspec.yaml                fiber_app at the release tag, ../services, assets, hooks block, fiber: family: mobile
@@ -143,6 +144,7 @@ Run it first on a project you just cloned or set up by hand. It prints one line 
 | `<app>/lib/src/common/theme` | the theme of each app has its nine files: `colors.dart`, `durations.dart`, `fonts.dart`, `interaction.dart`, `layout.dart`, `radii.dart`, `spacing.dart`, `theme.dart` and `transitions.dart` | fails, and names the missing files |
 | `services/lib/gen/services.g.dart`, and for each app `lib/gen/app/routes.g.dart`, `lib/gen/widgets/widgets.g.dart`, `lib/gen/app/strings.g.dart`, `lib/gen/app/assets.g.dart` | each generated file exists and is newer than what it is generated from; the barrel of the widgets counts as new as the newest file of `lib/gen/widgets/`, which the build leaves alone when it would write it the same | fails when it is missing, warns when it is older, and names the command to run |
 | `tables`, `services/lib/gen/database/schema.g.dart` | a services package with a `@Table` model has the history of its tables and `lib/gen/database/tables.g.dart` | fails when either is missing |
+| `service tests`, `services/lib/src/<path>/<name>_service.dart` | each service of `services/lib/src/` has its test at the same path under `services/test/`, `test/<path>/<name>_service_test.dart` | warns for each service without its test, and names the file to add |
 
 Each app gets its own lines, labelled with its folder, such as `desktop family: made for desktop.` `fiber doctor` exits with 1 when a check fails, so a pipeline can run it first; warnings keep the exit code at 0. The age of a generated file is judged by its modification time, so right after a clone, take a warning on it as a hint.
 

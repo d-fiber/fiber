@@ -81,7 +81,7 @@ final class SettingsView extends StatelessWidget {
                   return SwitchListTile(
                     title: Text.body1(S.settings.syncOnMetered),
                     value: provider.state.syncOnMeteredNetwork,
-                    onChanged: (isAllowed) => provider.setSyncOnMeteredNetwork(isAllowed),
+                    onChanged: (isAllowed) => provider.setSyncOnMeteredNetwork(isAllowed: isAllowed),
                   );
                 },
               ),

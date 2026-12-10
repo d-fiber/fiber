@@ -87,13 +87,13 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
 
   Future<void> remove(Task task) => _tasks.remove(task.id);
 
-  Future<void> setShowDone(bool isShown) async {
+  Future<void> setShowDone({required bool isShown}) async {
     if (isShown) {
       log.taskList.doneShown();
     } else {
       log.taskList.doneHidden();
     }
-    await _tasks.setShowDone(isShown);
+    await _tasks.setShowDone(isShown: isShown);
   }
 
   void _onTasks(List<Task> tasks) {

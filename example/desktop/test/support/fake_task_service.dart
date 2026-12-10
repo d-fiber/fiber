@@ -79,7 +79,7 @@ final class FakeTaskService implements TaskService {
   ];
 
   @override
-  Future<void> setShowDone(bool isShown) async => _showDone.value = isShown;
+  Future<void> setShowDone({required bool isShown}) async => _showDone.value = isShown;
 }
 
 Task taskNamed({

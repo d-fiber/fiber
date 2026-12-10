@@ -28,21 +28,30 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
-
-import '../../gen/database/tables.g.dart';
-import '../../models/settings/app_preferences.dart';
-import '../../models/tasks/cost.dart';
-import '../../models/tasks/task.dart';
-import '../../models/tasks/task_added.dart';
-import '../../models/tasks/task_completed.dart';
-import '../../models/tasks/task_id.dart';
-import '../../models/tasks/task_row.dart';
-import '../../models/tasks/task_title_empty_error.dart';
-import '../clock/clock_service.dart';
+import 'package:services/gen/database/tables.g.dart';
+import 'package:services/models/tasks/cost.dart';
+import 'package:services/models/tasks/task.dart';
+import 'package:services/models/tasks/task_added.dart';
+import 'package:services/models/tasks/task_completed.dart';
+import 'package:services/models/tasks/task_id.dart';
+import 'package:services/models/tasks/task_row.dart';
+import 'package:services/models/tasks/task_title_empty_error.dart';
+import 'package:services/src/clock/clock_service.dart';
 
 part '../../gen/log/tasks/task_service.g.dart';
 
-@LogMessages(tag: 'tasks')
+const String _minorUnitsKey = 'minor_units';
+const String _currencyKey = 'currency';
+
+final PreferenceBoolean _showDone = PreferenceBoolean(key: 'show_done', defaultValue: true);
+final PreferenceObject<Cost> _budget = PreferenceObject(
+  key: 'budget',
+  defaultValue: const Cost(minorUnits: 5000, currencyCode: 'EUR'),
+  toJson: _costToJson,
+  fromJson: _costFromJson,
+);
+
+@LogMessages(tag: 'task')
 abstract final class TaskLogs {
   @InfoLog('{count} tasks loaded.')
   void loaded({required int count});
@@ -60,24 +69,34 @@ abstract final class TaskLogs {
   void removed({required TaskId id});
 }
 
+/// The tasks of the user, kept on the device, with what they cost.
 abstract interface class TaskService {
+  /// Every task, oldest first: `tasks.value` now, `tasks.stream` for each change.
   Observable<List<Task>> get tasks;
 
+  /// Whether the list shows the tasks already done, kept between two launches.
   Observable<bool> get showDone;
 
+  /// What the user plans to spend on the open tasks, kept between two launches.
   Observable<Cost> get budget;
 
+  /// What the open tasks cost, in the currency of [budget].
   Cost get openTotal;
 
+  /// The tasks changed after [since], or every task when [since] is null.
   List<Task> changedSince(DateTime? since);
 
+  /// Adds an open task, and throws a [TaskTitleEmptyError] when [title] is blank.
   Future<Task> add({required String title, required Cost cost});
 
+  /// Marks the task [id] done, or open again when it is done.
   Future<void> toggle(TaskId id);
 
+  /// Removes the task [id]; an unknown id does nothing.
   Future<void> remove(TaskId id);
 
-  Future<void> setShowDone(bool isShown);
+  /// Shows or hides the tasks already done, as [showDone] reads.
+  Future<void> setShowDone({required bool isShown});
 }
 
 @Service()
@@ -93,14 +112,14 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   Observable<List<Task>> get tasks => _tasks.toObservable();
 
   @override
-  Observable<bool> get showDone => AppPreferences.showDone;
+  Observable<bool> get showDone => _showDone.toObservable();
 
   @override
-  Observable<Cost> get budget => AppPreferences.budget;
+  Observable<Cost> get budget => _budget.toObservable();
 
   @override
   Cost get openTotal {
-    final currencyCode = AppPreferences.budget.value.currencyCode;
+    final currencyCode = _budget.value.currencyCode;
     var minorUnits = 0;
     for (final task in _tasks.value) {
       if (!task.isDone && task.cost.currencyCode == currencyCode) {
@@ -124,7 +143,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
     if (trimmed.isEmpty) {
       throw TaskTitleEmptyError();
     }
-    final now = _clock.now().toUtc();
+    final now = _clock.now();
     final row = _database.items
         .insert(
           TaskRowDraft(
@@ -137,7 +156,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
         )
         .orThrow();
     reload();
-    log.tasks.added(tasks: _tasks.value.length);
+    log.task.added(tasks: _tasks.value.length);
     analytika.track(TaskAdded(cost));
     return taskOf(row);
   }
@@ -146,14 +165,14 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   Future<void> toggle(TaskId id) async {
     final task = _database.items.find(id);
     if (task == null) return;
-    final now = _clock.now().toUtc();
+    final now = _clock.now();
     _database.items.where((o) => o.id.eq(id)).update((o) => o.isDone(!task.isDone)..updatedAt(now));
     reload();
     if (task.isDone) {
-      log.tasks.reopened(id: id);
+      log.task.reopened(id: id);
       return;
     }
-    log.tasks.done(id: id);
+    log.task.done(id: id);
     analytika.track(TaskCompleted(now.difference(task.createdAt)));
   }
 
@@ -161,17 +180,17 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   Future<void> remove(TaskId id) async {
     if (_database.items.deleteEach([id]).orThrow() == 0) return;
     reload();
-    log.tasks.removed(id: id);
+    log.task.removed(id: id);
   }
 
   @override
-  Future<void> setShowDone(bool isShown) => AppPreferences.showDone.set(isShown);
+  Future<void> setShowDone({required bool isShown}) => _showDone.set(isShown);
 
   @override
   Future<void> init() async {
     _database = await ServicesTables.open();
     reload();
-    log.tasks.loaded(count: _tasks.value.length);
+    log.task.loaded(count: _tasks.value.length);
   }
 
   @override
@@ -195,4 +214,18 @@ extension on TaskServiceImpl {
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   );
+}
+
+Object? _costToJson(Cost cost) => <String, Object>{_minorUnitsKey: cost.minorUnits, _currencyKey: cost.currencyCode};
+
+Cost _costFromJson(Object json) {
+  if (json is! Map<String, Object?>) {
+    throw const FormatException('A budget is a JSON object.');
+  }
+  final minorUnits = json[_minorUnitsKey];
+  final code = json[_currencyKey];
+  if (minorUnits is! int || code is! String) {
+    throw FormatException('No budget in $json.');
+  }
+  return Cost(minorUnits: minorUnits, currencyCode: code);
 }

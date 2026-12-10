@@ -27,37 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/fiber_services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:services/src/clock/clock_service.dart';
 
-import '../tasks/cost.dart';
+void main() => test('the clock reads the time in UTC', () {
+  final now = const ClockServiceImpl().now();
 
-abstract final class AppPreferences {
-  static final PreferenceBoolean showDone = PreferenceBoolean(key: 'show_done', defaultValue: true);
-  static final PreferenceBoolean syncOnMeteredNetwork = PreferenceBoolean(key: 'sync_on_metered_network');
-  static final PreferenceDateTimeOrNull lastSyncedAt = PreferenceDateTimeOrNull(key: 'last_synced_at');
-  static final PreferenceObject<Cost> budget = PreferenceObject(
-    key: 'budget',
-    defaultValue: const Cost(minorUnits: 5000, currencyCode: 'EUR'),
-    toJson: _costToJson,
-    fromJson: _costFromJson,
-  );
-  static const String _minorUnitsKey = 'minor_units';
-  static const String _currencyKey = 'currency';
-
-  static Object? _costToJson(Cost cost) => <String, Object>{
-    _minorUnitsKey: cost.minorUnits,
-    _currencyKey: cost.currencyCode,
-  };
-
-  static Cost _costFromJson(Object json) {
-    if (json is! Map<String, Object?>) {
-      throw const FormatException('A budget is a JSON object.');
-    }
-    final minorUnits = json[_minorUnitsKey];
-    final code = json[_currencyKey];
-    if (minorUnits is! int || code is! String) {
-      throw FormatException('No budget in $json.');
-    }
-    return Cost(minorUnits: minorUnits, currencyCode: code);
-  }
-}
+  expect(now.isUtc, isTrue);
+});

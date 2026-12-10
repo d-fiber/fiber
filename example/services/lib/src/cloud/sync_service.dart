@@ -28,16 +28,17 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
-
-import '../../models/cloud/sync_result.dart';
-import '../../models/cloud/sync_skip_reason.dart';
-import '../../models/cloud/tasks_sync_skipped.dart';
-import '../../models/cloud/tasks_synced.dart';
-import '../../models/settings/app_preferences.dart';
-import '../clock/clock_service.dart';
-import '../tasks/task_service.dart';
+import 'package:services/models/cloud/sync_result.dart';
+import 'package:services/models/cloud/sync_skip_reason.dart';
+import 'package:services/models/cloud/tasks_sync_skipped.dart';
+import 'package:services/models/cloud/tasks_synced.dart';
+import 'package:services/src/clock/clock_service.dart';
+import 'package:services/src/tasks/task_service.dart';
 
 part '../../gen/log/cloud/sync_service.g.dart';
+
+final PreferenceBoolean _syncOnMeteredNetwork = PreferenceBoolean(key: 'sync_on_metered_network');
+final PreferenceDateTimeOrNull _lastSyncedAt = PreferenceDateTimeOrNull(key: 'last_synced_at');
 
 @LogMessages(tag: 'sync')
 abstract final class SyncLogs {
@@ -51,16 +52,22 @@ abstract final class SyncLogs {
   void synced({required int tasks});
 }
 
+/// Sends the tasks changed since the last sync, when the network allows it.
 abstract interface class SyncService {
+  /// When the last sync completed, in UTC, or null before the first one.
   Observable<DateTime?> get lastSyncedAt;
 
+  /// Whether a sync is running now.
   Observable<bool> get isSyncing;
 
+  /// Whether a sync may run on a metered network, kept between two launches.
   Observable<bool> get syncOnMeteredNetwork;
 
+  /// Sends the changed tasks, or tells why it skipped them.
   Future<SyncResult> sync();
 
-  Future<void> setSyncOnMeteredNetwork(bool isAllowed);
+  /// Allows or forbids a sync on a metered network, as [syncOnMeteredNetwork] reads.
+  Future<void> setSyncOnMeteredNetwork({required bool isAllowed});
 }
 
 @Service()
@@ -73,13 +80,13 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   final ObservableBoolean _isSyncing = ObservableBoolean();
 
   @override
-  Observable<DateTime?> get lastSyncedAt => AppPreferences.lastSyncedAt;
+  Observable<DateTime?> get lastSyncedAt => _lastSyncedAt.toObservable();
 
   @override
   Observable<bool> get isSyncing => _isSyncing.toObservable();
 
   @override
-  Observable<bool> get syncOnMeteredNetwork => AppPreferences.syncOnMeteredNetwork;
+  Observable<bool> get syncOnMeteredNetwork => _syncOnMeteredNetwork.toObservable();
 
   @override
   Future<SyncResult> sync() async {
@@ -93,7 +100,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   }
 
   @override
-  Future<void> setSyncOnMeteredNetwork(bool isAllowed) => AppPreferences.syncOnMeteredNetwork.set(isAllowed);
+  Future<void> setSyncOnMeteredNetwork({required bool isAllowed}) => _syncOnMeteredNetwork.set(isAllowed);
 
   @override
   Future<void> dispose() => _isSyncing.close();
@@ -106,13 +113,13 @@ extension on SyncServiceImpl {
       log.sync.skippedOffline();
       return skip(SyncSkipReason.offline);
     }
-    if (network.isMetered == true && !AppPreferences.syncOnMeteredNetwork.value) {
+    if (network.isMetered == true && !_syncOnMeteredNetwork.value) {
       log.sync.skippedMetered();
       return skip(SyncSkipReason.meteredNetwork);
     }
-    final changed = _tasks.changedSince(AppPreferences.lastSyncedAt.value);
+    final changed = _tasks.changedSince(_lastSyncedAt.value);
     final completedAt = _clock.now();
-    await AppPreferences.lastSyncedAt.set(completedAt);
+    await _lastSyncedAt.set(completedAt);
     log.sync.synced(tasks: changed.length);
     analytika.track(TasksSynced(changed.length));
     return SyncDone(sentTasks: changed.length, completedAt: completedAt);

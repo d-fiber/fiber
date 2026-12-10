@@ -29,7 +29,7 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
-import 'cost.dart';
+import 'package:services/models/tasks/cost.dart';
 
 final class TaskAdded extends AnalytikaEvent {
   static const AnalytikaEventName eventName = AnalytikaEventName('task_added');

@@ -157,7 +157,7 @@ void main() {
     final preferences = MemoryPreferencesStorage();
     await startServices(preferences);
 
-    await Services.tasks.task.setShowDone(false);
+    await Services.tasks.task.setShowDone(isShown: false);
 
     expect(Services.tasks.task.showDone.value, isFalse);
     expect(preferences.values['show_done'], 'false');

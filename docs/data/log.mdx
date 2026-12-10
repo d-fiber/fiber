@@ -129,7 +129,7 @@ writer that `fiber_app` gives the app:
 
 ```dart
 void _changeShowDone(bool isShown) {
-  Services.tasks.task.setShowDone(isShown);
+  Services.tasks.task.setShowDone(isShown: isShown);
   log.info(message: 'The done tasks changed.', data: {'shown': isShown});
 }
 ```
@@ -141,7 +141,7 @@ And here it is in a service, through the `log` getter that every `ServiceImpl` h
 final class TaskServiceImpl extends ServiceImpl implements TaskService {
   @override
   Future<void> init() async {
-    log.info(message: '${AppPreferences.taskTitles.value.length} tasks loaded.');
+    log.info(message: '${_taskTitles.value.length} tasks loaded.');
   }
 }
 ```

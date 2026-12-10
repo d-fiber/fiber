@@ -135,25 +135,11 @@ abstract final class Services {
     throw ServiceNotRegistrableError(T);
   }
 
-  /// The services in the folder `analytics`.
-  static const AnalyticsServices analytics = AnalyticsServices._();
-
   /// The services in the folder `cloud`.
   static const CloudServices cloud = CloudServices._();
 
   /// The services in the folder `tasks`.
   static const TasksServices tasks = TasksServices._();
-}
-
-/// The services in the folder `analytics`.
-final class AnalyticsServices {
-  const AnalyticsServices._();
-
-  /// The [AnalyticsService] of the app, a [AnalyticsServiceImpl] created by `Services.initialize()`.
-  ///
-  /// Throws a [ServicesNotInitializedError] when read before
-  /// `Services.initialize()`.
-  AnalyticsService get analytics => Services._analyticsAnalytics.service;
 }
 
 /// The services in the folder `cloud`.

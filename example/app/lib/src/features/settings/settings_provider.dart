@@ -70,7 +70,8 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
 
   Future<void> Function()? get onSyncNow => state._isSyncing ? null : _syncNow;
 
-  Future<void> setSyncOnMeteredNetwork(bool isAllowed) => _sync.setSyncOnMeteredNetwork(isAllowed);
+  Future<void> setSyncOnMeteredNetwork({required bool isAllowed}) =>
+      _sync.setSyncOnMeteredNetwork(isAllowed: isAllowed);
 
   Future<void> _syncNow() async {
     final result = await _sync.sync();

@@ -78,7 +78,7 @@ final class TasksView extends StatelessWidget {
                     return SwitchListTile(
                       title: Text.body1(S.tasks.showDone),
                       value: provider.state.showDone,
-                      onChanged: (isShown) => provider.setShowDone(isShown),
+                      onChanged: (isShown) => provider.setShowDone(isShown: isShown),
                     );
                   },
                 ),

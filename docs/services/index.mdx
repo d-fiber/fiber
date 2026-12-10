@@ -19,15 +19,17 @@ A service is an interface that the rest of the app reads, and a class marked `@S
 // services/lib/src/stats/launch_counter_service.dart
 import 'package:fiber_services/fiber_services.dart';
 
+final PreferenceInt _launches = PreferenceInt(key: 'launches', min: 0);
+
+/// How many times the app was launched.
 abstract interface class LaunchCounterService {
+  /// The launches so far, this one included.
   int get count;
 }
 
 @Service()
 final class LaunchCounterServiceImpl extends ServiceImpl
     implements LaunchCounterService {
-  static final PreferenceInt _launches = PreferenceInt(key: 'launches', min: 0);
-
   late final int _count;
 
   @override
@@ -215,16 +217,15 @@ A screen that shows the network gets it from a service. See [Daemon](/services/s
 
 ## Keeping preferences
 
-A preference is declared once, typed, with its key, and read anywhere without `await`. `FiberServices.initialize()` loads every preference before the first `init()`, so read them in `init()`, not in a constructor:
+A preference is declared once, typed, with its key, at the top of the file of the service that reads it, and read without `await`. `FiberServices.initialize()` loads every preference before the first `init()`, so read them in `init()`, not in a constructor. The contract gives the app its `toObservable()`, which can only be read, and a method to change it:
 
 ```dart
-abstract final class AppPreferences {
-  static final PreferenceBoolean excited = PreferenceBoolean(key: 'excited');
-  static final PreferenceStringOrNull token = PreferenceStringOrNull(
-    key: 'token',
-    encrypted: true,
-  );
-}
+// services/lib/src/settings/settings_service.dart
+final PreferenceBoolean _excited = PreferenceBoolean(key: 'excited');
+final PreferenceStringOrNull _token = PreferenceStringOrNull(
+  key: 'token',
+  encrypted: true,
+);
 ```
 
 There are preferences for booleans, numbers, strings, string lists, dates, durations, enums and objects, each with an `OrNull` variant. See [Preferences](/services/service-core#preferences).

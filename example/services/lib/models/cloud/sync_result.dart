@@ -29,7 +29,7 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
-import 'sync_skip_reason.dart';
+import 'package:services/models/cloud/sync_skip_reason.dart';
 
 sealed class SyncResult with Parity {
   const SyncResult();

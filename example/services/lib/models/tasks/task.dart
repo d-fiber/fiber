@@ -29,8 +29,8 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
-import 'cost.dart';
-import 'task_id.dart';
+import 'package:services/models/tasks/cost.dart';
+import 'package:services/models/tasks/task_id.dart';
 
 final class Task with Parity {
   final TaskId id;

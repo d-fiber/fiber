@@ -355,22 +355,20 @@ A service outside that root stops the build.
 The [preferences](#preferences) of the app are part of service_core: you declare each one once, typed, with its key, and read it anywhere without `await`.
 
 ```dart
-abstract final class AppPreferences {
-  static final PreferenceEnumeration<ThemeMode> theme = PreferenceEnumeration(
-    key: 'theme',
-    defaultValue: ThemeMode.system,
-    values: ThemeMode.values,
-  );
-}
+final PreferenceEnumeration<ThemeMode> theme = PreferenceEnumeration(
+  key: 'theme',
+  defaultValue: ThemeMode.system,
+  values: ThemeMode.values,
+);
 
-final theme = AppPreferences.theme.value;
-await AppPreferences.theme.set(ThemeMode.dark);
+final theme = theme.value;
+await theme.set(ThemeMode.dark);
 ```
 
 A value that may be missing is declared with the `OrNull` class of its type, and a secret, such as a token, with `encrypted: true`: its value is encrypted again with a key of its own before it reaches the encrypted database, so the database inspector or an export of the table only shows ciphertext.
 
 ```dart
-static final PreferenceStringOrNull refreshToken =
+final PreferenceStringOrNull refreshToken =
     PreferenceStringOrNull(key: 'refresh_token', encrypted: true);
 ```
 
@@ -2007,13 +2005,11 @@ the requirements read from the device (see [The start order, step by step](#the-
 The preferences keep the small values your app remembers between two launches: a theme, a flag, a counter, the last screen opened. You declare each one once, with its key, its type and its default value, and read it anywhere without `await`.
 
 ```dart
-abstract final class AppPreferences {
-  static final PreferenceBoolean onboardingDone =
-      PreferenceBoolean(key: 'onboarding_done');
-}
+final PreferenceBoolean onboardingDone =
+    PreferenceBoolean(key: 'onboarding_done');
 
-AppPreferences.onboardingDone.value; // false
-await AppPreferences.onboardingDone.set(true);
+onboardingDone.value; // false
+await onboardingDone.set(true);
 ```
 
 The values live in a table of the encrypted database of [database](/data/database), and each preference is an `Observable` of [observable](/data/observable), so a screen follows it like any other value of the app.
@@ -2076,25 +2072,23 @@ hooks:
 
 ### Getting started
 
-Declare your preferences as `static final` fields of one class:
+Declare each preference as a top-level `final` at the top of the file of the service that reads it. The other services, and the app, read it through the contract of that service, which returns its `toObservable()`, a view that can only be read:
 
 ```dart
-abstract final class AppPreferences {
-  static final PreferenceBoolean legalConditionsAccepted = PreferenceBoolean(
-    key: 'legal_conditions_accepted',
-  );
+final PreferenceBoolean legalConditionsAccepted = PreferenceBoolean(
+  key: 'legal_conditions_accepted',
+);
 
-  static final PreferenceStringOrNull originalUrl =
-      PreferenceStringOrNull(key: 'original_url');
+final PreferenceStringOrNull originalUrl =
+    PreferenceStringOrNull(key: 'original_url');
 
-  static final PreferenceEnumeration<ThemeMode> theme = PreferenceEnumeration(
-    key: 'theme',
-    defaultValue: ThemeMode.system,
-    values: ThemeMode.values,
-  );
+final PreferenceEnumeration<ThemeMode> theme = PreferenceEnumeration(
+  key: 'theme',
+  defaultValue: ThemeMode.system,
+  values: ThemeMode.values,
+);
 
-  static final PreferenceInt launchCount = PreferenceInt(key: 'launch_count', min: 0);
-}
+final PreferenceInt launchCount = PreferenceInt(key: 'launch_count', min: 0);
 ```
 
 Load them once, before the first read. With fiber_services, `FiberServices.initialize()` does it for you. Without it:
@@ -2110,10 +2104,10 @@ Future<void> main() async {
 Then read and write them anywhere:
 
 ```dart
-final theme = AppPreferences.theme.value;
-await AppPreferences.theme.set(ThemeMode.dark);
-await AppPreferences.launchCount.update((count) => count + 1);
-await AppPreferences.originalUrl.set(null);
+final theme = theme.value;
+await theme.set(ThemeMode.dark);
+await launchCount.update((count) => count + 1);
+await originalUrl.set(null);
 ```
 
 Every preference has the same few members, whatever its type: `value`, `stream`, `key`, `defaultValue`, `isEncrypted`, `isStored`, `set(value)`, `update((value) => ...)` and `reset()`. There are no helpers per type: when the new value depends on the one before, write it in `update`. It runs after the writes asked for before it, so it always sees their result.
@@ -2124,14 +2118,14 @@ Every preference is an `Observable`: it has a `value` and a `stream` that starts
 
 ```dart
 StreamBuilder(
-  initialData: AppPreferences.theme.value,
-  stream: AppPreferences.theme.stream,
+  initialData: theme.value,
+  stream: theme.stream,
   builder: (context, theme) => MaterialApp(themeMode: theme.data, ...),
 );
 
 final mustAcceptTerms = Combined.of2(
-  a: AppPreferences.legalConditionsAccepted,
-  b: AppPreferences.launchCount,
+  a: legalConditionsAccepted,
+  b: launchCount,
   combine: (a, b) => !a && b > 0,
 );
 ```
@@ -2157,22 +2151,20 @@ Each type comes in two classes. The first one always has a value, its default va
 Every class takes `key` and `encrypted` (`false` unless you say so), and the non-null ones take a `defaultValue`. All of them are named parameters:
 
 ```dart
-abstract final class AppPreferences {
-  static final PreferenceBoolean onboardingDone =
-      PreferenceBoolean(key: 'onboarding_done');
+final PreferenceBoolean onboardingDone =
+    PreferenceBoolean(key: 'onboarding_done');
 
-  static final PreferenceString refreshToken =
-      PreferenceString(key: 'refresh_token', encrypted: true);
+final PreferenceString refreshToken =
+    PreferenceString(key: 'refresh_token', encrypted: true);
 
-  static final PreferenceStringOrNull lastUrl =
-      PreferenceStringOrNull(key: 'last_url');
+final PreferenceStringOrNull lastUrl =
+    PreferenceStringOrNull(key: 'last_url');
 
-  static final PreferenceIntOrNull pin =
-      PreferenceIntOrNull(key: 'pin', encrypted: true);
+final PreferenceIntOrNull pin =
+    PreferenceIntOrNull(key: 'pin', encrypted: true);
 
-  static final PreferenceEnumerationOrNull<ThemeMode> forcedTheme =
-      PreferenceEnumerationOrNull(key: 'forced_theme', values: ThemeMode.values);
-}
+final PreferenceEnumerationOrNull<ThemeMode> forcedTheme =
+    PreferenceEnumerationOrNull(key: 'forced_theme', values: ThemeMode.values);
 ```
 
 `min` and `max` keep a number in its bounds: a value set or read out of them becomes the nearest bound, so `update((count) => count + 1)` stops at the `max`. The `OrNull` numbers take no bounds: a missing number has no place in a range, so check the value before you set it. `values` lists the values an enum preference takes; the ones left out read the default value, or `null`, and setting one of them sets the default value, or `null`.
@@ -2207,7 +2199,7 @@ Every write returns a `Future<bool>`, `false` when the storage refused the value
 Your own class is kept through its JSON:
 
 ```dart
-static final PreferenceObject<Filters> filters = PreferenceObject(
+final PreferenceObject<Filters> filters = PreferenceObject(
   key: 'filters',
   defaultValue: Filters.none,
   toJson: (filters) => filters.toJson(),
@@ -2220,24 +2212,22 @@ static final PreferenceObject<Filters> filters = PreferenceObject(
 Some values deserve more than the encryption of the database: a token, a PIN, the name of the user. Declare them with `encrypted: true`, on any type:
 
 ```dart
-abstract final class AppPreferences {
-  static final PreferenceStringOrNull name =
-      PreferenceStringOrNull(key: 'name', encrypted: true);
+final PreferenceStringOrNull name =
+    PreferenceStringOrNull(key: 'name', encrypted: true);
 
-  static final PreferenceString refreshToken =
-      PreferenceString(key: 'refresh_token', encrypted: true);
+final PreferenceString refreshToken =
+    PreferenceString(key: 'refresh_token', encrypted: true);
 
-  static final PreferenceInt failedUnlocks =
-      PreferenceInt(key: 'failed_unlocks', min: 0, encrypted: true);
+final PreferenceInt failedUnlocks =
+    PreferenceInt(key: 'failed_unlocks', min: 0, encrypted: true);
 
-  static final PreferenceObject<Session> session = PreferenceObject(
-    key: 'session',
-    defaultValue: Session.none,
-    toJson: (session) => session.toJson(),
-    fromJson: Session.fromJson,
-    encrypted: true,
-  );
-}
+final PreferenceObject<Session> session = PreferenceObject(
+  key: 'session',
+  defaultValue: Session.none,
+  toJson: (session) => session.toJson(),
+  fromJson: Session.fromJson,
+  encrypted: true,
+);
 ```
 
 Everything else stays the same: the value is read without `await`, its `stream` emits each change, and `set`, `update` and `reset` work as for any preference. `isEncrypted` tells which preferences are.
@@ -2272,7 +2262,7 @@ What could not be read is told by `Preferences.store.issues`, a list of `Prefere
 
 ```dart
 final lost = Preferences.store.issues.whereType<PreferenceValueKeyLost>();
-if (lost.any((issue) => issue.keys.contains(AppPreferences.refreshToken.key))) {
+if (lost.any((issue) => issue.keys.contains(refreshToken.key))) {
   showSignIn();
 }
 ```
@@ -2293,7 +2283,7 @@ On the web, the database is not encrypted either: a key would have to sit in the
 
 ```dart
 Future<void> signOut() async {
-  await Preferences.store.reset(AppPreferences.originalUrl);
+  await Preferences.store.reset(originalUrl);
   await Preferences.store.clear();
 }
 ```
@@ -2336,9 +2326,9 @@ setUp(() => Preferences.initialize(storage: MemoryPreferencesStorage()));
 tearDown(Preferences.dispose);
 
 test('the onboarding is done once set', () async {
-  await AppPreferences.onboardingDone.set(true);
+  await onboardingDone.set(true);
 
-  expect(AppPreferences.onboardingDone.value, isTrue);
+  expect(onboardingDone.value, isTrue);
 });
 ```
 
@@ -2347,7 +2337,7 @@ A `MemoryPreferencesStorage` can start with values, given as the JSON text each 
 ```dart
 final storage = MemoryPreferencesStorage({'launch_count': '2'});
 await Preferences.initialize(storage: storage);
-await AppPreferences.launchCount.update((count) => count + 1);
+await launchCount.update((count) => count + 1);
 await Preferences.dispose();
 storage.values; // {launch_count: 3}
 ```

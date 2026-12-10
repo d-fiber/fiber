@@ -6,11 +6,11 @@
 part of '../../../src/tasks/task_service.dart';
 
 extension TaskLogsExtension on LogGroups {
-  TaskLogs get tasks => const _$TaskLogs();
+  TaskLogs get task => const _$TaskLogs();
 }
 
 final class _$TaskLogs extends LogGroupWriter implements TaskLogs {
-  const _$TaskLogs() : super('tasks');
+  const _$TaskLogs() : super('task');
 
   @override
   void loaded({required count}) =>
