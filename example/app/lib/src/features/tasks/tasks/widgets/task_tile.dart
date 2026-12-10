@@ -50,7 +50,7 @@ final class TaskTile extends StatelessWidget {
       onChanged: (_) => onToggle(),
       title: Text.body1(task.title),
       subtitle: Text.caption1(Format.currency.format(money: task.cost.toMoney()), color: Theme.colors.text.secondary),
-      secondary: IconButton(tooltip: S.tasks.remove, onPressed: onRemove, icon: const Icon(Icons.delete_outline)),
+      secondary: IconButton(tooltip: S.tasks.remove, onPressed: onRemove, icon: const Icon.trash()),
     );
   }
 }

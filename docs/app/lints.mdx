@@ -732,7 +732,7 @@ final class CounterView extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             actions: [
-              IconButton(onPressed: provider.reset, icon: const Icon(Icons.refresh)),
+              IconButton(onPressed: provider.reset, icon: const Icon.arrowClockwise()),
             ],
           ),
           body: ProviderBuilder<CounterProvider>(
@@ -758,7 +758,7 @@ final class IncrementButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return FloatingActionButton(
       onPressed: onPressed,
-      child: const Icon(Icons.add),
+      child: const Icon.add(),
     );
   }
 }

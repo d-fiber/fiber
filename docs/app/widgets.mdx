@@ -1,9 +1,9 @@
 ---
 title: "widgets"
-description: "fiber_app ships unstyled widgets, and the build writes the styled ones of the app from the names of its theme: Text.title1, RichText.body1, LinkText.body2, Gap.medium, Separator.small."
+description: "fiber_app ships unstyled widgets, and the build writes the styled ones of the app from the names of its theme: Text.title1, RichText.body1, LinkText.body2, Gap.medium, Separator.small, and Icon.add from the icons of its family."
 ---
 
-`fiber_app` gives no styled widget of its own. It ships **primitives** with no look, `FiberText`, `FiberRichText`, `FiberLinkText`, `FiberGap` and `FiberSeparator`, which take their style from outside, and the build writes the styled widgets of the app from the names of its own theme, into `lib/gen/widgets/`, one file per widget, that a screen imports with one line:
+`fiber_app` gives no styled widget of its own. It ships **primitives** with no look, `FiberText`, `FiberRichText`, `FiberLinkText`, `FiberGap`, `FiberSeparator` and `FiberIcon`, which take their style from outside, and the build writes the styled widgets of the app from the names of its own theme, into `lib/gen/widgets/`, one file per widget, that a screen imports with one line:
 
 ```dart
 import '../../../gen/widgets/widgets.g.dart';
@@ -17,6 +17,7 @@ Column(
     Text.caption1(S.home.legal, maxLines: 2, overflow: TextOverflow.ellipsis),
     RichText.caption1(items: [FiberRichTextItem(S.signUp.accept), FiberRichTextItem(S.signUp.terms, onTap: openTerms)]),
     LinkText.body2(S.login.forgotPassword, onTap: () => context.navigator.forgotPassword()),
+    const Icon.heartFill(),
   ],
 );
 ```
@@ -41,6 +42,8 @@ The files follow the tree of the primitives in `fiber_app`, each named after the
 ```
 lib/gen/widgets/
   widgets.g.dart        exports every file below
+  icon/
+    icon.g.dart         Icon, on FiberIcon
   layout/
     gap.g.dart          Gap, on FiberGap
     separator.g.dart    Separator, on FiberSeparator
@@ -50,7 +53,7 @@ lib/gen/widgets/
     text.g.dart         Text, on FiberText
 ```
 
-A screen imports the barrel, `widgets.g.dart`, never a file of the tree, so a widget that moves or comes in changes no import. Each file reads the theme through functions of its own, private to it: the app sees `Text`, `RichText`, `LinkText`, `Gap` and `Separator`, and no other name. The texts are written when the fonts have a style, the layout when the spacing has a value, and the barrel exports the files written. Add a space and build: only `gap.g.dart` and `separator.g.dart` change.
+A screen imports the barrel, `widgets.g.dart`, never a file of the tree, so a widget that moves or comes in changes no import. Each file reads the theme through functions of its own, private to it: the app sees `Text`, `RichText`, `LinkText`, `Gap`, `Separator` and `Icon`, and no other name. The texts are written when the fonts have a style, the layout when the spacing has a value, and the barrel exports the files written. Add a space and build: only `gap.g.dart` and `separator.g.dart` change.
 
 ## How a font becomes `Text.title1`
 
@@ -149,7 +152,7 @@ A piece takes:
 | --- | --- |
 | `style` | Another style of the theme for this piece, such as `Theme.fonts.body1Strong`, the style of the line by default. |
 | `color` | Its own color, over the one of the line. |
-| `icon` and `iconPosition` | An icon such as `Icons.arrow_forward`, at 0.7 of the size of its font, `FiberRichTextIconPosition.left` of the text by default, or `.right`. |
+| `icon` and `iconPosition` | An icon of `FiberIcons` such as `FiberIcons.arrowRight`, drawn with the glyph of the system, at 0.7 of the size of its font, `FiberRichTextIconPosition.left` of the text by default, or `.right`. |
 | `onTap` | Makes the piece a link: a tap runs it, after a brief vibration, and the pointer becomes a hand over it. |
 | `isEnabled` | `false` keeps a tap from running `onTap`, and draws a link with no color of its own at half opacity. |
 | `hapticFeedback` | `false` taps with no vibration. |
@@ -159,7 +162,7 @@ RichText.body1(
   items: [
     FiberRichTextItem(S.cart.total),
     FiberRichTextItem(Format.currency.format(money: total), style: Theme.fonts.body1Strong),
-    FiberRichTextItem(S.common.next, icon: Icons.arrow_forward, iconPosition: FiberRichTextIconPosition.right, onTap: next),
+    FiberRichTextItem(S.common.next, icon: FiberIcons.arrowRight, iconPosition: FiberRichTextIconPosition.right, onTap: next),
   ],
 );
 ```
@@ -194,6 +197,37 @@ Column(children: [identityFields, const Separator.large(), passwordFields]);
 
 The constructors come from the spacing rather than from the colors: the space around a line is what changes from one screen to the next, while its color is almost always the one separator color of the theme, which `color` still overrides.
 
+## Icon
+
+`Icon` draws an icon of the family of the app, one constructor per icon, with the glyph of the system the app runs on: a Material glyph on Android and a Cupertino one on iOS for the same `Icon.heartFill()`. It is 24 logical pixels wide, `Icon.defaultSize`, in `Theme.colors.text.primary`, unless `size` and `color` say otherwise, and `semanticLabel` gives what a screen reader says:
+
+```dart
+FloatingActionButton(onPressed: provider.add, child: const Icon.add());
+IconButton(tooltip: S.tasks.remove, onPressed: onRemove, icon: const Icon.trash());
+Icon.heartFill(size: 32, color: Theme.colors.action.primary, semanticLabel: S.post.like);
+```
+
+The icons are named after the Cupertino glyphs, in lowerCamelCase: `add_circled` is `Icon.addCircled()`, `heart_fill` is `Icon.heartFill()`. The build reads them in `FiberIcons`, which the theme library of the family gives, so the constructors follow the family the theme imports:
+
+| Family | Systems and their glyphs | Icons |
+| --- | --- | --- |
+| mobile | Android: Material Icons and Material Symbols; iOS: Cupertino | 643 |
+| desktop | macOS: Cupertino; Windows: Fluent UI System Icons; Linux: Yaru | 349 |
+| web | every browser: Lucide | 398 |
+
+An icon is in a family only when every system of the family has its own glyph for it: there is no fallback to the glyph of another system. That is why desktop has fewer icons than mobile, and why the web, whose one set is Lucide, has no filled icon: Lucide draws none.
+
+### The measured scale
+
+The glyphs of a font do not fill their box alike: a plus is a thin cross in the middle of its square, a filled circle reaches its edges, and the fonts of two systems draw the same icon at two sizes. Each glyph of `FiberIcons` carries a scale that grows it until its ink touches the edge of its square, so every icon reads at the size it is given, whatever its font. The box of the icon stays `size` wide; only the glyph grows. `useScale: false` draws the glyph as its font draws it, to line it up with a text of the same size.
+
+The scales are measured by drawing each glyph at 256 logical pixels in a larger square, reading the pixels of its ink, and dividing half the side by the farthest reach of the ink from the center. They agree with scales measured by hand, a glyph grown in a bordered square until it touches the border, within 0.05 for nearly every glyph.
+
+### The fonts and their licences
+
+Material Icons, Material Symbols (Apache 2.0), Cupertino Icons and Fluent UI System Icons (MIT) come from their packages. The Yaru icons are the font of the Ubuntu theme, under CC-BY-SA 4.0, shipped unmodified in `fiber_app` with their licence; the Lucide icons, under ISC, come from `flutter_lucide`. The app adds both licences to its licence page when it starts. A release build keeps only the glyphs the app draws; a debug build carries the fonts whole.
+
+
 ## Adding a value
 
 Add a getter to the part, then build:
@@ -224,6 +258,7 @@ FiberRichText(items: items, style: Theme.fonts.body1.copyWith(fontSize: 40), lin
 FiberLinkText(S.login.help, style: Theme.fonts.body1.copyWith(fontSize: 40), onTap: openHelp);
 FiberGap(Theme.spacing.card * 2);
 FiberSeparator(color: Theme.colors.feedback.error, thickness: 2, space: Theme.spacing.small);
+FiberIcon(FiberIcons.heartFill, size: 64, color: Theme.colors.action.primary);
 ```
 
-`fiber_app.dart` exports neither the `Text` nor the `RichText` of Flutter: a screen writes the `Text` and the `RichText` of the app, so that the two never meet in one file. Widgets of your own that compose these, such as a card with a title and a separator, live in the `widgets/` folder of their feature.
+`fiber_app.dart` exports neither the `Text`, the `RichText`, the `Icon` nor the `Icons` of Flutter: a screen writes the `Text`, the `RichText` and the `Icon` of the app, so that the two never meet in one file. Widgets of your own that compose these, such as a card with a title and a separator, live in the `widgets/` folder of their feature.

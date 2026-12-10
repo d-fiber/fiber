@@ -53,7 +53,7 @@ final class TasksView extends StatelessWidget {
                 child: IconButton(
                   tooltip: S.common.settings,
                   onPressed: () => provider.openSettings(context),
-                  icon: const Icon(Icons.settings),
+                  icon: const Icon.gear(),
                 ),
               ),
             ],
@@ -99,7 +99,7 @@ final class TasksView extends StatelessWidget {
             child: FloatingActionButton(
               tooltip: S.tasks.add,
               onPressed: () => provider.openAddTask(context),
-              child: const Icon(Icons.add),
+              child: const Icon.add(),
             ),
           ),
         );

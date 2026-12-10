@@ -152,7 +152,7 @@ final class CounterView extends StatelessWidget {
         ),
         floatingActionButton: FloatingActionButton(
           onPressed: provider.increment,
-          child: const Icon(Icons.add),
+          child: const Icon.add(),
         ),
       ),
     );
@@ -678,7 +678,7 @@ testWidgets('a tap on plus rebuilds the count only', (tester) async {
 
   await expectRebuilds(
     tester: tester,
-    action: () => tester.tap(find.byIcon(Icons.add)),
+    action: () => tester.tap(find.byType(FloatingActionButton)),
     exactly: {'count': 1, 'seconds': 0},
     others: 0,
   );
@@ -707,11 +707,11 @@ testWidgets('a session on the counter makes no useless notify', (
 ) async {
   await tester.pumpWidget(const MaterialApp(home: CounterView()));
 
-  await tester.tap(find.byIcon(Icons.add));
+  await tester.tap(find.byType(FloatingActionButton));
   await tester.pump();
-  await tester.tap(find.byIcon(Icons.refresh));
+  await tester.tap(find.byType(IconButton));
   await tester.pump();
-  await tester.tap(find.byIcon(Icons.refresh));
+  await tester.tap(find.byType(IconButton));
   await tester.pump();
 
   expectNoUselessNotifies();
@@ -742,10 +742,10 @@ testWidgets('the counter keeps its rebuild profile', (tester) async {
       ),
       RebuildStep(
         name: 'tap plus',
-        action: (tester) => tester.tap(find.byIcon(Icons.add)),
+        action: (tester) => tester.tap(find.byType(FloatingActionButton)),
         budget: const Budget(maxBuilds: 1, maxNotifies: 1),
       ),
-      RebuildStep(name: 'reset', action: (tester) => tester.tap(find.byIcon(Icons.refresh))),
+      RebuildStep(name: 'reset', action: (tester) => tester.tap(find.byType(IconButton))),
     ],
   );
 });
@@ -777,7 +777,7 @@ testWidgets('a tap on plus stays within its budget', (tester) async {
 
   final report = await expectBudget(
     tester: tester,
-    action: () => tester.tap(find.byIcon(Icons.add)),
+    action: () => tester.tap(find.byType(FloatingActionButton)),
     maxBuilds: 1,
     maxSelectEvaluations: 2,
     maxNotifies: 1,

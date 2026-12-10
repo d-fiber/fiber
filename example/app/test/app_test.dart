@@ -164,7 +164,7 @@ void main() {
     await startApp(tester);
     reportNetwork(wifi);
     await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
-    await tester.tap(find.byIcon(Icons.settings));
+    await tester.tap(find.byTooltip(S.common.settings));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(S.settings.syncNow));
@@ -179,7 +179,7 @@ void main() {
   testWidgets('an offline sync from the settings asks to try again later', (tester) async {
     await startApp(tester);
     reportNetwork(offline);
-    await tester.tap(find.byIcon(Icons.settings));
+    await tester.tap(find.byTooltip(S.common.settings));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(S.settings.syncNow));

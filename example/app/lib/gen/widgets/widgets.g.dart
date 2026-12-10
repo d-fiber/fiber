@@ -4,6 +4,7 @@
 
 // ignore_for_file: type=lint
 
+export 'icon/icon.g.dart';
 export 'layout/gap.g.dart';
 export 'layout/separator.g.dart';
 export 'text/link_text.g.dart';
