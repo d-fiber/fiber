@@ -72,7 +72,9 @@ On the same release, a run gives the same files byte for byte.
 ```
 lib/src/values/kit_common/
   language/         TaggedLanguage and LocaleTag
-  arithmetic/       exact decimals, rounding modes and allocation, on whole numbers
+  arithmetic/       exact decimals, rounding modes, allocation and safe sums, on whole numbers
+  comparison/       Ordered, the comparisons Money, DataSize, Temperature and Quantity share
+  errors/           KitError, the base of FormatError, MeasureError and MoneyError
 lib/src/tooling/kit_common/
                     the CLDR release, its JSON, the header and the formatting of generated files
 ```
