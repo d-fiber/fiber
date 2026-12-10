@@ -69,7 +69,7 @@ From there, the app does two things:
 - it **changes** a value where it is written, such as the brand in `ActionColors` or `pagePadding` in `Spacing`;
 - it **adds** a value of its own as a new getter of its class, read like the others, such as an `accent` in `Colors` or a `pulse` in `Durations`, as the examples below show. `fiber create` writes none: a new app starts with the base values only.
 
-`theme.dart` declares `Theme`, which holds each part as a constant, and gives `FiberApp` the parts it reads itself, the colors, the fonts and the durations:
+`theme.dart` declares `Theme`, which holds each part as a constant, and gives all six of them to `super`, the same way, so that the theme `FiberApp` holds is the whole theme of the app, with no part left aside:
 
 ```dart
 import 'package:fiber_app/theme/mobile.dart';
@@ -89,14 +89,31 @@ final class Theme extends FiberTheme {
   static const Radii radii = Radii();
   static const Durations durations = Durations();
 
-  const Theme() : super(colors: colors, fonts: fonts, durations: durations);
+  const Theme()
+    : super(
+        colors: colors,
+        fonts: fonts,
+        interaction: interaction,
+        spacing: spacing,
+        radii: radii,
+        durations: durations,
+      );
 
   @override
   ThemeChangeAnimation get themeChangeAnimation => const ThemeChangeAnimation.circle();
 }
 ```
 
-The constants are typed with the classes of the app, so the values it adds read as typed as the others: `Theme.colors.accent`, `Theme.durations.pulse`.
+The constants are typed with the classes of the app, so the values it adds read as typed as the others: `Theme.colors.accent`, `Theme.durations.pulse`. The screens read the constants; `FiberApp` reads what `super` was given, and draws with some of it:
+
+| Part | What `FiberApp` does with it |
+| --- | --- |
+| `colors` | Paints the primary background behind every page, writes the texts in the primary text color, and seeds the Material theme with the primary action color. |
+| `fonts` | Writes every text that gives no style in `body1`. |
+| `interaction` | Draws the scrollbars of a computer at `scrollbarThickness`, and gives the Material widgets `pressed`, `hovered` and `focused` (see [Material widgets](#material-widgets)). |
+| `spacing` | Nothing: only the screens read it. |
+| `radii` | Nothing: only the screens read it. |
+| `durations` | Plays the change of mode in `themeChange`. |
 
 ### Colors
 
@@ -242,7 +259,7 @@ ThemeFontFamily get family => Assets.fonts.poppins;
 
 ### Interaction
 
-The interaction says how the controls answer: the colors over a control when it is pressed, hovered or focused, and the thickness of the scrollbars. `fiber create` writes scrollbars of 4 on mobile and 8 elsewhere. The smallest target a finger or a pointer hits, `minTarget`, is not written: Fiber works it out from the system (see [what Fiber works out per system](#what-fiber-works-out-per-system)). The colors are the brand, faded with `brandAt`: 16% when pressed, 8% when hovered and 12% when focused. A finger does not hover, so the hovered color of a mobile app only shows with the pointer of a tablet:
+The interaction says how the controls answer: the colors over a control when it is pressed, hovered or focused, and the thickness of the scrollbars. `fiber create` writes scrollbars of 4 on mobile and 8 elsewhere. `FiberApp` draws the scrollbars of the lists of a computer at that thickness, and gives the Material widgets the three colors. The smallest target a finger or a pointer hits, `minTarget`, is not written: Fiber works it out from the system (see [what Fiber works out per system](#what-fiber-works-out-per-system)). The colors are the brand, faded with `brandAt`: 16% when pressed, 8% when hovered and 12% when focused. A finger does not hover, so the hovered color of a mobile app only shows with the pointer of a tablet:
 
 ```dart
 import 'package:fiber_app/fiber_app.dart';
@@ -386,4 +403,4 @@ A widget that reads `Theme` does not tell Flutter it depends on the theme. So wh
 
 ## Material widgets
 
-The theme draws nothing by itself, but `FiberApp` gives the Material widgets a Material theme made from it: `colorSchemeSeed` from the primary action color, `brightness` from the mode on screen and `scaffoldBackgroundColor` from the primary background. It is made again when the mode changes, so an `AppBar` or a `FilledButton` follows the mode with nothing to write.
+The theme draws nothing by itself, but `FiberApp` gives the Material widgets a Material theme made from it: `colorSchemeSeed` from the primary action color, `brightness` from the mode on screen, `scaffoldBackgroundColor` from the primary background, `highlightColor` and `splashColor` from `interaction.pressed`, `hoverColor` from `interaction.hovered`, `focusColor` from `interaction.focused`, and the thickness of `scrollbarTheme` from `interaction.scrollbarThickness`. It is made again when the mode changes, so an `AppBar` or a `FilledButton` follows the mode with nothing to write.

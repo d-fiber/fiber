@@ -44,7 +44,15 @@ final class Theme extends FiberTheme {
   static const Radii radii = Radii();
   static const Durations durations = Durations();
 
-  const Theme() : super(colors: colors, fonts: fonts, durations: durations);
+  const Theme()
+    : super(
+        colors: colors,
+        fonts: fonts,
+        interaction: interaction,
+        spacing: spacing,
+        radii: radii,
+        durations: durations,
+      );
 
   @override
   ThemeChangeAnimation get themeChangeAnimation => const ThemeChangeAnimation.circle();
