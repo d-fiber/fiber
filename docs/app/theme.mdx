@@ -1,22 +1,22 @@
 ---
 title: "theme"
-description: "The theme of fiber_app gathers the colors, the fonts, the interaction, the spaces, the radii and the durations of an app, for mobile, desktop or the web."
+description: "The theme of fiber_app gathers the colors, the fonts, the interaction, the spaces, the radii, the durations, the layout and the transitions of an app, for mobile, desktop or the web."
 ---
 
-The theme of `fiber_app` gathers the look of an app in one class: its colors in the light and the dark mode, its fonts, how its controls answer the user, its spaces, its radii and its durations. You give it to `FiberApp`, and any code reads it through that class, with no `BuildContext`:
+The theme of `fiber_app` gathers the look of an app in one class: its colors in the light and the dark mode, its fonts, how its controls answer the user, its spaces, its radii, its durations, the paddings of its screens and how it changes mode. You give it to `FiberApp`, and any code reads it through that class, with no `BuildContext`:
 
 ```dart
 FiberApp(router: router(), title: () => S.app.title, theme: const Theme(), strings: S.delegate);
 
 Text.title1(S.home.title);
-Padding(padding: EdgeInsets.all(Theme.spacing.pagePadding), child: content);
+Padding(padding: Theme.layout.page, child: content);
 ```
 
-`fiber create` writes the theme of a new project in `app/lib/src/common/theme/`, one file per part, with a full set of values written out: change, rename, add or remove them there. The build turns the names of the fonts and of the spaces into the `Text`, `RichText`, `LinkText`, `Gap` and `Separator` of the app, one file each in `app/lib/gen/widgets/` (see [widgets](/app/widgets)). The seven files stay there, under these names: the lint `theme_files_in_common_theme` and `fiber doctor` report any of them missing, and the [theme rules](/app/lints#theme-rules) check what each holds and how the screens read it.
+`fiber create` writes the theme of a new project in `app/lib/src/common/theme/`, one file per part, with a full set of values written out: change, rename, add or remove them there. The build turns the names of the fonts and of the spaces into the `Text`, `RichText`, `LinkText`, `Gap` and `Separator` of the app, one file each in `app/lib/gen/widgets/` (see [widgets](/app/widgets)). The nine files stay there, under these names: the lint `theme_files_in_common_theme` and `fiber doctor` report any of them missing, and the [theme rules](/app/lints#theme-rules) check what each holds and how the screens read it.
 
 ## The names
 
-The app names its theme after what it is, with no prefix: `Theme`, `Colors`, `ActionColors`, `BackgroundColors`, `TextColors`, `FeedbackColors`, `OutlineColors`, `ShadowColors`, `SurfaceColors`, `NavigationColors`, `Fonts`, `Interaction`, `Spacing`, `Radii` and `Durations`. Each part extends the class of Fiber of the same role, whose name starts with `Fiber`; the families of colors Fiber reads nothing from, such as `OutlineColors`, are plain classes of the app:
+The app names its theme after what it is, with no prefix: `Theme`, `Colors`, `ActionColors`, `BackgroundColors`, `TextColors`, `FeedbackColors`, `OutlineColors`, `ShadowColors`, `SurfaceColors`, `NavigationColors`, `Fonts`, `Interaction`, `Spacing`, `Radii`, `Durations`, `Layout` and `Transitions`. Each part extends the class of Fiber of the same role, whose name starts with `Fiber`; the families of colors Fiber reads nothing from, such as `OutlineColors`, are plain classes of the app:
 
 | Part | Class of the app | Class of Fiber | File |
 | --- | --- | --- | --- |
@@ -27,6 +27,8 @@ The app names its theme after what it is, with no prefix: `Theme`, `Colors`, `Ac
 | The spaces | `Spacing` | `FiberSpacing` | `spacing.dart` |
 | The radii | `Radii` | `FiberRadii` | `radii.dart` |
 | The durations | `Durations` | `FiberDurations` | `durations.dart` |
+| The layout | `Layout` | `FiberLayout` | `layout.dart` |
+| The transitions | `Transitions` | `FiberTransitions` | `transitions.dart` |
 
 The values the app builds keep their names: a color is a `ThemeColor`, a style of text a `ThemeFont` of one `Font` or more, and a family a `ThemeFontFamily`, such as `FontFamily.inter`.
 
@@ -40,7 +42,7 @@ An app is made for one family of devices, and its theme imports the theme librar
 | desktop | `package:fiber_app/theme/desktop.dart` | macOS, Windows, Linux | A denser scale of text, a `ThemeFont` with a `Font` for `macos`, `windows` and `linux`, the smallest target of macOS and the one of Windows and Linux, and hover colors. |
 | web | `package:fiber_app/theme/web.dart` | Every browser | A scale of text for a page, a `ThemeFont` of one `Font`, one target and hover colors. |
 
-The three libraries give the same names, `FiberTheme`, `FiberFonts`, `ThemeFont` and `FiberInteraction`, with the parts every family shares, `FiberColors`, `FiberSpacing`, `FiberRadii` and `FiberDurations`. Only what they hold changes: a mobile app gets the scale, the `ThemeFont` and the targets of a phone, and never sees the ones of a computer: no `windows:` in a mobile theme. `package:fiber_app/fiber_app.dart` exports none of them.
+The three libraries give the same names, `FiberTheme`, `FiberFonts`, `ThemeFont` and `FiberInteraction`, with the parts every family shares, `FiberColors`, `FiberSpacing`, `FiberRadii`, `FiberDurations`, `FiberLayout` and `FiberTransitions`. Only what they hold changes: a mobile app gets the scale, the `ThemeFont` and the targets of a phone, and never sees the ones of a computer: no `windows:` in a mobile theme. `package:fiber_app/fiber_app.dart` exports none of them.
 
 `fiber create` asks for the family, or takes it from `--family mobile`, `--family desktop` or `--family web`, writes the import of its library, and records it in the `pubspec.yaml` of the app:
 
@@ -60,20 +62,22 @@ Fiber keeps no hidden default, and asks for no value it does not use. A value Fi
 | `colors.dart` | `action`, `background` and `text`, each with its `primary` | the other five families and their colors, `onPrimary`, `link`, `highlight`, `secondary`… |
 | `fonts.dart` | `family` and `body1` | every other style of the scale of the family |
 | `interaction.dart` | `scrollbarThickness`, `pressed`, `hovered` and `focused` | none |
-| `spacing.dart` | none | `none` to `massive`, `padding` and `pagePadding` |
+| `spacing.dart` | none | `none` to `massive` |
 | `radii.dart` | none | `small`, `medium`, `large` and `full` |
-| `durations.dart` | `themeChange` | `instant` to `slowest` |
-| `theme.dart` | `themeChangeAnimation` | none |
+| `durations.dart` | none | `instant` to `slowest` |
+| `layout.dart` | none | `page` and `content` |
+| `transitions.dart` | `themeChange` | none |
+| `theme.dart` | none | none: it only holds the parts |
 
 So every value of an app sits in its own files, in plain sight, and `fiber create` writes a full set with the values of the standard theme. From there, the app:
 
-- **changes** a value where it is written, such as the brand in `ActionColors` or `pagePadding` in `Spacing`;
+- **changes** a value where it is written, such as the brand in `ActionColors` or `page` in `Layout`;
 - **adds** a value of its own as a new getter of its class, read like the others, such as an `accent` in `Colors` or a `card` in `Spacing`;
 - **renames** or **removes** a value Fiber does not ask for, such as `caption2` or `massive`. The compiler then points at every screen that still reads the old name.
 
 A style of the fonts and a space of the spacing are more than a value: the build writes one constructor of `Text` for each style and one of `Gap` and of `Separator` for each space, so `TextStyle get price` in `Fonts` gives `Text.price(...)` at the next build (see [widgets](/app/widgets)).
 
-`theme.dart` declares `Theme`, which holds each part as a constant, and gives all six of them to `super`, the same way, so that the theme `FiberApp` holds is the whole theme of the app, with no part left aside:
+`theme.dart` declares `Theme`, which holds each part as a constant, and gives all eight of them to `super`, the same way, so that the theme `FiberApp` holds is the whole theme of the app, with no part left aside. It holds nothing else: every value belongs to a part, the change of mode included:
 
 ```dart
 import 'package:fiber_app/theme/mobile.dart';
@@ -82,8 +86,10 @@ import 'colors.dart';
 import 'durations.dart';
 import 'fonts.dart';
 import 'interaction.dart';
+import 'layout.dart';
 import 'radii.dart';
 import 'spacing.dart';
+import 'transitions.dart';
 
 final class Theme extends FiberTheme {
   static const Colors colors = Colors();
@@ -92,6 +98,8 @@ final class Theme extends FiberTheme {
   static const Spacing spacing = Spacing();
   static const Radii radii = Radii();
   static const Durations durations = Durations();
+  static const Layout layout = Layout();
+  static const Transitions transitions = Transitions();
 
   const Theme()
     : super(
@@ -101,10 +109,9 @@ final class Theme extends FiberTheme {
         spacing: spacing,
         radii: radii,
         durations: durations,
+        layout: layout,
+        transitions: transitions,
       );
-
-  @override
-  ThemeChangeAnimation get themeChangeAnimation => const ThemeChangeAnimation.circle();
 }
 ```
 
@@ -117,7 +124,9 @@ The constants are typed with the classes of the app, so the values it adds read 
 | `interaction` | Draws the scrollbars of a computer at `scrollbarThickness`, and gives the Material widgets `pressed`, `hovered` and `focused` (see [Material widgets](#material-widgets)). |
 | `spacing` | Nothing: only the screens read it. |
 | `radii` | Nothing: only the screens read it. |
-| `durations` | Plays the change of mode in `themeChange`. |
+| `durations` | Nothing: only the screens read it. |
+| `layout` | Nothing: only the screens read it. |
+| `transitions` | Plays the change of mode as `themeChange` says, in its duration. |
 
 ### Colors
 
@@ -328,13 +337,13 @@ final class Interaction extends FiberInteraction {
 
 ### Spaces, radii and durations
 
-They are the same in every family. Fiber reads none of them but `themeChange`: they are the app's own, and `fiber create` writes these values. Each space also becomes a constructor of `Gap` and of `Separator`, such as `Gap.medium()`:
+They are the same in every family. Fiber reads none of them: they are the app's own, and `fiber create` writes these values. Each space also becomes a constructor of `Gap` and of `Separator`, such as `Gap.medium()`:
 
 | Part | Values |
 | --- | --- |
-| `Spacing` | `none` (0), `tiny` (4), `extraSmall` (8), `small` (12), `medium` (16), `large` (24), `extraLarge` (32), `huge` (40), `massive` (64), `padding` (10) and `pagePadding` (16) |
+| `Spacing` | `none` (0), `tiny` (4), `extraSmall` (8), `small` (12), `medium` (16), `large` (24), `extraLarge` (32), `huge` (40), `massive` (64) |
 | `Radii` | `small` (4), `medium` (8), `large` (16) and `full` (999) |
-| `Durations` | `instant` (50), `fastest` (100), `faster` (200), `fast` (250), `normal` (300), `slow` (500), `slower` (1000) and `slowest` (1500), in milliseconds, and `themeChange` (300), the time the picture of the old mode takes to leave when the system switches between the light and the dark mode |
+| `Durations` | `instant` (50), `fastest` (100), `faster` (200), `fast` (250), `normal` (300), `slow` (500), `slower` (1000) and `slowest` (1500), in milliseconds |
 
 The names of the spaces and the durations describe a step of the scale, not a number: `Theme.spacing.medium` stays the medium space whether the app gives it 16 or 20, so a call site still reads right after the app changes a value. Change the values to the rhythm of the app, and keep the names.
 
@@ -346,14 +355,32 @@ final class Durations extends FiberDurations {
 
   // fastest to slowest, the same way.
 
-  @override
-  Duration get themeChange => const Duration(milliseconds: 300);
-
   Duration get pulse => const Duration(milliseconds: 600);
 }
 
 AnimatedOpacity(opacity: opacity, duration: Theme.durations.pulse, child: child);
 ```
+
+### Layout
+
+The layout holds the paddings that place the content on a screen: `page`, around a whole page, and `content`, inside a block of content. They are not steps of the scale of spaces: a page keeps its padding when the rhythm between its items changes, and a padding has four sides, not one number. So they live in their own part, each an `EdgeInsets` that a `Padding` takes as it is, and the `Gap` and the `Separator` the build generates from the spaces never get a `Gap.page()` that would mean nothing. They are the same in every family, Fiber reads none of them, and `fiber create` writes these:
+
+```dart
+import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Layout extends FiberLayout {
+  const Layout();
+
+  EdgeInsets get page => const EdgeInsets.all(16);
+
+  EdgeInsets get content => const EdgeInsets.all(10);
+}
+
+Padding(padding: Theme.layout.page, child: content);
+```
+
+Add the paddings of your own design there, such as `EdgeInsets get card => const EdgeInsets.symmetric(horizontal: 20, vertical: 12);`. A screen that writes a padding equal to one of the layout, such as `EdgeInsets.all(16)`, is told to read `Theme.layout.page` instead (see [lints](/app/lints#theme-rules)).
 
 ## What Fiber works out per system
 
@@ -376,7 +403,7 @@ The fonts are a choice of the app: a style is the same everywhere with `ThemeFon
 
 ```dart
 Container(
-  padding: EdgeInsets.all(Theme.spacing.pagePadding),
+  padding: Theme.layout.page,
   color: Theme.colors.background.secondary,
   child: Text.largeTitle(S.home.title),
 );
@@ -390,16 +417,26 @@ Outside a `FiberApp`, in a unit test for example, the theme shows in the light m
 
 The app follows the light or dark setting of the system by itself: there is nothing to give `FiberApp` but `theme`. It listens to the system, and checks the setting again each time the app comes back to the screen, in case a change was missed while it was hidden.
 
-When the setting changes, `FiberApp` takes a picture of the screen in the old mode, builds the new mode once beneath it, then takes the picture away in `durations.themeChange`, as `themeChangeAnimation` says. There are three kinds:
-
-- `ThemeChangeAnimation.circle()`, which `fiber create` writes, grows a circle of the new mode from the last place the user touched, or from the middle of the screen.
-- `ThemeChangeAnimation.fade()` fades the old mode out.
-- `ThemeChangeAnimation.custom(builder: ...)` lets the app draw the change itself.
+When the setting changes, `FiberApp` takes a picture of the screen in the old mode, builds the new mode once beneath it, then takes the picture away as the `themeChange` of the transitions says. The animation carries its own duration, so the kind of change and its pace are read in one place, `transitions.dart`, which `fiber create` writes with a circle of 300 milliseconds:
 
 ```dart
-@override
-ThemeChangeAnimation get themeChangeAnimation => const ThemeChangeAnimation.fade();
+import 'package:fiber_app/theme/mobile.dart';
+
+final class Transitions extends FiberTransitions {
+  const Transitions();
+
+  @override
+  ThemeChangeAnimation get themeChange => const ThemeChangeAnimation.circle(duration: Duration(milliseconds: 300));
+}
 ```
+
+There are three kinds, each given its `duration`:
+
+- `ThemeChangeAnimation.circle(duration: ...)` grows a circle of the new mode from the last place the user touched, or from the middle of the screen.
+- `ThemeChangeAnimation.fade(duration: ...)` fades the old mode out.
+- `ThemeChangeAnimation.custom(builder: ..., duration: ...)` lets the app draw the change itself.
+
+`Transitions` is the place of the moves of the app from one look to another: the change of mode is the one Fiber plays itself, and the app adds its own next to it. A screen never writes a `ThemeChangeAnimation` itself: it reads `Theme.transitions`.
 
 ### A change of your own
 
@@ -410,18 +447,21 @@ The `builder` of `ThemeChangeAnimation.custom` is called on every frame of the c
 - `size` is the size of the screen.
 - `previousScreen` is a picture of the screen in the old mode, a widget at `size`, to clip, move, fade or transform.
 
-The returned widget fills the screen and lets the touches through to the new one, which is already live beneath it. A static function keeps the animation `const`. A wipe that uncovers the new mode from the top down:
+The returned widget fills the screen and lets the touches through to the new one, which is already live beneath it. A private static function of `Transitions` keeps the animation `const`, the only kind of function a class of the theme may hold. A wipe that uncovers the new mode from the top down:
 
 ```dart
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Theme extends FiberTheme {
-  // ...
+final class Transitions extends FiberTransitions {
+  const Transitions();
 
   @override
-  ThemeChangeAnimation get themeChangeAnimation =>
-      const ThemeChangeAnimation.custom(builder: _wipe, curve: Curves.easeOutCubic);
+  ThemeChangeAnimation get themeChange => const ThemeChangeAnimation.custom(
+    builder: _wipe,
+    duration: Duration(milliseconds: 400),
+    curve: Curves.easeOutCubic,
+  );
 
   static Widget _wipe(ThemeChangeFrame frame) {
     return Align(
@@ -438,7 +478,7 @@ The theme library of the family gives `ThemeChangeFrame` and the few names of Fl
 
 The old screen can also slide away, with `Transform.translate(offset: Offset(0, -frame.size.height * frame.progress), child: frame.previousScreen)`, or shrink into the place of the touch, with `frame.origin`.
 
-The change is instant, whatever the animation, custom ones included, when `themeChange` is `Duration.zero` or when the system asks for fewer animations. The colors an app adds change with the others.
+The change is instant, whatever the animation, custom ones included, when its `duration` is `Duration.zero` or when the system asks for fewer animations. The colors an app adds change with the others.
 
 A widget that reads `Theme` does not tell Flutter it depends on the theme. So when the mode or the system changes, `FiberApp` builds every widget below it again, once, as a hot reload does: every widget, `const` ones included, reads the new values, and each keeps its state, its scroll position and its text fields. Read the theme where it is built again: in `build`, or in a getter `build` reads. A value kept in a field of a `State`, set once in `initState`, keeps the colors of the mode it was read in.
 

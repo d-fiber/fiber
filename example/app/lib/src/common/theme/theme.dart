@@ -33,8 +33,10 @@ import 'colors.dart';
 import 'durations.dart';
 import 'fonts.dart';
 import 'interaction.dart';
+import 'layout.dart';
 import 'radii.dart';
 import 'spacing.dart';
+import 'transitions.dart';
 
 final class Theme extends FiberTheme {
   static const Colors colors = Colors();
@@ -43,6 +45,8 @@ final class Theme extends FiberTheme {
   static const Spacing spacing = Spacing();
   static const Radii radii = Radii();
   static const Durations durations = Durations();
+  static const Layout layout = Layout();
+  static const Transitions transitions = Transitions();
 
   const Theme()
     : super(
@@ -52,8 +56,7 @@ final class Theme extends FiberTheme {
         spacing: spacing,
         radii: radii,
         durations: durations,
+        layout: layout,
+        transitions: transitions,
       );
-
-  @override
-  ThemeChangeAnimation get themeChangeAnimation => const ThemeChangeAnimation.circle();
 }

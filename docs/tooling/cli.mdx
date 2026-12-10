@@ -117,7 +117,7 @@ Run it first on a project you just cloned or set up by hand. It prints one line 
 | `fiber ref` | `fiber_app` and `fiber_services` come from git at the same URL and ref, or both from a path | fails; warns when the ref differs from the release of this `fiber` |
 | `app hooks`, `services hooks` | the `hooks` block that builds sqlite3mc, the encrypted database | fails for the app, warns for the services, and prints the block to add |
 | `app family` | `app/pubspec.yaml` names the family of the app, `mobile`, `desktop` or `web`, under `fiber: family:` | fails, and prints the block to add |
-| `app/lib/src/common/theme` | the theme of the app has its seven files: `colors.dart`, `durations.dart`, `fonts.dart`, `interaction.dart`, `radii.dart`, `spacing.dart` and `theme.dart` | fails, and names the missing files |
+| `app/lib/src/common/theme` | the theme of the app has its nine files: `colors.dart`, `durations.dart`, `fonts.dart`, `interaction.dart`, `layout.dart`, `radii.dart`, `spacing.dart`, `theme.dart` and `transitions.dart` | fails, and names the missing files |
 | `services/lib/gen/services.g.dart`, `app/lib/gen/app/routes.g.dart`, `app/lib/gen/widgets/widgets.g.dart`, `app/lib/gen/app/strings.g.dart`, `app/lib/gen/app/assets.g.dart` | each generated file exists and is newer than what it is generated from; the barrel of the widgets counts as new as the newest file of `app/lib/gen/widgets/`, which the build leaves alone when it would write it the same | fails when it is missing, warns when it is older, and names the command to run |
 | `tables`, `services/lib/gen/database/schema.g.dart` | a services package with a `@Table` model has the history of its tables and `lib/gen/database/tables.g.dart` | fails when either is missing |
 

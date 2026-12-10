@@ -54,7 +54,7 @@ A screen imports the barrel, `widgets.g.dart`, never a file of the tree, so a wi
 
 ## How a font becomes `Text.title1`
 
-`fiber build`, `dart run fiber_app:build` in the app, reads `lib/src/common/theme/theme.dart` with the analyzer, finds the `Theme` that extends `FiberTheme`, and the class of each of its parts. It writes one constructor for each public getter that gives a `TextStyle` in the fonts, those Fiber asks for, `body1`, included, and one for each `double` of the spacing:
+`fiber build`, `dart run fiber_app:build` in the app, reads `lib/src/common/theme/theme.dart` with the analyzer, finds the `Theme` that extends `FiberTheme`, and the class of each of its parts. It writes one constructor for each public getter that gives a `TextStyle` in the fonts, those Fiber asks for, `body1`, included, and one for each `double` of the spacing. The paddings of the layout, such as `Theme.layout.page`, are `EdgeInsets` a `Padding` takes as they are, and give no `Gap` and no `Separator`:
 
 ```dart
 // lib/src/common/theme/fonts.dart

@@ -49,8 +49,4 @@ final class Spacing extends FiberSpacing {
   double get huge => 40;
 
   double get massive => 64;
-
-  double get padding => 10;
-
-  double get pagePadding => 16;
 }

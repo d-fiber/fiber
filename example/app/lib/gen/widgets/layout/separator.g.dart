@@ -127,26 +127,6 @@ final class Separator extends StatelessWidget {
     this.axis = Axis.vertical,
   }) : _space = _spaceMassive;
 
-  /// A line with `Theme.spacing.padding` on each side.
-  const Separator.padding({
-    super.key,
-    this.color,
-    this.thickness = 1,
-    this.indent = 0,
-    this.endIndent = 0,
-    this.axis = Axis.vertical,
-  }) : _space = _spacePadding;
-
-  /// A line with `Theme.spacing.pagePadding` on each side.
-  const Separator.pagePadding({
-    super.key,
-    this.color,
-    this.thickness = 1,
-    this.indent = 0,
-    this.endIndent = 0,
-    this.axis = Axis.vertical,
-  }) : _space = _spacePagePadding;
-
   @override
   Widget build(BuildContext context) => FiberSeparator(
     color: color ?? Theme.colors.outline.separator,
@@ -175,7 +155,3 @@ double _spaceExtraLarge() => Theme.spacing.extraLarge;
 double _spaceHuge() => Theme.spacing.huge;
 
 double _spaceMassive() => Theme.spacing.massive;
-
-double _spacePadding() => Theme.spacing.padding;
-
-double _spacePagePadding() => Theme.spacing.pagePadding;

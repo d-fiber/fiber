@@ -258,12 +258,14 @@ lib/src/common/theme/
   durations.dart     the durations of the animations
   fonts.dart         the styles of text of the family
   interaction.dart   the targets, and the colors of a press, a hover, a focus
+  layout.dart        the paddings of a page and of its content
   radii.dart         the radii of the corners
   spacing.dart       the spaces
   theme.dart         the Theme that holds every part
+  transitions.dart   the change of mode, and the other transitions
 ```
 
-A screen then finds the color it needs in `colors.dart`, whichever app it belongs to, and no part of the theme ends up inside another one. This rule reports, as an error, each file of the seven that is missing, or all of them when the folder is. A file that does not exist cannot be highlighted, so the error shows on `lib/main.dart`, which gives the theme to `FiberApp`:
+A screen then finds the color it needs in `colors.dart`, whichever app it belongs to, and no part of the theme ends up inside another one. This rule reports, as an error, each file of the nine that is missing, or all of them when the folder is. A file that does not exist cannot be highlighted, so the error shows on `lib/main.dart`, which gives the theme to `FiberApp`:
 
 ```
 The theme of the app has no radii.dart in lib/src/common/theme/.
@@ -298,7 +300,7 @@ The values of the theme no file reads are not a rule: `fiber theme unused` lists
 
 #### theme_file_classes
 
-Each file holds the class of its part and nothing else, so a value is always found where its name says: `colors.dart` holds `Colors extends FiberColors` and its groups of colors, `fonts.dart` holds `Fonts extends FiberFonts`, and so on for `spacing.dart`, `radii.dart`, `durations.dart`, `interaction.dart` and `theme.dart`. An enum, a mixin, an extension, a function, a variable, a second class, the class of another part, a `part` and an `export` are reported, each by name; so is any other Dart file of the folder or of a folder inside it:
+Each file holds the class of its part and nothing else, so a value is always found where its name says: `colors.dart` holds `Colors extends FiberColors` and its groups of colors, `fonts.dart` holds `Fonts extends FiberFonts`, and so on for `spacing.dart`, `radii.dart`, `durations.dart`, `interaction.dart`, `layout.dart` (`Layout extends FiberLayout`), `transitions.dart` (`Transitions extends FiberTransitions`) and `theme.dart`. An enum, a mixin, an extension, a function, a variable, a second class, the class of another part, a `part` and an `export` are reported, each by name; so is any other Dart file of the folder or of a folder inside it:
 
 ```dart
 // spacing.dart: reported
@@ -326,7 +328,7 @@ The quick fix renames the class and every reference to it, found through the ana
 
 #### theme_class_shape
 
-A class of the theme only gives values: it is a `final class` with one `const` constructor without parameters, and getters only. `Theme` keeps each part as a `static const` named after it, which needs the `const` constructor, and holds nothing else. A class that is not `final`, a missing, second, named, `factory` or non-`const` constructor, a constructor with parameters, a setter, a method, an operator, a static member, a mixin (`with`) and an interface (`implements`) are reported, and so is a value of `Theme` itself, which belongs to a part:
+A class of the theme only gives values: it is a `final class` with one `const` constructor without parameters, and getters only. `Theme` keeps each part as a `static const` named after it, which needs the `const` constructor, and holds nothing else: no getter, since every value belongs to a part, the change of mode included, which is the `themeChange` of `Transitions`. A class that is not `final`, a missing, second, named, `factory` or non-`const` constructor, a constructor with parameters, a setter, a method, an operator, a static member, a mixin (`with`) and an interface (`implements`) are reported, and so is a getter of `Theme` itself. The one function a class of the theme may hold is a private static builder of `Transitions`, which draws a `ThemeChangeAnimation.custom` and keeps it `const`:
 
 ```dart
 // reported
@@ -357,12 +359,13 @@ external double get large;               // double get large => 24;
 
 #### theme_value_type
 
-Each part holds one kind of value, so a screen knows what it reads from the name of the part, and the build can generate `Text` and `Gap` from every value of the fonts and the spaces. The getters of `Colors` give the groups of colors of `colors.dart`, a group gives `Color`, `Fonts` gives `TextStyle`, `Spacing` and `Radii` give `double`, `Durations` gives `Duration`, and `Interaction` gives `double` or `Color`, never `null`. A value Fiber asks for has the type Fiber gives it, which the compiler checks; an `@override` that overrides nothing does not count:
+Each part holds one kind of value, so a screen knows what it reads from the name of the part, and the build can generate `Text` and `Gap` from every value of the fonts and the spaces. The getters of `Colors` give the groups of colors of `colors.dart`, a group gives `Color`, `Fonts` gives `TextStyle`, `Spacing` and `Radii` give `double`, `Durations` gives `Duration`, `Interaction` gives `double` or `Color`, `Layout` gives `EdgeInsets` and `Transitions` gives `ThemeChangeAnimation`, never `null`. A value Fiber asks for has the type Fiber gives it, which the compiler checks; an `@override` that overrides nothing does not count:
 
 ```dart
 int get small => 4;                      // double get small => 4;
 double? get large => 24;                 // double get large => 24;
 Color get brand => ...;                  // in Colors: a group, such as BrandColors get brand => const BrandColors();
+double get page => 16;                   // in Layout: EdgeInsets get page => const EdgeInsets.all(16);
 ```
 
 #### theme_color_groups_linked
@@ -412,7 +415,7 @@ The theme library of the family already fits the theme to each system: Fiber wor
 
 ```dart
 double get target => Platform.isIOS ? 44 : 48;   // reported: Theme.interaction.minTarget
-double get iosPadding => 20;                     // reported: double get padding => 20;
+double get iosGutter => 20;                      // reported: double get gutter => 20;
 TextStyle get iosTitle => title1;                // reported: const ThemeFont(android: ..., ios: ...).style
 ```
 
@@ -438,18 +441,18 @@ double get x2Large => 48;   // expected
 
 #### theme_scale_order
 
-The spaces, the radii and the durations are scales, read from the smallest to the largest. The first step written after a larger one is reported as an info, once for the scale, and the quick fix sorts the whole scale in the places of its steps. Each step moves with its lines: the comments right above it, a `// TODO` above its doc comment included, and the comment at the end of its line; a comment set apart by a blank line, such as the title of a section, stays where it is. A step is a value named with the words of a size or a speed only (`none`, `tiny`, `extraSmall`, `medium`, `huge`, `full`, `instant`, `fast`, `slowest`, ...) and written as a number, a sum or a product of numbers, `double.infinity`, or a `Duration` of numbers, `Duration.zero` and the shorthands `.zero` and `.new(...)` included. A value named after what it is for, such as `padding`, `pagePadding` or `cardRadius`, is not a step, and may come anywhere with any number; a value Fiber asks for (`themeChange`) and a derived value are not compared either:
+The spaces, the radii and the durations are scales, read from the smallest to the largest; the layout and the transitions are not, and are not read. The first step written after a larger one is reported as an info, once for the scale, and the quick fix sorts the whole scale in the places of its steps. Each step moves with its lines: the comments right above it, a `// TODO` above its doc comment included, and the comment at the end of its line; a comment set apart by a blank line, such as the title of a section, stays where it is. A step is a value named with the words of a size or a speed only (`none`, `tiny`, `extraSmall`, `medium`, `huge`, `full`, `instant`, `fast`, `slowest`, ...) and written as a number, a sum or a product of numbers, `double.infinity`, or a `Duration` of numbers, `Duration.zero` and the shorthands `.zero` and `.new(...)` included. A value named after what it is for, such as `gutter` or `cardRadius`, is not a step, and may come anywhere with any number; a value Fiber asks for (`@override`) and a derived value are not compared either:
 
 ```dart
 double get small => 12;
 double get tiny => 4;          // reported: smaller than small
 double get massive => 64;
-double get padding => 10;      // not a step: not compared
+double get gutter => 10;       // not a step: not compared
 ```
 
 #### theme_parts_complete
 
-`Theme` holds each part once, as a `static const` of its class, named after it and created as `Spacing()`, and gives it to `FiberTheme` under its own name, so a screen reading `Theme.spacing` and `FiberApp` read the same object. A missing part, a part of another type, not `const` or created another way, a `super(...)` that misses a part and a part given to another parameter are reported. The quick fix writes the missing parts in their places and the `super(...)` again, keeping the comments and the other arguments, and is not offered when it cannot change anything, such as when a member already takes the name of the part:
+`Theme` holds each part once, as a `static const` of its class, named after it and created as `Spacing()`, and gives it to `FiberTheme` under its own name, so a screen reading `Theme.spacing` and `FiberApp` read the same object. `Theme` holds eight parts, in this order: `colors`, `fonts`, `interaction`, `spacing`, `radii`, `durations`, `layout` and `transitions`. A missing part, a part of another type, not `const` or created another way, a `super(...)` that misses a part and a part given to another parameter are reported. The quick fix writes the missing parts in their places, among the constants and among the arguments of `super(...)`, corrects the arguments that give the wrong part, keeping the comments and the other arguments, and is not offered when it cannot change anything, such as when a member already takes the name of the part:
 
 ```dart
 static const Spacing spacing = Spacing();
@@ -482,7 +485,7 @@ A part is created in `theme.dart` only, its own file included, a group in `color
 
 #### no_hardcoded_theme_value
 
-A view or a widget reads its look from the theme, so a change of the design is one line of the theme, the dark mode follows, and two screens never drift apart by a pixel. A `Color`, a color of Flutter, a `TextStyle`, a `ThemeFont`, a `Duration` given to a `duration`, a `BorderRadius.circular`, `BorderRadius.all(Radius.circular(...))` or `Radius.circular` of a number, an `EdgeInsets` or `EdgeInsetsDirectional` of numbers, and a `SizedBox` with a number as its height or its width and no child, are reported as warnings:
+A view or a widget reads its look from the theme, so a change of the design is one line of the theme, the dark mode follows, and two screens never drift apart by a pixel. A `Color`, a color of Flutter, a `TextStyle`, a `ThemeFont`, a `Duration` given to a `duration`, a `BorderRadius.circular`, `BorderRadius.all(Radius.circular(...))` or `Radius.circular` of a number, an `EdgeInsets` or `EdgeInsetsDirectional` of numbers, a `ThemeChangeAnimation`, and a `SizedBox` with a number as its height or its width and no child, are reported as warnings:
 
 ```dart
 Color(0xFFE34F45)                                // Theme.colors.feedback.error
@@ -490,12 +493,14 @@ TextStyle(fontSize: 13)                          // Text.caption1(...), or Theme
 ThemeFont.all(Font(size: 13))                    // Text.caption1(...), or Theme.fonts.caption1
 FadeIn(duration: Duration(milliseconds: 300))    // FadeIn(duration: Theme.durations.normal)
 BorderRadius.circular(8)                         // BorderRadius.circular(Theme.radii.medium)
-EdgeInsets.all(16)                               // EdgeInsets.all(Theme.spacing.medium)
+EdgeInsets.all(16)                               // Theme.layout.page
+EdgeInsets.symmetric(horizontal: 12)             // EdgeInsets.symmetric(horizontal: Theme.spacing.small)
+ThemeChangeAnimation.fade(duration: ...)         // Theme.transitions.themeChange
 SizedBox(height: 16)                             // Gap.medium()
 SizedBox(width: 16)                              // Gap.medium(axis: Axis.horizontal)
 ```
 
-When a value of the theme gives the same number, the message names it, and the quick fix writes it with its import; otherwise the message says that no value gives it, to add one to the theme or to use the nearest. The fix writes a `Gap` only once `fiber build` has generated its constructor, and nothing inside a constant, where a value of `Theme` cannot be read. Only the views and the widgets of their `widgets/` folders are read: a `Duration` of a provider or a service is a timeout, not a look. In a screen too, a `Duration` is read only when it is given to a parameter named after a duration, such as `duration:` or `reverseDuration:`: the wait of a `Timer` or of a `Future.delayed` is not a look. A `SizedBox` with a child, or with both a height and a width, sizes a widget and is not a space; its `key:` does not count, and the `Gap` keeps it. A zero stays, as in `EdgeInsets.only(left: 0, top: 8)`, and a color inside a reported `TextStyle` is not reported again. `no_hardcoded_text` checks the texts; this rule never reports a string.
+A padding is first compared whole with the paddings of `Layout`, whatever its constructor: `EdgeInsets.symmetric(horizontal: 16, vertical: 16)` is the `EdgeInsets.all(16)` of `page`, and the quick fix writes `Theme.layout.page`. Only when no padding of the layout is the same is each of its numbers read from the spaces. The `duration` of a `ThemeChangeAnimation` is not reported apart from it, and no fix is offered for the animation, whose transition only the app can pick. When a value of the theme gives the same number, the message names it, and the quick fix writes it with its import; otherwise the message says that no value gives it, to add one to the theme or to use the nearest. The fix writes a `Gap` only once `fiber build` has generated its constructor, and nothing inside a constant, where a value of `Theme` cannot be read. Only the views and the widgets of their `widgets/` folders are read: a `Duration` of a provider or a service is a timeout, not a look. In a screen too, a `Duration` is read only when it is given to a parameter named after a duration, such as `duration:` or `reverseDuration:`: the wait of a `Timer` or of a `Future.delayed` is not a look. A `SizedBox` with a child, or with both a height and a width, sizes a widget and is not a space; its `key:` does not count, and the `Gap` keeps it. A zero stays, as in `EdgeInsets.only(left: 0, top: 8)`, and a color inside a reported `TextStyle` is not reported again. `no_hardcoded_text` checks the texts; this rule never reports a string.
 
 #### Unused values of the theme
 

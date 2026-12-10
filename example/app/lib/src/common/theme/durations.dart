@@ -47,7 +47,4 @@ final class Durations extends FiberDurations {
   Duration get slower => const Duration(milliseconds: 1000);
 
   Duration get slowest => const Duration(milliseconds: 1500);
-
-  @override
-  Duration get themeChange => const Duration(milliseconds: 300);
 }

@@ -51,12 +51,6 @@ final class Gap extends StatelessWidget {
   /// A space of `Theme.spacing.massive`.
   const Gap.massive({super.key, this.axis = Axis.vertical}) : _extent = _spaceMassive;
 
-  /// A space of `Theme.spacing.padding`.
-  const Gap.padding({super.key, this.axis = Axis.vertical}) : _extent = _spacePadding;
-
-  /// A space of `Theme.spacing.pagePadding`.
-  const Gap.pagePadding({super.key, this.axis = Axis.vertical}) : _extent = _spacePagePadding;
-
   @override
   Widget build(BuildContext context) => FiberGap(_extent(), axis: axis);
 }
@@ -78,7 +72,3 @@ double _spaceExtraLarge() => Theme.spacing.extraLarge;
 double _spaceHuge() => Theme.spacing.huge;
 
 double _spaceMassive() => Theme.spacing.massive;
-
-double _spacePadding() => Theme.spacing.padding;
-
-double _spacePagePadding() => Theme.spacing.pagePadding;
