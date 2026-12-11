@@ -40,8 +40,9 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// `fiber_services`.
 ///
 /// The app only sends what the user did; reading, changing, sending and
-/// deleting it is the services' job. So no package of the app side,
-/// `fiber_app` and every `packages/shared/<name>/app`, declares
+/// deleting it is the services' job. A foundation still brings its tables
+/// up to date when it opens, whichever side opens it. So no package of the
+/// app side, `fiber_app` and every `packages/shared/<name>/app`, declares
 /// `fiber_services` nor a `packages/shared/<name>/services`; no package of
 /// the services side, `fiber_services` and every
 /// `packages/shared/<name>/services`, declares `fiber_app` nor a
@@ -51,7 +52,12 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 ///
 /// A foundation listed in [appLibraries] is imported by the `lib/` of the
 /// app side only through the libraries it names there: the analytics give
-/// the app `recording.dart`, which writes and never reads.
+/// the app `recording.dart`, which writes and never reads. The network media
+/// give it `caching.dart` and `files.dart`, the one exception to the rule:
+/// the image cache reads, updates and deletes its own entries and files,
+/// the housekeeping of a cache rather than data the services own, while
+/// what the services measure and announce stays in
+/// `network_media_foundation.dart`.
 ///
 /// ```dart
 /// final check = SharedPackagesCheck(Workspace.load(repository: repository));
@@ -75,6 +81,7 @@ final class SharedPackagesCheck implements RepositoryCheck {
   /// imported through any of its libraries.
   static const Map<String, List<String>> appLibraries = <String, List<String>>{
     'fiber_analytika_foundation': <String>['recording.dart'],
+    'fiber_network_media_foundation': <String>['caching.dart', 'files.dart'],
   };
 
   /// A check of [workspace].
@@ -176,8 +183,8 @@ final class SharedPackagesCheck implements RepositoryCheck {
               message:
                   'imports $uri: the app side reaches '
                   '${_packageOf(uri)} only through '
-                  '${appLibraries[_packageOf(uri)]!.join(', ')}, which '
-                  'never read nor delete.',
+                  '${appLibraries[_packageOf(uri)]!.join(', ')}; the rest '
+                  'belongs to the services.',
             ),
     ];
   }

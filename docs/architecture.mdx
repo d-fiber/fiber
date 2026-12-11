@@ -56,11 +56,11 @@ The one arrow the CI checks: `check_layers.dart` fails when a package of `core/`
 
 A data feature that the app records and the services manage lives in `packages/shared/<name>/`, as three packages side by side:
 
-- `foundation` holds what is stored: the tables, the models and the files. Both sides use it.
+- `foundation` holds what is stored: the tables, the models and the files. Both sides use it, and it brings its tables up to date when it opens, whichever side opens it first.
 - `app` holds what the app needs, the widgets included, and only writes. `fiber_app` exports it.
 - `services` lists, measures, sends and deletes what is stored. `fiber_services` exports it.
 
-`app` and `services` depend on `foundation`, never on each other, nor on `fiber_app` or `fiber_services`. In analytika, the sessions belong to the services and the screens to the app, so they meet through `AnalytikaLink` of the foundation, and the app writes only through `package:fiber_analytika_foundation/recording.dart`. The services open the link in `Analytika.initialize()`: an app whose services never call it records nothing, and its screens write nothing and never fail.
+`app` and `services` depend on `foundation`, never on each other, nor on `fiber_app` or `fiber_services`. In analytika, the sessions belong to the services and the screens to the app, so they meet through `AnalytikaLink` of the foundation, and the app writes only through `package:fiber_analytika_foundation/recording.dart`. A cache of the app is the one exception: the image cache of network_media reads, updates and deletes its own entries and files, because they are the housekeeping of a cache, not data the services own. It goes through `package:fiber_network_media_foundation/caching.dart` and `files.dart`, which find, store and evict its media, while what the services measure and announce, `MediaEntries`, `MediaUsage` and `NetworkMediaChanges`, stays in `network_media_foundation.dart`. The services open the link in `Analytika.initialize()`: an app whose services never call it records nothing, and its screens write nothing and never fail.
 
 `check_shared_packages.dart` fails when an `app` package declares a `services` package or `fiber_services`, when a `services` package declares an `app` package or `fiber_app`, `dev_dependencies` included, when a `foundation` declares either side, and when the app side imports a library that a foundation keeps for the services.
 

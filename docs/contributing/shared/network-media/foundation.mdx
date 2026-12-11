@@ -26,7 +26,7 @@ For the people who change fiber_network_media_foundation: the words the code use
 | [fiber_network_media_app](/shared/network-media/app) | app | The images of URLs, from the download to the widget, and the budget kept while they are stored. |
 | [fiber_network_media_services](/shared/network-media/services) | services | What is stored and the room it takes, and the deletions on demand. |
 
-The app records and the services manage, and both read and write the same table and the same folders through this package. It depends on `fiber_database` alone among the packages of Fiber, and never on the two others, which never depend on each other.
+The app records and the services manage, and both read and write the same table and the same folders through this package. The image cache of the app is the one exception to the app that only writes: it reads, updates and deletes its own entries and files, the housekeeping of a cache, through `lib/caching.dart`, while what the services measure and announce stays out of it. The migrations run when the table opens, whichever side opens it. It depends on `fiber_database` alone among the packages of Fiber, and never on the two others, which never depend on each other.
 
 The package uses no API of Flutter. It still declares the Flutter SDK, because `fiber_database` keeps its key in the secure storage of the system and `path_provider` finds the cache folder, so its tests run with `flutter test`.
 
@@ -60,6 +60,7 @@ Each batch reads and deletes at most `MediaEviction.batchSize` (500) entries, on
 
 ```
 lib/gen/database/   the generated tables and the history of the module
+lib/src/caching/    MediaCache and MediaCacheEntries, what a cache of the app sees of the entries
 lib/src/changes/    NetworkMediaChanges and MediaRemoval
 lib/src/entry/      MediaEntry, MediaEntries, MediaKey, MediaFileName, MediaExtras, MediaUsage, the step of version 2
 lib/src/eviction/   MediaEviction
@@ -67,4 +68,4 @@ lib/src/kind/       MediaKind, from a MIME type or an extension
 lib/src/storage/    MediaStore, MediaFiles, MediaStorageException
 ```
 
-`lib/files.dart` exports `MediaFiles` alone, because it imports `dart:io`; `lib/network_media_foundation.dart` exports the rest.
+`lib/files.dart` exports `MediaFiles` alone, because it imports `dart:io`; `lib/caching.dart` exports what a cache of the app may use, without `MediaEntries`, `MediaUsage` and `NetworkMediaChanges`; `lib/network_media_foundation.dart` exports everything but the files, for the services. `MediaEntries` implements `MediaCacheEntries`, and `MediaEviction` takes a `MediaCacheEntries`, so the services and the examples hand it their `MediaEntries` as they are.

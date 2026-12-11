@@ -7,6 +7,8 @@ The storage shared by every package that keeps media fetched from the network: o
 
 It holds no widget, no decoder and no HTTP client: your package downloads and draws, this one remembers what is on the device and deletes what is no longer kept. In a Fiber project you never add it yourself: `fiber_app` brings it through `fiber_network_media_app`, and `fiber_services` through `fiber_network_media_services`. You depend on it only to write a package that keeps media of its own, such as offline videos. `package:fiber_network_media_foundation/files.dart` uses `dart:io`, so it keeps no file in a browser.
 
+A cache of the app, such as the image cache of `fiber_network_media_app`, imports `package:fiber_network_media_foundation/caching.dart` instead of the full library. It opens the entries with `MediaCache.open()`, which gives a `MediaCacheEntries`: find, save, mark as used, delete and clear its own media, and what `MediaEviction` reads to keep them under a budget. It hears the deletions of the services with `MediaCache.removals`. `count`, `usage()`, `MediaUsage` and `NetworkMediaChanges.announce` stay in `network_media_foundation.dart`, for the services. `dart run bin/check_shared_packages.dart`, from `tool/ci`, fails when the `lib/` of the app side imports another library of this package than `caching.dart` and `files.dart`.
+
 ## Usage
 
 ```dart

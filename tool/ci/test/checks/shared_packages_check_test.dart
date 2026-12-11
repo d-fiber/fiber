@@ -199,7 +199,7 @@ void main() {
     // Assert
     const reason =
         ': the app side reaches fiber_analytika_foundation only through '
-        'recording.dart, which never read nor delete.';
+        'recording.dart; the rest belongs to the services.';
     const dao = 'package:fiber_analytika_foundation/src/dao/visit_dao.dart';
     const full = 'package:fiber_analytika_foundation/analytika_foundation.dart';
     expect(findings, <String>[
@@ -222,18 +222,68 @@ void main() {
     expect(findings, isEmpty);
   });
 
+  const media = 'packages/shared/network_media';
+  final network = <String, String>{
+    ...repository,
+    '$media/foundation/pubspec.yaml': pubspec(name: 'fiber_network_media_foundation'),
+    '$media/app/pubspec.yaml': pubspec(
+      name: 'fiber_network_media_app',
+      paths: <String, String>{'fiber_network_media_foundation': '../foundation'},
+    ),
+  };
+
+  test('the image cache keeps itself through caching.dart and files.dart', () {
+    // Arrange
+    final files = <String, String>{
+      ...network,
+      '$media/app/lib/src/cache.dart':
+          "import 'package:fiber_network_media_foundation/caching.dart';\n"
+          "import 'package:fiber_network_media_foundation/files.dart';\n",
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(findings, isEmpty);
+  });
+
+  test('the image cache that imports what the services own fails', () {
+    // Arrange
+    final files = <String, String>{
+      ...network,
+      '$media/app/lib/src/cache.dart':
+          "import 'package:fiber_network_media_foundation/caching.dart';\n"
+          "import 'package:fiber_network_media_foundation/network_media_foundation.dart';\n",
+      'fiber/app/lib/src/media.dart': "import 'package:fiber_network_media_foundation/src/entry/media_usage.dart';\n",
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    const reason =
+        ': the app side reaches fiber_network_media_foundation only through '
+        'caching.dart, files.dart; the rest belongs to the services.';
+    const full = 'package:fiber_network_media_foundation/network_media_foundation.dart';
+    const usage = 'package:fiber_network_media_foundation/src/entry/media_usage.dart';
+    expect(findings, <String>[
+      'fiber/app/lib/src/media.dart:1: imports $usage$reason',
+      '$media/app/lib/src/cache.dart:2: imports $full$reason',
+    ]);
+  });
+
   test('a foundation that opens no library to the app is not limited', () {
     // Arrange
-    const library = 'network_media_foundation.dart';
     final files = <String, String>{
       ...repository,
-      'packages/shared/network_media/foundation/pubspec.yaml': pubspec(name: 'fiber_network_media_foundation'),
-      'packages/shared/network_media/app/pubspec.yaml': pubspec(
-        name: 'fiber_network_media_app',
-        paths: <String, String>{'fiber_network_media_foundation': '../foundation'},
+      'packages/shared/shelf/foundation/pubspec.yaml': pubspec(name: 'fiber_shelf_foundation'),
+      'packages/shared/shelf/app/pubspec.yaml': pubspec(
+        name: 'fiber_shelf_app',
+        paths: <String, String>{'fiber_shelf_foundation': '../foundation'},
       ),
-      'packages/shared/network_media/app/lib/src/image.dart':
-          "import 'package:fiber_network_media_foundation/$library';\n",
+      'packages/shared/shelf/app/lib/src/shelf.dart':
+          "import 'package:fiber_shelf_foundation/shelf_foundation.dart';\n",
     };
 
     // Act
