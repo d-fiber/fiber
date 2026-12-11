@@ -28,11 +28,12 @@
 // in legal action.
 
 import 'package:app/gen/app/strings.g.dart';
+import 'package:app/gen/widgets/widgets.g.dart' show Bounceable, Pressable;
 import 'package:app/src/common/theme/theme.dart';
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:fiber_app/theme/mobile.dart' show FiberIcons;
-import 'package:flutter/material.dart' show Brightness, Checkbox, Locale, Switch, Title;
+import 'package:flutter/material.dart' show Brightness, Locale, Switch, Title;
 import 'package:services/services.dart';
 import 'package:services/testing.dart' show Analytika, Log, ScreenArrival, TapInteraction;
 
@@ -161,11 +162,24 @@ void main() {
   testWidgets('a done task leaves the list once the done tasks are hidden', (tester) async {
     await startApp(tester);
     await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.widgetWithText(Pressable, 'Buy bread'));
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(Switch));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buy bread'), findsNothing);
+    expect(find.text(S.tasks.empty), findsOneWidget);
+    expect(find.text('${S.tasks.openTotal}: €0.00'), findsOneWidget);
+  });
+
+  testWidgets('a task removed with its bin leaves the list and the total', (tester) async {
+    await startApp(tester);
+    await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
+
+    await tester.tap(find.byType(Bounceable));
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
 

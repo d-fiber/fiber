@@ -44,13 +44,23 @@ final class TaskTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CheckboxListTile(
-      controlAffinity: ListTileControlAffinity.leading,
-      value: task.isDone,
-      onChanged: (_) => onToggle(),
-      title: Text.body1(task.title),
-      subtitle: Text.caption1(Format.currency.format(money: task.cost.toMoney()), color: Theme.colors.text.secondary),
-      secondary: IconButton(tooltip: S.tasks.remove, onPressed: onRemove, icon: const Icon.trash()),
+    final flip = IconAnimation.flip(duration: Theme.durations.normal);
+    return Pressable(
+      onTap: onToggle,
+      child: ListTile(
+        leading: task.isDone
+            ? Icon.checkmarkCircle(color: Theme.colors.action.primary, animation: flip, animateOn: task.isDone)
+            : Icon.circle(color: Theme.colors.text.secondary, animation: flip, animateOn: task.isDone),
+        title: Text.body1(task.title),
+        subtitle: Text.caption1(Format.currency.format(money: task.cost.toMoney()), color: Theme.colors.text.secondary),
+        trailing: Bounceable(
+          onTap: onRemove,
+          child: SizedBox.square(
+            dimension: Theme.interaction.minTarget,
+            child: Center(child: Icon.trash(semanticLabel: S.tasks.remove)),
+          ),
+        ),
+      ),
     );
   }
 }
