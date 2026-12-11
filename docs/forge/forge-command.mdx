@@ -27,7 +27,21 @@ The design lives in `<name>.forge/` at the root of the project, such as `shop.fo
 
 `fiber create` makes it with the project, from the families you picked, then opens fiber forge when it runs in a terminal; `fiber create --families web .` adds the new family to it. A project without one gets it the first time you run `fiber forge`, from the standard content of each module, such as the theme `fiber create` writes for each of its apps, and the command says so. From then on, fiber forge owns `lib/src/common/theme/` of the apps: it writes those files from the design, and a change made in them by hand is overwritten at the next change of the design.
 
-The folder holds the project in `project/` and one folder per module, such as `theme/`, each with its own version and its own logs. The theme keeps one file per part of the theme of each app, such as `theme/themes/mobile/spacing.xml`, and each folder its logs of changes, `.nodes/<id>.<n>.log`. Each clone of the project writes logs of its own, which only grow, so git never sees two versions of one file: a clone, a copy of the folder, a worktree and a switch of branch each start a log of their own, by themselves, with no key or setting to keep. What belongs to one clone only, such as which log it writes, stays in `.opaldb/local/` of each folder, which git ignores by itself. Commit the whole folder, with the `.gitignore` and `.gitattributes` files of its `.nodes/` and `.assets/` folders, after fiber forge wrote it. A module added to fiber forge after the folder was made gets its folder, with its standard content, the next time you run `fiber forge`. That is how two branches merge:
+The folder holds the project in `project/` and one folder per module, such as `theme/`, each with its own version. The design is not kept as one readable file per part of the theme: each folder holds the changes made to it, every value an entry of its own, in binary logs that only grow, `.nodes/<epoch>.<n>.log`, and fiber forge reads the design from them. Edit the design in fiber forge, never in those files. Each clone of the project writes logs of its own, so git never sees two versions of one file: a clone, a copy of the folder, a worktree and a switch of branch each start a log of their own, by themselves, with no key or setting to keep.
+
+```text
+shop.forge/
+  project/
+    .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
+    .assets/     .gitattributes, .gitignore
+    .opaldb/local/
+  theme/
+    .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
+    .assets/     .gitattributes, .gitignore
+    .opaldb/local/
+```
+
+What belongs to one clone only, such as which log it writes and its locks, stays in `.opaldb/local/` of each folder, which holds a `.gitignore` that ignores the folder itself. Commit the whole `<name>.forge/` folder after fiber forge wrote it, as `git add shop.forge` does: the logs, and the `.gitignore` and `.gitattributes` files of `.nodes/` and `.assets/`, which mark the logs as binary and keep the files of a write in progress out of git. Nothing needs a line in the `.gitignore` of the project. A module added to fiber forge after the folder was made gets its folder, with its standard content, the next time you run `fiber forge`. That is how two branches merge:
 
 - two people who change different values, even in the same part, both keep their change;
 - two people who change the same value end with the change made last.
