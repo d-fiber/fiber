@@ -74,9 +74,11 @@ final class Fonts extends FiberFonts {
   @override
   ThemeFontFamily get family => FontFamily.inter;
 
-  TextStyle get body1 => const ThemeFont.all(Font(size: 18, weight: FontWeight.w500, height: 24 / 18)).style;
+  TextStyle get body1 =>
+      const ThemeFont.all(Font(size: 18, weight: FontWeight.w500, height: 24 / 18, letterSpacing: 0)).style;
 
-  TextStyle get title1 => const ThemeFont.all(Font(size: 28, weight: FontWeight.w700, height: 33 / 28)).style;
+  TextStyle get title1 =>
+      const ThemeFont.all(Font(size: 28, weight: FontWeight.w700, height: 33 / 28, letterSpacing: 0)).style;
 }
 ```
 

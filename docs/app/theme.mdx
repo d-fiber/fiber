@@ -245,7 +245,7 @@ The screens read plain `Color`s, never a `ThemeColor`: `Theme.colors.accent` goe
 
 ### Fonts
 
-The fonts give `family`, which Fiber asks for, and each style of text of the scale of the family, the app's own, `body1` included. The family is typed: no font is named by a text, where a typo would show the font of the system with no error. A style is the `style` of a constant `ThemeFont`, the way a color is the `color` of a `ThemeColor`. A `Font` describes the letters: a size, a weight, a line height, a letter spacing and, for one style only, another `family`. The `ThemeFont` says on which system each `Font` shows, and its `style` gives the `TextStyle` of the system the app runs on, in the family of the theme unless the `Font` names its own:
+The fonts give `family`, which Fiber asks for, and each style of text of the scale of the family, the app's own, `body1` included. The family is typed: no font is named by a text, where a typo would show the font of the system with no error. A style is the `style` of a constant `ThemeFont`, the way a color is the `color` of a `ThemeColor`. A `Font` describes the letters: a size, a weight, a line height and a letter spacing, all four written, the regular `FontWeight.w400` and a `letterSpacing` of 0 included, so that no value of the theme is left to a default (a `height` of `null` keeps the line height of the font), and, for one style only, another `family`. The `ThemeFont` says on which system each `Font` shows, and its `style` gives the `TextStyle` of the system the app runs on, in the family of the theme unless the `Font` names its own:
 
 ```dart
 import 'package:fiber_app/fiber_app.dart';
@@ -270,7 +270,8 @@ final class Fonts extends FiberFonts {
 
   // largeTitle to caption2, the same way.
 
-  TextStyle get price => const ThemeFont.all(Font(size: 20, weight: FontWeight.w700)).style;
+  TextStyle get price =>
+      const ThemeFont.all(Font(size: 20, weight: FontWeight.w700, height: 24 / 20, letterSpacing: 0)).style;
 }
 ```
 
@@ -286,9 +287,9 @@ final class Fonts extends FiberFonts {
 import 'package:fiber_app/theme/desktop.dart';
 
 TextStyle get body1 => const ThemeFont(
-  macos: Font(size: 13, height: 16 / 13),
-  windows: Font(size: 14, height: 20 / 14),
-  linux: Font(size: 14, height: 20 / 14),
+  macos: Font(size: 13, weight: FontWeight.w400, height: 16 / 13, letterSpacing: 0),
+  windows: Font(size: 14, weight: FontWeight.w400, height: 20 / 14, letterSpacing: 0),
+  linux: Font(size: 14, weight: FontWeight.w400, height: 20 / 14, letterSpacing: 0),
 ).style;
 ```
 

@@ -254,18 +254,23 @@ Every app keeps its theme in `lib/src/common/theme/`, one file for each part, as
 
 ```
 lib/src/common/theme/
+  borders.dart       the widths of the borders
   colors.dart        the colors, those the app adds included
   durations.dart     the durations of the animations
+  easings.dart       the curves of the animations
   fonts.dart         the styles of text of the family
   interaction.dart   the targets, and the colors of a press, a hover, a focus
   layout.dart        the paddings of a page and of its content
+  opacities.dart     the opacities
   radii.dart         the radii of the corners
+  shadows.dart       the shadows
+  sizes.dart         the sizes of the icons, the controls and the avatars
   spacing.dart       the spaces
   theme.dart         the Theme that holds every part
   transitions.dart   the change of mode, and the other transitions
 ```
 
-A screen then finds the color it needs in `colors.dart`, whichever app it belongs to, and no part of the theme ends up inside another one. This rule reports, as an error, each file of the nine that is missing, or all of them when the folder is. A file that does not exist cannot be highlighted, so the error shows on `lib/main.dart`, which gives the theme to `FiberApp`:
+A screen then finds the color it needs in `colors.dart`, whichever app it belongs to, and no part of the theme ends up inside another one. This rule reports, as an error, each of the fourteen files that is missing, or all of them when the folder is. A file that does not exist cannot be highlighted, so the error shows on `lib/main.dart`, which gives the theme to `FiberApp`:
 
 ```
 The theme of the app has no radii.dart in lib/src/common/theme/.
@@ -413,11 +418,11 @@ Color get pressed => brandAt(0.16);                                             
 A style of text is the `style` of a constant `ThemeFont`, with any of its constructors, which picks the `Font` of the system the app runs on and writes it in the family of the fonts, the fonts of the assets included. A `TextStyle(...)` written by hand, a style no `ThemeFont` gives, such as one of another package, and a family of fonts given by any `String`, a constant included, as a `fontFamily`, a `fontFamilyFallback` or a `package`, are reported. A style derived from another style of the fonts, with `copyWith` or `merge`, keeps what its `ThemeFont` gave, and is not reported:
 
 ```dart
-TextStyle get title1 => const TextStyle(fontSize: 28, fontFamily: 'Inter');                     // reported
-TextStyle get title1 => GoogleFonts.inter(fontSize: 28);                                        // reported
-TextStyle get title1 => const ThemeFont.all(Font(size: 28, weight: FontWeight.w700)).style;     // expected
-TextStyle get title1 => const ThemeFont(android: Font(size: 28), ios: Font(size: 34)).style;    // expected, mobile
-TextStyle get link => body1.merge(const TextStyle(decoration: TextDecoration.underline));      // expected
+TextStyle get title1 => const TextStyle(fontSize: 28, fontFamily: 'Inter');                                                      // reported
+TextStyle get title1 => GoogleFonts.inter(fontSize: 28);                                                                         // reported
+TextStyle get title1 => const ThemeFont.all(Font(size: 28, weight: FontWeight.w700, height: 33 / 28, letterSpacing: 0)).style;   // expected
+TextStyle get title1 => const ThemeFont(android: Font(size: 28, ...), ios: Font(size: 34, ...)).style;                           // expected, mobile
+TextStyle get link => body1.merge(const TextStyle(decoration: TextDecoration.underline));                                        // expected
 ```
 
 The family is `FontFamily.inter`, `FontFamily.system` or a font of the assets, `Assets.fonts.brand`.
@@ -503,7 +508,7 @@ A view or a widget reads its look from the theme, so a change of the design is o
 ```dart
 Color(0xFFE34F45)                                // Theme.colors.feedback.error
 TextStyle(fontSize: 13)                          // Text.caption1(...), or Theme.fonts.caption1
-ThemeFont.all(Font(size: 13))                    // Text.caption1(...), or Theme.fonts.caption1
+ThemeFont.all(Font(size: 13, ...))               // Text.caption1(...), or Theme.fonts.caption1
 FadeIn(duration: Duration(milliseconds: 300))    // FadeIn(duration: Theme.durations.normal)
 BorderRadius.circular(8)                         // BorderRadius.circular(Theme.radii.medium)
 EdgeInsets.all(16)                               // Theme.layout.page

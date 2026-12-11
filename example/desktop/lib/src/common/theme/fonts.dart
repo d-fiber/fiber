@@ -36,31 +36,45 @@ final class Fonts extends FiberFonts {
   @override
   ThemeFontFamily get family => FontFamily.inter;
 
-  TextStyle get display => const ThemeFont.all(Font(size: 30, weight: FontWeight.w700, height: 40 / 30)).style;
+  TextStyle get display =>
+      const ThemeFont.all(Font(size: 30, weight: FontWeight.w700, height: 40 / 30, letterSpacing: 0)).style;
 
-  TextStyle get largeTitle => const ThemeFont.all(Font(size: 26, height: 32 / 26)).style;
+  TextStyle get largeTitle =>
+      const ThemeFont.all(Font(size: 26, weight: FontWeight.w400, height: 32 / 26, letterSpacing: 0)).style;
 
-  TextStyle get title1 => const ThemeFont.all(Font(size: 22, height: 26 / 22)).style;
+  TextStyle get title1 =>
+      const ThemeFont.all(Font(size: 22, weight: FontWeight.w400, height: 26 / 22, letterSpacing: 0)).style;
 
-  TextStyle get title1Strong => const ThemeFont.all(Font(size: 22, weight: FontWeight.w700, height: 26 / 22)).style;
+  TextStyle get title1Strong =>
+      const ThemeFont.all(Font(size: 22, weight: FontWeight.w700, height: 26 / 22, letterSpacing: 0)).style;
 
-  TextStyle get title2 => const ThemeFont.all(Font(size: 17, height: 22 / 17)).style;
+  TextStyle get title2 =>
+      const ThemeFont.all(Font(size: 17, weight: FontWeight.w400, height: 22 / 17, letterSpacing: 0)).style;
 
-  TextStyle get title2Strong => const ThemeFont.all(Font(size: 17, weight: FontWeight.w700, height: 22 / 17)).style;
+  TextStyle get title2Strong =>
+      const ThemeFont.all(Font(size: 17, weight: FontWeight.w700, height: 22 / 17, letterSpacing: 0)).style;
 
-  TextStyle get title3 => const ThemeFont.all(Font(size: 15, height: 20 / 15)).style;
+  TextStyle get title3 =>
+      const ThemeFont.all(Font(size: 15, weight: FontWeight.w400, height: 20 / 15, letterSpacing: 0)).style;
 
-  TextStyle get title3Strong => const ThemeFont.all(Font(size: 15, weight: FontWeight.w600, height: 20 / 15)).style;
+  TextStyle get title3Strong =>
+      const ThemeFont.all(Font(size: 15, weight: FontWeight.w600, height: 20 / 15, letterSpacing: 0)).style;
 
-  TextStyle get subtitle1 => const ThemeFont.all(Font(size: 13, weight: FontWeight.w700, height: 16 / 13)).style;
+  TextStyle get subtitle1 =>
+      const ThemeFont.all(Font(size: 13, weight: FontWeight.w700, height: 16 / 13, letterSpacing: 0)).style;
 
-  TextStyle get subtitle2 => const ThemeFont.all(Font(size: 11, height: 14 / 11)).style;
+  TextStyle get subtitle2 =>
+      const ThemeFont.all(Font(size: 11, weight: FontWeight.w400, height: 14 / 11, letterSpacing: 0)).style;
 
-  TextStyle get body1 => const ThemeFont.all(Font(size: 13, height: 16 / 13)).style;
+  TextStyle get body1 =>
+      const ThemeFont.all(Font(size: 13, weight: FontWeight.w400, height: 16 / 13, letterSpacing: 0)).style;
 
-  TextStyle get body1Strong => const ThemeFont.all(Font(size: 13, weight: FontWeight.w600, height: 16 / 13)).style;
+  TextStyle get body1Strong =>
+      const ThemeFont.all(Font(size: 13, weight: FontWeight.w600, height: 16 / 13, letterSpacing: 0)).style;
 
-  TextStyle get caption1 => const ThemeFont.all(Font(size: 10, height: 13 / 10)).style;
+  TextStyle get caption1 =>
+      const ThemeFont.all(Font(size: 10, weight: FontWeight.w400, height: 13 / 10, letterSpacing: 0)).style;
 
-  TextStyle get caption1Strong => const ThemeFont.all(Font(size: 10, weight: FontWeight.w600, height: 13 / 10)).style;
+  TextStyle get caption1Strong =>
+      const ThemeFont.all(Font(size: 10, weight: FontWeight.w600, height: 13 / 10, letterSpacing: 0)).style;
 }
