@@ -19,8 +19,10 @@ The analysis server compiles a plugin with `dart compile`, which refuses Flutter
 | `app_lints.dart` | `providerLints` and `appLints`, which `dart run fiber_app:fix` applies next to the `commonLints` of `fiber_lint_foundation`. |
 | `assets.dart` | The reading of the assets of an app: the tree of `assets/`, the `flutter:` section of the pubspec, the getters the code uses. |
 | `strings.dart` | The texts of an app: the CSV file, its table, the generated getters, their usages and the texts written twice. |
+| `theme.dart` | The values of the theme of an app no file reads, for `fiber_app:theme_unused` and `theme_clean`. |
+| `code.dart` | The views, providers, public members of a provider, widgets and constants of an app nothing uses, for `fiber_app:code_unused` and `code_clean`. |
 
-The commands of `fiber_app`, such as `dart run fiber_app:assets_unused` and `dart run fiber_app:strings`, read the assets and the strings through `assets.dart` and `strings.dart`, so the commands and the rules `no_hardcoded_asset` and `repeated_string` always agree. The assets and the strings nothing uses are found by the commands only (`assets_unused`, `strings_unused`), never by a rule: a rule that reports on one file from what other files read goes stale in the editor, since the analyzer runs it again only on the file that changed.
+The commands of `fiber_app`, such as `dart run fiber_app:assets_unused` and `dart run fiber_app:strings`, read the assets and the strings through `assets.dart` and `strings.dart`, so the commands and the rules `no_hardcoded_asset` and `repeated_string` always agree. The assets, the strings, the values of the theme and the code nothing uses are found by the commands only (`assets_unused`, `strings_unused`, `theme_unused`, `code_unused`), never by a rule: a rule that reports on one file from what other files read goes stale in the editor, since the analyzer runs it again only on the file that changed.
 
 ## How the code is organized
 
@@ -33,6 +35,8 @@ lib/src/
                   types of provider, the project (AppOnlyRule, FiberAppProject)...
   assets/         the reading of the assets, exported by assets.dart
   strings/        the reading of the strings, exported by strings.dart
+  theme/          the values of the theme nothing reads, exported by theme.dart
+  code/           the declarations nothing uses, exported by code.dart
 ```
 
 `AppOnlyRule` wraps every rule of `appLints` and `commonLints` once, where the plugin registers them, so that they only run in a package that lists `fiber_app` under `dependencies`. It keeps the name, the codes and the messages of the wrapped rule, so `// ignore:` comments and `diagnostics:` settings stay the same. The rules of `providerLints` are not wrapped: they hold in any code that uses provider.

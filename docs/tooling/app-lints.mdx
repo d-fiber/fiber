@@ -47,15 +47,16 @@ The [lints guide](/app/lints) lists every rule, with what it reports and what to
 
 ## Checks that are commands
 
-Some checks read the whole app to report on one place: the strings of `strings.csv` no code reads, the files of `assets/` no code uses and the values of the theme no file reads. The analyzer runs a rule again only on the file that changed, so in the editor such a report would stay stale until its file is opened again. They are commands instead, which read the app at once:
+Some checks read the whole app to report on one place: the strings of `strings.csv` no code reads, the files of `assets/` no code uses, the values of the theme no file reads, and the views, providers, public members of a provider, widgets and constants nothing uses. The analyzer runs a rule again only on the file that changed, so in the editor such a report would stay stale until its file is opened again. They are commands instead, which read the app at once:
 
 ```shell
 fiber strings unused --fail
 fiber assets unused --fail
 fiber theme unused --fail
+fiber code unused --fail
 ```
 
-Each has a `clean` that removes what it lists, after asking, then writes the generated file again; `--include-test` counts the tests as users (see [Unused strings and assets](/app/lints#unused-strings-and-assets)).
+Each has a `clean` that removes what it lists, after asking, then writes the generated file again; `fiber code clean` removes the widgets and the constants, and leaves the views, providers and members to you. `--include-test` counts the tests as users (see [Unused strings and assets](/app/lints#unused-strings-and-assets) and [Unused code](/app/lints#unused-code)). A private member of a provider no code of its file reads stays a rule, `unused_provider_member`, and so does a parameter of a view no code of its file reads, `unused_view_parameter`: what they read is in the file itself, so the editor always sees it.
 
 ## Turning on the opt-in rules
 

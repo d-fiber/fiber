@@ -640,6 +640,33 @@ A string is read when the code reaches its getter, as `S.tasks.title`, through a
 
 They are commands for the same reason as [the unused values of the theme](#unused-values-of-the-theme): a rule runs again only on the file that changed, so a string or an asset used for the first time in a screen would stay reported in the editor until the reported file is opened again.
 
+### Unused code
+
+The screens, providers, widgets and constants nothing uses are not rules either: whether one is used depends on the other files of the app. `fiber code unused` lists them for the whole app, and `fiber code clean` removes those it can remove safely:
+
+```sh
+fiber code unused --fail
+# 3 unused declarations of the code:
+#   lib/src/features/tasks/add_task/add_task_view.dart:12 AddTaskView: a view no file opens (context.navigator.tasks.addTask)
+#   lib/src/features/tasks/widgets/task_badge.dart:5 TaskBadge: a widget no screen builds
+#   lib/src/features/settings/settings_view.dart:3 gap: only read by its own file: make it private
+fiber code clean --yes
+```
+
+It lists:
+
+- a view no file opens: no `context.navigator.tasks.addTask()`, with or without `replace` or `reset`, and no `AppLocations.tasks.addTask` in a redirect. The view the app starts on, `@NavigatorView(isInitial: true)`, is never listed, and a route in a comment, a string or `lib/gen/app/routes.g.dart` is not a use. Open it from a provider, or remove the view and its provider;
+- a provider no `*_view.dart` file creates or names. Create it in its view, or remove it;
+- a public member of a provider, of its state or of `<State>Extension` that the views of its folder never read as `provider.<member>`, `provider.state.<member>`, through a variable that holds one of them, a parameter of the callbacks of `Provider` and `ProviderBuilder`, or on the class for a static member. Make it private when only the provider uses it, or remove it. The widgets of `widgets/` do not count: they get values and callbacks from the view. What a member overrides and the constructors are left alone, and a private member is checked as you type by `unused_provider_member`;
+- a public widget of a `widgets/` folder no other file builds, names or exports;
+- a public `const` or `final` top-level variable of a view, a widget of `widgets/` or a provider that no code reads, and one of a view or a provider that only its own file, or its parts, reads: it is a detail of that file and becomes private.
+
+A use is a name the analyzer resolves to the declaration, in another file: a call, a type, a tear-off, a `typedef`. A file another one exports is used whole. A name in a comment or a string is not a use, and neither is a test; `--include-test` counts the tests too, `--fail` exits with 1 when something is unused.
+
+`clean` deletes the file of an unused widget when it declares nothing else public, with the imports of it and its folder once empty, removes an unused constant, or only its name and value when it shares a declaration such as `const int a = 1, b = 2;`, and renames a constant only its file reads, `gap` to `_gap`, with every use, unless the file already has a `_gap`. It asks first; `--dry-run` lists what it would change and `--yes` changes it without asking. It goes again until nothing is left, since a constant only a removed widget read is unused in turn. The views, the providers and the public members are changed by hand: whether a screen is still needed is a choice.
+
+These were rules once. A rule runs again only on the file that changed, so a widget built for the first time in a view, or a route opened for the first time in a provider, would stay reported on its own file in the editor until that file is opened again.
+
 ### Providers
 
 A provider and its state live in one file named after them. Twenty-three rules check it:
@@ -652,7 +679,7 @@ A provider and its state live in one file named after them. Twenty-three rules c
 | `state_types_in_provider_file` | An enum or a class of the app that a state uses, declared in its own file or below the state. It goes in the file of the provider, above the state, such as `AddTaskError` above `AddTaskState`. |
 | `log_messages_in_provider` | A group of log messages, a class annotated with `@LogMessages`, declared in a file that declares no provider: a view, a widget, a state in its own file, a helper. A view calls its provider, which decides what is worth a log entry, so the messages are declared where they are written, in the file of the provider, above its state. The message names the provider file of the folder, such as `tasks_provider.dart`. |
 | `log_messages_at_top` | A group of log messages in the file of a provider declared below the state or the provider, or a second group. A provider has one group, above its state, like `SettingsLogs` above `SettingsState`; the types it uses, such as an enum given as a reason, may come before it, and a provider whose state is declared elsewhere keeps it above the provider. The quick fix moves a group declared too low above the state; the messages of a second group go into the first one by hand. |
-| `unused_provider_member` | A public member of the provider, its state or `<State>Extension` that the views of the folder never read as `provider.<member>` or `provider.state.<member>`: make it private when only the provider uses it, or remove it. A private member, or one of the extension without a name, that the file never reads again: remove it. |
+| `unused_provider_member` | A private member of the provider, its state or their extensions, or a member of the extension without a name, that the file of the provider never reads again: remove it. A public member is what the view reads; one no view reads is listed by `fiber code unused` (see [Unused code](#unused-code)). |
 | `provider_parameter_name` | A parameter that holds a provider named other than `provider`, such as `(vm) => vm.state.count`. Every screen reads `provider.state...` and `provider.save(...)`. |
 | `simple_provider_state` | A state that holds more than its variables: a method or a getter, a value given to the constructor that is not `final` although nothing changes it, a value written in place that is `final`. A controller of Flutter created with the state stays `final`. A `List`, a `Set` or a `Map` that the provider changes in place stays `final`. |
 | `provider_state_extension` | An extension of the state above the provider, in another file than the provider, named other than `<State>Extension`, or a second one without a name. |
@@ -721,7 +748,6 @@ The widgets of `widgets/` follow the same idea with a little more room. They rec
 
 | Rule | What it reports |
 | --- | --- |
-| `unused_provider` | A provider that no `*_view.dart` file of `lib/` uses; a name in a comment or a string is not a use. Create it in its view, or remove it. |
 | `provider_builder_in_view` | A `ProviderBuilder` outside a `*_view.dart` file or its parts, such as in a widget of `widgets/`, also through a `typedef`, `.new(...)` or a tear-off. The view alone reads its provider, and gives each widget the values it shows and the callbacks it calls. |
 | `provider_outside_view` | A provider used in a file that is neither its own nor a `*_view.dart`, such as a tile reaching `context.read<TasksProvider>()`, also through a `typedef`. The view gives the tile values and callbacks instead. |
 | `view_naming` | A public widget of `counter_view.dart` not named `CounterView`, or a widget named `...View` in a file that does not end with `_view.dart`. A widget of a `widgets/` folder is a part of a screen, never a screen, so it may end with `View`, as a `TaskListView` built on `ListView`, and a `widgets/task_list_view.dart` file is not read as a view by any rule. |
@@ -745,11 +771,7 @@ The widgets of `widgets/` follow the same idea with a little more room. They rec
 | `navigation_in_widget` | A widget of `widgets/` that opens a screen through `context.navigator`, also kept in a variable or read in an extension of `BuildContext`. It takes a callback from its view, which calls a method of the provider that navigates. |
 | `one_widget_per_file` | A public declaration, other than the widget named after the file, in a file of `widgets/`: `widgets/task_list.dart` shares `TaskList` and nothing else. What helps build it stays in the file as long as it is private: a small widget such as `_EmptyTasks`, an extension, with or without a name, an enum, a mixin, a function, a `typedef` or a constant. The `State` of a `StatefulWidget` stays next to its widget. A second widget that other files build gets a file of its own. |
 | `widget_in_widgets_folder` | A widget of a feature, other than its view, outside the `widgets/` folder of that feature, such as `lib/src/features/tasks/task_tile.dart` instead of `lib/src/features/tasks/widgets/task_tile.dart`. Only `lib/src/features/` is read: the app of `main.dart` and the widgets `lib/src/common/` shares belong to no feature. |
-| `unused_route` | A view that no file of `lib/` opens: no `context.navigator.tasks.addTask()`, with or without `replace` or `reset`, and no `AppLocations.tasks.addTask` in a redirect. Nobody can reach the screen any more: open it from a provider, or remove the view and its provider. The view the app starts on, `@NavigatorView(isInitial: true)`, is never reported, and a route in a comment, a string or `lib/gen/app/routes.g.dart` is not a use. |
-| `unused_widget` | A public widget of a `widgets/` folder that no other file of `lib/` builds, names or exports. It is a piece of a screen that is on no screen any more: use it in a view or remove the file. A widget only its tests build is still reported, and a name in a comment or a string is not a use. |
 | `constants_at_top` | A top-level constant, or any top-level variable, declared below a class, an enum, an extension, a function or a `typedef` in a view, a widget of `widgets/` or a provider, their parts included. The constants a file is built on are read first, right after the imports. The quick fix moves every constant that is too low to the top, in the order they were written, with their comments and annotations. |
-| `unused_constant` | A public `const` or `final` top-level variable of a view, a widget of `widgets/` or a provider that nothing in `lib/` reads: not its file, not its parts, not another file. A file that exports it counts as a use; a use in a test, a comment or a string does not. The quick fix removes it, or only its name and value when it shares a declaration such as `const int a = 1, b = 2;`. A private constant nobody reads is already reported by Dart. |
-| `public_constant_used_locally` | A public `const` or `final` top-level variable of a view or a provider that only its own file, or its parts, reads. It is a detail of that file: `const double gap = 8;` becomes `const double _gap = 8;`, and the quick fix renames every use too. A use in another file of `lib/`, or an export of the file, keeps it public; a use in a test does not. A file of `widgets/` is left to `one_widget_per_file`, which already asks for its constants to be private. |
 
 ```dart
 // counter/counter_view.dart
@@ -798,8 +820,6 @@ final class IncrementButton extends StatelessWidget {
 ```
 
 A function that returns a widget, `build` or any `builder`, is a block with `return`: `widget_builder_block_body` reports `=>` there, and its quick fix, like `fiber fix`, writes the block. The `=>` stays for what only calls or reads, such as `select: (counter) => counter.state.count` or `onPressed: () => provider.save()`, and `prefer_arrow_body` no longer asks for `=>` on a body that returns a widget.
-
-`unused_provider` reads the views when the file of the provider is analyzed. `dart analyze` and `fiber test` always see every view; in the editor, a view changed since is seen the next time the provider is analyzed.
 
 ## Rules about provider
 
