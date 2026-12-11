@@ -25,9 +25,9 @@ Run it from the root of the project or from any folder inside it. It listens on 
 
 The design lives in `<name>.forge/` at the root of the project, such as `shop.forge/` for a project in `shop/`. Commit it with the project.
 
-`fiber create` makes it with the project, from the families you picked, writes the theme of each app as fiber forge writes it, each file starting with the notice of a generated file, then opens fiber forge when it runs in a terminal; `fiber create --families web .` adds the new family to it. The first change of the design then rewrites only the values it changes, never every file of the theme. A project without one gets it the first time you run `fiber forge`, or `fiber create --families web .`, imported from what its apps already hold: the theme of each app is read from its files in `lib/src/common/theme/`, those fiber forge wrote and those written by hand in the shape of a Fiber theme alike, so a value you added or changed in them, such as a size of your own, is in the design. The files are only read, never written, during the import. A value written in a way fiber forge does not read, such as one computed by a function of the app, keeps the standard value of the same name, or is left out when the standard theme has none; a file that is missing keeps the standard part, and the command lists each of them, by app, file and name, so you can set them again in fiber forge. A problem of the imported design, such as a name with a number in it, is kept as it is and listed: the site shows it, and fiber forge writes no theme file until it is fixed, so your files stay as they are meanwhile. The theme files fiber forge wrote import as the design they came from, so its first change rewrites only the values it changes. From then on, fiber forge owns `lib/src/common/theme/` of the apps: it writes those files from the design, and a change made in them by hand is overwritten at the next change of the design.
+`fiber create` makes it with the project, from the families you picked, writes the theme of each app as fiber forge writes it, each file starting with the notice of a generated file, then opens fiber forge when it runs in a terminal; `fiber create --families web .` adds the new family to it. The first change of the design then rewrites only the values it changes, never every file of the theme. A project without one gets it the first time you run `fiber forge`, or `fiber create --families web .`, imported from what its apps already hold: the theme of each app is read from its files in `lib/src/common/theme/`, those fiber forge wrote and those written by hand in the shape of a Fiber theme alike, so a value you added or changed in them, such as a size of your own, is in the design. The files are only read, never written, during the import. A value written in a way fiber forge does not read, such as one computed by a function of the app, keeps the standard value of the same name, or is left out when the standard theme has none; a file that is missing keeps the standard part, and the command lists each of them, by app, file and name, so you can set them again in fiber forge. A problem of the imported design, such as a name with a number in it, is kept as it is and listed: the site shows it, and fiber forge writes no theme file until it is fixed, so your files stay as they are meanwhile. The theme files fiber forge wrote import as the design they came from, so its first change rewrites only the values it changes. The strings of each app are read from its `strings.csv` exactly, as [Strings](/forge/strings) tells. From then on, fiber forge owns `lib/src/common/theme/` and `lib/src/common/strings/strings.csv` of the apps: it writes those files from the design, and a change made in them by hand is overwritten at the next change of the design.
 
-The folder holds the project in `project/`, one folder per module, such as `theme/` and `settings/`, each with its own version, the pictures of the design, such as the icon of each app, in `assets/`, and the [comments](/forge/comments) of the project in `comments/`, each signed with the `user.name` and the `user.email` git gives in the project: they go into the repository with the comments, like the author of a commit. The design is not kept as one readable file per part of the theme: each folder holds the changes made to it, every value an entry of its own, in binary logs that only grow, `.nodes/<epoch>.<n>.log`, and fiber forge reads the design from them. Edit the design in fiber forge, never in those files. Each clone of the project writes logs of its own, so git never sees two versions of one file: a clone, a copy of the folder, a worktree and a switch of branch each start a log of their own, by themselves, with no key or setting to keep.
+The folder holds the project in `project/`, one folder per module, such as `theme/`, `strings/` and `settings/`, each with its own version, the pictures of the design, such as the icon of each app, in `assets/`, and the [comments](/forge/comments) of the project in `comments/`, each signed with the `user.name` and the `user.email` git gives in the project: they go into the repository with the comments, like the author of a commit. The design is not kept as one readable file per part of the theme: each folder holds the changes made to it, every value an entry of its own, in binary logs that only grow, `.nodes/<epoch>.<n>.log`, and fiber forge reads the design from them. Edit the design in fiber forge, never in those files. Each clone of the project writes logs of its own, so git never sees two versions of one file: a clone, a copy of the folder, a worktree and a switch of branch each start a log of their own, by themselves, with no key or setting to keep.
 
 ```text
 shop.forge/
@@ -36,6 +36,10 @@ shop.forge/
     .assets/     .gitattributes, .gitignore
     .opaldb/local/
   theme/
+    .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
+    .assets/     .gitattributes, .gitignore
+    .opaldb/local/
+  strings/
     .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
     .assets/     .gitattributes, .gitignore
     .opaldb/local/
@@ -53,7 +57,7 @@ shop.forge/
     .opaldb/local/
 ```
 
-What belongs to one clone only, such as which log it writes and its locks, stays in `.opaldb/local/` of each folder, which holds a `.gitignore` that ignores the folder itself. Commit the whole `<name>.forge/` folder after fiber forge wrote it, as `git add shop.forge` does: the logs, and the `.gitignore` and `.gitattributes` files of `.nodes/` and `.assets/`, which mark the logs as binary and keep the files of a write in progress out of git. Nothing needs a line in the `.gitignore` of the project. A module added to fiber forge after the folder was made gets its folder, with its standard content or what it reads from the apps, as the settings read the name of each app, the next time you run `fiber forge`. That is how two branches merge:
+What belongs to one clone only, such as which log it writes and its locks, stays in `.opaldb/local/` of each folder, which holds a `.gitignore` that ignores the folder itself. Commit the whole `<name>.forge/` folder after fiber forge wrote it, as `git add shop.forge` does: the logs, and the `.gitignore` and `.gitattributes` files of `.nodes/` and `.assets/`, which mark the logs as binary and keep the files of a write in progress out of git. Nothing needs a line in the `.gitignore` of the project. A module added to fiber forge after the folder was made gets its folder, with its standard content or what it reads from the apps, as the settings read the name of each app and the strings the `strings.csv` of each app, the next time you run `fiber forge`. That is how two branches merge:
 
 - two people who change different values, even in the same part, both keep their change;
 - two people who change the same value end with the change made last.
@@ -62,21 +66,25 @@ What belongs to one clone only, such as which log it writes and its locks, stays
 
 A change waits a third of a second for the next one, so a slider dragged across ten values writes once. Then, for each app the change touches:
 
-1. the files of every module are written from the design, such as the theme files, each one only when its text changes, through a temporary file renamed in place, so a running app never reads half a file; then the values of the modules that changed are set in the files of the platforms of the app, such as its name in `AndroidManifest.xml`;
-2. the steps of the modules run, such as `dart run fiber_app:build`, which writes the widgets the app makes from its theme again, such as `Gap.medium`;
+1. the files of the modules the change touched are written from the design, such as the theme files or the `strings.csv`, each one only when its text changes, through a temporary file renamed in place, so a running app never reads half a file; then the values of the modules that changed are set in the files of the platforms of the app, such as its name in `AndroidManifest.xml`;
+2. the steps of those modules run, such as `dart run fiber_app:build`, which writes the widgets the app makes from its theme again, such as `Gap.medium`, or `dart run fiber_app:strings`, which writes the getters of its texts again; an edit of the strings never builds the widgets of the theme, and an edit of the theme never writes the strings;
 3. the page shows whether it went through, or why it failed.
 
-An app is never written twice at the same time: a change that comes while it is written makes one more write once it ends, however many changes came. The button that writes the apps again does the same for every app, at once.
+An app is never written twice at the same time: a change that comes while it is written makes one more write once it ends, however many changes came. The button that writes the apps again does the same for every app and every module, at once.
 
 The design also changes from outside: a `git pull`, a merge or another program that writes the folder. fiber forge reads the folder again, shows the new design, and writes the apps it touches.
 
 ### A change is checked first
 
-A change that gives the design a problem, such as a space named `size16` or a color that reads a color the theme lacks, is refused with the list of the problems, and nothing is written: the files always come from a design that compiles. A design that already has problems, as a merge of two branches can give, takes the changes that fix them one by one, and its apps are written again once it has none.
+A change that gives the design a problem, such as a space named `size16` or a color that reads a color the theme lacks, is refused with the list of the problems, and nothing is written: the files always come from a design that compiles. A design that already has problems, as a merge of two branches can give, takes the changes that fix them one by one, and its apps are written again once it has none. A notice, such as a string not translated into every language, never refuses a change: it shows what is left to do, and the apps are written.
 
 ### fiber theme clean
 
 `fiber theme clean` and `dart run fiber_app:theme_clean` refuse a project whose theme fiber forge writes, since forge would write the removed values again at the next change. `fiber theme unused` still lists them: remove them in fiber forge.
+
+### fiber strings clean
+
+`fiber strings clean` and `fiber strings common` refuse a project with a design the same way, since forge writes the `strings.csv` of its apps. `fiber strings unused` still lists the strings the apps never read, and `fiber strings` still generates the getters.
 
 ## The API
 
@@ -88,9 +96,9 @@ The routes of the project come first, then the same routes for each module under
 |---|---|
 | `GET /project` | the name, the families and the modules of the project, and the problems of the project itself |
 | `PUT /project/families` | the families of the project, `{"families": ["mobile", "web"]}`; each module follows, such as a theme for a new family |
-| `GET /design` | the whole design and its problems, `{"design": {...}, "problems": [...]}` |
+| `GET /design` | the whole design, its problems and its notices, `{"design": {...}, "problems": [...], "notices": [...]}` |
 | `PUT /design` | replaces the whole design, `{"design": {...}}` |
-| `GET /modules/<id>` | the content of a module and its problems, `{"module": "theme", "content": {...}, "problems": [...]}` |
+| `GET /modules/<id>` | the content of a module, its problems and its notices, `{"module": "theme", "content": {...}, "problems": [...], "notices": [...]}` |
 | `PUT /modules/<id>` | replaces the content of a module, `{"content": {...}}` |
 | `POST /modules/<id>/edits` | applies edits to the content of a module, in their order, as one change, `{"edits": [...]}` |
 | `GET /generation` | where the files of each app are: `idle`, `started`, `finished` or `failed` with its errors |
@@ -109,13 +117,13 @@ curl -X POST http://localhost:8686/_forge/api/modules/theme/edits \
   -d '{"edits": [{"kind": "write", "module": "theme", "path": ["mobile", "spacing", "gutter"], "value": {"name": "gutter", "value": 96}}]}'
 ```
 
-A change of a module answers its content and its problems. A refused change answers 422 with the problems it gives, each with its `scope` (`project` or `module`), its `module`, `code`, `location` and `message`, and what the module adds, such as the `family` and the `part` of a theme. A module or a place the design lacks answers 404, and a body that is not what the route reads answers 400.
+A change of a module answers its content, its problems and its notices, each notice with its `module`, `code`, `location` and `message`, and what the module adds, such as the `languages` a string lacks. A refused change answers 422 with the problems it gives, each with its `scope` (`project` or `module`), its `module`, `code`, `location` and `message`, and what the module adds, such as the `family` and the `part` of a theme. A module or a place the design lacks answers 404, and a body that is not what the route reads answers 400.
 
 The socket of `/events` sends the project, the content of each module, the state of each app and the comments as soon as it opens, then each event as `{"type": "event", "data": {...}}`, its `kind` first:
 
 ```json
-{"kind": "project", "name": "shop", "families": ["mobile"], "modules": [{"id": "theme", "label": "Theme"}, {"id": "settings", "label": "Settings"}], "problems": []}
-{"kind": "module", "module": "theme", "content": {"mobile": {...}}, "problems": []}
+{"kind": "project", "name": "shop", "families": ["mobile"], "modules": [{"id": "theme", "label": "Theme"}, {"id": "strings", "label": "Strings"}, {"id": "settings", "label": "Settings"}], "problems": []}
+{"kind": "module", "module": "theme", "content": {"mobile": {...}}, "problems": [], "notices": []}
 {"kind": "generation", "family": "mobile", "state": "finished", "errors": []}
 {"kind": "unreadable", "message": "..."}
 {"kind": "comments", "author": {"name": "writer-a", "email": "writer-a@example.com"}, "threads": [...]}

@@ -1,0 +1,151 @@
+---
+title: "Strings"
+description: "The strings of fiber forge: the texts of each app, by group, in every language, written into its strings.csv and its getters."
+---
+
+The strings of fiber forge are the texts each app shows, such as the title of a screen or the label of a button, in every language the app speaks. You keep them in groups, `common`, `auth` or `sign_up`, translate them side by side, and fiber forge writes the `strings.csv` of the app and the getters the app reads them by, such as `S.auth.signIn`.
+
+## Why
+
+A `strings.csv` edited by hand, or in a spreadsheet, is easy to break: a quote that never closes, a `;` in a text, two rows of one name, a language written `pt_BR` in one place and `pt-br` in another. Two people who translate at once edit the same file, and git merges the lines of a CSV badly. The strings of fiber forge check every name and every language as you type them, keep each string and each text apart, so that two people who translate two strings, or one string into two languages, both keep their work, and write a `strings.csv` the generator of [strings](/app/strings) always reads.
+
+## How
+
+### What each app has
+
+The strings follow the families of the project, like the theme: the mobile, the desktop and the web app each have their own languages, groups and strings, and a family added to the project gets the strings `fiber create` writes, `common.name` in English and French.
+
+| Part | What it is |
+|---|---|
+| languages | the codes of the languages, in the order of the columns of the CSV, such as `en`, `fr`, `pt-BR`; the first is the reference language |
+| groups | the groups, in their order, each a getter of `S`, such as `S.auth` |
+| strings | the strings of each group, in their order, each a getter of its group, such as `S.auth.signIn` |
+| texts | the text of a string in each language; a language with no text is not translated yet |
+
+The reference language is the first column of the CSV: the app shows its text, or the first text of the row, for a string not translated into the language of the device. Making another language the reference moves it first.
+
+### When the files are written
+
+fiber forge owns `lib/src/common/strings/strings.csv` of each app: it writes the whole file from the design, so a change made in it by hand is overwritten at the next change of the strings. Once it wrote the file, it runs `dart run fiber_app:strings lib/src/common/strings/strings.csv` in the app, which writes the getters again.
+
+The files are only written for what changed. An edit of the strings of the mobile app writes the `strings.csv` of the mobile app alone and generates its getters; an edit of the theme or of the settings writes no `strings.csv` and generates no getter, and an edit of the strings never writes the theme nor builds the widgets of the theme. The button of the site that writes every app writes everything.
+
+A `strings.csv` written by fiber forge holds a header, `group;id;` then the languages, then one row per string, in the order of the groups and of their strings, with `\n` at the end of each line. A text is written between double quotes when it holds a `;`, a line break or starts with a quote, a quote in it written twice: `"Hello; ""you"""`.
+
+### A project with strings already
+
+The first time fiber forge opens a project whose design has no strings, it reads the `strings.csv` of each app exactly: its languages, its groups, its strings, their texts and their order, a text left empty as not translated. Nothing is written then: the next write gives the same file, byte for byte, until you change the strings. A spreadsheet export reads too, with a byte order mark, `\r\n` line ends or rows of one group apart, which then come together under the first.
+
+An app without a `strings.csv`, or whose file breaks a rule of the generator, such as a quote that never closes, starts from the strings `fiber create` writes; when it makes the design, `fiber forge` lists it, with the line of a broken file. Set the strings in fiber forge, or fix the file and remove `<name>.forge/strings/` before the next run, which reads every `strings.csv` again.
+
+### The commands of the strings
+
+`fiber strings clean` and `fiber strings common` change the `strings.csv` of the apps, which fiber forge would write again at the next change of the design: in a project with a design, they stop before running anything, and say so. Remove or move the strings in fiber forge. `fiber strings unused` still lists the strings the code never reads, and `fiber strings` still generates the getters.
+
+### The rules
+
+A change of the strings that breaks one of these rules is refused with its problem, and nothing is written. They are the rules of the generator, checked before the file is written:
+
+| Code | When |
+|---|---|
+| `noLanguage` | the app has no language |
+| `invalidLanguage` | a language is not a code a Flutter `Locale` holds, such as `en`, `pt-BR` or `zh-Hant` |
+| `duplicateLanguage` | a language is listed twice, maybe written otherwise, such as `pt_BR` and `pt-br` |
+| `emptyName`, `invalidName` | a group or a string has no name, or one that cannot name a getter: letters, digits and `_`, starting with a letter, and no word of Dart |
+| `nameTakenByS` | a group would be a field of `S` that `S` already has or reads, such as `current`, `of` or `int` |
+| `duplicateGroup`, `duplicateKey` | two groups, or two strings of a group, have one name, maybe written otherwise, such as `sign_in` and `signIn` |
+| `unknownLanguage` | a string has a text in a language the app does not have |
+| `missingFamily`, `extraFamily`, `duplicateFamily` | the strings do not follow the families of the project |
+
+### The notices
+
+Some things deserve a look without stopping the apps: a notice says so, beside the value, and fiber forge writes the files anyway.
+
+| Code | When |
+|---|---|
+| `untranslated` | a string has no text in some languages, listed in `languages`; the app shows its text in the first language that has one |
+| `emptyGroup` | a group has no string yet; a `strings.csv` holds a group through its strings only, so the app sees it once it has one |
+
+### Shared through git
+
+The strings are kept in `<name>.forge/strings/`, one file per language, per group and per string of each app, each text a value of its own. Two people who add two strings, in one group or two, both keep them, each in its place; two people who translate one string into two languages both keep both texts. A string renamed or moved to another group keeps its file, so a translation made meanwhile on another clone lands on it.
+
+### The API
+
+The strings are a module: `GET /modules/strings`, `PUT /modules/strings` and `POST /modules/strings/edits` read and change them as any module, as [fiber forge](/forge/forge-command) shows, and each answer holds the `notices` of the strings beside their `problems`. Their JSON holds the strings of each family under its name:
+
+```json
+{
+  "mobile": {
+    "family": "mobile",
+    "languages": [{"name": "en"}, {"name": "fr"}],
+    "groups": [
+      {"name": "common", "keys": [{"name": "name", "texts": {"en": "Shop", "fr": "Boutique"}}]},
+      {"name": "auth", "keys": [{"name": "sign_in", "texts": {"en": "Sign in"}}]}
+    ]
+  }
+}
+```
+
+A notice is sent as a problem is, with what the strings add:
+
+```json
+{"module": "strings", "code": "untranslated", "location": "auth.sign_in", "message": "mobile, auth.sign_in: the string is not translated into every language: …", "family": "mobile", "group": "auth", "key": "sign_in", "languages": ["fr"]}
+```
+
+`stringsModule` gives the edits of every change, each undone by the edits of the document:
+
+| Edits | What they do |
+|---|---|
+| `addGroupEdits`, `renameGroupEdits`, `removeGroupEdits`, `moveGroupEdits` | add a group, at an index or last; rename it with its strings; remove it with its strings; move it |
+| `addKeyEdits`, `renameKeyEdits`, `removeKeyEdits`, `moveKeyEdits` | add a string with its texts; rename it with its texts; remove it; move it in its group, or to another group with `into` |
+| `translationEdits` | set the text of a string in a language; an empty text leaves it not translated |
+| `addLanguageEdits`, `removeLanguageEdits`, `moveLanguageEdits`, `referenceLanguageEdits` | add a language, written as a `Locale` reads it, such as `pt-BR` for `pt_br`; remove it with its texts; move its column; make it the first |
+
+The names follow the generator, so the site can check one as it is typed: `groupNameProblemOf`, `keyNameProblemOf` and `languageProblemOf` give the code of the problem a name would have, or null.
+
+## Example
+
+A page that adds a string to the group `auth` of the mobile app, then translates it, with `fiber_forge_client`:
+
+```dart
+final strings = document.design!.stringsOf(DesignFamily.mobile)!;
+document.edit(
+  stringsModule.addKeyEdits(
+    strings: strings,
+    group: 'auth',
+    key: 'forgot_password',
+    texts: const <TranslatedText>[TranslatedText(language: 'en', text: 'Forgot your password?')],
+  ),
+);
+document.edit(
+  stringsModule.translationEdits(
+    family: DesignFamily.mobile,
+    group: 'auth',
+    key: 'forgot_password',
+    language: 'fr',
+    text: 'Mot de passe oublié ?',
+  ),
+);
+```
+
+The panel filters the strings as you type, by group, name or text, whatever the case and the accents, and shows what is left to translate:
+
+```dart
+final found = StringsSearch('mot de passe').groupsOf(strings);
+final untranslated = document.noticesOf('strings');
+```
+
+## FAQ
+
+### fiber forge writes the strings of this project from shop.forge
+
+`fiber strings clean` or `fiber strings common` ran in a project with a design: fiber forge would write the removed rows again at the next change. Remove or move the strings in fiber forge; `fiber strings unused` lists those the apps never read.
+
+### Can a text hold a placeholder, such as {name}?
+
+The generator writes each text as it is, so `{name}` stays in the text the app shows. Keep the parts apart, such as `greeting` and the name, and join them in the app.
+
+### Why does the CSV no longer show a group I added?
+
+A `strings.csv` holds a group through its strings only, so a group with no string yet is not in the file, and a notice says so. Add a string to it.

@@ -75,6 +75,13 @@ The first row is always `group;id`, then one column per language. Each next
 row is one string. The group becomes a field of `S`, the id a getter of that
 group.
 
+In a project with a design of [fiber forge](/forge/strings), `<name>.forge/`,
+fiber forge owns this file: you edit the strings in its Strings tab, and it
+writes the whole CSV and runs `fiber_app:strings` at each change, so a change
+made in the file by hand is overwritten. `fiber strings clean` and
+`fiber strings common` then refuse to run, since forge would write the
+removed rows again; `fiber strings unused` still lists the unused strings.
+
 ### Generating `S`
 
 From the root of the app:
@@ -263,7 +270,8 @@ dart run fiber_app:strings_clean lib/src/common/strings/strings.csv --yes      #
 
 `clean` removes the rows of the unused strings from the CSV, keeping every
 other character of the file as it was, then writes `lib/gen/app/strings.g.dart`
-again. When `--dry-run` and `--yes` are both given, the dry run wins.
+again. When `--dry-run` and `--yes` are both given, the dry run wins. In a
+project whose strings fiber forge writes, remove them in fiber forge instead.
 
 ### Moving repeated texts to `common`
 
