@@ -1,6 +1,6 @@
 ---
 title: "The site of fiber forge"
-description: "The page fiber forge opens in the browser: a menu of the apps, the editors of every part of the theme, a live preview drawn by the widgets of Fiber, undo, and the state of each app."
+description: "The page fiber forge opens in the browser: a rail of the modules and the settings, the apps, the editors of every part of the theme, a live preview drawn by the widgets of Fiber, undo, and the state of each app."
 ---
 
 `fiber forge` opens a page on `http://localhost:<port>/_forge/`. It shows the design of the project, one app at a time, and writes each change into the design folder and into the apps at once. The page is a Flutter web app that ships with the command, so it needs nothing installed and works offline.
@@ -15,7 +15,7 @@ A theme is easier to design when you see it: a color next to its contrast, a fon
 fiber forge
 ```
 
-The page opens in the browser. Pick the app in the menu of the header and a section in the left panel. The canvas in the middle draws the section; click a value on it, or in the list of the inspector on the right, to edit it.
+The page opens in the browser. Pick a module in the rail on the far left, then the app and a section in the panel beside it. The canvas in the middle draws the section; click a value on it, or in the list of the inspector on the right, to edit it.
 
 The keys below are those of a Mac; elsewhere, `Ctrl` replaces `⌘`.
 
@@ -24,7 +24,7 @@ The keys below are those of a Mac; elsewhere, `Ctrl` replaces `⌘`.
 | `⌘ K` | Opens the command palette, to go to a section or a value by its name, such as `colors.text.primary` |
 | `⌘ Z` | Undoes the last change |
 | `⇧ ⌘ Z` | Makes it again |
-| `⌘ \` | Hides the two panels, or shows them again |
+| `⌘ \` | Hides the two panels into two small bars, or shows them again |
 | `⌘ +`, `⌘ -` | Zooms the canvas in, out |
 | `⇧ 0`, `⇧ 1`, `⇧ 2` | Zooms the canvas to 100%, to fit everything, to fit the selection |
 | `Esc` | Gives up the comment written, closes the thread open, puts the comment tool down, or clears the selection, the first that applies |
@@ -37,15 +37,23 @@ The keys below are those of a Mac; elsewhere, `Ctrl` replaces `⌘`.
 
 ## How
 
-### The header
+### The panels
 
-From left to right: the name of the project, the button that hides the left panel, the menu of the apps (mobile, desktop, web), which does not open for a project with a single app, `Saving` while a change waits for the command, undo and redo, the zoom of the canvas, whose menu opens on a field to type a zoom in, then zooms in, out, to fit, to the selection or to 50%, 100% or 200%, checks the zoom shown, and shows or hides the dot grid, the chip of the app (not written yet, writing, written, or not written, whose errors show on hover), `Regenerate`, which writes every app again, the palette, the light or dark mode of the page itself, and the button that hides the inspector. A small message over the toolbar of the canvas confirms an undo, a redo, a regeneration, a copy, a removal or a zoom made from the keyboard, such as "Zoomed to 100%"; it shows at once, goes after three seconds, and the next one takes its place.
+The page is laid out as a design tool: a panel on the left, the canvas in the middle, a panel on the right.
+
+On top of the left panel stands the block of the project: the logo of fiber forge over the rail, the name of the project, and under it the app open and its state (not written yet, writing, written, or not written, whose errors show on hover), or `Saving` while a change waits for the command. A click on the name opens the menu of the page: the palette, `Regenerate`, the light or dark mode of the page itself, and hiding the panels. The button at the right hides the two panels. The left panel is never narrower than this block, so the name of the project is never cut: a long name makes the panel wider, and widening the panel widens the block with it.
+
+Under the block, the rail on the far left has a tab for each module of the design, the theme today, then, under a short line, the pages, such as Settings. A module opens the panel of its sections beside the rail: the apps of the project (mobile, desktop, web), one row each, then the sections of the module, with the count of the problems of each, and a search that opens the palette. A page, such as Settings, takes the place of the canvas and of the inspector, with a tab for each app the project has.
+
+The right panel has a bar on top: undo and redo on the left, the palette and `Regenerate`, which writes every app again, on the right. Under it, the tabs Design and Comments, and the zoom of the canvas, whose menu opens on a field to type a zoom in, then zooms in, out, to fit, to the selection or to 50%, 100% or 200%, checks the zoom shown, and shows or hides the dot grid. Design is the inspector of the section; Comments, the panel of the [comments](/forge/comments). A small message over the toolbar of the canvas confirms an undo, a redo, a regeneration, a copy, a removal or a zoom made from the keyboard, such as "Zoomed to 100%"; it shows at once, goes after three seconds, and the next one takes its place. An alert, such as a change the command refused, floats over the top of the canvas between the panels.
+
+While the panels are hidden, the left one leaves a small bar in the top-left corner, with the name of the project and the button that shows the panels again, and the right one a bar in the top-right corner with the zoom, the palette and `Regenerate`; with a value selected, the right panel floats over the canvas instead, as a card, so the value can still be edited.
 
 ### The canvas
 
 The canvas has no edge: the wheel or two fingers on a trackpad move it in both directions, Shift turns the wheel sideways, Space and a drag, or a drag with the middle button move it too, while a drag with the mouse draws a rectangle that selects, and a pinch, or the wheel with `⌘` or `Ctrl` held, zooms around the pointer. The section can never be lost: a move always keeps part of it in view. The toolbar at the bottom takes the move tool (`V`) or the comment tool (`C`), shows the previews in the light or the dark mode, and zooms to fit.
 
-The two panels stand over the canvas. Drag the inner edge of a panel to resize it, double-click the edge to give it its first width back; the page keeps the widths in the browser. Hiding or resizing a panel never moves the canvas, and a zoom to fit frames the section between them.
+The two panels stand over the canvas. Drag the inner edge of a panel to resize it, never narrower than its first width, double-click the edge to give it its first width back; the page keeps the widths in the browser. Hiding or resizing a panel never moves the canvas, and a zoom to fit frames the section between them.
 
 ### The selection
 
@@ -53,7 +61,7 @@ Each preview is a board, titled with its mode, such as Light and Dark, over its 
 
 Every value a preview draws is selectable: a color, a text style, a spacing, a radius, a shadow, a size, a duration, an easing, an insets, a transition, a value of the interaction. A value under the pointer, or under its row in the inspector, is outlined; a click selects it, in both modes at once for a color, with handles, a badge of its name and its value, such as `action.link · #1E88E5`, which follows the value while it is edited, and buttons that copy its name and duplicate it; a double-click renames it; Shift and a click adds another; a click on the empty canvas or `Esc` clears the selection. A value selected from elsewhere, a row of the inspector, the palette, a menu, a copy or an undo, glides into view between the panels when it is out of view or cut by their edge; the canvas zooms out only when the value is larger than the space between them, and stays still when the value is already in view.
 
-The inspector follows the selection. With nothing selected, it lists the values of the section, one dense row each with its value, and a button that adds one; a click on a row selects the value, as a click on the canvas does. With a value selected, it shows that value alone, with its editors, and an arrow back to the list.
+The inspector follows the selection. With nothing selected, it shows the name of the section, what it holds, and its values, one dense row each with its value, a lock on a value Fiber asks for, and a `+` that adds one; a click on a row selects the value, as a click on the canvas does. With a value selected, it shows that value alone: a header with an arrow back to the list, its name and the buttons that move and remove it, then its sections, its name and its value, in dense fields of two columns. A field shows its border under the pointer and the accent color with its value selected while it has the cursor; Enter or leaving the field sends the value, `Esc` puts it back. A drag across the small icon or letter before a number changes it, as on a slider.
 
 A right-click on a value, on the canvas or in the list, opens its menu: rename it, duplicate it, copy its name or its value, move it up or down, or delete it. A value Fiber asks for cannot be renamed or deleted.
 
@@ -67,12 +75,13 @@ The [comments](/forge/comments) are pinned over the canvas of every section, wha
 
 A pin keeps its size whatever the zoom and shows the initial of who started the thread, on a color drawn from their email, and the count of the replies. Under the pointer it shows the first comment; a click opens the thread beside it, with or without the tool, to reply, edit or delete a comment of yours, delete the thread or resolve it; a drag moves it. A resolved thread leaves the canvas once closed. `⇧C` shows or hides the pins.
 
-While the tool is in use, the panel of the comments takes the place of the inspector: the open threads of the section, newest first; its filter shows the resolved ones too, or those of every section. A click on a thread goes to its section and its app, brings its pin into view and opens it.
+While the tool is in use, the tab Comments of the right panel takes the place of the inspector: the open threads of the section, newest first; its filter shows the resolved ones too, or those of every section. A click on a thread goes to its section and its app, brings its pin into view and opens it.
 
 The comments are signed with the name and the email git gives in the project, and written with them into the repository. When git gives either none, the comments stay readable, and the page says how to set them in place of the field of a comment.
 
+### The theme
 
-The left panel lists the modules of the design, the theme today, and under each its sections, with the count of the problems of each. The theme has:
+The tab Theme of the rail lists the sections of the theme:
 
 | Section | Edits | Preview |
 |---|---|---|
@@ -110,10 +119,14 @@ The previews read the theme of the app open, in the light or the dark mode the t
 
 The command stopped, or its terminal was closed. Run `fiber forge` again: the page reconnects by itself, and `Try again` reads the design again.
 
-### The chip says the app was not written
+### The line under the name of the project says the app was not written
 
-The design is fine, but writing the app failed, such as a build of `fiber_app` that stopped. Hover the chip, or read the alert, for the errors; fix the app, then press `Regenerate`.
+The design is fine, but writing the app failed, such as a build of `fiber_app` that stopped. Hover the line, or read the alert, for the errors; fix the app, then press `Regenerate`.
 
 ### The page shows a page that says the site is not built
 
 The command runs from a copy of Fiber whose site was not compiled. The API works; build the site with `bash fiber/forge/site/build.sh` in the Fiber repository.
+
+### The Settings tab shows no fields
+
+The page of the settings lists the apps of the project, one tab each; the fields of the [settings](/forge/settings) of each app come next. Until then, the settings are changed by the routes of the command.
