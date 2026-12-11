@@ -264,6 +264,10 @@
         {
           "title": "Design model",
           "href": "/forge/design-model"
+        },
+        {
+          "title": "Extending forge",
+          "href": "/forge/extending-forge"
         }
       ]
     },
