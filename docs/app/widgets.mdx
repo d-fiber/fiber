@@ -22,6 +22,8 @@ Column(
 );
 ```
 
+The primitives a user taps follow the family of the app for the mouse cursor: on desktop and the web, the pointer becomes a hand over a link and over a text that opens, and stays the arrow of the system over a disabled link, as a computer and a browser show over a disabled button; on mobile, where a finger hovers nothing, they add no cursor at all.
+
 ## Why the widgets are generated
 
 A design system written by hand lists its styles twice: once in the theme, once as the constructors of its text, and the two drift apart. Here the theme is the only list. Each style of `Fonts` becomes a constructor of `Text`, of `RichText` and of `LinkText`, each space of `Spacing` a constructor of `Gap` and of `Separator`, with the same name:
@@ -120,7 +122,7 @@ Text.body1(store.description, readMore: FiberReadMore.fade(more: S.common.readMo
 Text.body1(store.description, readMore: FiberReadMore.inline(more: S.common.readMore, less: S.common.readLess));
 ```
 
-A text that fits shows as it is, with no button. `FiberReadMore.fade` takes an `alignment` for its button and a `button` that replaces its words by a widget of the app.
+A text that fits shows as it is, with no button. On desktop and the web, the pointer becomes a hand over a text that opens and over its words. `FiberReadMore.fade` takes an `alignment` for its button and a `button` that replaces its words by a widget of the app.
 
 ## RichText
 
@@ -152,8 +154,8 @@ A piece takes:
 | `style` | Another style of the theme for this piece, such as `Theme.fonts.body1Strong`, the style of the line by default. |
 | `color` | Its own color, over the one of the line. |
 | `icon` and `iconPosition` | An icon of `FiberIcons` such as `FiberIcons.arrowRight`, drawn with the glyph of the system, at 0.7 of the size of its font, `FiberRichTextIconPosition.left` of the text by default, or `.right`. |
-| `onTap` | Makes the piece a link: a tap runs it, after a brief vibration, and the pointer becomes a hand over it. |
-| `isEnabled` | `false` keeps a tap from running `onTap`, and draws a link with no color of its own at half opacity. |
+| `onTap` | Makes the piece a link: a tap runs it, after a brief vibration, and on desktop and the web the pointer becomes a hand over it. |
+| `isEnabled` | `false` keeps a tap from running `onTap`, draws a link with no color of its own at half opacity, and on desktop and the web keeps the arrow of the system over it. |
 | `isHapticFeedbackOn` | `false` taps with no vibration. |
 
 ```dart
@@ -168,7 +170,7 @@ RichText.body1(
 
 ## LinkText
 
-`LinkText` is a text that runs `onTap` on a tap, after a brief vibration, in `Theme.colors.action.link` unless `color` says otherwise, with the same fallback on `Theme.colors.action.primary` as `RichText`. Over a mouse, the pointer becomes a hand:
+`LinkText` is a text that runs `onTap` on a tap, after a brief vibration, in `Theme.colors.action.link` unless `color` says otherwise, with the same fallback on `Theme.colors.action.primary` as `RichText`. On desktop and the web, the pointer becomes a hand over it:
 
 ```dart
 LinkText.body2(S.login.forgotPassword, onTap: () => context.navigator.forgotPassword());
@@ -176,7 +178,7 @@ LinkText.caption1(S.login.help, onTap: openHelp, decoration: TextDecoration.unde
 LinkText.body2(S.login.resend, onTap: provider.onResend, isEnabled: provider.state.canResend);
 ```
 
-A disabled link, `isEnabled: false`, is drawn at half opacity and ignores taps; `isHapticFeedbackOn: false` taps with no vibration. What a tap does is up to the screen, usually a route of its navigator: a link opens nothing by itself, neither a screen nor a web page.
+A disabled link, `isEnabled: false`, is drawn at half opacity and ignores taps, under the arrow of the system on desktop and the web; `isHapticFeedbackOn: false` taps with no vibration. What a tap does is up to the screen, usually a route of its navigator: a link opens nothing by itself, neither a screen nor a web page.
 
 ## Gap
 
