@@ -35,7 +35,6 @@ import 'package:services/services.dart';
 import 'package:services/testing.dart' show Analytika, Log, ScreenArrival, TapInteraction;
 import 'package:web_app/gen/app/strings.g.dart';
 import 'package:web_app/src/common/theme/theme.dart';
-import 'package:web_app/src/common/widgets/page_body.dart';
 import 'package:web_app/src/features/tasks/tasks/widgets/total_tile.dart';
 
 import 'support/app_harness.dart';
@@ -158,7 +157,7 @@ void main() {
 
     await startApp(tester);
 
-    expect(tester.getSize(find.byType(TotalTile)).width, PageBody.width);
+    expect(tester.getSize(find.byType(TotalTile)).width, Theme.sizes.content);
     expect(tester.getCenter(find.byType(TotalTile)).dx, 960);
   });
 

@@ -29,7 +29,6 @@
 
 import 'package:desktop_app/gen/app/strings.g.dart';
 import 'package:desktop_app/src/common/theme/theme.dart';
-import 'package:desktop_app/src/common/widgets/page_body.dart';
 import 'package:desktop_app/src/features/tasks/tasks/widgets/total_tile.dart';
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
@@ -158,7 +157,7 @@ void main() {
 
     await startApp(tester);
 
-    expect(tester.getSize(find.byType(TotalTile)).width, PageBody.width);
+    expect(tester.getSize(find.byType(TotalTile)).width, Theme.sizes.content);
     expect(tester.getCenter(find.byType(TotalTile)).dx, 960);
   });
 

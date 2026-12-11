@@ -37,6 +37,8 @@ final class Sizes extends FiberSizes {
   ControlSizes get control => const ControlSizes();
 
   AvatarSizes get avatar => const AvatarSizes();
+
+  double get content => 840;
 }
 
 final class IconSizes extends FiberIconSizes {

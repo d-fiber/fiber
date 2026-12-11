@@ -29,8 +29,9 @@
 
 import 'package:fiber_app/fiber_app.dart';
 
+import '../theme/theme.dart';
+
 final class PageBody extends StatelessWidget {
-  static const double width = 720;
   final Widget child;
 
   const PageBody({required this.child, super.key});
@@ -39,7 +40,7 @@ final class PageBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return Align(
       alignment: Alignment.topCenter,
-      child: SizedBox(width: width, child: child),
+      child: SizedBox(width: Theme.sizes.content, child: child),
     );
   }
 }

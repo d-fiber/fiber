@@ -504,6 +504,20 @@ SizedBox(height: Theme.sizes.control.medium, child: button);
 
 Add a group of your own as another getter of `Sizes` and its class, such as `BadgeSizes get badge => const BadgeSizes();`.
 
+A size that belongs to no group is a `double` of `Sizes` itself, next to the groups. The desktop and web examples hold the content of a page to a width of their own this way, 720 on a computer and 840 in a browser, so a wide window centers the list instead of stretching it:
+
+```dart
+final class Sizes extends FiberSizes {
+  const Sizes();
+
+  IconSizes get icon => const IconSizes();
+
+  double get content => 720;
+}
+
+SizedBox(width: Theme.sizes.content, child: child);
+```
+
 ### Easings
 
 The curves of the animations of the app, each a `Curve`, written as a `Cubic` of four numbers so the curve is plain to read and to change: `standard` for a move on the screen, `enter` for what comes in, `exit` for what goes out, and `emphasized` for a move the user should notice. Fiber reads none of them. `fiber create` writes the curves the guidelines of the family give:
