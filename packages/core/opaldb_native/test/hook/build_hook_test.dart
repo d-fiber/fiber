@@ -310,35 +310,41 @@ void main() {
       });
     }
 
-    test('builds the library from its sources when asked to', () async {
-      final target = EngineTarget(
-        os: OS.current,
-        architecture: Architecture.current,
-      );
-      await testCodeBuildHook(
-        mainMethod: build_hook.main,
-        userDefines: PackageUserDefines(
-          workspacePubspec: PackageUserDefinesSource(
-            defines: {'source_build': true},
-            basePath: packageRoot,
-          ),
-        ),
-        check: (input, output) {
-          final asset = output.assets.code.single;
-          expect(
-            asset.file,
-            input.outputDirectoryShared.resolve(
-              'cargo/${target.rustTriple}/release/${target.libraryFileName}',
+    test(
+      'builds the library from its sources when asked to',
+      () async {
+        final target = EngineTarget(
+          os: OS.current,
+          architecture: Architecture.current,
+        );
+        await testCodeBuildHook(
+          mainMethod: build_hook.main,
+          userDefines: PackageUserDefines(
+            workspacePubspec: PackageUserDefinesSource(
+              defines: {'source_build': true},
+              basePath: packageRoot,
             ),
-          );
-          expect(File.fromUri(asset.file!).existsSync(), isTrue);
-          expect(
-            output.dependencies,
-            contains(packageRoot.resolve('native/ffi/src/lib.rs')),
-          );
-        },
-      );
-    });
+          ),
+          check: (input, output) {
+            final asset = output.assets.code.single;
+            expect(
+              asset.file,
+              input.outputDirectoryShared.resolve(
+                'cargo/${target.rustTriple}/release/${target.libraryFileName}',
+              ),
+            );
+            expect(File.fromUri(asset.file!).existsSync(), isTrue);
+            expect(
+              output.dependencies,
+              contains(packageRoot.resolve('native/ffi/src/lib.rs')),
+            );
+          },
+        );
+      },
+      skip: findCargo(Platform.environment) == null
+          ? 'cargo is not installed here'
+          : false,
+    );
   });
 
   for (final checked in [
