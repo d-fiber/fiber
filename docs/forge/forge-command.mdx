@@ -27,7 +27,7 @@ The design lives in `<name>.forge/` at the root of the project, such as `shop.fo
 
 `fiber create` makes it with the project, from the families you picked, writes the theme of each app as fiber forge writes it, each file starting with the notice of a generated file, then opens fiber forge when it runs in a terminal; `fiber create --families web .` adds the new family to it. The first change of the design then rewrites only the values it changes, never every file of the theme. A project without one gets it the first time you run `fiber forge`, from the standard content of each module, such as the theme `fiber create` writes for each of its apps, and the command says so. It does not read the theme files the apps already hold: a value you added or changed in them by hand, such as a size of your own, is gone at the first change of the design. Add those values in fiber forge first, or commit the design folder of the project with them, as the `example/` of the repository does with `example.forge`. From then on, fiber forge owns `lib/src/common/theme/` of the apps: it writes those files from the design, and a change made in them by hand is overwritten at the next change of the design.
 
-The folder holds the project in `project/` and one folder per module, such as `theme/`, each with its own version. The design is not kept as one readable file per part of the theme: each folder holds the changes made to it, every value an entry of its own, in binary logs that only grow, `.nodes/<epoch>.<n>.log`, and fiber forge reads the design from them. Edit the design in fiber forge, never in those files. Each clone of the project writes logs of its own, so git never sees two versions of one file: a clone, a copy of the folder, a worktree and a switch of branch each start a log of their own, by themselves, with no key or setting to keep.
+The folder holds the project in `project/`, one folder per module, such as `theme/`, each with its own version, and the [comments](/forge/comments) of the project in `comments/`. The design is not kept as one readable file per part of the theme: each folder holds the changes made to it, every value an entry of its own, in binary logs that only grow, `.nodes/<epoch>.<n>.log`, and fiber forge reads the design from them. Edit the design in fiber forge, never in those files. Each clone of the project writes logs of its own, so git never sees two versions of one file: a clone, a copy of the folder, a worktree and a switch of branch each start a log of their own, by themselves, with no key or setting to keep.
 
 ```text
 shop.forge/
@@ -36,6 +36,10 @@ shop.forge/
     .assets/     .gitattributes, .gitignore
     .opaldb/local/
   theme/
+    .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
+    .assets/     .gitattributes, .gitignore
+    .opaldb/local/
+  comments/
     .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
     .assets/     .gitattributes, .gitignore
     .opaldb/local/
@@ -83,7 +87,9 @@ The routes of the project come first, then the same routes for each module under
 | `POST /modules/<id>/edits` | applies edits to the content of a module, in their order, as one change, `{"edits": [...]}` |
 | `GET /generation` | where the files of each app are: `idle`, `started`, `finished` or `failed` with its errors |
 | `POST /regenerate` | writes the files of every app now, answered 202 at once |
-| `GET /events` | a WebSocket of each change of the design and of each step of a write |
+| `GET /comments` | the comments and the author git gives, `?section=`, `?family=` and `?isResolved=` keeping only some threads |
+| `POST /comments/changes` | applies changes to the comments as one change, `{"changes": [...]}`; see [Comments](/forge/comments) |
+| `GET /events` | a WebSocket of each change of the design, of each step of a write and of the comments |
 
 The design and the content of each module are written as the [design model](/forge/design-model) writes them in JSON. An edit names a place by a path of keys and names from the root of the content: `write` sets it, or replaces the entry of that name in a list, or adds it at the end; `remove` removes it; `move` moves an entry of a list to `index`:
 
@@ -95,13 +101,14 @@ curl -X POST http://localhost:8686/_forge/api/modules/theme/edits \
 
 A change of a module answers its content and its problems. A refused change answers 422 with the problems it gives, each with its `scope` (`project` or `module`), its `module`, `code`, `location` and `message`, and what the module adds, such as the `family` and the `part` of a theme. A module or a place the design lacks answers 404, and a body that is not what the route reads answers 400.
 
-The socket of `/events` sends the project, the content of each module and the state of each app as soon as it opens, then each event as `{"type": "event", "data": {...}}`, its `kind` first:
+The socket of `/events` sends the project, the content of each module, the state of each app and the comments as soon as it opens, then each event as `{"type": "event", "data": {...}}`, its `kind` first:
 
 ```json
 {"kind": "project", "name": "shop", "families": ["mobile"], "modules": [{"id": "theme", "label": "Theme"}], "problems": []}
 {"kind": "module", "module": "theme", "content": {"mobile": {...}}, "problems": []}
 {"kind": "generation", "family": "mobile", "state": "finished", "errors": []}
 {"kind": "unreadable", "message": "..."}
+{"kind": "comments", "author": "writer-a", "threads": [...]}
 ```
 
 ## The site

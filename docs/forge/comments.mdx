@@ -1,0 +1,143 @@
+---
+title: "Comments"
+description: "The comments of fiber forge: threads pinned on the canvas, kept in the project beside the design and shared through git."
+---
+
+A comment of fiber forge is pinned where it was dropped on the canvas of a section, such as on the color `action.primary` of the mobile theme, and starts a thread that others reply to, then resolve. The comments are kept in the project, in `<name>.forge/comments/`, and go to git with the design, so a team reads them where it reads the code.
+
+## Why
+
+A remark on a value belongs next to the value, not in a chat that forgets where it was. Keeping the comments in the design folder gives them the history and the branches of the project: a comment made on a branch comes with the branch, and two people who comment on two branches keep both comments once they merge.
+
+A comment is not part of the design: it writes no file of the apps, a change of a comment never writes them again, and a design with problems takes comments all the same.
+
+## How
+
+### A thread and its anchor
+
+A thread is its first comment, its replies, oldest first, and whether it is resolved, with who resolved it and when. Each comment has its author, its text, when it was written and when its text last changed.
+
+The anchor says where the thread is pinned: the id of the section, such as `theme/colors`, the family whose canvas it was dropped on, and the point of that canvas, in logical pixels at a zoom of 1. The site multiplies the point by its zoom and adds its pan, so the pin stays at its place whatever the view. A thread dropped on a value of the canvas also names the value, by the id the canvas selects it with, and where the pin is from the top left corner of the value: the pin then follows the value when it moves, and falls back to the point while the canvas does not show the value, such as once it was removed.
+
+```json
+{
+  "kind": "item",
+  "section": "theme/colors",
+  "family": "mobile",
+  "point": {"x": 132.0, "y": 52.0},
+  "item": "action.primary",
+  "offset": {"x": 12.0, "y": 4.0}
+}
+```
+
+A thread dropped on an empty place is `"kind": "canvas"`, with no `item` and no `offset`. A section that is the same for every family has `"family": null`.
+
+### The author
+
+`fiber forge` signs each comment with the `user.name` git gives in the project, read once when it starts; the name stays on the machine, between the command and its page. A change can name another author, which the page does once you give it a name. When git gives no name and the change names none, the change is refused until it does.
+
+Only the author of a comment edits or removes it; anyone replies to a thread, resolves it, opens it again or moves it. The author is a name, not an account: the check keeps a person from changing the comment of another by mistake, nothing more.
+
+### Ids and merges
+
+The page draws the id of each thread and each reply at random, 24 characters of `0-9a-f`, so a comment shows at once with the id it keeps, and two people who comment at the same time on two clones never draw the same one. Each thread and each reply is a file of its own in `comments/`, kept in logs that each clone writes on its own, as the design is:
+
+- two people who start two threads, or reply to the same thread, keep both;
+- two people who edit the same text keep the one written last;
+- a reply to a thread removed on the other branch is not shown.
+
+```text
+shop.forge/
+  project/
+  theme/
+  comments/
+    .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
+    .assets/     .gitattributes, .gitignore
+    .opaldb/local/
+```
+
+A project made before fiber forge kept comments gets `comments/` the next time `fiber forge` opens it: commit it with the rest of the folder.
+
+### The API
+
+| Route | What it does |
+|---|---|
+| `GET /comments` | the author git gives and every thread, `{"author": "writer-a", "threads": [...]}`; `?section=theme/colors`, `?family=mobile` and `?isResolved=false` keep only those threads |
+| `POST /comments/changes` | applies changes to the comments, in their order, as one change: all of them or none, `{"changes": [...]}`; answers the author and every thread |
+
+Each change names its `kind` and its `thread`, and the `author` when it is not the one git gives:
+
+| `kind` | Fields | What it does |
+|---|---|---|
+| `start` | `anchor`, `body` | starts the thread `thread` pinned at `anchor` |
+| `reply` | `id`, `body` | adds the reply `id` at the end of the thread |
+| `edit` | `reply`, `body` | replaces the text of the first comment, or of the reply `reply` |
+| `remove` | `reply` | removes the thread with its replies, or only the reply `reply` |
+| `resolve` | `isResolved` | resolves the thread, or opens it again |
+| `move` | `anchor` | pins the thread at `anchor` |
+
+```sh
+curl -X POST http://localhost:<port>/_forge/api/comments/changes \
+  -H 'x-fiber-forge: 1' -H 'content-type: application/json' \
+  -d '{"changes": [{"kind": "start", "thread": "3f9c0a1b2d4e5f60718293a4", "body": "Too light in dark mode?",
+       "anchor": {"kind": "canvas", "section": "theme/colors", "family": "mobile", "point": {"x": 40, "y": 80}}}]}'
+```
+
+A change that gives a problem answers 422 and writes nothing, with each problem in the scope `module` of the module `comments`, naming its thread and its reply:
+
+```json
+{"scope": "module", "module": "comments", "code": "notAuthor", "location": "3f9c0a1b2d4e5f60718293a4",
+ "message": "...", "thread": "3f9c0a1b2d4e5f60718293a4", "reply": null}
+```
+
+The codes are `invalidId`, `duplicateId`, `unknownThread`, `unknownReply`, `emptyBody`, `bodyTooLong` (over 10000 characters), `missingAuthor`, `authorTooLong` (over 100 characters), `notAuthor`, `invalidSection`, `invalidItem` and `invalidPoint`. A body that is not a change answers 400.
+
+The socket of `/events` sends the comments as soon as it opens, then again at each change, from a page, another program or a `git pull`:
+
+```json
+{"kind": "comments", "author": "writer-a", "threads": [...]}
+```
+
+## Example
+
+In a page, `ForgeComments` of `fiber_forge_client` shows each change at once and undoes it when it is refused:
+
+```dart
+import 'package:fiber_forge_client/fiber_forge_client.dart';
+import 'package:fiber_forge_model/fiber_forge_model.dart';
+import 'package:http/http.dart' as http;
+
+Future<void> comment() async {
+  final api = ForgeApi(http.Client(), site: Uri.base);
+  final comments = ForgeComments(api: api, events: ForgeEvents(api.eventsUrl));
+  await comments.open();
+
+  final thread = comments.start(
+    anchor: const ItemAnchor(
+      section: 'theme/colors',
+      family: DesignFamily.mobile,
+      point: CanvasPoint(x: 132, y: 52),
+      item: 'action.primary',
+      offset: CanvasPoint(x: 12, y: 4),
+    ),
+    body: 'Too light in dark mode?',
+  );
+  comments.reply(thread, body: 'Darker, then.');
+  comments.resolve(thread, isResolved: true);
+
+  comments.changes.listen((_) {
+    final pins = comments.where(section: 'theme/colors', family: DesignFamily.mobile, isResolved: false);
+    print('${pins.length} open threads, ${comments.rejection?.problems.length ?? 0} problems');
+  });
+}
+```
+
+## FAQ
+
+### Why are the comments not a module?
+
+A module is content written into the apps, checked before each change and edited with undo. A comment is about the design, not part of it: it never writes an app, never waits for a design without problems, and is never undone by the undo of a value. The comments keep the folder, the logs and the merges of the modules, with routes and an event of their own.
+
+### missingAuthor: no author
+
+git gives no `user.name` in the project, and the change names no one. Run `git config user.name "<your name>"` in the project and start `fiber forge` again, or give the page a name.
