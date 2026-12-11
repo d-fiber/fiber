@@ -254,6 +254,16 @@
       ]
     },
     {
+      "group": "fiber forge",
+      "tab": "tooling",
+      "pages": [
+        {
+          "title": "Design model",
+          "href": "/forge/design-model"
+        }
+      ]
+    },
+    {
       "group": "Contributing",
       "tab": "contributing",
       "pages": [

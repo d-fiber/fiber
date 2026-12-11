@@ -41,7 +41,9 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// A package nested in the folder of an umbrella, such as the DevTools
 /// extension in `fiber/app/devtools`, ships with that umbrella and may
 /// declare them too. The example of the umbrella may not: it shows a
-/// project.
+/// project. The packages of fiber forge, in `fiber/forge/`, may declare
+/// them as well: they make the tool that designs a project, which no
+/// project depends on.
 ///
 /// A project reaches the inner packages through the umbrella packages only.
 /// `fiber doctor` checks the pubspecs of a project and the
@@ -61,6 +63,10 @@ final class InnerPackagesCheck implements RepositoryCheck {
 
   /// The packages outside [folder] that may declare an inner package.
   static const List<String> umbrellas = <String>['fiber_app', 'fiber_services'];
+
+  /// The folder of the packages of the tools, which may declare an inner
+  /// package and which no project depends on.
+  static const String toolsFolder = 'fiber/forge';
 
   /// The name of the list in each of [listFiles].
   static const String listName = 'fiberInnerPackages';
@@ -117,7 +123,7 @@ final class InnerPackagesCheck implements RepositoryCheck {
 
   List<Finding> _declarations({required Pubspec pubspec, required Set<String> inner}) {
     final directory = pubspec.directory;
-    if (directory.startsWith('$folder/') || umbrellas.contains(pubspec.name)) {
+    if (directory.startsWith('$folder/') || directory.startsWith('$toolsFolder/') || umbrellas.contains(pubspec.name)) {
       return const <Finding>[];
     }
     return <Finding>[

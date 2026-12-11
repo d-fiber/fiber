@@ -106,6 +106,23 @@ void main() {
     expect(findings, isEmpty);
   });
 
+  test('a package of fiber forge declares one', () {
+    // Arrange
+    final files = <String, String>{
+      ...repository,
+      'fiber/forge/model/pubspec.yaml': pubspec(
+        name: 'fiber_forge_model',
+        paths: <String, String>{'log': '../../../packages/log'},
+      ),
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(findings, isEmpty);
+  });
+
   test('the example of an umbrella that declares one fails', () {
     // Arrange
     final files = <String, String>{
