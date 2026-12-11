@@ -1,0 +1,78 @@
+---
+title: "The site of fiber forge"
+description: "The page fiber forge opens in the browser: a tab per app, the editors of every part of the theme, a live preview drawn by the widgets of Fiber, undo, and the state of each app."
+---
+
+`fiber forge` opens a page on `http://localhost:<port>/_forge/`. It shows the design of the project, one tab per app, and writes each change into the design folder and into the apps at once. The page is a Flutter web app that ships with the command, so it needs nothing installed and works offline.
+
+## Why
+
+A theme is easier to design when you see it: a color next to its contrast, a font in a sentence, a curve moving a dot. The page draws each value as you change it, with the same widgets the app draws, while the command writes the code of the app and the app, if it runs, reloads it.
+
+## Usage
+
+```sh
+fiber forge
+```
+
+The page opens in the browser. Pick the app in the tabs of the header, a section in the left panel, then a value in the inspector on the right. The canvas in the middle shows the section, zooms with the wheel and pans with a drag.
+
+| Shortcut | Does |
+|---|---|
+| `Ctrl K` or `⌘ K` | Opens the command palette, to go to a section or a value by its name, such as `colors.text.primary` |
+| `Ctrl Z` or `⌘ Z` | Undoes the last change |
+| `Ctrl ⇧ Z` or `⌘ ⇧ Z` | Makes it again |
+
+## How
+
+### The header
+
+From left to right: the name of the project, a tab for each app (mobile, desktop, web), `Saving` while a change waits for the command, undo and redo, the chip of the app (not written yet, writing, written, or not written, whose errors show on hover), `Regenerate`, which writes every app again, the palette, and the light or dark mode of the page itself.
+
+### The sections
+
+The left panel lists the modules of the design, the theme today, and under each its sections, with the count of the problems of each. The theme has:
+
+| Section | Edits | Preview |
+|---|---|---|
+| Sample screen | Nothing: it lists the problems of each part | A screen of the app in the light and the dark mode, and its buttons |
+| Colors | Groups of colors; each a color for each mode, another color, or another color faded by an opacity of the theme | Every color in both modes, with its WCAG contrast on the background |
+| Fonts | The family, a Google font found by typing its name or a font of the assets; the text styles, each with its size and line height in pixels, its weight, its letter spacing, its own family, the same on every system or one per system | A sentence in each style, for each system |
+| Interaction | The colors laid over a widget pressed, hovered and focused, which may fade the brand, and numbers such as the thickness of the scrollbar | A `FiberPressable` and a `FiberBounceable` to press |
+| Spacing, Radii, Borders, Opacities | Numbers from the smallest, each on a slider with its unit | A ruler, corners, borders, faded colors |
+| Shadows | Shadows of one or more layers, each a color, an offset, a blur and a spread | A card for each shadow |
+| Sizes | Groups of sizes, such as the icons, and sizes on their own | Each size drawn to scale |
+| Durations | Durations in milliseconds | A dot that crosses a track in that time; click to replay |
+| Easings | A cubic curve shaped by dragging its two handles or typing its numbers, or a curve of Flutter by its name | The graph of each curve and a dot it moves |
+| Layout | Insets, each with its four sides | Each insets around a box |
+| Transitions | How the app moves from a mode to the other, a circle or a fade, and how long it takes | A screen that changes mode at each click |
+
+Every list works the same way: rename a value in its name field, which says what is wrong with a name while you type it; move it up or down; remove it; add one at the end. A value Fiber asks for, such as the color `action.primary` or the transition `themeChange`, shows a lock: it cannot be renamed or removed.
+
+### A change shows at once
+
+A change shows in the page before the command answers. A value that moves, such as a slider being dragged, is sent once it stops for a third of a second; a value typed is sent once you press Enter or leave the field. The command checks each change with the rules of the lints of the app: a change that would give the design a problem is refused and undone in the page, an alert says why, and the problem shows under the value. A change that does not reach the command is undone the same way.
+
+A change made elsewhere, in another page or by a `git pull`, arrives in the page at once, and the changes still waiting for the command stay on top of it.
+
+### Undo
+
+Undo and redo walk the changes the command took, in this page. An undo is a change like another: it is checked, written into the design and into the apps, and a second page sees it.
+
+### The preview
+
+The previews read the theme of the app open, in the light or the dark mode the toolbar of the canvas picks. The buttons and the sample screen are drawn by the widgets of fiber_app (`FiberPressable`, `FiberBounceable`, `FiberText`, `FiberGap`, `FiberSeparator`), given the values of the theme, so they press, hover and bounce as they do in the app. The Google fonts load in the browser; a font of the assets of the app shows in the font of the page.
+
+## FAQ
+
+### The page says fiber forge does not answer
+
+The command stopped, or its terminal was closed. Run `fiber forge` again: the page reconnects by itself, and `Try again` reads the design again.
+
+### The chip says the app was not written
+
+The design is fine, but writing the app failed, such as a build of `fiber_app` that stopped. Hover the chip, or read the alert, for the errors; fix the app, then press `Regenerate`.
+
+### The page shows a page that says the site is not built
+
+The command runs from a copy of Fiber whose site was not compiled. The API works; build the site with `bash fiber/forge/site/build.sh` in the Fiber repository.
