@@ -27,145 +27,93 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// The build hook of `opaldb`, which compiles its native library with
-/// cargo and hands it to the Dart build.
+/// The build hook of `opaldb`, which hands the native library of its engine
+/// to the Dart build.
 ///
-/// The library is the cdylib `opaldb` of the crate `opaldb-ffi`, the one
-/// C interface of the cargo workspace in `native/` of this package, whose
-/// other crates it holds: `opaldb-media`, which keeps the files of a tree
-/// in lossless forms lighter than the files themselves
-/// (`package:opaldb/src/media/asset_form.dart`), and `opaldb-core`, whose
-/// frozen compressor writes the body of every page of a document
-/// (`package:opaldb/src/nodes/pages/node_page.dart`). It is built from its
-/// sources, the C of libwebp and zstd included, which cargo compiles
-/// itself, so that no library has to be installed on the machine; the
-/// machine needs Rust and a C compiler, as the engine of this repository
-/// does.
+/// The library is the cdylib `opaldb` of the crate `opaldb-ffi`, the one C
+/// interface of the cargo workspace in `native/` of this package. A package
+/// that depends on opaldb needs neither Rust nor a C compiler: the package
+/// holds the library already compiled for every desktop target, in
+/// `native/prebuilt/<target>/`, and the hook hands over the one of the
+/// target of the build once its bytes match the SHA-256 of its manifest. A
+/// library that does not match is refused, never loaded.
 ///
-/// Dart runs this hook before `dart run`, `dart test` and `dart build`, so
-/// a package that depends on `opaldb` gets the library of its own target
-/// without a step of its own. The library is compiled in release into the
-/// shared output directory of the hook, where cargo keeps its work from one
-/// build to the next, and the hook names every source of the workspace, so
-/// Dart runs it again only when one of them changes.
+/// The hook builds the library from its Rust sources with cargo only in two
+/// cases: when the root package of the build asks for it, as opaldb itself
+/// does for its contributors, with
 ///
-/// Cargo is found as `$CARGO`, then in `$CARGO_HOME/bin`, then in
-/// `~/.cargo/bin`, where rustup installs it, then on the path, since a hook
-/// does not run in a login shell. It runs from `native/`, so that the
-/// `rust-toolchain.toml` there picks the compiler.
+/// ```yaml
+/// hooks:
+///   user_defines:
+///     opaldb:
+///       source_build: true
+/// ```
+///
+/// in its `pubspec.yaml`, or when the package holds no prebuilt library for
+/// the target. Cargo then compiles in release into the shared output
+/// directory of the hook, where it keeps its work from one build to the
+/// next, and the hook names every source of the workspace, so that Dart runs
+/// it again only when one of them changes. When cargo is missing or fails,
+/// the build stops with a message that says what to install.
+///
+/// Dart runs this hook before `dart run`, `dart test` and `dart build`, so a
+/// package that depends on opaldb gets the library of its own target without
+/// a step of its own.
 library;
-
-import 'dart:io';
 
 import 'package:code_assets/code_assets.dart';
 import 'package:hooks/hooks.dart';
 
-/// Compiles the library for the target of the build and adds it as the
-/// code asset `package:opaldb/native`, which every binding of the library
-/// names.
+import 'src/cargo.dart';
+import 'src/engine.dart';
+
+/// The user-define that asks for a build of the engine from its sources.
+const String _sourceBuild = 'source_build';
+
+/// Adds the library of the target of the build as the code asset
+/// `package:opaldb/native`, which every binding of the library names.
 void main(List<String> arguments) async {
   await build(arguments, (input, output) async {
     if (!input.config.buildCodeAssets) return;
     final code = input.config.code;
-    final triple = _rustTarget(code.targetOS, code.targetArchitecture);
+    final target = EngineTarget(
+      os: code.targetOS,
+      architecture: code.targetArchitecture,
+    );
+    final isSourceBuild = input.userDefines[_sourceBuild] == true;
+    final prebuilt = isSourceBuild
+        ? null
+        : verifiedPrebuilt(packageRoot: input.packageRoot, target: target);
     final workspace = input.packageRoot.resolve('native/');
-    final target = input.outputDirectoryShared.resolve('cargo/');
-    final cargo = await Process.run(_cargo(), [
-      'build',
-      '--release',
-      '--locked',
-      '--manifest-path',
-      workspace.resolve('Cargo.toml').toFilePath(),
-      '--package',
-      'opaldb-ffi',
-      '--target-dir',
-      target.toFilePath(),
-      '--target',
-      triple,
-    ], workingDirectory: workspace.toFilePath());
-    if (cargo.exitCode != 0) {
-      throw _HookError(
-        'cargo could not build the native library of opaldb; it needs Rust '
-        'and a C compiler:\n${cargo.stderr}',
-      );
-    }
+    final library =
+        prebuilt ??
+        await buildFromSource(
+          workspace: workspace,
+          targetDirectory: input.outputDirectoryShared.resolve('cargo/'),
+          target: target,
+          reason: isSourceBuild
+              ? 'opaldb builds its engine from its Rust sources because '
+                    'hooks.user_defines.opaldb.$_sourceBuild is true'
+              : 'opaldb has no prebuilt engine for $target, so it must build '
+                    'it from its Rust sources',
+        );
     output.assets.code.add(
       CodeAsset(
         package: input.packageName,
         name: 'native',
         linkMode: DynamicLoadingBundled(),
-        file: target.resolve(
-          '$triple/release/${code.targetOS.dylibFileName('opaldb')}',
-        ),
+        file: library.uri,
       ),
     );
-    output.dependencies.addAll(_sources(workspace));
+    output.dependencies.addAll(
+      prebuilt == null
+          ? [for (final source in engineSources(workspace)) source.uri]
+          : [
+              target
+                  .prebuiltDirectory(input.packageRoot)
+                  .resolve(PrebuiltManifest.fileName),
+              prebuilt.uri,
+            ],
+    );
   });
 }
-
-/// The failure of the build hook, whose message the Dart build prints.
-final class _HookError implements Exception {
-  /// A failure saying [message].
-  const _HookError(this.message);
-
-  /// What went wrong, with what cargo wrote on its standard error.
-  final String message;
-
-  @override
-  String toString() => message;
-}
-
-/// The Rust target triple of [os] on [architecture].
-///
-/// Throws a [_HookError] for a target the library is not built for, which
-/// stops the build rather than handing over a library of another target.
-String _rustTarget(OS os, Architecture architecture) {
-  final cpu = switch (architecture) {
-    Architecture.arm64 => 'aarch64',
-    Architecture.x64 => 'x86_64',
-    _ => throw _HookError('opaldb is not built for $architecture'),
-  };
-  return switch (os) {
-    OS.macOS => '$cpu-apple-darwin',
-    OS.linux => '$cpu-unknown-linux-gnu',
-    OS.windows => '$cpu-pc-windows-msvc',
-    _ => throw _HookError('opaldb is not built for $os'),
-  };
-}
-
-/// The command of cargo, as the hook finds it.
-String _cargo() {
-  final environment = Platform.environment;
-  if (environment['CARGO'] case final cargo? when cargo.isNotEmpty) {
-    return cargo;
-  }
-  final name = Platform.isWindows ? 'cargo.exe' : 'cargo';
-  final homes = [
-    if (environment['CARGO_HOME'] case final home? when home.isNotEmpty) home,
-    if (environment['HOME'] ?? environment['USERPROFILE'] case final home?)
-      '$home/.cargo',
-  ];
-  for (final home in homes) {
-    final candidate = File('$home/bin/$name');
-    if (candidate.existsSync()) return candidate.path;
-  }
-  return name;
-}
-
-/// Every file of the workspace at [workspace] whose change changes the
-/// library: its manifest, its lock file, its toolchain, and the manifest
-/// and sources of each of its crates; the tests of a crate are left out.
-List<Uri> _sources(Uri workspace) => [
-  workspace.resolve('Cargo.toml'),
-  workspace.resolve('Cargo.lock'),
-  workspace.resolve('rust-toolchain.toml'),
-  for (final crate in Directory.fromUri(workspace).listSync())
-    if (crate is Directory &&
-        File('${crate.path}/Cargo.toml').existsSync()) ...[
-      File('${crate.path}/Cargo.toml').uri,
-      for (final entity in Directory(
-        '${crate.path}/src',
-      ).listSync(recursive: true))
-        if (entity is File && entity.path.endsWith('.rs')) entity.uri,
-    ],
-];
