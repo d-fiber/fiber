@@ -46,10 +46,10 @@ abstract final class SettingsLogs {
 final class SettingsState {
   DateTime? _lastSyncedAt;
   bool _isSyncing;
-  bool syncOnMeteredNetwork;
+  bool isMeteredSyncAllowed;
   SyncResult? lastResult;
 
-  SettingsState({required this._lastSyncedAt, required this._isSyncing, required this.syncOnMeteredNetwork});
+  SettingsState({required this._lastSyncedAt, required this._isSyncing, required this.isMeteredSyncAllowed});
 }
 
 final class SettingsProvider extends ProviderNotifier<SettingsState> {
@@ -60,22 +60,22 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
         SettingsState(
           lastSyncedAt: Services.cloud.sync.lastSyncedAt.value,
           isSyncing: Services.cloud.sync.isSyncing.value,
-          syncOnMeteredNetwork: Services.cloud.sync.syncOnMeteredNetwork.value,
+          isMeteredSyncAllowed: Services.cloud.sync.isMeteredSyncAllowed.value,
         ),
       ) {
     _sync.lastSyncedAt.stream.listen(_onLastSyncedAt).store(this);
     _sync.isSyncing.stream.listen(_onSyncing).store(this);
-    _sync.syncOnMeteredNetwork.stream.listen(_onSyncOnMetered).store(this);
+    _sync.isMeteredSyncAllowed.stream.listen(_onMeteredSyncAllowed).store(this);
   }
 
   Future<void> Function()? get onSyncNow => state._isSyncing ? null : _syncNow;
 
-  Future<void> setSyncOnMeteredNetwork({required bool isAllowed}) =>
-      _sync.setSyncOnMeteredNetwork(isAllowed: isAllowed);
+  Future<void> setMeteredSyncAllowed({required bool isAllowed}) =>
+      _sync.setMeteredSyncAllowed(isAllowed: isAllowed);
 
   Future<void> _syncNow() async {
     final result = await _sync.sync();
-    if (disposed) return;
+    if (isDisposed) return;
     switch (result) {
       case SyncDone(:final sentTasks):
         log.settings.syncAsked(sent: sentTasks);
@@ -98,9 +98,9 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
     notifyListeners();
   }
 
-  void _onSyncOnMetered(bool isAllowed) {
-    if (isAllowed == state.syncOnMeteredNetwork) return;
-    state.syncOnMeteredNetwork = isAllowed;
+  void _onMeteredSyncAllowed(bool isAllowed) {
+    if (isAllowed == state.isMeteredSyncAllowed) return;
+    state.isMeteredSyncAllowed = isAllowed;
     notifyListeners();
   }
 }

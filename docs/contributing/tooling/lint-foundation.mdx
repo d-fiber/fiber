@@ -21,7 +21,7 @@ test/src/rules/<category>/<rule_name>_test.dart   the tests of a rule and its fi
 test/support/                                     FixRunner and ParityRuleTest
 ```
 
-The categories are `comments`, `imports`, `logging`, `parity`, `style` and `types`. The topics of `analysis/` hold what a rule and its fix must agree on, such as how a block becomes `=>` (`functions/arrow_body.dart`) or how an `// ignore:` comment is read (`comments/ignore_comment.dart`).
+The categories are `comments`, `imports`, `logging`, `parity`, `style` and `types`. The topics of `analysis/` hold what a rule and its fix must agree on, such as how a block becomes `=>` (`functions/arrow_body.dart`), how an `// ignore:` comment is read (`comments/ignore_comment.dart`) or which declarations name a boolean (`names/boolean_declaration.dart`).
 
 ## Adding a rule
 
@@ -39,7 +39,7 @@ A rule about how Dart is written, whatever the side, goes in `commonLints`. A ru
 
 ## Testing a rule
 
-A test extends `AnalysisRuleTest` of `analyzer_testing`, sets `rule` in `setUp`, and checks the diagnostics with `assertDiagnostics` and `assertNoDiagnostics`. `FixRunner` of `test/support/fix_runner.dart` applies a fix to the first diagnostic the way the fix command does, so the test compares the code it writes:
+A test extends `AnalysisRuleTest` of `analyzer_testing`, sets `rule` in `setUp`, and checks the diagnostics with `assertDiagnostics` and `assertNoDiagnostics`. `FixRunner` of `test/support/fix_runner.dart` applies a fix to the first diagnostic the way the fix command does, or the way the editor does with `isBulk: false`, for a fix that only the editor offers, so the test compares the code it writes:
 
 ```dart
 await assertDiagnostics(code, [lint(10, 4)]);

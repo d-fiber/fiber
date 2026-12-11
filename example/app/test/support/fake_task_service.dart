@@ -32,7 +32,7 @@ import 'package:services/services.dart';
 
 final class FakeTaskService implements TaskService {
   final ObservableObject<List<Task>> storedTasks;
-  final ObservableBoolean _showDone = ObservableBoolean(true);
+  final ObservableBoolean _isDoneShown = ObservableBoolean(true);
   final ObservableObject<Cost> storedBudget = ObservableObject<Cost>(
     value: const Cost(minorUnits: 5000, currencyCode: 'EUR'),
   );
@@ -44,7 +44,7 @@ final class FakeTaskService implements TaskService {
   Observable<List<Task>> get tasks => storedTasks.toObservable();
 
   @override
-  Observable<bool> get showDone => _showDone.toObservable();
+  Observable<bool> get isDoneShown => _isDoneShown.toObservable();
 
   @override
   Observable<Cost> get budget => storedBudget.toObservable();
@@ -79,7 +79,7 @@ final class FakeTaskService implements TaskService {
   ];
 
   @override
-  Future<void> setShowDone({required bool isShown}) async => _showDone.value = isShown;
+  Future<void> setDoneShown({required bool isShown}) async => _isDoneShown.value = isShown;
 }
 
 Task taskNamed({

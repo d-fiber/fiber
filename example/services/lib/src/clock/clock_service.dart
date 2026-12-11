@@ -35,7 +35,7 @@ abstract interface class ClockService {
   DateTime now();
 }
 
-@Service(internal: true)
+@Service(isInternal: true)
 final class ClockServiceImpl extends ServiceImpl implements ClockService {
   const ClockServiceImpl();
 

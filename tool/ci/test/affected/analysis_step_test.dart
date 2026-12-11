@@ -171,8 +171,8 @@ void main() {
             ? <String>[step.directory]
             : <String>[for (final path in step.paths) '${step.directory}/$path'];
         for (final project in pubspecs) {
-          final reached = project != step.directory && folders.any((folder) => project.startsWith('$folder/'));
-          if (reached && !step.projects.any((nested) => '${step.directory}/$nested' == project)) {
+          final isReached = project != step.directory && folders.any((folder) => project.startsWith('$folder/'));
+          if (isReached && !step.projects.any((nested) => '${step.directory}/$nested' == project)) {
             unfetched.add('${step.directory}: $project');
           }
         }

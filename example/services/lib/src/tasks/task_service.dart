@@ -43,7 +43,7 @@ part '../../gen/log/tasks/task_service.g.dart';
 const String _minorUnitsKey = 'minor_units';
 const String _currencyKey = 'currency';
 
-final PreferenceBoolean _showDone = PreferenceBoolean(key: 'show_done', defaultValue: true);
+final PreferenceBoolean _isDoneShown = PreferenceBoolean(key: 'show_done', isOnByDefault: true);
 final PreferenceObject<Cost> _budget = PreferenceObject(
   key: 'budget',
   defaultValue: const Cost(minorUnits: 5000, currencyCode: 'EUR'),
@@ -75,7 +75,7 @@ abstract interface class TaskService {
   Observable<List<Task>> get tasks;
 
   /// Whether the list shows the tasks already done, kept between two launches.
-  Observable<bool> get showDone;
+  Observable<bool> get isDoneShown;
 
   /// What the user plans to spend on the open tasks, kept between two launches.
   Observable<Cost> get budget;
@@ -95,8 +95,8 @@ abstract interface class TaskService {
   /// Removes the task [id]; an unknown id does nothing.
   Future<void> remove(TaskId id);
 
-  /// Shows or hides the tasks already done, as [showDone] reads.
-  Future<void> setShowDone({required bool isShown});
+  /// Shows or hides the tasks already done, as [isDoneShown] reads.
+  Future<void> setDoneShown({required bool isShown});
 }
 
 @Service()
@@ -112,7 +112,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   Observable<List<Task>> get tasks => _tasks.toObservable();
 
   @override
-  Observable<bool> get showDone => _showDone.toObservable();
+  Observable<bool> get isDoneShown => _isDoneShown.toObservable();
 
   @override
   Observable<Cost> get budget => _budget.toObservable();
@@ -184,7 +184,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   }
 
   @override
-  Future<void> setShowDone({required bool isShown}) => _showDone.set(isShown);
+  Future<void> setDoneShown({required bool isShown}) => _isDoneShown.set(isShown);
 
   @override
   Future<void> init() async {

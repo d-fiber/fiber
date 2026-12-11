@@ -56,18 +56,24 @@ import 'package:path/path.dart' as p;
 final class CommentCheck implements RepositoryCheck {
   /// The packages, to find the plugins.
   final Workspace workspace;
-  static const SlashCommentScanner _kotlin = SlashCommentScanner(tripleQuotes: true, nestedBlockComments: true);
-  static const SlashCommentScanner _java = SlashCommentScanner();
-  static const SlashCommentScanner _groovy = SlashCommentScanner(tripleQuotes: true, singleTripleQuotes: true);
-  static const SlashCommentScanner _swift = SlashCommentScanner(
-    characterLiterals: false,
-    tripleQuotes: true,
-    nestedBlockComments: true,
-    swiftRawStrings: true,
+  static const SlashCommentScanner _kotlin = SlashCommentScanner(
+    isTripleQuoteKnown: true,
+    isBlockCommentNestable: true,
   );
-  static const SlashCommentScanner _c = SlashCommentScanner(cppRawStrings: true, preprocessor: true);
-  static const SlashCommentScanner _json = SlashCommentScanner(characterLiterals: false);
-  static const SlashCommentScanner _xcconfig = SlashCommentScanner(characterLiterals: false);
+  static const SlashCommentScanner _java = SlashCommentScanner();
+  static const SlashCommentScanner _groovy = SlashCommentScanner(
+    isTripleQuoteKnown: true,
+    isSingleTripleQuoteKnown: true,
+  );
+  static const SlashCommentScanner _swift = SlashCommentScanner(
+    isCharacterLiteralKnown: false,
+    isTripleQuoteKnown: true,
+    isBlockCommentNestable: true,
+    isSwiftRawStringKnown: true,
+  );
+  static const SlashCommentScanner _c = SlashCommentScanner(isCppRawStringKnown: true, isPreprocessorKnown: true);
+  static const SlashCommentScanner _json = SlashCommentScanner(isCharacterLiteralKnown: false);
+  static const SlashCommentScanner _xcconfig = SlashCommentScanner(isCharacterLiteralKnown: false);
   static const Map<String, CommentScanner> _nativeByExtension = <String, CommentScanner>{
     '.kt': _kotlin,
     '.kts': _kotlin,
@@ -168,8 +174,8 @@ final class CommentCheck implements RepositoryCheck {
     final findings = <Finding>[];
     for (final path in files) {
       if (isToolOwned(path) || repository.isLink(path)) continue;
-      final native = plugins.any((plugin) => plugin.contains(path)) || isExampleAppNative(path: path, apps: apps);
-      final scanner = scannerFor(path: path, native: native);
+      final isNative = plugins.any((plugin) => plugin.contains(path)) || isExampleAppNative(path: path, apps: apps);
+      final scanner = scannerFor(path: path, isNative: isNative);
       if (scanner == null) continue;
       final source = repository.read(path);
       if (isGeneratedNative(source)) continue;
@@ -190,13 +196,13 @@ final class CommentCheck implements RepositoryCheck {
   /// The scanner of the file at [path], or null when the file may hold
   /// comments.
   ///
-  /// YAML and JSON files are always checked; native files only when [native]
+  /// YAML and JSON files are always checked; native files only when [isNative]
   /// is true, that is inside a plugin or an example app.
-  static CommentScanner? scannerFor({required String path, required bool native}) {
+  static CommentScanner? scannerFor({required String path, required bool isNative}) {
     final extension = p.posix.extension(path);
     final data = _dataByExtension[extension];
     if (data != null) return data;
-    if (!native) return null;
+    if (!isNative) return null;
     return _nativeByName[p.posix.basename(path)] ?? _nativeByExtension[extension];
   }
 

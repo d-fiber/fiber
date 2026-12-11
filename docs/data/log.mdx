@@ -128,8 +128,8 @@ From then on, you can log from anywhere. Here it is in a view, through the `log`
 writer that `fiber_app` gives the app:
 
 ```dart
-void _changeShowDone(bool isShown) {
-  Services.tasks.task.setShowDone(isShown: isShown);
+void _changeDoneShown(bool isShown) {
+  Services.tasks.task.setDoneShown(isShown: isShown);
   log.info(message: 'The done tasks changed.', data: {'shown': isShown});
 }
 ```
@@ -406,14 +406,14 @@ Without Fiber, `Log.initialize()` takes the same values one by one:
 await Log.initialize(
   device: device,
   keepFor: const Duration(days: 3),
-  printToConsole: false,
+  isPrintingToConsole: false,
 );
 ```
 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `keepFor` | 7 days (`LogOptions.defaultKeepFor`) | How long an entry is kept. Older entries are deleted, and so is a run once it has no entry left and ended before the cutoff. Zero or negative, `initialize()` throws a `LogException` (`invalidKeepFor`) before opening anything. |
-| `printToConsole` | `true` | Also print each entry to the console (see [Console output](#console-output)), in a debug build only. A profile or release build never prints, even with `printToConsole: true`, so the logs never reach the console of a production app. |
+| `isPrintingToConsole` | `true` | Also print each entry to the console (see [Console output](#console-output)), in a debug build only. A profile or release build never prints, even with `isPrintingToConsole: true`, so the logs never reach the console of a production app. |
 
 Every entry is written, whatever its severity and the build mode: `trace` and `debug`
 included, in release too. Filter by severity when you read
@@ -583,16 +583,16 @@ in UTC.
 
 Each of them, like `all`, `latest`, `between` and `where`, is a `LogSelection`: a
 `LogObservable` of the entries that also gives the `LogObservable`s of their `count`, whether
-one `exists`, and their `statistics`:
+one `isExisting`, and their `statistics`:
 
 ```dart
 final sync = Log.logs.tagged(AppTags.sync);
 final entries = sync.value;
 final count = sync.count.value;
-sync.exists.stream.listen((any) => print(any ? 'synced' : 'never synced'));
+sync.isExisting.stream.listen((any) => print(any ? 'synced' : 'never synced'));
 ```
 
-`Log.logs.count`, `exists` and `statistics` are those of `all`.
+`Log.logs.count`, `isExisting` and `statistics` are those of `all`.
 
 `search` ignores case, accented letters included (`ÉTÉ` finds `été`), and matches
 its text literally, with no wildcard.
@@ -612,7 +612,7 @@ final problems = Log.logs.where(
     tags: const {AppTags.sync},
     route: '/settings',
     text: 'refused',
-    hasError: true,
+    isFailed: true,
     order: LogOrder.oldestFirst,
     limit: 100,
   ),
@@ -620,7 +620,7 @@ final problems = Log.logs.where(
 
 final errors = Log.logs.where(const LogQuery(minSeverity: LogSeverity.error));
 final count = errors.count.value;
-final any = Log.logs.search('timeout').exists.value;
+final any = Log.logs.search('timeout').isExisting.value;
 ```
 
 | Field | Default | Meaning |
@@ -632,13 +632,13 @@ final any = Log.logs.search('timeout').exists.value;
 | `tags` | every entry | The tags an entry has one of. |
 | `route` | every screen | The screen an entry was written on. |
 | `text` | every message | A text the message contains, ignoring case. |
-| `hasError` | every entry | `true` for the entries with an error, `false` for the others. |
+| `isFailed` | every entry | `true` for the entries with an error, `false` for the others. |
 | `order` | `LogOrder.newestFirst` | `newestFirst` or `oldestFirst`. |
 | `limit` | every entry | The most entries a selection gives. |
 | `offset` | 0 | How many entries a selection skips first. |
 
 Every filter given has to match. A set given empty (`tags: {}`) matches nothing.
-`count`, `exists`, `statistics` and `page` read the filters, not `limit` and `offset`:
+`count`, `isExisting`, `statistics` and `page` read the filters, not `limit` and `offset`:
 `Log.logs.latest(20).count.value` counts every entry.
 
 ### Pages
@@ -660,7 +660,7 @@ if (page.next case final next?) {
 
 `LogPageRequest` takes a `query` (its `limit` and `offset` are not read), a `size`
 (50 by default) and the cursor `after`, `null` for the first page. `LogPage` has its
-`entries`, `hasMore`, `nextCursor` and the request of the next page, `next`, which is
+`entries`, `isMoreAvailable`, `nextCursor` and the request of the next page, `next`, which is
 `null` on the last page, even when that page is full. In `newestFirst`, the entries
 written after the first page show up in a new first page. For a short list, `LogQuery(limit:, offset:)` with `where` is enough.
 
@@ -682,7 +682,7 @@ final errorCount = Log.logs.atLeast(LogSeverity.error).count.stream;
 | `byId(id)` | `LogEntry?` | `Stream<LogEntry?>` |
 | `all`, `latest(count)`, `between(start:, end:)`, `ofRun(runId)`, `ofCurrentRun`, `ofSeverity(severity)`, `atLeast(severity)`, `tagged(tag)`, `onRoute(route)`, `search(text)`, `errors`, `where(query)` | `List<LogEntry>` | `Stream<List<LogEntry>>` |
 | `count`, `<selection>.count` | `int` | `Stream<int>` |
-| `exists`, `<selection>.exists` | `bool` | `Stream<bool>` |
+| `isExisting`, `<selection>.isExisting` | `bool` | `Stream<bool>` |
 | `statistics`, `<selection>.statistics` | `LogStatistics` | `Stream<LogStatistics>` |
 | `page(request)` | `LogPage` | `Stream<LogPage>` |
 | `runs` | `List<LogRunSummary>` | `Stream<List<LogRunSummary>>` |
@@ -859,7 +859,7 @@ void main() {
 
 `FiberServicesTestBed.start` hands the generated `FiberServices.initialize` a database
 in memory, a `MemoryKeyStore`, `LogDeviceSource.none()` and
-`LogOptions(printToConsole: false)` (pass `log:` to change them), and runs
+`LogOptions(isPrintingToConsole: false)` (pass `log:` to change them), and runs
 `FiberServices.dispose` at the end of the test. It returns the bed, whose `database`
 lets a test read what the services wrote. In a widget test, call it inside
 `tester.runAsync`, with a `dispose` that runs in `tester.runAsync` too.
@@ -1057,7 +1057,7 @@ the app did.
 | --- | --- |
 | `Log` | Start and stop the logs, write entries, give the current run and `Log.logs`. |
 | `LogBook` | `Log.logs`: every read, the tail, the JSON, the file and the clearing of the logs. |
-| `LogObservable`, `LogSelection` | One read, an `Observable` with `value` and `stream`; the entries of a query, with their `count`, `exists` and `statistics`. |
+| `LogObservable`, `LogSelection` | One read, an `Observable` with `value` and `stream`; the entries of a query, with their `count`, `isExisting` and `statistics`. |
 | `LogQuery`, `LogOrder` | Which entries a read gives, and in which order. |
 | `LogPageRequest`, `LogPage`, `LogCursor` | Pages that neither repeat nor skip an entry while entries are written. |
 | `LogStatistics`, `LogRunSummary` | The counts of a log screen, and a run with its counts. |

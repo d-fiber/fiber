@@ -74,10 +74,10 @@ void main() {
     'allowing the metered networks notifies once',
     build: () => withFakes(sync: metered, build: SettingsProvider.new),
     act: (provider) async {
-      await provider.setSyncOnMeteredNetwork(isAllowed: true);
+      await provider.setMeteredSyncAllowed(isAllowed: true);
       await pumpEventQueue();
     },
     expectNotifies: 1,
-    verify: (provider) => expect(provider.state.syncOnMeteredNetwork, isTrue),
+    verify: (provider) => expect(provider.state.isMeteredSyncAllowed, isTrue),
   );
 }

@@ -205,7 +205,7 @@ context.navigator.transition(NavigatorTransition.fade).store.map();
 | `stack` | `Observable<List<RouteState>>`: every screen, the bottom one first, in a list you cannot change. |
 | `depth` | `Observable<int>`: the number of screens. |
 | `isRoot` | `Observable<bool>`: whether a single screen is open. |
-| `canPop` | `Observable<bool>`: whether `pop` has a screen, or a dialog, to close. |
+| `isPoppable` | `Observable<bool>`: whether `pop` has a screen, or a dialog, to close. |
 | `isOn<V>()`, `contains<V>()` | `Observable<bool>`: whether a `V` is on top, or anywhere in the stack. |
 | `isIn(folder)` | `Observable<bool>`: whether the screen on top is in a folder, `isIn(AppLocations.shop)`. |
 | `pop([result])` | Closes the current screen. |
@@ -282,7 +282,7 @@ _router.go(location: AppLocations.shop.product(id: const ProductId('42')));
 Mark one view with `initial: true`. The app starts on it when the platform does not open another location:
 
 ```dart
-@NavigatorView(name: 'home', initial: true)
+@NavigatorView(name: 'home', isInitial: true)
 final class HomeView extends StatelessWidget { ... }
 ```
 
@@ -305,7 +305,7 @@ final class MapView extends StatelessWidget { ... }
 
 The choices are `NavigatorTransition.system` (the native slide on iOS, a fade elsewhere), `fade`, `none`, `material`, `cupertino`, and `custom` with a top-level or static `builder`. The transition of a call wins over the one of the view, which wins over the one of the router.
 
-Set `gesturePop: false` on a screen the user must not leave with the iOS back swipe, such as a sign in or a payment.
+Set `isGesturePopAllowed: false` on a screen the user must not leave with the iOS back swipe, such as a sign in or a payment.
 
 ### Default observers
 
@@ -444,11 +444,11 @@ In `lib/gen/app/routes.g.dart`, written to your sources. It holds the private li
 
 | Name | What it is |
 |---|---|
-| `@NavigatorView` | Marks a screen, with `name`, `initial`, `transition` and `gesturePop`. |
+| `@NavigatorView` | Marks a screen, with `name`, `initial`, `transition` and `isGesturePopAllowed`. |
 | `context.navigator` (generated) | Typed methods for each screen, grouped by folder, and the navigation helpers. |
 | `AppLocations` (generated) | The location string of each screen, and its folders for `isIn`. |
 | `router` (generated) | An `AppRouter` of every generated route. |
-| `AppRouter` | The router of the app: `push`, `replace`, `go`, `pop`, the observables `current`, `previous`, `stack`, `location`, `depth`, `isRoot`, `canPop`, `isOn<V>()`, `contains<V>()`, `isIn(folder)`, and `defaultObservers`. |
+| `AppRouter` | The router of the app: `push`, `replace`, `go`, `pop`, the observables `current`, `previous`, `stack`, `location`, `depth`, `isRoot`, `isPoppable`, `isOn<V>()`, `contains<V>()`, `isIn(folder)`, and `defaultObservers`. |
 | `RouteState` | A screen in the stack: `uri`, `view`, `pattern`, `pathParameters`, `queryParameters`, `path()`, `query()`, `isOn()`, `isIn()`, which answer at once for this one screen. Also the `RouteSettings.arguments` of its route. |
 | `NavigatorTransition` | `system`, `fade`, `none`, `material`, `cupertino`, `custom`. |
 | `NavigatorObserverRegistry` | The factories of the default observers. |

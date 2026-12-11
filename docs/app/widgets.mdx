@@ -154,7 +154,7 @@ A piece takes:
 | `icon` and `iconPosition` | An icon of `FiberIcons` such as `FiberIcons.arrowRight`, drawn with the glyph of the system, at 0.7 of the size of its font, `FiberRichTextIconPosition.left` of the text by default, or `.right`. |
 | `onTap` | Makes the piece a link: a tap runs it, after a brief vibration, and the pointer becomes a hand over it. |
 | `isEnabled` | `false` keeps a tap from running `onTap`, and draws a link with no color of its own at half opacity. |
-| `hapticFeedback` | `false` taps with no vibration. |
+| `isHapticFeedbackOn` | `false` taps with no vibration. |
 
 ```dart
 RichText.body1(
@@ -176,7 +176,7 @@ LinkText.caption1(S.login.help, onTap: openHelp, decoration: TextDecoration.unde
 LinkText.body2(S.login.resend, onTap: provider.onResend, isEnabled: provider.state.canResend);
 ```
 
-A disabled link, `isEnabled: false`, is drawn at half opacity and ignores taps; `hapticFeedback: false` taps with no vibration. What a tap does is up to the screen, usually a route of its navigator: a link opens nothing by itself, neither a screen nor a web page.
+A disabled link, `isEnabled: false`, is drawn at half opacity and ignores taps; `isHapticFeedbackOn: false` taps with no vibration. What a tap does is up to the screen, usually a route of its navigator: a link opens nothing by itself, neither a screen nor a web page.
 
 ## Gap
 
@@ -218,7 +218,7 @@ An icon is in a family only when every system of the family has its own glyph fo
 
 ### The measured scale
 
-The glyphs of a font do not fill their box alike: a plus is a thin cross in the middle of its square, a filled circle reaches its edges, and the fonts of two systems draw the same icon at two sizes. Each glyph of `FiberIcons` carries a scale that grows it until its ink touches the edge of its square, so every icon reads at the size it is given, whatever its font. The box of the icon stays `size` wide; only the glyph grows. `useScale: false` draws the glyph as its font draws it, to line it up with a text of the same size.
+The glyphs of a font do not fill their box alike: a plus is a thin cross in the middle of its square, a filled circle reaches its edges, and the fonts of two systems draw the same icon at two sizes. Each glyph of `FiberIcons` carries a scale that grows it until its ink touches the edge of its square, so every icon reads at the size it is given, whatever its font. The box of the icon stays `size` wide; only the glyph grows. `isScaleUsed: false` draws the glyph as its font draws it, to line it up with a text of the same size.
 
 The scales are measured by drawing each glyph at 256 logical pixels in a larger square, reading the pixels of its ink, and dividing half the side by the farthest reach of the ink from the center. They agree with scales measured by hand, a glyph grown in a bordered square until it touches the border, within 0.05 for nearly every glyph.
 

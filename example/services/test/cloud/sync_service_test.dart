@@ -79,12 +79,12 @@ void main() {
   test('a sync on a metered network runs once it is allowed', () async {
     await startServices();
     reportNetwork(cellular);
-    await Services.cloud.sync.setSyncOnMeteredNetwork(isAllowed: true);
+    await Services.cloud.sync.setMeteredSyncAllowed(isAllowed: true);
 
     final result = await Services.cloud.sync.sync();
 
     expect(result, isA<SyncDone>());
-    expect(Services.cloud.sync.syncOnMeteredNetwork.value, isTrue);
+    expect(Services.cloud.sync.isMeteredSyncAllowed.value, isTrue);
   });
 
   test('an online sync sends the changed tasks and keeps its time', () async {

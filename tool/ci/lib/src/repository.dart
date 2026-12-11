@@ -105,11 +105,11 @@ final class Repository {
 
   /// The files that differ between [base] and [head].
   ///
-  /// When [sinceMergeBase] is true, the diff starts at the last commit that
+  /// When [isSinceMergeBase] is true, the diff starts at the last commit that
   /// [base] and [head] share, so it holds only the changes made on the branch
   /// of [head], like the files tab of a pull request.
-  List<String> changedFiles({required String base, required String head, bool sinceMergeBase = false}) {
-    final range = sinceMergeBase ? '$base...$head' : '$base..$head';
+  List<String> changedFiles({required String base, required String head, bool isSinceMergeBase = false}) {
+    final range = isSinceMergeBase ? '$base...$head' : '$base..$head';
     final output = _git(<String>['diff', '--name-only', '-z', range]);
     return output.split('\u0000').where((path) => path.isNotEmpty).toList()..sort();
   }

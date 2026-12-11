@@ -114,7 +114,7 @@ A provider is never told that its widget left, so a download it started goes to 
 
 ## Downloading when the user asks
 
-A photo of 40 MB on a metered network is better downloaded when the user asks, with a ring of progress and a pause button. Give the widget `autoStart: false` and a `NetworkImageViewController`, which needs no URL:
+A photo of 40 MB on a metered network is better downloaded when the user asks, with a ring of progress and a pause button. Give the widget `isStartedAutomatically: false` and a `NetworkImageViewController`, which needs no URL:
 
 ```dart
 final class _PanoramaState extends State<Panorama> {
@@ -130,7 +130,7 @@ final class _PanoramaState extends State<Panorama> {
   Widget build(BuildContext context) => Stack(
     alignment: Alignment.center,
     children: [
-      NetworkImageView(url: widget.url, controller: _controller, autoStart: false),
+      NetworkImageView(url: widget.url, controller: _controller, isStartedAutomatically: false),
       ValueListenableBuilder<ImageDownloadState>(
         valueListenable: _controller,
         builder: (context, state, _) => switch (state) {
@@ -153,7 +153,7 @@ final class _PanoramaState extends State<Panorama> {
 }
 ```
 
-With `autoStart: false`, the widget never reaches the network by itself, but an image already kept and fresh is still drawn from its file, and the controller completes with it.
+With `isStartedAutomatically: false`, the widget never reaches the network by itself, but an image already kept and fresh is still drawn from its file, and the controller completes with it.
 
 | State | Means | Calls that apply |
 | --- | --- | --- |

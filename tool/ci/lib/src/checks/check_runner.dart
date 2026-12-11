@@ -144,5 +144,5 @@ int runRules(List<RepositoryRule> rules) {
       '',
     ].join('\n'),
   );
-  return outcomes.every((outcome) => outcome.passed) ? 0 : 1;
+  return outcomes.every((outcome) => outcome.isPassed) ? 0 : 1;
 }

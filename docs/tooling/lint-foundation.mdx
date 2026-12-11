@@ -46,6 +46,7 @@ Each rule is a warning, reported by `dart analyze`, your editor and the CI under
 | `positional_callback_parameters` | A named parameter in a callback type | None |
 | `unused_callback_parameter` | A callback parameter never read and not named `_` | Renames it `_` |
 | `extension_name_suffix` | A public extension whose name does not end with `Extension` | Adds `Extension` |
+| `boolean_name_is` | A boolean not named with `is` in the affirmative | Puts `is` first, in the editor |
 | `fields_first` | A field below a constructor or a method, except in a service of `fiber_services` | Moves the fields up |
 | `guard_on_one_line` | An `if` block that only holds a `return`, `continue` or `break` | Writes it on one line |
 | `no_blank_line_between_fields` | A blank line between two fields or two enum values | Removes the line |
@@ -127,9 +128,31 @@ final class CounterState {
 
 `single_value_holder`: an enum, or a class of constants, starts at two values. Around a single value it is one more name to follow, so you write the value where it is read, as `const AnalytikaId('save_task')`. A class counts when it holds nothing but one field with its value and constructors without parameters. An enum or a class that extends, mixes in or implements a type, or carries an annotation, is left alone.
 
+### Booleans
+
+`boolean_name_is`: a boolean is named `is` and what holds, in the affirmative, as `isEnabled` or `isReachable`. The name reads as a question whose answer is the value, `if (isEnabled)`, and a negation is written once, with `!`, rather than hidden in a name that `!` would turn into a double negative.
+
+```dart
+// Reported
+final bool enabled;
+bool get isNotReady => tasks.isEmpty;
+
+// Expected
+final bool isEnabled;
+bool get isReady => tasks.isNotEmpty;
+```
+
+Every value that holds a boolean is read: a field, a top-level or local variable, a getter and a parameter of type `bool` or `bool?`, and one that holds a boolean that changes, `Observable<bool>` or `Observable<bool?>` and every type built on them, such as `ObservableBoolean` and `PreferenceBoolean`, `ValueNotifier<bool>` or `Stream<bool>`, as `Observable<bool> get isOnline`. Only the name of the value changes: the `key` of a preference, which the stored data is read under, stays. A private name keeps its underscore, `_isEnabled`. A function or a method that takes parameters asks a question or does something, as `contains(task)` or `shouldRepaint(old)`, and keeps its verb.
+
+A name is negative when `Not`, `Non` or `No` follows `is`, as `isNotReady`, `isNonNull` or `isNoNetwork`, or when it is one of a few negative words with an obvious affirmative, such as `isDisabled` for `isEnabled`, `isInvalid` for `isValid` or `isUnavailable` for `isAvailable`. A word such as `isUnique` or `isNone` is affirmative and stays, and so does `isNotEmpty`, the name Dart gives to the question on its collections and strings.
+
+A name chosen elsewhere is left alone: a member that overrides another one, and its parameters, since the member it overrides is reported where it is declared; an `external` member; the parameter of a setter, and that of a closure whose type the call gives, as `onChanged: (value) {}`; a variable of a pattern that takes the name of the getter it reads, as `Element(:final dirty)`; the classes of a Pigeon file, whose names the native code reads; the fields of a `@Json` model, a `@Table`, a `@DatabaseView` or a `@Job`, whose names are the keys of the data they write.
+
+The quick fix, in the editor, puts `is` first, as `isEnabled` for `enabled`, at the declaration and at its uses in the same file: `this.enabled`, `super.enabled`, `enabled: true` in a call, an override in a subclass, a `[enabled]` in a comment. Rename a use in another file with the rename of your editor, and change the name when `is` first does not read well, as `isDoneShown` rather than `isShowDone`. `fiber fix` leaves the names, a negative name is changed by hand with its reads.
+
 ### Control flow
 
-`guard_on_one_line`: an `if` whose block only holds a `return`, a `continue` or a `break` is written `if (disposed) return;`. An `if` with an `else`, a block with a comment or more than one statement, and a guard longer than 120 columns keep their block. The Dart lints `curly_braces_in_flow_control_structures` and `always_put_control_body_on_new_line` ask the opposite, and the `lints.yaml` of Fiber turns them off, as it does `sort_constructors_first` for `fields_first`.
+`guard_on_one_line`: an `if` whose block only holds a `return`, a `continue` or a `break` is written `if (isDisposed) return;`. An `if` with an `else`, a block with a comment or more than one statement, and a guard longer than 120 columns keep their block. The Dart lints `curly_braces_in_flow_control_structures` and `always_put_control_body_on_new_line` ask the opposite, and the `lints.yaml` of Fiber turns them off, as it does `sort_constructors_first` for `fields_first`.
 
 ### Parity
 

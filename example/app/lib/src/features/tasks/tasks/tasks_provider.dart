@@ -55,11 +55,11 @@ enum TasksAction {
 
 final class TasksState {
   List<Task> _tasks;
-  bool showDone;
+  bool isDoneShown;
   Money openTotal;
   Money budget;
 
-  TasksState({required this._tasks, required this.showDone, required this.openTotal, required this.budget});
+  TasksState({required this._tasks, required this.isDoneShown, required this.openTotal, required this.budget});
 }
 
 final class TasksProvider extends ProviderNotifier<TasksState> {
@@ -69,13 +69,13 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     : super(
         TasksState(
           tasks: Services.tasks.task.tasks.value,
-          showDone: Services.tasks.task.showDone.value,
+          isDoneShown: Services.tasks.task.isDoneShown.value,
           openTotal: Services.tasks.task.openTotal.toMoney(),
           budget: Services.tasks.task.budget.value.toMoney(),
         ),
       ) {
     _tasks.tasks.stream.listen(_onTasks).store(this);
-    _tasks.showDone.stream.listen(_onShowDone).store(this);
+    _tasks.isDoneShown.stream.listen(_onDoneShown).store(this);
     _tasks.budget.stream.listen(_onBudget).store(this);
   }
 
@@ -87,13 +87,13 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
 
   Future<void> remove(Task task) => _tasks.remove(task.id);
 
-  Future<void> setShowDone({required bool isShown}) async {
+  Future<void> setDoneShown({required bool isShown}) async {
     if (isShown) {
       log.taskList.doneShown();
     } else {
       log.taskList.doneHidden();
     }
-    await _tasks.setShowDone(isShown: isShown);
+    await _tasks.setDoneShown(isShown: isShown);
   }
 
   void _onTasks(List<Task> tasks) {
@@ -104,9 +104,9 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     notifyListeners();
   }
 
-  void _onShowDone(bool showDone) {
-    if (showDone == state.showDone) return;
-    state.showDone = showDone;
+  void _onDoneShown(bool isDoneShown) {
+    if (isDoneShown == state.isDoneShown) return;
+    state.isDoneShown = isDoneShown;
     notifyListeners();
   }
 
@@ -121,7 +121,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
 }
 
 extension TasksStateExtension on TasksState {
-  List<Task> get visibleTasks => showDone
+  List<Task> get visibleTasks => isDoneShown
       ? _tasks
       : <Task>[
           for (final task in _tasks)

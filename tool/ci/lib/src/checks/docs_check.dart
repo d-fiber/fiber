@@ -171,8 +171,8 @@ final class DocsCheck implements RepositoryCheck {
       if (match == null) return 'links to $target, which is not a file or a folder of main.';
       final path = Uri.decodeComponent(match.group(2)!);
       final trimmed = path.endsWith('/') ? path.substring(0, path.length - 1) : path;
-      final exists = match.group(1) == 'blob' ? repository.isFile(trimmed) : repository.isDirectory(trimmed);
-      return exists ? null : 'links to $target, but $trimmed does not exist.';
+      final isExisting = match.group(1) == 'blob' ? repository.isFile(trimmed) : repository.isDirectory(trimmed);
+      return isExisting ? null : 'links to $target, but $trimmed does not exist.';
     }
     if (_scheme.hasMatch(target)) return null;
     return 'links to $target: use the route of a page, or the GitHub URL of a file.';

@@ -89,15 +89,15 @@ final class CheckOutcome {
       CheckOutcome(check: check, findings: check.run(repository));
 
   /// Whether no place breaks the rule.
-  bool get passed => findings.isEmpty;
+  bool get isPassed => findings.isEmpty;
 
   /// The lines to print: one per finding, then a sentence with the count.
   List<String> lines(GitHubActions github) => <String>[
     for (final finding in findings)
       github.errorLine(message: '${check.name}: ${finding.message}', file: finding.path, line: finding.line),
-    if (passed) '${check.name}: no finding.' else '${check.name}: ${findings.length} findings.',
+    if (isPassed) '${check.name}: no finding.' else '${check.name}: ${findings.length} findings.',
   ];
 
   /// The row of this check in the Markdown summary.
-  String get summaryRow => '| ${check.name} | ${passed ? 'passed' : 'failed'} | ${findings.length} |';
+  String get summaryRow => '| ${check.name} | ${isPassed ? 'passed' : 'failed'} | ${findings.length} |';
 }

@@ -33,7 +33,7 @@ import 'package:test/test.dart';
 
 void main() {
   List<int> scan({required String path, required String source}) =>
-      CommentCheck.scannerFor(path: path, native: true)!.commentLines(source);
+      CommentCheck.scannerFor(path: path, isNative: true)!.commentLines(source);
 
   group('Kotlin', () {
     test('line and block comments are found', () {
@@ -307,8 +307,8 @@ void main() {
     const kotlin = 'android/A.kt';
 
     // Act
-    final dartScanner = CommentCheck.scannerFor(path: dart, native: true);
-    final kotlinScanner = CommentCheck.scannerFor(path: kotlin, native: false);
+    final dartScanner = CommentCheck.scannerFor(path: dart, isNative: true);
+    final kotlinScanner = CommentCheck.scannerFor(path: kotlin, isNative: false);
 
     // Assert
     expect(dartScanner, isNull);
@@ -320,9 +320,9 @@ void main() {
     const source = '//\n//  Generated file. Do not edit.\n//\n';
 
     // Act
-    final generated = CommentCheck.isGeneratedNative(source);
+    final isGenerated = CommentCheck.isGeneratedNative(source);
 
     // Assert
-    expect(generated, isTrue);
+    expect(isGenerated, isTrue);
   });
 }

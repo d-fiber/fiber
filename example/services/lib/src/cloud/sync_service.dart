@@ -37,7 +37,7 @@ import '../tasks/task_service.dart';
 
 part '../../gen/log/cloud/sync_service.g.dart';
 
-final PreferenceBoolean _syncOnMeteredNetwork = PreferenceBoolean(key: 'sync_on_metered_network');
+final PreferenceBoolean _isMeteredSyncAllowed = PreferenceBoolean(key: 'sync_on_metered_network');
 final PreferenceDateTimeOrNull _lastSyncedAt = PreferenceDateTimeOrNull(key: 'last_synced_at');
 
 @LogMessages(tag: 'sync')
@@ -61,13 +61,13 @@ abstract interface class SyncService {
   Observable<bool> get isSyncing;
 
   /// Whether a sync may run on a metered network, kept between two launches.
-  Observable<bool> get syncOnMeteredNetwork;
+  Observable<bool> get isMeteredSyncAllowed;
 
   /// Sends the changed tasks, or tells why it skipped them.
   Future<SyncResult> sync();
 
-  /// Allows or forbids a sync on a metered network, as [syncOnMeteredNetwork] reads.
-  Future<void> setSyncOnMeteredNetwork({required bool isAllowed});
+  /// Allows or forbids a sync on a metered network, as [isMeteredSyncAllowed] reads.
+  Future<void> setMeteredSyncAllowed({required bool isAllowed});
 }
 
 @Service()
@@ -86,7 +86,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   Observable<bool> get isSyncing => _isSyncing.toObservable();
 
   @override
-  Observable<bool> get syncOnMeteredNetwork => _syncOnMeteredNetwork.toObservable();
+  Observable<bool> get isMeteredSyncAllowed => _isMeteredSyncAllowed.toObservable();
 
   @override
   Future<SyncResult> sync() async {
@@ -100,7 +100,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   }
 
   @override
-  Future<void> setSyncOnMeteredNetwork({required bool isAllowed}) => _syncOnMeteredNetwork.set(isAllowed);
+  Future<void> setMeteredSyncAllowed({required bool isAllowed}) => _isMeteredSyncAllowed.set(isAllowed);
 
   @override
   Future<void> dispose() => _isSyncing.close();
@@ -113,7 +113,7 @@ extension on SyncServiceImpl {
       log.sync.skippedOffline();
       return skip(SyncSkipReason.offline);
     }
-    if (network.isMetered == true && !_syncOnMeteredNetwork.value) {
+    if (network.isMetered == true && !_isMeteredSyncAllowed.value) {
       log.sync.skippedMetered();
       return skip(SyncSkipReason.meteredNetwork);
     }

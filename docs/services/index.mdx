@@ -221,10 +221,10 @@ A preference is declared once, typed, with its key, at the top of the file of th
 
 ```dart
 // services/lib/src/settings/settings_service.dart
-final PreferenceBoolean _excited = PreferenceBoolean(key: 'excited');
+final PreferenceBoolean _isExcited = PreferenceBoolean(key: 'excited');
 final PreferenceStringOrNull _token = PreferenceStringOrNull(
   key: 'token',
-  encrypted: true,
+  isEncrypted: true,
 );
 ```
 

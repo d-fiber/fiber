@@ -111,7 +111,7 @@ Each of them can be nullable. See [`json.dart`](https://github.com/d-fiber/fiber
 ```dart
 @Json(
   rename: JsonRename.snake, // none, snake, screamingSnake, kebab, pascal
-  includeNull: false, // toJson leaves out the null fields
+  isNullIncluded: false, // toJson leaves out the null fields
 )
 final class Task {
   @JsonName('_id')
@@ -159,7 +159,7 @@ final class Order {
 }
 ```
 
-`fromJson` can be a factory, a named constructor or a static method that takes the map alone (more parameters must be optional). `toJson` returns a map and takes no required parameter. A model with `@Json(fromJson: false)` only needs the `toJson` of its fields, one with `toJson: false` only their `fromJson`. A signature that doesn't fit is refused at build time, not when `jsonEncode` runs. If the class's `fromJson` throws, say a failed cast, you still get the key, with the code `invalidValue`.
+`fromJson` can be a factory, a named constructor or a static method that takes the map alone (more parameters must be optional). `toJson` returns a map and takes no required parameter. A model with `@Json(isDecoding: false)` only needs the `toJson` of its fields, one with `toJson: false` only their `fromJson`. A signature that doesn't fit is refused at build time, not when `jsonEncode` runs. If the class's `fromJson` throws, say a failed cast, you still get the key, with the code `invalidValue`.
 
 ## Writing a sealed class
 

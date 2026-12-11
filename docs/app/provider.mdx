@@ -499,7 +499,7 @@ without the "built once" builder, or when you want lazy creation:
 ```dart
 ProviderStateNotifier<SettingsVM>(
   create: (context) => SettingsVM(),
-  lazy: true,
+  isLazy: true,
   child: const SettingsArea(),
 )
 ```
@@ -518,20 +518,20 @@ Turn the tracking on in `main()` or in a test `setUp`. In a Fiber app, call it i
 `main`, before `runApp`: the `runApp` of fiber_app does not turn it on.
 
 ```dart
-ProviderDebug.enable(warnOnUselessNotify: true);
+ProviderDebug.enable(isWarningOnUselessNotify: true);
 // ... use the app ...
 debugPrint(ProviderDebug.report());
 ```
 
-- `ProviderDebug.explainRebuilds = true` prints one line per rebuild of a
+- `ProviderDebug.isExplainingRebuilds = true` prints one line per rebuild of a
   `ProviderBuilder`, with the value of `select` before and after and the
   method that notified.
-- `ProviderDebug.showRebuildOverlay = true` paints a badge on each visible
+- `ProviderDebug.isRebuildOverlayShown = true` paints a badge on each visible
   builder with its number of builds. The badge flashes on each rebuild and
   heats up with the rebuild rate. Tap a badge to print its last
   explanation. Wrap the app in `ProviderDebugOverlay` if it has no
   `Navigator`.
-- `ProviderDebug.warnOnUselessNotify = true` prints a warning for each
+- `ProviderDebug.isWarningOnUselessNotify = true` prints a warning for each
   `notifyListeners()` that rebuilt nothing.
 - `ProviderDebug.stats`, `ProviderDebug.statsFor(notifier)` and
   `ProviderDebug.rebuildLog` give the numbers to your own code.
@@ -645,7 +645,7 @@ count, the failure lists the line that made each notify.
 
 `act` and `verify` may be async. `expectNotifies` takes an `int` or a
 matcher such as `greaterThan(0)`. The view model is disposed at the end
-unless you pass `dispose: false`.
+unless you pass `isDisposing: false`.
 
 To run the same check several times inside one `test`, use
 `runNotifierTest`:
@@ -823,7 +823,7 @@ notifierModelTest<CounterProvider>(
   runs: 200,
   maxSteps: 40,
   seed: 1,
-  checkLeaks: true,
+  isCheckingLeaks: true,
   uselessNotifySnapshot: (counter) => [
     counter.state.count,
     counter.state.seconds,
@@ -839,11 +839,11 @@ notifierModelTest<CounterProvider>(
   drew. The same `seed` replays the same runs.
 - Built in, besides your invariants: an action that throws, an unhandled
   async error, a notify after dispose, a timer still running after dispose
-  (with `fakeAsync`), leaks (with `checkLeaks`), and useless notifies
+  (with `isFakeAsync`), leaks (with `isCheckingLeaks`), and useless notifies
   (with `uselessNotifySnapshot`, a function returning what the screen
   shows as plain values).
 
-For a view model with debounces or delays, pass `fakeAsync: true` and a
+For a view model with debounces or delays, pass `isFakeAsync: true` and a
 `maxElapse`: the clock then moves instantly, and a random amount of time
 passes after each step. Here, a search view model of your app:
 
@@ -856,7 +856,7 @@ notifierModelTest<SearchViewModel>(
         weight: 4),
     NotifierAction(name: 'submit', run: (notifier, random) => notifier.searchNow()),
   ],
-  fakeAsync: true,
+  isFakeAsync: true,
   maxElapse: const Duration(milliseconds: 700),
   seed: 1,
   invariants: [
@@ -903,8 +903,8 @@ testWidgets('the counter survives a monkey', (tester) async {
     widget: const MaterialApp(home: CounterView()),
     steps: 200,
     seed: 1,
-    checkUselessNotifies: true,
-    checkLeaks: true,
+    isCheckingUselessNotifies: true,
+    isCheckingLeaks: true,
   );
 
   expect(report.log.last, startsWith('unmount'));
@@ -926,7 +926,7 @@ Steer it with:
 - `exclude` and `only`: finders for the targets to avoid or to stick to,
   for example `exclude: [find.byKey(const Key('clear'))]`.
 - `texts`: the texts typed in fields.
-- `printLog: true` to see the actions of a passing run.
+- `isLogPrinted: true` to see the actions of a passing run.
 
 The returned `MonkeyReport` holds the seed and the log.
 
@@ -1004,7 +1004,7 @@ at the end of the frame instead of throwing.
 While a screen is covered by an opaque route (or tickers are off, as in an
 inactive `IndexedStack` child), its builders only record the notifies.
 When the screen comes back, each one runs its `select` once and rebuilds if
-needed. Set `updateWhenHidden: true` to keep updating while hidden.
+needed. Set `isUpdatingWhenHidden: true` to keep updating while hidden.
 
 ### How does a view model write logs or analytics?
 

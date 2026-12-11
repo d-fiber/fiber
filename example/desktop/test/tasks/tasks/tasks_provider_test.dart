@@ -75,7 +75,7 @@ void main() {
     'hiding the done tasks keeps the open ones only',
     build: () => withFakes(tasks: hiding, build: TasksProvider.new),
     act: (provider) async {
-      await provider.setShowDone(isShown: false);
+      await provider.setDoneShown(isShown: false);
       await pumpEventQueue();
     },
     expectNotifies: 1,

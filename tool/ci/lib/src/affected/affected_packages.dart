@@ -161,8 +161,8 @@ final class AffectedDetector {
 
   String? _globalTrigger(String file) {
     for (final trigger in globalTriggers) {
-      final matches = trigger.endsWith('/') ? file.startsWith(trigger) : file == trigger;
-      if (matches) return trigger;
+      final isMatching = trigger.endsWith('/') ? file.startsWith(trigger) : file == trigger;
+      if (isMatching) return trigger;
     }
     return null;
   }

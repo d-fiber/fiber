@@ -541,7 +541,7 @@ No value the app writes names a system, but the `Font`s of a `ThemeFont`: there 
 | Value | Read as | Android | iOS | macOS | Windows and Linux | Browser |
 | --- | --- | --- | --- | --- | --- | --- |
 | The smallest side of a control | `Theme.interaction.minTarget` | 48 | 44 | 28 | 32 | 40 |
-| Whether a mouse hovers the controls | `Theme.interaction.hasPointer` | false | false | true | true | true |
+| Whether a mouse hovers the controls | `Theme.interaction.isPointerUsed` | false | false | true | true | true |
 | The size an icon is drawn at | `Theme.sizes.icon.standard` | 24 | 22 | 16 | 16 | 24 |
 
 Each number is the one the guidelines of the system give: 48 for Material, 44 for iOS, 28 for a control of macOS, 32 for Fluent and the toolkits of Linux, and 40 in a browser, where a page opens on a phone as well as on a computer. A mobile app run on a computer, in a test for instance, takes the closest system of its family: 44 on macOS, 48 on Windows and Linux; a desktop app takes 28 on iOS and 32 on Android.

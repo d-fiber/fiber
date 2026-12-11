@@ -45,7 +45,7 @@ final class Icon extends StatelessWidget {
 
   /// Whether the glyph grows by its measured scale; when false, it is drawn
   /// as its font draws it.
-  final bool useScale;
+  final bool isScaleUsed;
 
   /// How the icon moves when [animateOn] changes; it stays still when null.
   final IconAnimation? animation;
@@ -62,7 +62,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.add;
@@ -75,7 +75,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.addCircled;
@@ -88,7 +88,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.addCircledSolid;
@@ -101,7 +101,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.airplane;
@@ -114,7 +114,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.alarm;
@@ -127,7 +127,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.alarmFill;
@@ -140,7 +140,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.alt;
@@ -153,7 +153,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.ant;
@@ -166,7 +166,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.antFill;
@@ -179,7 +179,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.antennaRadiowavesLeftRight;
@@ -192,7 +192,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.app;
@@ -205,7 +205,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.appBadge;
@@ -218,7 +218,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.archivebox;
@@ -231,7 +231,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.archiveboxFill;
@@ -244,7 +244,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrow2Circlepath;
@@ -257,7 +257,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrow2CirclepathCircle;
@@ -270,7 +270,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrow2CirclepathCircleFill;
@@ -283,7 +283,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrow2Squarepath;
@@ -296,7 +296,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowBranch;
@@ -309,7 +309,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowClockwise;
@@ -322,7 +322,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowCounterclockwise;
@@ -335,7 +335,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowDown;
@@ -348,7 +348,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowDownCircle;
@@ -361,7 +361,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowDownCircleFill;
@@ -374,7 +374,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowDownLeft;
@@ -387,7 +387,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowDownRight;
@@ -400,7 +400,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowDownRightArrowUpLeft;
@@ -413,7 +413,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowDownToLine;
@@ -426,7 +426,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowLeft;
@@ -439,7 +439,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowLeftCircle;
@@ -452,7 +452,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowLeftRight;
@@ -465,7 +465,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowLeftToLine;
@@ -478,7 +478,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowMerge;
@@ -491,7 +491,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowRight;
@@ -504,7 +504,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowRightArrowLeft;
@@ -517,7 +517,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowRightToLine;
@@ -530,7 +530,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowSwap;
@@ -543,7 +543,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowTurnDownLeft;
@@ -556,7 +556,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowTurnDownRight;
@@ -569,7 +569,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowTurnUpLeft;
@@ -582,7 +582,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowTurnUpRight;
@@ -595,7 +595,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowUp;
@@ -608,7 +608,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowUpDown;
@@ -621,7 +621,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowUpLeft;
@@ -634,7 +634,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowUpLeftArrowDownRight;
@@ -647,7 +647,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowUpRight;
@@ -660,7 +660,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowUpToLine;
@@ -673,7 +673,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowUturnLeft;
@@ -686,7 +686,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowUturnRight;
@@ -699,7 +699,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowshapeTurnUpLeft;
@@ -712,7 +712,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowshapeTurnUpLeft2;
@@ -725,7 +725,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowshapeTurnUpLeft2Fill;
@@ -738,7 +738,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowtriangleDownCircle;
@@ -751,7 +751,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowtriangleDownCircleFill;
@@ -764,7 +764,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowtriangleDownFill;
@@ -777,7 +777,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowtriangleLeftFill;
@@ -790,7 +790,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowtriangleRightFill;
@@ -803,7 +803,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.arrowtriangleUpFill;
@@ -816,7 +816,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.at;
@@ -829,7 +829,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.backwardFill;
@@ -842,7 +842,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bag;
@@ -855,7 +855,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bagFill;
@@ -868,7 +868,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.barcode;
@@ -881,7 +881,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.barcodeViewfinder;
@@ -894,7 +894,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bars;
@@ -907,7 +907,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.battery0;
@@ -920,7 +920,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.battery100;
@@ -933,7 +933,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.battery25;
@@ -946,7 +946,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.battery75Percent;
@@ -959,7 +959,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.batteryCharging;
@@ -972,7 +972,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.batteryEmpty;
@@ -985,7 +985,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bedDouble;
@@ -998,7 +998,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bedDoubleFill;
@@ -1011,7 +1011,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bell;
@@ -1024,7 +1024,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bellCircle;
@@ -1037,7 +1037,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bellCircleFill;
@@ -1050,7 +1050,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bellFill;
@@ -1063,7 +1063,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bellSlash;
@@ -1076,7 +1076,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bellSlashFill;
@@ -1089,7 +1089,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bellSolid;
@@ -1102,7 +1102,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.binXmark;
@@ -1115,7 +1115,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.binXmarkFill;
@@ -1128,7 +1128,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bitcoin;
@@ -1141,7 +1141,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bluetooth;
@@ -1154,7 +1154,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bold;
@@ -1167,7 +1167,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bolt;
@@ -1180,7 +1180,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.boltCircle;
@@ -1193,7 +1193,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.book;
@@ -1206,7 +1206,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bookFill;
@@ -1219,7 +1219,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bookmark;
@@ -1232,7 +1232,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bookmarkFill;
@@ -1245,7 +1245,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.briefcase;
@@ -1258,7 +1258,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.briefcaseFill;
@@ -1271,7 +1271,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bubbleLeft;
@@ -1284,7 +1284,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bubbleLeftBubbleRightFill;
@@ -1297,7 +1297,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bubbleLeftFill;
@@ -1310,7 +1310,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bubbleMiddleBottomFill;
@@ -1323,7 +1323,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bubbleRight;
@@ -1336,7 +1336,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bubbleRightFill;
@@ -1349,7 +1349,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.building2Fill;
@@ -1362,7 +1362,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.bus;
@@ -1375,7 +1375,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.calendar;
@@ -1388,7 +1388,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.calendarToday;
@@ -1401,7 +1401,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.camera;
@@ -1414,7 +1414,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cameraFill;
@@ -1427,7 +1427,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cameraRotate;
@@ -1440,7 +1440,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cameraRotateFill;
@@ -1453,7 +1453,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.capslockFill;
@@ -1466,7 +1466,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.captionsBubble;
@@ -1479,7 +1479,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.car;
@@ -1492,7 +1492,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.carFill;
@@ -1505,7 +1505,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cart;
@@ -1518,7 +1518,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cartFill;
@@ -1531,7 +1531,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chartBarFill;
@@ -1544,7 +1544,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chartPie;
@@ -1557,7 +1557,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chartPieFill;
@@ -1570,7 +1570,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chatBubble;
@@ -1583,7 +1583,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chatBubble2;
@@ -1596,7 +1596,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chatBubble2Fill;
@@ -1609,7 +1609,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chatBubbleFill;
@@ -1622,7 +1622,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chatBubbleText;
@@ -1635,7 +1635,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chatBubbleTextFill;
@@ -1648,7 +1648,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.checkMark;
@@ -1661,7 +1661,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.checkmark;
@@ -1674,7 +1674,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.checkmarkAlt;
@@ -1687,7 +1687,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.checkmarkAltCircle;
@@ -1700,7 +1700,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.checkmarkAltCircleFill;
@@ -1713,7 +1713,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.checkmarkCircle;
@@ -1726,7 +1726,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.checkmarkCircleFill;
@@ -1739,7 +1739,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.checkmarkShield;
@@ -1752,7 +1752,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.checkmarkShieldFill;
@@ -1765,7 +1765,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.checkmarkSquare;
@@ -1778,7 +1778,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.checkmarkSquareFill;
@@ -1791,7 +1791,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chevronBack;
@@ -1804,7 +1804,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chevronCompactDown;
@@ -1817,7 +1817,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chevronCompactLeft;
@@ -1830,7 +1830,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chevronCompactRight;
@@ -1843,7 +1843,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chevronCompactUp;
@@ -1856,7 +1856,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chevronDown;
@@ -1869,7 +1869,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chevronDownCircle;
@@ -1882,7 +1882,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chevronDownCircleFill;
@@ -1895,7 +1895,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chevronForward;
@@ -1908,7 +1908,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chevronLeft;
@@ -1921,7 +1921,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chevronLeft2;
@@ -1934,7 +1934,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chevronLeftSlashChevronRight;
@@ -1947,7 +1947,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chevronRight;
@@ -1960,7 +1960,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chevronRight2;
@@ -1973,7 +1973,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chevronUp;
@@ -1986,7 +1986,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.chevronUpChevronDown;
@@ -1999,7 +1999,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.circle;
@@ -2012,7 +2012,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.circleFill;
@@ -2025,7 +2025,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.circleGrid3x3;
@@ -2038,7 +2038,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.circleLefthalfFill;
@@ -2051,7 +2051,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.clear;
@@ -2064,7 +2064,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.clock;
@@ -2077,7 +2077,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.clockFill;
@@ -2090,7 +2090,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloud;
@@ -2103,7 +2103,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudBolt;
@@ -2116,7 +2116,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudBoltFill;
@@ -2129,7 +2129,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudDownload;
@@ -2142,7 +2142,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudDownloadFill;
@@ -2155,7 +2155,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudFill;
@@ -2168,7 +2168,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudFog;
@@ -2181,7 +2181,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudFogFill;
@@ -2194,7 +2194,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudHail;
@@ -2207,7 +2207,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudHailFill;
@@ -2220,7 +2220,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudMoon;
@@ -2233,7 +2233,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudMoonFill;
@@ -2246,7 +2246,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudRain;
@@ -2259,7 +2259,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudRainFill;
@@ -2272,7 +2272,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudSnow;
@@ -2285,7 +2285,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudSnowFill;
@@ -2298,7 +2298,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudSun;
@@ -2311,7 +2311,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudSunFill;
@@ -2324,7 +2324,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudUpload;
@@ -2337,7 +2337,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cloudUploadFill;
@@ -2350,7 +2350,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.collections;
@@ -2363,7 +2363,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.collectionsSolid;
@@ -2376,7 +2376,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.colorFilter;
@@ -2389,7 +2389,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.colorFilterFill;
@@ -2402,7 +2402,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.command;
@@ -2415,7 +2415,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.compass;
@@ -2428,7 +2428,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.compassFill;
@@ -2441,7 +2441,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.control;
@@ -2454,7 +2454,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.conversationBubble;
@@ -2467,7 +2467,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.creditcard;
@@ -2480,7 +2480,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.creditcardFill;
@@ -2493,7 +2493,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.crop;
@@ -2506,7 +2506,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.cropRotate;
@@ -2519,7 +2519,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.decreaseIndent;
@@ -2532,7 +2532,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.delete;
@@ -2545,7 +2545,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.deleteLeft;
@@ -2558,7 +2558,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.deleteLeftFill;
@@ -2571,7 +2571,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.deleteSimple;
@@ -2584,7 +2584,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.deleteSolid;
@@ -2597,7 +2597,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.desktopcomputer;
@@ -2610,7 +2610,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.deviceDesktop;
@@ -2623,7 +2623,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.deviceLaptop;
@@ -2636,7 +2636,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.devicePhoneLandscape;
@@ -2649,7 +2649,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.devicePhonePortrait;
@@ -2662,7 +2662,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.doc;
@@ -2675,7 +2675,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.docCheckmark;
@@ -2688,7 +2688,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.docCheckmarkFill;
@@ -2701,7 +2701,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.docFill;
@@ -2714,7 +2714,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.docOnClipboard;
@@ -2727,7 +2727,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.docOnClipboardFill;
@@ -2740,7 +2740,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.docPerson;
@@ -2753,7 +2753,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.docPersonFill;
@@ -2766,7 +2766,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.docPlaintext;
@@ -2779,7 +2779,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.docText;
@@ -2792,7 +2792,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.docTextFill;
@@ -2805,7 +2805,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.docTextSearch;
@@ -2818,7 +2818,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.docTextViewfinder;
@@ -2831,7 +2831,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.drop;
@@ -2844,7 +2844,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.dropFill;
@@ -2857,7 +2857,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.ear;
@@ -2870,7 +2870,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.eject;
@@ -2883,7 +2883,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.ejectFill;
@@ -2896,7 +2896,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.ellipsesBubble;
@@ -2909,7 +2909,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.ellipsesBubbleFill;
@@ -2922,7 +2922,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.ellipsis;
@@ -2935,7 +2935,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.ellipsisCircle;
@@ -2948,7 +2948,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.ellipsisCircleFill;
@@ -2961,7 +2961,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.ellipsisVertical;
@@ -2974,7 +2974,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.envelope;
@@ -2987,7 +2987,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.envelopeBadge;
@@ -3000,7 +3000,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.envelopeBadgeFill;
@@ -3013,7 +3013,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.envelopeFill;
@@ -3026,7 +3026,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.envelopeOpen;
@@ -3039,7 +3039,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.envelopeOpenFill;
@@ -3052,7 +3052,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.escape;
@@ -3065,7 +3065,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.exclamationmark;
@@ -3078,7 +3078,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.exclamationmarkBubble;
@@ -3091,7 +3091,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.exclamationmarkBubbleFill;
@@ -3104,7 +3104,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.exclamationmarkCircle;
@@ -3117,7 +3117,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.exclamationmarkCircleFill;
@@ -3130,7 +3130,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.exclamationmarkOctagon;
@@ -3143,7 +3143,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.exclamationmarkOctagonFill;
@@ -3156,7 +3156,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.exclamationmarkTriangle;
@@ -3169,7 +3169,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.exclamationmarkTriangleFill;
@@ -3182,7 +3182,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.eye;
@@ -3195,7 +3195,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.eyeFill;
@@ -3208,7 +3208,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.eyeSlash;
@@ -3221,7 +3221,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.eyeSlashFill;
@@ -3234,7 +3234,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.eyeSolid;
@@ -3247,7 +3247,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.eyedropper;
@@ -3260,7 +3260,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.eyedropperFull;
@@ -3273,7 +3273,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.film;
@@ -3286,7 +3286,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.filmFill;
@@ -3299,7 +3299,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.flag;
@@ -3312,7 +3312,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.flagFill;
@@ -3325,7 +3325,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.flame;
@@ -3338,7 +3338,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.flameFill;
@@ -3351,7 +3351,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.floppyDisk;
@@ -3364,7 +3364,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.flowchart;
@@ -3377,7 +3377,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.flowchartFill;
@@ -3390,7 +3390,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.folder;
@@ -3403,7 +3403,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.folderBadgeMinus;
@@ -3416,7 +3416,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.folderBadgePersonCrop;
@@ -3429,7 +3429,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.folderBadgePlus;
@@ -3442,7 +3442,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.folderFill;
@@ -3455,7 +3455,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.folderFillBadgeMinus;
@@ -3468,7 +3468,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.folderFillBadgePersonCrop;
@@ -3481,7 +3481,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.folderFillBadgePlus;
@@ -3494,7 +3494,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.forwardFill;
@@ -3507,7 +3507,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.gamecontroller;
@@ -3520,7 +3520,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.gamecontrollerAltFill;
@@ -3533,7 +3533,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.gamecontrollerFill;
@@ -3546,7 +3546,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.gauge;
@@ -3559,7 +3559,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.gear;
@@ -3572,7 +3572,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.gearAlt;
@@ -3585,7 +3585,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.gearAltFill;
@@ -3598,7 +3598,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.gift;
@@ -3611,7 +3611,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.giftAlt;
@@ -3624,7 +3624,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.giftAltFill;
@@ -3637,7 +3637,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.giftFill;
@@ -3650,7 +3650,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.globe;
@@ -3663,7 +3663,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.gobackward;
@@ -3676,7 +3676,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.gobackward10;
@@ -3689,7 +3689,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.gobackward30;
@@ -3702,7 +3702,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.goforward;
@@ -3715,7 +3715,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.goforward10;
@@ -3728,7 +3728,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.goforward30;
@@ -3741,7 +3741,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.graphCircle;
@@ -3754,7 +3754,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.graphCircleFill;
@@ -3767,7 +3767,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.grid;
@@ -3780,7 +3780,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.hammer;
@@ -3793,7 +3793,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.hammerFill;
@@ -3806,7 +3806,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.handDraw;
@@ -3819,7 +3819,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.handDrawFill;
@@ -3832,7 +3832,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.handPointLeft;
@@ -3845,7 +3845,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.handPointLeftFill;
@@ -3858,7 +3858,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.handPointRight;
@@ -3871,7 +3871,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.handPointRightFill;
@@ -3884,7 +3884,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.handRaised;
@@ -3897,7 +3897,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.handRaisedFill;
@@ -3910,7 +3910,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.handThumbsdown;
@@ -3923,7 +3923,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.handThumbsdownFill;
@@ -3936,7 +3936,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.handThumbsup;
@@ -3949,7 +3949,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.handThumbsupFill;
@@ -3962,7 +3962,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.headphones;
@@ -3975,7 +3975,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.heart;
@@ -3988,7 +3988,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.heartFill;
@@ -4001,7 +4001,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.hexagon;
@@ -4014,7 +4014,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.hexagonFill;
@@ -4027,7 +4027,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.hifispeaker;
@@ -4040,7 +4040,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.hifispeakerFill;
@@ -4053,7 +4053,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.hourglass;
@@ -4066,7 +4066,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.hourglassBottomhalfFill;
@@ -4079,7 +4079,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.hourglassTophalfFill;
@@ -4092,7 +4092,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.house;
@@ -4105,7 +4105,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.houseAlt;
@@ -4118,7 +4118,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.houseAltFill;
@@ -4131,7 +4131,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.houseFill;
@@ -4144,7 +4144,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.hurricane;
@@ -4157,7 +4157,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.increaseIndent;
@@ -4170,7 +4170,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.infinite;
@@ -4183,7 +4183,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.info;
@@ -4196,7 +4196,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.infoCircle;
@@ -4209,7 +4209,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.infoCircleFill;
@@ -4222,7 +4222,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.italic;
@@ -4235,7 +4235,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.keyboard;
@@ -4248,7 +4248,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.keyboardChevronCompactDown;
@@ -4261,7 +4261,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.labFlask;
@@ -4274,7 +4274,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.labFlaskSolid;
@@ -4287,7 +4287,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.layers;
@@ -4300,7 +4300,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.layersAlt;
@@ -4313,7 +4313,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.layersAltFill;
@@ -4326,7 +4326,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.layersFill;
@@ -4339,7 +4339,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.lightMax;
@@ -4352,7 +4352,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.lightMin;
@@ -4365,7 +4365,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.lightbulb;
@@ -4378,7 +4378,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.lightbulbFill;
@@ -4391,7 +4391,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.lineHorizontal3;
@@ -4404,7 +4404,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.lineHorizontal3Decrease;
@@ -4417,7 +4417,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.link;
@@ -4430,7 +4430,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.listBullet;
@@ -4443,7 +4443,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.listNumber;
@@ -4456,7 +4456,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.listNumberRtl;
@@ -4469,7 +4469,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.location;
@@ -4482,7 +4482,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.locationFill;
@@ -4495,7 +4495,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.locationNorth;
@@ -4508,7 +4508,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.locationNorthFill;
@@ -4521,7 +4521,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.locationSolid;
@@ -4534,7 +4534,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.lock;
@@ -4547,7 +4547,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.lockFill;
@@ -4560,7 +4560,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.lockOpen;
@@ -4573,7 +4573,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.lockOpenFill;
@@ -4586,7 +4586,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.lockRotation;
@@ -4599,7 +4599,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.lockSlash;
@@ -4612,7 +4612,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.lockSlashFill;
@@ -4625,7 +4625,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.loop;
@@ -4638,7 +4638,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.macwindow;
@@ -4651,7 +4651,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.mail;
@@ -4664,7 +4664,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.mailSolid;
@@ -4677,7 +4677,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.map;
@@ -4690,7 +4690,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.mapFill;
@@ -4703,7 +4703,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.mapPin;
@@ -4716,7 +4716,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.mapPinEllipse;
@@ -4729,7 +4729,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.mapPinSlash;
@@ -4742,7 +4742,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.mic;
@@ -4755,7 +4755,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.micFill;
@@ -4768,7 +4768,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.micSlash;
@@ -4781,7 +4781,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.micSlashFill;
@@ -4794,7 +4794,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.micSolid;
@@ -4807,7 +4807,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.minus;
@@ -4820,7 +4820,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.moneyDollar;
@@ -4833,7 +4833,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.moneyEuro;
@@ -4846,7 +4846,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.moneyPound;
@@ -4859,7 +4859,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.moneyRubl;
@@ -4872,7 +4872,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.moneyYen;
@@ -4885,7 +4885,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.moon;
@@ -4898,7 +4898,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.moonFill;
@@ -4911,7 +4911,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.move;
@@ -4924,7 +4924,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.multiply;
@@ -4937,7 +4937,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.musicAlbums;
@@ -4950,7 +4950,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.musicAlbumsFill;
@@ -4963,7 +4963,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.musicNote;
@@ -4976,7 +4976,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.musicNote2;
@@ -4989,7 +4989,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.musicNoteList;
@@ -5002,7 +5002,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.news;
@@ -5015,7 +5015,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.newsSolid;
@@ -5028,7 +5028,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.nosign;
@@ -5041,7 +5041,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.number;
@@ -5054,7 +5054,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.option;
@@ -5067,7 +5067,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.padlock;
@@ -5080,7 +5080,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.padlockSolid;
@@ -5093,7 +5093,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.paintbrush;
@@ -5106,7 +5106,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.paintbrushFill;
@@ -5119,7 +5119,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.pano;
@@ -5132,7 +5132,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.panoFill;
@@ -5145,7 +5145,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.paperclip;
@@ -5158,7 +5158,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.paperplane;
@@ -5171,7 +5171,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.paperplaneFill;
@@ -5184,7 +5184,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.paragraph;
@@ -5197,7 +5197,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.pause;
@@ -5210,7 +5210,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.pauseFill;
@@ -5223,7 +5223,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.paw;
@@ -5236,7 +5236,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.pawSolid;
@@ -5249,7 +5249,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.pen;
@@ -5262,7 +5262,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.pencil;
@@ -5275,7 +5275,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.percent;
@@ -5288,7 +5288,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.person;
@@ -5301,7 +5301,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.person2;
@@ -5314,7 +5314,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.person2Alt;
@@ -5327,7 +5327,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.person2Fill;
@@ -5340,7 +5340,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.person3;
@@ -5353,7 +5353,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.person3Fill;
@@ -5366,7 +5366,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personAdd;
@@ -5379,7 +5379,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personAddSolid;
@@ -5392,7 +5392,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personAlt;
@@ -5405,7 +5405,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personAltCircle;
@@ -5418,7 +5418,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personAltCircleFill;
@@ -5431,7 +5431,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personBadgeMinus;
@@ -5444,7 +5444,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personBadgeMinusFill;
@@ -5457,7 +5457,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personBadgePlus;
@@ -5470,7 +5470,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personBadgePlusFill;
@@ -5483,7 +5483,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personCircle;
@@ -5496,7 +5496,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personCircleFill;
@@ -5509,7 +5509,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personCropCircle;
@@ -5522,7 +5522,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personCropCircleBadgeCheckmark;
@@ -5535,7 +5535,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personCropCircleBadgePlus;
@@ -5548,7 +5548,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personCropCircleBadgeXmark;
@@ -5561,7 +5561,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personCropCircleFill;
@@ -5574,7 +5574,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personCropCircleFillBadgeCheckmark;
@@ -5587,7 +5587,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personFill;
@@ -5600,7 +5600,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.personalhotspot;
@@ -5613,7 +5613,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.phone;
@@ -5626,7 +5626,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.phoneArrowDownLeft;
@@ -5639,7 +5639,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.phoneArrowRight;
@@ -5652,7 +5652,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.phoneArrowUpRight;
@@ -5665,7 +5665,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.phoneBadgePlus;
@@ -5678,7 +5678,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.phoneDown;
@@ -5691,7 +5691,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.phoneDownFill;
@@ -5704,7 +5704,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.phoneFill;
@@ -5717,7 +5717,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.phoneFillArrowDownLeft;
@@ -5730,7 +5730,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.phoneFillArrowRight;
@@ -5743,7 +5743,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.phoneFillArrowUpRight;
@@ -5756,7 +5756,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.phoneFillBadgePlus;
@@ -5769,7 +5769,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.phoneSolid;
@@ -5782,7 +5782,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.photo;
@@ -5795,7 +5795,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.photoCamera;
@@ -5808,7 +5808,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.photoCameraSolid;
@@ -5821,7 +5821,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.photoFill;
@@ -5834,7 +5834,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.photoFillOnRectangleFill;
@@ -5847,7 +5847,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.photoOnRectangle;
@@ -5860,7 +5860,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.piano;
@@ -5873,7 +5873,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.pin;
@@ -5886,7 +5886,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.pinFill;
@@ -5899,7 +5899,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.placemark;
@@ -5912,7 +5912,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.placemarkFill;
@@ -5925,7 +5925,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.play;
@@ -5938,7 +5938,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.playFill;
@@ -5951,7 +5951,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.plus;
@@ -5964,7 +5964,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.plusApp;
@@ -5977,7 +5977,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.plusAppFill;
@@ -5990,7 +5990,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.plusCircle;
@@ -6003,7 +6003,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.plusCircleFill;
@@ -6016,7 +6016,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.power;
@@ -6029,7 +6029,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.printer;
@@ -6042,7 +6042,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.printerFill;
@@ -6055,7 +6055,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.purchased;
@@ -6068,7 +6068,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.qrcode;
@@ -6081,7 +6081,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.qrcodeViewfinder;
@@ -6094,7 +6094,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.question;
@@ -6107,7 +6107,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.questionCircle;
@@ -6120,7 +6120,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.questionCircleFill;
@@ -6133,7 +6133,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rays;
@@ -6146,7 +6146,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.recordingtape;
@@ -6159,7 +6159,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangle;
@@ -6172,7 +6172,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangle3Offgrid;
@@ -6185,7 +6185,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangleArrowUpRightArrowDownLeft;
@@ -6198,7 +6198,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangleCompressVertical;
@@ -6211,7 +6211,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangleDock;
@@ -6224,7 +6224,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangleExpandVertical;
@@ -6237,7 +6237,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangleGrid1x2;
@@ -6250,7 +6250,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangleGrid1x2Fill;
@@ -6263,7 +6263,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangleGrid2x2;
@@ -6276,7 +6276,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangleGrid2x2Fill;
@@ -6289,7 +6289,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangleGrid3x2;
@@ -6302,7 +6302,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangleGrid3x2Fill;
@@ -6315,7 +6315,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangleSplit3x1;
@@ -6328,7 +6328,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangleSplit3x1Fill;
@@ -6341,7 +6341,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangleSplit3x3;
@@ -6354,7 +6354,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangleSplit3x3Fill;
@@ -6367,7 +6367,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangleStack;
@@ -6380,7 +6380,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rectangleStackFill;
@@ -6393,7 +6393,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.repeat;
@@ -6406,7 +6406,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.repeat1;
@@ -6419,7 +6419,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.resize;
@@ -6432,7 +6432,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.resizeH;
@@ -6445,7 +6445,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.resizeV;
@@ -6458,7 +6458,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.returnIcon;
@@ -6471,7 +6471,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rocket;
@@ -6484,7 +6484,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rocketFill;
@@ -6497,7 +6497,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rotateLeft;
@@ -6510,7 +6510,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rotateLeftFill;
@@ -6523,7 +6523,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rotateRight;
@@ -6536,7 +6536,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.rotateRightFill;
@@ -6549,7 +6549,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.scissors;
@@ -6562,7 +6562,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.scissorsAlt;
@@ -6575,7 +6575,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.scope;
@@ -6588,7 +6588,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.scribble;
@@ -6601,7 +6601,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.search;
@@ -6614,7 +6614,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.settings;
@@ -6627,7 +6627,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.settingsSolid;
@@ -6640,7 +6640,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.shield;
@@ -6653,7 +6653,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.shieldFill;
@@ -6666,7 +6666,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.shift;
@@ -6679,7 +6679,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.shiftFill;
@@ -6692,7 +6692,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.shuffleMedium;
@@ -6705,7 +6705,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.sidebarLeft;
@@ -6718,7 +6718,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.sidebarRight;
@@ -6731,7 +6731,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.signature;
@@ -6744,7 +6744,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.skew;
@@ -6757,7 +6757,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.sliderHorizontal3;
@@ -6770,7 +6770,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.slowmo;
@@ -6783,7 +6783,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.smallcircleCircle;
@@ -6796,7 +6796,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.smallcircleCircleFill;
@@ -6809,7 +6809,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.smiley;
@@ -6822,7 +6822,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.smileyFill;
@@ -6835,7 +6835,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.smoke;
@@ -6848,7 +6848,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.smokeFill;
@@ -6861,7 +6861,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.snow;
@@ -6874,7 +6874,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.sortDown;
@@ -6887,7 +6887,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.sortUp;
@@ -6900,7 +6900,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.sparkles;
@@ -6913,7 +6913,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.speaker;
@@ -6926,7 +6926,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.speaker1;
@@ -6939,7 +6939,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.speaker1Fill;
@@ -6952,7 +6952,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.speaker2;
@@ -6965,7 +6965,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.speaker2Fill;
@@ -6978,7 +6978,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.speaker3;
@@ -6991,7 +6991,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.speaker3Fill;
@@ -7004,7 +7004,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.speakerFill;
@@ -7017,7 +7017,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.speakerSlash;
@@ -7030,7 +7030,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.speakerSlashFill;
@@ -7043,7 +7043,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.speakerSlashFillRtl;
@@ -7056,7 +7056,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.speakerSlashRtl;
@@ -7069,7 +7069,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.speedometer;
@@ -7082,7 +7082,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.sportscourt;
@@ -7095,7 +7095,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.sportscourtFill;
@@ -7108,7 +7108,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.square;
@@ -7121,7 +7121,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.squareArrowDown;
@@ -7134,7 +7134,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.squareArrowDownFill;
@@ -7147,7 +7147,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.squareArrowUp;
@@ -7160,7 +7160,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.squareArrowUpFill;
@@ -7173,7 +7173,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.squareFill;
@@ -7186,7 +7186,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.squareGrid2x2;
@@ -7199,7 +7199,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.squareGrid2x2Fill;
@@ -7212,7 +7212,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.squareGrid3x2;
@@ -7225,7 +7225,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.squareGrid3x2Fill;
@@ -7238,7 +7238,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.squarePencil;
@@ -7251,7 +7251,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.squarePencilFill;
@@ -7264,7 +7264,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.squareSplit1x2;
@@ -7277,7 +7277,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.squareSplit1x2Fill;
@@ -7290,7 +7290,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.squareSplit2x2;
@@ -7303,7 +7303,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.squareSplit2x2Fill;
@@ -7316,7 +7316,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.star;
@@ -7329,7 +7329,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.starFill;
@@ -7342,7 +7342,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.starLefthalfFill;
@@ -7355,7 +7355,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.stop;
@@ -7368,7 +7368,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.stopCircle;
@@ -7381,7 +7381,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.stopCircleFill;
@@ -7394,7 +7394,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.stopFill;
@@ -7407,7 +7407,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.stopwatch;
@@ -7420,7 +7420,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.stopwatchFill;
@@ -7433,7 +7433,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.sunMax;
@@ -7446,7 +7446,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.sunMaxFill;
@@ -7459,7 +7459,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.sunMin;
@@ -7472,7 +7472,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.sunMinFill;
@@ -7485,7 +7485,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.table;
@@ -7498,7 +7498,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.tableFill;
@@ -7511,7 +7511,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.tag;
@@ -7524,7 +7524,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.tagFill;
@@ -7537,7 +7537,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.tags;
@@ -7550,7 +7550,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textAligncenter;
@@ -7563,7 +7563,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textAlignleft;
@@ -7576,7 +7576,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textAlignright;
@@ -7589,7 +7589,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textAppend;
@@ -7602,7 +7602,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textCursor;
@@ -7615,7 +7615,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textInsert;
@@ -7628,7 +7628,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textJustify;
@@ -7641,7 +7641,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textJustifyleft;
@@ -7654,7 +7654,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textJustifyright;
@@ -7667,7 +7667,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textQuote;
@@ -7680,7 +7680,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textformat;
@@ -7693,7 +7693,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textformat123;
@@ -7706,7 +7706,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textformatAbc;
@@ -7719,7 +7719,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textformatAbcDottedunderline;
@@ -7732,7 +7732,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textformatAlt;
@@ -7745,7 +7745,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textformatSize;
@@ -7758,7 +7758,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textformatSubscript;
@@ -7771,7 +7771,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.textformatSuperscript;
@@ -7784,7 +7784,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.thermometer;
@@ -7797,7 +7797,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.ticket;
@@ -7810,7 +7810,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.ticketFill;
@@ -7823,7 +7823,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.tickets;
@@ -7836,7 +7836,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.ticketsFill;
@@ -7849,7 +7849,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.timelapse;
@@ -7862,7 +7862,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.timer;
@@ -7875,7 +7875,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.timerFill;
@@ -7888,7 +7888,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.today;
@@ -7901,7 +7901,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.todayFill;
@@ -7914,7 +7914,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.tornado;
@@ -7927,7 +7927,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.trainStyleOne;
@@ -7940,7 +7940,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.trainStyleTwo;
@@ -7953,7 +7953,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.tramFill;
@@ -7966,7 +7966,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.trash;
@@ -7979,7 +7979,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.trashFill;
@@ -7992,7 +7992,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.trashSlash;
@@ -8005,7 +8005,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.trashSlashFill;
@@ -8018,7 +8018,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.tray;
@@ -8031,7 +8031,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.tray2;
@@ -8044,7 +8044,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.tray2Fill;
@@ -8057,7 +8057,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.trayArrowUp;
@@ -8070,7 +8070,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.trayArrowUpFill;
@@ -8083,7 +8083,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.trayFill;
@@ -8096,7 +8096,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.trayFull;
@@ -8109,7 +8109,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.trayFullFill;
@@ -8122,7 +8122,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.tree;
@@ -8135,7 +8135,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.triangle;
@@ -8148,7 +8148,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.triangleFill;
@@ -8161,7 +8161,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.tv;
@@ -8174,7 +8174,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.tvFill;
@@ -8187,7 +8187,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.uiwindowSplit2x1;
@@ -8200,7 +8200,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.umbrella;
@@ -8213,7 +8213,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.umbrellaFill;
@@ -8226,7 +8226,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.underline;
@@ -8239,7 +8239,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.videocam;
@@ -8252,7 +8252,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.videocamFill;
@@ -8265,7 +8265,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.wandStars;
@@ -8278,7 +8278,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.waveform;
@@ -8291,7 +8291,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.wifi;
@@ -8304,7 +8304,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.wifiExclamationmark;
@@ -8317,7 +8317,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.wifiSlash;
@@ -8330,7 +8330,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.wind;
@@ -8343,7 +8343,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.wrench;
@@ -8356,7 +8356,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.wrenchFill;
@@ -8369,7 +8369,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.xmark;
@@ -8382,7 +8382,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.zoomIn;
@@ -8395,7 +8395,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.zoomOut;
@@ -8408,7 +8408,7 @@ final class Icon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
-    this.useScale = true,
+    this.isScaleUsed = true,
     this.animation,
     this.animateOn,
   }) : _icon = FiberIcons.zzz;
@@ -8419,7 +8419,7 @@ final class Icon extends StatelessWidget {
     size: size ?? Theme.sizes.icon.standard,
     color: color ?? Theme.colors.text.primary,
     semanticLabel: semanticLabel,
-    useScale: useScale,
+    isScaleUsed: isScaleUsed,
     animation: animation,
     animateOn: animateOn,
   );

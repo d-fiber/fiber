@@ -73,11 +73,11 @@ profile.mutate((profile) => profile.name = 'Lea');
 final name = profile.select((profile) => profile.name);
 ```
 
-Setting a value equal to the current one reaches no listener. Pass `distinct: false` when every value counts, such as a tap, and call `refresh()` after you changed a value in place.
+Setting a value equal to the current one reaches no listener. Pass `isDistinct: false` when every value counts, such as a tap, and call `refresh()` after you changed a value in place.
 
 ## Values that may be missing
 
-Each typed value has an `OrNull` variant, `null` by default, for an answer the user has not given yet: `ObservableBooleanOrNull`, `ObservableStringOrNull`, `ObservableIntOrNull`, `ObservableDoubleOrNull`, `ObservableNumOrNull`, `ObservableEnumOrNull<T>` and `ObservableObjectOrNull<T>`. They take the arguments of their counterpart and add `hasValue`, `isNull`, `valueOr(fallback)` and `clear()`, which sets `null`.
+Each typed value has an `OrNull` variant, `null` by default, for an answer the user has not given yet: `ObservableBooleanOrNull`, `ObservableStringOrNull`, `ObservableIntOrNull`, `ObservableDoubleOrNull`, `ObservableNumOrNull`, `ObservableEnumOrNull<T>` and `ObservableObjectOrNull<T>`. They take the arguments of their counterpart and add `isSet`, `isNull`, `valueOr(fallback)` and `clear()`, which sets `null`.
 
 The methods of the counterpart act on the value when there is one and do nothing while it is `null`, since there is nothing to toggle, increment or move from:
 
@@ -212,7 +212,7 @@ Listeners hear about a change at the next microtask, and a derived value is one 
 
 ### Setting the same value does nothing.
 
-A view that rebuilds for an equal value does work for nothing. Create the observable with `distinct: false` if every value counts, or call `refresh()` once.
+A view that rebuilds for an equal value does work for nothing. Create the observable with `isDistinct: false` if every value counts, or call `refresh()` once.
 
 ### I changed my object in place and nothing happened.
 

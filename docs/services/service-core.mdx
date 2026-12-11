@@ -62,7 +62,7 @@ A service is a contract, the interface the rest of the app reads, and its implem
 abstract interface class ClockService {
 }
 
-@Service(internal: true)
+@Service(isInternal: true)
 final class ClockServiceImpl extends ServiceImpl implements ClockService {
   const ClockServiceImpl();
 }
@@ -279,10 +279,10 @@ final class SharedPreferencesServiceImpl extends ServiceImpl implements SharedPr
 Services.settings.preferences; // rather than Services.settings.sharedPreferences
 ```
 
-**`lazy: true`** creates the service the first time its getter is read, instead of in `Services.initialize()`. A service that only a few screens use then costs nothing to the start of the app. A getter cannot wait, so a lazy service cannot override `init()`.
+**`isLazy: true`** creates the service the first time its getter is read, instead of in `Services.initialize()`. A service that only a few screens use then costs nothing to the start of the app. A getter cannot wait, so a lazy service cannot override `init()`.
 
 ```dart
-@Service(lazy: true)
+@Service(isLazy: true)
 final class SynchronizationRequestServiceImpl extends ServiceImpl
     implements SynchronizationRequestService {
   final NetworkService _network;
@@ -308,7 +308,7 @@ final class LocalizationServiceImpl extends ServiceImpl
 
 `order` never creates a service before one it needs: the build stops if a service has a smaller order than a service it needs.
 
-**`internal: true`** keeps the service out of `Services`. It is still created once, in the right order, given to the services that ask for it, and released, but no screen can read it. Use it for plumbing such as an HTTP client or a clock:
+**`isInternal: true`** keeps the service out of `Services`. It is still created once, in the right order, given to the services that ask for it, and released, but no screen can read it. Use it for plumbing such as an HTTP client or a clock:
 
 ```dart
 // lib/src/clock/clock_service.dart
@@ -316,7 +316,7 @@ abstract interface class ClockService {
   DateTime now();
 }
 
-@Service(internal: true)
+@Service(isInternal: true)
 final class ClockServiceImpl extends ServiceImpl implements ClockService {
   const ClockServiceImpl();
 
@@ -365,11 +365,11 @@ final theme = theme.value;
 await theme.set(ThemeMode.dark);
 ```
 
-A value that may be missing is declared with the `OrNull` class of its type, and a secret, such as a token, with `encrypted: true`: its value is encrypted again with a key of its own before it reaches the encrypted database, so the database inspector or an export of the table only shows ciphertext.
+A value that may be missing is declared with the `OrNull` class of its type, and a secret, such as a token, with `isEncrypted: true`: its value is encrypted again with a key of its own before it reaches the encrypted database, so the database inspector or an export of the table only shows ciphertext.
 
 ```dart
 final PreferenceStringOrNull refreshToken =
-    PreferenceStringOrNull(key: 'refresh_token', encrypted: true);
+    PreferenceStringOrNull(key: 'refresh_token', isEncrypted: true);
 ```
 
 Every preference has the same members, `value`, `stream`, `set`, `update` and `reset` among them. A change that depends on the value now is an `update`, such as `launchCount.update((count) => count + 1)`.
@@ -863,15 +863,15 @@ is not, that value is `null` in the model.
 | `app` | `name`, `packageName`, `version`, `buildNumber` | yes | yes | yes |
 | | `isSandboxed`, `isElevated` | no | yes | no |
 | `hardware` | `manufacturer`, `model`, `osName`, `osVersion` | yes | yes | no |
-| | `hasHaptics` | yes | no | no |
+| | `isHapticsSupported` | yes | no | no |
 | `accessibility` | `textScale` | yes | no | yes |
 | | `isScreenReaderOn`, `isBoldText`, `isHighContrast`, `isReduceMotion`, `isInvertColors` | yes | no | no |
 | `thermal` | `ThermalState` | yes (Android 10+) | no | no |
 | `audio` | `volume` | yes | no | no |
-| `dataSaver` | `bool`: Data Saver, Low Data Mode | yes | no | no |
-| `hdr` | `bool`: the screen can show HDR | yes (iOS 16+) | no | no |
-| `peripherals` | `hasKeyboard`, `hasMouse`, `hasGamepad` | yes | no | no |
-| `access` | `notificationsEnabled`, `hasPasscode` | yes | no | no |
+| `isDataSaverOn` | `bool`: Data Saver, Low Data Mode | yes | no | no |
+| `isHdrOn` | `bool`: the screen can show HDR | yes (iOS 16+) | no | no |
+| `peripherals` | `isKeyboardConnected`, `isMouseConnected`, `isGamepadConnected` | yes | no | no |
+| `access` | `isNotificationEnabled`, `isPasscodeSet` | yes | no | no |
 | `window` | `isMaximized`, `isFullscreen`, `isMinimized` | no | yes | no |
 | `cpu` | `cores`, `model`, `architecture`, `load` | no | yes | no |
 
@@ -1889,7 +1889,7 @@ tearDown(Jobs.dispose);
 
 test('an upload waits for the network, then retries after its wait', () async {
   final id = await Jobs.enqueue(task: UploadPhoto(const PhotoId(1)));
-  requirements.set(requirement: JobRequirement.network, met: true);
+  requirements.set(requirement: JobRequirement.network, isMet: true);
   await Jobs.idle;
 
   clock.advance(const Duration(seconds: 5));
@@ -1906,7 +1906,7 @@ A background task runs in real time, outside the fake time of a widget test. In 
 `await Jobs.idle` waits for it as for any task. In a `testWidgets`, let real time pass
 with `tester.runAsync` and pump until the screen shows the result, as the example does,
 or use `JobsOptions(workers: JobWorkers.none())` to run background tasks next to the
-screens. Without a `JobsTestClock`, `fakeAsync` and the fake time of a widget test move
+screens. Without a `JobsTestClock`, `isFakeAsync` and the fake time of a widget test move
 the clock of the queue too. With the services of
 `fiber_services`, `FiberServicesTestBed.start` starts the queue as the app does, on the
 device that service_core reads: set the network with `Daemon.instance.debugOverride` when
@@ -2148,20 +2148,20 @@ Each type comes in two classes. The first one always has a value, its default va
 | `Duration` | `PreferenceDuration` | `PreferenceDurationOrNull` | |
 | your own class | `PreferenceObject<T>` | `PreferenceObjectOrNull<T>` | `toJson`, `fromJson` |
 
-Every class takes `key` and `encrypted` (`false` unless you say so), and the non-null ones take a `defaultValue`. All of them are named parameters:
+Every class takes `key` and `isEncrypted` (`false` unless you say so), and the non-null ones take a `defaultValue`. All of them are named parameters:
 
 ```dart
 final PreferenceBoolean onboardingDone =
     PreferenceBoolean(key: 'onboarding_done');
 
 final PreferenceString refreshToken =
-    PreferenceString(key: 'refresh_token', encrypted: true);
+    PreferenceString(key: 'refresh_token', isEncrypted: true);
 
 final PreferenceStringOrNull lastUrl =
     PreferenceStringOrNull(key: 'last_url');
 
 final PreferenceIntOrNull pin =
-    PreferenceIntOrNull(key: 'pin', encrypted: true);
+    PreferenceIntOrNull(key: 'pin', isEncrypted: true);
 
 final PreferenceEnumerationOrNull<ThemeMode> forcedTheme =
     PreferenceEnumerationOrNull(key: 'forced_theme', values: ThemeMode.values);
@@ -2169,7 +2169,7 @@ final PreferenceEnumerationOrNull<ThemeMode> forcedTheme =
 
 `min` and `max` keep a number in its bounds: a value set or read out of them becomes the nearest bound, so `update((count) => count + 1)` stops at the `max`. The `OrNull` numbers take no bounds: a missing number has no place in a range, so check the value before you set it. `values` lists the values an enum preference takes; the ones left out read the default value, or `null`, and setting one of them sets the default value, or `null`.
 
-The `OrNull` classes share the type `PreferenceNullable<T>`, which you use to name any of them at once, such as in a helper that takes a list of them. Each of them also tells `hasValue` and `isNull`. You never build a `PreferenceNullable` yourself: declare the `OrNull` class of your type.
+The `OrNull` classes share the type `PreferenceNullable<T>`, which you use to name any of them at once, such as in a helper that takes a list of them. Each of them also tells `isSet` and `isNull`. You never build a `PreferenceNullable` yourself: declare the `OrNull` class of your type.
 
 #### From the helpers of 1.0.0
 
@@ -2189,8 +2189,8 @@ The helpers each type used to have are now one `update` or one `set`:
 | `url.clear()` on a nullable | `url.set(null)` |
 | `url.valueOr('/home')` | `url.value ?? '/home'` |
 | `PreferenceString.nullable('url')` | `PreferenceStringOrNull(key: 'url')` |
-| `PreferenceString.encrypted(key: 'token')` | `PreferenceString(key: 'token', encrypted: true)` |
-| `PreferenceString.nullableEncrypted('name')` | `PreferenceStringOrNull(key: 'name', encrypted: true)` |
+| `PreferenceString.isEncrypted(key: 'token')` | `PreferenceString(key: 'token', isEncrypted: true)` |
+| `PreferenceString.nullableEncrypted('name')` | `PreferenceStringOrNull(key: 'name', isEncrypted: true)` |
 
 The values your users already have stay where they are: the keys, the JSON and the encryption are the same, so a value written by 1.0.0 reads back as it was.
 
@@ -2209,24 +2209,24 @@ final PreferenceObject<Filters> filters = PreferenceObject(
 
 ### Encrypted values
 
-Some values deserve more than the encryption of the database: a token, a PIN, the name of the user. Declare them with `encrypted: true`, on any type:
+Some values deserve more than the encryption of the database: a token, a PIN, the name of the user. Declare them with `isEncrypted: true`, on any type:
 
 ```dart
 final PreferenceStringOrNull name =
-    PreferenceStringOrNull(key: 'name', encrypted: true);
+    PreferenceStringOrNull(key: 'name', isEncrypted: true);
 
 final PreferenceString refreshToken =
-    PreferenceString(key: 'refresh_token', encrypted: true);
+    PreferenceString(key: 'refresh_token', isEncrypted: true);
 
 final PreferenceInt failedUnlocks =
-    PreferenceInt(key: 'failed_unlocks', min: 0, encrypted: true);
+    PreferenceInt(key: 'failed_unlocks', min: 0, isEncrypted: true);
 
 final PreferenceObject<Session> session = PreferenceObject(
   key: 'session',
   defaultValue: Session.none,
   toJson: (session) => session.toJson(),
   fromJson: Session.fromJson,
-  encrypted: true,
+  isEncrypted: true,
 );
 ```
 
@@ -2248,7 +2248,7 @@ The padding grows by powers of two, from 16 bytes up to 4 KiB, then by steps of 
 
 #### Changing a declaration
 
-Changing `PreferenceStringOrNull(key: 'name')` into `PreferenceStringOrNull(key: 'name', encrypted: true)` in a new version keeps the value of every user: the plain value is read as before, and saved again encrypted after the update. Changing it back saves it plain again the same way.
+Changing `PreferenceStringOrNull(key: 'name')` into `PreferenceStringOrNull(key: 'name', isEncrypted: true)` in a new version keeps the value of every user: the plain value is read as before, and saved again encrypted after the update. Changing it back saves it plain again the same way.
 
 Two preferences on the same key, one encrypted and the other not, throw a `PreferenceEncryptionConflictError`.
 
@@ -2381,7 +2381,7 @@ setUp(
 
 #### Why not a map of keys?
 
-With a map of keys, you write the key and the type at each read, and you await the storage before the first one. Here each preference is declared once and typed, the values are loaded with the rest of the app, the reads are synchronous, and every preference is a stream you can follow. The values are also encrypted, in the database the rest of the app already uses, and a preference declared with `encrypted: true` is encrypted a second time with a key of its own.
+With a map of keys, you write the key and the type at each read, and you await the storage before the first one. Here each preference is declared once and typed, the values are loaded with the rest of the app, the reads are synchronous, and every preference is a stream you can follow. The values are also encrypted, in the database the rest of the app already uses, and a preference declared with `isEncrypted: true` is encrypted a second time with a key of its own.
 
 #### Can I change the key of a preference?
 
@@ -2401,7 +2401,7 @@ It was read before `Preferences.initialize()` (or `FiberServices.initialize()`) 
 |---|---|
 | `Preference<T>` and its subclasses | Typed, observable preferences stored in database, one class per type and its `OrNull` twin. |
 | `PreferenceKey` | The key of a preference, a `String` typed as one. |
-| `PreferenceNullable<T>` | What the `OrNull` classes share, to name any of them at once, with `hasValue` and `isNull`. |
+| `PreferenceNullable<T>` | What the `OrNull` classes share, to name any of them at once, with `isSet` and `isNull`. |
 | `Preferences` | `initialize()`, `dispose()`, `isInitialized` and `store`. |
 | `PreferencesStore` | Every preference at once: `keys`, `contains`, `reset`, `clear`, `issues`. |
 | `KeyedPreference` | A preference as the store knows it, by its key. |

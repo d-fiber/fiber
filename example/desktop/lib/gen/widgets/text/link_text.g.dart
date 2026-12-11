@@ -41,7 +41,7 @@ final class LinkText extends StatelessWidget {
   final TextDecoration? decoration;
 
   /// Whether a tap makes the device vibrate briefly.
-  final bool hapticFeedback;
+  final bool isHapticFeedbackOn;
 
   /// A link in `Theme.fonts.display`.
   const LinkText.display(
@@ -52,7 +52,7 @@ final class LinkText extends StatelessWidget {
     this.isEnabled = true,
     this.textAlign,
     this.decoration,
-    this.hapticFeedback = true,
+    this.isHapticFeedbackOn = true,
   }) : _style = _fontDisplay;
 
   /// A link in `Theme.fonts.largeTitle`.
@@ -64,7 +64,7 @@ final class LinkText extends StatelessWidget {
     this.isEnabled = true,
     this.textAlign,
     this.decoration,
-    this.hapticFeedback = true,
+    this.isHapticFeedbackOn = true,
   }) : _style = _fontLargeTitle;
 
   /// A link in `Theme.fonts.title1`.
@@ -76,7 +76,7 @@ final class LinkText extends StatelessWidget {
     this.isEnabled = true,
     this.textAlign,
     this.decoration,
-    this.hapticFeedback = true,
+    this.isHapticFeedbackOn = true,
   }) : _style = _fontTitle1;
 
   /// A link in `Theme.fonts.title1Strong`.
@@ -88,7 +88,7 @@ final class LinkText extends StatelessWidget {
     this.isEnabled = true,
     this.textAlign,
     this.decoration,
-    this.hapticFeedback = true,
+    this.isHapticFeedbackOn = true,
   }) : _style = _fontTitle1Strong;
 
   /// A link in `Theme.fonts.title2`.
@@ -100,7 +100,7 @@ final class LinkText extends StatelessWidget {
     this.isEnabled = true,
     this.textAlign,
     this.decoration,
-    this.hapticFeedback = true,
+    this.isHapticFeedbackOn = true,
   }) : _style = _fontTitle2;
 
   /// A link in `Theme.fonts.title2Strong`.
@@ -112,7 +112,7 @@ final class LinkText extends StatelessWidget {
     this.isEnabled = true,
     this.textAlign,
     this.decoration,
-    this.hapticFeedback = true,
+    this.isHapticFeedbackOn = true,
   }) : _style = _fontTitle2Strong;
 
   /// A link in `Theme.fonts.title3`.
@@ -124,7 +124,7 @@ final class LinkText extends StatelessWidget {
     this.isEnabled = true,
     this.textAlign,
     this.decoration,
-    this.hapticFeedback = true,
+    this.isHapticFeedbackOn = true,
   }) : _style = _fontTitle3;
 
   /// A link in `Theme.fonts.title3Strong`.
@@ -136,7 +136,7 @@ final class LinkText extends StatelessWidget {
     this.isEnabled = true,
     this.textAlign,
     this.decoration,
-    this.hapticFeedback = true,
+    this.isHapticFeedbackOn = true,
   }) : _style = _fontTitle3Strong;
 
   /// A link in `Theme.fonts.subtitle1`.
@@ -148,7 +148,7 @@ final class LinkText extends StatelessWidget {
     this.isEnabled = true,
     this.textAlign,
     this.decoration,
-    this.hapticFeedback = true,
+    this.isHapticFeedbackOn = true,
   }) : _style = _fontSubtitle1;
 
   /// A link in `Theme.fonts.subtitle2`.
@@ -160,7 +160,7 @@ final class LinkText extends StatelessWidget {
     this.isEnabled = true,
     this.textAlign,
     this.decoration,
-    this.hapticFeedback = true,
+    this.isHapticFeedbackOn = true,
   }) : _style = _fontSubtitle2;
 
   /// A link in `Theme.fonts.body1`.
@@ -172,7 +172,7 @@ final class LinkText extends StatelessWidget {
     this.isEnabled = true,
     this.textAlign,
     this.decoration,
-    this.hapticFeedback = true,
+    this.isHapticFeedbackOn = true,
   }) : _style = _fontBody1;
 
   /// A link in `Theme.fonts.body1Strong`.
@@ -184,7 +184,7 @@ final class LinkText extends StatelessWidget {
     this.isEnabled = true,
     this.textAlign,
     this.decoration,
-    this.hapticFeedback = true,
+    this.isHapticFeedbackOn = true,
   }) : _style = _fontBody1Strong;
 
   /// A link in `Theme.fonts.caption1`.
@@ -196,7 +196,7 @@ final class LinkText extends StatelessWidget {
     this.isEnabled = true,
     this.textAlign,
     this.decoration,
-    this.hapticFeedback = true,
+    this.isHapticFeedbackOn = true,
   }) : _style = _fontCaption1;
 
   /// A link in `Theme.fonts.caption1Strong`.
@@ -208,7 +208,7 @@ final class LinkText extends StatelessWidget {
     this.isEnabled = true,
     this.textAlign,
     this.decoration,
-    this.hapticFeedback = true,
+    this.isHapticFeedbackOn = true,
   }) : _style = _fontCaption1Strong;
 
   @override
@@ -220,7 +220,7 @@ final class LinkText extends StatelessWidget {
     isEnabled: isEnabled,
     textAlign: textAlign,
     decoration: decoration,
-    hapticFeedback: hapticFeedback,
+    isHapticFeedbackOn: isHapticFeedbackOn,
   );
 }
 

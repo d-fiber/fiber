@@ -60,7 +60,7 @@ enum PackageKind {
 
   /// The kind of the package of [pubspec].
   static PackageKind of(Pubspec pubspec) =>
-      pubspec.usesFlutter || _dependsOnUmbrella(pubspec) ? PackageKind.flutter : PackageKind.dart;
+      pubspec.isFlutterUsed || _dependsOnUmbrella(pubspec) ? PackageKind.flutter : PackageKind.dart;
 }
 
 /// The command that runs the tests of a package.
@@ -88,8 +88,8 @@ enum TestRunner {
   /// their libraries for tests export `flutter_test`.
   static TestRunner of({required Pubspec pubspec, required Set<String> files}) {
     final prefix = '${pubspec.directory}/test/';
-    final hasTests = files.any((file) => file.startsWith(prefix) && file.endsWith('_test.dart'));
-    if (!hasTests) return TestRunner.none;
+    final isTested = files.any((file) => file.startsWith(prefix) && file.endsWith('_test.dart'));
+    if (!isTested) return TestRunner.none;
     if (PackageKind.of(pubspec) == PackageKind.flutter) {
       return TestRunner.flutter;
     }
@@ -238,10 +238,10 @@ final class MatrixEntry {
   final PackageOverride override;
 
   /// Whether the package is a Flutter plugin with native code.
-  final bool native;
+  final bool isNative;
 
   /// Whether the package or its example downloads sqlite3mc in its tests.
-  final bool sqlite3mc;
+  final bool isSqlite3mc;
 
   /// The SDK of the example, or null when the package has none.
   final PackageKind? exampleKind;
@@ -270,8 +270,8 @@ final class MatrixEntry {
     required this.analyzePaths,
     required this.formatPaths,
     required this.override,
-    required this.native,
-    required this.sqlite3mc,
+    required this.isNative,
+    required this.isSqlite3mc,
     required this.exampleKind,
     required this.exampleProjects,
     required this.exampleTestRunner,
@@ -301,8 +301,8 @@ final class MatrixEntry {
       analyzePaths: packageFolders,
       formatPaths: <String>[...packageFolders, ...exampleFolders],
       override: packageOverrides[package.name] ?? const PackageOverride(),
-      native: package.pubspec.isPlugin,
-      sqlite3mc: package.pubspec.usesSqlite3mc || (example?.usesSqlite3mc ?? false),
+      isNative: package.pubspec.isPlugin,
+      isSqlite3mc: package.pubspec.isSqlite3mcUsed || (example?.isSqlite3mcUsed ?? false),
       exampleKind: example == null ? null : PackageKind.of(example),
       exampleProjects: example == null ? const <String>[] : _projectsIn(files: files, folder: example.directory),
       exampleTestRunner: example == null ? TestRunner.none : TestRunner.of(pubspec: example, files: files),
@@ -322,8 +322,8 @@ final class MatrixEntry {
     'devtools_package': override.devtoolsPackage,
     'analyze_paths': analyzePaths.join(' '),
     'format_paths': formatPaths.join(' '),
-    'native': native,
-    'sqlite3mc': sqlite3mc,
+    'native': isNative,
+    'sqlite3mc': isSqlite3mc,
     'has_example': exampleKind != null,
     'example_kind': exampleKind?.value ?? '',
     'example_projects': exampleProjects.join(' '),
@@ -398,17 +398,17 @@ final class NativeEntry {
   /// Whether the plugin has native unit tests for this platform: Kotlin tests
   /// in `android/src/test`, or C++ tests in a `test` folder of `linux` and
   /// `windows`, such as `linux/daemon/test`.
-  final bool unitTests;
+  final bool isUnitTested;
 
   /// Whether the example has `integration_test/`, run on the desktops.
-  final bool integrationTests;
+  final bool isIntegrationTested;
 
   /// The build of [package] for [platform].
   const NativeEntry({
     required this.package,
     required this.platform,
-    required this.unitTests,
-    required this.integrationTests,
+    required this.isUnitTested,
+    required this.isIntegrationTested,
   });
 
   /// The native jobs of [affected]: every platform of every plugin that is
@@ -431,11 +431,11 @@ final class NativeEntry {
           NativeEntry(
             package: package,
             platform: platform,
-            unitTests:
+            isUnitTested:
                 platform != NativePlatform.ios &&
                 platform != NativePlatform.macos &&
                 _hasTestFolder(files: files, folder: '${package.path}/${platform.id}/'),
-            integrationTests:
+            isIntegrationTested:
                 platform.isDesktop && _hasFile(files: files, prefix: '${example.directory}/integration_test/'),
           ),
         );
@@ -451,8 +451,8 @@ final class NativeEntry {
     'example_path': package.example!.directory,
     'platform': platform.id,
     'os': platform.runner,
-    'unit_tests': unitTests,
-    'integration_tests': integrationTests,
+    'unit_tests': isUnitTested,
+    'integration_tests': isIntegrationTested,
   };
 
   static bool _hasFile({required Set<String> files, required String prefix}) =>

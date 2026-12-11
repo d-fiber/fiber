@@ -114,6 +114,6 @@ AffectedPackages _detect({
     return detector.all(cause: 'the base commit $base is unknown');
   }
   final head = options.option('head')!;
-  final changed = repository.changedFiles(base: base, head: head, sinceMergeBase: options.flag('merge-base'));
+  final changed = repository.changedFiles(base: base, head: head, isSinceMergeBase: options.flag('merge-base'));
   return detector.detect(changed);
 }

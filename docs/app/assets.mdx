@@ -268,11 +268,11 @@ A `.lottie` file, and a `.json` file whose top level has the keys `v`, `fr`,
 `ip`, `op` and `layers`, is a Lottie animation, which plays itself:
 
 ```dart
-Assets.animations.success.lottie(height: 120, repeat: false);
+Assets.animations.success.lottie(height: 120, isRepeating: false);
 ```
 
 `lottie(...)` takes the options of a Lottie widget: `controller`,
-`isAnimated`, `repeat`, `reverse`, `fit`, `alignment`, `onLoaded` (which gives
+`isAnimated`, `isRepeating`, `isReversed`, `fit`, `alignment`, `onLoaded` (which gives
 the duration) and `errorBuilder`. A `.lottie` file is a zip of one or more
 animations: the first one plays. The player is written in Dart, with nothing
 native, so it plays the same on every platform, and an app that has no

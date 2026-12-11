@@ -32,7 +32,7 @@ Future<void> main() async {
 
   final List<Note> pinned = db.notes
       .where((o) => o.pinnedAt.isNotNull())
-      .order(column: (o) => o.pinnedAt, descending: true)
+      .order(column: (o) => o.pinnedAt, isDescending: true)
       .get();
   print(pinned);
 
@@ -182,7 +182,7 @@ A query is built on the typed columns of its table, and ends with `get()`, `firs
 ```dart
 final books = db.books
     .where((b) => b.author.name.eq('Victor Hugo')..pages.gt(300))
-    .order(column: (b) => b.publishedAt, descending: true)
+    .order(column: (b) => b.publishedAt, isDescending: true)
     .limit(20)
     .get();
 
@@ -198,7 +198,7 @@ final int pages = db.books.where((b) => b.author.id.eq(authorId)).sum((b) => b.p
 `get()` reads the rows once; `stream()` gives the rows when you listen, then again each time a table the query reads is written through the typed tables. Give `get()` to a `StreamBuilder` as its first data, so the first frame shows the rows, and keep both in fields of the state:
 
 ```dart
-late final _query = db.notes.order(column: (o) => o.id, descending: true);
+late final _query = db.notes.order(column: (o) => o.id, isDescending: true);
 late final List<Note> _firstNotes = _query.get();
 late final Stream<List<Note>> _notes = _query.stream();
 
@@ -210,7 +210,7 @@ Widget build(BuildContext context) => StreamBuilder<List<Note>>(
 );
 ```
 
-The writes of one run of the event loop give the rows once, and rows equal to the last ones give nothing; `stream(distinct: false)` gives every read. A rolled-back transaction gives nothing. The stream ends when the tables are closed. It does not see SQL you write yourself, nor the writes of a background isolate.
+The writes of one run of the event loop give the rows once, and rows equal to the last ones give nothing; `stream(isDistinct: false)` gives every read. A rolled-back transaction gives nothing. The stream ends when the tables are closed. It does not see SQL you write yourself, nor the writes of a background isolate.
 
 ## Writing rows
 
@@ -320,7 +320,7 @@ Database.recovery.stream.listen((recovery) {
 
 A key store that fails for a moment, as the Android Keystore after a boot or the Keychain before the first unlock, is not a lost key: the key is read again three times, then opening throws a `DatabaseKeyUnavailableError` and leaves the file as it is. Open again later, such as when the app comes back to the foreground.
 
-The file is left out of the device backups, since its key could not follow it; `Database.initialize(excludeFromBackup: false)` keeps it in. Data that must follow the user to a new phone goes through `db.exportJson()` and `importJson`. `Database.compact()` gives back the space of deleted rows, and `Database.rotateKey(DatabaseKey.generate())` encrypts the file with a new key.
+The file is left out of the device backups, since its key could not follow it; `Database.initialize(isExcludedFromBackup: false)` keeps it in. Data that must follow the user to a new phone goes through `db.exportJson()` and `importJson`. `Database.compact()` gives back the space of deleted rows, and `Database.rotateKey(DatabaseKey.generate())` encrypts the file with a new key.
 
 ## Inspecting the database in DevTools
 

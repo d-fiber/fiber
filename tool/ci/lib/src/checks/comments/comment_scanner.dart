@@ -46,86 +46,86 @@ abstract interface class CommentScanner {
 /// them is not taken for a comment.
 final class SlashCommentScanner implements CommentScanner {
   /// Whether `'...'` is a character or a string (Kotlin, Java, C, Groovy).
-  final bool characterLiterals;
+  final bool isCharacterLiteralKnown;
 
   /// Whether `"""..."""` is a multi-line string (Kotlin, Swift, Groovy).
-  final bool tripleQuotes;
+  final bool isTripleQuoteKnown;
 
   /// Whether `'''...'''` is a multi-line string (Groovy).
-  final bool singleTripleQuotes;
+  final bool isSingleTripleQuoteKnown;
 
   /// Whether `/* /* */ */` nests (Kotlin, Swift).
-  final bool nestedBlockComments;
+  final bool isBlockCommentNestable;
 
   /// Whether `#"..."#` is a raw string (Swift).
-  final bool swiftRawStrings;
+  final bool isSwiftRawStringKnown;
 
   /// Whether `R"(...)"` is a raw string (C++).
-  final bool cppRawStrings;
+  final bool isCppRawStringKnown;
 
   /// Whether `#include <...>` and `#import <...>` hold a path that may contain
   /// slashes (C, C++, Objective-C).
-  final bool preprocessor;
+  final bool isPreprocessorKnown;
   static final RegExp _include = RegExp(r'#\s*(include|import)\s*<[^>\n]*>');
   static final RegExp _identifier = RegExp('[A-Za-z0-9_]');
 
   /// A scanner for a language with the given strings.
   const SlashCommentScanner({
-    this.characterLiterals = true,
-    this.tripleQuotes = false,
-    this.singleTripleQuotes = false,
-    this.nestedBlockComments = false,
-    this.swiftRawStrings = false,
-    this.cppRawStrings = false,
-    this.preprocessor = false,
+    this.isCharacterLiteralKnown = true,
+    this.isTripleQuoteKnown = false,
+    this.isSingleTripleQuoteKnown = false,
+    this.isBlockCommentNestable = false,
+    this.isSwiftRawStringKnown = false,
+    this.isCppRawStringKnown = false,
+    this.isPreprocessorKnown = false,
   });
 
   @override
   List<int> commentLines(String source) {
     final cursor = _Cursor(source);
     final lines = <int>{};
-    var atLineStart = true;
+    var isAtLineStart = true;
     while (!cursor.isDone) {
       final char = cursor.current;
       if (char == '\n') {
         cursor.advance();
-        atLineStart = true;
+        isAtLineStart = true;
         continue;
       }
       if (char == ' ' || char == '\t' || char == '\r') {
         cursor.advance();
         continue;
       }
-      if (preprocessor && atLineStart && char == '#') {
+      if (isPreprocessorKnown && isAtLineStart && char == '#') {
         final include = _include.matchAsPrefix(source, cursor.index);
         if (include != null) {
           cursor.moveTo(include.end);
-          atLineStart = false;
+          isAtLineStart = false;
           continue;
         }
       }
-      atLineStart = false;
+      isAtLineStart = false;
       if (cursor.startsWith('//')) {
         lines.add(cursor.line);
         cursor.skipToLineEnd();
       } else if (cursor.startsWith('/*')) {
         lines.add(cursor.line);
         _skipBlockComment(cursor);
-      } else if (tripleQuotes && cursor.startsWith('"""')) {
+      } else if (isTripleQuoteKnown && cursor.startsWith('"""')) {
         cursor
           ..advance(3)
           ..skipPast('"""');
-      } else if (singleTripleQuotes && cursor.startsWith("'''")) {
+      } else if (isSingleTripleQuoteKnown && cursor.startsWith("'''")) {
         cursor
           ..advance(3)
           ..skipPast("'''");
-      } else if (swiftRawStrings && char == '#' && _isSwiftRawString(cursor)) {
+      } else if (isSwiftRawStringKnown && char == '#' && _isSwiftRawString(cursor)) {
         _skipSwiftRawString(cursor);
-      } else if (cppRawStrings && char == 'R' && _isCppRawString(cursor)) {
+      } else if (isCppRawStringKnown && char == 'R' && _isCppRawString(cursor)) {
         _skipCppRawString(cursor);
       } else if (char == '"') {
         _skipQuoted(cursor: cursor, quote: '"');
-      } else if (characterLiterals && char == "'") {
+      } else if (isCharacterLiteralKnown && char == "'") {
         if (_isDigitSeparator(cursor)) {
           cursor.advance();
         } else {
@@ -145,7 +145,7 @@ final class SlashCommentScanner implements CommentScanner {
       if (cursor.startsWith('*/')) {
         depth--;
         cursor.advance(2);
-      } else if (nestedBlockComments && cursor.startsWith('/*')) {
+      } else if (isBlockCommentNestable && cursor.startsWith('/*')) {
         depth++;
         cursor.advance(2);
       } else {
@@ -183,8 +183,8 @@ final class SlashCommentScanner implements CommentScanner {
       hashes++;
       cursor.advance();
     }
-    final multiLine = cursor.startsWith('"""');
-    final quote = multiLine ? '"""' : '"';
+    final isMultiLine = cursor.startsWith('"""');
+    final quote = isMultiLine ? '"""' : '"';
     cursor
       ..advance(quote.length)
       ..skipPast('$quote${'#' * hashes}');
@@ -228,51 +228,52 @@ final class SlashCommentScanner implements CommentScanner {
 final class HashCommentScanner implements CommentScanner {
   /// The CMake scanner: `"..."` strings, `[[...]]` bracket arguments and
   /// `#[[...]]` bracket comments.
-  static const HashCommentScanner cmake = HashCommentScanner(cmakeBrackets: true);
+  static const HashCommentScanner cmake = HashCommentScanner(isCmakeBracketKnown: true);
 
   /// The Ruby scanner, for podspecs and Podfiles: `"..."` and `'...'`.
   static const HashCommentScanner ruby = HashCommentScanner(quotes: <String>['"', "'"]);
 
   /// The properties scanner: a line whose first character is `#` or `!`.
-  static const HashCommentScanner properties = HashCommentScanner(quotes: <String>[], lineCommentsOnly: true);
+  static const HashCommentScanner properties = HashCommentScanner(quotes: <String>[], isLineCommentOnly: true);
 
   /// The `.gitignore` scanner: a line whose first character is `#`; a line
   /// that starts with `!` is a pattern that brings a file back.
   static const HashCommentScanner gitignore = HashCommentScanner(
     quotes: <String>[],
-    lineCommentsOnly: true,
-    bangComments: false,
+    isLineCommentOnly: true,
+    isBangCommentKnown: false,
   );
 
   /// The characters that open and close a string.
   final List<String> quotes;
 
   /// Whether CMake bracket arguments and bracket comments exist.
-  final bool cmakeBrackets;
+  final bool isCmakeBracketKnown;
 
   /// Whether a comment must start its line, as in a properties file.
-  final bool lineCommentsOnly;
+  final bool isLineCommentOnly;
 
   /// Whether a line that starts with `!` is a comment too, when
-  /// [lineCommentsOnly] is true.
-  final bool bangComments;
+  /// [isLineCommentOnly] is true.
+  final bool isBangCommentKnown;
   static final RegExp _bracketOpen = RegExp(r'\[(=*)\[');
 
   /// A scanner whose strings are delimited by [quotes].
   const HashCommentScanner({
     this.quotes = const <String>['"'],
-    this.cmakeBrackets = false,
-    this.lineCommentsOnly = false,
-    this.bangComments = true,
+    this.isCmakeBracketKnown = false,
+    this.isLineCommentOnly = false,
+    this.isBangCommentKnown = true,
   });
 
   @override
   List<int> commentLines(String source) {
-    if (lineCommentsOnly) {
+    if (isLineCommentOnly) {
       final lines = source.split('\n');
       return <int>[
         for (var index = 0; index < lines.length; index++)
-          if (lines[index].trimLeft().startsWith('#') || (bangComments && lines[index].trimLeft().startsWith('!')))
+          if (lines[index].trimLeft().startsWith('#') ||
+              (isBangCommentKnown && lines[index].trimLeft().startsWith('!')))
             index + 1,
       ];
     }
@@ -282,7 +283,7 @@ final class HashCommentScanner implements CommentScanner {
       final char = cursor.current;
       if (char == '#') {
         lines.add(cursor.line);
-        final bracket = cmakeBrackets ? _bracketOpen.matchAsPrefix(source, cursor.index + 1) : null;
+        final bracket = isCmakeBracketKnown ? _bracketOpen.matchAsPrefix(source, cursor.index + 1) : null;
         if (bracket != null) {
           cursor
             ..moveTo(bracket.end)
@@ -290,7 +291,7 @@ final class HashCommentScanner implements CommentScanner {
         } else {
           cursor.skipToLineEnd();
         }
-      } else if (cmakeBrackets && char == '[') {
+      } else if (isCmakeBracketKnown && char == '[') {
         final bracket = _bracketOpen.matchAsPrefix(source, cursor.index);
         if (bracket != null) {
           cursor
@@ -388,15 +389,15 @@ final class YamlCommentScanner implements CommentScanner {
           }
           continue;
         }
-        final afterSpace = column == 0 || text[column - 1] == ' ' || text[column - 1] == '\t';
-        if (char == '#' && afterSpace) {
+        final isAfterSpace = column == 0 || text[column - 1] == ' ' || text[column - 1] == '\t';
+        if (char == '#' && isAfterSpace) {
           commentStart = column;
           break;
         }
         if ((char == '"' || char == "'") &&
             (lastSignificant.isEmpty ||
                 _flowOpeners.contains(lastSignificant) ||
-                (_indicators.contains(lastSignificant) && afterSpace))) {
+                (_indicators.contains(lastSignificant) && isAfterSpace))) {
           quote = char;
           continue;
         }

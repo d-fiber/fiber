@@ -93,7 +93,7 @@ enum DependencySource {
 ///   directory: 'packages/core/log',
 ///   source: repository.read('packages/core/log/pubspec.yaml'),
 /// );
-/// pubspec.usesFlutter; // true
+/// pubspec.isFlutterUsed; // true
 /// ```
 final class Pubspec {
   /// The directory of this pubspec, relative to the repository root.
@@ -117,7 +117,7 @@ final class Pubspec {
 
   /// Whether the `hooks` block asks for the encrypted database library, which
   /// the tests of the package then download.
-  final bool usesSqlite3mc;
+  final bool isSqlite3mcUsed;
 
   /// A pubspec with the given fields, built by [Pubspec.parse] or by a test.
   const Pubspec({
@@ -127,7 +127,7 @@ final class Pubspec {
     required this.publishTo,
     required this.dependencies,
     required this.pluginPlatforms,
-    required this.usesSqlite3mc,
+    required this.isSqlite3mcUsed,
   });
 
   /// The pubspec in [source], found in [directory] (relative to the repository
@@ -156,12 +156,12 @@ final class Pubspec {
           ..._dependencies(directory: directory, section: section, node: document[section.key]),
       ],
       pluginPlatforms: _pluginPlatforms(document),
-      usesSqlite3mc: _usesSqlite3mc(document),
+      isSqlite3mcUsed: _usesSqlite3mc(document),
     );
   }
 
   /// Whether a section depends on the Flutter SDK.
-  bool get usesFlutter => dependencies.any(
+  bool get isFlutterUsed => dependencies.any(
     (dependency) => dependency.source == DependencySource.sdk && dependency.section != DependencySection.overrides,
   );
 

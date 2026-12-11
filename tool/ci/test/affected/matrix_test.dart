@@ -150,7 +150,7 @@ void main() {
 
     // Assert
     final linux = report.nativeEntries.singleWhere((entry) => entry.platform == NativePlatform.linux);
-    expect(linux.unitTests, isTrue);
+    expect(linux.isUnitTested, isTrue);
   });
 
   test('a plugin whose documentation alone changed is not built', () {

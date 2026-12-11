@@ -35,7 +35,7 @@ final class FakeSyncService implements SyncService {
   int syncs = 0;
   final ObservableObjectOrNull<DateTime> _lastSyncedAt = ObservableObjectOrNull<DateTime>();
   final ObservableBoolean _isSyncing = ObservableBoolean();
-  final ObservableBoolean _syncOnMeteredNetwork = ObservableBoolean();
+  final ObservableBoolean _isMeteredSyncAllowed = ObservableBoolean();
 
   FakeSyncService(this.nextResult);
 
@@ -46,7 +46,7 @@ final class FakeSyncService implements SyncService {
   Observable<bool> get isSyncing => _isSyncing.toObservable();
 
   @override
-  Observable<bool> get syncOnMeteredNetwork => _syncOnMeteredNetwork.toObservable();
+  Observable<bool> get isMeteredSyncAllowed => _isMeteredSyncAllowed.toObservable();
 
   @override
   Future<SyncResult> sync() async {
@@ -59,5 +59,5 @@ final class FakeSyncService implements SyncService {
   }
 
   @override
-  Future<void> setSyncOnMeteredNetwork({required bool isAllowed}) async => _syncOnMeteredNetwork.value = isAllowed;
+  Future<void> setMeteredSyncAllowed({required bool isAllowed}) async => _isMeteredSyncAllowed.value = isAllowed;
 }

@@ -35,7 +35,7 @@ import 'tasks_provider.dart';
 import 'widgets/task_list.dart';
 import 'widgets/total_tile.dart';
 
-@NavigatorView(name: 'tasks', initial: true)
+@NavigatorView(name: 'tasks', isInitial: true)
 final class TasksView extends StatelessWidget {
   const TasksView({super.key});
 
@@ -71,12 +71,12 @@ final class TasksView extends StatelessWidget {
                 },
               ),
               ProviderBuilder<TasksProvider>(
-                select: (provider) => provider.state.showDone,
+                select: (provider) => provider.state.isDoneShown,
                 builder: (provider) {
                   return SwitchListTile(
                     title: Text.body1(S.tasks.showDone),
-                    value: provider.state.showDone,
-                    onChanged: (isShown) => provider.setShowDone(isShown: isShown),
+                    value: provider.state.isDoneShown,
+                    onChanged: (isShown) => provider.setDoneShown(isShown: isShown),
                   );
                 },
               ),
