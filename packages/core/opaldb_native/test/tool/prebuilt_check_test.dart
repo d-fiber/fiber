@@ -106,8 +106,7 @@ void main() {
         load += data.getUint16(0x36, Endian.little);
       }
       data.setUint64(load + 48, 4096, Endian.little);
-      final damaged = File(p.join(root.path, 'libopaldb.so'))
-        ..writeAsBytesSync(bytes);
+      final damaged = File(p.join(root.path, 'libopaldb.so'))..writeAsBytesSync(bytes);
       expect(
         libraryFlaws(target: android, library: damaged),
         contains('a segment is aligned on 4096 bytes, not 16384'),

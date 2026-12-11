@@ -116,9 +116,7 @@ void main(List<String> arguments) async {
       prebuilt == null
           ? [for (final source in engineSources(workspace)) source.uri]
           : [
-              target
-                  .prebuiltDirectory(input.packageRoot)
-                  .resolve(PrebuiltManifest.fileName),
+              target.prebuiltDirectory(input.packageRoot).resolve(PrebuiltManifest.fileName),
               prebuilt.uri,
             ],
     );
@@ -137,9 +135,7 @@ Map<String, String> _variables({
   final compiler = isAndroid ? code.cCompiler?.compiler : null;
   return targetVariables(
     target: target,
-    iOSVersion: target.os == OS.iOS
-        ? code.iOS.deploymentVersion.major
-        : prebuiltIOSVersion,
+    iOSVersion: target.os == OS.iOS ? code.iOS.deploymentVersion.major : prebuiltIOSVersion,
     androidApi: isAndroid ? code.android.targetNdkApi : prebuiltAndroidApi,
     androidToolchain: !isAndroid
         ? null

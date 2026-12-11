@@ -73,11 +73,7 @@ final class ElfLibrary {
     var strings = -1;
     if (dynamic != null) {
       final entrySize = is64 ? 16 : 8;
-      for (
-        var at = dynamic.offset;
-        at + entrySize <= dynamic.offset + dynamic.size;
-        at += entrySize
-      ) {
+      for (var at = dynamic.offset; at + entrySize <= dynamic.offset + dynamic.size; at += entrySize) {
         final tag = reader.word(at);
         final value = reader.word(at + entrySize ~/ 2);
         if (tag == 0) break;
@@ -85,15 +81,12 @@ final class ElfLibrary {
         if (tag == _stringsTag) strings = value;
       }
     }
-    final stringsOffset = strings < 0
-        ? -1
-        : _fileOffset(loads: loads, address: strings);
+    final stringsOffset = strings < 0 ? -1 : _fileOffset(loads: loads, address: strings);
     return ElfLibrary(
       loadAlignments: [for (final load in loads) load.alignment],
       needed: [
         if (stringsOffset >= 0)
-          for (final name in needed)
-            _string(bytes: bytes, offset: stringsOffset + name),
+          for (final name in needed) _string(bytes: bytes, offset: stringsOffset + name),
       ],
     );
   }
@@ -149,8 +142,7 @@ final class MachOLibrary {
   /// 64 bits.
   factory MachOLibrary.read(File file) {
     final bytes = ByteData.sublistView(file.readAsBytesSync());
-    if (bytes.lengthInBytes < 32 ||
-        bytes.getUint32(0, Endian.little) != _magic64) {
+    if (bytes.lengthInBytes < 32 || bytes.getUint32(0, Endian.little) != _magic64) {
       throw FormatException('Not a thin Mach-O file of 64 bits', file.path);
     }
     final count = bytes.getUint32(16, Endian.little);
@@ -265,18 +257,13 @@ final class _Reader {
   final bool is64;
 
   /// The word at [offset].
-  int word(int offset) =>
-      is64 ? bytes.getUint64(offset, endian) : bytes.getUint32(offset, endian);
+  int word(int offset) => is64 ? bytes.getUint64(offset, endian) : bytes.getUint32(offset, endian);
 }
 
 /// The string that ends with a zero byte at [offset] of [bytes].
 String _string({required ByteData bytes, required int offset}) {
   final codes = <int>[];
-  for (
-    var at = offset;
-    at < bytes.lengthInBytes && bytes.getUint8(at) != 0;
-    at++
-  ) {
+  for (var at = offset; at < bytes.lengthInBytes && bytes.getUint8(at) != 0; at++) {
     codes.add(bytes.getUint8(at));
   }
   return String.fromCharCodes(codes);

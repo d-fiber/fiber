@@ -143,16 +143,13 @@ Future<void> _build({
   final workspace = packageRoot.resolve('native/');
   final sources = sourcesDigest(workspace);
   final host = OS.current;
-  final isZig =
-      target.os == OS.linux || (target.os == OS.windows && host != OS.windows);
+  final isZig = target.os == OS.linux || (target.os == OS.windows && host != OS.windows);
   if ((target.os == OS.macOS || target.os == OS.iOS) && host != OS.macOS) {
     throw EngineBuildError('$target is built on macOS only.');
   }
   final variables = targetVariables(
     target: target,
-    androidToolchain: target.os == OS.android
-        ? findAndroidToolchain(Platform.environment)
-        : null,
+    androidToolchain: target.os == OS.android ? findAndroidToolchain(Platform.environment) : null,
   );
   final triple = isZig ? _zigTriple(target) : target.rustTriple;
   final cargo = findCargo(Platform.environment);
@@ -269,5 +266,4 @@ Future<void> _run(
 }
 
 /// [bytes] in megabytes, with one decimal.
-String _megabytes(int bytes) =>
-    '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+String _megabytes(int bytes) => '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';

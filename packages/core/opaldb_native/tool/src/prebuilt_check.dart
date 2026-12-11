@@ -78,8 +78,7 @@ List<PrebuiltState> prebuiltStates({required Uri packageRoot}) {
   if (!prebuilt.existsSync()) return [];
   final names = [
     for (final entity in prebuilt.listSync())
-      if (entity is Directory)
-        entity.uri.pathSegments.lastWhere((segment) => segment.isNotEmpty),
+      if (entity is Directory) entity.uri.pathSegments.lastWhere((segment) => segment.isNotEmpty),
   ]..sort();
   return [
     for (final name in names)
@@ -96,8 +95,7 @@ List<PrebuiltState> prebuiltStates({required Uri packageRoot}) {
 /// The targets the package at [packageRoot] holds no prebuilt library for.
 List<EngineTarget> missingTargets({required Uri packageRoot}) => [
   for (final target in EngineTarget.all)
-    if (PrebuiltManifest.read(target.prebuiltDirectory(packageRoot)) == null)
-      target,
+    if (PrebuiltManifest.read(target.prebuiltDirectory(packageRoot)) == null) target,
 ];
 
 /// The state of the library of [target] in the package at [packageRoot]
@@ -113,9 +111,7 @@ PrebuiltState? _state({
   if (manifest == null) return null;
   final library = File.fromUri(directory.resolve(manifest.file));
   final isIntact =
-      library.existsSync() &&
-      library.lengthSync() == manifest.bytes &&
-      fileDigest(library) == manifest.sha256;
+      library.existsSync() && library.lengthSync() == manifest.bytes && fileDigest(library) == manifest.sha256;
   return PrebuiltState(
     target: target,
     manifest: manifest,
@@ -142,8 +138,7 @@ List<String> libraryFlaws({
       final elf = ElfLibrary.read(library);
       return [
         for (final alignment in elf.loadAlignments)
-          if (alignment < androidPageSize)
-            'a segment is aligned on $alignment bytes, not $androidPageSize',
+          if (alignment < androidPageSize) 'a segment is aligned on $alignment bytes, not $androidPageSize',
         for (final name in elf.needed)
           if (name.startsWith('libc++')) 'it needs $name',
       ];
@@ -157,10 +152,8 @@ List<String> libraryFlaws({
           : MachOLibrary.iOS;
       final installName = '@rpath/${target.libraryFileName}';
       return [
-        if (machO.installName != installName)
-          'it is named ${machO.installName}, not $installName',
-        if (machO.platform != platform)
-          'it is built for the platform ${machO.platform}, not $platform',
+        if (machO.installName != installName) 'it is named ${machO.installName}, not $installName',
+        if (machO.platform != platform) 'it is built for the platform ${machO.platform}, not $platform',
         if (target.os == OS.iOS && machO.minimumVersion > prebuiltIOSVersion)
           'it needs iOS ${machO.minimumVersion}, not $prebuiltIOSVersion',
       ];

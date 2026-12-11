@@ -45,8 +45,7 @@ import '../../hook/src/engine.dart';
 void main() {
   final packageRoot = Directory.current.uri;
   final host = EngineTarget(os: OS.current, architecture: Architecture.current);
-  final isPrebuilt =
-      PrebuiltManifest.read(host.prebuiltDirectory(packageRoot)) != null;
+  final isPrebuilt = PrebuiltManifest.read(host.prebuiltDirectory(packageRoot)) != null;
 
   late Directory project;
 
@@ -120,9 +119,7 @@ Map<String, String> _withoutRust({
   final parent = Platform.environment;
   final pubCache =
       parent['PUB_CACHE'] ??
-      (Platform.isWindows
-          ? p.join(parent['LOCALAPPDATA']!, 'Pub', 'Cache')
-          : p.join(parent['HOME']!, '.pub-cache'));
+      (Platform.isWindows ? p.join(parent['LOCALAPPDATA']!, 'Pub', 'Cache') : p.join(parent['HOME']!, '.pub-cache'));
   final dartFolder = p.dirname(Platform.resolvedExecutable);
   return {
     'PUB_CACHE': pubCache,

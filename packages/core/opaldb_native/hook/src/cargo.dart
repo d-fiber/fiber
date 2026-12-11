@@ -72,11 +72,8 @@ String? findCargo(Map<String, String> environment) {
   final name = isWindows ? 'cargo.exe' : 'cargo';
   final separator = isWindows ? ';' : ':';
   final directories = [
-    if (environment['CARGO_HOME'] case final home? when home.isNotEmpty)
-      '$home/bin',
-    if (environment['HOME'] ?? environment['USERPROFILE'] case final home?
-        when home.isNotEmpty)
-      '$home/.cargo/bin',
+    if (environment['CARGO_HOME'] case final home? when home.isNotEmpty) '$home/bin',
+    if (environment['HOME'] ?? environment['USERPROFILE'] case final home? when home.isNotEmpty) '$home/.cargo/bin',
     ...?environment['PATH']?.split(separator),
   ];
   for (final directory in directories) {
@@ -104,8 +101,7 @@ String? findAndroidToolchain(Map<String, String> environment) {
     for (final name in ['ANDROID_HOME', 'ANDROID_SDK_ROOT'])
       if (environment[name] case final sdk? when sdk.isNotEmpty) sdk,
     if (home.isNotEmpty) ...['$home/Library/Android/sdk', '$home/Android/Sdk'],
-    if (environment['LOCALAPPDATA'] case final local? when local.isNotEmpty)
-      '$local/Android/Sdk',
+    if (environment['LOCALAPPDATA'] case final local? when local.isNotEmpty) '$local/Android/Sdk',
   ];
   for (final sdk in sdks) {
     final folder = Directory('$sdk/ndk');
@@ -143,13 +139,11 @@ Map<String, String> targetVariables({
   String? androidToolchain,
 }) {
   final triple = target.rustTriple;
-  final cargoTarget =
-      'CARGO_TARGET_${triple.toUpperCase().replaceAll('-', '_')}';
+  final cargoTarget = 'CARGO_TARGET_${triple.toUpperCase().replaceAll('-', '_')}';
   final ccTarget = triple.replaceAll('-', '_');
   if (target.os == OS.macOS || target.os == OS.iOS) {
     return {
-      '${cargoTarget}_RUSTFLAGS':
-          '-C link-arg=-Wl,-install_name,@rpath/${target.libraryFileName}',
+      '${cargoTarget}_RUSTFLAGS': '-C link-arg=-Wl,-install_name,@rpath/${target.libraryFileName}',
       if (target.os == OS.iOS) 'IPHONEOS_DEPLOYMENT_TARGET': '$iOSVersion.0',
     };
   }
@@ -162,8 +156,7 @@ Map<String, String> targetVariables({
   }
   final isWindows = Platform.isWindows;
   final clangTriple = triple.replaceFirst('armv7-', 'armv7a-');
-  final clang =
-      '$androidToolchain/$clangTriple$androidApi-clang${isWindows ? '.cmd' : ''}';
+  final clang = '$androidToolchain/$clangTriple$androidApi-clang${isWindows ? '.cmd' : ''}';
   final archiver = '$androidToolchain/llvm-ar${isWindows ? '.exe' : ''}';
   return {
     '${cargoTarget}_LINKER': clang,
@@ -179,8 +172,7 @@ Map<String, String> targetVariables({
 /// `28.2.13676358`, by the numbers of their versions.
 int _compareVersions(String first, String second) {
   List<int> numbers(String path) => [
-    for (final part in path.split(RegExp(r'[/\\]')).last.split('.'))
-      int.tryParse(part) ?? 0,
+    for (final part in path.split(RegExp(r'[/\\]')).last.split('.')) int.tryParse(part) ?? 0,
   ];
   final firstNumbers = numbers(first);
   final secondNumbers = numbers(second);

@@ -45,8 +45,7 @@ void main() {
   final packageRoot = Directory.current.uri;
   final committed = [
     for (final target in EngineTarget.all)
-      if (PrebuiltManifest.read(target.prebuiltDirectory(packageRoot)) != null)
-        target,
+      if (PrebuiltManifest.read(target.prebuiltDirectory(packageRoot)) != null) target,
   ];
 
   group('EngineTarget', () {
@@ -219,16 +218,14 @@ void main() {
       expect(
         targetVariables(target: EngineTarget.parse('ios-arm64-simulator')),
         {
-          'CARGO_TARGET_AARCH64_APPLE_IOS_SIM_RUSTFLAGS':
-              '-C link-arg=-Wl,-install_name,@rpath/libopaldb.dylib',
+          'CARGO_TARGET_AARCH64_APPLE_IOS_SIM_RUSTFLAGS': '-C link-arg=-Wl,-install_name,@rpath/libopaldb.dylib',
           'IPHONEOS_DEPLOYMENT_TARGET': '15.0',
         },
       );
       expect(
         targetVariables(target: EngineTarget.parse('macos-x64')),
         {
-          'CARGO_TARGET_X86_64_APPLE_DARWIN_RUSTFLAGS':
-              '-C link-arg=-Wl,-install_name,@rpath/libopaldb.dylib',
+          'CARGO_TARGET_X86_64_APPLE_DARWIN_RUSTFLAGS': '-C link-arg=-Wl,-install_name,@rpath/libopaldb.dylib',
         },
       );
       expect(targetVariables(target: EngineTarget.parse('linux-x64')), isEmpty);
@@ -290,9 +287,7 @@ void main() {
           mainMethod: build_hook.main,
           targetOS: target.os,
           targetArchitecture: target.architecture,
-          targetIOSSdk: target.isSimulator
-              ? IOSSdk.iPhoneSimulator
-              : IOSSdk.iPhoneOS,
+          targetIOSSdk: target.isSimulator ? IOSSdk.iPhoneSimulator : IOSSdk.iPhoneOS,
           iOSDeploymentVersion: AppleVersion(prebuiltIOSVersion),
           targetAndroidNdkApi: prebuiltAndroidApi,
           check: (input, output) {
@@ -341,9 +336,7 @@ void main() {
           },
         );
       },
-      skip: findCargo(Platform.environment) == null
-          ? 'cargo is not installed here'
-          : false,
+      skip: findCargo(Platform.environment) == null ? 'cargo is not installed here' : false,
     );
   });
 
@@ -360,8 +353,7 @@ void main() {
       setUp(() {
         root = Directory.systemTemp.createTempSync('opaldb_prebuilt');
         target = checked;
-        final directory = Directory.fromUri(target.prebuiltDirectory(root.uri))
-          ..createSync(recursive: true);
+        final directory = Directory.fromUri(target.prebuiltDirectory(root.uri))..createSync(recursive: true);
         library = File(
           p.join(directory.path, target.libraryFileName),
         )..writeAsBytesSync([for (var index = 0; index < 4096; index++) index]);
@@ -509,9 +501,7 @@ CodeConfig _codeConfig({
             deploymentVersion: AppleVersion(iOSVersion),
           )
         : null,
-    android: os == OS.android
-        ? AndroidCodeConfig(targetNdkApi: androidApi)
-        : null,
+    android: os == OS.android ? AndroidCodeConfig(targetNdkApi: androidApi) : null,
   ).setupBuildInput(builder);
   return builder.build().config.code;
 }

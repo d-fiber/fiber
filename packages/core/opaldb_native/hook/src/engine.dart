@@ -98,9 +98,7 @@ final class EngineTarget {
     final osName = dash < 0 ? name : name.substring(0, dash);
     final rest = dash < 0 ? '' : name.substring(dash + 1);
     final isSimulator = osName == OS.iOS.name && rest.endsWith(_simulator);
-    final architectureName = isSimulator
-        ? rest.substring(0, rest.length - _simulator.length)
-        : rest;
+    final architectureName = isSimulator ? rest.substring(0, rest.length - _simulator.length) : rest;
     for (final os in OS.values) {
       for (final architecture in Architecture.values) {
         if (os.name == osName && architecture.name == architectureName) {
@@ -159,8 +157,7 @@ final class EngineTarget {
 
   /// The name of the target, `<operating system>-<architecture>`, followed
   /// by `-simulator` for the iOS simulator.
-  String get name =>
-      '${os.name}-${architecture.name}${isSimulator ? _simulator : ''}';
+  String get name => '${os.name}-${architecture.name}${isSimulator ? _simulator : ''}';
 
   /// The file name of the library on the target: `libopaldb.dylib`,
   /// `libopaldb.so` or `opaldb.dll`.
@@ -184,12 +181,9 @@ final class EngineTarget {
       OS.macOS => '$cpu-apple-darwin',
       OS.linux => '$cpu-unknown-linux-gnu',
       OS.windows => '$cpu-pc-windows-msvc',
-      OS.iOS when isSimulator && architecture == Architecture.arm64 =>
-        '$cpu-apple-ios-sim',
-      OS.iOS when isSimulator || architecture == Architecture.arm64 =>
-        '$cpu-apple-ios',
-      OS.android when architecture == Architecture.arm =>
-        '$cpu-linux-androideabi',
+      OS.iOS when isSimulator && architecture == Architecture.arm64 => '$cpu-apple-ios-sim',
+      OS.iOS when isSimulator || architecture == Architecture.arm64 => '$cpu-apple-ios',
+      OS.android when architecture == Architecture.arm => '$cpu-linux-androideabi',
       OS.android => '$cpu-linux-android',
       _ => throw EngineBuildError('opaldb has no engine for $name.'),
     };
@@ -197,8 +191,7 @@ final class EngineTarget {
 
   /// The folder of the prebuilt library of the target in the package at
   /// [packageRoot].
-  Uri prebuiltDirectory(Uri packageRoot) =>
-      packageRoot.resolve('native/prebuilt/$name/');
+  Uri prebuiltDirectory(Uri packageRoot) => packageRoot.resolve('native/prebuilt/$name/');
 
   @override
   String toString() => name;
@@ -349,8 +342,7 @@ File? verifiedPrebuilt({
 }
 
 /// The SHA-256 of the bytes of [file], in lower-case hexadecimal.
-String fileDigest(File file) =>
-    sha256.convert(file.readAsBytesSync()).toString();
+String fileDigest(File file) => sha256.convert(file.readAsBytesSync()).toString();
 
 /// Every file of the cargo workspace at [workspace] whose change changes
 /// the engine: its manifest, its lock file, its toolchain, and the manifest,
@@ -361,16 +353,13 @@ List<File> engineSources(Uri workspace) {
   final root = Directory.fromUri(workspace);
   final crates = [
     for (final entity in root.listSync())
-      if (entity is Directory && File('${entity.path}/Cargo.toml').existsSync())
-        entity,
+      if (entity is Directory && File('${entity.path}/Cargo.toml').existsSync()) entity,
   ];
   final files = [
-    for (final name in ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml'])
-      File.fromUri(workspace.resolve(name)),
+    for (final name in ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml']) File.fromUri(workspace.resolve(name)),
     for (final crate in crates) ...[
       File('${crate.path}/Cargo.toml'),
-      if (File('${crate.path}/build.rs').existsSync())
-        File('${crate.path}/build.rs'),
+      if (File('${crate.path}/build.rs').existsSync()) File('${crate.path}/build.rs'),
       if (Directory('${crate.path}/src').existsSync())
         for (final entity in Directory(
           '${crate.path}/src',
@@ -415,10 +404,7 @@ List<int> _withoutCarriageReturns(List<int> bytes) {
   const lineFeed = 10;
   return [
     for (var index = 0; index < bytes.length; index++)
-      if (bytes[index] != carriageReturn ||
-          index + 1 == bytes.length ||
-          bytes[index + 1] != lineFeed)
-        bytes[index],
+      if (bytes[index] != carriageReturn || index + 1 == bytes.length || bytes[index + 1] != lineFeed) bytes[index],
   ];
 }
 
