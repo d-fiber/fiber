@@ -27,7 +27,10 @@ The keys below are those of a Mac; elsewhere, `Ctrl` replaces `⌘`.
 | `⌘ \` | Hides the two panels, or shows them again |
 | `⌘ +`, `⌘ -` | Zooms the canvas in, out |
 | `⇧ 0`, `⇧ 1`, `⇧ 2` | Zooms the canvas to 100%, to fit everything, to fit the selection |
-| `Esc` | Clears the selection |
+| `Esc` | Gives up the comment written, closes the thread open, puts the comment tool down, or clears the selection, the first that applies |
+| `C` | Takes the comment tool, or puts it down |
+| `V` | Puts the comment tool down |
+| `⇧ C` | Shows or hides the comments on the canvas |
 | `⌫` or `Delete` | Removes the values selected, unless a text field has the cursor |
 | `Space` and a drag | Moves the canvas |
 | A drag with the mouse | Selects the values it crosses, or a board wholly inside; `⇧` adds them |
@@ -40,7 +43,7 @@ From left to right: the name of the project, the button that hides the left pane
 
 ### The canvas
 
-The canvas has no edge: the wheel or two fingers on a trackpad move it in both directions, Shift turns the wheel sideways, Space and a drag, or a drag with the middle button move it too, while a drag with the mouse draws a rectangle that selects, and a pinch, or the wheel with `⌘` or `Ctrl` held, zooms around the pointer. The section can never be lost: a move always keeps part of it in view. The toolbar at the bottom shows the previews in the light or the dark mode, and zooms to fit.
+The canvas has no edge: the wheel or two fingers on a trackpad move it in both directions, Shift turns the wheel sideways, Space and a drag, or a drag with the middle button move it too, while a drag with the mouse draws a rectangle that selects, and a pinch, or the wheel with `⌘` or `Ctrl` held, zooms around the pointer. The section can never be lost: a move always keeps part of it in view. The toolbar at the bottom takes the move tool (`V`) or the comment tool (`C`), shows the previews in the light or the dark mode, and zooms to fit.
 
 The two panels stand over the canvas. Drag the inner edge of a panel to resize it, double-click the edge to give it its first width back; the page keeps the widths in the browser. Hiding or resizing a panel never moves the canvas, and a zoom to fit frames the section between them.
 
@@ -58,8 +61,16 @@ A right-click on a value, on the canvas or in the list, opens its menu: rename i
 
 A copy is named after its value: `cardCopy`, then `cardCopy2`, `cardCopy3`. The spacing, the radii, the borders, the durations, the opacities and the sizes take no digit in a name, since the lints read their steps by their words; their copies are named `largeCopy`, `largeCopyTwo`, `largeCopyThree`. The copy is selected and brought into view.
 
+### The comments
 
-### The sections
+The [comments](/forge/comments) are pinned over the canvas of every section, whatever its module. Take the comment tool with `C` or the bubble of the toolbar: the pointer becomes a pin, and a click drops a comment there, on the value under the pointer, which the pin then follows, or on the empty canvas. Enter sends it, Shift and Enter adds a line, Escape gives it up, or asks first once something is typed. `V` or Escape puts the tool down.
+
+A pin keeps its size whatever the zoom and shows the initial of who started the thread, on a color drawn from their email, and the count of the replies. Under the pointer it shows the first comment; a click opens the thread beside it, with or without the tool, to reply, edit or delete a comment of yours, delete the thread or resolve it; a drag moves it. A resolved thread leaves the canvas once closed. `⇧C` shows or hides the pins.
+
+While the tool is in use, the panel of the comments takes the place of the inspector: the open threads of the section, newest first; its filter shows the resolved ones too, or those of every section. A click on a thread goes to its section and its app, brings its pin into view and opens it.
+
+The comments are signed with the name and the email git gives in the project, and written with them into the repository. When git gives either none, the comments stay readable, and the page says how to set them in place of the field of a comment.
+
 
 The left panel lists the modules of the design, the theme today, and under each its sections, with the count of the problems of each. The theme has:
 

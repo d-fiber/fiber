@@ -34,9 +34,17 @@ A thread dropped on an empty place is `"kind": "canvas"`, with no `item` and no 
 
 ### The author
 
-`fiber forge` signs each comment with the `user.name` git gives in the project, read once when it starts; the name stays on the machine, between the command and its page. A change can name another author, which the page does once you give it a name. When git gives no name and the change names none, the change is refused until it does.
+`fiber forge` signs each comment with the `user.name` and the `user.email` git gives in the project, read once when it starts, as git signs a commit. The email says who you are; the name is what the page shows, with an initial on a color drawn from the email. A page never names an author of its own: the author is always the one git gives.
 
-Only the author of a comment edits or removes it; anyone replies to a thread, resolves it, opens it again or moves it. The author is a name, not an account: the check keeps a person from changing the comment of another by mistake, nothing more.
+Both are written into the comments of the `.forge` folder, and so into the repository and its history, like the author of a commit: anyone who clones the project reads the name and the email of each comment.
+
+```json
+{"author": {"name": "writer-a", "email": "writer-a@example.com"}}
+```
+
+When git gives no name or no email, the comments stay readable, and every change that needs an author is refused with `missingAuthor`: the page says so in place of the field of a comment. Run `git config user.name "<your name>"` and `git config user.email "<your email>"` in the project, then start `fiber forge` again and reload the page.
+
+Only the author of a comment, by their email, edits or removes it; anyone replies to a thread, resolves it, opens it again or moves it. A new name in git keeps your comments yours, a new email does not. The author is not an account: the check keeps a person from changing the comment of another by mistake, nothing more.
 
 ### Ids and merges
 
@@ -62,10 +70,10 @@ A project made before fiber forge kept comments gets `comments/` the next time `
 
 | Route | What it does |
 |---|---|
-| `GET /comments` | the author git gives and every thread, `{"author": "writer-a", "threads": [...]}`; `?section=theme/colors`, `?family=mobile` and `?isResolved=false` keep only those threads |
+| `GET /comments` | the author git gives and every thread, `{"author": {"name": "writer-a", "email": "writer-a@example.com"}, "threads": [...]}`, the author `null` when git gives no name or no email; `?section=theme/colors`, `?family=mobile` and `?isResolved=false` keep only those threads |
 | `POST /comments/changes` | applies changes to the comments, in their order, as one change: all of them or none, `{"changes": [...]}`; answers the author and every thread |
 
-Each change names its `kind` and its `thread`, and the `author` when it is not the one git gives:
+Each change names its `kind` and its `thread`; the author is always the one git gives:
 
 | `kind` | Fields | What it does |
 |---|---|---|
@@ -90,13 +98,32 @@ A change that gives a problem answers 422 and writes nothing, with each problem 
  "message": "...", "thread": "3f9c0a1b2d4e5f60718293a4", "reply": null}
 ```
 
-The codes are `invalidId`, `duplicateId`, `unknownThread`, `unknownReply`, `emptyBody`, `bodyTooLong` (over 10000 characters), `missingAuthor`, `authorTooLong` (over 100 characters), `notAuthor`, `invalidSection`, `invalidItem` and `invalidPoint`. A body that is not a change answers 400.
+The codes are `invalidId`, `duplicateId`, `unknownThread`, `unknownReply`, `emptyBody`, `bodyTooLong` (over 10000 characters), `missingAuthor`, `invalidAuthorEmail`, `authorTooLong` (a name over 100 characters or an email over 254), `notAuthor`, `invalidSection`, `invalidItem` and `invalidPoint`. A body that is not a change answers 400.
 
 The socket of `/events` sends the comments as soon as it opens, then again at each change, from a page, another program or a `git pull`:
 
 ```json
-{"kind": "comments", "author": "writer-a", "threads": [...]}
+{"kind": "comments", "author": {"name": "writer-a", "email": "writer-a@example.com"}, "threads": [...]}
 ```
+
+### On the site
+
+The comments are a layer over the canvas of every section, the same for every module:
+
+| Does | With |
+| --- | --- |
+| Takes the comment tool, puts it down | `C`, or the bubble of the toolbar; `V` or Escape puts it down |
+| Pins a comment | a click on the canvas with the tool: on the value under the pointer, which the pin then follows, or on the empty canvas |
+| Sends a comment, a reply | Enter; Shift and Enter adds a line; Escape gives up an empty comment and asks before it discards one typed |
+| Opens a thread | a click on its pin, with or without the tool; the pin under the pointer shows its first comment |
+| Moves a thread | a drag of its pin |
+| Shows or hides the comments | `⇧C` |
+
+A thread open shows each comment with its author, its time, such as "5 min", and "edited" once changed. The menu of a comment of yours edits or deletes it, the menu of the thread deletes it whole after a question, and the check resolves it or opens it again. A resolved thread leaves the canvas once closed.
+
+With the tool, the panel of the comments takes the place of the inspector: the open threads of the section, newest first, or resolved ones, or those of every section, as its filter says. A click on one goes to its section and its app, brings its pin into view and opens it.
+
+A comment shows at once, and is undone with a message when fiber forge refuses it or does not answer.
 
 ## Example
 
@@ -140,4 +167,4 @@ A module is content written into the apps, checked before each change and edited
 
 ### missingAuthor: no author
 
-git gives no `user.name` in the project, and the change names no one. Run `git config user.name "<your name>"` in the project and start `fiber forge` again, or give the page a name.
+git gives no `user.name` or no `user.email` in the project. Run `git config user.name "<your name>"` and `git config user.email "<your email>"` in the project, start `fiber forge` again and reload the page.
