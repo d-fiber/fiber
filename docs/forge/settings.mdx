@@ -1,0 +1,116 @@
+---
+title: "Settings"
+description: "The settings of fiber forge: the name, the icon and the description of each app, set once and written into the files of every platform."
+---
+
+The settings of fiber forge are what a person sees of an app before it opens: its name under the icon, the icon itself, and for the web the title of the tab and the description of the page. You set them once per app, and fiber forge writes them into the files of each platform the app has, such as `AndroidManifest.xml` and `Info.plist` for the mobile app.
+
+## Why
+
+The name of a Flutter app lives in a different file on each platform, written in a different way: an XML attribute on Android, a property list on iOS, a build setting on macOS, a C++ string and a resource on Windows, a C string on Linux, and an HTML tag and a JSON key on the web. Its icon is a dozen pictures of exact sizes, in folders each platform names its own way. Changing one by hand means changing all of them, and missing one shows the old name or the old icon on that platform. The settings keep one value per app and write it everywhere it belongs.
+
+## How
+
+### What each app has
+
+The settings follow the families of the project: a project with a mobile app and a web app has the settings of those two, and a family added to the project gets its settings, named after the first app.
+
+| Family | Settings | Written into |
+|---|---|---|
+| mobile | name | `android:label` of `android/app/src/main/AndroidManifest.xml`; `CFBundleDisplayName` and `CFBundleName` of `ios/Runner/Info.plist` |
+| mobile | icon | `ic_launcher.png` in `android/app/src/main/res/mipmap-*/`, 48 to 192 pixels; every picture of `ios/Runner/Assets.xcassets/AppIcon.appiconset/`, drawn on white as the App Store asks |
+| desktop | name | `PRODUCT_NAME` of `macos/Runner/Configs/AppInfo.xcconfig`; the title of the window in `windows/runner/main.cpp`, and `FileDescription` and `ProductName` of `windows/runner/Runner.rc`; the titles in `linux/runner/my_application.cc` |
+| desktop | icon | every picture of `macos/Runner/Assets.xcassets/AppIcon.appiconset/`; `windows/runner/resources/app_icon.ico`, 16 to 256 pixels |
+| web | name | `<title>` and `apple-mobile-web-app-title` of `web/index.html`; `name` and `short_name` of `web/manifest.json` |
+| web | description | `<meta name="description">` of `web/index.html`; `description` of `web/manifest.json` |
+| web | icon | `web/favicon.png`, 32 pixels; `web/icons/Icon-192.png` and `Icon-512.png`; the maskable icons, on white with a margin a launcher may cut; the `icons` of `web/manifest.json` |
+
+Only those values change: the rest of each file stays as it was, its lines, its spaces and its other keys. The bundle id, the package name and the other ids of the app never change, since a store knows the app by them. A platform the app has no folder of is skipped, such as a desktop app made for macOS only. The Linux app of `flutter create` shows no icon of its own, so the settings draw none for it.
+
+### The icon
+
+An icon is one square picture, PNG or JPEG, of at least 1024 pixels on a side for the mobile and the desktop apps, and 512 for the web, which fiber forge draws at every size each platform asks. Keep its corners square and its background full: iOS and the launchers of Android cut their own shape, and iOS refuses a transparent icon, so fiber forge draws it on white.
+
+The picture is kept in the design folder, in `<name>.forge/assets/`, once, under the SHA-256 of its bytes, and goes to git with the design: a clone that pulls the change gets the picture with it. The settings name it by that reference. An app whose settings name no icon keeps the icons it has.
+
+### When the files are written
+
+The files of the platforms of an app are written when its settings change, and when the button of the site writes every app again; an edit of the theme writes the Dart files of the theme only. Writing the same settings again changes no file, not even its date.
+
+A file or a value fiber forge expects and cannot find, such as an `AndroidManifest.xml` whose `android:label` was removed, stops the write of that app: no file of it is written, and the page shows which file lacks what. Put the value back, then change the settings again or write the apps again.
+
+### A project with apps already
+
+The first time fiber forge opens a project whose design has no settings, it reads them from the apps: the name the iOS app shows, or the label of the Android app; the product name of the macOS app, or the title of the Windows or Linux window; the title and the description of the web page; and the largest icon of iOS, macOS and the web when it is as large as its family asks. Nothing is written then, so the apps stay as they are until you change their settings.
+
+### The rules
+
+A change of the settings that breaks one of these rules is refused with its problem, and nothing is written:
+
+| Code | When |
+|---|---|
+| `emptyName` | the name of an app is empty |
+| `nameTooLong` | the name is longer than 60 characters |
+| `unsafeName` | the name holds a line break, or what a platform of the family reads as code: a quote or a backslash, or a first `@` or `?`, on mobile; a quote, a backslash, a `$` or `//` on the desktop |
+| `descriptionTooLong`, `unsafeDescription` | the description of the web app is longer than 300 characters, or holds a line break |
+| `unknownImage` | the icon names no picture of the design folder |
+| `iconNotSquare`, `iconTooSmall` | the icon is not square, or smaller than its family asks |
+| `missingFamily`, `extraFamily`, `duplicateFamily` | the settings do not follow the families of the project |
+
+A picture sent that is no PNG or JPEG is refused with `unreadableImage`, and one larger than 8 MB or 4096 pixels on a side with `imageTooLarge`.
+
+### The API
+
+The settings are a module: `GET /modules/settings`, `PUT /modules/settings` and `POST /modules/settings/edits` read and change them as any module, as [fiber forge](/forge/forge-command) shows. Their JSON holds the settings of each family under its name:
+
+```json
+{
+  "mobile": {"family": "mobile", "name": "Shop", "icon": {"sha256": "9f86…", "name": "icon.png", "type": "png", "width": 1024, "height": 1024, "size": 48213}},
+  "web": {"family": "web", "name": "Shop", "icon": null, "description": "Fresh food, at home."}
+}
+```
+
+Two routes of their own carry the pictures, as JSON with the bytes in base64:
+
+| Route | What it does |
+|---|---|
+| `POST /modules/settings/images` | keeps a picture, `{"name": "icon.png", "data": "<base64>"}`, and answers `{"image": {...}}`, its reference; 422 with its problem when it is no picture or too large |
+| `GET /modules/settings/images/<sha256>` | the picture kept under that SHA-256, `{"image": {...}, "data": "<base64>"}`; 404 when the design folder does not hold it |
+
+## Example
+
+A page that sets the icon of the mobile app sends the picture, then names it in an edit, with `fiber_forge_client`:
+
+```dart
+final images = ForgeImages(api);
+switch (await api.sendImage(bytes, name: 'icon.png')) {
+  case ChangeAccepted(:final answer):
+    images.remember(answer.image.sha256, bytes);
+    document.edit(<ForgeEdit>[settingsModule.iconEdit(family: DesignFamily.mobile, icon: answer.image)]);
+  case ChangeRefused(:final problems):
+    showProblems(problems);
+  case ChangeFailed():
+    showOffline();
+}
+```
+
+The preview then reads the bytes of the icon each app names, from the server the first time only:
+
+```dart
+final icon = document.design?.settingsOf(DesignFamily.mobile)?.icon;
+final bytes = icon == null ? null : await images.bytesOf(icon.sha256);
+```
+
+## FAQ
+
+### android/app/src/main/AndroidManifest.xml holds no android:label
+
+fiber forge sets the name of the app in that attribute of `<application>`, and the file lacks it. Add `android:label="Shop"` back to `<application>`, then change the settings again. The same message names any other file and value of the table above.
+
+### The picture … is not in the design folder
+
+The settings name an icon the design folder of this clone does not hold, such as after a pull that brought the edit without the picture. Pull the commit that brought the picture, or send the icon again.
+
+### Why is there no adaptive icon on Android?
+
+An adaptive icon is a foreground and a background of their own, which one picture cannot give. The launchers of Android show the `ic_launcher.png` fiber forge draws; an adaptive icon you added by hand in `mipmap-anydpi-v26/` stays as it is and takes precedence on the launchers that read it.

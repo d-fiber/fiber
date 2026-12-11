@@ -270,6 +270,10 @@
           "href": "/forge/forge-site"
         },
         {
+          "title": "Settings",
+          "href": "/forge/settings"
+        },
+        {
           "title": "Comments",
           "href": "/forge/comments"
         },

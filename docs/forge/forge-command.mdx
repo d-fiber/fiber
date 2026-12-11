@@ -3,7 +3,7 @@ title: "fiber forge"
 description: "fiber forge, the design of the theme of every app of a project in the browser, kept in the project and written into the apps at each change."
 ---
 
-`fiber forge` opens the design of your project in the browser, one app at a time, mobile, desktop or web, picked from a menu, where you set the colors, the fonts, the spaces and every other value of the theme. Each change writes the theme files of the app, `lib/src/common/theme/*.dart`, then its widgets, while the app runs.
+`fiber forge` opens the design of your project in the browser, one app at a time, mobile, desktop or web, picked from a menu, where you set the colors, the fonts, the spaces and every other value of the theme, and the [settings](/forge/settings) of the app, its name and its icon. Each change writes the theme files of the app, `lib/src/common/theme/*.dart`, then its widgets, while the app runs, and a change of the settings writes them into the files of each platform of the app.
 
 ## Why
 
@@ -27,7 +27,7 @@ The design lives in `<name>.forge/` at the root of the project, such as `shop.fo
 
 `fiber create` makes it with the project, from the families you picked, writes the theme of each app as fiber forge writes it, each file starting with the notice of a generated file, then opens fiber forge when it runs in a terminal; `fiber create --families web .` adds the new family to it. The first change of the design then rewrites only the values it changes, never every file of the theme. A project without one gets it the first time you run `fiber forge`, or `fiber create --families web .`, imported from what its apps already hold: the theme of each app is read from its files in `lib/src/common/theme/`, those fiber forge wrote and those written by hand in the shape of a Fiber theme alike, so a value you added or changed in them, such as a size of your own, is in the design. The files are only read, never written, during the import. A value written in a way fiber forge does not read, such as one computed by a function of the app, keeps the standard value of the same name, or is left out when the standard theme has none; a file that is missing keeps the standard part, and the command lists each of them, by app, file and name, so you can set them again in fiber forge. A problem of the imported design, such as a name with a number in it, is kept as it is and listed: the site shows it, and fiber forge writes no theme file until it is fixed, so your files stay as they are meanwhile. The theme files fiber forge wrote import as the design they came from, so its first change rewrites only the values it changes. From then on, fiber forge owns `lib/src/common/theme/` of the apps: it writes those files from the design, and a change made in them by hand is overwritten at the next change of the design.
 
-The folder holds the project in `project/`, one folder per module, such as `theme/`, each with its own version, and the [comments](/forge/comments) of the project in `comments/`, each signed with the `user.name` and the `user.email` git gives in the project: they go into the repository with the comments, like the author of a commit. The design is not kept as one readable file per part of the theme: each folder holds the changes made to it, every value an entry of its own, in binary logs that only grow, `.nodes/<epoch>.<n>.log`, and fiber forge reads the design from them. Edit the design in fiber forge, never in those files. Each clone of the project writes logs of its own, so git never sees two versions of one file: a clone, a copy of the folder, a worktree and a switch of branch each start a log of their own, by themselves, with no key or setting to keep.
+The folder holds the project in `project/`, one folder per module, such as `theme/` and `settings/`, each with its own version, the pictures of the design, such as the icon of each app, in `assets/`, and the [comments](/forge/comments) of the project in `comments/`, each signed with the `user.name` and the `user.email` git gives in the project: they go into the repository with the comments, like the author of a commit. The design is not kept as one readable file per part of the theme: each folder holds the changes made to it, every value an entry of its own, in binary logs that only grow, `.nodes/<epoch>.<n>.log`, and fiber forge reads the design from them. Edit the design in fiber forge, never in those files. Each clone of the project writes logs of its own, so git never sees two versions of one file: a clone, a copy of the folder, a worktree and a switch of branch each start a log of their own, by themselves, with no key or setting to keep.
 
 ```text
 shop.forge/
@@ -39,13 +39,21 @@ shop.forge/
     .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
     .assets/     .gitattributes, .gitignore
     .opaldb/local/
+  settings/
+    .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
+    .assets/     .gitattributes, .gitignore
+    .opaldb/local/
   comments/
     .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
     .assets/     .gitattributes, .gitignore
     .opaldb/local/
+  assets/
+    .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
+    .assets/     the pictures, .gitattributes, .gitignore
+    .opaldb/local/
 ```
 
-What belongs to one clone only, such as which log it writes and its locks, stays in `.opaldb/local/` of each folder, which holds a `.gitignore` that ignores the folder itself. Commit the whole `<name>.forge/` folder after fiber forge wrote it, as `git add shop.forge` does: the logs, and the `.gitignore` and `.gitattributes` files of `.nodes/` and `.assets/`, which mark the logs as binary and keep the files of a write in progress out of git. Nothing needs a line in the `.gitignore` of the project. A module added to fiber forge after the folder was made gets its folder, with its standard content, the next time you run `fiber forge`. That is how two branches merge:
+What belongs to one clone only, such as which log it writes and its locks, stays in `.opaldb/local/` of each folder, which holds a `.gitignore` that ignores the folder itself. Commit the whole `<name>.forge/` folder after fiber forge wrote it, as `git add shop.forge` does: the logs, and the `.gitignore` and `.gitattributes` files of `.nodes/` and `.assets/`, which mark the logs as binary and keep the files of a write in progress out of git. Nothing needs a line in the `.gitignore` of the project. A module added to fiber forge after the folder was made gets its folder, with its standard content or what it reads from the apps, as the settings read the name of each app, the next time you run `fiber forge`. That is how two branches merge:
 
 - two people who change different values, even in the same part, both keep their change;
 - two people who change the same value end with the change made last.
@@ -54,7 +62,7 @@ What belongs to one clone only, such as which log it writes and its locks, stays
 
 A change waits a third of a second for the next one, so a slider dragged across ten values writes once. Then, for each app the change touches:
 
-1. the files of every module are written from the design, such as the theme files, each one only when its text changes, through a temporary file renamed in place, so a running app never reads half a file;
+1. the files of every module are written from the design, such as the theme files, each one only when its text changes, through a temporary file renamed in place, so a running app never reads half a file; then the values of the modules that changed are set in the files of the platforms of the app, such as its name in `AndroidManifest.xml`;
 2. the steps of the modules run, such as `dart run fiber_app:build`, which writes the widgets the app makes from its theme again, such as `Gap.medium`;
 3. the page shows whether it went through, or why it failed.
 
@@ -88,6 +96,8 @@ The routes of the project come first, then the same routes for each module under
 | `GET /generation` | where the files of each app are: `idle`, `started`, `finished` or `failed` with its errors |
 | `POST /regenerate` | writes the files of every app now, answered 202 at once |
 | `GET /comments` | the comments and the author git gives, `{"name", "email"}` or `null`, `?section=`, `?family=` and `?isResolved=` keeping only some threads |
+| `POST /modules/settings/images` | keeps a picture, such as an icon, `{"name": "icon.png", "data": "<base64>"}`, and answers its reference; see [Settings](/forge/settings) |
+| `GET /modules/settings/images/<sha256>` | a picture kept, `{"image": {...}, "data": "<base64>"}` |
 | `POST /comments/changes` | applies changes to the comments as one change, `{"changes": [...]}`; see [Comments](/forge/comments) |
 | `GET /events` | a WebSocket of each change of the design, of each step of a write and of the comments |
 
@@ -104,7 +114,7 @@ A change of a module answers its content and its problems. A refused change answ
 The socket of `/events` sends the project, the content of each module, the state of each app and the comments as soon as it opens, then each event as `{"type": "event", "data": {...}}`, its `kind` first:
 
 ```json
-{"kind": "project", "name": "shop", "families": ["mobile"], "modules": [{"id": "theme", "label": "Theme"}], "problems": []}
+{"kind": "project", "name": "shop", "families": ["mobile"], "modules": [{"id": "theme", "label": "Theme"}, {"id": "settings", "label": "Settings"}], "problems": []}
 {"kind": "module", "module": "theme", "content": {"mobile": {...}}, "problems": []}
 {"kind": "generation", "family": "mobile", "state": "finished", "errors": []}
 {"kind": "unreadable", "message": "..."}
@@ -141,6 +151,6 @@ The design was made from the apps, and some values could not be read, each liste
 
 A value of the apps was imported as it is, and fiber forge refuses it, such as a space named `space16` or a color that reads a color the theme lacks. The site shows the problem at the value: fix it there, and fiber forge writes the theme of the apps again. Until then, it writes no theme file.
 
-### [mobile] theme not written
+### [mobile] design not written into the app
 
-The design has a problem, or a step such as `dart run fiber_app:build` failed: the message says which. The files stay those of the last design that was written.
+The design has a problem, a file of a platform lacks a value the settings set, such as `android:label`, or a step such as `dart run fiber_app:build` failed: the message says which. The files stay those of the last design that was written.
