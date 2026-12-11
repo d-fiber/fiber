@@ -228,6 +228,13 @@ final class MatrixEntry {
 
   /// The folders of the package itself that the analyzer checks, relative to
   /// [path]; the example is analyzed on its own.
+  ///
+  /// It is `.`, the whole package, when no other project is nested in it:
+  /// `dart analyze` given a folder below the root of a package reports none
+  /// of the rules of the analyzer plugins, such as those `fiber_app_lints`
+  /// gives an app. A package that holds other projects, such as its example
+  /// or its own lints, keeps its Dart folders, so it does not analyze them
+  /// before they are fetched; none of these turns on a plugin.
   final List<String> analyzePaths;
 
   /// The folders checked by `dart format`, relative to [path], those of the
@@ -298,7 +305,9 @@ final class MatrixEntry {
       kind: PackageKind.of(package.pubspec),
       reason: affected.description,
       testRunner: TestRunner.of(pubspec: package.pubspec, files: files),
-      analyzePaths: packageFolders,
+      analyzePaths: packageFolders.isEmpty || _projectsIn(files: files, folder: package.path).isNotEmpty
+          ? packageFolders
+          : const <String>['.'],
       formatPaths: <String>[...packageFolders, ...exampleFolders],
       override: packageOverrides[package.name] ?? const PackageOverride(),
       isNative: package.pubspec.isPlugin,

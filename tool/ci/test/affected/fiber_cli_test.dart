@@ -69,7 +69,7 @@ void main() {
     expect(entry['kind'], 'dart');
     expect(entry['test_runner'], 'dart');
     expect(entry['codegen'], 'none');
-    expect(entry['analyze_paths'], 'lib test bin');
+    expect(entry['analyze_paths'], '.');
   });
 
   test('fiber_cli is released with the umbrella packages', () {

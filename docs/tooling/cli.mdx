@@ -176,7 +176,7 @@ fiber test --services
 fiber test app/lib/src/features/settings/settings_view.dart services/lib/src
 ```
 
-It runs `dart analyze --fatal-infos` in each package, which loads the analyzer plugins of `fiber_app` and `fiber_services`, so it reports the Fiber rules, such as `one_class_per_view` or `named_parameters_from_two`, that `flutter analyze` does not. Every package is analyzed even when one before it reports something, and `fiber test` exits with 1 when any did, infos included. Then `fiber fix` applies the fixes the rules offer.
+It runs `dart analyze --fatal-infos` in each package, which loads the analyzer plugins of `fiber_app` and `fiber_services`, so it reports the Fiber rules, such as `one_class_per_view` or `named_parameters_from_two`, that `flutter analyze` does not. A folder you name is analyzed as its Dart files, the generated ones aside: `dart analyze` given a folder inside a package reports none of these rules. Every package is analyzed even when one before it reports something, and `fiber test` exits with 1 when any did, infos included. Then `fiber fix` applies the fixes the rules offer.
 
 ## Generating code with fiber build and fiber watch
 

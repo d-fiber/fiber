@@ -41,9 +41,12 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// example of its lints included.
 ///
 /// Each project fetches its dependencies, those of the projects nested in
-/// it included, such as the small apps of the example of `fiber_app`, then
-/// runs `flutter analyze` or `dart analyze` with `--fatal-infos`. So it
-/// passes on a fresh checkout, with no command to run by hand first. The example of a package that shows
+/// it included, such as the small apps of the example of `fiber_app`, with
+/// `flutter pub get` or `dart pub get`, then runs `dart analyze` with
+/// `--fatal-infos` on the whole package when no other project is nested in
+/// it, which reports the rules of the analyzer plugins that `flutter analyze`
+/// and the analysis of a sub-folder miss. So it passes on a fresh checkout, with no
+/// command to run by hand first. The example of a package that shows
 /// diagnostics on purpose may report warnings and infos, but no error, and
 /// must report every code its package expects. `--package` keeps only the
 /// packages named.

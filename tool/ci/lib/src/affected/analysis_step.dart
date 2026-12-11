@@ -102,10 +102,15 @@ final class AnalysisStep {
 
   /// The command that analyzes the project.
   ///
+  /// It is `dart analyze` for a Flutter project too: `flutter analyze` stops
+  /// as soon as the analysis server is done with its own diagnostics, before
+  /// the analyzer plugins report theirs, so it would let every rule of
+  /// `fiber_app_lints` and `fiber_services_lints` through.
+  ///
   /// An example that shows diagnostics on purpose may report warnings and
   /// infos, but no error.
   List<String> get analyzeCommand => expectedDiagnostics.isEmpty
-      ? <String>[kind.value, 'analyze', '--fatal-infos', ...paths]
+      ? <String>['dart', 'analyze', '--fatal-infos', ...paths]
       : const <String>['dart', 'analyze', '--no-fatal-warnings'];
 
   /// The codes of [expectedDiagnostics] that [report], the output of

@@ -27,6 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:io';
+
 import 'package:caleb_ci/src/affected/affected_packages.dart';
 import 'package:caleb_ci/src/affected/analysis_step.dart';
 import 'package:caleb_ci/src/affected/matrix.dart';
@@ -48,7 +50,7 @@ void main() {
     return AnalysisStep.of(entry);
   }
 
-  test('a package and its example are analyzed with their own SDK', () {
+  test('a Flutter package and its example fetch with flutter and are analyzed with dart', () {
     // Act
     final steps = stepsOf('widgets');
 
@@ -57,11 +59,11 @@ void main() {
     expect(steps.first.fetchCommands, <List<String>>[
       <String>['flutter', 'pub', 'get'],
     ]);
-    expect(steps.first.analyzeCommand, <String>['flutter', 'analyze', '--fatal-infos', 'lib', 'test']);
-    expect(steps.last.analyzeCommand, <String>['flutter', 'analyze', '--fatal-infos']);
+    expect(steps.first.analyzeCommand, <String>['dart', 'analyze', '--fatal-infos', 'lib', 'test']);
+    expect(steps.last.analyzeCommand, <String>['dart', 'analyze', '--fatal-infos']);
   });
 
-  test('a pure Dart package without example is analyzed alone with dart', () {
+  test('a pure Dart package without example is analyzed alone and whole with dart', () {
     // Act
     final steps = stepsOf('core');
 
@@ -70,7 +72,34 @@ void main() {
     expect(steps.single.fetchCommands, <List<String>>[
       <String>['dart', 'pub', 'get'],
     ]);
-    expect(steps.single.analyzeCommand, <String>['dart', 'analyze', '--fatal-infos', 'lib', 'test']);
+    expect(steps.single.analyzeCommand, <String>['dart', 'analyze', '--fatal-infos', '.']);
+  });
+
+  test('every project of the repository that turns on an analyzer plugin is analyzed whole', () {
+    // Arrange
+    final repository = Repository.locate();
+    final workspace = Workspace.load(repository: repository);
+    final files = repository.files().toSet();
+    final partial = <String>[];
+
+    // Act
+    for (final package in workspace.packages) {
+      final entry = MatrixEntry.of(
+        affected: AffectedPackage(package: package, reason: AffectedReason.fullRun),
+        files: files,
+      );
+      for (final step in AnalysisStep.of(entry)) {
+        final options = File(repository.absolute('${step.directory}/analysis_options.yaml'));
+        if (!options.existsSync()) continue;
+        final content = options.readAsStringSync();
+        final plugins = content.contains('plugins:') || content.contains('/lints.yaml');
+        final whole = step.paths.isEmpty || (step.paths.length == 1 && step.paths.single == '.');
+        if (plugins && !whole) partial.add(step.directory);
+      }
+    }
+
+    // Assert
+    expect(partial, isEmpty);
   });
 
   test('an example that shows diagnostics may warn but must report each code', () {

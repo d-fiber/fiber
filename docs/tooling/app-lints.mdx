@@ -45,6 +45,20 @@ warning - counter_view.dart:13:24 - 'provider.state.count' is read in Provider.b
 
 The [lints guide](/app/lints) lists every rule, with what it reports and what to write instead.
 
+## Running the rules
+
+Run `dart analyze` at the root of your app, not `flutter analyze`, even though the app is a Flutter app:
+
+```shell
+dart analyze --fatal-infos
+```
+
+`flutter analyze` stops as soon as the analysis server is done with the diagnostics of Dart itself. The plugin runs beside it and reports its own a few seconds later, so `flutter analyze` prints `No issues found!` while `dart analyze` and your editor show every rule of the plugin, whatever its severity.
+
+Give `dart analyze` no folder, or the root of the app: given a folder inside it, such as `dart analyze lib`, it reports none of the rules of the plugin either. Files are fine, such as `dart analyze lib/src/features/tasks/tasks_view.dart`.
+
+`fiber test` and the CI analyze each app this way. Run the `dart` of the Flutter SDK your app uses, the one next to `flutter` in its `bin` folder: `dart --version` and the `Tools • Dart` line of `flutter --version` give the same version.
+
 ## Checks that are commands
 
 Some checks read the whole app to report on one place: the strings of `strings.csv` no code reads, the files of `assets/` no code uses, the values of the theme no file reads, and the views, providers, public members of a provider, widgets and constants nothing uses. The analyzer runs a rule again only on the file that changed, so in the editor such a report would stay stale until its file is opened again. They are commands instead, which read the app at once:
