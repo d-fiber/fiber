@@ -30,22 +30,25 @@ The keys below are those of a Mac; elsewhere, `Ctrl` replaces `⌘`.
 | `Esc` | Clears the selection |
 | `⌫` or `Delete` | Removes the values selected, unless a text field has the cursor |
 | `Space` and a drag | Moves the canvas |
+| A drag with the mouse | Selects the values it crosses, or a board wholly inside; `⇧` adds them |
 
 ## How
 
 ### The header
 
-From left to right: the name of the project, the button that hides the left panel, the menu of the apps (mobile, desktop, web), which does not open for a project with a single app, `Saving` while a change waits for the command, undo and redo, the zoom of the canvas, whose menu zooms in, out, to fit, to the selection or to 50%, 100% or 200%, the chip of the app (not written yet, writing, written, or not written, whose errors show on hover), `Regenerate`, which writes every app again, the palette, the light or dark mode of the page itself, and the button that hides the inspector. A small message at the bottom of the page confirms an undo, a redo, a regeneration, a copy, a removal or a zoom to fit.
+From left to right: the name of the project, the button that hides the left panel, the menu of the apps (mobile, desktop, web), which does not open for a project with a single app, `Saving` while a change waits for the command, undo and redo, the zoom of the canvas, whose menu opens on a field to type a zoom in, then zooms in, out, to fit, to the selection or to 50%, 100% or 200%, checks the zoom shown, and shows or hides the dot grid, the chip of the app (not written yet, writing, written, or not written, whose errors show on hover), `Regenerate`, which writes every app again, the palette, the light or dark mode of the page itself, and the button that hides the inspector. A small message over the toolbar of the canvas confirms an undo, a redo, a regeneration, a copy, a removal or a zoom made from the keyboard, such as "Zoomed to 100%"; it shows at once, goes after three seconds, and the next one takes its place.
 
 ### The canvas
 
-The canvas has no edge: the wheel or two fingers on a trackpad move it in both directions, Shift turns the wheel sideways, a drag on its empty part, Space and a drag, or a drag with the middle button move it too, and a pinch, or the wheel with `⌘` or `Ctrl` held, zooms around the pointer. The section can never be lost: a move always keeps part of it in view. The toolbar at the bottom shows the previews in the light or the dark mode, and zooms to fit.
+The canvas has no edge: the wheel or two fingers on a trackpad move it in both directions, Shift turns the wheel sideways, Space and a drag, or a drag with the middle button move it too, while a drag with the mouse draws a rectangle that selects, and a pinch, or the wheel with `⌘` or `Ctrl` held, zooms around the pointer. The section can never be lost: a move always keeps part of it in view. The toolbar at the bottom shows the previews in the light or the dark mode, and zooms to fit.
 
 The two panels stand over the canvas. Drag the inner edge of a panel to resize it, double-click the edge to give it its first width back; the page keeps the widths in the browser. Hiding or resizing a panel never moves the canvas, and a zoom to fit frames the section between them.
 
 ### The selection
 
-Every value a preview draws is selectable: a color, a text style, a spacing, a radius, a shadow, a size, a duration, an easing, an insets, a transition, a value of the interaction. A value under the pointer is outlined; a click selects it, with handles and its name, in both modes at once for a color; Shift and a click adds another; a click on the empty canvas or `Esc` clears the selection. A value selected from elsewhere, a row of the inspector, the palette, a menu, a copy or an undo, glides into view between the panels when it is out of view or cut by their edge; the canvas zooms out only when the value is larger than the space between them, and stays still when the value is already in view.
+Each preview is a board, titled with its mode, such as Light and Dark, over its top-left corner at the same size whatever the zoom. A click on the title selects the board, outlined with its size under it and a button that zooms to it, and the inspector shows the whole section.
+
+Every value a preview draws is selectable: a color, a text style, a spacing, a radius, a shadow, a size, a duration, an easing, an insets, a transition, a value of the interaction. A value under the pointer, or under its row in the inspector, is outlined; a click selects it, in both modes at once for a color, with handles, a badge of its name and its value, such as `action.link · #1E88E5`, which follows the value while it is edited, and buttons that copy its name and duplicate it; a double-click renames it; Shift and a click adds another; a click on the empty canvas or `Esc` clears the selection. A value selected from elsewhere, a row of the inspector, the palette, a menu, a copy or an undo, glides into view between the panels when it is out of view or cut by their edge; the canvas zooms out only when the value is larger than the space between them, and stays still when the value is already in view.
 
 The inspector follows the selection. With nothing selected, it lists the values of the section, one dense row each with its value, and a button that adds one; a click on a row selects the value, as a click on the canvas does. With a value selected, it shows that value alone, with its editors, and an arrow back to the list.
 
