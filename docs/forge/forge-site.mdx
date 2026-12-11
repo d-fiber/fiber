@@ -28,13 +28,14 @@ The keys below are those of a Mac; elsewhere, `Ctrl` replaces `⌘`.
 | `⌘ +`, `⌘ -` | Zooms the canvas in, out |
 | `⇧ 0`, `⇧ 1`, `⇧ 2` | Zooms the canvas to 100%, to fit everything, to fit the selection |
 | `Esc` | Clears the selection |
+| `⌫` or `Delete` | Removes the values selected, unless a text field has the cursor |
 | `Space` and a drag | Moves the canvas |
 
 ## How
 
 ### The header
 
-From left to right: the name of the project, the button that hides the left panel, the menu of the apps (mobile, desktop, web), which does not open for a project with a single app, `Saving` while a change waits for the command, undo and redo, the zoom of the canvas, whose menu zooms in, out, to fit, to the selection or to 50%, 100% or 200%, the chip of the app (not written yet, writing, written, or not written, whose errors show on hover), `Regenerate`, which writes every app again, the palette, the light or dark mode of the page itself, and the button that hides the inspector. A small message at the bottom of the page confirms an undo, a redo, a regeneration, a copy or a zoom to fit.
+From left to right: the name of the project, the button that hides the left panel, the menu of the apps (mobile, desktop, web), which does not open for a project with a single app, `Saving` while a change waits for the command, undo and redo, the zoom of the canvas, whose menu zooms in, out, to fit, to the selection or to 50%, 100% or 200%, the chip of the app (not written yet, writing, written, or not written, whose errors show on hover), `Regenerate`, which writes every app again, the palette, the light or dark mode of the page itself, and the button that hides the inspector. A small message at the bottom of the page confirms an undo, a redo, a regeneration, a copy, a removal or a zoom to fit.
 
 ### The canvas
 
@@ -44,11 +45,15 @@ The two panels stand over the canvas. Drag the inner edge of a panel to resize i
 
 ### The selection
 
-Every value a preview draws is selectable: a color, a text style, a spacing, a radius, a shadow, a size, a duration, an easing, an insets, a transition, a value of the interaction. A value under the pointer is outlined; a click selects it, with handles and its name, in both modes at once for a color; Shift and a click adds another; a click on the empty canvas or `Esc` clears the selection.
+Every value a preview draws is selectable: a color, a text style, a spacing, a radius, a shadow, a size, a duration, an easing, an insets, a transition, a value of the interaction. A value under the pointer is outlined; a click selects it, with handles and its name, in both modes at once for a color; Shift and a click adds another; a click on the empty canvas or `Esc` clears the selection. A value selected from elsewhere, a row of the inspector, the palette, a menu, a copy or an undo, glides into view between the panels when it is out of view or cut by their edge; the canvas zooms out only when the value is larger than the space between them, and stays still when the value is already in view.
 
 The inspector follows the selection. With nothing selected, it lists the values of the section, one dense row each with its value, and a button that adds one; a click on a row selects the value, as a click on the canvas does. With a value selected, it shows that value alone, with its editors, and an arrow back to the list.
 
 A right-click on a value, on the canvas or in the list, opens its menu: rename it, duplicate it, copy its name or its value, move it up or down, or delete it. A value Fiber asks for cannot be renamed or deleted.
+
+`⌫` or `Delete` removes the values selected, as one change: a message confirms it, such as `Removed huge`, and `⌘ Z` brings them back, selected. A value Fiber asks for stays, and the message says why. The selection goes to the group of a color removed, or clears.
+
+A copy is named after its value: `cardCopy`, then `cardCopy2`, `cardCopy3`. The spacing, the radii, the borders, the durations, the opacities and the sizes take no digit in a name, since the lints read their steps by their words; their copies are named `largeCopy`, `largeCopyTwo`, `largeCopyThree`. The copy is selected and brought into view.
 
 
 ### The sections
@@ -64,10 +69,10 @@ The left panel lists the modules of the design, the theme today, and under each 
 | Spacing, Radii, Borders, Opacities | Numbers from the smallest, each on a slider with its unit | A ruler, corners, borders, faded colors |
 | Shadows | Shadows of one or more layers, each a color, an offset, a blur and a spread | A card for each shadow |
 | Sizes | Groups of sizes, such as the icons, and sizes on their own | Each size drawn to scale |
-| Durations | Durations in milliseconds | A dot that crosses a track in that time; click the track to replay |
-| Easings | A cubic curve shaped by dragging its two handles or typing its numbers, or a curve of Flutter by its name | The graph of each curve and a dot it moves |
+| Durations | Durations in milliseconds | A dot that crosses a track in that time, again when the duration changes or its play button is pressed |
+| Easings | A cubic curve shaped by dragging its two handles or typing its numbers, or a curve of Flutter by its name | The graph of each curve and a dot it moves, again when the curve changes or its play button is pressed |
 | Layout | Insets, each with its four sides | Each insets around a box |
-| Transitions | How the app moves from a mode to the other, a circle or a fade, and how long it takes | A screen that changes mode at each click on it |
+| Transitions | How the app moves from a mode to the other, a circle or a fade, and how long it takes | A screen that changes mode when the transition changes or its play button is pressed |
 
 Every list works the same way: select a value, then rename it in its name field, which says what is wrong with a name while you type it, move it up or down, or remove it; add one at the end of the list, which selects it. A value Fiber asks for, such as the color `action.primary` or the transition `themeChange`, shows a lock: it cannot be renamed or removed.
 
