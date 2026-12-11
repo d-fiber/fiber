@@ -27,7 +27,7 @@ The design lives in `<name>.forge/` at the root of the project, such as `shop.fo
 
 `fiber create` makes it with the project, from the families you picked, then opens fiber forge when it runs in a terminal; `fiber create --families web .` adds the new family to it. A project without one gets it the first time you run `fiber forge`, from the standard content of each module, such as the theme `fiber create` writes for each of its apps, and the command says so. From then on, fiber forge owns `lib/src/common/theme/` of the apps: it writes those files from the design, and a change made in them by hand is overwritten at the next change of the design.
 
-The folder holds the project in `project/` and one folder per module, such as `theme/`, each with its own version and its own logs. The theme keeps one file per part of the theme of each app, such as `theme/themes/mobile/spacing.xml`, and each folder one log of changes per person, `.nodes/<id>.<n>.log`. Each person writes only their own log, with a key kept in `.dart_tool/fiber_forge/writer.key`, which git ignores. A module added to fiber forge after the folder was made gets its folder, with its standard content, the next time you run `fiber forge`. That is how two branches merge:
+The folder holds the project in `project/` and one folder per module, such as `theme/`, each with its own version and its own logs. The theme keeps one file per part of the theme of each app, such as `theme/themes/mobile/spacing.xml`, and each folder its logs of changes, `.nodes/<id>.<n>.log`. Each clone of the project writes logs of its own, which only grow, so git never sees two versions of one file: a clone, a copy of the folder, a worktree and a switch of branch each start a log of their own, by themselves, with no key or setting to keep. What belongs to one clone only, such as which log it writes, stays in `.opaldb/local/` of each folder, which git ignores by itself. Commit the whole folder, with the `.gitignore` and `.gitattributes` files of its `.nodes/` and `.assets/` folders, after fiber forge wrote it. A module added to fiber forge after the folder was made gets its folder, with its standard content, the next time you run `fiber forge`. That is how two branches merge:
 
 - two people who change different values, even in the same part, both keep their change;
 - two people who change the same value end with the change made last.
@@ -103,6 +103,14 @@ Keep the one of the project, `<name>.forge/`, and remove the other: fiber forge 
 ### shop.forge holds no design
 
 The folder exists but holds no design, such as after a merge that kept only part of it. Remove it, and fiber forge makes it again from the standard content of each module, or restore it from git.
+
+### git had left in conflict shop.forge/theme/.nodes/…
+
+A log of the design was in conflict after a merge, a rebase or a cherry-pick, which only happens when a folder was copied with its `.opaldb/local/`, such as a disk restored whole. fiber forge repaired it when it opened the design, keeping the changes of both sides, and added it to the index of git: end the merge as usual, with `git commit` or `git rebase --continue`. Never pick one side of a log by hand, which drops the changes of the other.
+
+### git left in conflict files of shop.forge that fiber forge cannot repair
+
+The repair could not merge a file of the design, such as a log removed on one side. fiber forge opens the design once git holds no conflict in its folder: `git merge --abort` or `git rebase --abort` goes back to the design of this clone.
 
 ### [mobile] theme not written
 
