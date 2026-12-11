@@ -216,6 +216,15 @@ fiber code clean --yes            # deletes those widgets, removes those constan
 
 `fiber strings` alone is `fiber strings generate`, and `fiber assets` alone is `fiber assets generate`. Each app has its own texts: the CSV file always lives at `lib/src/common/strings/strings.csv` of the app. A CSV still at `lib/src/common/strings.csv`, where apps kept it before, is not read: `fiber strings`, `fiber build --all`, `fiber feature`, `fiber watch` and `fiber doctor` stop on it with the command to run in the folder of the app, `mkdir -p lib/src/common/strings && git mv lib/src/common/strings.csv lib/src/common/strings/strings.csv`. `--output`, `--root` and the other paths are read from the app folder. `--fail` makes `unused` exit with 1 when something is unused, and `--include-test` counts what the tests read as used. `fiber theme` alone is `fiber theme unused`; `fiber theme clean` builds the app after it, since the generated widgets have a constructor for each space and each style of the theme ([unused values of the theme](/app/lints#unused-values-of-the-theme)). `fiber code` alone is `fiber code unused`; `fiber code clean` deletes the widgets and removes the constants nothing uses, makes private a constant only its file reads, and leaves the views, providers and public members of a provider to change by hand ([unused code](/app/lints#unused-code)). The unused strings, assets, values of the theme and code are found by these commands and not by the lints, since a rule that reports on one file from what other files read would go stale in the editor ([unused strings and assets](/app/lints#unused-strings-and-assets)).
 
+## Designing the theme with fiber forge
+
+```sh
+fiber forge                       # opens the design of the theme of every app in the browser
+fiber forge --port 8686 --no-open
+```
+
+`fiber forge` serves the design of the project, `<name>.forge/` at its root, on `localhost`, one tab per app, and writes `lib/src/common/theme/` of each app, then its widgets, at each change. A project without a design gets one from the standard theme the first time. From then on the design owns those files, and `fiber theme clean` refuses the project ([fiber forge](/forge/forge-command)).
+
 ## Adding and removing a screen with fiber feature
 
 ```sh

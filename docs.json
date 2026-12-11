@@ -258,6 +258,10 @@
       "tab": "tooling",
       "pages": [
         {
+          "title": "fiber forge",
+          "href": "/forge/forge-command"
+        },
+        {
           "title": "Design model",
           "href": "/forge/design-model"
         }

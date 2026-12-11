@@ -1,0 +1,105 @@
+---
+title: "fiber forge"
+description: "fiber forge, the design of the theme of every app of a project in the browser, kept in the project and written into the apps at each change."
+---
+
+`fiber forge` opens the design of your project in the browser: one tab per app, mobile, desktop and web, where you set the colors, the fonts, the spaces and every other value of the theme. Each change writes the theme files of the app, `lib/src/common/theme/*.dart`, then its widgets, while the app runs.
+
+## Why
+
+The theme of a Fiber app is code, the right place for the app to read it and the wrong place to design it. fiber forge keeps the theme as a design, checks each change with the rules the lints of the app apply, and writes the code from it. The design lives in the project and goes to git with it, so a team shares it as it shares the code, and two people who change different values merge without a conflict.
+
+## Usage
+
+```sh
+fiber forge                     # opens http://localhost:<port>/_forge/ in the browser
+fiber forge --no-open           # prints the address only
+fiber forge --port 8686         # on that port, a free one by default
+```
+
+Run it from the root of the project or from any folder inside it. It listens on `localhost` only, and stops on Ctrl-C, or once no page of it has been open for 30 seconds. A second `fiber forge` in the same project opens the page of the one that runs instead of starting another.
+
+## How
+
+### The design folder
+
+The design lives in `<name>.forge/` at the root of the project, such as `shop.forge/` for a project in `shop/`. Commit it with the project.
+
+A project without one gets it the first time you run `fiber forge`, from the standard theme, the one `fiber create` writes, for each of its apps, and the command says so. From then on, fiber forge owns `lib/src/common/theme/` of the apps: it writes those files from the design, and a change made in them by hand is overwritten at the next change of the design.
+
+The folder holds one file per part of the theme of each app, such as `themes/mobile/spacing.xml`, and one log of changes per person, `.nodes/<id>.<n>.log`. Each person writes only their own log, with a key kept in `.dart_tool/fiber_forge/writer.key`, which git ignores. That is how two branches merge:
+
+- two people who change different values, even in the same part, both keep their change;
+- two people who change the same value end with the change made last.
+
+### Each change writes the theme
+
+A change waits a third of a second for the next one, so a slider dragged across ten values writes once. Then, for each app the change touches:
+
+1. the theme files are written from the design, each one only when its text changes, through a temporary file renamed in place, so a running app never reads half a file;
+2. `dart run fiber_app:build` writes the widgets the app makes from its theme again, such as `Gap.medium`;
+3. the page shows whether it went through, or why it failed.
+
+An app is never written twice at the same time: a change that comes while its theme is written makes one more write once it ends, however many changes came. The button that writes the theme again does the same for every app, at once.
+
+The design also changes from outside: a `git pull`, a merge or another program that writes the folder. fiber forge reads the folder again, shows the new design, and writes the themes it touches.
+
+### A change is checked first
+
+A change that gives the design a problem, such as a space named `size16` or a color that reads a color the theme lacks, is refused with the list of the problems, and nothing is written: the theme files always come from a design that compiles. A design that already has problems, as a merge of two branches can give, takes the changes that fix them one by one, and its theme is written again once it has none.
+
+### fiber theme clean
+
+`fiber theme clean` and `dart run fiber_app:theme_clean` refuse a project whose theme fiber forge writes, since forge would write the removed values again at the next change. `fiber theme unused` still lists them: remove them in fiber forge.
+
+## The API
+
+The page talks to `fiber forge` through an API under `/_forge/api/`, which any tool on the machine can call. Every call sends the header `x-fiber-forge: 1`, which a page of another site cannot send, and the server answers 404 to any host that is not this machine.
+
+| Route | What it does |
+|---|---|
+| `GET /design` | the design and its problems, `{"design": {...}, "problems": [...]}` |
+| `PUT /design` | replaces the whole design, `{"design": {...}}` |
+| `PUT /themes/<family>/<part>` | replaces a part, `{"value": [...]}` |
+| `PUT /themes/<family>/<part>/<name>` | replaces a value at its place, or adds it at the end of the part |
+| `PUT /themes/<family>/<part>/<group>/<name>` | the same for a color or a size of a group |
+| `DELETE` of the last two | removes the value |
+| `GET /generation` | where the theme of each app is: `idle`, `started`, `finished` or `failed` with its errors |
+| `POST /regenerate` | writes the theme of every app now, answered 202 at once |
+| `GET /events` | a WebSocket of each change of the design and of each step of a write |
+
+The design and its parts are written as the [design model](/forge/design-model) writes them in JSON:
+
+```sh
+curl -X PUT http://localhost:8686/_forge/api/themes/mobile/spacing/gutter \
+  -H 'x-fiber-forge: 1' -H 'content-type: application/json' \
+  -d '{"value": {"name": "gutter", "value": 96}}'
+```
+
+A change answers the design and its problems. A refused change answers 422 with the problems it gives, each with its `code`, `family`, `part`, `location` and `message`. A family, a part or a value the design lacks answers 404, and a body that is not what the route reads answers 400.
+
+The socket of `/events` sends the design and the state of each app as soon as it opens, then each event as `{"type": "event", "data": {...}}`, its `kind` first:
+
+```json
+{"kind": "design", "design": {"name": "shop", "themes": [...]}, "problems": []}
+{"kind": "generation", "family": "mobile", "state": "finished", "errors": []}
+{"kind": "unreadable", "message": "..."}
+```
+
+## The site
+
+The page of fiber forge is a Flutter web app that ships with the command, compiled into `fiber/forge/site/compiled/` of the Fiber repository with a `site.sha256` of its sources, built with `--base-href /_forge/`, so the page and the command always come from the same release. Until it is built, `fiber forge` serves a page that says so, and the API works as above.
+
+## FAQ
+
+### The project holds 2 design folders
+
+Keep the one of the project, `<name>.forge/`, and remove the other: fiber forge cannot tell which one the project uses.
+
+### shop.forge holds no design
+
+The folder exists but holds no design, such as after a merge that kept only part of it. Remove it, and fiber forge makes it again from the standard theme, or restore it from git.
+
+### [mobile] theme not written
+
+The design has a problem, or `dart run fiber_app:build` failed: the message says which. The theme files stay those of the last design that was written.
