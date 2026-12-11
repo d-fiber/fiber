@@ -167,6 +167,41 @@ void main() {
       // Assert
       expect(lines, <int>[2, 3]);
     });
+
+    test('a .gitignore comment starts its line and a ! line is a pattern', () {
+      // Arrange
+      const source = 'build/\n# yes\n!keep/\na#b\n';
+
+      // Act
+      final lines = scan(path: 'example/app/.gitignore', source: source);
+
+      // Assert
+      expect(lines, <int>[2]);
+    });
+  });
+
+  group('xcconfig and Windows resources', () {
+    test('an xcconfig comment is found and #include is not one', () {
+      // Arrange
+      const source = '#include "Generated.xcconfig"\n// yes\nA = "https://pub.dev"\n';
+
+      // Act
+      final lines = scan(path: 'Flutter/Debug.xcconfig', source: source);
+
+      // Assert
+      expect(lines, <int>[2]);
+    });
+
+    test('a comment of a resource script is found', () {
+      // Arrange
+      const source = '#include "resource.h"\n// yes\nVALUE "CompanyName", "a//b"\n';
+
+      // Act
+      final lines = scan(path: 'runner/Runner.rc', source: source);
+
+      // Assert
+      expect(lines, <int>[2]);
+    });
   });
 
   group('XML', () {
@@ -179,6 +214,25 @@ void main() {
 
       // Assert
       expect(lines, <int>[2]);
+    });
+
+    test('HTML, entitlements, manifests and Xcode schemes are XML', () {
+      // Arrange
+      const paths = <String>[
+        'web/index.html',
+        'Runner/Release.entitlements',
+        'runner/runner.exe.manifest',
+        'xcschemes/Runner.xcscheme',
+        'xcshareddata/WorkspaceSettings.xcsettings',
+        'Runner.xcworkspace/contents.xcworkspacedata',
+      ];
+      const source = '<a>\n<!-- yes -->\n</a>\n';
+
+      // Act
+      final lines = paths.map((path) => scan(path: path, source: source));
+
+      // Assert
+      expect(lines, everyElement(<int>[2]));
     });
   });
 

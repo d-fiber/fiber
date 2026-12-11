@@ -83,6 +83,9 @@ final class Repository {
   /// Whether [relativePath] exists as a file.
   bool isFile(String relativePath) => File(absolute(relativePath)).existsSync();
 
+  /// Whether [relativePath] is a symbolic link, which the checks never follow.
+  bool isLink(String relativePath) => FileSystemEntity.isLinkSync(absolute(relativePath));
+
   /// Whether [relativePath] exists as a directory.
   bool isDirectory(String relativePath) => Directory(absolute(relativePath)).existsSync();
 

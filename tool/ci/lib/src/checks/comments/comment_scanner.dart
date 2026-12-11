@@ -224,7 +224,7 @@ final class SlashCommentScanner implements CommentScanner {
 }
 
 /// The comments of the languages that use `#`: CMake, Ruby (podspec,
-/// Podfile) and Java properties.
+/// Podfile), Java properties and `.gitignore`.
 final class HashCommentScanner implements CommentScanner {
   /// The CMake scanner: `"..."` strings, `[[...]]` bracket arguments and
   /// `#[[...]]` bracket comments.
@@ -236,6 +236,14 @@ final class HashCommentScanner implements CommentScanner {
   /// The properties scanner: a line whose first character is `#` or `!`.
   static const HashCommentScanner properties = HashCommentScanner(quotes: <String>[], lineCommentsOnly: true);
 
+  /// The `.gitignore` scanner: a line whose first character is `#`; a line
+  /// that starts with `!` is a pattern that brings a file back.
+  static const HashCommentScanner gitignore = HashCommentScanner(
+    quotes: <String>[],
+    lineCommentsOnly: true,
+    bangComments: false,
+  );
+
   /// The characters that open and close a string.
   final List<String> quotes;
 
@@ -244,6 +252,10 @@ final class HashCommentScanner implements CommentScanner {
 
   /// Whether a comment must start its line, as in a properties file.
   final bool lineCommentsOnly;
+
+  /// Whether a line that starts with `!` is a comment too, when
+  /// [lineCommentsOnly] is true.
+  final bool bangComments;
   static final RegExp _bracketOpen = RegExp(r'\[(=*)\[');
 
   /// A scanner whose strings are delimited by [quotes].
@@ -251,6 +263,7 @@ final class HashCommentScanner implements CommentScanner {
     this.quotes = const <String>['"'],
     this.cmakeBrackets = false,
     this.lineCommentsOnly = false,
+    this.bangComments = true,
   });
 
   @override
@@ -259,7 +272,8 @@ final class HashCommentScanner implements CommentScanner {
       final lines = source.split('\n');
       return <int>[
         for (var index = 0; index < lines.length; index++)
-          if (lines[index].trimLeft().startsWith('#') || lines[index].trimLeft().startsWith('!')) index + 1,
+          if (lines[index].trimLeft().startsWith('#') || (bangComments && lines[index].trimLeft().startsWith('!')))
+            index + 1,
       ];
     }
     final cursor = _Cursor(source);

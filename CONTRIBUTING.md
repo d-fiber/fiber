@@ -28,8 +28,10 @@ is seen everywhere at once. Fetch the dependencies in the package you work on, w
 `flutter pub get` or `dart pub get`, then run its checks.
 
 `tool/ci/bin/check_all.dart` runs every `tool/ci/bin/check_*.dart` script: the license
-header, no comments in YAML, JSON and native files, no records, versions that match
-their CHANGELOG, the rules of [Architecture](https://docs.page/d-fiber/fiber_flutter/architecture)
+header, no comments in YAML and JSON files nor in the native files of the plugins and
+of the example apps (their platform folders and `.gitignore`; the files that Xcode and
+the Flutter tool write again, such as `project.pbxproj`, are left out), no records,
+versions that match their CHANGELOG, the rules of [Architecture](https://docs.page/d-fiber/fiber_flutter/architecture)
 and the docs site. Each script also runs alone from the root, such as
 `dart run tool/ci/bin/check_layers.dart`.
 
