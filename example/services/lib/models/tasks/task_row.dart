@@ -29,7 +29,7 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
-import 'package:services/models/tasks/task_id.dart';
+import 'task_id.dart';
 
 @Table(name: 'items')
 final class TaskRow {

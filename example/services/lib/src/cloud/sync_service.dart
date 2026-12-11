@@ -28,12 +28,12 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:services/models/cloud/sync_result.dart';
-import 'package:services/models/cloud/sync_skip_reason.dart';
-import 'package:services/models/cloud/tasks_sync_skipped.dart';
-import 'package:services/models/cloud/tasks_synced.dart';
-import 'package:services/src/clock/clock_service.dart';
-import 'package:services/src/tasks/task_service.dart';
+import '../../models/cloud/sync_result.dart';
+import '../../models/cloud/sync_skip_reason.dart';
+import '../../models/cloud/tasks_sync_skipped.dart';
+import '../../models/cloud/tasks_synced.dart';
+import '../clock/clock_service.dart';
+import '../tasks/task_service.dart';
 
 part '../../gen/log/cloud/sync_service.g.dart';
 

@@ -17,7 +17,7 @@ include: package:fiber_services/lints.yaml
 
 After the first `pub get`, restart the analysis server once so it loads the plugin. Every rule is on from then on, as a warning, with nothing to list.
 
-The file also turns on two rules of the Dart linter for a services package: `avoid_positional_boolean_parameters`, so that a contract writes `setShowDone({required bool isShown})` rather than `setShowDone(true)`, and `always_use_package_imports`, so that every file of `lib/` imports the others as `package:services/...`. The apps of a Fiber project keep their relative imports.
+The file also turns on `avoid_positional_boolean_parameters` of the Dart linter for a services package, so that a contract writes `setShowDone({required bool isShown})` rather than `setShowDone(true)`. A file of `lib/` imports the other files of the package by relative paths, like the apps of a Fiber project.
 
 The rules cannot be silenced: `no_fiber_ignore` reports an `// ignore: fiber_services_lints/<rule>`, an `// ignore_for_file:` of a rule of the plugin, and `type=lint`. Fix the code instead; [Silencing a rule](/tooling/lint-foundation#silencing-a-rule) lists the exceptions a rule allows.
 

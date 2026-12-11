@@ -28,15 +28,15 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
-import 'package:services/gen/database/tables.g.dart';
-import 'package:services/models/tasks/cost.dart';
-import 'package:services/models/tasks/task.dart';
-import 'package:services/models/tasks/task_added.dart';
-import 'package:services/models/tasks/task_completed.dart';
-import 'package:services/models/tasks/task_id.dart';
-import 'package:services/models/tasks/task_row.dart';
-import 'package:services/models/tasks/task_title_empty_error.dart';
-import 'package:services/src/clock/clock_service.dart';
+import '../../gen/database/tables.g.dart';
+import '../../models/tasks/cost.dart';
+import '../../models/tasks/task.dart';
+import '../../models/tasks/task_added.dart';
+import '../../models/tasks/task_completed.dart';
+import '../../models/tasks/task_id.dart';
+import '../../models/tasks/task_row.dart';
+import '../../models/tasks/task_title_empty_error.dart';
+import '../clock/clock_service.dart';
 
 part '../../gen/log/tasks/task_service.g.dart';
 
