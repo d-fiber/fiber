@@ -15,19 +15,41 @@ A theme is easier to design when you see it: a color next to its contrast, a fon
 fiber forge
 ```
 
-The page opens in the browser. Pick the app in the menu of the header, a section in the left panel, then a value in the inspector on the right. The canvas in the middle shows the section, zooms with the wheel and pans with a drag.
+The page opens in the browser. Pick the app in the menu of the header and a section in the left panel. The canvas in the middle draws the section; click a value on it, or in the list of the inspector on the right, to edit it.
+
+The keys below are those of a Mac; elsewhere, `Ctrl` replaces `⌘`.
 
 | Shortcut | Does |
 |---|---|
-| `Ctrl K` or `⌘ K` | Opens the command palette, to go to a section or a value by its name, such as `colors.text.primary` |
-| `Ctrl Z` or `⌘ Z` | Undoes the last change |
-| `Ctrl ⇧ Z` or `⌘ ⇧ Z` | Makes it again |
+| `⌘ K` | Opens the command palette, to go to a section or a value by its name, such as `colors.text.primary` |
+| `⌘ Z` | Undoes the last change |
+| `⇧ ⌘ Z` | Makes it again |
+| `⌘ \` | Hides the two panels, or shows them again |
+| `⌘ +`, `⌘ -` | Zooms the canvas in, out |
+| `⇧ 0`, `⇧ 1`, `⇧ 2` | Zooms the canvas to 100%, to fit everything, to fit the selection |
+| `Esc` | Clears the selection |
+| `Space` and a drag | Moves the canvas |
 
 ## How
 
 ### The header
 
-From left to right: the name of the project, the menu of the apps (mobile, desktop, web), which does not open for a project with a single app, `Saving` while a change waits for the command, undo and redo, the chip of the app (not written yet, writing, written, or not written, whose errors show on hover), `Regenerate`, which writes every app again, the palette, and the light or dark mode of the page itself.
+From left to right: the name of the project, the button that hides the left panel, the menu of the apps (mobile, desktop, web), which does not open for a project with a single app, `Saving` while a change waits for the command, undo and redo, the zoom of the canvas, whose menu zooms in, out, to fit, to the selection or to 50%, 100% or 200%, the chip of the app (not written yet, writing, written, or not written, whose errors show on hover), `Regenerate`, which writes every app again, the palette, the light or dark mode of the page itself, and the button that hides the inspector. A small message at the bottom of the page confirms an undo, a redo, a regeneration, a copy or a zoom to fit.
+
+### The canvas
+
+The canvas has no edge: the wheel or two fingers on a trackpad move it in both directions, Shift turns the wheel sideways, a drag on its empty part, Space and a drag, or a drag with the middle button move it too, and a pinch, or the wheel with `⌘` or `Ctrl` held, zooms around the pointer. The section can never be lost: a move always keeps part of it in view. The toolbar at the bottom shows the previews in the light or the dark mode, and zooms to fit.
+
+The two panels stand over the canvas. Drag the inner edge of a panel to resize it, double-click the edge to give it its first width back; the page keeps the widths in the browser. Hiding or resizing a panel never moves the canvas, and a zoom to fit frames the section between them.
+
+### The selection
+
+Every value a preview draws is selectable: a color, a text style, a spacing, a radius, a shadow, a size, a duration, an easing, an insets, a transition, a value of the interaction. A value under the pointer is outlined; a click selects it, with handles and its name, in both modes at once for a color; Shift and a click adds another; a click on the empty canvas or `Esc` clears the selection.
+
+The inspector follows the selection. With nothing selected, it lists the values of the section, one dense row each with its value, and a button that adds one; a click on a row selects the value, as a click on the canvas does. With a value selected, it shows that value alone, with its editors, and an arrow back to the list.
+
+A right-click on a value, on the canvas or in the list, opens its menu: rename it, duplicate it, copy its name or its value, move it up or down, or delete it. A value Fiber asks for cannot be renamed or deleted.
+
 
 ### The sections
 
@@ -36,18 +58,18 @@ The left panel lists the modules of the design, the theme today, and under each 
 | Section | Edits | Preview |
 |---|---|---|
 | Sample screen | Nothing: it lists the problems of each part | A screen of the app in the light and the dark mode, and its buttons |
-| Colors | Groups of colors; each a color for each mode, another color, or another color faded by an opacity of the theme | Every color in both modes, with its WCAG contrast on the background |
+| Colors | Groups of colors; each a color for each mode, another color, or another color faded by an opacity of the theme | Every color in both modes, with its WCAG contrast on the background in a pill that reads on any color |
 | Fonts | The family, a Google font found by typing its name or a font of the assets; the text styles, each with its size and line height in pixels, its weight, its letter spacing, its own family, the same on every system or one per system | A sentence in each style, for each system |
-| Interaction | The colors laid over a widget pressed, hovered and focused, which may fade the brand, and numbers such as the thickness of the scrollbar | A `FiberPressable` and a `FiberBounceable` to press |
+| Interaction | The colors laid over a widget pressed, hovered and focused, which may fade the brand, and numbers such as the thickness of the scrollbar | A `FiberPressable` and a `FiberBounceable` to press, and each value |
 | Spacing, Radii, Borders, Opacities | Numbers from the smallest, each on a slider with its unit | A ruler, corners, borders, faded colors |
 | Shadows | Shadows of one or more layers, each a color, an offset, a blur and a spread | A card for each shadow |
 | Sizes | Groups of sizes, such as the icons, and sizes on their own | Each size drawn to scale |
-| Durations | Durations in milliseconds | A dot that crosses a track in that time; click to replay |
+| Durations | Durations in milliseconds | A dot that crosses a track in that time; click the track to replay |
 | Easings | A cubic curve shaped by dragging its two handles or typing its numbers, or a curve of Flutter by its name | The graph of each curve and a dot it moves |
 | Layout | Insets, each with its four sides | Each insets around a box |
-| Transitions | How the app moves from a mode to the other, a circle or a fade, and how long it takes | A screen that changes mode at each click |
+| Transitions | How the app moves from a mode to the other, a circle or a fade, and how long it takes | A screen that changes mode at each click on it |
 
-Every list works the same way: rename a value in its name field, which says what is wrong with a name while you type it; move it up or down; remove it; add one at the end. A value Fiber asks for, such as the color `action.primary` or the transition `themeChange`, shows a lock: it cannot be renamed or removed.
+Every list works the same way: select a value, then rename it in its name field, which says what is wrong with a name while you type it, move it up or down, or remove it; add one at the end of the list, which selects it. A value Fiber asks for, such as the color `action.primary` or the transition `themeChange`, shows a lock: it cannot be renamed or removed.
 
 ### A change shows at once
 
