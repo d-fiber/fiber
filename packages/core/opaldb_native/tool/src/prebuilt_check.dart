@@ -28,23 +28,28 @@
 // in legal action.
 
 /// The check of the prebuilt libraries of the engine of `opaldb` against
-/// the sources of the engine.
+/// the sources of the engine and against what their systems ask of them.
 library;
 
 import 'dart:io';
 
+import 'package:code_assets/code_assets.dart';
+
+import '../../hook/src/cargo.dart';
 import '../../hook/src/engine.dart';
+import 'library_format.dart';
 
 /// The prebuilt library of one target, as the check finds it.
 final class PrebuiltState {
   /// The state of the library of [target], described by [manifest], whose
-  /// bytes match it when [isIntact] and whose sources are the current ones
-  /// when [isFresh].
+  /// bytes match it when [isIntact], whose sources are the current ones
+  /// when [isFresh], and that breaks the rules of its system in [flaws].
   const PrebuiltState({
     required this.target,
     required this.manifest,
     required this.isIntact,
     required this.isFresh,
+    required this.flaws,
   });
 
   /// The target of the library.
@@ -59,6 +64,10 @@ final class PrebuiltState {
 
   /// Whether the library was built from the current sources of the engine.
   final bool isFresh;
+
+  /// How the library breaks what its system asks of it, as [libraryFlaws]
+  /// finds it; empty for a library without a flaw.
+  final List<String> flaws;
 }
 
 /// The prebuilt libraries of the package at [packageRoot], one for each
@@ -84,10 +93,9 @@ List<PrebuiltState> prebuiltStates({required Uri packageRoot}) {
   ];
 }
 
-/// The desktop targets the package at [packageRoot] holds no prebuilt
-/// library for.
+/// The targets the package at [packageRoot] holds no prebuilt library for.
 List<EngineTarget> missingTargets({required Uri packageRoot}) => [
-  for (final target in EngineTarget.desktop)
+  for (final target in EngineTarget.all)
     if (PrebuiltManifest.read(target.prebuiltDirectory(packageRoot)) == null)
       target,
 ];
@@ -113,5 +121,52 @@ PrebuiltState? _state({
     manifest: manifest,
     isIntact: isIntact,
     isFresh: manifest.sources == sources,
+    flaws: isIntact ? libraryFlaws(target: target, library: library) : [],
   );
+}
+
+/// How [library], built for [target], breaks what its system asks of it.
+///
+/// A library of Android must align each of its segments on 16 KB pages, as
+/// Google Play requires since Android 15, and need no C++ runtime of its
+/// own, `libc++_shared.so`, which an app would have to ship. A library of
+/// Apple must be named `@rpath/<file>`, so that an app bundle finds it, and
+/// built for its platform: an iPhone, the simulator or macOS; a library of
+/// iOS must run on iOS [prebuiltIOSVersion].
+List<String> libraryFlaws({
+  required EngineTarget target,
+  required File library,
+}) {
+  try {
+    if (target.os == OS.android) {
+      final elf = ElfLibrary.read(library);
+      return [
+        for (final alignment in elf.loadAlignments)
+          if (alignment < androidPageSize)
+            'a segment is aligned on $alignment bytes, not $androidPageSize',
+        for (final name in elf.needed)
+          if (name.startsWith('libc++')) 'it needs $name',
+      ];
+    }
+    if (target.os == OS.iOS || target.os == OS.macOS) {
+      final machO = MachOLibrary.read(library);
+      final platform = target.os == OS.macOS
+          ? MachOLibrary.macOS
+          : target.isSimulator
+          ? MachOLibrary.iOSSimulator
+          : MachOLibrary.iOS;
+      final installName = '@rpath/${target.libraryFileName}';
+      return [
+        if (machO.installName != installName)
+          'it is named ${machO.installName}, not $installName',
+        if (machO.platform != platform)
+          'it is built for the platform ${machO.platform}, not $platform',
+        if (target.os == OS.iOS && machO.minimumVersion > prebuiltIOSVersion)
+          'it needs iOS ${machO.minimumVersion}, not $prebuiltIOSVersion',
+      ];
+    }
+  } on FormatException catch (error) {
+    return ['it cannot be read: ${error.message}'];
+  }
+  return [];
 }

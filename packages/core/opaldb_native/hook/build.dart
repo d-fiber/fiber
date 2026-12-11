@@ -33,13 +33,14 @@
 /// The library is the cdylib `opaldb` of the crate `opaldb-ffi`, the one C
 /// interface of the cargo workspace in `native/` of this package. A package
 /// that depends on opaldb needs neither Rust nor a C compiler: the package
-/// holds the library already compiled for every desktop target, in
-/// `native/prebuilt/<target>/`, and the hook hands over the one of the
-/// target of the build once its bytes match the SHA-256 of its manifest. A
-/// library that does not match is refused, never loaded.
+/// holds the library already compiled for every desktop target, for iOS,
+/// its simulator and Android, in `native/prebuilt/<target>/`, and the hook
+/// hands over the one of the target of the build once its bytes match the
+/// SHA-256 of its manifest. A library that does not match is refused, never
+/// loaded.
 ///
-/// The hook builds the library from its Rust sources with cargo only in two
-/// cases: when the root package of the build asks for it, as opaldb itself
+/// The hook builds the library from its Rust sources with cargo only in
+/// three cases: when the root package of the build asks for it, as opaldb itself
 /// does for its contributors, with
 ///
 /// ```yaml
@@ -49,8 +50,10 @@
 ///       source_build: true
 /// ```
 ///
-/// in its `pubspec.yaml`, or when the package holds no prebuilt library for
-/// the target. Cargo then compiles in release into the shared output
+/// in its `pubspec.yaml`, when the package holds no prebuilt library for
+/// the target, or when the app supports an older iOS or Android than the
+/// prebuilt library does (iOS 15, Android API 24, the oldest a Flutter app
+/// supports). Cargo then compiles in release into the shared output
 /// directory of the hook, where it keeps its work from one build to the
 /// next, and the hook names every source of the workspace, so that Dart runs
 /// it again only when one of them changes. When cargo is missing or fails,
@@ -60,6 +63,8 @@
 /// package that depends on opaldb gets the library of its own target without
 /// a step of its own.
 library;
+
+import 'dart:io';
 
 import 'package:code_assets/code_assets.dart';
 import 'package:hooks/hooks.dart';
@@ -76,12 +81,10 @@ void main(List<String> arguments) async {
   await build(arguments, (input, output) async {
     if (!input.config.buildCodeAssets) return;
     final code = input.config.code;
-    final target = EngineTarget(
-      os: code.targetOS,
-      architecture: code.targetArchitecture,
-    );
+    final target = EngineTarget.of(code);
     final isSourceBuild = input.userDefines[_sourceBuild] == true;
-    final prebuilt = isSourceBuild
+    final refusal = prebuiltRefusal(code);
+    final prebuilt = isSourceBuild || refusal != null
         ? null
         : verifiedPrebuilt(packageRoot: input.packageRoot, target: target);
     final workspace = input.packageRoot.resolve('native/');
@@ -91,9 +94,13 @@ void main(List<String> arguments) async {
           workspace: workspace,
           targetDirectory: input.outputDirectoryShared.resolve('cargo/'),
           target: target,
+          variables: _variables(code: code, target: target),
           reason: isSourceBuild
               ? 'opaldb builds its engine from its Rust sources because '
                     'hooks.user_defines.opaldb.$_sourceBuild is true'
+              : refusal != null
+              ? 'opaldb builds its engine from its Rust sources because '
+                    '$refusal'
               : 'opaldb has no prebuilt engine for $target, so it must build '
                     'it from its Rust sources',
         );
@@ -116,4 +123,28 @@ void main(List<String> arguments) async {
             ],
     );
   });
+}
+
+/// The variables of the environment cargo builds [target] with for the
+/// build [code] is configured for: the oldest iOS or Android API level the
+/// app supports, and the NDK the Dart build names, or else the one of the
+/// machine.
+Map<String, String> _variables({
+  required CodeConfig code,
+  required EngineTarget target,
+}) {
+  final isAndroid = target.os == OS.android;
+  final compiler = isAndroid ? code.cCompiler?.compiler : null;
+  return targetVariables(
+    target: target,
+    iOSVersion: target.os == OS.iOS
+        ? code.iOS.deploymentVersion.major
+        : prebuiltIOSVersion,
+    androidApi: isAndroid ? code.android.targetNdkApi : prebuiltAndroidApi,
+    androidToolchain: !isAndroid
+        ? null
+        : compiler != null
+        ? File.fromUri(compiler).parent.path
+        : findAndroidToolchain(Platform.environment),
+  );
 }

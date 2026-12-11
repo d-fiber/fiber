@@ -33,6 +33,7 @@
 /// ```sh
 /// dart run tool/prebuilt.dart build                # the target of this machine
 /// dart run tool/prebuilt.dart build linux-x64 linux-arm64
+/// dart run tool/prebuilt.dart build android-arm64 android-arm android-x64
 /// dart run tool/prebuilt.dart check
 /// ```
 ///
@@ -42,12 +43,14 @@
 /// cargo; Linux is always built with `cargo zigbuild` against glibc 2.28, so
 /// that the library loads on every distribution since 2018, and Windows from
 /// another system with `cargo zigbuild` too, which needs `zig` and
-/// `cargo-zigbuild` on the path. macOS is built on a Mac only.
+/// `cargo-zigbuild` on the path. macOS and iOS are built on a Mac only, with
+/// Xcode. Android is built on any system with the Android NDK (see
+/// [findAndroidToolchain]), for [prebuiltAndroidApi].
 ///
-/// `check` fails when a prebuilt library does not match its manifest or was
+/// `check` fails when a prebuilt library does not match its manifest, was
 /// built from other sources than the current ones, so that a change of the
-/// engine without new libraries is caught; it lists the desktop targets that
-/// have no library.
+/// engine without new libraries is caught, or breaks what its system asks of
+/// it (see [libraryFlaws]); it lists the targets that have no library.
 library;
 
 import 'dart:io';
@@ -83,7 +86,7 @@ Future<void> main(List<String> arguments) async {
       default:
         stderr.writeln(
           'Usage: dart run tool/prebuilt.dart build [<target>...] | check\n'
-          'Targets: ${EngineTarget.desktop.join(', ')}',
+          'Targets: ${EngineTarget.all.join(', ')}',
         );
         exitCode = 64;
     }
@@ -97,8 +100,8 @@ Future<void> main(List<String> arguments) async {
 }
 
 /// Prints the state of every prebuilt library of the package at
-/// [packageRoot] and the desktop targets without one, and whether every
-/// library is intact and fresh.
+/// [packageRoot] and the targets without one, and whether every library is
+/// intact, fresh and without a flaw.
 bool _check(Uri packageRoot) {
   final states = prebuiltStates(packageRoot: packageRoot);
   var isClean = true;
@@ -107,10 +110,12 @@ bool _check(Uri packageRoot) {
         ? 'does not match its manifest'
         : !state.isFresh
         ? 'was built from other sources; rebuild it'
+        : state.flaws.isNotEmpty
+        ? state.flaws.join('; ')
         : 'ok';
     if (problem != 'ok') isClean = false;
     stdout.writeln(
-      '${state.target.name.padRight(14)} ${state.manifest.triple.padRight(28)} '
+      '${state.target.name.padRight(20)} ${state.manifest.triple.padRight(26)} '
       '${_megabytes(state.manifest.bytes).padLeft(8)}  $problem',
     );
   }
@@ -120,7 +125,8 @@ bool _check(Uri packageRoot) {
   }
   if (!isClean) {
     stderr.writeln(
-      'Some prebuilt libraries do not match the sources of native/: run '
+      'Some prebuilt libraries do not match the sources of native/ or their '
+      'system: run '
       '`dart run tool/prebuilt.dart build <target>` for each of them, or the '
       'workflow prebuilt.',
     );
@@ -139,9 +145,15 @@ Future<void> _build({
   final host = OS.current;
   final isZig =
       target.os == OS.linux || (target.os == OS.windows && host != OS.windows);
-  if (target.os == OS.macOS && host != OS.macOS) {
+  if ((target.os == OS.macOS || target.os == OS.iOS) && host != OS.macOS) {
     throw EngineBuildError('$target is built on macOS only.');
   }
+  final variables = targetVariables(
+    target: target,
+    androidToolchain: target.os == OS.android
+        ? findAndroidToolchain(Platform.environment)
+        : null,
+  );
   final triple = isZig ? _zigTriple(target) : target.rustTriple;
   final cargo = findCargo(Platform.environment);
   if (cargo == null) {
@@ -161,17 +173,22 @@ Future<void> _build({
   }
   final targetDirectory = workspace.resolve('target/prebuilt/');
   final linkTriple = target.os == OS.linux ? '$triple.$_glibc' : triple;
-  await _run(cargo, [
-    if (isZig) 'zigbuild' else 'build',
-    '--release',
-    '--locked',
-    '--package',
-    'opaldb-ffi',
-    '--target-dir',
-    targetDirectory.toFilePath(),
-    '--target',
-    linkTriple,
-  ], workingDirectory: workspace);
+  await _run(
+    cargo,
+    [
+      if (isZig) 'zigbuild' else 'build',
+      '--release',
+      '--locked',
+      '--package',
+      'opaldb-ffi',
+      '--target-dir',
+      targetDirectory.toFilePath(),
+      '--target',
+      linkTriple,
+    ],
+    workingDirectory: workspace,
+    environment: variables,
+  );
   if (sourcesDigest(workspace) != sources) {
     throw EngineBuildError(
       'The sources of native/ changed during the build of $target; build '
@@ -187,6 +204,14 @@ Future<void> _build({
   final library = built.copySync(
     directory.uri.resolve(target.libraryFileName).toFilePath(),
   );
+  final flaws = libraryFlaws(target: target, library: library);
+  if (flaws.isNotEmpty) {
+    directory.deleteSync(recursive: true);
+    throw EngineBuildError(
+      'The library of $target breaks what its system asks of it: '
+      '${flaws.join('; ')}.',
+    );
+  }
   final manifest = PrebuiltManifest(
     file: target.libraryFileName,
     sha256: fileDigest(library),
@@ -211,12 +236,14 @@ String _zigTriple(EngineTarget target) => switch (target.os) {
   _ => target.rustTriple,
 };
 
-/// Runs [executable] with [arguments] in [workingDirectory], its output
+/// Runs [executable] with [arguments] in [workingDirectory], with
+/// [environment] added to the environment of this process, its output
 /// shown as it comes, and throws an [EngineBuildError] when it fails.
 Future<void> _run(
   String executable,
   List<String> arguments, {
   required Uri workingDirectory,
+  Map<String, String> environment = const {},
 }) async {
   final Process process;
   try {
@@ -224,6 +251,7 @@ Future<void> _run(
       executable,
       arguments,
       workingDirectory: workingDirectory.toFilePath(),
+      environment: environment,
       mode: ProcessStartMode.inheritStdio,
     );
   } on ProcessException catch (error) {

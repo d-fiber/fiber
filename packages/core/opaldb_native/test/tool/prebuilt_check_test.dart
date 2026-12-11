@@ -28,11 +28,14 @@
 // in legal action.
 
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:code_assets/code_assets.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 import '../../hook/src/engine.dart';
+import '../../tool/src/library_format.dart';
 import '../../tool/src/prebuilt_check.dart';
 
 void main() {
@@ -50,7 +53,81 @@ void main() {
             '${state.target} was built from other sources: run '
             '`dart run tool/prebuilt.dart build ${state.target}`',
       );
+      expect(state.flaws, isEmpty, reason: '${state.target}: ${state.flaws}');
     }
+  });
+
+  test('a library of Android is aligned on 16 KB pages, alone', () {
+    for (final name in ['android-arm64', 'android-arm', 'android-x64']) {
+      final target = EngineTarget.parse(name);
+      final directory = target.prebuiltDirectory(packageRoot);
+      if (PrebuiltManifest.read(directory) == null) continue;
+      final elf = ElfLibrary.read(
+        File.fromUri(directory.resolve(target.libraryFileName)),
+      );
+      expect(elf.loadAlignments, isNotEmpty);
+      expect(elf.loadAlignments, everyElement(greaterThanOrEqualTo(16384)));
+      expect(elf.needed, unorderedEquals(['libc.so', 'libdl.so', 'libm.so']));
+    }
+  });
+
+  test('a library of iOS is built for an iPhone or the simulator', () {
+    for (final target in [
+      for (final target in EngineTarget.mobile)
+        if (target.os == OS.iOS) target,
+    ]) {
+      final directory = target.prebuiltDirectory(packageRoot);
+      if (PrebuiltManifest.read(directory) == null) continue;
+      final machO = MachOLibrary.read(
+        File.fromUri(directory.resolve(target.libraryFileName)),
+      );
+      expect(machO.installName, '@rpath/libopaldb.dylib');
+      expect(
+        machO.platform,
+        target.isSimulator ? MachOLibrary.iOSSimulator : MachOLibrary.iOS,
+      );
+      expect(machO.minimumVersion, prebuiltIOSVersion);
+    }
+  });
+
+  test('finds the flaws of a library', () {
+    final root = Directory.systemTemp.createTempSync('opaldb_flaws');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final android = EngineTarget.parse('android-arm64');
+    final source = File.fromUri(
+      android.prebuiltDirectory(packageRoot).resolve(android.libraryFileName),
+    );
+    if (source.existsSync()) {
+      final bytes = source.readAsBytesSync();
+      final data = ByteData.sublistView(bytes);
+      final headers = data.getUint64(0x20, Endian.little);
+      var load = headers;
+      while (data.getUint32(load, Endian.little) != 1) {
+        load += data.getUint16(0x36, Endian.little);
+      }
+      data.setUint64(load + 48, 4096, Endian.little);
+      final damaged = File(p.join(root.path, 'libopaldb.so'))
+        ..writeAsBytesSync(bytes);
+      expect(
+        libraryFlaws(target: android, library: damaged),
+        contains('a segment is aligned on 4096 bytes, not 16384'),
+      );
+    }
+    final device = EngineTarget.parse('ios-arm64');
+    final simulator = EngineTarget.parse('ios-arm64-simulator');
+    final library = File.fromUri(
+      simulator.prebuiltDirectory(packageRoot).resolve('libopaldb.dylib'),
+    );
+    if (library.existsSync()) {
+      expect(
+        libraryFlaws(target: device, library: library),
+        ['it is built for the platform 7, not 2'],
+      );
+    }
+    final text = File(p.join(root.path, 'text'))..writeAsStringSync('text');
+    expect(libraryFlaws(target: device, library: text), [
+      startsWith('it cannot be read'),
+    ]);
   });
 
   test('a change of a source changes the digest of the sources', () {
@@ -75,9 +152,10 @@ void main() {
     expect(sourcesDigest(workspace.uri), isNot(digest));
   });
 
-  test('names the desktop targets without a library', () {
+  test('names the targets without a library', () {
     final root = Directory.systemTemp.createTempSync('opaldb_missing');
     addTearDown(() => root.deleteSync(recursive: true));
-    expect(missingTargets(packageRoot: root.uri), EngineTarget.desktop);
+    expect(missingTargets(packageRoot: root.uri), EngineTarget.all);
+    expect(missingTargets(packageRoot: packageRoot), isEmpty);
   });
 }

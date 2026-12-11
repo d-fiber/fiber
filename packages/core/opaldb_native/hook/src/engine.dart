@@ -58,29 +58,65 @@ final class EngineBuildError implements Exception {
   String toString() => message;
 }
 
+/// The oldest iOS a prebuilt library of iOS runs on, the oldest a Flutter
+/// app supports.
+const int prebuiltIOSVersion = 15;
+
+/// The oldest Android API level a prebuilt library of Android runs on, the
+/// `minSdk` of a Flutter app.
+const int prebuiltAndroidApi = 24;
+
 /// An operating system and an architecture the engine is built for, named
-/// as `native/prebuilt/` names its folders: `macos-arm64`, `linux-x64`.
+/// as `native/prebuilt/` names its folders: `macos-arm64`, `linux-x64`,
+/// `android-arm`, and for the iOS simulator `ios-arm64-simulator`.
 final class EngineTarget {
-  /// The target of [os] on [architecture].
-  const EngineTarget({required this.os, required this.architecture});
+  /// The target of [os] on [architecture], for the iOS simulator rather
+  /// than an iPhone when [isSimulator].
+  const EngineTarget({
+    required this.os,
+    required this.architecture,
+    this.isSimulator = false,
+  });
+
+  /// The target of the build [code] is configured for.
+  factory EngineTarget.of(CodeConfig code) {
+    final os = code.targetOS;
+    return EngineTarget(
+      os: os,
+      architecture: code.targetArchitecture,
+      isSimulator: os == OS.iOS && code.iOS.targetSdk == IOSSdk.iPhoneSimulator,
+    );
+  }
 
   /// The target named [name], as [EngineTarget.name] writes it.
   ///
   /// Throws a [FormatException] for a name that is not
-  /// `<operating system>-<architecture>`.
+  /// `<operating system>-<architecture>`, followed by `-simulator` for the
+  /// iOS simulator.
   factory EngineTarget.parse(String name) {
     final dash = name.indexOf('-');
     final osName = dash < 0 ? name : name.substring(0, dash);
-    final architectureName = dash < 0 ? '' : name.substring(dash + 1);
+    final rest = dash < 0 ? '' : name.substring(dash + 1);
+    final isSimulator = osName == OS.iOS.name && rest.endsWith(_simulator);
+    final architectureName = isSimulator
+        ? rest.substring(0, rest.length - _simulator.length)
+        : rest;
     for (final os in OS.values) {
       for (final architecture in Architecture.values) {
         if (os.name == osName && architecture.name == architectureName) {
-          return EngineTarget(os: os, architecture: architecture);
+          return EngineTarget(
+            os: os,
+            architecture: architecture,
+            isSimulator: isSimulator,
+          );
         }
       }
     }
     throw FormatException('Not a target', name);
   }
+
+  /// The end of the name of a target of the iOS simulator.
+  static const String _simulator = '-simulator';
 
   /// The targets of a desktop the engine is prebuilt for, the machines a
   /// developer runs a tool or a local server on.
@@ -93,33 +129,68 @@ final class EngineTarget {
     EngineTarget(os: OS.windows, architecture: Architecture.arm64),
   ];
 
+  /// The targets of a phone the engine is prebuilt for: an iPhone, the iOS
+  /// simulator on a Mac of either architecture, and the three ABIs a
+  /// Flutter app ships on Android, `arm64-v8a`, `armeabi-v7a` and `x86_64`.
+  static const List<EngineTarget> mobile = [
+    EngineTarget(os: OS.iOS, architecture: Architecture.arm64),
+    EngineTarget(
+      os: OS.iOS,
+      architecture: Architecture.arm64,
+      isSimulator: true,
+    ),
+    EngineTarget(os: OS.iOS, architecture: Architecture.x64, isSimulator: true),
+    EngineTarget(os: OS.android, architecture: Architecture.arm64),
+    EngineTarget(os: OS.android, architecture: Architecture.arm),
+    EngineTarget(os: OS.android, architecture: Architecture.x64),
+  ];
+
+  /// Every target the engine is prebuilt for.
+  static const List<EngineTarget> all = [...desktop, ...mobile];
+
   /// The operating system of the target.
   final OS os;
 
   /// The architecture of the target.
   final Architecture architecture;
 
-  /// The name of the target, `<operating system>-<architecture>`.
-  String get name => '${os.name}-${architecture.name}';
+  /// Whether the target is the iOS simulator rather than an iPhone.
+  final bool isSimulator;
+
+  /// The name of the target, `<operating system>-<architecture>`, followed
+  /// by `-simulator` for the iOS simulator.
+  String get name =>
+      '${os.name}-${architecture.name}${isSimulator ? _simulator : ''}';
 
   /// The file name of the library on the target: `libopaldb.dylib`,
   /// `libopaldb.so` or `opaldb.dll`.
   String get libraryFileName => os.dylibFileName('opaldb');
 
   /// The Rust triple cargo builds the target with on a machine of its own
-  /// operating system.
+  /// operating system, or on a Mac for iOS and on any machine for Android.
   ///
   /// Throws an [EngineBuildError] for a target the engine is not built for.
   String get rustTriple {
     final cpu = switch (architecture) {
       Architecture.arm64 => 'aarch64',
       Architecture.x64 => 'x86_64',
+      Architecture.arm when os == OS.android => 'armv7',
       _ => throw EngineBuildError('opaldb has no engine for $name.'),
     };
+    if (isSimulator && os != OS.iOS) {
+      throw EngineBuildError('opaldb has no engine for $name.');
+    }
     return switch (os) {
       OS.macOS => '$cpu-apple-darwin',
       OS.linux => '$cpu-unknown-linux-gnu',
       OS.windows => '$cpu-pc-windows-msvc',
+      OS.iOS when isSimulator && architecture == Architecture.arm64 =>
+        '$cpu-apple-ios-sim',
+      OS.iOS when isSimulator || architecture == Architecture.arm64 =>
+        '$cpu-apple-ios',
+      OS.android when architecture == Architecture.arm =>
+        '$cpu-linux-androideabi',
+      OS.android => '$cpu-linux-android',
       _ => throw EngineBuildError('opaldb has no engine for $name.'),
     };
   }
@@ -131,6 +202,27 @@ final class EngineTarget {
 
   @override
   String toString() => name;
+}
+
+/// Why a prebuilt library cannot serve the build [code] is configured for,
+/// or `null` when it can: an app that supports an older iOS or Android than
+/// the prebuilt libraries do needs a library built for it.
+String? prebuiltRefusal(CodeConfig code) {
+  if (code.targetOS == OS.iOS) {
+    final version = code.iOS.deploymentVersion;
+    if (version.major < prebuiltIOSVersion) {
+      return 'the app supports iOS ${version.major}, but the prebuilt engine of '
+          'opaldb runs on iOS $prebuiltIOSVersion and later';
+    }
+  }
+  if (code.targetOS == OS.android) {
+    final api = code.android.targetNdkApi;
+    if (api < prebuiltAndroidApi) {
+      return 'the app supports Android API $api, but the prebuilt engine of '
+          'opaldb runs on API $prebuiltAndroidApi and later';
+    }
+  }
+  return null;
 }
 
 /// The manifest of a prebuilt library, `manifest.json` in the folder of its
