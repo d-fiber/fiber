@@ -57,12 +57,14 @@ The name must be a valid Dart package name: lowercase letters, digits and unders
 | `--families <names>` | The devices of the apps, one app per family: `mobile`, `desktop`, `web`, or several, `mobile,desktop,web`. Asked when left out in a terminal, `mobile` otherwise |
 | `--project-name <name>` | The name of the project, the name of its folder by default, such as for `fiber create .` |
 | `--no-pub` | Writes the files only, and prints the commands that fetch and generate |
+| `--no-forge` | Makes no `<name>.forge` and does not open fiber forge |
 
 What you get with `--families mobile,desktop,web`:
 
 ```text
 my_app/
   README.md                     lists the services and every app
+  my_app.forge/                 the design of the theme of the apps, edited with fiber forge
   .gitignore                    ignores .env files but .env.example, and lib/gen/env/
   services/
     pubspec.yaml                fiber_services at the release tag, hooks block
@@ -109,6 +111,8 @@ common;name;My app;My app
 
 `fiber create` runs `flutter create` for the platform folders of each app, replaces the files the template owns, then runs `flutter pub get` in `services/` and in each app, and writes the generated files in the order they need: the services, then for each app the strings, the assets and the routes. The generated files come from the commands of the project, never from the template, so they always match the Fiber version it pins.
 
+Then it makes `<name>.forge`, the design of the theme of the apps, from the standard theme of the families you picked, the same theme it wrote in each app, and opens [fiber forge](/forge/forge-command) in the browser, where you set the colors, the fonts and every other value of the theme: each change writes `lib/src/common/theme/` of the apps again. Ctrl-C stops it, and `fiber forge` opens it again later. It opens fiber forge only when you run `fiber create` in a terminal, outside a continuous integration (`CI` or the variable of a known service is set), and once the dependencies are fetched; otherwise it makes `<name>.forge` and stops there. `--no-forge` makes neither.
+
 When the URL is still the placeholder, `fiber create` writes the project and fetches nothing. Replace `<organization>` in every pubspec, then run `flutter pub get` in each package and `fiber build --all`.
 
 ## Adding an app to a project
@@ -119,7 +123,7 @@ fiber create --families web .
 fiber create --families desktop,web ~/code/my_app
 ```
 
-As `flutter create --platforms web .` adds a platform to a Flutter project, `fiber create` given the folder of a Fiber project adds the app of each family it does not hold yet, here `web/`, and nothing else. The new app gets the same Fiber repository and ref as the apps already there, the organization of their bundle identifier, read from their platform folders, and their description, unless `--org` or `--description` says otherwise. It depends on the `services/` already there, then is fetched and generated like a new one; the services are built first only when their generated file is missing.
+As `flutter create --platforms web .` adds a platform to a Flutter project, `fiber create` given the folder of a Fiber project adds the app of each family it does not hold yet, here `web/`, and adds its family to `<name>.forge` when the project has one, and nothing else. The new app gets the same Fiber repository and ref as the apps already there, the organization of their bundle identifier, read from their platform folders, and their description, unless `--org` or `--description` says otherwise. It depends on the `services/` already there, then is fetched and generated like a new one; the services are built first only when their generated file is missing.
 
 It never writes over a file: it refuses a folder of the family that already holds something else, says `The project already has its mobile app, in app/.` for a family already there, and `Nothing to add.` when nothing is left, so running it twice changes nothing. The README lists the new app when it is still the one `fiber create` wrote; when you changed it, it stays as it is and `fiber create` tells you to add the app to it yourself. Without `--families`, a terminal offers the families the project lacks in the same menu, with none picked.
 
