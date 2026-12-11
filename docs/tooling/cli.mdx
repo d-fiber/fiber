@@ -227,7 +227,7 @@ fiber forge                       # opens the design of the theme of every app i
 fiber forge --port 8686 --no-open
 ```
 
-`fiber forge` serves the design of the project, `<name>.forge/` at its root, on `localhost`, one tab per app, and writes `lib/src/common/theme/` of each app, then its widgets, at each change. A project without a design gets one from the standard theme the first time. From then on the design owns those files, and `fiber theme clean` refuses the project ([fiber forge](/forge/forge-command)).
+`fiber forge` serves the design of the project, `<name>.forge/` at its root, on `localhost`, one app at a time, and writes `lib/src/common/theme/` of each app, then its widgets, at each change. A project without a design gets one from the standard theme the first time. From then on the design owns those files, and `fiber theme clean` refuses the project ([fiber forge](/forge/forge-command)).
 
 ## Adding and removing a screen with fiber feature
 

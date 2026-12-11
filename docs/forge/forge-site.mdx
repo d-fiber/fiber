@@ -1,9 +1,9 @@
 ---
 title: "The site of fiber forge"
-description: "The page fiber forge opens in the browser: a tab per app, the editors of every part of the theme, a live preview drawn by the widgets of Fiber, undo, and the state of each app."
+description: "The page fiber forge opens in the browser: a menu of the apps, the editors of every part of the theme, a live preview drawn by the widgets of Fiber, undo, and the state of each app."
 ---
 
-`fiber forge` opens a page on `http://localhost:<port>/_forge/`. It shows the design of the project, one tab per app, and writes each change into the design folder and into the apps at once. The page is a Flutter web app that ships with the command, so it needs nothing installed and works offline.
+`fiber forge` opens a page on `http://localhost:<port>/_forge/`. It shows the design of the project, one app at a time, and writes each change into the design folder and into the apps at once. The page is a Flutter web app that ships with the command, so it needs nothing installed and works offline.
 
 ## Why
 
@@ -15,7 +15,7 @@ A theme is easier to design when you see it: a color next to its contrast, a fon
 fiber forge
 ```
 
-The page opens in the browser. Pick the app in the tabs of the header, a section in the left panel, then a value in the inspector on the right. The canvas in the middle shows the section, zooms with the wheel and pans with a drag.
+The page opens in the browser. Pick the app in the menu of the header, a section in the left panel, then a value in the inspector on the right. The canvas in the middle shows the section, zooms with the wheel and pans with a drag.
 
 | Shortcut | Does |
 |---|---|
@@ -27,7 +27,7 @@ The page opens in the browser. Pick the app in the tabs of the header, a section
 
 ### The header
 
-From left to right: the name of the project, a tab for each app (mobile, desktop, web), `Saving` while a change waits for the command, undo and redo, the chip of the app (not written yet, writing, written, or not written, whose errors show on hover), `Regenerate`, which writes every app again, the palette, and the light or dark mode of the page itself.
+From left to right: the name of the project, the menu of the apps (mobile, desktop, web), which does not open for a project with a single app, `Saving` while a change waits for the command, undo and redo, the chip of the app (not written yet, writing, written, or not written, whose errors show on hover), `Regenerate`, which writes every app again, the palette, and the light or dark mode of the page itself.
 
 ### The sections
 
