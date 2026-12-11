@@ -25,7 +25,7 @@ Run it from the root of the project or from any folder inside it. It listens on 
 
 The design lives in `<name>.forge/` at the root of the project, such as `shop.forge/` for a project in `shop/`. Commit it with the project.
 
-`fiber create` makes it with the project, from the families you picked, writes the theme of each app as fiber forge writes it, each file starting with the notice of a generated file, then opens fiber forge when it runs in a terminal; `fiber create --families web .` adds the new family to it. The first change of the design then rewrites only the values it changes, never every file of the theme. A project without one gets it the first time you run `fiber forge`, from the standard content of each module, such as the theme `fiber create` writes for each of its apps, and the command says so. It does not read the theme files the apps already hold: a value you added or changed in them by hand, such as a size of your own, is gone at the first change of the design. Add those values in fiber forge first, or commit the design folder of the project with them, as the `example/` of the repository does with `example.forge`. From then on, fiber forge owns `lib/src/common/theme/` of the apps: it writes those files from the design, and a change made in them by hand is overwritten at the next change of the design.
+`fiber create` makes it with the project, from the families you picked, writes the theme of each app as fiber forge writes it, each file starting with the notice of a generated file, then opens fiber forge when it runs in a terminal; `fiber create --families web .` adds the new family to it. The first change of the design then rewrites only the values it changes, never every file of the theme. A project without one gets it the first time you run `fiber forge`, or `fiber create --families web .`, imported from what its apps already hold: the theme of each app is read from its files in `lib/src/common/theme/`, those fiber forge wrote and those written by hand in the shape of a Fiber theme alike, so a value you added or changed in them, such as a size of your own, is in the design. The files are only read, never written, during the import. A value written in a way fiber forge does not read, such as one computed by a function of the app, keeps the standard value of the same name, or is left out when the standard theme has none; a file that is missing keeps the standard part, and the command lists each of them, by app, file and name, so you can set them again in fiber forge. A problem of the imported design, such as a name with a number in it, is kept as it is and listed: the site shows it, and fiber forge writes no theme file until it is fixed, so your files stay as they are meanwhile. The theme files fiber forge wrote import as the design they came from, so its first change rewrites only the values it changes. From then on, fiber forge owns `lib/src/common/theme/` of the apps: it writes those files from the design, and a change made in them by hand is overwritten at the next change of the design.
 
 The folder holds the project in `project/`, one folder per module, such as `theme/`, each with its own version, and the [comments](/forge/comments) of the project in `comments/`, each signed with the `user.name` and the `user.email` git gives in the project: they go into the repository with the comments, like the author of a commit. The design is not kept as one readable file per part of the theme: each folder holds the changes made to it, every value an entry of its own, in binary logs that only grow, `.nodes/<epoch>.<n>.log`, and fiber forge reads the design from them. Edit the design in fiber forge, never in those files. Each clone of the project writes logs of its own, so git never sees two versions of one file: a clone, a copy of the folder, a worktree and a switch of branch each start a log of their own, by themselves, with no key or setting to keep.
 
@@ -123,7 +123,7 @@ Keep the one of the project, `<name>.forge/`, and remove the other: fiber forge 
 
 ### shop.forge holds no design
 
-The folder exists but holds no design, such as after a merge that kept only part of it. Remove it, and fiber forge makes it again from the standard content of each module, or restore it from git.
+The folder exists but holds no design, such as after a merge that kept only part of it. Remove it, and fiber forge makes it again from the theme files of the apps, or restore it from git.
 
 ### git had left in conflict shop.forge/theme/.nodes/…
 
@@ -132,6 +132,14 @@ A log of the design was in conflict after a merge, a rebase or a cherry-pick, wh
 ### git left in conflict files of shop.forge that fiber forge cannot repair
 
 The repair could not merge a file of the design, such as a log removed on one side. fiber forge opens the design once git holds no conflict in its folder: `git merge --abort` or `git rebase --abort` goes back to the design of this clone.
+
+### fiber forge did not import 2 values of the theme files
+
+The design was made from the apps, and some values could not be read, each listed with its app, its file and its name, such as `[mobile] lib/src/common/theme/spacing.dart, gutter`. A value written as fiber forge writes it is always read: a call of a function of the app, a value read from another class, such as `Theme.colors.action.primary`, or a style built in another way is not. The design holds the standard value of the same name in its place, or nothing when the standard theme has none: set it again in fiber forge, which writes it back into the file.
+
+### The imported design has a problem, shown in fiber forge
+
+A value of the apps was imported as it is, and fiber forge refuses it, such as a space named `space16` or a color that reads a color the theme lacks. The site shows the problem at the value: fix it there, and fiber forge writes the theme of the apps again. Until then, it writes no theme file.
 
 ### [mobile] theme not written
 
