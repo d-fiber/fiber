@@ -103,7 +103,7 @@ The strings are a module: `GET /modules/strings`, `PUT /modules/strings` and `PO
 A notice is sent as a problem is, with what the strings add:
 
 ```json
-{"module": "strings", "code": "untranslated", "location": "auth.sign_in", "message": "mobile, auth.sign_in: the string is not translated into every language: …", "family": "mobile", "group": "auth", "key": "sign_in", "languages": ["fr"]}
+{"module": "strings", "code": "untranslated", "location": "auth.sign_in", "message": "mobile, auth.sign_in: the string is not translated into every language: …", "origin": "design", "family": "mobile", "group": "auth", "key": "sign_in", "languages": ["fr"]}
 ```
 
 `stringsModule` gives the edits of every change, each undone by the edits of the document:

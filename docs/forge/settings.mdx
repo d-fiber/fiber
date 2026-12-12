@@ -47,6 +47,17 @@ A file or a value fiber forge expects and cannot find, such as an `AndroidManife
 
 The first time fiber forge opens a project whose design has no settings, it reads them from the apps: the name the iOS app shows, or the label of the Android app; the product name of the macOS app, or the title of the Windows or Linux window; the title and the description of the web page; and the largest icon of iOS, macOS and the web when it is as large as its family asks. Nothing is written then, so the apps stay as they are until you change their settings.
 
+### When the platforms show other names
+
+The settings hold one name per app, but the platforms of an app made before its design often show their own: `flutter create` names the Android app `tasks` and the iOS app `Tasks`. The next write of the settings of that app, a change of them or the button that writes every app, gives every platform the name of the settings, so fiber forge says so before it happens, and lets you choose:
+
+- under the name, the page lists each platform that shows another name, such as `Android shows “tasks”`, with the values of its files that hold it;
+- `Use “tasks”` makes that name the name of the settings, which then goes to every platform;
+- `Write “Tasks” everywhere` writes the settings of that app as they are, which gives every platform their name;
+- the button that writes every app again first asks, listing each file whose name changes and its value before and after.
+
+Nothing changes before a click. The notice goes once every platform shows one name. fiber forge reads the names from the files of the apps each time the page asks for the design and once each write of an app ends, so a name changed by hand in a file shows at the next reload of the page.
+
 ### The rules
 
 A change of the settings that breaks one of these rules is refused with its problem, and nothing is written:
@@ -63,6 +74,14 @@ A change of the settings that breaks one of these rules is refused with its prob
 
 A picture sent that is no PNG or JPEG is refused with `unreadableImage`, and one larger than 8 MB or 4096 pixels on a side with `imageTooLarge`.
 
+### The notices
+
+A notice refuses no change: it says what a write of the settings will do.
+
+| Code | When |
+|---|---|
+| `platformNameDiffers` | a value of a file of a platform holds another name than the settings of its app, such as the `android:label` of `AndroidManifest.xml`; the next write of the settings of that app replaces it |
+
 ### The API
 
 The settings are a module: `GET /modules/settings`, `PUT /modules/settings` and `POST /modules/settings/edits` read and change them as any module, as [fiber forge](/forge/forge-command) shows. Their JSON holds the settings of each family under its name:
@@ -73,6 +92,14 @@ The settings are a module: `GET /modules/settings`, `PUT /modules/settings` and 
   "web": {"family": "web", "name": "Shop", "icon": null, "description": "Fresh food, at home."}
 }
 ```
+
+Each answer holds the `notices` of the settings beside their `problems`. A notice read from the files of an app says so by its `origin`, `apps`, and names the platform, the file, the value, the name it holds and the name of the settings:
+
+```json
+{"module": "settings", "code": "platformNameDiffers", "location": "mobile.name", "message": "mobile, Android shows \"tasks\" in android:label of …", "origin": "apps", "family": "mobile", "platform": "android", "file": "android/app/src/main/AndroidManifest.xml", "key": "android:label", "current": "tasks", "name": "Tasks"}
+```
+
+An app being written for its settings has none of those, since the write changes what its files hold: the event `module` of the settings tells them again once it ends. `POST /regenerate` with `{"families": ["mobile"], "modules": ["settings"]}` writes the settings of the mobile app alone.
 
 Two routes of their own carry the pictures, as JSON with the bytes in base64:
 
@@ -105,11 +132,26 @@ final icon = document.design?.settingsOf(DesignFamily.mobile)?.icon;
 final bytes = icon == null ? null : await images.bytesOf(icon.sha256);
 ```
 
+A page that lists the platforms showing another name, then gives them all the name of the settings:
+
+```dart
+for (final notice in document.noticesOf('settings')) {
+  if (SettingsNotice.of(notice) case final SettingsNotice differs) {
+    print('${differs.platform.label} shows ${differs.current}'); // Android shows tasks
+  }
+}
+await document.regenerate(families: <DesignFamily>[DesignFamily.mobile], modules: <String>['settings']);
+```
+
 ## FAQ
 
 ### android/app/src/main/AndroidManifest.xml holds no android:label
 
 fiber forge sets the name of the app in that attribute of `<application>`, and the file lacks it. Add `android:label="Shop"` back to `<application>`, then change the settings again. The same message names any other file and value of the table above.
+
+### Android shows another name than the settings
+
+The app was made before its design, and its platforms do not all show one name. Pick one: `Use` takes the name that platform shows, `Write everywhere` keeps the name of the settings. Either writes one name into every platform.
 
 ### The picture … is not in the design folder
 

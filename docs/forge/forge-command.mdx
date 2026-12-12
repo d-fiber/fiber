@@ -102,7 +102,7 @@ The routes of the project come first, then the same routes for each module under
 | `PUT /modules/<id>` | replaces the content of a module, `{"content": {...}}` |
 | `POST /modules/<id>/edits` | applies edits to the content of a module, in their order, as one change, `{"edits": [...]}` |
 | `GET /generation` | where the files of each app are: `idle`, `started`, `finished` or `failed` with its errors |
-| `POST /regenerate` | writes the files of every app now, answered 202 at once |
+| `POST /regenerate` | writes the files of every app now, answered 202 at once; `{"families": ["mobile"], "modules": ["settings"]}` writes those of some apps for some modules only |
 | `GET /comments` | the comments and the author git gives, `{"name", "email"}` or `null`, `?section=`, `?family=` and `?isResolved=` keeping only some threads |
 | `POST /modules/settings/images` | keeps a picture, such as an icon, `{"name": "icon.png", "data": "<base64>"}`, and answers its reference; see [Settings](/forge/settings) |
 | `GET /modules/settings/images/<sha256>` | a picture kept, `{"image": {...}, "data": "<base64>"}` |
