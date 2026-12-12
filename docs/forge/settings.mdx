@@ -117,7 +117,7 @@ final images = ForgeImages(api);
 switch (await api.sendImage(bytes, name: 'icon.png')) {
   case ChangeAccepted(:final answer):
     images.remember(answer.image.sha256, bytes);
-    document.edit(<ForgeEdit>[settingsModule.iconEdit(family: DesignFamily.mobile, icon: answer.image)]);
+    document.edit(<ForgeEdit>[settingsEdits.icon(family: DesignFamily.mobile, icon: answer.image)]);
   case ChangeRefused(:final problems):
     showProblems(problems);
   case ChangeFailed():

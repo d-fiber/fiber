@@ -124,7 +124,7 @@ A page that adds a string to the group `auth` of the mobile app, then translates
 ```dart
 final strings = document.design!.stringsOf(DesignFamily.mobile)!;
 document.edit(
-  stringsModule.addKeyEdits(
+  stringsEdits.addKey(
     strings: strings,
     group: 'auth',
     key: 'forgot_password',
@@ -132,7 +132,7 @@ document.edit(
   ),
 );
 document.edit(
-  stringsModule.translationEdits(
+  stringsEdits.translation(
     family: DesignFamily.mobile,
     group: 'auth',
     key: 'forgot_password',
