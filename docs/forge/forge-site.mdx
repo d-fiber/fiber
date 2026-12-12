@@ -27,7 +27,7 @@ The keys below are those of a Mac; elsewhere, `Ctrl` replaces `⌘`.
 | `⌘ \` | Hides the two panels into two small bars, or shows them again |
 | `⌘ +`, `⌘ -` | Zooms the canvas in, out |
 | `⇧ 0`, `⇧ 1`, `⇧ 2` | Zooms the canvas to 100%, to fit everything, to fit the selection |
-| `Esc` | Gives up the comment written, closes the thread open, puts the comment tool down, or clears the selection, the first that applies |
+| `Esc` | Gives up the drag of a board or a value, the comment written, closes the thread open, puts the comment tool down, or clears the selection, the first that applies |
 | `C` | Takes the comment tool, or puts it down |
 | `V` | Puts the comment tool down |
 | `⇧ C` | Shows or hides the comments on the canvas |
@@ -36,6 +36,10 @@ The keys below are those of a Mac; elsewhere, `Ctrl` replaces `⌘`.
 | `N` | Adds a string to the group open, unless a text field has the cursor |
 | `Space` and a drag | Moves the canvas |
 | A drag with the mouse | Selects the values it crosses, or a board wholly inside; `⇧` adds them |
+| A drag on the title of a board, or on its body away from its values | Moves the board, with the boards selected with it, snapped to the others; `⌘` held turns the snap off |
+| `←` `→` `↑` `↓` | Moves the boards selected by 1 point, unless a text field has the cursor |
+| `⇧` and an arrow | Moves the boards selected by 10 points |
+| A drag on a value | Puts it at another place of its list, or into another group that has no value of its name |
 
 ## How
 
@@ -71,6 +75,16 @@ A right-click on a value, on the canvas or in the list, opens its menu: rename i
 
 A copy is named after its value: `cardCopy`, then `cardCopy2`, `cardCopy3`. The spacing, the radii, the borders, the durations, the opacities and the sizes take no digit in a name, since the lints read their steps by their words; their copies are named `largeCopy`, `largeCopyTwo`, `largeCopyThree`. The copy is selected and brought into view.
 
+### The boards
+
+Each board stands where you put it. Drag a board by its title, or by its body where no value is under the pointer, and the boards selected with it follow. The pointer shows a cross of arrows over a board, then a closed hand while it moves. While a board moves, it snaps to the edges and the middles of the other boards and to the gaps between them, within 6 pixels of the screen at any zoom. Red lines show each snap: an alignment line across the boards it lines up with, or the equal gaps marked on each side. Hold `⌘` (`Ctrl` elsewhere) to place a board freely. The arrows move the boards selected by 1 point, or 10 with `⇧`. `Esc` puts a board being dragged back where it was.
+
+Each move is one change. `⌘ Z` takes it back, and every clone of the project sees the board where you put it. A board never moved stands where the canvas lays it out, so a project opened for the first time looks as it always did. `Tidy up`, in the toolbar of a section of the theme, gives every board of the section back to that layout, as one change too.
+
+The places are kept for each app and each section, in the canvas module of the design, `<name>.forge/canvas/`, as one file per board moved. Two people who move two different boards keep both moves once their branches merge. A move writes no file of the apps, and the command does not write the apps again for it.
+
+The values of a board move too. Drag a color, a size, a spacing, a text style or any value of a list: a line shows where it will go, the canvas scrolls by itself when the pointer nears its edge, and `Esc` gives the drag up. A value goes to another place of its own list, or, for a color or a size, into another group. A group that already holds a value of the same name does not take it, and a value Fiber asks for, such as `action.primary`, stays in its group. Each move is one change that `⌘ Z` takes back.
+
 ### The comments
 
 The [comments](/forge/comments) are pinned over the canvas of every section, whatever its module; those of the strings, which have no canvas, are on a string, as [the strings](#the-strings) say. Take the comment tool with `C` or the bubble of the toolbar: the pointer becomes a pin, and a click drops a comment there, on the value under the pointer, which the pin then follows, or on the empty canvas. Enter sends it, Shift and Enter adds a line, Escape gives it up, or asks first once something is typed. `V` or Escape puts the tool down.
@@ -99,7 +113,7 @@ The tab Theme of the rail lists the sections of the theme:
 | Layout | Insets, each with its four sides | Each insets around a box |
 | Transitions | How the app moves from a mode to the other, a circle or a fade, and how long it takes | A screen that changes mode when the transition changes or its play button is pressed |
 
-Every list works the same way: select a value, then rename it in its name field, which says what is wrong with a name while you type it, move it up or down, or remove it; add one at the end of the list, which selects it. A value Fiber asks for, such as the color `action.primary` or the transition `themeChange`, shows a lock: it cannot be renamed or removed.
+Every list works the same way: select a value, then rename it in its name field, which says what is wrong with a name while you type it, move it up or down, or drag it on the canvas, or remove it; add one at the end of the list, which selects it. A value Fiber asks for, such as the color `action.primary` or the transition `themeChange`, shows a lock: it cannot be renamed or removed.
 
 ### The strings
 
