@@ -33,6 +33,10 @@ An icon is one square picture, PNG or JPEG, of at least 1024 pixels on a side fo
 
 The picture is kept in the design folder, in `<name>.forge/assets/`, once, under the SHA-256 of its bytes, and goes to git with the design: a clone that pulls the change gets the picture with it. The settings name it by that reference. An app whose settings name no icon keeps the icons it has.
 
+### On the site
+
+The tab Settings of the rail of the [site](/forge/forge-site) has a tab for each app, with its fields on the left and its previews on the right: the name, the description of the web page with its count of characters, and the icon, dropped from the disk or picked with `Choose file`, each shown at once as the platforms of the app show it, such as the home screen of iOS or the tab of a browser. A value no platform can read says why under its field before it is sent; a picture refused says why under the icon. Each change is undone by `⌘ Z`, and the list Written to says which files it touches.
+
 ### When the files are written
 
 The files of the platforms of an app are written when its settings change, and when the button of the site writes every app again; an edit of the theme writes the Dart files of the theme only. Writing the same settings again changes no file, not even its date.
