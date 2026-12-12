@@ -113,10 +113,9 @@ Two routes of their own carry the pictures, as JSON with the bytes in base64:
 A page that sets the icon of the mobile app sends the picture, then names it in an edit, with `fiber_forge_client`:
 
 ```dart
-final images = ForgeImages(api);
-switch (await api.sendImage(bytes, name: 'icon.png')) {
+final images = SettingsImages(api);
+switch (await images.send(bytes, name: 'icon.png')) {
   case ChangeAccepted(:final answer):
-    images.remember(answer.image.sha256, bytes);
     document.edit(<ForgeEdit>[settingsEdits.icon(family: DesignFamily.mobile, icon: answer.image)]);
   case ChangeRefused(:final problems):
     showProblems(problems);
@@ -125,7 +124,7 @@ switch (await api.sendImage(bytes, name: 'icon.png')) {
 }
 ```
 
-The preview then reads the bytes of the icon each app names, from the server the first time only:
+The preview then reads the bytes of the icon each app names, from the server the first time only, and never for a picture the page just sent:
 
 ```dart
 final icon = document.design?.settingsOf(DesignFamily.mobile)?.icon;
