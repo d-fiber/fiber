@@ -31,7 +31,9 @@ The keys below are those of a Mac; elsewhere, `Ctrl` replaces `⌘`.
 | `C` | Takes the comment tool, or puts it down |
 | `V` | Puts the comment tool down |
 | `⇧ C` | Shows or hides the comments on the canvas |
-| `⌫` or `Delete` | Removes the values selected, unless a text field has the cursor |
+| `⌫` or `Delete` | Removes the values selected, or the string selected in the strings, unless a text field has the cursor |
+| `⌘ F` | Opens the search of the strings, or gives it the cursor again |
+| `N` | Adds a string to the group open, unless a text field has the cursor |
 | `Space` and a drag | Moves the canvas |
 | A drag with the mouse | Selects the values it crosses, or a board wholly inside; `⇧` adds them |
 
@@ -43,7 +45,7 @@ The page is laid out as a design tool: a panel on the left, the canvas in the mi
 
 On top of the left panel stands the block of the project: the logo of fiber forge over the rail, the name of the project, and under it the app open and its state (not written yet, writing, written, or not written, whose errors show on hover), or `Saving` while a change waits for the command. A click on the name opens the menu of the page: the palette, `Regenerate`, the light or dark mode of the page itself, and hiding the panels. The button at the right hides the two panels. The left panel is never narrower than this block, so the name of the project is never cut: a long name makes the panel wider, and widening the panel widens the block with it.
 
-Under the block, the rail on the far left has a tab for each module of the design, the theme today, then, under a short line, the pages, such as Settings. A module opens the panel of its sections beside the rail: the apps of the project (mobile, desktop, web), one row each, then the sections of the module, with the count of the problems of each, and a search that opens the palette. A page, such as Settings, takes the place of the canvas and of the inspector, with a tab for each app the project has.
+Under the block, the rail on the far left has a tab for each module of the design, the theme and the strings, then, under a short line, the pages, such as Settings. A module opens the panel of its sections beside the rail: the apps of the project (mobile, desktop, web), one row each, then the sections of the module, with the count of the problems of each, and a search that opens the palette. A page, such as Settings, takes the place of the canvas and of the inspector, with a tab for each app the project has.
 
 The right panel has a bar on top: undo and redo on the left, the palette and `Regenerate`, which writes every app again, on the right. Under it, the tabs Design and Comments, and the zoom of the canvas, whose menu opens on a field to type a zoom in, then zooms in, out, to fit, to the selection or to 50%, 100% or 200%, checks the zoom shown, and shows or hides the dot grid. Design is the inspector of the section; Comments, the panel of the [comments](/forge/comments). A small message over the toolbar of the canvas confirms an undo, a redo, a regeneration, a copy, a removal or a zoom made from the keyboard, such as "Zoomed to 100%"; it shows at once, goes after three seconds, and the next one takes its place. An alert, such as a change the command refused, floats over the top of the canvas between the panels.
 
@@ -71,7 +73,7 @@ A copy is named after its value: `cardCopy`, then `cardCopy2`, `cardCopy3`. The 
 
 ### The comments
 
-The [comments](/forge/comments) are pinned over the canvas of every section, whatever its module. Take the comment tool with `C` or the bubble of the toolbar: the pointer becomes a pin, and a click drops a comment there, on the value under the pointer, which the pin then follows, or on the empty canvas. Enter sends it, Shift and Enter adds a line, Escape gives it up, or asks first once something is typed. `V` or Escape puts the tool down.
+The [comments](/forge/comments) are pinned over the canvas of every section, whatever its module; those of the strings, which have no canvas, are on a string, as [the strings](#the-strings) say. Take the comment tool with `C` or the bubble of the toolbar: the pointer becomes a pin, and a click drops a comment there, on the value under the pointer, which the pin then follows, or on the empty canvas. Enter sends it, Shift and Enter adds a line, Escape gives it up, or asks first once something is typed. `V` or Escape puts the tool down.
 
 A pin keeps its size whatever the zoom and shows the initial of who started the thread, on a color drawn from their email, and the count of the replies. Under the pointer it shows the first comment; a click opens the thread beside it, with or without the tool, to reply, edit or delete a comment of yours, delete the thread or resolve it; a drag moves it. A resolved thread leaves the canvas once closed. `⇧C` shows or hides the pins.
 
@@ -98,6 +100,20 @@ The tab Theme of the rail lists the sections of the theme:
 | Transitions | How the app moves from a mode to the other, a circle or a fade, and how long it takes | A screen that changes mode when the transition changes or its play button is pressed |
 
 Every list works the same way: select a value, then rename it in its name field, which says what is wrong with a name while you type it, move it up or down, or remove it; add one at the end of the list, which selects it. A value Fiber asks for, such as the color `action.primary` or the transition `themeChange`, shows a lock: it cannot be renamed or removed.
+
+### The strings
+
+The tab Strings of the rail, after the theme, opens the [strings](/forge/strings) of the app open. The strings have nothing to zoom, so they take no canvas: they read and fill best as a table, in the room between the panels, which scrolls and takes the keys of a spreadsheet.
+
+The panel beside the rail lists the apps, then the groups of the app open, such as `common`, `auth` and `sign_up`, each with its count of strings, `empty` for a group with none yet, and an orange badge with the count of its strings left to translate. A click opens a group; a drag moves it; a right-click renames it, moves it up or down, or deletes it, after a question when it holds strings. The `+` of the header adds a group in a field that says what is wrong with the name while you type it, such as a name another group has, maybe written otherwise, or one that cannot name a getter. The magnifier, or `⌘ F`, opens a search that filters the groups and the strings as you type, by group, name or text, whatever the case, the accents and the separators, with the count of what it finds, such as `2 strings in 1 group`.
+
+The table shows a row for each string of the group open, or for each string the search finds with its group beside its name, and a column for each language, the reference first with a star, each titled with how many strings of the table it translates, such as `fr 42/45`. A cell not translated is tinted orange and says so. A click on a cell types in it: Enter sends the text and goes to the cell below, Tab to the next cell and Shift and Tab to the one before, Escape puts the text back, and Shift and Enter breaks the line, the cell growing with its lines. A click on a name selects the string; a drag on the handle before it moves it. A right-click on a string renames it, moves it to another group, up or down, copies the getter the app reads it by, such as `S.auth.signIn`, starts a comment on it, or deletes it. Under the last string, `Add a string`, or `N`, opens a field for its name, checked as it is typed, which stays open for the next one. A right-click on the title of a language makes it the reference, moves it left or right, or removes it.
+
+`Languages`, at the top right of the table, lists the languages of the app with how many strings each translates over all the groups, to make one the reference, move it, or remove it after a question that says `⌘ Z` brings its texts back; its field adds a language by its code, such as `pt-BR`, saying what is wrong with a code while you type it, and offers the languages added most often. The `+` at the end of the titles of the columns opens it on that field.
+
+The inspector shows the string selected: its name, with a button that renames it, its group, its getter with a button that copies it, a field of several lines for its text in each language, the reference first, and what is left to translate. With no string selected, it shows the group open: its name, its count of strings, its getter and how many of its strings each language translates. A change the command refused, such as a name another person gave a string meanwhile, selects the string again and writes the problem under its name.
+
+The comments of the strings are on a string: start one from the menu of the string or the button of the inspector, and write it in the bubble beside the right panel. A string with comments shows their count beside its name; the tab Comments lists the threads of the strings of the app, and a click on one selects its string and opens the thread beside the panel.
 
 ### The settings
 
