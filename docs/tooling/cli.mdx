@@ -64,7 +64,8 @@ What you get with `--families mobile,desktop,web`:
 ```text
 my_app/
   README.md                     lists the services and every app
-  my_app.forge/                 the design of the theme of the apps, edited with fiber forge
+  my_app.forge                  the design of the apps, edited with fiber forge
+  .gitattributes                /my_app.forge merge=union text eol=lf
   .gitignore                    ignores .env files but .env.example, and lib/gen/env/
   services/
     pubspec.yaml                fiber_services at the release tag, hooks block
@@ -227,7 +228,7 @@ fiber forge                       # opens the design of the theme of every app i
 fiber forge --port 8686 --no-open
 ```
 
-`fiber forge` serves the design of the project, `<name>.forge/` at its root, on `localhost`, one app at a time, and writes `lib/src/common/theme/` of each app, then its widgets, at each change. A project without a design gets one from the standard theme the first time. From then on the design owns those files, and `fiber theme clean` refuses the project ([fiber forge](/forge/forge-command)).
+`fiber forge` serves the design of the project, the file `<name>.forge` at its root, on `localhost`, one app at a time, and writes `lib/src/common/theme/` of each app, then its widgets, at each change. A project without a design gets one from the standard theme the first time. From then on the design owns those files, and `fiber theme clean` refuses the project ([fiber forge](/forge/forge-command)).
 
 ## Adding and removing a screen with fiber feature
 

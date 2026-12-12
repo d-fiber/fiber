@@ -3,7 +3,7 @@ title: "The site of fiber forge"
 description: "The page fiber forge opens in the browser: a rail of the modules and the settings, the apps, the editors of every part of the theme and of the settings, a live preview drawn by the widgets of Fiber, undo, and the state of each app."
 ---
 
-`fiber forge` opens a page on `http://localhost:<port>/_forge/`. It shows the design of the project, one app at a time, and writes each change into the design folder and into the apps at once. The page is a Flutter web app that ships with the command, so it needs nothing installed and works offline.
+`fiber forge` opens a page on `http://localhost:<port>/_forge/`. It shows the design of the project, one app at a time, and writes each change into the design file and into the apps at once. The page is a Flutter web app that ships with the command, so it needs nothing installed and works offline.
 
 ## Why
 
@@ -81,7 +81,7 @@ Each board stands where you put it. Drag a board by its title, or by its body wh
 
 Each move is one change. `⌘ Z` takes it back, and every clone of the project sees the board where you put it. A board never moved stands where the canvas lays it out, so a project opened for the first time looks as it always did. `Tidy up`, in the toolbar of a section of the theme, gives every board of the section back to that layout, as one change too.
 
-The places are kept for each app and each section, in the canvas module of the design, `<name>.forge/canvas/`, as one file per board moved. Two people who move two different boards keep both moves once their branches merge. A move writes no file of the apps, and the command does not write the apps again for it.
+The places are kept for each app and each section, in the canvas module of the design, the section `canvas` of `<name>.forge`, as one entry per board moved. Two people who move two different boards keep both moves once their branches merge. A move writes no file of the apps, and the command does not write the apps again for it.
 
 The values of a board move too. Drag a color, a size, a spacing, a text style or any value of a list: a line shows where it will go, the canvas scrolls by itself when the pointer nears its edge, and `Esc` gives the drag up. A value goes to another place of its own list, or, for a color or a size, into another group. A group that already holds a value of the same name does not take it, and a value Fiber asks for, such as `action.primary`, stays in its group. Each move is one change that `⌘ Z` takes back.
 

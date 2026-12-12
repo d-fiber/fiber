@@ -3,11 +3,11 @@ title: "Comments"
 description: "The comments of fiber forge: threads pinned on the canvas, kept in the project beside the design and shared through git."
 ---
 
-A comment of fiber forge is pinned where it was dropped on the canvas of a section, such as on the color `action.primary` of the mobile theme, and starts a thread that others reply to, then resolve. The comments are kept in the project, in `<name>.forge/comments/`, and go to git with the design, so a team reads them where it reads the code.
+A comment of fiber forge is pinned where it was dropped on the canvas of a section, such as on the color `action.primary` of the mobile theme, and starts a thread that others reply to, then resolve. The comments are kept in the project, in the section `comments` of `<name>.forge`, and go to git with the design, so a team reads them where it reads the code.
 
 ## Why
 
-A remark on a value belongs next to the value, not in a chat that forgets where it was. Keeping the comments in the design folder gives them the history and the branches of the project: a comment made on a branch comes with the branch, and two people who comment on two branches keep both comments once they merge.
+A remark on a value belongs next to the value, not in a chat that forgets where it was. Keeping the comments in the design file gives them the history and the branches of the project: a comment made on a branch comes with the branch, and two people who comment on two branches keep both comments once they merge.
 
 A comment is not part of the design: it writes no file of the apps, a change of a comment never writes them again, and a design with problems takes comments all the same.
 
@@ -36,7 +36,7 @@ A thread dropped on an empty place is `"kind": "canvas"`, with no `item` and no 
 
 `fiber forge` signs each comment with the `user.name` and the `user.email` git gives in the project, read once when it starts, as git signs a commit. The email says who you are; the name is what the page shows, with an initial on a color drawn from the email. A page never names an author of its own: the author is always the one git gives.
 
-Both are written into the comments of the `.forge` folder, and so into the repository and its history, like the author of a commit: anyone who clones the project reads the name and the email of each comment.
+Both are written into the comments of the `.forge` file, and so into the repository and its history, like the author of a commit: anyone who clones the project reads the name and the email of each comment.
 
 ```json
 {"author": {"name": "writer-a", "email": "writer-a@example.com"}}
@@ -48,23 +48,18 @@ Only the author of a comment, by their email, edits or removes it; anyone replie
 
 ### Ids and merges
 
-The page draws the id of each thread and each reply at random, a `ThreadId` or a `ReplyId` of 24 characters of `0-9a-f`, so a comment shows at once with the id it keeps, and two people who comment at the same time on two clones never draw the same one. Each thread and each reply is a file of its own in `comments/`, kept in logs that each clone writes on its own, as the design is:
+The page draws the id of each thread and each reply at random, a `ThreadId` or a `ReplyId` of 24 characters of `0-9a-f`, so a comment shows at once with the id it keeps, and two people who comment at the same time on two clones never draw the same one. Each thread and each reply is an entry of its own in the section `comments` of the design file, written as lines that git merges by keeping both sides, as the design is:
 
 - two people who start two threads, or reply to the same thread, keep both;
 - two people who edit the same text keep the one written last;
 - a reply to a thread removed on the other branch is not shown.
 
 ```text
-shop.forge/
-  project/
-  theme/
-  comments/
-    .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
-    .assets/     .gitattributes, .gitignore
-    .opaldb/local/
+shop.forge
+  j1 comments <writer> <records> <crc>   the threads and replies a write changed
 ```
 
-A project made before fiber forge kept comments gets `comments/` the next time `fiber forge` opens it: commit it with the rest of the folder.
+A project made before fiber forge kept comments gets the section `comments` the next time `fiber forge` opens it: commit the file.
 
 ### The API
 

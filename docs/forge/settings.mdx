@@ -31,7 +31,7 @@ Only those values change: the rest of each file stays as it was, its lines, its 
 
 An icon is one square picture, PNG or JPEG, of at least 1024 pixels on a side for the mobile and the desktop apps, and 512 for the web, which fiber forge draws at every size each platform asks. Keep its corners square and its background full: iOS and the launchers of Android cut their own shape, and iOS refuses a transparent icon, so fiber forge draws it on white.
 
-The picture is kept in the design folder, in `<name>.forge/assets/`, once, under the SHA-256 of its bytes, and goes to git with the design: a clone that pulls the change gets the picture with it. The settings name it by that reference. An app whose settings name no icon keeps the icons it has.
+The picture is kept in the design file, in the section `assets` of `<name>.forge`, once, under the SHA-256 of its bytes, and goes to git with the design: a clone that pulls the change gets the picture with it. The settings name it by that reference. An app whose settings name no icon keeps the icons it has.
 
 ### On the site
 
@@ -68,7 +68,7 @@ A change of the settings that breaks one of these rules is refused with its prob
 | `nameTooLong` | the name is longer than 60 characters |
 | `unsafeName` | the name holds a line break, or what a platform of the family reads as code: a quote or a backslash, or a first `@` or `?`, on mobile; a quote, a backslash, a `$` or `//` on the desktop |
 | `descriptionTooLong`, `unsafeDescription` | the description of the web app is longer than 300 characters, or holds a line break |
-| `unknownImage` | the icon names no picture of the design folder |
+| `unknownImage` | the icon names no picture of the design file |
 | `iconNotSquare`, `iconTooSmall` | the icon is not square, or smaller than its family asks |
 | `missingFamily`, `extraFamily`, `duplicateFamily` | the settings do not follow the families of the project |
 
@@ -106,7 +106,7 @@ Two routes of their own carry the pictures, as JSON with the bytes in base64:
 | Route | What it does |
 |---|---|
 | `POST /modules/settings/images` | keeps a picture, `{"name": "icon.png", "data": "<base64>"}`, and answers `{"image": {...}}`, its reference; 422 with its problem when it is no picture or too large |
-| `GET /modules/settings/images/<sha256>` | the picture kept under that SHA-256, `{"image": {...}, "data": "<base64>"}`; 404 when the design folder does not hold it |
+| `GET /modules/settings/images/<sha256>` | the picture kept under that SHA-256, `{"image": {...}, "data": "<base64>"}`; 404 when the design file does not hold it |
 
 ## Example
 
@@ -152,9 +152,9 @@ fiber forge sets the name of the app in that attribute of `<application>`, and t
 
 The app was made before its design, and its platforms do not all show one name. Pick one: `Use` takes the name that platform shows, `Write everywhere` keeps the name of the settings. Either writes one name into every platform.
 
-### The picture … is not in the design folder
+### The picture … is not in the design file
 
-The settings name an icon the design folder of this clone does not hold, such as after a pull that brought the edit without the picture. Pull the commit that brought the picture, or send the icon again.
+The settings name an icon the design file of this clone does not hold, such as after a pull that brought the edit without the picture. Pull the commit that brought the picture, or send the icon again.
 
 ### Why is there no adaptive icon on Android?
 

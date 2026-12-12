@@ -21,50 +21,29 @@ Run it from the root of the project or from any folder inside it. It listens on 
 
 ## How
 
-### The design folder
+### The design file
 
-The design lives in `<name>.forge/` at the root of the project, such as `shop.forge/` for a project in `shop/`. Commit it with the project.
+The design lives in the file `<name>.forge` at the root of the project, such as `shop.forge` for a project in `shop/`. Commit it with the project, with the line fiber forge writes into `.gitattributes`.
 
 `fiber create` makes it with the project, from the families you picked, writes each app through the generation of fiber forge, the same that writes the apps at each change, each file starting with the notice of a generated file, then runs the generators of the project on those files, so what they write is up to date, and opens fiber forge when it runs in a terminal; `fiber create --families web .` adds the new family to it. The first change of the design then rewrites only the values it changes, never every file of the theme. A project without one gets it the first time you run `fiber forge`, or `fiber create --families web .`, imported from what its apps already hold: the theme of each app is read from its files in `lib/src/common/theme/`, those fiber forge wrote and those written by hand in the shape of a Fiber theme alike, so a value you added or changed in them, such as a size of your own, is in the design. The files are only read, never written, during the import. A value written in a way fiber forge does not read, such as one computed by a function of the app, keeps the standard value of the same name, or is left out when the standard theme has none; a file that is missing keeps the standard part, and the command lists each of them, by app, file and name, so you can set them again in fiber forge. A problem of the imported design, such as a name with a number in it, is kept as it is and listed: the site shows it, and fiber forge writes no theme file until it is fixed, so your files stay as they are meanwhile. The theme files fiber forge wrote import as the design they came from, so its first change rewrites only the values it changes. The strings of each app are read from its `strings.csv` exactly, as [Strings](/forge/strings) tells. From then on, fiber forge owns `lib/src/common/theme/` and `lib/src/common/strings/strings.csv` of the apps: it writes those files from the design, and a change made in them by hand is overwritten at the next change of the design.
 
-The folder holds the project in `project/`, one folder per module, such as `theme/`, `strings/`, `settings/` and `canvas/`, where the boards moved on the canvas of the site stand, each with its own version, the pictures of the design, such as the icon of each app, in `assets/`, and the [comments](/forge/comments) of the project in `comments/`, each signed with the `user.name` and the `user.email` git gives in the project: they go into the repository with the comments, like the author of a commit. The design is not kept as one readable file per part of the theme: each folder holds the changes made to it, every value an entry of its own, in binary logs that only grow, `.nodes/<epoch>.<n>.log`, and fiber forge reads the design from them. Edit the design in fiber forge, never in those files. Each clone of the project writes logs of its own, so git never sees two versions of one file: a clone, a copy of the folder, a worktree and a switch of branch each start a log of their own, by themselves, with no key or setting to keep.
+The file holds the project, one section per module, such as `theme`, `strings`, `settings` and `canvas`, where the boards moved on the canvas of the site stand, each with its own version, the pictures of the design, such as the icon of each app, in `assets`, and the [comments](/forge/comments) of the project in `comments`, each signed with the `user.name` and the `user.email` git gives in the project: they go into the repository with the comments, like the author of a commit. The file is not one readable text of the theme: each change of the design adds lines to it, one per write, each checksummed and holding the values it changed, every value an entry of its own, and fiber forge reads the design from them. Edit the design in fiber forge, never the file. The pictures are lines of the file too, each kept once under the SHA-256 of its bytes, so the project needs no other file and no setting.
 
 ```text
-shop.forge/
-  project/
-    .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
-    .assets/     .gitattributes, .gitignore
-    .opaldb/local/
-  theme/
-    .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
-    .assets/     .gitattributes, .gitignore
-    .opaldb/local/
-  strings/
-    .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
-    .assets/     .gitattributes, .gitignore
-    .opaldb/local/
-  settings/
-    .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
-    .assets/     .gitattributes, .gitignore
-    .opaldb/local/
-  canvas/
-    .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
-    .assets/     .gitattributes, .gitignore
-    .opaldb/local/
-  comments/
-    .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
-    .assets/     .gitattributes, .gitignore
-    .opaldb/local/
-  assets/
-    .nodes/      <epoch>.<n>.log, .gitattributes, .gitignore
-    .assets/     the pictures, .gitattributes, .gitignore
-    .opaldb/local/
+shop.forge
+  # opaldb tree file 1: …           what the file is
+  j1 theme <writer> <records> <crc>  the values a write changed, in a section
+  a1 <sha256> <i>/<n> <bytes> <crc>  a part of a picture
+.gitattributes
+  /shop.forge merge=union text eol=lf
 ```
 
-What belongs to one clone only, such as which log it writes and its locks, stays in `.opaldb/local/` of each folder, which holds a `.gitignore` that ignores the folder itself. Commit the whole `<name>.forge/` folder after fiber forge wrote it, as `git add shop.forge` does: the logs, and the `.gitignore` and `.gitattributes` files of `.nodes/` and `.assets/`, which mark the logs as binary and keep the files of a write in progress out of git. Nothing needs a line in the `.gitignore` of the project. A module added to fiber forge after the folder was made gets its folder, with its standard content or what it reads from the apps, as the settings read the name of each app and the strings the `strings.csv` of each app, the next time you run `fiber forge`. That is how two branches merge:
+The line of `.gitattributes`, which `fiber create` and `fiber forge` write when the project lacks it, tells git to merge the file by keeping the lines of both sides, with LF line ends on every system, so a merge, a rebase, a cherry-pick or a revert never stops on the design, with no step to install on any clone. The lines may come in any order and twice: each holds when its change was made, and the design is the same. What belongs to one clone only, such as its locks and which writer it is, never goes beside the file: it stays in `.git/opaldb/` of the clone, or in the cache folder of the system out of a repository. Commit the file and `.gitattributes`, as `git add shop.forge .gitattributes` does; nothing needs a line in the `.gitignore` of the project. A module added to fiber forge after the file was made gets its section, with its standard content or what it reads from the apps, as the settings read the name of each app and the strings the `strings.csv` of each app, the next time you run `fiber forge`. That is how two branches merge:
 
 - two people who change different values, even in the same part, both keep their change;
 - two people who change the same value end with the change made last.
+
+A project made by an older version holds a `<name>.forge/` folder: the first `fiber forge` moves it into the file of the same path, its comments and pictures included, removes the folder, and says to commit the change, as `git add --all shop.forge .gitattributes && git commit` does. Commit it before another clone moves its own copy, so the others pull the file: two clones that moved the same folder still merge their files with no conflict.
 
 ### Each change writes the apps
 
@@ -76,7 +55,7 @@ A change waits a third of a second for the next one, so a slider dragged across 
 
 An app is never written twice at the same time: a change that comes while it is written makes one more write once it ends, however many changes came. The button that writes the apps again does the same for every app and every module, at once.
 
-The design also changes from outside: a `git pull`, a merge or another program that writes the folder. fiber forge reads the folder again, shows the new design, and writes the apps it touches.
+The design also changes from outside: a `git pull`, a merge or another program that writes the file. fiber forge reads the file again, shows the new design, and writes the apps it touches.
 
 ### A change is checked first
 
@@ -139,21 +118,21 @@ The page of fiber forge is a Flutter web app that ships with the command, compil
 
 ## FAQ
 
-### The project holds 2 design folders
+### The project holds 2 designs
 
-Keep the one of the project, `<name>.forge/`, and remove the other: fiber forge cannot tell which one the project uses.
+Keep the one of the project, `<name>.forge`, and remove the other: fiber forge cannot tell which one the project uses.
 
 ### shop.forge holds no design
 
-The folder exists but holds no design, such as after a merge that kept only part of it. Remove it, and fiber forge makes it again from the theme files of the apps, or restore it from git.
+The file, or a folder of that name, exists but holds no design. Remove it, and fiber forge makes it again from the theme files of the apps, or restore it from git.
 
-### git had left in conflict shop.forge/theme/.nodes/…
+### git had left in conflict shop.forge
 
-A log of the design was in conflict after a merge, a rebase or a cherry-pick, which only happens when a folder was copied with its `.opaldb/local/`, such as a disk restored whole. fiber forge repaired it when it opened the design, keeping the changes of both sides, and added it to the index of git: end the merge as usual, with `git commit` or `git rebase --continue`. Never pick one side of a log by hand, which drops the changes of the other.
+The design was in conflict after a merge, a rebase or a cherry-pick, which only happens on a clone where git does not read the line of `.gitattributes`, such as one whose `.git/info/attributes` sets another merge. fiber forge repaired it when it opened the design, keeping the lines of both sides, and added it to the index of git: end the merge as usual, with `git commit` or `git rebase --continue`. Never pick one side of the file by hand, which drops the changes of the other. After `git revert --no-commit` of a commit that changed the design, fiber forge takes the changes of that commit back the same way when it opens the design.
 
 ### git left in conflict files of shop.forge that fiber forge cannot repair
 
-The repair could not merge a file of the design, such as a log removed on one side. fiber forge opens the design once git holds no conflict in its folder: `git merge --abort` or `git rebase --abort` goes back to the design of this clone.
+The repair could not merge the design, such as a file removed on one side. fiber forge opens the design once git holds no conflict on it: `git merge --abort` or `git rebase --abort` goes back to the design of this clone.
 
 ### fiber forge did not import 2 values of the theme files
 
