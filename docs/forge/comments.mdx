@@ -48,7 +48,7 @@ Only the author of a comment, by their email, edits or removes it; anyone replie
 
 ### Ids and merges
 
-The page draws the id of each thread and each reply at random, 24 characters of `0-9a-f`, so a comment shows at once with the id it keeps, and two people who comment at the same time on two clones never draw the same one. Each thread and each reply is a file of its own in `comments/`, kept in logs that each clone writes on its own, as the design is:
+The page draws the id of each thread and each reply at random, a `ThreadId` or a `ReplyId` of 24 characters of `0-9a-f`, so a comment shows at once with the id it keeps, and two people who comment at the same time on two clones never draw the same one. Each thread and each reply is a file of its own in `comments/`, kept in logs that each clone writes on its own, as the design is:
 
 - two people who start two threads, or reply to the same thread, keep both;
 - two people who edit the same text keep the one written last;
@@ -141,7 +141,7 @@ Future<void> comment() async {
 
   final thread = comments.start(
     anchor: const ItemAnchor(
-      section: 'theme/colors',
+      section: SectionId('theme/colors'),
       family: DesignFamily.mobile,
       point: CanvasPoint(x: 132, y: 52),
       item: 'action.primary',
@@ -153,7 +153,8 @@ Future<void> comment() async {
   comments.resolve(thread, isResolved: true);
 
   comments.changes.listen((_) {
-    final pins = comments.where(section: 'theme/colors', family: DesignFamily.mobile, isResolved: false);
+    const colors = SectionId('theme/colors');
+    final pins = comments.where(section: colors, family: DesignFamily.mobile, isResolved: false);
     print('${pins.length} open threads, ${comments.rejection?.problems.length ?? 0} problems');
   });
 }
