@@ -161,7 +161,7 @@ The previews read the theme of the app open, in the light or the dark mode the t
 
 ### How the site is built
 
-The site is a Fiber app of `fiber_web_app`, in `fiber/forge/site`, laid out as every app is and checked by its lints with no finding. `lib/main.dart` starts the services, then shows a `FiberWebApp` on its generated router, with the look of the kit around every page. The page is the one feature of the app, `lib/src/features/forge/`: `ForgeView` and `ForgeProvider`, whose state holds what the page shows, the section open, the value selected, the search, and which sends every edit. The modules read it through `ForgeSite`, an interface the provider implements, so a module never depends on the page. Every text of the page is a string of `lib/src/common/strings/strings.csv`, read through `S`, and every space, radius and shadow of its widgets a value of its theme, in `lib/src/common/theme/`.
+The site is a Fiber app of `fiber_web_app`, in `fiber/forge/web`, laid out as every app is and checked by its lints with no finding. `lib/main.dart` starts the services, then shows a `FiberWebApp` on its generated router, with the look of the kit around every page. The page is the one feature of the app, `lib/src/features/forge/`: `ForgeView` and `ForgeProvider`, whose state holds what the page shows, the section open, the value selected, the search, and which sends every edit. The modules read it through `ForgeSite`, an interface the provider implements, so a module never depends on the page. Every text of the page is a string of `lib/src/common/strings/strings.csv`, read through `S`, and every space, radius and shadow of its widgets a value of its theme, in `lib/src/common/theme/`.
 
 The page reads the design, the comments, the pictures and the fonts through its own package of services, `fiber/forge/services`, built on `fiber_web_services` over the client of `fiber_forge_sdk`: `Services.project.design` holds the design with the edits not answered yet, and each module has a service, such as `Services.modules.theme`, which follows its content, its problems and its notices and builds its edits. Every contract of the services is an `Observable`, so `ForgeProvider` and the board of the comments subscribe to what they show, such as `Services.project.design.isUndoable` or `Services.project.comments.threads`, and each change tells the page. The chain stops there: the site imports the services alone, the services the model and the client of the sdk alone. Only the previews of the theme import `fiber_app`, from the one folder `pubspec.yaml` names for it under `fiber: imports:`. [Extending forge](/forge/extending-forge) shows the folders and the steps of a new module.
 
@@ -177,7 +177,7 @@ The design is fine, but writing the app failed, such as a build of `fiber_app` t
 
 ### The page shows a page that says the site is not built
 
-The command runs from a copy of Fiber whose site was not compiled. The API works; build the site with `bash fiber/forge/site/build.sh` in the Fiber repository.
+The command runs from a copy of Fiber whose site was not compiled. The API works; build the site with `bash fiber/forge/web/build.sh` in the Fiber repository.
 
 ### A picture dropped on the icon opens in the browser
 
