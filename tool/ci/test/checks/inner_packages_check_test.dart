@@ -110,8 +110,8 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/forge/model/pubspec.yaml': pubspec(
-        name: 'fiber_forge_model',
+      'fiber/forge/sdk/pubspec.yaml': pubspec(
+        name: 'fiber_forge_sdk',
         paths: <String, String>{'log': '../../../packages/log'},
       ),
     };
