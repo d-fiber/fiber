@@ -367,7 +367,7 @@ List<File> engineSources(Uri workspace) {
           if (entity is File) entity,
     ],
   ];
-  final paths = [for (final file in files) _relative(file, root)];
+  final paths = [for (final file in files) _relative(file, root: root)];
   final order = List<int>.generate(files.length, (index) => index)
     ..sort((first, second) => paths[first].compareTo(paths[second]));
   return [for (final index in order) files[index]];
@@ -385,7 +385,7 @@ String sourcesDigest(Uri workspace) {
   for (final file in engineSources(workspace)) {
     final content = _withoutCarriageReturns(file.readAsBytesSync());
     input
-      ..add(utf8.encode('${_relative(file, root)}\n${content.length}\n'))
+      ..add(utf8.encode('${_relative(file, root: root)}\n${content.length}\n'))
       ..add(content);
   }
   input.close();
@@ -393,7 +393,7 @@ String sourcesDigest(Uri workspace) {
 }
 
 /// The path of [file] under [root], with forward slashes.
-String _relative(File file, Directory root) {
+String _relative(File file, {required Directory root}) {
   final rootPath = root.uri.toFilePath();
   return file.path.substring(rootPath.length).replaceAll(r'\', '/');
 }

@@ -164,7 +164,7 @@ Future<void> _build({
   if (File.fromUri(rustup).existsSync()) {
     await _run(
       rustup.toFilePath(),
-      ['target', 'add', triple],
+      arguments: ['target', 'add', triple],
       workingDirectory: workspace,
     );
   }
@@ -172,7 +172,7 @@ Future<void> _build({
   final linkTriple = target.os == OS.linux ? '$triple.$_glibc' : triple;
   await _run(
     cargo,
-    [
+    arguments: [
       if (isZig) 'zigbuild' else 'build',
       '--release',
       '--locked',
@@ -237,8 +237,8 @@ String _zigTriple(EngineTarget target) => switch (target.os) {
 /// [environment] added to the environment of this process, its output
 /// shown as it comes, and throws an [EngineBuildError] when it fails.
 Future<void> _run(
-  String executable,
-  List<String> arguments, {
+  String executable, {
+  required List<String> arguments,
   required Uri workingDirectory,
   Map<String, String> environment = const {},
 }) async {
