@@ -159,6 +159,12 @@ Undo and redo walk the changes the command took, in this page. An undo is a chan
 
 The previews read the theme of the app open, in the light or the dark mode the toolbar of the canvas picks. The buttons and the sample screen are drawn by the widgets of fiber_app (`FiberPressable`, `FiberBounceable`, `FiberText`, `FiberGap`, `FiberSeparator`), given the values of the theme, so they press, hover and bounce as they do in the app. The Google fonts load in the browser; a font of the assets of the app shows in the font of the page.
 
+### How the site is built
+
+The site is a Fiber app of `fiber_web_app`, in `fiber/forge/site`, laid out as every app is and checked by its lints with no finding. `lib/main.dart` starts the services, then shows a `FiberWebApp` on its generated router, with the look of the kit around every page. The page is the one feature of the app, `lib/src/features/forge/`: `ForgeView` and `ForgeProvider`, whose state holds what the page shows, the section open, the value selected, the search, and which sends every edit. The modules read it through `ForgeSite`, an interface the provider implements, so a module never depends on the page. Every text of the page is a string of `lib/src/common/strings/strings.csv`, read through `S`, and every space, radius and shadow of its widgets a value of its theme, in `lib/src/common/theme/`.
+
+The page reads the design, the comments, the pictures and the fonts through its own package of services, `fiber/forge/services`, built on `fiber_web_services` over `fiber_forge_client`: `Services.project.design` holds the design with the edits not answered yet, and each module has a service, such as `Services.modules.theme`, which reads its content and its problems and builds its edits. Only the previews of the theme import `fiber_app`, from the one folder `pubspec.yaml` names for it under `fiber: imports:`. [Extending forge](/forge/extending-forge) shows the folders and the steps of a new module.
+
 ## FAQ
 
 ### The page says fiber forge does not answer
