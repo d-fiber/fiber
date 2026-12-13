@@ -69,6 +69,32 @@ A change that gives the design a problem, such as a space named `size16` or a co
 
 `fiber strings clean` and `fiber strings common` refuse a project with a design the same way, since forge writes the `strings.csv` of its apps. `fiber strings unused` still lists the strings the apps never read, and `fiber strings` still generates the getters.
 
+### Who does what
+
+`fiber forge` and `fiber create` are only the glue of a command: they find the project, then hand it to `ForgeHost` of `package:fiber_forge_server/server.dart`, the server side of the sdk of forge, which reads and makes the design, serves the site and the API, and writes the apps. The command gives it how to run a program, such as `dart run fiber_app:build` in an app, and where to say what happens; a failure comes back as a sealed `ForgeFailure`, such as `PortTaken` or `SeveralDesigns`, which the command turns into its exit code. A tool of your own drives forge the same way:
+
+```dart
+import 'dart:io';
+
+import 'package:fiber_forge_sdk/model.dart';
+import 'package:fiber_forge_server/server.dart';
+
+Future<void> serve(ProgramRunner runner, ForgeConsole console) async {
+  final project = ForgeProject(
+    root: Directory('shop'),
+    apps: <ForgeApp>[ForgeApp(family: DesignFamily.mobile, folder: Directory('shop/app'))],
+  );
+  final host = ForgeHost(project: project, runner: runner, console: console);
+  try {
+    await host.serve(port: 0, isOpening: false, interrupts: ProcessSignal.sigint.watch());
+  } on ForgeFailure catch (failure) {
+    console.error(failure.message);
+  }
+}
+```
+
+The site of the page sits on top of the same sdk, through its services: [The site of fiber forge](/forge/forge-site) tells how, and [Extending forge](/forge/extending-forge) the chain of the three projects.
+
 ## The API
 
 The page talks to `fiber forge` through an API under `/_forge/api/`, which any tool on the machine can call. Every call sends the header `x-fiber-forge: 1`, which a page of another site cannot send, and the server answers 404 to any host that is not this machine.

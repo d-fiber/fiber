@@ -122,11 +122,11 @@ A comment shows at once, and is undone with a message when fiber forge refuses i
 
 ## Example
 
-In a page, `ForgeComments` of `fiber_forge_client` shows each change at once and undoes it when it is refused:
+In a page, `ForgeComments` of the client of `fiber_forge_sdk` shows each change at once and undoes it when it is refused:
 
 ```dart
-import 'package:fiber_forge_client/fiber_forge_client.dart';
-import 'package:fiber_forge_model/fiber_forge_model.dart';
+import 'package:fiber_forge_sdk/client.dart';
+import 'package:fiber_forge_sdk/model.dart';
 import 'package:http/http.dart' as http;
 
 Future<void> comment() async {
