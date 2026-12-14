@@ -16,7 +16,7 @@ The analysis server compiles a plugin with `dart compile`, which refuses Flutter
 | Library | What it holds |
 | --- | --- |
 | `main.dart` | The plugin the analysis server loads, `AppPlugin`, which registers the rules and the `AddSelect` assist. |
-| `app_lints.dart` | `providerLints` and `appLints`, which `dart run fiber_app:fix` applies next to the `commonLints` of `fiber_lint_foundation`. |
+| `app_lints.dart` | `providerLints` and `appLints`, which `dart run fiber_app:fix` applies next to the `commonLints` of `fiber_lint`. |
 | `assets.dart` | The reading of the assets of an app: the tree of `assets/`, the `flutter:` section of the pubspec, the getters the code uses. |
 | `strings.dart` | The texts of an app: the CSV file, its table, the generated getters, their usages and the texts written twice. |
 | `theme.dart` | The values of the theme of an app no file reads, for `fiber_app:theme_unused` and `theme_clean`. |

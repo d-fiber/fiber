@@ -248,8 +248,8 @@
           "href": "/tooling/services-lints"
         },
         {
-          "title": "fiber_lint_foundation",
-          "href": "/tooling/lint-foundation"
+          "title": "fiber_lint",
+          "href": "/tooling/lint"
         }
       ]
     },
@@ -392,8 +392,8 @@
           "href": "/contributing/tooling/services-lints"
         },
         {
-          "title": "fiber_lint_foundation",
-          "href": "/contributing/tooling/lint-foundation"
+          "title": "fiber_lint",
+          "href": "/contributing/tooling/lint"
         }
       ]
     }

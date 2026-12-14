@@ -13,12 +13,12 @@ The analysis server compiles a plugin with `dart compile`, which refuses Flutter
 
 | Library | What it holds |
 | --- | --- |
-| `main.dart` | `ServicesPlugin`, the plugin the analysis server loads. It registers `commonLints` of `fiber_lint_foundation`, then `servicesLints`. |
+| `main.dart` | `ServicesPlugin`, the plugin the analysis server loads. It registers `commonLints` of `fiber_lint`, then `servicesLints`. |
 | `services_lints.dart` | `servicesLints`, the rules of the services side, which `bin/fix.dart` of `fiber_services` also applies. |
 
 ## Adding a rule
 
-A rule of the services side follows the layout of `fiber_lint_foundation`:
+A rule of the services side follows the layout of `fiber_lint`:
 
 ```
 lib/src/rules/<category>/<rule_name>.dart        the rule
@@ -27,7 +27,7 @@ lib/src/analysis/<topic>/                        code that a rule and its fix bo
 test/src/rules/<category>/<rule_name>_test.dart  its tests
 ```
 
-Then it is one `Lint` in the list of `lib/src/services_lints.dart`. A rule about how Dart is written, whatever the side, goes in `commonLints` of `fiber_lint_foundation` instead. Document the rule in `docs/tooling/services-lints.mdx`, the page [fiber_services_lints](/tooling/services-lints#rules) of the docs site.
+Then it is one `Lint` in the list of `lib/src/services_lints.dart`. A rule about how Dart is written, whatever the side, goes in `commonLints` of `fiber_lint` instead. Document the rule in `docs/tooling/services-lints.mdx`, the page [fiber_services_lints](/tooling/services-lints#rules) of the docs site.
 
 ## Testing
 

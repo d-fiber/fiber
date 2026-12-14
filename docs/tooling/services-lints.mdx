@@ -21,11 +21,11 @@ Run `dart analyze` at the root of the package, or on files: `flutter analyze`, a
 
 The file also turns on `avoid_positional_boolean_parameters` of the Dart linter for a services package, so that a contract writes `setShowDone({required bool isShown})` rather than `setShowDone(true)`. A file of `lib/` imports the other files of the package by relative paths, like the apps of a Fiber project.
 
-The rules cannot be silenced: `no_fiber_ignore` reports an `// ignore: fiber_services_lints/<rule>`, an `// ignore_for_file:` of a rule of the plugin, and `type=lint`. Fix the code instead; [Silencing a rule](/tooling/lint-foundation#silencing-a-rule) lists the exceptions a rule allows.
+The rules cannot be silenced: `no_fiber_ignore` reports an `// ignore: fiber_services_lints/<rule>`, an `// ignore_for_file:` of a rule of the plugin, and `type=lint`. Fix the code instead; [Silencing a rule](/tooling/lint#silencing-a-rule) lists the exceptions a rule allows.
 
 ## Rules
 
-The plugin checks the rules that hold on both sides of a Fiber project, such as `prefer_arrow_body`, `use_log`, `fields_first` and `no_fiber_ignore`, each documented, with what it reports and how to fix it, in [the rules of fiber_lint_foundation](/tooling/lint-foundation#the-rules), and the rules of the services below.
+The plugin checks the rules that hold on both sides of a Fiber project, such as `prefer_arrow_body`, `use_log`, `fields_first` and `no_fiber_ignore`, each documented, with what it reports and how to fix it, in [the rules of fiber_lint](/tooling/lint#the-rules), and the rules of the services below.
 
 ### A service
 

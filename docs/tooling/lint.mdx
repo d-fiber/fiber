@@ -1,9 +1,9 @@
 ---
-title: "fiber_lint_foundation"
-description: "The lint rules that hold on both sides of a Fiber project, with their quick fixes and the engine that applies them to a whole package."
+title: "fiber_lint"
+description: "The default lint rules of Fiber projects."
 ---
 
-The lint rules that hold on both sides of a Fiber project, with their quick fixes and the engine that applies them to a whole package.
+The default lint rules of Fiber projects.
 
 It is not a plugin of its own, and you never add it to a project. The two analyzer plugins of Fiber, `fiber_app_lints` ([lints guide](/app/lints)) and `fiber_services_lints` ([fiber_services_lints](/tooling/services-lints)), register its rules next to their own, so a project gets them through `fiber_app` and `fiber_services`. In the app, they run only in a package that depends on `fiber_app`. The package is pure Dart, as the analysis server needs to compile a plugin.
 
@@ -20,7 +20,7 @@ A plugin registers them with `registerLints`, next to its own rules. This is the
 ```dart
 import 'package:analysis_server_plugin/plugin.dart';
 import 'package:analysis_server_plugin/registry.dart';
-import 'package:fiber_lint_foundation/lint_foundation.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 import 'package:fiber_services_lints/src/services_lints.dart';
 
 final plugin = ServicesPlugin();
@@ -267,13 +267,13 @@ final List<Lint> myLints = <Lint>[
 
 A `FixFactory` is the constructor of a `CorrectionProducer<ParsedUnitResult>`, as `MyFix.new`. The plugin registers `<Lint>[...commonLints, ...myLints]` with `registerLints`, as in [Usage](#usage).
 
-The fix command of a plugin is one `bin/fix.dart` that calls `runFixCommand` from `package:fiber_lint_foundation/fixer.dart` with the same list. It fixes the current package, takes the files and folders to fix as arguments, and returns `0` once fixed and `1` on a failure.
+The fix command of a plugin is one `bin/fix.dart` that calls `runFixCommand` from `package:fiber_lint/fixer.dart` with the same list. It fixes the current package, takes the files and folders to fix as arguments, and returns `0` once fixed and `1` on a failure.
 
 ```dart
 import 'dart:io';
 
-import 'package:fiber_lint_foundation/fixer.dart';
-import 'package:fiber_lint_foundation/lint_foundation.dart';
+import 'package:fiber_lint/fixer.dart';
+import 'package:fiber_lint/fiber_lint.dart';
 
 Future<void> main(List<String> arguments) async =>
     exitCode = await runFixCommand(
@@ -296,4 +296,4 @@ try {
 }
 ```
 
-To add a rule to this package, see [fiber_lint_foundation internals](/contributing/tooling/lint-foundation).
+To add a rule to this package, see [fiber_lint internals](/contributing/tooling/lint).

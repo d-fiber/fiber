@@ -1,14 +1,14 @@
 ---
-title: "fiber_lint_foundation internals"
-description: "For the people who change fiber_lint_foundation: where each part lives, how to add a rule, and what keeps the package compilable by the analysis server."
+title: "fiber_lint internals"
+description: "For the people who change fiber_lint: where each part lives, how to add a rule, and what keeps the package compilable by the analysis server."
 ---
 
-For the people who change fiber_lint_foundation: where each part lives, how to add a rule, and what keeps the package compilable by the analysis server. The page [fiber_lint_foundation](/tooling/lint-foundation) is for the people who use it.
+For the people who change fiber_lint: where each part lives, how to add a rule, and what keeps the package compilable by the analysis server. The page [fiber_lint](/tooling/lint) is for the people who use it.
 
 ## Where things live
 
 ```text
-lib/lint_foundation.dart                          commonLints, Lint, FixFactory, registerLints
+lib/fiber_lint.dart                               commonLints, Lint, FixFactory, registerLints
 lib/fixer.dart                                    runFixCommand, LintFixer, FixReport, CommonLintsException
 lib/src/common_lints.dart                         the list of the shared rules
 lib/src/lint.dart                                 the Lint model
@@ -35,7 +35,7 @@ Lint(rule: PreferArrowBody(), fixes: <FixFactory>[ConvertToArrowBody.new]),
 
 A rule about how Dart is written, whatever the side, goes in `commonLints`. A rule about screens, providers, routes, texts or assets goes in `appLints` of `fiber_app_lints` (`fiber/app/lints`), and one about services, tables, preferences or jobs in `servicesLints` of `fiber_services_lints` (`fiber/services/lints`). Both plugins follow the same layout. A rule whose fix is in its `Lint` is fixed by `fiber fix` with nothing more to write.
 
-4. Add a row to the table of [The rules](/tooling/lint-foundation#the-rules), in `docs/tooling/lint-foundation.mdx`, and a short section with what is reported and what is expected.
+4. Add a row to the table of [The rules](/tooling/lint#the-rules), in `docs/tooling/lint.mdx`, and a short section with what is reported and what is expected.
 
 ## Testing a rule
 
