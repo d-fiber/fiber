@@ -21,14 +21,6 @@ Fiber is not on pub.dev. A project gets `fiber_app` and `fiber_services` from th
 | [fiber_services](/services) | `fiber/services` | The services side: `@Service` classes, the device, the jobs, the preferences and the test bed |
 | [fiber_services_lints](/tooling/services-lints) | `fiber/services/lints` | The analyzer plugin of the services side, turned on by `package:fiber_services/lints.yaml` |
 | [fiber_cli](/tooling/cli) | `fiber/cli` | The `fiber` command: creates a project and runs its commands from any folder |
-| [fiber_env](/data/env) | `packages/core/env` | `@Env` classes whose fields are typed constants read from a `.env` file at build time |
-| [fiber_json](/data/json) | `packages/core/json` | `@Json` models with a generated `fromJson` and `toJson` |
-| [fiber_log](/data/log) | `packages/core/log` | Encrypted logs, one run per launch, exported as JSON |
-| [fiber_observable](/data/observable) | `packages/core/observable` | Values you read now and follow after |
-| [fiber_parity](/data/parity) | `packages/core/parity` | Value equality from a list of `props`, without code generation |
-| [fiber_database](/data/database) | `packages/database` | One encrypted SQLite database shared by the packages that store data |
-| [fiber_database_devtools](/data/database-devtools) | `packages/database/devtools` | The DevTools tab of the database, shipped inside `fiber_database` |
-| [fiber_lint](/tooling/lint) | `packages/lint` | The default lint rules of Fiber projects |
 | [fiber_analytika_foundation](/shared/analytika/foundation) | `packages/shared/analytika/foundation` | The tables of the analytics, shared by both sides |
 | [fiber_analytika_app](/shared/analytika/app) | `packages/shared/analytika/app` | `AnalytikaApp`, which records the taps, scrolls and screens, exported by `fiber_app` |
 | [fiber_analytika_services](/shared/analytika/services) | `packages/shared/analytika/services` | `Analytika`, started by a service: sessions, custom events, reads and deletions, exported by `fiber_services` |

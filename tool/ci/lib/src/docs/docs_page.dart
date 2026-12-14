@@ -46,10 +46,10 @@ final class DocsLink {
 /// link or a heading there is code.
 ///
 /// ```dart
-/// final page = DocsPage.parse('---\ntitle: "log"\ndescription: "Logs."\n---\n\n## Usage\n\nSee [env](/data/env).\n');
+/// final page = DocsPage.parse('---\ntitle: "log"\ndescription: "Logs."\n---\n\n## Usage\n\nSee [app](/app).\n');
 /// page.frontmatter['title']; // log
 /// page.anchors; // [usage]
-/// page.links.single.target; // /data/env
+/// page.links.single.target; // /app
 /// ```
 final class DocsPage {
   /// The fields of the frontmatter, with their quotes removed. It is empty

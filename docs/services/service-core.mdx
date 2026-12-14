@@ -17,7 +17,7 @@ service_core reads your classes instead and writes all of that for you:
 - the getters are grouped like your folders: a service in `lib/src/app/` is read with `Services.app`;
 - a mistake in the graph (a missing service, two services that need each other) stops the build with a message that says what to write, instead of crashing at run time.
 
-It also starts what every Fiber app needs before its first frame: the shared database of [database](/data/database), the logs of [log](/data/log), the analytics of [analytika](/shared/analytika/services), the typed [preferences](#preferences), and the queue of [jobs](#jobs).
+It also starts what every Fiber app needs before its first frame: the shared database of [database](https://pub.dev/packages/fiber_database), the logs of [log](https://pub.dev/packages/fiber_log), the analytics of [analytika](/shared/analytika/services), the typed [preferences](#preferences), and the queue of [jobs](#jobs).
 
 ## Install
 
@@ -241,7 +241,7 @@ A required parameter whose type is not a service stops the build. An optional on
 
 | Getter | What it is |
 |---|---|
-| `log` | Writes to the logs of the app: `log.info(message: 'Cart synced.', tag: AppTags.sync)`, or a typed message of a `@LogMessages` group, `log.cart.synced(items: 3)`, which `dart run fiber_services:build` writes in `lib/gen/log/`, in the tree of `lib/src/` (`lib/src/cart/cart_service.dart`, which declares the group above its contract, gets `lib/gen/log/cart/cart_service.g.dart`; see [log messages](/data/log#log-messages)). |
+| `log` | Writes to the logs of the app: `log.info(message: 'Cart synced.', tag: AppTags.sync)`, or a typed message of a `@LogMessages` group, `log.cart.synced(items: 3)`, which `dart run fiber_services:build` writes in `lib/gen/log/`, in the tree of `lib/src/` (`lib/src/cart/cart_service.dart`, which declares the group above its contract, gets `lib/gen/log/cart/cart_service.g.dart`; see [log messages](https://pub.dev/packages/fiber_log)). |
 | `analytika` | Records to the analytics: `analytika.track(const CartPaid(items: 3, method: PaymentMethod.card))`. Nothing is recorded until a service calls `Analytika.initialize()`. |
 | `daemon` | The device: network, battery, memory, window and the other parts of `Daemon`. |
 
@@ -545,7 +545,7 @@ follow the battery cost the same as one.
 #### Using a part as an observable
 
 A part is an `Observable<T?>` of the
-[observable](/data/observable) package, so it goes wherever one is
+[observable](https://pub.dev/packages/fiber_observable) package, so it goes wherever one is
 expected: a service that reads `value` then follows `stream`, `map`,
 `combineWith` or `Combined`.
 
@@ -1328,7 +1328,7 @@ import 'package:fiber_services/fiber_services.dart';
 
 The jobs are saved in the encrypted database of the app (see [Storage](#storage)), so the
 pubspec of the app needs the `hooks` block described in the
-[database page](/data/database#encryption).
+[database page](https://pub.dev/packages/fiber_database).
 
 ### Getting started
 
@@ -1673,7 +1673,7 @@ millisecond.
 
 ### Reading the jobs
 
-Every read is a `JobsObservable<T>`, an `Observable<T>` of [observable](/data/observable):
+Every read is a `JobsObservable<T>`, an `Observable<T>` of [observable](https://pub.dev/packages/fiber_observable):
 `value` gives the result now, and `stream` gives it, then again each time it changes:
 
 ```dart
@@ -1764,7 +1764,7 @@ its result is ignored, and its job does not start again before it returns.
 
 ### Logs
 
-The queue logs to [log](/data/log) under the tag `jobs` (`Jobs.logTag`): each
+The queue logs to [log](https://pub.dev/packages/fiber_log) under the tag `jobs` (`Jobs.logTag`): each
 job enqueued, each attempt started, done or failed with its next wait, each job failed
 for good or cancelled. An entry names the job by its kind and its id, never by its
 parameters.
@@ -1994,8 +1994,8 @@ tasks and the helpers they share.
 
 ### Related packages
 
-- [database](/data/database): the encrypted database those tables live in.
-- [log](/data/log): where each attempt is logged.
+- [database](https://pub.dev/packages/fiber_database): the encrypted database those tables live in.
+- [log](https://pub.dev/packages/fiber_log): where each attempt is logged.
 
 `FiberServices.initialize()` starts the queue paused until the services are created, with
 the requirements read from the device (see [The start order, step by step](#the-start-order-step-by-step)).
@@ -2012,7 +2012,7 @@ onboardingDone.value; // false
 await onboardingDone.set(true);
 ```
 
-The values live in a table of the encrypted database of [database](/data/database), and each preference is an `Observable` of [observable](/data/observable), so a screen follows it like any other value of the app.
+The values live in a table of the encrypted database of [database](https://pub.dev/packages/fiber_database), and each preference is an `Observable` of [observable](https://pub.dev/packages/fiber_observable), so a screen follows it like any other value of the app.
 
 ### Words
 
@@ -2275,7 +2275,7 @@ if (lost.any((issue) => issue.keys.contains(refreshToken.key))) {
 
 #### On the web
 
-On the web, the database is not encrypted either: a key would have to sit in the browser, next to the data it protects, so it would protect nothing (see [database](/data/database#web)). The encrypted preferences follow the same rule: the declarations are the same, `isEncrypted` stays `true`, but the values are kept as plain JSON, and the key store is never read. Do not keep on the web a secret that the browser of the user must not hold.
+On the web, the database is not encrypted either: a key would have to sit in the browser, next to the data it protects, so it would protect nothing (see [database](https://pub.dev/packages/fiber_database)). The encrypted preferences follow the same rule: the declarations are the same, `isEncrypted` stays `true`, but the values are kept as plain JSON, and the key store is never read. Do not keep on the web a secret that the browser of the user must not hold.
 
 ### Every preference at once
 
@@ -2413,7 +2413,7 @@ It was read before `Preferences.initialize()` (or `FiberServices.initialize()`) 
 
 ### How the code is organized
 
-`lib/fiber_services.dart` exports what an app uses of the preferences. The generator of [database](/data/database) writes `lib/gen/database/preferences.tables.g.dart`, the table, and `lib/gen/database/preferences.schema.g.dart`, its history; both are committed and never edited. Everything else is under `lib/src/preferences/`:
+`lib/fiber_services.dart` exports what an app uses of the preferences. The generator of [database](https://pub.dev/packages/fiber_database) writes `lib/gen/database/preferences.tables.g.dart`, the table, and `lib/gen/database/preferences.schema.g.dart`, its history; both are committed and never edited. Everything else is under `lib/src/preferences/`:
 
 ```
 lib/src/preferences/
@@ -2442,8 +2442,8 @@ The tests follow the same layout under `test/src/preferences/`, `test/scenarios/
 
 ### Related packages
 
-- [database](/data/database) keeps the table of the values, encrypted, and generates it from its model.
-- [observable](/data/observable) gives every preference its `value` and its `stream`.
+- [database](https://pub.dev/packages/fiber_database) keeps the table of the values, encrypted, and generates it from its model.
+- [observable](https://pub.dev/packages/fiber_observable) gives every preference its `value` and its `stream`.
 
 ## What the build reports
 
@@ -2617,4 +2617,4 @@ No. `FiberServices.dispose()` releases every service that overrides `dispose()`,
 | `startJobsForTest`, `JobsTestClock`, `FakeJobRequirements` | The queue in a test, from `package:fiber_services/testing.dart`. |
 | `jobsBuilder`, `servicesBuilder`, `serviceCollector` | The builders of `package:fiber_services/builder.dart`. |
 
-service_core also re-exports [log](/data/log), [analytika](/shared/analytika/services) and [observable](/data/observable), so a service uses them without importing them. It exports `Daemon` and the types of the device too: the `daemon` getter of `ServiceImpl` is how the rest of the app reaches the device.
+service_core also re-exports [log](https://pub.dev/packages/fiber_log), [analytika](/shared/analytika/services) and [observable](https://pub.dev/packages/fiber_observable), so a service uses them without importing them. It exports `Daemon` and the types of the device too: the `daemon` getter of `ServiceImpl` is how the rest of the app reaches the device.

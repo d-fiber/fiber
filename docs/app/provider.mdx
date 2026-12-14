@@ -1013,7 +1013,7 @@ every `ProviderNotifier` has a protected `log` getter, which offers only the
 typed messages of the app: a view model calls `log.cart.paid(items: 3)`, an
 event declared once in a `@LogMessages` group of the provider file, whose
 part `fiber build` writes (see
-[log messages](/data/log#log-messages)). `log` has
+[log messages](https://pub.dev/packages/fiber_log)). `log` has
 no `info` or `error` of its own, so every entry has a name, a tag and its
 values in its data. A provider is the only part of the app that writes logs:
 a view calls its provider. So the group is declared only in the file of a

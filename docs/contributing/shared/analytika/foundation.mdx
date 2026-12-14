@@ -27,7 +27,7 @@ This package is what they share, and nothing more: the tables and their history,
 
 ## The tables
 
-Each table is a `@Table` of [fiber_database](/data/database) in `lib/src/tables/`, and the reads that need a join live in the three views of `lib/src/views/` (`analytika_event_lines`, `analytika_interaction_lines`, `analytika_tap_lines`). The module is named `analytika` in `build.yaml`, so every table is `analytika_*`, and the generated class is `AnalytikaTables`.
+Each table is a `@Table` of [fiber_database](https://pub.dev/packages/fiber_database) in `lib/src/tables/`, and the reads that need a join live in the three views of `lib/src/views/` (`analytika_event_lines`, `analytika_interaction_lines`, `analytika_tap_lines`). The module is named `analytika` in `build.yaml`, so every table is `analytika_*`, and the generated class is `AnalytikaTables`.
 
 The reads that add up several columns in one statement are `@SqlQuery` statements in `lib/src/sql/`, checked against the tables by the build.
 

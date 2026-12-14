@@ -32,13 +32,13 @@ plugins:
 
 Under `diagnostics:`, `false` turns a rule off and `error`, `warning` or `info` changes its severity. The `errors:` of `analyzer:` only reach the codes of Dart itself.
 
-A rule of the plugin is never silenced with a comment: `no_fiber_ignore` reports an `// ignore: fiber_app_lints/<rule>`, and its quick fix removes it (see [Silencing a rule](/tooling/lint#silencing-a-rule)). Fix the code instead.
+A rule of the plugin is never silenced with a comment: `no_fiber_ignore` reports an `// ignore: fiber_app_lints/<rule>`, and its quick fix removes it (see [Silencing a rule](https://pub.dev/packages/fiber_lint)). Fix the code instead.
 
 ## Rules
 
-The plugin checks the rules shared by both sides, from [fiber_lint](/tooling/lint), such as `prefer_arrow_body` and `named_parameters_from_two`, then the rules of the app side below. None of them looks at the tests, and the generated files are left alone.
+The plugin checks the rules shared by both sides, from [fiber_lint](https://pub.dev/packages/fiber_lint), such as `prefer_arrow_body` and `named_parameters_from_two`, then the rules of the app side below. None of them looks at the tests, and the generated files are left alone.
 
-Next to them, `lints.yaml` reports as warnings every `const` that is missing or that a constant context already implies, through the lints of Dart such as `prefer_const_constructors`, and `fiber fix` adds or removes them ([Constants](/tooling/lint#constants)).
+Next to them, `lints.yaml` reports as warnings every `const` that is missing or that a constant context already implies, through the lints of Dart such as `prefer_const_constructors`, and `fiber fix` adds or removes them ([Constants](https://pub.dev/packages/fiber_lint)).
 
 ### fiber_imports_only
 
@@ -47,7 +47,7 @@ An app sees Flutter and Fiber only through `package:fiber_app/fiber_app.dart`, w
 ```dart
 // Reported
 import 'package:flutter/material.dart';
-import 'package:fiber_observable/observable.dart';
+import 'package:fiber_observable/fiber_observable.dart';
 import 'dart:io';
 
 // Expected
@@ -107,7 +107,7 @@ through its services package.
 Bad:
 
 ```dart
-import 'package:fiber_log/log.dart';
+import 'package:fiber_log/fiber_log.dart';
 
 final latest = Log.logs.latest(20).value;
 ```
@@ -124,7 +124,7 @@ final class CartProvider extends ProviderNotifier<CartState> {
 }
 ```
 
-The URIs of a conditional import, such as `if (dart.library.io) 'package:fiber_log/log.dart'`, are checked too.
+The URIs of a conditional import, such as `if (dart.library.io) 'package:fiber_log/fiber_log.dart'`, are checked too.
 
 ### no_hardcoded_text
 
@@ -740,7 +740,7 @@ extension CounterStateExtension on CounterState {
 - **The state** holds its variables only. A value written in place, `int count = 0;`, is not `final`: the provider changes it. A value given to the constructor is `final` when nothing changes it, and stays without `final` when the provider updates it, such as `isReachable` above.
 - **A variable the view never reads** is private: `bool _isReachable;`, given by the constructor as `required this._isReachable`. The call still writes `isReachable:`. The rules cannot see the views from the file of the provider, so this one is kept by review.
 - **The extensions** sit at the bottom: the one without a name is for the provider alone, `CounterStateExtension` is what the view reads, such as `provider.state.isEmpty`. They may read a value of a service as it is now, `Services.network.isReachable.value`. A value the screen follows goes in the state instead, so the screen rebuilds when it changes.
-- **The provider** reads `Services` itself: directly in the state it gives to `super`, since a field is not ready there, and everywhere else through a private final field such as `final _network = Services.network;`, written at the top of the class with the other fields (`fields_first` of [fiber_lint](/tooling/lint)). Streams, values and methods all go through it.
+- **The provider** reads `Services` itself: directly in the state it gives to `super`, since a field is not ready there, and everywhere else through a private final field such as `final _network = Services.network;`, written at the top of the class with the other fields (`fields_first` of [fiber_lint](https://pub.dev/packages/fiber_lint)). Streams, values and methods all go through it.
 - **A subscription** ends with `.store(this)`, checked by [unstored_subscription](#unstored_subscription).
 
 A view creates its provider without arguments, `create: (_) => CounterProvider()`, and a test puts its fakes behind `Services` first: `Services.register<NetworkService>(service: FakeNetworkService())`, released by `addTearDown(Services.dispose)`.

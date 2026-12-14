@@ -39,8 +39,8 @@ import 'package:caleb_ci/src/github.dart';
 /// A missing report is not an error: the package may have no test.
 ///
 /// ```sh
-/// dart run bin/coverage_summary.dart --package observable \
-///   --lcov ../../packages/core/observable/coverage/lcov.info
+/// dart run bin/coverage_summary.dart --package analytika_foundation \
+///   --lcov ../../packages/shared/analytika/foundation/coverage/lcov.info
 /// ```
 void main(List<String> arguments) {
   final parser = ArgParser()

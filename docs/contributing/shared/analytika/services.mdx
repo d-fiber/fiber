@@ -32,7 +32,7 @@ analytika is three packages in `packages/shared/analytika`. This one manages the
 
 ## How it is stored
 
-The analytics are the module `analytika` of the shared encrypted database of [fiber_database](/data/database). The tables, their history and every SQL statement live in the foundation: this package reaches them only through `AnalytikaDaos` and never writes SQL itself. A change to a table is made there, with its build and its history.
+The analytics are the module `analytika` of the shared encrypted database of [fiber_database](https://pub.dev/packages/fiber_database). The tables, their history and every SQL statement live in the foundation: this package reaches them only through `AnalytikaDaos` and never writes SQL itself. A change to a table is made there, with its build and its history.
 
 Every table is named `analytika_*`. Deleting a session deletes its visits, interactions, events and replay, and the sections and scrolls of its visits. The settings, the days of use, the features and the first time of each event are kept apart, so the retention never deletes them.
 

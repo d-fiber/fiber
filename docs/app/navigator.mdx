@@ -328,7 +328,7 @@ void didPush(Route<Object?> route, Route<Object?>? previousRoute) {
 }
 ```
 
-You rarely write this yourself: the `runApp` of fiber_app adds `LogNavigatorObserver.new` and `AnalytikaNavigatorObserver.new`, so every router of a Fiber app tells [log](/data/log) and [analytika](/shared/analytika/app) which screen is shown. Create the router after the `runApp` of fiber_app, for example in the `State` of your app widget as above, so that it picks them up.
+You rarely write this yourself: the `runApp` of fiber_app adds `LogNavigatorObserver.new` and `AnalytikaNavigatorObserver.new`, so every router of a Fiber app tells [log](https://pub.dev/packages/fiber_log) and [analytika](/shared/analytika/app) which screen is shown. Create the router after the `runApp` of fiber_app, for example in the `State` of your app widget as above, so that it picks them up.
 
 ### Deep links and URLs
 

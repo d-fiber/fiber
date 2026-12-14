@@ -38,6 +38,10 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// `fiber_app`, `fiber_services` and the other packages of that folder, and
 /// that the lists of those packages written in Dart match the folder.
 ///
+/// The inner packages published on pub.dev, listed in [published], left the
+/// folder but are still reached through the umbrella packages only, so they
+/// count as inner packages too.
+///
 /// A package nested in the folder of an umbrella, such as the DevTools
 /// extension in `fiber/app/devtools`, ships with that umbrella and may
 /// declare them too. The example of the umbrella may not: it shows a
@@ -46,10 +50,10 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// project depends on.
 ///
 /// A project reaches the inner packages through the umbrella packages only.
-/// `fiber doctor` checks the pubspecs of a project and the
-/// `import_through_umbrella` rule its imports, each with its own copy of
-/// the list, since neither can read this repository: this check keeps the
-/// copies in step with the folder.
+/// `fiber doctor` checks the pubspecs of a project with its own copy of the
+/// list, since it cannot read this repository: this check keeps the copy in
+/// step with the inner packages. The `import_through_umbrella` rule of
+/// fiber_lint, published on its own, keeps a copy of its own.
 final class InnerPackagesCheck implements RepositoryCheck {
   /// The packages of the repository.
   final Workspace workspace;
@@ -57,6 +61,10 @@ final class InnerPackagesCheck implements RepositoryCheck {
   /// The Dart files that declare the list `fiberInnerPackages`, relative to
   /// the repository root. A file missing from the repository is skipped.
   final List<String> listFiles;
+
+  /// The inner packages published on pub.dev, which are no longer in
+  /// [folder].
+  final List<String> published;
 
   /// The folder of the inner packages.
   static const String folder = 'packages';
@@ -74,10 +82,16 @@ final class InnerPackagesCheck implements RepositoryCheck {
   /// A check of [workspace], whose lists are in [listFiles].
   const InnerPackagesCheck({
     required this.workspace,
-    this.listFiles = const <String>[
-      'fiber/cli/lib/src/project/layout/fiber_inner_packages.dart',
-      'packages/lint/lib/src/rules/imports/import_through_umbrella.dart',
+    this.published = const <String>[
+      'fiber_database',
+      'fiber_env',
+      'fiber_json',
+      'fiber_lint',
+      'fiber_log',
+      'fiber_observable',
+      'fiber_parity',
     ],
+    this.listFiles = const <String>['fiber/cli/lib/src/project/layout/fiber_inner_packages.dart'],
   });
 
   @override
@@ -88,6 +102,7 @@ final class InnerPackagesCheck implements RepositoryCheck {
     final inner = <String>{
       for (final package in workspace.packages)
         if (package.path.startsWith('$folder/')) package.name,
+      ...published,
     };
     final umbrellaPaths = <String>[
       for (final package in workspace.packages)
@@ -112,9 +127,9 @@ final class InnerPackagesCheck implements RepositoryCheck {
     }
     return <Finding>[
       for (final name in inner.difference(listed).toList()..sort())
-        Finding(path: path, message: '$listName misses $name, a package of $folder/.'),
+        Finding(path: path, message: '$listName misses $name, an inner package.'),
       for (final name in listed.difference(inner).toList()..sort())
-        Finding(path: path, message: '$listName holds $name, which is not a package of $folder/.'),
+        Finding(path: path, message: '$listName holds $name, which is not an inner package.'),
     ];
   }
 
@@ -132,8 +147,8 @@ final class InnerPackagesCheck implements RepositoryCheck {
           Finding(
             path: '$directory/pubspec.yaml',
             message:
-                '${dependency.section.key} declares ${dependency.name}, a '
-                'package of $folder/ that only fiber_app and fiber_services '
+                '${dependency.section.key} declares ${dependency.name}, an '
+                'inner package that only fiber_app and fiber_services '
                 'declare.',
           ),
     ];

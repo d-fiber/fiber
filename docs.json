@@ -22,11 +22,6 @@
       "href": "/services"
     },
     {
-      "id": "data",
-      "title": "Data",
-      "href": "/data"
-    },
-    {
       "id": "shared",
       "title": "Shared packages",
       "href": "/shared"
@@ -150,46 +145,6 @@
       ]
     },
     {
-      "group": "Storage",
-      "tab": "data",
-      "pages": [
-        {
-          "title": "database",
-          "href": "/data/database"
-        },
-        {
-          "title": "Database DevTools",
-          "href": "/data/database-devtools"
-        }
-      ]
-    },
-    {
-      "group": "Core",
-      "tab": "data",
-      "pages": [
-        {
-          "title": "env",
-          "href": "/data/env"
-        },
-        {
-          "title": "json",
-          "href": "/data/json"
-        },
-        {
-          "title": "log",
-          "href": "/data/log"
-        },
-        {
-          "title": "observable",
-          "href": "/data/observable"
-        },
-        {
-          "title": "parity",
-          "href": "/data/parity"
-        }
-      ]
-    },
-    {
       "group": "analytika",
       "tab": "shared",
       "pages": [
@@ -246,10 +201,6 @@
         {
           "title": "fiber_services_lints",
           "href": "/tooling/services-lints"
-        },
-        {
-          "title": "fiber_lint",
-          "href": "/tooling/lint"
         }
       ]
     },
@@ -322,24 +273,6 @@
       ]
     },
     {
-      "group": "Data",
-      "tab": "contributing",
-      "pages": [
-        {
-          "title": "database",
-          "href": "/contributing/data/database"
-        },
-        {
-          "title": "env",
-          "href": "/contributing/data/env"
-        },
-        {
-          "title": "observable",
-          "href": "/contributing/data/observable"
-        }
-      ]
-    },
-    {
       "group": "analytika",
       "tab": "contributing",
       "pages": [
@@ -390,16 +323,11 @@
         {
           "title": "fiber_services_lints",
           "href": "/contributing/tooling/services-lints"
-        },
-        {
-          "title": "fiber_lint",
-          "href": "/contributing/tooling/lint"
         }
       ]
     }
   ],
   "redirects": {
-    "/data": "/data/database",
     "/shared": "/shared/analytika/foundation",
     "/tooling": "/tooling/cli"
   }

@@ -126,7 +126,7 @@ Extra arguments, such as `--verbose`, are passed on to build_runner. The service
 - `lib/gen/jobs.g.dart`, the registry of your `@Job` tasks, when there is one;
 - `lib/gen/database/tables.g.dart` and `lib/gen/database/schema.g.dart` for your `@Table` models. Commit the schema file: it is the history of your tables;
 - the part of each file of `@Json` models, under `lib/gen/json/` in the same tree as `lib/`: `lib/models/task.dart` declares `part '../gen/json/models/task.g.dart';`;
-- the part of each file of `@Env` classes, under `lib/gen/env/`, with the values of their `.env` file as typed constants. See [env](/data/env).
+- the part of each file of `@Env` classes, under `lib/gen/env/`, with the values of their `.env` file as typed constants. See [env](https://pub.dev/packages/fiber_env).
 
 Export the generated file from the library of your services package, as [the example](https://github.com/d-fiber/fiber_flutter/blob/main/example/services/lib/services.dart) does, so the app imports `package:services/services.dart` alone.
 
@@ -163,7 +163,7 @@ A sandboxed app needs the `com.apple.security.network.client` entitlement in `ma
 
 ### Web
 
-Serve `sqlite3.wasm` next to the `index.html` of the app, in its `web/` folder: the database loads it when it opens. See [database](/data/database) for the limits of the database in a browser.
+Serve `sqlite3.wasm` next to the `index.html` of the app, in its `web/` folder: the database loads it when it opens. See [database](https://pub.dev/packages/fiber_database) for the limits of the database in a browser.
 
 ### Windows
 
@@ -202,7 +202,7 @@ final class AnalyticsServiceImpl extends ServiceImpl implements AnalyticsService
 }
 ```
 
-`FiberServices.initialize()` gives the analytics the device, so the call needs no argument; it takes `retentionDays`, `sessionTimeout` and the `sender` of `Analytika.share.send()`. To turn the analytics off, for the GDPR or any other reason, remove that line: nothing is recorded, and the app runs the same. See [log](/data/log) and [analytika_services](/shared/analytika/services).
+`FiberServices.initialize()` gives the analytics the device, so the call needs no argument; it takes `retentionDays`, `sessionTimeout` and the `sender` of `Analytika.share.send()`. To turn the analytics off, for the GDPR or any other reason, remove that line: nothing is recorded, and the app runs the same. See [log](https://pub.dev/packages/fiber_log) and [analytika_services](/shared/analytika/services).
 
 ## Reading the device
 
@@ -252,7 +252,7 @@ final id = await Jobs.enqueue(task: const UploadPhoto('42'));
 
 ## Storing data
 
-The re-exported [database](/data/database) gives typed tables from your `@Table` models, and [json](/data/json) the `fromJson` and `toJson` of your `@Json` models. `FiberServices.initialize()` opens the encrypted database before your services start. `NetworkMediaStore`, from [network_media_services](/shared/network-media/services), lists and deletes the media the app keeps from the network.
+The re-exported [database](https://pub.dev/packages/fiber_database) gives typed tables from your `@Table` models, and [json](https://pub.dev/packages/fiber_json) the `fromJson` and `toJson` of your `@Json` models. `FiberServices.initialize()` opens the encrypted database before your services start. `NetworkMediaStore`, from [network_media_services](/shared/network-media/services), lists and deletes the media the app keeps from the network.
 
 ## Starting and stopping
 
@@ -321,14 +321,14 @@ addTearDown(Services.dispose);
 
 | Package | What a service uses from it |
 | --- | --- |
-| [log](/data/log) | `Log`, `LogTag`, `LogWriter`, `LogOptions` |
-| [database](/data/database) | `Database`, `DatabaseModule`, the typed tables (`@Table`, `TableClient`...), and the `sqlite3` types `CommonDatabase`, `ResultSet`, `SqliteException` |
-| [json](/data/json) | `@Json`, `JsonException` |
-| [env](/data/env) | `@Env`, `@EnvKey` |
+| [log](https://pub.dev/packages/fiber_log) | `Log`, `LogTag`, `LogWriter`, `LogOptions` |
+| [database](https://pub.dev/packages/fiber_database) | `Database`, `DatabaseModule`, the typed tables (`@Table`, `TableClient`...), and the `sqlite3` types `CommonDatabase`, `ResultSet`, `SqliteException` |
+| [json](https://pub.dev/packages/fiber_json) | `@Json`, `JsonException` |
+| [env](https://pub.dev/packages/fiber_env) | `@Env`, `@EnvKey` |
 | [analytika_services](/shared/analytika/services) | `Analytika`, `AnalytikaEvent`, `AnalytikaOptions`, `AnalytikaSender` |
 | [network_media_services](/shared/network-media/services) | `NetworkMediaStore`, `StoredMedia`, `MediaUsage`, `MediaKind` |
-| [observable](/data/observable) | `Observable`, `ObservableBoolean`, `ObservableInt`, `ObservableObject` and their `OrNull` variants, `ObservableDerived`, `ObservableList`, `ObservableMap`, `ObservableSet` |
-| [parity](/data/parity) | `Parity`, `ParityProps`, `ParityIgnore`, `DeepEquality` |
+| [observable](https://pub.dev/packages/fiber_observable) | `Observable`, `ObservableBoolean`, `ObservableInt`, `ObservableObject` and their `OrNull` variants, `ObservableDerived`, `ObservableList`, `ObservableMap`, `ObservableSet` |
+| [parity](https://pub.dev/packages/fiber_parity) | `Parity`, `ParityProps`, `ParityIgnore`, `DeepEquality` |
 
 A file can import it together with `package:fiber_app/fiber_app.dart`: the types both export, such as `Observable`, are the same. The `Row` type of `sqlite3` is left out, since it would clash with the `Row` widget; read the rows of a `ResultSet` as `for (final row in result)`. Money and measures are app packages: a service keeps an amount in plain values, such as minor units and a currency code.
 

@@ -8,7 +8,7 @@ the maintainer, and only the maintainer merges.
 1. Start from an up-to-date `main`, on a short branch named after the change:
    `feat/json-unions`, `fix/daemon-probe`, `ci/protected-main`.
 2. Commit with [Conventional Commits](https://www.conventionalcommits.org/):
-   `feat: add unions to fiber_json`, `fix(daemon): bound the wait of revalidate`.
+   `feat: add a table option to fiber_database`, `fix(daemon): bound the wait of revalidate`.
 3. Keep the branch up to date with `git rebase origin/main`, never with a merge, and
    push it with `git push --force-with-lease`.
 4. Open a pull request against `main` and fill in the template.
@@ -58,7 +58,7 @@ matches the CI:
 
 ```sh
 dart run tool/ci/bin/check_all.dart
-cd packages/core/parity && dart analyze --fatal-infos . && dart test
+cd fiber/services/lints && dart analyze --fatal-infos . && dart test
 ```
 
 `tool/ci/bin/analyze_packages.dart` analyzes every package and every example as the CI

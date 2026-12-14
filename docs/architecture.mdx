@@ -16,9 +16,6 @@ fiber/                     what a project declares
     lints/                 fiber_services_lints, the analyzer plugin of the services side
   cli/                     fiber_cli, the fiber command
 packages/                  the packages fiber_app and fiber_services are made of
-  core/                    env, json, log, observable and parity
-  database/                fiber_database, with its DevTools extension
-  lint/                    fiber_lint, the default lint rules of Fiber projects
   shared/                  the data features both sides use, three packages each
     analytika/
     network_media/
@@ -32,25 +29,25 @@ tool/ci/                   the Dart scripts the CI runs
 
 The folders say nothing of the side that uses a package: the umbrellas do, by what they export. A DevTools extension or an analyzer plugin is a package of its own, nested in the package that ships it.
 
-Packages depend on each other through `path:`, so a change is seen everywhere at once. The example does too, so the CI always tests it against the code of the same commit.
+Packages depend on each other through `path:`, so a change is seen everywhere at once. The example does too, so the CI always tests it against the code of the same commit. The packages published on their own, [fiber_database](https://pub.dev/packages/fiber_database), [fiber_log](https://pub.dev/packages/fiber_log), [fiber_env](https://pub.dev/packages/fiber_env), [fiber_json](https://pub.dev/packages/fiber_json), [fiber_observable](https://pub.dev/packages/fiber_observable) and [fiber_parity](https://pub.dev/packages/fiber_parity), come from pub.dev.
 
 ## Only the umbrellas are declared
 
-A project, and the example, declares `fiber_app` and `fiber_services`, never a package of `packages/`. The umbrellas bring them at the version they were tested with and export what each side may use. `check_inner_packages.dart` fails when a pubspec outside `packages/` and the umbrellas declares one.
+A project, and the example, declares `fiber_app` and `fiber_services`, never a package of `packages/` nor one of the packages published on their own. The umbrellas bring them at the version they were tested with and export what each side may use. `check_inner_packages.dart` fails when a pubspec outside `packages/` and the umbrellas declares one.
 
 `fiber_app`, `fiber_services` and `fiber_cli` always share one version, since `fiber create` writes projects on the tag of its own version. `check_shared_version.dart` fails when they differ.
 
 ## The app side writes, the services side owns the data
 
-`fiber_app` holds the screens, the providers, and the kits only the app needs: format, money and measure. A service keeps an amount or a measure in plain values, which the app turns into `Money` or a measure. `check_services_app.dart` fails when `fiber_services`, the services of the example or a package of `core/`, `database/` or `shared/` declares `fiber_app`.
+`fiber_app` holds the screens, the providers, and the kits only the app needs: format, money and measure. A service keeps an amount or a measure in plain values, which the app turns into `Money` or a measure. `check_services_app.dart` fails when `fiber_services`, the services of the example or a package of `shared/` declares `fiber_app`.
 
 The `@Json` models live in the services of a project, so `fiber_app` and the packages nested in it never declare `fiber_json`. `check_layers.dart` checks it.
 
 ## No dependency cycles
 
-A package may depend on a package of any other folder, as long as no dependency loops back. `fiber_log`, in `core/`, builds on `fiber_observable`, `fiber_parity` and `fiber_database`, so none of those can ever depend on it.
+A package may depend on a package of any other folder, as long as no dependency loops back. `fiber_analytika_services`, in `shared/`, builds on `fiber_analytika_foundation`, so the foundation can never depend on it.
 
-The one arrow the CI checks: `check_layers.dart` fails when a package of `core/`, `database/` or `shared/` declares `fiber_services`. The other cycles are refused by pub itself.
+The one arrow the CI checks: `check_layers.dart` fails when a package of `shared/` declares `fiber_services`. The other cycles are refused by pub itself.
 
 ## Shared packages: foundation, app, services
 
@@ -66,7 +63,7 @@ A data feature that the app records and the services manage lives in `packages/s
 
 ## Native code
 
-The device is read by the native code of `fiber_services`, the one Flutter plugin of the repository. A service reads it through the `daemon` getter of `ServiceImpl`. log, analytika and the jobs declare what they need of the device in an interface of their own, which `fiber_services` fills at `FiberServices.initialize()`, so nothing in `core/` or `database/` points back up to the services. `check_native_plugins.dart` fails when another package declares native code.
+The device is read by the native code of `fiber_services`, the one Flutter plugin of the repository. A service reads it through the `daemon` getter of `ServiceImpl`. log, analytika and the jobs declare what they need of the device in an interface of their own, which `fiber_services` fills at `FiberServices.initialize()`, so nothing in `shared/` points back up to the services. `check_native_plugins.dart` fails when another package declares native code.
 
 ## Sources kept by family
 

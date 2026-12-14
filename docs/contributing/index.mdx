@@ -17,7 +17,7 @@ The packages depend on each other through `path:`, so a change is seen everywher
 
 ```sh
 dart run tool/ci/bin/check_all.dart
-cd packages/core/parity && dart analyze --fatal-infos . && dart test
+cd fiber/services/lints && dart analyze --fatal-infos . && dart test
 ```
 
 `check_all.dart` runs every `tool/ci/bin/check_*.dart` script: the license header, no comments in YAML and JSON files nor in the native files of the plugins and of the example apps (their platform folders and `.gitignore`; the files that Xcode and the Flutter tool write again, such as `project.pbxproj`, `GeneratedPluginRegistrant` and the `ephemeral` folders, are left out), no records, versions that match their CHANGELOG, the rules of [Architecture](/architecture) and this site.
@@ -47,9 +47,6 @@ To preview the site with Node.js installed, run `npx @docs.page/cli preview` fro
 | `fiber_app` | [fiber_app internals](/contributing/app/fiber-app) |
 | `fiber_provider_devtools` | [fiber_provider_devtools internals](/contributing/app/devtools) |
 | `fiber_services` | [fiber_services internals](/contributing/services/fiber-services) |
-| `fiber_database` | [fiber_database internals](/contributing/data/database) |
-| `fiber_env` | [fiber_env internals](/contributing/data/env) |
-| `fiber_observable` | [fiber_observable internals](/contributing/data/observable) |
 | `fiber_analytika_foundation` | [fiber_analytika_foundation internals](/contributing/shared/analytika/foundation) |
 | `fiber_analytika_app` | [fiber_analytika_app internals](/contributing/shared/analytika/app) |
 | `fiber_analytika_services` | [fiber_analytika_services internals](/contributing/shared/analytika/services) |
@@ -59,4 +56,3 @@ To preview the site with Node.js installed, run `npx @docs.page/cli preview` fro
 | `fiber_cli` | [fiber_cli internals](/contributing/tooling/cli) |
 | `fiber_app_lints` | [fiber_app_lints internals](/contributing/tooling/app-lints) |
 | `fiber_services_lints` | [fiber_services_lints internals](/contributing/tooling/services-lints) |
-| `fiber_lint` | [fiber_lint internals](/contributing/tooling/lint) |

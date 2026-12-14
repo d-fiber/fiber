@@ -208,7 +208,7 @@ To write one text in another language than the app's, use `Format.languageOf(Lan
 
 ## Writing logs
 
-A provider writes logs with its `log` getter, and nothing else in the app can. It writes only typed messages: each event is declared once in a `@LogMessages` group of the provider file, with its severity, its text, its values and its tag, `fiber build` writes its part, and `log.` offers the groups alone, `log.cart`, with no `info`, `error` or free text. See [log messages](/data/log#log-messages).
+A provider writes logs with its `log` getter, and nothing else in the app can. It writes only typed messages: each event is declared once in a `@LogMessages` group of the provider file, with its severity, its text, its values and its tag, `fiber build` writes its part, and `log.` offers the groups alone, `log.cart`, with no `info`, `error` or free text. See [log messages](https://pub.dev/packages/fiber_log).
 
 ```dart
 part '../../../gen/log/cart/cart_provider.g.dart';
@@ -242,7 +242,7 @@ The part of `lib/src/features/cart/cart_provider.dart` is `lib/gen/log/cart/cart
 
 ## Reading a .env file
 
-An `@Env` class reads the configuration of the app, such as the URL of its server, from a `.env` file at build time, and `fiber build` writes each value as a typed constant: `static const String apiUrl = _$Configuration.apiUrl;`. The values end up in the app in clear, so keep secrets out of it. See [env](/data/env).
+An `@Env` class reads the configuration of the app, such as the URL of its server, from a `.env` file at build time, and `fiber build` writes each value as a typed constant: `static const String apiUrl = _$Configuration.apiUrl;`. The values end up in the app in clear, so keep secrets out of it. See [env](https://pub.dev/packages/fiber_env).
 
 ## Recording the analytics
 

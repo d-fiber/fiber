@@ -90,8 +90,8 @@ enum DependencySource {
 ///
 /// ```dart
 /// final pubspec = Pubspec.parse(
-///   directory: 'packages/core/log',
-///   source: repository.read('packages/core/log/pubspec.yaml'),
+///   directory: 'packages/shared/analytika/foundation',
+///   source: repository.read('packages/shared/analytika/foundation/pubspec.yaml'),
 /// );
 /// pubspec.isFlutterUsed; // true
 /// ```

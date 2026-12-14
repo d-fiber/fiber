@@ -22,14 +22,6 @@ The documentation is at [docs.page/d-fiber/fiber_flutter](https://docs.page/d-fi
 | [fiber_services](https://docs.page/d-fiber/fiber_flutter/services) | [fiber/services](fiber/services) | The services side: `@Service` classes, the device, the jobs, the preferences and the test bed |
 | [fiber_services_lints](https://docs.page/d-fiber/fiber_flutter/tooling/services-lints) | [fiber/services/lints](fiber/services/lints) | The analyzer plugin of the services side, turned on by `package:fiber_services/lints.yaml` |
 | [fiber_cli](https://docs.page/d-fiber/fiber_flutter/tooling/cli) | [fiber/cli](fiber/cli) | The `fiber` command: creates a project and runs its commands from any folder |
-| [fiber_env](https://docs.page/d-fiber/fiber_flutter/data/env) | [packages/core/env](packages/core/env) | `@Env` classes whose fields are typed constants read from a `.env` file at build time |
-| [fiber_json](https://docs.page/d-fiber/fiber_flutter/data/json) | [packages/core/json](packages/core/json) | `@Json` models with a generated `fromJson` and `toJson` |
-| [fiber_log](https://docs.page/d-fiber/fiber_flutter/data/log) | [packages/core/log](packages/core/log) | Encrypted logs, one run per launch, exported as JSON |
-| [fiber_observable](https://docs.page/d-fiber/fiber_flutter/data/observable) | [packages/core/observable](packages/core/observable) | Values you read now and follow after |
-| [fiber_parity](https://docs.page/d-fiber/fiber_flutter/data/parity) | [packages/core/parity](packages/core/parity) | Value equality from a list of `props`, without code generation |
-| [fiber_database](https://docs.page/d-fiber/fiber_flutter/data/database) | [packages/database](packages/database) | One encrypted SQLite database shared by the packages that store data |
-| [fiber_database_devtools](https://docs.page/d-fiber/fiber_flutter/data/database-devtools) | [packages/database/devtools](packages/database/devtools) | The DevTools tab of the database, shipped inside `fiber_database` |
-| [fiber_lint](https://docs.page/d-fiber/fiber_flutter/tooling/lint) | [packages/lint](packages/lint) | The default lint rules of Fiber projects |
 | [fiber_analytika_foundation](https://docs.page/d-fiber/fiber_flutter/shared/analytika/foundation) | [packages/shared/analytika/foundation](packages/shared/analytika/foundation) | The tables of the analytics, shared by both sides |
 | [fiber_analytika_app](https://docs.page/d-fiber/fiber_flutter/shared/analytika/app) | [packages/shared/analytika/app](packages/shared/analytika/app) | `AnalytikaApp`, which records the taps, scrolls and screens, exported by `fiber_app` |
 | [fiber_analytika_services](https://docs.page/d-fiber/fiber_flutter/shared/analytika/services) | [packages/shared/analytika/services](packages/shared/analytika/services) | `Analytika`, started by a service: sessions, custom events, reads and deletions, exported by `fiber_services` |
