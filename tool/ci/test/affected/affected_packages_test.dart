@@ -28,8 +28,10 @@
 // in legal action.
 
 import 'package:caleb_ci/src/affected/affected_packages.dart';
+import 'package:caleb_ci/src/workspace/workspace.dart';
 import 'package:test/test.dart';
 
+import '../support/fixture_repository.dart';
 import '../support/sample_workspace.dart';
 
 void main() {
@@ -83,6 +85,29 @@ void main() {
 
     // Assert
     expect(affected.packages, isEmpty);
+  });
+
+  test('a change in the lock of a pub workspace tests its members and their dependents', () {
+    // Arrange
+    final repository = FixtureRepository.create(<String, String>{
+      'fiber/forge/pubspec.yaml': 'name: forge_workspace\nworkspace:\n  - sdk\n  - sdk/server\n',
+      'fiber/forge/sdk/pubspec.yaml': pubspec(name: 'sdk'),
+      'fiber/forge/sdk/server/pubspec.yaml': pubspec(name: 'server', paths: <String, String>{'sdk': '..'}),
+      'fiber/cli/pubspec.yaml': pubspec(name: 'cli', paths: <String, String>{'server': '../forge/sdk/server'}),
+      'packages/lonely/pubspec.yaml': pubspec(name: 'lonely'),
+    }).repository;
+    final detector = AffectedDetector(Workspace.load(repository: repository));
+
+    // Act
+    final affected = detector.detect(<String>['fiber/forge/pubspec.lock']);
+
+    // Assert
+    final reasons = <String, AffectedReason>{for (final item in affected.packages) item.package.name: item.reason};
+    expect(reasons, <String, AffectedReason>{
+      'cli': AffectedReason.dependency,
+      'sdk': AffectedReason.changed,
+      'server': AffectedReason.changed,
+    });
   });
 
   for (final trigger in <String>[

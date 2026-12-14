@@ -119,6 +119,10 @@ final class Pubspec {
   /// the tests of the package then download.
   final bool isSqlite3mcUsed;
 
+  /// The directories of the members of the pub workspace this pubspec is
+  /// the root of, relative to the repository root, empty for a package.
+  final List<String> workspaceMembers;
+
   /// A pubspec with the given fields, built by [Pubspec.parse] or by a test.
   const Pubspec({
     required this.directory,
@@ -128,6 +132,7 @@ final class Pubspec {
     required this.dependencies,
     required this.pluginPlatforms,
     required this.isSqlite3mcUsed,
+    this.workspaceMembers = const <String>[],
   });
 
   /// The pubspec in [source], found in [directory] (relative to the repository
@@ -157,6 +162,7 @@ final class Pubspec {
       ],
       pluginPlatforms: _pluginPlatforms(document),
       isSqlite3mcUsed: _usesSqlite3mc(document),
+      workspaceMembers: _workspaceMembers(directory: directory, node: document['workspace']),
     );
   }
 
@@ -164,6 +170,10 @@ final class Pubspec {
   bool get isFlutterUsed => dependencies.any(
     (dependency) => dependency.source == DependencySource.sdk && dependency.section != DependencySection.overrides,
   );
+
+  /// Whether this pubspec is the root of a pub workspace, whose members
+  /// resolve together into the one `pubspec.lock` of its folder.
+  bool get isWorkspaceRoot => workspaceMembers.isNotEmpty;
 
   /// Whether this package is a Flutter plugin with native code.
   bool get isPlugin => pluginPlatforms.isNotEmpty;
@@ -203,6 +213,11 @@ final class Pubspec {
       }
     }
     return result;
+  }
+
+  static List<String> _workspaceMembers({required String directory, required Object? node}) {
+    if (node is! YamlList) return const <String>[];
+    return <String>[for (final member in node) p.posix.normalize(p.posix.join(directory, member.toString()))];
   }
 
   static List<String> _pluginPlatforms(YamlMap document) {

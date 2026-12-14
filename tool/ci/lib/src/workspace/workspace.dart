@@ -66,6 +66,11 @@ final class Package {
 /// package of its own: a change in the example tests the package, and a path
 /// dependency of the example counts as a dependency of the package.
 ///
+/// The root of a pub workspace, a `pubspec.yaml` that lists its members
+/// under `workspace:`, such as `fiber/forge`, is not a package: it holds no
+/// code, only the `pubspec.lock` its members share. A change to one of its
+/// files tests every member.
+///
 /// ```dart
 /// final workspace = Workspace.load(Repository.locate());
 /// workspace.dependentsOf(<Package>{workspace.named('fiber_observable')!});
@@ -75,9 +80,16 @@ final class Workspace {
   /// Every package, sorted by path.
   final List<Package> packages;
 
-  /// A workspace of [packages], sorted by path.
-  Workspace(List<Package> packages)
-    : packages = List<Package>.unmodifiable(packages.toList()..sort((a, b) => a.path.compareTo(b.path)));
+  /// The roots of the pub workspaces, sorted by path.
+  final List<Pubspec> workspaceRoots;
+
+  /// A workspace of [packages] and of the pub workspaces [workspaceRoots],
+  /// each sorted by path.
+  Workspace(List<Package> packages, {List<Pubspec> workspaceRoots = const <Pubspec>[]})
+    : packages = List<Package>.unmodifiable(packages.toList()..sort((a, b) => a.path.compareTo(b.path))),
+      workspaceRoots = List<Pubspec>.unmodifiable(
+        workspaceRoots.toList()..sort((a, b) => a.directory.compareTo(b.directory)),
+      );
 
   /// The workspace of [repository], read from every `pubspec.yaml` it holds.
   ///
@@ -102,13 +114,17 @@ final class Workspace {
         directory: Pubspec.parse(directory: directory, source: repository.read('$directory/pubspec.yaml')),
     };
     final packages = <Package>[];
+    final workspaceRoots = <Pubspec>[];
     for (final directory in pubspecs.keys) {
+      final pubspec = pubspecs[directory]!;
       final isExample = p.posix.basename(directory) == 'example' && pubspecs.containsKey(p.posix.dirname(directory));
-      if (!isExample) {
-        packages.add(Package(pubspec: pubspecs[directory]!, example: pubspecs['$directory/example']));
+      if (pubspec.isWorkspaceRoot) {
+        workspaceRoots.add(pubspec);
+      } else if (!isExample) {
+        packages.add(Package(pubspec: pubspec, example: pubspecs['$directory/example']));
       }
     }
-    return Workspace(packages);
+    return Workspace(packages, workspaceRoots: workspaceRoots);
   }
 
   /// The package named [name], or null when there is none.
@@ -131,6 +147,19 @@ final class Workspace {
       }
     }
     return owner;
+  }
+
+  /// The members of the pub workspace whose root folder directly holds
+  /// [file], such as its `pubspec.yaml` or `pubspec.lock`, or an empty list
+  /// for a file of no workspace root.
+  List<Package> workspaceMembersOf(String file) {
+    final directory = p.posix.dirname(file);
+    return <Package>[
+      for (final root in workspaceRoots)
+        if (root.directory == directory)
+          for (final package in packages)
+            if (root.workspaceMembers.contains(package.path)) package,
+    ];
   }
 
   /// The packages that [package] depends on through `path:`.

@@ -95,8 +95,9 @@ final class AffectedPackages {
 /// `observable` can break `analytika`, `fiber_services` or `fiber_app`. A
 /// change in [globalTriggers] (the CI itself, or the lint rules every package
 /// includes) tests everything. A change limited to the documentation of a package
-/// tests only that package. A file outside every package, like the root
-/// README, tests nothing.
+/// tests only that package. A file of the root of a pub workspace, such as
+/// `fiber/forge/pubspec.lock`, tests every member of that workspace. Any
+/// other file outside every package, like the root README, tests nothing.
 ///
 /// ```dart
 /// final detector = AffectedDetector(workspace);
@@ -130,7 +131,10 @@ final class AffectedDetector {
     final documented = <Package>{};
     for (final file in changedFiles) {
       final owner = workspace.ownerOf(file);
-      if (owner == null) continue;
+      if (owner == null) {
+        if (!_isDocumentation(file)) changed.addAll(workspace.workspaceMembersOf(file));
+        continue;
+      }
       if (_isDocumentation(file)) {
         documented.add(owner);
       } else {

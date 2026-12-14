@@ -105,4 +105,26 @@ void main() {
     expect(owner.example!.name, 'app_devtools_example');
     expect(dependents.keys.map((package) => package.name), <String>['app_devtools']);
   });
+
+  test('the root of a pub workspace is not a package and its files belong to its members', () {
+    // Arrange
+    final repository = FixtureRepository.create(<String, String>{
+      'fiber/forge/pubspec.yaml': 'name: forge_workspace\nworkspace:\n  - sdk\n  - sdk/server\n',
+      'fiber/forge/sdk/pubspec.yaml': pubspec(name: 'sdk'),
+      'fiber/forge/sdk/server/pubspec.yaml': pubspec(name: 'server', paths: <String, String>{'sdk': '..'}),
+      'fiber/cli/pubspec.yaml': pubspec(name: 'cli', paths: <String, String>{'server': '../forge/sdk/server'}),
+    }).repository;
+    final workspace = Workspace.load(repository: repository);
+
+    // Act
+    final names = workspace.packages.map((package) => package.name);
+    final members = workspace.workspaceMembersOf('fiber/forge/pubspec.lock');
+    final none = workspace.workspaceMembersOf('fiber/forge/sdk/README.md');
+
+    // Assert
+    expect(names, <String>['cli', 'sdk', 'server']);
+    expect(workspace.workspaceRoots.single.workspaceMembers, <String>['fiber/forge/sdk', 'fiber/forge/sdk/server']);
+    expect(members.map((package) => package.name), <String>['sdk', 'server']);
+    expect(none, isEmpty);
+  });
 }

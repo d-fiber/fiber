@@ -13,7 +13,7 @@ Every change reaches `main` through a pull request, on a short branch named afte
 
 ## Checking a change
 
-The packages depend on each other through `path:`, so a change is seen everywhere at once. Fetch the dependencies in the package you work on, with `flutter pub get` or `dart pub get`, then run its checks and the checks of the repository from the root:
+The packages depend on each other through `path:`, so a change is seen everywhere at once. Fetch the dependencies in the package you work on, with `flutter pub get` or `dart pub get`; the packages of fiber forge share one workspace, fetched once in `fiber/forge` ([One workspace](/forge/extending-forge#one-workspace)). Then run its checks and the checks of the repository from the root:
 
 ```sh
 dart run tool/ci/bin/check_all.dart

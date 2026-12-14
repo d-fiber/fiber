@@ -25,7 +25,9 @@ pull request from it.
 
 The packages depend on each other through `path:`, and so does the example, so a change
 is seen everywhere at once. Fetch the dependencies in the package you work on, with
-`flutter pub get` or `dart pub get`, then run its checks.
+`flutter pub get` or `dart pub get`, then run its checks. The packages of fiber forge
+share one pub workspace: one `flutter pub get` in `fiber/forge` fetches the four of them
+into the one `fiber/forge/pubspec.lock` ([One workspace](https://docs.page/d-fiber/fiber_flutter/forge/extending-forge#one-workspace)).
 
 `tool/ci/bin/check_all.dart` runs every `tool/ci/bin/check_*.dart` script: the license
 header, no comments in YAML and JSON files nor in the native files of the plugins and
