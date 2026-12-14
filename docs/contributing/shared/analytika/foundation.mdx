@@ -1,9 +1,9 @@
 ---
-title: "fiber_analytika_foundation internals"
-description: "For the people who change fiber_analytika_foundation: the words the code uses, how the tables are built, and where each part lives."
+title: "fiber_analytika internals"
+description: "For the people who change fiber_analytika: the words the code uses, how the tables are built, and where each part lives."
 ---
 
-For the people who change fiber_analytika_foundation: the words the code uses, how the tables are built, and where each part lives. The page [fiber_analytika_foundation](/shared/analytika/foundation) is for the people who use it.
+For the people who change fiber_analytika: the words the code uses, how the tables are built, and where each part lives. The page [fiber_analytika](/shared/analytika/foundation) is for the people who use it.
 
 ## Words
 
@@ -21,7 +21,7 @@ For the people who change fiber_analytika_foundation: the words the code uses, h
 
 ## Why three packages
 
-analytika is three packages in `packages/shared/analytika`. [fiber_analytika_app](/shared/analytika/app) runs in the app: it captures what the user does on the screens and writes the visits it makes up. [fiber_analytika_services](/shared/analytika/services) runs in the services: it starts the sessions, records the custom events, and reads, sends and deletes everything. Both need the same tables, and the visits of the app belong to the sessions of the services, yet neither may depend on the other: the app only writes, the services manage.
+analytika is three packages in `packages/shared/analytika`. [fiber_app_analytika](/shared/analytika/app) runs in the app: it captures what the user does on the screens and writes the visits it makes up. [fiber_services_analytika](/shared/analytika/services) runs in the services: it starts the sessions, records the custom events, and reads, sends and deletes everything. Both need the same tables, and the visits of the app belong to the sessions of the services, yet neither may depend on the other: the app only writes, the services manage.
 
 This package is what they share, and nothing more: the tables and their history, the values both sides name, and the link between a session and the screens. `dart run bin/check_shared_packages.dart`, from `tool/ci`, checks that this package depends on neither side and that the `lib/` of the app imports only `recording.dart`.
 
@@ -59,7 +59,7 @@ A tap, the counters of the visit on top, a heatmap cell and a feature use are wr
 
 ```
 lib/
-  analytika_foundation.dart    the library of the services and of the tests
+  fiber_analytika.dart         the library of the services and of the tests
   recording.dart               the library of the app: writes only
   gen/database/
     tables.g.dart              the generated tables, never edited

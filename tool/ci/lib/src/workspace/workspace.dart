@@ -73,7 +73,7 @@ final class Package {
 ///
 /// ```dart
 /// final workspace = Workspace.load(Repository.locate());
-/// workspace.dependentsOf(<Package>{workspace.named('fiber_analytika_foundation')!});
+/// workspace.dependentsOf(<Package>{workspace.named('fiber_analytika')!});
 /// // analytika, fiber_services, fiber_app...
 /// ```
 final class Workspace {

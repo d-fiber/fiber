@@ -1,9 +1,9 @@
 ---
-title: "fiber_network_media_foundation internals"
-description: "For the people who change fiber_network_media_foundation: the words the code uses, why one table holds every kind, where the data lives and how the eviction stays safe."
+title: "fiber_network_media internals"
+description: "For the people who change fiber_network_media: the words the code uses, why one table holds every kind, where the data lives and how the eviction stays safe."
 ---
 
-For the people who change fiber_network_media_foundation: the words the code uses, why one table holds every kind, where the data lives and how the eviction stays safe. The page [fiber_network_media_foundation](/shared/network-media/foundation) is for the people who use it.
+For the people who change fiber_network_media: the words the code uses, why one table holds every kind, where the data lives and how the eviction stays safe. The page [fiber_network_media](/shared/network-media/foundation) is for the people who use it.
 
 ## Words
 
@@ -22,9 +22,9 @@ For the people who change fiber_network_media_foundation: the words the code use
 
 | Package | Side | What it does |
 | --- | --- | --- |
-| `fiber_network_media_foundation` | both | The table of media, the files, the eviction, the folder of each kind, the signal of what the services removed. |
-| [fiber_network_media_app](/shared/network-media/app) | app | The images of URLs, from the download to the widget, and the budget kept while they are stored. |
-| [fiber_network_media_services](/shared/network-media/services) | services | What is stored and the room it takes, and the deletions on demand. |
+| `fiber_network_media` | both | The table of media, the files, the eviction, the folder of each kind, the signal of what the services removed. |
+| [fiber_app_network_media](/shared/network-media/app) | app | The images of URLs, from the download to the widget, and the budget kept while they are stored. |
+| [fiber_services_network_media](/shared/network-media/services) | services | What is stored and the room it takes, and the deletions on demand. |
 
 The app records and the services manage, and both read and write the same table and the same folders through this package. The image cache of the app is the one exception to the app that only writes: it reads, updates and deletes its own entries and files, the housekeeping of a cache, through `lib/caching.dart`, while what the services measure and announce stays out of it. The migrations run when the table opens, whichever side opens it. It depends on `fiber_database` alone among the packages of Fiber, and never on the two others, which never depend on each other.
 
@@ -68,4 +68,4 @@ lib/src/kind/       MediaKind, from a MIME type or an extension
 lib/src/storage/    MediaStore, MediaFiles, MediaStorageException
 ```
 
-`lib/files.dart` exports `MediaFiles` alone, because it imports `dart:io`; `lib/caching.dart` exports what a cache of the app may use, without `MediaEntries`, `MediaUsage` and `NetworkMediaChanges`; `lib/network_media_foundation.dart` exports everything but the files, for the services. `MediaEntries` implements `MediaCacheEntries`, and `MediaEviction` takes a `MediaCacheEntries`, so the services and the examples hand it their `MediaEntries` as they are.
+`lib/files.dart` exports `MediaFiles` alone, because it imports `dart:io`; `lib/caching.dart` exports what a cache of the app may use, without `MediaEntries`, `MediaUsage` and `NetworkMediaChanges`; `lib/fiber_network_media.dart` exports everything but the files, for the services. `MediaEntries` implements `MediaCacheEntries`, and `MediaEviction` takes a `MediaCacheEntries`, so the services and the examples hand it their `MediaEntries` as they are.

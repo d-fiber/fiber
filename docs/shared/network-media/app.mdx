@@ -5,12 +5,12 @@ description: "Images of URLs for a Flutter app, downloaded once, kept on the dev
 
 Images of URLs for a Flutter app, downloaded once, kept on the device for a time you choose and under a budget, and drawn with their blurhash by `NetworkImageView`.
 
-The first time a URL is shown, the image downloads and fades in; every time after, its blurhash is drawn in the first frame and the image right after, even after a restart of the app. The package keeps images only, and its files are not encrypted, so keep the images only the user may see in a store of your own. Listing and clearing what is kept, for a settings screen, belongs to the services, with `fiber_network_media_services`. In a Fiber project you never add this package: `fiber_app` exports it whole and its `runApp` starts the cache.
+The first time a URL is shown, the image downloads and fades in; every time after, its blurhash is drawn in the first frame and the image right after, even after a restart of the app. The package keeps images only, and its files are not encrypted, so keep the images only the user may see in a store of your own. Listing and clearing what is kept, for a settings screen, belongs to the services, with `fiber_services_network_media`. In a Fiber project you never add this package: `fiber_app` exports it whole and its `runApp` starts the cache.
 
 ## Usage
 
 ```dart
-import 'package:fiber_network_media_app/network_media_app.dart';
+import 'package:fiber_app_network_media/fiber_app_network_media.dart';
 import 'package:flutter/material.dart';
 
 final Uri owl = Uri.parse(
@@ -226,7 +226,7 @@ A failed image is never stored, so the next request tries again. The cache never
 
 ## Testing
 
-`startNetworkImageCacheForTest`, from `package:fiber_network_media_app/testing.dart` (`package:fiber_app/testing.dart` in a Fiber app), starts the cache on a client and a folder of your test, with a database in memory:
+`startNetworkImageCacheForTest`, from `package:fiber_app_network_media/testing.dart` (`package:fiber_app/testing.dart` in a Fiber app), starts the cache on a client and a folder of your test, with a database in memory:
 
 ```dart
 setUp(() => startNetworkImageCacheForTest(

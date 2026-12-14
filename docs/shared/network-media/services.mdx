@@ -5,12 +5,12 @@ description: "A store that lists, counts and deletes the media the app keeps fro
 
 A store that lists, counts and deletes the media the app keeps from the network, kind by kind, for a storage screen or a cleanup job of the services.
 
-The app stores its images by itself, with `fiber_network_media_app`, and keeps them under its own budget; this package gives the services the rest: how much room each kind takes, which media are kept, and the deletions on demand. It reads the same table and the same folders as the app, so what it deletes is gone for the app too, and it draws nothing. In a Fiber project you never add it: `fiber_services` exports `NetworkMediaStore`, `StoredMedia`, `MediaKind` and `MediaUsage`, and a screen reaches them through a service, never by importing the package.
+The app stores its images by itself, with `fiber_app_network_media`, and keeps them under its own budget; this package gives the services the rest: how much room each kind takes, which media are kept, and the deletions on demand. It reads the same table and the same folders as the app, so what it deletes is gone for the app too, and it draws nothing. In a Fiber project you never add it: `fiber_services` exports `NetworkMediaStore`, `StoredMedia`, `MediaKind` and `MediaUsage`, and a screen reaches them through a service, never by importing the package.
 
 ## Usage
 
 ```dart
-import 'package:fiber_network_media_services/network_media_services.dart';
+import 'package:fiber_services_network_media/fiber_services_network_media.dart';
 
 Future<void> main() async {
   final store = await NetworkMediaStore.open();
@@ -82,14 +82,14 @@ final class TrimMedia extends JobTask {
 
 ## Testing
 
-`NetworkMediaStore.of` opens a store on the entries and the files a test gives, such as a database in memory and a temporary folder per kind, built with [fiber_network_media_foundation](/shared/network-media/foundation):
+`NetworkMediaStore.of` opens a store on the entries and the files a test gives, such as a database in memory and a temporary folder per kind, built with [fiber_network_media](/shared/network-media/foundation):
 
 ```dart
 import 'dart:io';
 
-import 'package:fiber_network_media_foundation/files.dart';
-import 'package:fiber_network_media_foundation/network_media_foundation.dart';
-import 'package:fiber_network_media_services/network_media_services.dart';
+import 'package:fiber_network_media/files.dart';
+import 'package:fiber_network_media/fiber_network_media.dart';
+import 'package:fiber_services_network_media/fiber_services_network_media.dart';
 
 Future<NetworkMediaStore> openTestStore() async {
   final folder = Directory.systemTemp.createTempSync();

@@ -1,9 +1,9 @@
 ---
-title: "fiber_analytika_services internals"
-description: "For the people who change fiber_analytika_services: the words the code uses, how it joins the app, where the data is stored, where each part lives and what the tests measure."
+title: "fiber_services_analytika internals"
+description: "For the people who change fiber_services_analytika: the words the code uses, how it joins the app, where the data is stored, where each part lives and what the tests measure."
 ---
 
-For the people who change fiber_analytika_services: the words the code uses, how it joins the app, where the data is stored, where each part lives and what the tests measure. The page [fiber_analytika_services](/shared/analytika/services) is for the people who use it.
+For the people who change fiber_services_analytika: the words the code uses, how it joins the app, where the data is stored, where each part lives and what the tests measure. The page [fiber_services_analytika](/shared/analytika/services) is for the people who use it.
 
 ## Words
 
@@ -16,7 +16,7 @@ For the people who change fiber_analytika_services: the words the code uses, how
 | section | A named part of a screen, `seen` once it showed long enough. |
 | interaction | What the user did that the package records by itself or through `Analytika.interactions`: a tap, a form, an overlay, a search. |
 | event | A typed custom event of the app, an `AnalytikaEvent`. |
-| capture | The taps, scrolls, fields and frames read from the engine by `fiber_analytika_app`, and written into the sessions through `AnalytikaLink`. |
+| capture | The taps, scrolls, fields and frames read from the engine by `fiber_app_analytika`, and written into the sessions through `AnalytikaLink`. |
 | pending | Captured before `Analytika.initialize()` and written once the database is open. |
 | family | One object reached from `Analytika`: a control (`share`) changes a state, a book (`sessions`, `screens`, `events`...) records and reads a kind of data. |
 | read | An `AnalytikaObservable`, an `Observable` of what the database holds: `value` now, `stream` as it changes. |
@@ -26,7 +26,7 @@ For the people who change fiber_analytika_services: the words the code uses, how
 
 analytika is three packages in `packages/shared/analytika`. This one manages the analytics: it opens and closes them, records the runs, the sessions and the custom events, and reads, deletes, exports and sends what was recorded. It never sees a widget and never depends on the app.
 
-[fiber_analytika_app](/shared/analytika/app) records what the user does on the screens. The two never import each other: they meet through `AnalytikaLink` of [fiber_analytika_foundation](/shared/analytika/foundation). When a session starts here, the link hands it to the screens of the app, which open the visit of the screen on top in it and write its taps and scrolls with the `ScreenRecords` this package opened. Every read here sees those writes at once, through the `AnalytikaFeed`. Without the app, as in a test of the services, the runs, the sessions and the events are still recorded, and the interactions a service writes have no visit.
+[fiber_app_analytika](/shared/analytika/app) records what the user does on the screens. The two never import each other: they meet through `AnalytikaLink` of [fiber_analytika](/shared/analytika/foundation). When a session starts here, the link hands it to the screens of the app, which open the visit of the screen on top in it and write its taps and scrolls with the `ScreenRecords` this package opened. Every read here sees those writes at once, through the `AnalytikaFeed`. Without the app, as in a test of the services, the runs, the sessions and the events are still recorded, and the interactions a service writes have no visit.
 
 `Analytika.initialize()` is the only switch: it opens the database, counts the launch, starts the first session and opens `AnalytikaLink`, with nothing to ask first. An app that turned the analytics off never calls it, so the link stays closed and the screens of the app write nothing. The call takes no device in a Fiber app: `FiberServices.initialize()` sets `Analytika.defaultDevice`, an internal member, to the real device or the device of a test before it creates the services, and puts back the one that reports nothing in `FiberServices.dispose()`.
 
@@ -59,7 +59,7 @@ lib/src/
 
 ## Tests
 
-The tests mirror this tree under `test/src/`, except `test/src/insights/`, which follows each insight from the recording to its report, and `test/scenarios/`, which runs whole flows and pins down the edge cases the documentation lists. They have no app: `test/support/seed_screens.dart` attaches seeded screens to `AnalytikaLink`, which write the visits, taps, sections and scrolls a report reads. The tests of the taps, the visits, the observer and the widgets live in fiber_analytika_app.
+The tests mirror this tree under `test/src/`, except `test/src/insights/`, which follows each insight from the recording to its report, and `test/scenarios/`, which runs whole flows and pins down the edge cases the documentation lists. They have no app: `test/support/seed_screens.dart` attaches seeded screens to `AnalytikaLink`, which write the visits, taps, sections and scrolls a report reads. The tests of the taps, the visits, the observer and the widgets live in fiber_app_analytika.
 
 The scenarios also measure the cost, in a debug widget test on a laptop, with generous budgets:
 

@@ -1,9 +1,9 @@
 ---
-title: "fiber_network_media_app internals"
-description: "For the people who change fiber_network_media_app: the words the code uses, how the work stays off the UI thread, where the data lives, what the cache does in the cases that surprise, what it measured, and where each part lives."
+title: "fiber_app_network_media internals"
+description: "For the people who change fiber_app_network_media: the words the code uses, how the work stays off the UI thread, where the data lives, what the cache does in the cases that surprise, what it measured, and where each part lives."
 ---
 
-For the people who change fiber_network_media_app: the words the code uses, how the work stays off the UI thread, where the data lives, what the cache does in the cases that surprise, what it measured, and where each part lives. The page [fiber_network_media_app](/shared/network-media/app) is for the people who use it.
+For the people who change fiber_app_network_media: the words the code uses, how the work stays off the UI thread, where the data lives, what the cache does in the cases that surprise, what it measured, and where each part lives. The page [fiber_app_network_media](/shared/network-media/app) is for the people who use it.
 
 ## Words
 
@@ -12,7 +12,7 @@ For the people who change fiber_network_media_app: the words the code uses, how 
 | image | A picture at an `http` or `https` URL, in a format the engine of Flutter decodes. |
 | request | What one caller asks for: a URL, a time to live, maybe a blurhash. |
 | download | The transfer of one image from its server, shared by every caller of that URL. |
-| entry | What the cache knows about one image: one `MediaEntry` of the kind image, a row of the table of `fiber_network_media_foundation`. |
+| entry | What the cache knows about one image: one `MediaEntry` of the kind image, a row of the table of `fiber_network_media`. |
 | file | The bytes of an image on the device, named by the key of its URL. |
 | expiry | When an entry stops being fresh, after its time to live. |
 | budget | The most bytes the files may hold, `maxBytes`. |
@@ -23,13 +23,13 @@ For the people who change fiber_network_media_app: the words the code uses, how 
 
 | Package | Side | What it does |
 | --- | --- | --- |
-| [fiber_network_media_foundation](/shared/network-media/foundation) | both | The table of media, the files, the eviction, the folder of each kind, the signal of what the services removed. |
-| `fiber_network_media_app` | app | The images of URLs, from the download to the widget, and the budget kept while they are stored. |
-| [fiber_network_media_services](/shared/network-media/services) | services | What is stored and the room it takes, and the deletions on demand. |
+| [fiber_network_media](/shared/network-media/foundation) | both | The table of media, the files, the eviction, the folder of each kind, the signal of what the services removed. |
+| `fiber_app_network_media` | app | The images of URLs, from the download to the widget, and the budget kept while they are stored. |
+| [fiber_services_network_media](/shared/network-media/services) | services | What is stored and the room it takes, and the deletions on demand. |
 
-This package records: it downloads, stores, reads back and draws, and keeps its files under its budget. It never lists nor clears what is stored on behalf of a settings screen: a service does that with `NetworkMediaStore`, and announces it through `NetworkMediaChanges`; `CachedImageProvider` listens through `MediaCache.removals` and evicts the decoded images of those URLs from the image cache of Flutter. It depends on neither `fiber_app`, `fiber_services` nor `fiber_network_media_services`.
+This package records: it downloads, stores, reads back and draws, and keeps its files under its budget. It never lists nor clears what is stored on behalf of a settings screen: a service does that with `NetworkMediaStore`, and announces it through `NetworkMediaChanges`; `CachedImageProvider` listens through `MediaCache.removals` and evicts the decoded images of those URLs from the image cache of Flutter. It depends on neither `fiber_app`, `fiber_services` nor `fiber_services_network_media`.
 
-Its `lib/` imports only `package:fiber_network_media_foundation/caching.dart` and `files.dart`. A cache keeps itself, so it reads, updates and deletes its own entries and files: the one exception to the app that only writes. It never sees `MediaEntries`, `MediaUsage` nor `NetworkMediaChanges.announce`, which belong to the services. `dart run bin/check_shared_packages.dart`, from `tool/ci`, fails otherwise; the tests may import the full foundation.
+Its `lib/` imports only `package:fiber_network_media/caching.dart` and `files.dart`. A cache keeps itself, so it reads, updates and deletes its own entries and files: the one exception to the app that only writes. It never sees `MediaEntries`, `MediaUsage` nor `NetworkMediaChanges.announce`, which belong to the services. `dart run bin/check_shared_packages.dart`, from `tool/ci`, fails otherwise; the tests may import the full foundation.
 
 The cache is started by the app side on purpose: only widgets show images, and the services of a Fiber app never see a widget. The names stay clear of Flutter's own: `NetworkImage` and `Image.network` are Flutter's.
 

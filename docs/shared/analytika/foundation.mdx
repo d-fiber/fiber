@@ -5,12 +5,12 @@ description: "The tables, the DAOs and the shared values that keep the analytics
 
 The tables, the DAOs and the shared values that keep the analytics of a Fiber app on the device.
 
-It is the part both sides of the analytics build on: `fiber_analytika_app` writes the visits of the screens through it, and `fiber_analytika_services` records the sessions and reads, sends and deletes everything through it. It knows rows, columns and SQL, never a widget, a captured tap or a report. In a Fiber project you don't add it yourself: `fiber_app` and `fiber_services` bring it, and export the values your code names. You use it directly when you work on one of the analytika packages or test them.
+It is the part both sides of the analytics build on: `fiber_app_analytika` writes the visits of the screens through it, and `fiber_services_analytika` records the sessions and reads, sends and deletes everything through it. It knows rows, columns and SQL, never a widget, a captured tap or a report. In a Fiber project you don't add it yourself: `fiber_app` and `fiber_services` bring it, and export the values your code names. You use it directly when you work on one of the analytika packages or test them.
 
 ## Usage
 
 ```dart
-import 'package:fiber_analytika_foundation/analytika_foundation.dart';
+import 'package:fiber_analytika/fiber_analytika.dart';
 
 Future<void> main() async {
   final daos = await AnalytikaDaos.open();
@@ -35,16 +35,16 @@ See [`example/lib/main.dart`](https://github.com/d-fiber/fiber_flutter/blob/main
 The package has two libraries, one per side:
 
 ```dart
-// In fiber_analytika_app: writes only.
-import 'package:fiber_analytika_foundation/recording.dart';
+// In fiber_app_analytika: writes only.
+import 'package:fiber_analytika/recording.dart';
 
-// In fiber_analytika_services, and in the tests of both sides.
-import 'package:fiber_analytika_foundation/analytika_foundation.dart';
+// In fiber_services_analytika, and in the tests of both sides.
+import 'package:fiber_analytika/fiber_analytika.dart';
 ```
 
-`recording.dart` gives the values the screens are named and measured with (`ScreenName`, `SectionName`, `AnalytikaId`, `InteractionDraft`...) and the contracts to write the visits: `AnalytikaLink`, `AnalytikaScreenPort`, `LiveSession` and `ScreenRecords`, with `PendingCaptures`, the clocks and `guardWrite`. It holds no DAO, no row, no read and no deletion, so the app cannot read back what the user did. `dart run bin/check_shared_packages.dart`, from `tool/ci`, fails when the `lib/` of `fiber_analytika_app` imports the other library.
+`recording.dart` gives the values the screens are named and measured with (`ScreenName`, `SectionName`, `AnalytikaId`, `InteractionDraft`...) and the contracts to write the visits: `AnalytikaLink`, `AnalytikaScreenPort`, `LiveSession` and `ScreenRecords`, with `PendingCaptures`, the clocks and `guardWrite`. It holds no DAO, no row, no read and no deletion, so the app cannot read back what the user did. `dart run bin/check_shared_packages.dart`, from `tool/ci`, fails when the `lib/` of `fiber_app_analytika` imports the other library.
 
-`analytika_foundation.dart` gives everything above, plus the rows, the DAOs and the feed that tells the reads what was written.
+`fiber_analytika.dart` gives everything above, plus the rows, the DAOs and the feed that tells the reads what was written.
 
 ## Writing what happened
 
@@ -199,7 +199,7 @@ guardWrite(
 Open the DAOs on an empty database in memory, and close them at the end of the test:
 
 ```dart
-import 'package:fiber_analytika_foundation/analytika_foundation.dart';
+import 'package:fiber_analytika/fiber_analytika.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -222,4 +222,4 @@ void main() {
 
 `AnalytikaDaos(tables)` wraps tables you opened yourself, such as `AnalytikaTables.inMemory()`, when a test also reads the rows directly. A test of the app stands in for the services the same way: it opens the DAOs, opens the link with a `DaoScreenRecords`, and starts a `LiveSession` of its own.
 
-To change the tables themselves, read [fiber_analytika_foundation internals](/contributing/shared/analytika/foundation).
+To change the tables themselves, read [fiber_analytika internals](/contributing/shared/analytika/foundation).

@@ -92,7 +92,7 @@ final class AffectedPackages {
 ///
 /// A change in a package tests the package and every package that depends on
 /// it through `path:`, directly or through other packages, since a change in
-/// `analytika_foundation` can break `analytika_services`, `fiber_services` or `fiber_app`. A
+/// `fiber_analytika` can break `fiber_services_analytika`, `fiber_services` or `fiber_app`. A
 /// change in [globalTriggers] (the CI itself, or the lint rules every package
 /// includes) tests everything. A change limited to the documentation of a package
 /// tests only that package. A file of the root of a pub workspace, such as
@@ -101,7 +101,7 @@ final class AffectedPackages {
 ///
 /// ```dart
 /// final detector = AffectedDetector(workspace);
-/// detector.detect(<String>['packages/shared/analytika/foundation/lib/analytika_foundation.dart']);
+/// detector.detect(<String>['packages/shared/analytika/foundation/lib/fiber_analytika.dart']);
 /// ```
 final class AffectedDetector {
   /// The paths whose change tests every package: a directory when it ends

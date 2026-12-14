@@ -57,7 +57,7 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// the image cache reads, updates and deletes its own entries and files,
 /// the housekeeping of a cache rather than data the services own, while
 /// what the services measure and announce stays in
-/// `network_media_foundation.dart`.
+/// `fiber_network_media.dart`.
 ///
 /// ```dart
 /// final check = SharedPackagesCheck(Workspace.load(repository: repository));
@@ -80,8 +80,8 @@ final class SharedPackagesCheck implements RepositoryCheck {
   /// import, by the name of the foundation; a foundation left out may be
   /// imported through any of its libraries.
   static const Map<String, List<String>> appLibraries = <String, List<String>>{
-    'fiber_analytika_foundation': <String>['recording.dart'],
-    'fiber_network_media_foundation': <String>['caching.dart', 'files.dart'],
+    'fiber_analytika': <String>['recording.dart'],
+    'fiber_network_media': <String>['caching.dart', 'files.dart'],
   };
 
   /// A check of [workspace].

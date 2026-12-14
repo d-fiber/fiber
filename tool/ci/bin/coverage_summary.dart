@@ -39,7 +39,7 @@ import 'package:caleb_ci/src/github.dart';
 /// A missing report is not an error: the package may have no test.
 ///
 /// ```sh
-/// dart run bin/coverage_summary.dart --package analytika_foundation \
+/// dart run bin/coverage_summary.dart --package fiber_analytika \
 ///   --lcov ../../packages/shared/analytika/foundation/coverage/lcov.info
 /// ```
 void main(List<String> arguments) {

@@ -42,23 +42,23 @@ void main() {
 
   const shared = 'packages/shared/analytika';
   final repository = <String, String>{
-    '$shared/foundation/pubspec.yaml': pubspec(name: 'fiber_analytika_foundation'),
+    '$shared/foundation/pubspec.yaml': pubspec(name: 'fiber_analytika'),
     '$shared/app/pubspec.yaml': pubspec(
-      name: 'fiber_analytika_app',
-      paths: <String, String>{'fiber_analytika_foundation': '../foundation'},
+      name: 'fiber_app_analytika',
+      paths: <String, String>{'fiber_analytika': '../foundation'},
     ),
     '$shared/services/pubspec.yaml': pubspec(
-      name: 'fiber_analytika_services',
-      paths: <String, String>{'fiber_analytika_foundation': '../foundation'},
+      name: 'fiber_services_analytika',
+      paths: <String, String>{'fiber_analytika': '../foundation'},
     ),
-    '$shared/app/lib/src/capture.dart': "import 'package:fiber_analytika_foundation/recording.dart';\n",
+    '$shared/app/lib/src/capture.dart': "import 'package:fiber_analytika/recording.dart';\n",
     'fiber/app/pubspec.yaml': pubspec(
       name: 'fiber_app',
-      paths: <String, String>{'fiber_analytika_app': '../../$shared/app'},
+      paths: <String, String>{'fiber_app_analytika': '../../$shared/app'},
     ),
     'fiber/services/pubspec.yaml': pubspec(
       name: 'fiber_services',
-      paths: <String, String>{'fiber_analytika_services': '../../$shared/services'},
+      paths: <String, String>{'fiber_services_analytika': '../../$shared/services'},
     ),
   };
 
@@ -75,11 +75,8 @@ void main() {
     final files = <String, String>{
       ...repository,
       '$shared/app/pubspec.yaml': pubspec(
-        name: 'fiber_analytika_app',
-        paths: <String, String>{
-          'fiber_analytika_foundation': '../foundation',
-          'fiber_analytika_services': '../services',
-        },
+        name: 'fiber_app_analytika',
+        paths: <String, String>{'fiber_analytika': '../foundation', 'fiber_services_analytika': '../services'},
       ),
     };
 
@@ -90,7 +87,7 @@ void main() {
     expect(
       findings.single,
       '$shared/app/pubspec.yaml: dependencies declares '
-      'fiber_analytika_services, of the services side: the app only sends '
+      'fiber_services_analytika, of the services side: the app only sends '
       'what the user did, the services read, send and delete it.',
     );
   });
@@ -100,10 +97,10 @@ void main() {
     final files = <String, String>{
       ...repository,
       '$shared/services/pubspec.yaml': pubspec(
-        name: 'fiber_analytika_services',
-        paths: <String, String>{'fiber_analytika_foundation': '../foundation'},
+        name: 'fiber_services_analytika',
+        paths: <String, String>{'fiber_analytika': '../foundation'},
         extra:
-            'dev_dependencies:\n  fiber_analytika_app:\n'
+            'dev_dependencies:\n  fiber_app_analytika:\n'
             '    path: ../app\n  fiber_app:\n    path: ../../../../fiber/app\n',
       ),
     };
@@ -115,7 +112,7 @@ void main() {
     expect(findings, <Matcher>[
       startsWith(
         '$shared/services/pubspec.yaml: dev_dependencies declares '
-        'fiber_analytika_app, of the app side',
+        'fiber_app_analytika, of the app side',
       ),
       startsWith(
         '$shared/services/pubspec.yaml: dev_dependencies declares '
@@ -128,19 +125,19 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'packages/shared/network_media/services/pubspec.yaml': pubspec(name: 'fiber_network_media_services'),
+      'packages/shared/network_media/services/pubspec.yaml': pubspec(name: 'fiber_services_network_media'),
       'fiber/app/pubspec.yaml': pubspec(
         name: 'fiber_app',
         paths: <String, String>{
-          'fiber_analytika_app': '../../$shared/app',
-          'fiber_network_media_services': '../../packages/shared/network_media/services',
+          'fiber_app_analytika': '../../$shared/app',
+          'fiber_services_network_media': '../../packages/shared/network_media/services',
         },
       ),
       'fiber/services/pubspec.yaml': pubspec(
         name: 'fiber_services',
         paths: <String, String>{
-          'fiber_analytika_services': '../../$shared/services',
-          'fiber_analytika_app': '../../$shared/app',
+          'fiber_services_analytika': '../../$shared/services',
+          'fiber_app_analytika': '../../$shared/app',
         },
       ),
     };
@@ -152,11 +149,11 @@ void main() {
     expect(findings, <Matcher>[
       startsWith(
         'fiber/app/pubspec.yaml: dependencies declares '
-        'fiber_network_media_services, of the services side',
+        'fiber_services_network_media, of the services side',
       ),
       startsWith(
         'fiber/services/pubspec.yaml: dependencies declares '
-        'fiber_analytika_app, of the app side',
+        'fiber_app_analytika, of the app side',
       ),
     ]);
   });
@@ -166,7 +163,7 @@ void main() {
     final files = <String, String>{
       ...repository,
       '$shared/foundation/pubspec.yaml': pubspec(
-        name: 'fiber_analytika_foundation',
+        name: 'fiber_analytika',
         paths: <String, String>{'fiber_services': '../../../../fiber/services'},
       ),
     };
@@ -188,9 +185,9 @@ void main() {
     final files = <String, String>{
       ...repository,
       '$shared/app/lib/src/capture.dart':
-          "import 'package:fiber_analytika_foundation/recording.dart';\n"
-          "import 'package:fiber_analytika_foundation/analytika_foundation.dart';\n",
-      'fiber/app/lib/src/glue.dart': "export 'package:fiber_analytika_foundation/src/dao/visit_dao.dart';\n",
+          "import 'package:fiber_analytika/recording.dart';\n"
+          "import 'package:fiber_analytika/fiber_analytika.dart';\n",
+      'fiber/app/lib/src/glue.dart': "export 'package:fiber_analytika/src/dao/visit_dao.dart';\n",
     };
 
     // Act
@@ -198,10 +195,10 @@ void main() {
 
     // Assert
     const reason =
-        ': the app side reaches fiber_analytika_foundation only through '
+        ': the app side reaches fiber_analytika only through '
         'recording.dart; the rest belongs to the services.';
-    const dao = 'package:fiber_analytika_foundation/src/dao/visit_dao.dart';
-    const full = 'package:fiber_analytika_foundation/analytika_foundation.dart';
+    const dao = 'package:fiber_analytika/src/dao/visit_dao.dart';
+    const full = 'package:fiber_analytika/fiber_analytika.dart';
     expect(findings, <String>[
       'fiber/app/lib/src/glue.dart:1: imports $dao$reason',
       '$shared/app/lib/src/capture.dart:2: imports $full$reason',
@@ -212,7 +209,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      '$shared/app/test/support/rows.dart': "import 'package:fiber_analytika_foundation/analytika_foundation.dart';\n",
+      '$shared/app/test/support/rows.dart': "import 'package:fiber_analytika/fiber_analytika.dart';\n",
     };
 
     // Act
@@ -225,10 +222,10 @@ void main() {
   const media = 'packages/shared/network_media';
   final network = <String, String>{
     ...repository,
-    '$media/foundation/pubspec.yaml': pubspec(name: 'fiber_network_media_foundation'),
+    '$media/foundation/pubspec.yaml': pubspec(name: 'fiber_network_media'),
     '$media/app/pubspec.yaml': pubspec(
-      name: 'fiber_network_media_app',
-      paths: <String, String>{'fiber_network_media_foundation': '../foundation'},
+      name: 'fiber_app_network_media',
+      paths: <String, String>{'fiber_network_media': '../foundation'},
     ),
   };
 
@@ -237,8 +234,8 @@ void main() {
     final files = <String, String>{
       ...network,
       '$media/app/lib/src/cache.dart':
-          "import 'package:fiber_network_media_foundation/caching.dart';\n"
-          "import 'package:fiber_network_media_foundation/files.dart';\n",
+          "import 'package:fiber_network_media/caching.dart';\n"
+          "import 'package:fiber_network_media/files.dart';\n",
     };
 
     // Act
@@ -253,9 +250,9 @@ void main() {
     final files = <String, String>{
       ...network,
       '$media/app/lib/src/cache.dart':
-          "import 'package:fiber_network_media_foundation/caching.dart';\n"
-          "import 'package:fiber_network_media_foundation/network_media_foundation.dart';\n",
-      'fiber/app/lib/src/media.dart': "import 'package:fiber_network_media_foundation/src/entry/media_usage.dart';\n",
+          "import 'package:fiber_network_media/caching.dart';\n"
+          "import 'package:fiber_network_media/fiber_network_media.dart';\n",
+      'fiber/app/lib/src/media.dart': "import 'package:fiber_network_media/src/entry/media_usage.dart';\n",
     };
 
     // Act
@@ -263,10 +260,10 @@ void main() {
 
     // Assert
     const reason =
-        ': the app side reaches fiber_network_media_foundation only through '
+        ': the app side reaches fiber_network_media only through '
         'caching.dart, files.dart; the rest belongs to the services.';
-    const full = 'package:fiber_network_media_foundation/network_media_foundation.dart';
-    const usage = 'package:fiber_network_media_foundation/src/entry/media_usage.dart';
+    const full = 'package:fiber_network_media/fiber_network_media.dart';
+    const usage = 'package:fiber_network_media/src/entry/media_usage.dart';
     expect(findings, <String>[
       'fiber/app/lib/src/media.dart:1: imports $usage$reason',
       '$media/app/lib/src/cache.dart:2: imports $full$reason',

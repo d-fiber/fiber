@@ -5,7 +5,7 @@ description: "The analytics of the app side: the screens, taps, scrolls, text fi
 
 The analytics of the app side: the screens, taps, scrolls, text fields and sections a user goes through, written as visits into the sessions of the services.
 
-In a Fiber project you don't add it yourself: `fiber_app` depends on it, exports it, starts `AnalytikaApp` in its `runApp` and places an `AnalytikaRoot` in `FiberApp`. It only writes: reading, sending and deleting what was recorded is the job of `fiber_analytika_services`, which `fiber_services` brings. Nothing is written until a service calls `Analytika.initialize()`, what is typed in a text field is never read, and a tap is kept as a position from 0 to 1 on each axis, never in pixels.
+In a Fiber project you don't add it yourself: `fiber_app` depends on it, exports it, starts `AnalytikaApp` in its `runApp` and places an `AnalytikaRoot` in `FiberApp`. It only writes: reading, sending and deleting what was recorded is the job of `fiber_services_analytika`, which `fiber_services` brings. Nothing is written until a service calls `Analytika.initialize()`, what is typed in a text field is never read, and a tap is kept as a position from 0 to 1 on each axis, never in pixels.
 
 ## Usage
 
@@ -165,7 +165,7 @@ final class CartArguments implements TrackedArguments {
 
 ## What is recorded
 
-On each visit, the app records the time on screen, the frames, the taps and their names, the time in text fields, the deepest scroll, the sections seen, the keyboard coming up, and the snack bars and the errors under text fields, counted, never their text. [What is collected automatically](/shared/analytika/services#what-is-collected-automatically) of `fiber_analytika_services` lists it all. The app never reads it back: a service does, and hands the screen what it shows.
+On each visit, the app records the time on screen, the frames, the taps and their names, the time in text fields, the deepest scroll, the sections seen, the keyboard coming up, and the snack bars and the errors under text fields, counted, never their text. [What is collected automatically](/shared/analytika/services#what-is-collected-automatically) of `fiber_services_analytika` lists it all. The app never reads it back: a service does, and hands the screen what it shows.
 
 What happens before the services start, such as a tap during the first frame, waits in memory, up to 500 interactions, and is written to the first session once `Analytika.initialize()` ran. Without that call, as in an app that turned the analytics off, it is never written, and the widgets and the observer go on with no error.
 
@@ -188,7 +188,7 @@ A tap costs well under a millisecond on top of the app: `AnalytikaApp` names the
 
 ## Without the runApp of fiber_app
 
-Start the services side first, `Analytika.initialize` of `fiber_analytika_services`, then wrap the app in an `AnalytikaRoot` and give the observer to your navigator:
+Start the services side first, `Analytika.initialize` of `fiber_services_analytika`, then wrap the app in an `AnalytikaRoot` and give the observer to your navigator:
 
 ```dart
 Future<void> main() async {
@@ -207,10 +207,10 @@ Future<void> main() async {
 
 In a Fiber project, `tester.pumpFiberApp` starts `AnalytikaApp` as `runApp` does, and stops it at the end of the test.
 
-The engine of a widget test reports no frame. To count frames in the visit on top, give them with `addFrameTimingsForTest` of `package:fiber_analytika_app/testing.dart`:
+The engine of a widget test reports no frame. To count frames in the visit on top, give them with `addFrameTimingsForTest` of `package:fiber_app_analytika/testing.dart`:
 
 ```dart
-import 'package:fiber_analytika_app/testing.dart';
+import 'package:fiber_app_analytika/testing.dart';
 
 addFrameTimingsForTest([timing]);
 ```
@@ -219,4 +219,4 @@ addFrameTimingsForTest([timing]);
 
 ### Nothing is recorded
 
-No service called `Analytika.initialize()`. The app side never starts the analytics itself: it waits for the services, and stays silent when they never start, which is how an app turns them off. Call it in the `init()` of one of your services, as the [fiber_analytika_services page](/shared/analytika/services#usage) shows.
+No service called `Analytika.initialize()`. The app side never starts the analytics itself: it waits for the services, and stays silent when they never start, which is how an app turns them off. Call it in the `init()` of one of your services, as the [fiber_services_analytika page](/shared/analytika/services#usage) shows.

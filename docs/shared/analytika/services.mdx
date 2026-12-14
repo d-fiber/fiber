@@ -5,12 +5,12 @@ description: "Local analytics of how people use a Flutter app: launches, session
 
 Local analytics of how people use a Flutter app: launches, sessions, screens, taps and your own typed events, kept encrypted on the device and read back as typed reports.
 
-Everything is recorded from the moment `Analytika.initialize()` runs, with no consent to ask and nothing to configure, and nothing leaves the device unless you send it: the package has no network code and no tracking id. In a Fiber project you don't add it yourself: `fiber_services` depends on it, exports `Analytika` and gives every service an `analytika` getter. The screens, taps and scrolls are recorded on the app side by `fiber_analytika_app`, which `fiber_app` brings, and written into the sessions this package records; this package never sees a widget.
+Everything is recorded from the moment `Analytika.initialize()` runs, with no consent to ask and nothing to configure, and nothing leaves the device unless you send it: the package has no network code and no tracking id. In a Fiber project you don't add it yourself: `fiber_services` depends on it, exports `Analytika` and gives every service an `analytika` getter. The screens, taps and scrolls are recorded on the app side by `fiber_app_analytika`, which `fiber_app` brings, and written into the sessions this package records; this package never sees a widget.
 
 ## Usage
 
 ```dart
-import 'package:fiber_analytika_services/analytika_services.dart';
+import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 
 final class CartPaid extends AnalytikaEvent {
   static const AnalytikaEventName eventName = AnalytikaEventName('cart_paid');
@@ -71,13 +71,13 @@ hooks:
       source: sqlite3mc
 ```
 
-Without Fiber, call `Analytika.initialize()` in `main`, before `runApp`, and wrap the app in the `AnalytikaRoot` of `fiber_analytika_app`. The analytics read the device only through the `AnalytikaDeviceSource` you give as `device`, so they bring no native code: implement one over the plugin your app uses, or leave it out to record the runs without the device. Call `Analytika.dispose()` to stop them.
+Without Fiber, call `Analytika.initialize()` in `main`, before `runApp`, and wrap the app in the `AnalytikaRoot` of `fiber_app_analytika`. The analytics read the device only through the `AnalytikaDeviceSource` you give as `device`, so they bring no native code: implement one over the plugin your app uses, or leave it out to record the runs without the device. Call `Analytika.dispose()` to stop them.
 
 ## Turning the analytics off
 
 The call `Analytika.initialize()` is the only switch. To record nothing, for the GDPR or any other reason, remove it from your services package, or remove the service that holds it. Nothing else changes in the app.
 
-Nothing is recorded and nothing is written to the device. The app side keeps working as before: `AnalytikaRoot`, `Tracked` and the navigator observer of `fiber_analytika_app` write nothing and never fail, and `analytika.track` in a service keeps at most `Analytika.pendingLimit` events in memory, never written. A read, such as `Analytika.reports.indicators`, throws an `AnalytikaException` of code `notInitialized`, so a screen that shows the analytics checks `Analytika.isInitialized` first.
+Nothing is recorded and nothing is written to the device. The app side keeps working as before: `AnalytikaRoot`, `Tracked` and the navigator observer of `fiber_app_analytika` write nothing and never fail, and `analytika.track` in a service keeps at most `Analytika.pendingLimit` events in memory, never written. A read, such as `Analytika.reports.indicators`, throws an `AnalytikaException` of code `notInitialized`, so a screen that shows the analytics checks `Analytika.isInitialized` first.
 
 ## Recording your own events
 
@@ -101,7 +101,7 @@ An event or an interaction made before `initialize()`, or after `dispose()`, is 
 
 ## What is collected automatically
 
-Once `Analytika.initialize()` ran and `fiber_analytika_app` runs, all of this is recorded with no code, and every read shows it as it changes.
+Once `Analytika.initialize()` ran and `fiber_app_analytika` runs, all of this is recorded with no code, and every read shows it as it changes.
 
 **Runs.** A run is one launch of the app, read with `Analytika.runs`. It keeps the app (name, package, version, build number, build mode), the system and the device (maker, model, processor on desktops, memory, storage rounded to 100 MiB, screen size and pixel ratio, languages, time zone, accessibility settings), and the battery, thermal state and network at the start. Its timeline records each change of network, battery, charging, power saving, thermal state, lifecycle, time zone, clock and languages. Its `RunTotals` add up the duration, the foreground time, the battery consumed, the time on the charger, the network changes, the time offline and the trips to the background. A run the system stopped keeps what was written, and the next launch closes it as `stoppedInBackground` or `stoppedInForeground`.
 
@@ -132,7 +132,7 @@ for (final section in Analytika.screens.sections(const ScreenName('/')).value) {
 
 **Context.** Each session and each visit keeps the `AnalytikaContext` it happened in: the `DeviceClass` worked out from the view size, orientation, dark mode, text scale, locale, accessibility settings, network kind and low battery.
 
-What the app side names, and its edge cases, are on the page of [fiber_analytika_app](/shared/analytika/app).
+What the app side names, and its edge cases, are on the page of [fiber_app_analytika](/shared/analytika/app).
 
 ## Reading it back
 
@@ -250,11 +250,11 @@ A write never throws: one that fails is printed in the console, so the analytics
 
 ## Testing
 
-`startAnalytikaForTest` of `package:fiber_analytika_services/testing.dart` starts the analytics on a database you give, with a device source that reads nothing. Add `sqlite3` to your `dev_dependencies`:
+`startAnalytikaForTest` of `package:fiber_services_analytika/testing.dart` starts the analytics on a database you give, with a device source that reads nothing. Add `sqlite3` to your `dev_dependencies`:
 
 ```dart
-import 'package:fiber_analytika_services/analytika_services.dart';
-import 'package:fiber_analytika_services/testing.dart';
+import 'package:fiber_services_analytika/fiber_services_analytika.dart';
+import 'package:fiber_services_analytika/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 

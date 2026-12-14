@@ -5,15 +5,15 @@ description: "The storage shared by every package that keeps media fetched from 
 
 The storage shared by every package that keeps media fetched from the network: one encrypted table of entries for images, videos, sounds and documents, the files streamed to the disk, and the eviction under a budget.
 
-It holds no widget, no decoder and no HTTP client: your package downloads and draws, this one remembers what is on the device and deletes what is no longer kept. In a Fiber project you never add it yourself: `fiber_app` brings it through `fiber_network_media_app`, and `fiber_services` through `fiber_network_media_services`. You depend on it only to write a package that keeps media of its own, such as offline videos. `package:fiber_network_media_foundation/files.dart` uses `dart:io`, so it keeps no file in a browser.
+It holds no widget, no decoder and no HTTP client: your package downloads and draws, this one remembers what is on the device and deletes what is no longer kept. In a Fiber project you never add it yourself: `fiber_app` brings it through `fiber_app_network_media`, and `fiber_services` through `fiber_services_network_media`. You depend on it only to write a package that keeps media of its own, such as offline videos. `package:fiber_network_media/files.dart` uses `dart:io`, so it keeps no file in a browser.
 
-A cache of the app, such as the image cache of `fiber_network_media_app`, imports `package:fiber_network_media_foundation/caching.dart` instead of the full library. It opens the entries with `MediaCache.open()`, which gives a `MediaCacheEntries`: find, save, mark as used, delete and clear its own media, and what `MediaEviction` reads to keep them under a budget. It hears the deletions of the services with `MediaCache.removals`. `count`, `usage()`, `MediaUsage` and `NetworkMediaChanges.announce` stay in `network_media_foundation.dart`, for the services. `dart run bin/check_shared_packages.dart`, from `tool/ci`, fails when the `lib/` of the app side imports another library of this package than `caching.dart` and `files.dart`.
+A cache of the app, such as the image cache of `fiber_app_network_media`, imports `package:fiber_network_media/caching.dart` instead of the full library. It opens the entries with `MediaCache.open()`, which gives a `MediaCacheEntries`: find, save, mark as used, delete and clear its own media, and what `MediaEviction` reads to keep them under a budget. It hears the deletions of the services with `MediaCache.removals`. `count`, `usage()`, `MediaUsage` and `NetworkMediaChanges.announce` stay in `fiber_network_media.dart`, for the services. `dart run bin/check_shared_packages.dart`, from `tool/ci`, fails when the `lib/` of the app side imports another library of this package than `caching.dart` and `files.dart`.
 
 ## Usage
 
 ```dart
-import 'package:fiber_network_media_foundation/files.dart';
-import 'package:fiber_network_media_foundation/network_media_foundation.dart';
+import 'package:fiber_network_media/files.dart';
+import 'package:fiber_network_media/fiber_network_media.dart';
 
 Future<String> saveVideo(Uri url, Stream<List<int>> body) async {
   final entries = await MediaEntries.open();
@@ -47,7 +47,7 @@ Future<String> saveVideo(Uri url, Stream<List<int>> body) async {
 }
 ```
 
-The next time the video is asked, `entries.findByUrl(url)` gives the entry back, and `files.pathOf(entry.fileName)` the file to play. Because the video sits in the folder of its kind, `NetworkMediaStore` of `fiber_network_media_services` lists, counts and clears it with the images.
+The next time the video is asked, `entries.findByUrl(url)` gives the entry back, and `files.pathOf(entry.fileName)` the file to play. Because the video sits in the folder of its kind, `NetworkMediaStore` of `fiber_services_network_media` lists, counts and clears it with the images.
 
 See [`example/lib/main.dart`](https://github.com/d-fiber/fiber_flutter/blob/main/packages/shared/network_media/foundation/example/lib/main.dart) for an app that saves videos to watch offline under a budget.
 

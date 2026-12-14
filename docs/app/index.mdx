@@ -252,7 +252,7 @@ Once `runApp` started `AnalytikaApp`, it records the taps, the rage taps, the sc
 Tracked(id: const AnalytikaId('pay'), child: payButton);
 ```
 
-The app only writes: the custom events and the reports belong to a service, which records with the `analytika` getter of `ServiceImpl`. Nothing is recorded until a service calls `Analytika.initialize()`, and an app whose services never call it records nothing and runs the same. See [analytika_app](/shared/analytika/app) for what is recorded, and [analytika_services](/shared/analytika/services#turning-the-analytics-off) to turn the analytics off.
+The app only writes: the custom events and the reports belong to a service, which records with the `analytika` getter of `ServiceImpl`. Nothing is recorded until a service calls `Analytika.initialize()`, and an app whose services never call it records nothing and runs the same. See [fiber_app_analytika](/shared/analytika/app) for what is recorded, and [fiber_services_analytika](/shared/analytika/services#turning-the-analytics-off) to turn the analytics off.
 
 ## Showing images from the network
 
@@ -262,7 +262,7 @@ The app only writes: the custom events and the reports belong to a service, whic
 NetworkImageView(url: Uri.parse('https://example.com/cover.jpg'), height: 200);
 ```
 
-`runApp` starts the cache. Listing and clearing the images the app keeps belong to the services, through `NetworkMediaStore`. See [network_media_app](/shared/network-media/app) for the controller, the image provider and the options of `NetworkImageCache.configure`.
+`runApp` starts the cache. Listing and clearing the images the app keeps belong to the services, through `NetworkMediaStore`. See [fiber_app_network_media](/shared/network-media/app) for the controller, the image provider and the options of `NetworkImageCache.configure`.
 
 ## Giving the app its look
 

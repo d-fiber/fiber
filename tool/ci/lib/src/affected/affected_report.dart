@@ -36,7 +36,7 @@ import 'package:caleb_ci/src/affected/matrix.dart';
 ///
 /// ```dart
 /// final report = AffectedReport.of(affected, files);
-/// report.matrixJson; // {"include":[{"name":"fiber_analytika_foundation",...}]}
+/// report.matrixJson; // {"include":[{"name":"fiber_analytika",...}]}
 /// ```
 final class AffectedReport {
   /// The packages to test and why.
