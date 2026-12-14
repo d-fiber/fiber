@@ -253,13 +253,19 @@ Dart 3.13.7
 fiber_app: git https://github.com/acme/caleb.git at v1.0.0
 fiber_services: git https://github.com/acme/caleb.git at v1.0.0
 
-$ fiber upgrade                   # the newest release tag of the repository
+$ fiber upgrade                   # the newest release
 $ fiber upgrade --ref v1.1.0
 ```
 
 `fiber --version` prints the version alone. A new project gets the release of the command itself: `fiber` 1.0.0 creates projects on `v1.0.0`. To move a project to a new release, change the `ref` of both pubspecs, then run `flutter pub get` in each package and `fiber build --all`. Until you do, the commands keep running the version the project pins.
 
-`fiber upgrade` runs `dart pub global activate` again from the repository `fiber` was installed from. `fiber create`, `fiber doctor` and `fiber version` also tell you when a newer release exists.
+`fiber upgrade` installs the newest release the way `fiber` was installed:
+
+- A compiled `fiber` reads `manifest.json` of the newest release of the distribution, the public repository that only holds the compiled releases. It downloads the archive of its machine, such as `fiber-macos-arm64.tar.gz`, checks it against the SHA-256 of the manifest, then puts each new file in place of the old one by a rename, `lib/` first and `bin/fiber` last, so the folder never holds half a file. A download that does not match its SHA-256 changes nothing. On Windows, which keeps a running executable, the old files move aside as `*.old` and the next `fiber` removes them: the new release runs from the next command.
+- A `fiber` installed with `dart pub global activate --source git` runs it again on the newest tag of the repository it came from.
+- A `fiber` run from a checkout tells you to pull instead.
+
+`fiber create`, `fiber doctor` and `fiber version` also tell you when a newer release exists, each install asking where it upgrades from. The check gives up after 5 seconds and never fails a command, so they work offline. `FIBER_RELEASES_URL` points a compiled `fiber` at another address laid out as GitHub lays out releases, such as a mirror: `$FIBER_RELEASES_URL/releases/latest/download/manifest.json`.
 
 ## Exit codes
 
@@ -296,6 +302,22 @@ A source changed after the generated file was written, or the clone gave every f
 
 Remove the dependency and import `package:fiber_app/fiber_app.dart` in the app, or `package:fiber_services/fiber_services.dart` in the services: they export everything the inner packages offer.
 
-### This fiber was not installed with dart pub global activate from git, so it cannot upgrade itself
+### This fiber runs from its sources, so it cannot upgrade itself
 
-A compiled executable cannot replace itself. Download the one of the newest GitHub Release, or install `fiber` with `dart pub global activate` as shown in [Usage](#usage).
+This `fiber` runs from a checkout of the repository, or from a path install. Pull the newest commit, or install the compiled `fiber` as shown in [Usage](#usage).
+
+### The distribution of fiber cannot be reached
+
+`fiber upgrade` could not read the releases: no network, a proxy, or a firewall. Nothing was changed. Try again once online, or set `FIBER_RELEASES_URL` to a mirror.
+
+### The download of fiber-macos-arm64.tar.gz does not match its SHA-256
+
+The archive was cut short, or is not the one published. Nothing was changed; run `fiber upgrade` again.
+
+### No release of fiber is built for this machine
+
+The releases are built for macOS on Apple silicon and Intel, Linux on x64 and ARM64, and Windows on x64. On another machine, such as Windows on ARM, install `fiber` from git as a contributor.
+
+### fiber cannot write to the folder it is installed in
+
+`fiber upgrade` replaces its own files, so it needs to write to the folder of `bin/fiber`. Run it as the user who installed it.
