@@ -8,13 +8,13 @@ A Fiber project is a small monorepo: `services/`, a package on `fiber_services` 
 The `fiber` command writes that layout for you. Install it compiled from the releases of this repository, with the [GitHub CLI](https://cli.github.com) logged in (`gh auth login`):
 
 ```shell
-gh release download --repo d-fiber/fiber_flutter --pattern install.sh --output - | sh
+gh release download --repo d-fiber/fiber_cli --pattern install.sh --output - | sh
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-gh release download --repo d-fiber/fiber_flutter --pattern install.ps1 --output - | Out-String | Invoke-Expression
+gh release download --repo d-fiber/fiber_cli --pattern install.ps1 --output - | Out-String | Invoke-Expression
 ```
 
 Then, once `~/.fiber/bin` is on your `PATH`:
@@ -25,9 +25,9 @@ cd my_app/app
 flutter run
 ```
 
-Contributors can install it from its sources instead, with `dart pub global activate --source git https://github.com/d-fiber/fiber_flutter.git --git-path fiber/cli --git-ref <tag>`: see [fiber](/tooling/cli#usage).
+Contributors can install it from its sources instead, with `dart pub global activate --source git https://github.com/d-fiber/fiber_cli.git --git-ref <tag>`: see [fiber](/tooling/cli#usage).
 
-The project depends on `fiber_app` and `fiber_services` from `https://github.com/d-fiber/fiber_flutter.git`, at the tag of your `fiber`, such as `v1.0.0`; `--git-url` names another repository, such as a fork of your team. A compiled `fiber` checks for newer releases in `d-fiber/fiber_flutter` too, or in the repository `FIBER_RELEASES_REPOSITORY` names.
+The project depends on `fiber_app` and `fiber_services` from their repositories, `https://github.com/d-fiber/fiber_app.git` and `https://github.com/d-fiber/fiber_services.git`, each at the commit your `fiber` creates projects on (`FiberPackage.ref` of `fiber_cli`), until both are on pub.dev; `--git-organization` names another place that holds both, such as the forks of your team. A compiled `fiber` checks for newer releases in `d-fiber/fiber_cli`, or in the repository `FIBER_RELEASES_REPOSITORY` names.
 
 `fiber create` asks in a menu which devices the project is for, mobile (Android and iOS), desktop (macOS, Windows and Linux), the web, or several of them: move with the arrows, pick with the space bar, confirm with Enter. `--families mobile,desktop,web` answers it in a script. It writes `services/` and one app per family, side by side on those services, each a complete Fiber app:
 
@@ -89,4 +89,4 @@ What the service exchanges with the app, its models, enums, ids and errors, live
 
 `fiber build` (or `dart run fiber_services:build` in `services/`) writes `FiberServices` and `Services` into `services/lib/gen/services.g.dart`. With the class in `lib/src/greeting/`, a provider of the app reads it as `Services.greeting.greeting`. `log`, `analytika` and `daemon` are getters of `ServiceImpl`, with nothing to inject.
 
-The [example](https://github.com/d-fiber/fiber_flutter/tree/main/example) is a complete project, a small task app with preferences, a typed table, a sync that waits for the network, and tests on both sides: start with [example/app/lib/main.dart](https://github.com/d-fiber/fiber_flutter/blob/main/example/app/lib/main.dart) and [example/services/lib/src/tasks](https://github.com/d-fiber/fiber_flutter/tree/main/example/services/lib/src/tasks). It holds one app per family on the same services, laid out as `fiber create --families mobile,desktop,web` writes them: `example/app` for phones, `example/desktop` for macOS, Windows and Linux, and `example/web` for the browsers. The desktop and web apps keep their content at a readable width in a wide window, and Enter saves the form. The mobile app has no platform folders: run `flutter create --empty .` in `example/app` before `flutter run`. The desktop app runs with `flutter run -d macos`, `windows` or `linux`, and the web app with `flutter run -d chrome`, which serves the `sqlite3.wasm` of its `web/` folder to the database.
+The [example](https://github.com/d-fiber/fiber/tree/main/example) is a complete project, a small task app with preferences, a typed table, a sync that waits for the network, and tests on both sides: start with [example/app/lib/main.dart](https://github.com/d-fiber/fiber/blob/main/example/app/lib/main.dart) and [example/services/lib/src/tasks](https://github.com/d-fiber/fiber/tree/main/example/services/lib/src/tasks). It holds one app per family on the same services, laid out as `fiber create --families mobile,desktop,web` writes them: `example/app` for phones, `example/desktop` for macOS, Windows and Linux, and `example/web` for the browsers. The desktop and web apps keep their content at a readable width in a wide window, and Enter saves the form. The mobile app has no platform folders: run `flutter create --empty .` in `example/app` before `flutter run`. The desktop app runs with `flutter run -d macos`, `windows` or `linux`, and the web app with `flutter run -d chrome`, which serves the `sqlite3.wasm` of its `web/` folder to the database.

@@ -60,8 +60,8 @@ void main() {
       body:
           '## Packages\n\n'
           'Read [cli](/tools/cli#usage), the [tools](/tools), [the packages](#packages), '
-          'the [README](https://github.com/d-fiber/fiber_flutter/blob/main/cli/README.md), '
-          'the [example](https://github.com/d-fiber/fiber_flutter/tree/main/cli/example) and [Dart](https://dart.dev).\n',
+          'the [README](https://github.com/d-fiber/fiber/blob/main/cli/README.md), '
+          'the [example](https://github.com/d-fiber/fiber/tree/main/cli/example) and [Dart](https://dart.dev).\n',
     ),
     'docs/tools/cli.mdx': page(title: 'cli', body: '## Usage\n\nBack to [the introduction](/).\n'),
     'cli/README.md': '# cli\n\nSee ${DocsSite.url}/tools/cli#usage.\n',
@@ -148,7 +148,7 @@ void main() {
         body:
             '## Usage\n\n'
             '[a](/tools/old) [b](/#nothing) [c](#nothing)\n'
-            '[d](https://github.com/d-fiber/fiber_flutter/blob/main/cli/missing.md) [e](../README.md)\n',
+            '[d](https://github.com/d-fiber/fiber/blob/main/cli/missing.md) [e](../README.md)\n',
       );
 
     // Act
@@ -159,7 +159,7 @@ void main() {
       'docs/tools/cli.mdx:8: links to /tools/old, which is no page of the site.',
       'docs/tools/cli.mdx:8: links to /#nothing, which is no heading of /.',
       'docs/tools/cli.mdx:8: links to #nothing, which is no heading of the page.',
-      'docs/tools/cli.mdx:9: links to https://github.com/d-fiber/fiber_flutter/blob/main/cli/missing.md, but cli/missing.md does not exist.',
+      'docs/tools/cli.mdx:9: links to https://github.com/d-fiber/fiber/blob/main/cli/missing.md, but cli/missing.md does not exist.',
       'docs/tools/cli.mdx:9: links to ../README.md: use the route of a page, or the GitHub URL of a file.',
     ]);
   });

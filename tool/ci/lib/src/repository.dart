@@ -31,7 +31,13 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-/// A git working tree whose files the CI scripts read.
+/// A git working tree whose files the CI scripts read, with the clones of
+/// the packages of Fiber mounted in it.
+///
+/// Each package of Fiber lives in a repository of its own, cloned beside
+/// this one by `tool/dev/clone.sh`. [mounts] puts each clone back at the
+/// folder the rules know it by, such as `fiber_app` at `fiber/app`, so that
+/// one rule reads every package at once.
 ///
 /// Every path this class takes or returns is relative to [root] and uses
 /// forward slashes, on Windows too, so that it can be compared with the paths
@@ -44,11 +50,26 @@ import 'package:path/path.dart' as p;
 /// );
 /// ```
 final class Repository {
+  /// The folder each clone of a package of Fiber is mounted at, from
+  /// [root], and the name of its repository, cloned beside [root].
+  static const Map<String, String> packageClones = <String, String>{
+    'fiber/app': 'fiber_app',
+    'fiber/app/lints': 'fiber_app_lints',
+    'fiber/services': 'fiber_services',
+    'fiber/services/lints': 'fiber_services_lints',
+    'fiber/cli': 'fiber_cli',
+    'fiber/forge': 'fiber_forge',
+  };
+
   /// The absolute directory of the working tree.
   final String root;
 
-  /// A repository whose working tree is at [root], an absolute directory.
-  Repository(this.root);
+  /// The absolute directory of each clone, by the folder it is mounted at.
+  final Map<String, String> mounts;
+
+  /// A repository whose working tree is at [root], an absolute directory,
+  /// with the clones of [mounts].
+  Repository(this.root, {this.mounts = const <String, String>{}});
 
   /// The repository that holds [directory], or the current directory when it
   /// is null.
@@ -63,7 +84,14 @@ final class Repository {
     if (result.exitCode != 0) {
       throw StateError('Not inside a git working tree: ${result.stderr}');
     }
-    return Repository(p.normalize((result.stdout as String).trim()));
+    final root = p.normalize((result.stdout as String).trim());
+    return Repository(
+      root,
+      mounts: <String, String>{
+        for (final MapEntry(key: folder, value: name) in packageClones.entries)
+          if (Directory(p.join(p.dirname(root), name, '.git')).existsSync()) folder: p.join(p.dirname(root), name),
+      },
+    );
   }
 
   /// The files of the working tree that git tracks or would track.
@@ -72,13 +100,31 @@ final class Repository {
   /// exclude, so `build/`, `.dart_tool/` and `pubspec.lock` never appear. A
   /// tracked file deleted from the disk is left out.
   List<String> files() {
-    final output = _git(<String>['ls-files', '--cached', '--others', '--exclude-standard', '-z']);
-    final paths = output.split('\u0000').where((path) => path.isNotEmpty);
+    final paths = <String>[
+      ..._listed(root),
+      for (final MapEntry(key: folder, value: clone) in mounts.entries)
+        for (final path in _listed(clone)) '$folder/$path',
+    ];
     return paths.where((path) => File(absolute(path)).existsSync()).toSet().toList()..sort();
   }
 
-  /// The absolute path of [relativePath].
-  String absolute(String relativePath) => p.join(root, relativePath);
+  /// The absolute path of [relativePath], inside the clone mounted at its
+  /// longest folder.
+  String absolute(String relativePath) {
+    final folder = mounts.keys
+        .where((folder) => relativePath == folder || relativePath.startsWith('$folder/'))
+        .fold<String?>(null, (longest, folder) => longest == null || folder.length > longest.length ? folder : longest);
+    if (folder == null) return p.join(root, relativePath);
+    return p.join(mounts[folder]!, relativePath.substring(folder.length).replaceFirst(RegExp('^/'), ''));
+  }
+
+  List<String> _listed(String folder) {
+    final output = _gitIn(
+      folder: folder,
+      arguments: <String>['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
+    );
+    return output.split('\u0000').where((path) => path.isNotEmpty).toList();
+  }
 
   /// Whether [relativePath] exists as a file.
   bool isFile(String relativePath) => File(absolute(relativePath)).existsSync();
@@ -133,8 +179,10 @@ final class Repository {
     return result.exitCode == 0;
   }
 
-  String _git(List<String> arguments) {
-    final result = Process.runSync('git', arguments, workingDirectory: root);
+  String _git(List<String> arguments) => _gitIn(folder: root, arguments: arguments);
+
+  String _gitIn({required String folder, required List<String> arguments}) {
+    final result = Process.runSync('git', arguments, workingDirectory: folder);
     if (result.exitCode != 0) {
       throw ProcessException('git', arguments, (result.stderr as String).trim(), result.exitCode);
     }

@@ -33,8 +33,7 @@ environment:
 dependencies:
   fiber_services:
     git:
-      url: https://github.com/d-fiber/fiber_flutter.git
-      path: fiber/services
+      url: https://github.com/d-fiber/fiber_services.git
       ref: v1.0.0
 
 hooks:
@@ -1317,8 +1316,7 @@ also generates the registry and starts the queue in `FiberServices.initialize()`
 dependencies:
   fiber_services:
     git:
-      url: https://github.com/d-fiber/fiber_flutter.git
-      path: fiber/services
+      url: https://github.com/d-fiber/fiber_services.git
       ref: v1.0.0
 ```
 
@@ -1398,7 +1396,7 @@ Future<void> main() async {
 `requirements` is where the queue reads the network and the battery of the device; see
 [Requirements](#requirements) to give a real one when a job requires them.
 
-The Jobs page of the [example](https://github.com/d-fiber/fiber_flutter/tree/main/fiber/services/example/lib/src/jobs) enqueues the tasks of this section; the
+The Jobs page of the [example](https://github.com/d-fiber/fiber_services/tree/main/example/lib/src/jobs) enqueues the tasks of this section; the
 example starts the queue through `FiberServices.initialize()`.
 
 ### Annotations at a glance

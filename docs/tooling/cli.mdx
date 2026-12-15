@@ -11,34 +11,33 @@ The command is not on pub.dev, and its code stays in the private Fiber repositor
 
 ## Usage
 
-The releases are private, so they are downloaded with the [GitHub CLI](https://cli.github.com), `gh`, logged in with an account that can read `d-fiber/fiber_flutter` (`gh auth login`). The install script downloads the archive of your machine, checks its SHA-256, and puts `fiber` in `~/.fiber/bin` (`%LOCALAPPDATA%\fiber\bin` on Windows):
+The releases are private, so they are downloaded with the [GitHub CLI](https://cli.github.com), `gh`, logged in with an account that can read `d-fiber/fiber_cli` (`gh auth login`). The install script downloads the archive of your machine, checks its SHA-256, and puts `fiber` in `~/.fiber/bin` (`%LOCALAPPDATA%\fiber\bin` on Windows):
 
 ```sh
-gh release download --repo d-fiber/fiber_flutter --pattern install.sh --output - | sh
+gh release download --repo d-fiber/fiber_cli --pattern install.sh --output - | sh
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-gh release download --repo d-fiber/fiber_flutter --pattern install.ps1 --output - | Out-String | Invoke-Expression
+gh release download --repo d-fiber/fiber_cli --pattern install.ps1 --output - | Out-String | Invoke-Expression
 ```
 
 Then add the `bin` folder it names to your `PATH`; on Windows the script adds it, and a new terminal sees it. `FIBER_VERSION=1.1.0` installs another release than the newest, and `FIBER_HOME` another folder.
 
 ```sh
-fiber create my_app --git-url https://github.com/acme/caleb.git
+fiber create my_app --git-organization https://github.com/acme
 cd my_app
 fiber doctor
 cd app && flutter run
 ```
 
-Each release holds one archive per machine: `fiber-macos-arm64.tar.gz`, `fiber-macos-x64.tar.gz`, `fiber-linux-x64.tar.gz`, `fiber-linux-arm64.tar.gz` and `fiber-windows-x64.zip`, with `manifest.json` and `SHA256SUMS`, their SHA-256. An archive holds `bin/fiber` and `lib/`, the native library of opaldb that fiber forge keeps the design with: keep the two folders side by side. To install by hand, download the archive with `gh release download --repo d-fiber/fiber_flutter --pattern fiber-macos-arm64.tar.gz`, check it against `SHA256SUMS`, and unpack it into `~/.fiber`. The site of fiber forge and the templates of `fiber create` are inside the executable, so `fiber` runs from any folder, with no Dart SDK of its own.
+Each release holds one archive per machine: `fiber-macos-arm64.tar.gz`, `fiber-macos-x64.tar.gz`, `fiber-linux-x64.tar.gz`, `fiber-linux-arm64.tar.gz` and `fiber-windows-x64.zip`, with `manifest.json` and `SHA256SUMS`, their SHA-256. An archive holds `bin/fiber` and `lib/`, the native library of opaldb that fiber forge keeps the design with: keep the two folders side by side. To install by hand, download the archive with `gh release download --repo d-fiber/fiber_cli --pattern fiber-macos-arm64.tar.gz`, check it against `SHA256SUMS`, and unpack it into `~/.fiber`. The site of fiber forge and the templates of `fiber create` are inside the executable, so `fiber` runs from any folder, with no Dart SDK of its own.
 
 Contributors who can read the repository can also run the command from its sources:
 
 ```sh
-dart pub global activate --source git https://github.com/d-fiber/fiber_flutter.git \
-  --git-path fiber/cli --git-ref v1.0.0
+dart pub global activate --source git https://github.com/d-fiber/fiber_cli.git --git-ref v1.0.0
 ```
 
 Make sure the pub cache `bin` folder is on your `PATH`, as pub tells you after the first install.
@@ -69,7 +68,7 @@ The name must be a valid Dart package name: lowercase letters, digits and unders
 
 | Option | What it does |
 | --- | --- |
-| `--git-url <url>` | The repository the packages come from. Defaults to the one `fiber` was installed from, or else to `https://github.com/d-fiber/fiber_flutter.git`, such as for a compiled `fiber` |
+| `--git-organization <url>` | The place that holds the repositories `fiber_app` and `fiber_services`. Defaults to the one `fiber` was installed from, or else to `https://github.com/d-fiber`, such as for a compiled `fiber` |
 | `--org <domain>` | The reversed domain of the organization: the bundle identifier is `<org>.<name>`. `com.example` by default |
 | `--description <text>` | The description in the pubspecs and the README, `A Fiber app.` by default |
 | `--families <names>` | The devices of the apps, one app per family: `mobile`, `desktop`, `web`, or several, `mobile,desktop,web`. Asked when left out in a terminal, `mobile` otherwise |
@@ -277,11 +276,11 @@ $ fiber upgrade --ref v1.1.0
 
 `fiber upgrade` installs the newest release the way `fiber` was installed:
 
-- A compiled `fiber` reads with `gh` the `manifest.json` of the newest release of `d-fiber/fiber_flutter`. It downloads the archive of its machine, such as `fiber-macos-arm64.tar.gz`, checks it against the SHA-256 of the manifest, then puts each new file in place of the old one by a rename, `lib/` first and `bin/fiber` last, so the folder never holds half a file. A download that does not match its SHA-256 changes nothing. On Windows, which keeps a running executable, the old files move aside as `*.old` and the next `fiber` removes them: the new release runs from the next command.
+- A compiled `fiber` reads with `gh` the `manifest.json` of the newest release of `d-fiber/fiber_cli`. It downloads the archive of its machine, such as `fiber-macos-arm64.tar.gz`, checks it against the SHA-256 of the manifest, then puts each new file in place of the old one by a rename, `lib/` first and `bin/fiber` last, so the folder never holds half a file. A download that does not match its SHA-256 changes nothing. On Windows, which keeps a running executable, the old files move aside as `*.old` and the next `fiber` removes them: the new release runs from the next command.
 - A `fiber` installed with `dart pub global activate --source git` runs it again on the newest tag of the repository it came from.
 - A `fiber` run from a checkout tells you to pull instead.
 
-`fiber create`, `fiber doctor` and `fiber version` also tell you when a newer release exists, each install asking where it upgrades from. The check gives up after 5 seconds and never fails a command, so they work offline. `FIBER_RELEASES_REPOSITORY` names another repository of releases than `d-fiber/fiber_flutter`, as `<owner>/<name>`, such as a fork of your team.
+`fiber create`, `fiber doctor` and `fiber version` also tell you when a newer release exists, each install asking where it upgrades from. The check gives up after 5 seconds and never fails a command, so they work offline. `FIBER_RELEASES_REPOSITORY` names another repository of releases than `d-fiber/fiber_cli`, as `<owner>/<name>`, such as a fork of your team.
 
 ## Exit codes
 
@@ -320,11 +319,11 @@ This `fiber` runs from a checkout of the repository, or from a path install. Pul
 
 ### fiber reads its releases with the GitHub CLI, gh, which is not on the PATH
 
-Install `gh` from [cli.github.com](https://cli.github.com), run `gh auth login` with an account that can read `d-fiber/fiber_flutter`, then run the command again.
+Install `gh` from [cli.github.com](https://cli.github.com), run `gh auth login` with an account that can read `d-fiber/fiber_cli`, then run the command again.
 
 ### gh is not logged in to GitHub
 
-Run `gh auth login` with an account that can read `d-fiber/fiber_flutter`, then run the command again.
+Run `gh auth login` with an account that can read `d-fiber/fiber_cli`, then run the command again.
 
 ### gh found no such release, or the account it is logged in with cannot read the repository
 

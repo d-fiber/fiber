@@ -1,0 +1,519 @@
+---
+title: "Extending forge"
+description: "How fiber forge is a chain of three projects, sdk, services and site, each cut into modules, and the steps a new kind of content, such as screens or flags, follows to join it: one folder per layer and one line in each list."
+---
+
+fiber forge edits the theme, the [strings](/forge/strings) and the [settings](/forge/settings) of each app today, and keeps where the boards of its canvas stand, and will edit more tomorrow: screens, the flags of an app, assets. Each kind of content is a module. Every package of forge goes through a list of modules and knows nothing of one of them, so a new module is a new folder in each package and one line in each list, with no `switch` to complete anywhere else.
+
+## Why
+
+A tool that grows by adding cases to the theme code ends with every file knowing every kind of content. Cutting it into modules keeps each kind of content in one place: its data, its checks, its files, its folder on disk, its routes and its screens. What is common is written once and serves every module: the edits of the site, the refusal of a change that adds a problem, the generation of the apps, the events of the socket, undo and redo.
+
+## How
+
+fiber forge is a chain of responsibility of three projects, each depending only on the one before it:
+
+```text
+fiber/forge/sdk          everything below the services: the model, the client, and in sdk/server the store,
+                         the server, the generation and the import
+fiber/forge/services     the services of the site, on fiber_web_services: every contract an Observable
+fiber/forge/web          the site, a Fiber app of fiber_web_app, which shows the services and sends their edits
+```
+
+The site imports `package:services/services.dart` alone for its data; the services import `package:fiber_forge_sdk/model.dart` and `client.dart` alone for forge; `fiber forge` and `fiber create` in `fiber/cli` only call `ForgeHost` of `package:fiber_forge_server/server.dart`, the glue of a command and nothing more.
+
+### One workspace
+
+The four packages are the members of one pub workspace, whose root is `fiber/forge/pubspec.yaml`: one `flutter pub get` in `fiber/forge`, or in any of its packages, resolves them together into the one `fiber/forge/pubspec.lock`, which is committed, so that the compiled site always builds from the same versions. The sdk and the server see the same analyzer, the same kit and the same `build` as the services and the site, so a version that breaks one of them breaks at once. `fiber/cli` stays outside the workspace, as every package outside `fiber/forge`: it takes the server through `path:` and resolves on its own.
+
+```sh
+cd fiber_forge
+flutter pub get
+(cd sdk && dart analyze --fatal-infos && dart test)
+(cd sdk/server && dart analyze --fatal-infos && dart test)
+(cd services && dart analyze --fatal-infos && flutter test)
+(cd web && dart analyze --fatal-infos && flutter test)
+bash web/build.sh
+```
+
+The sdk and the server run their tests on the Dart VM with `package:test`, the services and the site with `flutter test`. The Flutter SDK pins `test_api` to a version that no `package:test` accepts beside the analyzer 14 the kit asks for, so the root overrides `test_api` with the version the latest `package:test` asks for; `flutter_test` runs on it unchanged, since that version only adds to the one Flutter pins.
+
+The site still compiles with neither opaldb nor `dart:io`: the lock holds the packages of every member, but the site depends on the services and the sdk only, never on the server. `build.sh` sums the sources of the site, of the members it depends on, the packages of the repository the lock gives by path, the root `pubspec.yaml` and the lock.
+
+### The sdk
+
+The sdk is cut by layer, then by module, and each layer keeps its own contract of a module and its own list of modules:
+
+```text
+fiber/forge/sdk/                         the package fiber_forge_sdk, pure Dart, also in the browser
+  lib/model.dart                         the design, its modules, edits, problems, notices, comments and the wire
+  lib/client.dart                        ForgeApi, ForgeEvents, ForgeDocument, ForgeComments
+  lib/src/model/
+    core/  comments/  project/  wire/    what every module shares, the comments, the design of the project
+    modules/forge_modules.dart           the one list of ForgeModule<C>
+    modules/theme/  strings/  settings/  canvas/  <your module>/
+  lib/src/client/
+    api/  events/  document/  comments/  optimistic/
+    modules/settings/                    the routes of its own a module calls, such as its pictures
+fiber/forge/sdk/server/                  the package fiber_forge_server: dart:io, opaldb and the analyzer
+  lib/server.dart                        ForgeHost, ForgeSession, ForgeWorkspace, ForgeStore, importDesign…
+  lib/src/store/
+    forge/  core/  assets/  comments/  project/
+    modules/module_stores.dart           the one list of ModuleStore<C, T>
+  lib/src/server/
+    host/  session/  api/  workspace/  generation/  comments/  project/  core/
+    modules/server_modules.dart          the one list of ServerModule<C>
+  lib/src/import/
+    core/  project/
+    modules/forge_importers.dart         the one list of ModuleImporter<C>
+```
+
+The sdk is two packages because one runtime cannot hold both: the store needs opaldb, whose engine is a native library, and the server needs `dart:io`, neither of which a browser has. So `fiber_forge_sdk` stays pure Dart, and the site builds for the web with none of it, while `fiber_forge_server`, in `sdk/server`, holds everything that runs on the Dart VM.
+
+### The services
+
+```text
+fiber/forge/services/            the package services, on fiber_web_services
+  lib/models/                    DesignSnapshot, DesignLoad, ConnectionState, GenerationProgress, CommentsLoad,
+                                 ImageLoad, FontLoad, ModuleAccess<C>, ValueRemoval, ObservablePartExtension
+  lib/src/project/               DesignService, CommentsService, ImagesService, FontsService
+  lib/src/modules/               ThemeService, StringsService, SettingsService, CanvasService, <your service>
+```
+
+Everything a service holds is an `Observable`: `value` now, `stream` for the value now then each change, ended when the services are disposed. `DesignService.snapshot` holds it all at once; `design`, `problems`, `notices`, `connection`, `generationOf(family)`, `isUndoable` and the others follow one part of it each, with `part`, and tell a listener only when that part changed. The states that are closed are sealed: `DesignLoad`, `ConnectionState`, `GenerationProgress`, `CommentsLoad`, `ImageLoad`, `FontLoad`. A read once is only a convenience on top: `value`, and the edits and the checks of a name, built from the design of now.
+
+### The site
+
+```text
+fiber/forge/web/                 the package fiber_forge, on fiber_web_app
+  lib/main.dart                  starts the services, then shows a FiberWebApp
+  lib/gen/                       the routes, the strings S and the widgets, generated
+  lib/src/common/                the theme of the site and its strings.csv
+  lib/src/features/forge/
+    forge_view.dart              the one view, @NavigatorView
+    forge_provider.dart          ForgeState and ForgeProvider, which implements ForgeSite
+    core/                        ForgeSite and the contracts of the modules, which name no module
+    modules/
+      site_modules.dart          the one list that names the modules, and site_pages.dart for the pages
+      theme/  strings/  settings/  <your module>/
+    canvas/  comments/  tokens/  shared/  shell/  widgets/   what cuts across the modules
+```
+
+`ForgeProvider` and `CommentBoard`, the view models of the site, subscribe to the observables of the services they show, and each change tells the view; the state of each module reads the same observables.
+
+```text
+ fiber_forge_sdk (pure Dart, also in the browser)
+ ┌───────────────────────────────────────────────────────────────────────┐
+ │ model.dart   ForgeModule<C>, FamilyModule<C, T>  ── forgeModules      │
+ │              ForgeProblem (sealed), ForgeEdit (sealed), the wire      │
+ │ client.dart  ForgeApi, ForgeEvents, ForgeDocument: optimistic edits,  │
+ │              rollback, undo/redo; ForgeComments                       │
+ └──────────────┬──────────────────────────────────────┬─────────────────┘
+                │                                      │
+ fiber_forge_server (sdk/server, Dart VM)              services (fiber_web_services)
+ ┌───────────────────────────────────────┐             ┌──────────────────────────────────┐
+ │ ForgeHost, ForgeSession, ForgeWorkspace│             │ Services.project.design, ...     │
+ │ ForgeStore, ModuleStore<C, T>          │             │ Services.modules.theme, ...      │
+ │  ── moduleStores                       │             │ ModuleAccess<C>: Observable<…>   │
+ │ ServerModule<C>, AppGeneration         │             └──────────────┬───────────────────┘
+ │  ── serverModules                      │                            │
+ │ ModuleImporter<C>  ── forgeImporters   │             fiber_forge (the site, fiber_web_app)
+ └──────────────┬────────────────────────┘             ┌──────────────────────────────────┐
+                │                                      │ ForgeView, ForgeProvider         │
+ fiber_cli: fiber forge, fiber create                  │ SiteModule<S>, ModuleState<C>    │
+ (ForgeHost only)                                      │ SiteSection<S>, SitePage         │
+                                                       │  ── siteModules, sitePages       │
+                                                       └──────────────────────────────────┘
+```
+
+The packages of fiber forge are a tool, not a part of a project, so they take what they share with other local sites from the kit `fiber_web_builder`, never from the packages of Fiber, apart from the packages published on pub.dev: `fiber_parity` checks the `props` of the model and of the client, `fiber_web_server` serves the API from `fiber forge`, `fiber_web_client` calls it from the page, `fiber_web_services` gives the site its package of services and their observables, from `fiber_observable`, `fiber_web_app` makes it an app, with its router, its strings, its theme and its lints, and `fiber_web_ui` and `fiber_web_templates` draw it. Only the live preview of the site uses `fiber_app`, since it draws the app as the project will: the folder `lib/src/features/forge/modules/theme/widgets/previews` is the one folder of the site that `pubspec.yaml` lets import it, under `fiber: imports:`.
+
+The kinds that are known and closed are sealed classes, so a `switch` over them is checked: the problems of the project, of a module and of a comment, the three edits, the events of the socket, the state of a generation. The kinds that grow are abstract base classes, one subclass per module.
+
+### Typed ids
+
+The ids that cross the layers have types of their own, so the analyzer catches an id passed where another is expected:
+
+- `ModuleId` (model): the id of a module, such as `ModuleId('theme')`; every edit, problem, notice, folder and route names its module with one. The JSON and the URLs keep its plain text, `name`.
+- `EditKind` (model): the three kinds of edit, `write`, `remove` and `move`, as the JSON of an edit names them.
+- `SectionId` (model): the id of a section of the site, `module/section` such as `theme/colors`, built by `SectionId.of(module, section: 'colors')`; the site opens a section by it, and a comment names the section it is pinned in by it.
+- `CommentId` (model): the id of a comment, with `ThreadId` for a thread and its first comment and `ReplyId` for a reply, both drawn at random by `ThreadId.drawn()` and `ReplyId.drawn()`.
+- `AnchorKind` and `CommentChangeKind` (model): the kinds of anchor and of change of the comments, as their JSON names them.
+- `RailId` (site): the id of an entry of the rail, a module or a page such as `settings`.
+- Problem and notice codes are enums of each module, such as `ThemeProblemCode`, and the families and platforms are `DesignFamily` and `DesignPlatform`.
+
+They are extension types or enums: they cost nothing at run time and change nothing on the wire.
+
+### What every module gets for free
+
+- A place in the JSON of a design, `{"modules": {"<id>": {...}}}`, and its standard content in a design that lacks it.
+- The edits of the site: `ValueWrite`, `EntryRemoval` and `EntryMove` work on the JSON of any content, at a path of keys and names, and give their inverse for undo.
+- The routes `GET`, `PUT /modules/<id>` and `POST /modules/<id>/edits`, with the answer 422 when a change adds a problem, and nothing written.
+- The events `module` on the socket when its content or its problems change, and `generation` as the apps are written.
+- A section of its own, `<id>`, in the design file `<name>.forge`, made with its standard content when an older project is opened.
+- Its files written into each app it touches, after the debounce, never two writes of an app at once.
+- In the site: a tab in the rail, its sections in the panel and in the command palette with a count of their problems, its edits shown at once, sent in order, undone when the server refuses them with the problems shown at the value, and undo and redo.
+
+## Add a module, step by step
+
+The example is a module of flags: a list of named switches per app, written into `lib/src/common/flags.dart`. The same module, in the model, is written in `fiber/forge/sdk/test/support/flags/`, and `test/src/model/core/module/family_module_test.dart` proves that it gets its standard content, its JSON, its family checks, the edits of the site and its files with no other change to the model.
+
+### The folder template
+
+Each layer gets one folder named after the module, with only the subfolders it needs, named the same way in every module:
+
+```text
+fiber/forge/sdk/lib/src/model/modules/flags/
+  flags.dart                  the barrel of the module, exported by model.dart
+  flags_module.dart           FlagsModule and the constant flagsModule
+  content/                    FlagsSet, AppFlags: the data, compared by value
+  problems/                   FlagsProblem and FlagsProblemCode
+  notices/                    what deserves a look without refusing a change, when it has some
+  validation/                 the checks of one app, when they outgrow the module
+  edits/                      the edits the site sends, when they are more than one ValueWrite
+  generation/                 the files written into the apps
+fiber/forge/sdk/lib/src/client/modules/flags/
+  ...                         the routes of its own, when it has some, such as the pictures of the settings
+fiber/forge/sdk/server/lib/src/store/modules/flags/
+  flags_store.dart  flags_folder.dart  tree/  records/  mapping/
+fiber/forge/sdk/server/lib/src/server/modules/flags/
+  flags_server_module.dart    and generation/, files/, images/ when it needs them
+fiber/forge/sdk/server/lib/src/import/modules/flags/
+  flags_importer.dart         FlagsImporter, when the apps already hold the content
+fiber/forge/services/lib/src/modules/
+  flags_service.dart          FlagsService, which follows the flags and builds their edits
+fiber/forge/web/lib/src/features/forge/modules/flags/
+  flags_site_module.dart  flags_state.dart  sections/  widgets/
+```
+
+### 1. The model
+
+A content with one value per family of devices extends `FamilyModule`, which gives the standard content, the JSON keyed by family, the checks of a missing, doubled or extra family, the notices, the families an edit touches and the families added to a project. The module writes only what is its own:
+
+```dart
+final class FlagsModule extends FamilyModule<FlagsSet, AppFlags> {
+  const FlagsModule();
+
+  @override
+  ModuleId get id => const ModuleId('flags');
+
+  @override
+  String get label => 'Flags';
+
+  @override
+  FlagsSet setOf(List<AppFlags> apps) => FlagsSet(apps);
+
+  @override
+  AppFlags standardOf(DesignFamily family, {required String project}) =>
+      AppFlags(family: family, names: const <String>[]);
+
+  @override
+  AppFlags readApp(DesignJson json) => AppFlags.read(json);
+
+  @override
+  List<ModuleProblem> validateApp(AppFlags app, {required DesignContext project}) => <ModuleProblem>[
+    for (final name in app.names)
+      if (!isFlagName(name)) FlagsProblem(code: FlagsProblemCode.invalidName, family: app.family, location: name),
+  ];
+
+  @override
+  ModuleProblem familyProblemOf(FamilyIssue issue) => FlagsProblem.ofFamily(issue);
+
+  @override
+  Map<String, String> filesOf(FlagsSet content, {required DesignFamily family, required DesignContext project}) =>
+      <String, String>{'lib/src/common/flags.dart': flagsSource(content.of(family))};
+}
+
+const FlagsModule flagsModule = FlagsModule();
+```
+
+- `FlagsSet extends FamilySet<FlagsSet, AppFlags>` gives `of(family)`, `withApp`, `withFamilies` and `toJson`; it only says how it is rebuilt, with `withApps`.
+- `AppFlags implements FamilyContent`: its `family` and its `toJson`. Its JSON is an object; lists of values are lists of objects that hold their `name`, so that the edits of the site find them by name.
+- `FlagsProblemCode implements ProblemCode`: an enum whose values carry their `explanation`. `FlagsProblem extends FamilyProblem<FlagsProblemCode>` takes its `codeName` and `explanation` from the code and gives its `module`, its `location` and its `family`.
+- A content that is not one value per family extends `ForgeModule<C>` instead, and writes `standard`, `read`, `write` and `validate` itself.
+- A content that writes no file of the apps and must never write them again, such as the places of the boards of the canvas module, overrides `touchedFamilies` to give no family.
+
+Then one line in `fiber/forge/sdk/lib/src/model/modules/forge_modules.dart`:
+
+```dart
+const List<ForgeModule<Object>> forgeModules = <ForgeModule<Object>>[
+  themeModule,
+  stringsModule,
+  settingsModule,
+  canvasModule,
+  flagsModule,
+];
+```
+
+and one export of `src/model/modules/flags/flags.dart` in `model.dart`.
+
+### 2. The store
+
+The section of the module in the design file is a tree of opaldb in `tree/`, with its records in `records/` and the mapping between the records and the content in `mapping/`. A `TreeShape` tells the shared code how to open the tree, so the store opens, creates, migrates, flushes and closes every section the same way. A content with one value per family extends `FamilyFolder`, which reads and writes one app at a time and removes the apps of the families the project no longer makes:
+
+```dart
+final class FlagsStore extends ModuleStore<FlagsSet, FlagsTree> {
+  const FlagsStore();
+
+  @override
+  ForgeModule<FlagsSet> get module => flagsModule;
+
+  @override
+  TreeShape<FlagsTree, Object> get shape => const FlagsTreeShape();
+
+  @override
+  ModuleFolder<FlagsSet, FlagsTree> folderOf(OpenedTree<FlagsTree> opened) => FlagsFolder(opened);
+}
+
+const FlagsStore flagsStore = FlagsStore();
+```
+
+with `flagsStore` added to `moduleStores` in `fiber/forge/sdk/server/lib/src/store/modules/module_stores.dart`. Nothing is exported: `ForgeStore` reads and writes every module through the list.
+
+### 3. The server
+
+A module with nothing more than Dart files needs only its module:
+
+```dart
+final class FlagsServerModule extends ServerModule<FlagsSet> {
+  const FlagsServerModule();
+
+  @override
+  ForgeModule<FlagsSet> get module => flagsModule;
+}
+```
+
+with `FlagsServerModule()` added to `serverModules` in `fiber/forge/sdk/server/lib/src/server/modules/server_modules.dart`. When it needs them, a server module also gives:
+
+- `stepsWith(runner)`: the `AppStep`s that run in an app once its files are written, each naming its `module` so that it runs only when that module changed. A step that runs a program is a `ProcessStep`, which only says which `ProgramCall` runs in which folder; fiber forge hands the same `ProgramRunner` to every module, the CLI giving its own, so a test runs them with a fake one;
+- `nativeChangesOf` for the files of the platforms of an app, and `appNoticesOf` for what those files hold that the content would change;
+- `importFrom` for content read from the apps that `AppSources` cannot give, such as a picture;
+- `route` for routes of its own, under `/modules/<id>/`.
+
+### 4. The services
+
+The site reaches a module through a service of `fiber/forge/services`, which follows its content, its problems and its notices from the design as observables, says at which value of the JSON each problem is, and builds the edits of its values. The mixin `DesignModuleAccess` gives everything but `pathOf`, and `watch` follows any part of the design the module adds, such as the flags of one family:
+
+```dart
+abstract interface class FlagsService implements ModuleAccess<FlagsSet> {
+  Observable<AppFlags?> flagsOf(DesignFamily family);
+}
+
+@Service()
+final class FlagsServiceImpl extends ServiceImpl with DesignModuleAccess<FlagsSet> implements FlagsService {
+  final DesignService _design;
+
+  FlagsServiceImpl(this._design);
+
+  @override
+  Observable<AppFlags?> flagsOf(DesignFamily family) => watch((snapshot) => contentIn(snapshot)?.of(family));
+
+  @override
+  DesignService get design => _design;
+
+  @override
+  ForgeModule<FlagsSet> get module => flagsModule;
+
+  @override
+  List<String>? pathOf(ModuleProblem problem) => switch (problem) {
+    final FlagsProblem problem => <String>[?problem.family?.name, 'names'],
+    _ => null,
+  };
+}
+```
+
+`dart run fiber_web_services:build` in `fiber/forge/services` adds it to the facade, as `Services.modules.flags`; `package:services/testing.dart` gives the tests a `FakeForge` and `ForgeServicesTestBed`, which start the real services over it. Each observable of a contract gets the three tests of `test/support/observable_contract.dart`: it emits its value first, it emits on change, and it completes once the services are disposed.
+
+### 5. The site
+
+A module edited on a canvas gives a `ModuleState`, which reads its content and its problems from the observables of its service and sends its edits through the page, and a `SiteModule` with its sections. Its texts are strings of `lib/src/common/strings/strings.csv`, read through `S`:
+
+```dart
+final class FlagsState extends ModuleState<FlagsSet> {
+  final FlagsService service;
+
+  FlagsState(ForgeSite site) : this._(site, service: Services.modules.flags);
+
+  FlagsState._(ForgeSite site, {required this.service}) : super(site: site, access: service);
+}
+
+final class FlagsSiteModule extends SiteModule<FlagsState> {
+  const FlagsSiteModule();
+
+  @override
+  ModuleId get id => flagsModule.id;
+
+  @override
+  String get label => S.flags.flags;
+
+  @override
+  IconData get railIcon => LucideIcons.flag;
+
+  @override
+  int get railOrder => 30;
+
+  @override
+  FlagsState stateOf(ForgeSite site) => FlagsState(site);
+
+  @override
+  List<SiteSection<FlagsState>> get sections => const <SiteSection<FlagsState>>[FlagsSection()];
+}
+```
+
+with `FlagsSiteModule()` added to `siteModules` in `fiber/forge/web/lib/src/features/forge/modules/site_modules.dart`. Each `SiteSection` gives its `id`, `label`, `icon`, `inspector` and `preview`, and when it wants them `entriesOf` for the palette, `problemCountOf`, `toolsOf` and `menuOf`, and `isOnCanvas` false for a section whose preview is a page, such as the table of the strings. A module whose content is a list of its own, such as the groups of the strings, gives `panel`, shown under the apps in place of the list of its sections.
+
+A screen of forms with no canvas, such as the settings, is a `SitePage` instead, added to `sitePages`; a page built from the state of a module extends `ModulePage`, which gives its `stateOf` and its `view`. A module or a page that must ask something before the apps are written again gives `regenerateQuestionOf`, such as the settings, which ask before writing a name a platform shows otherwise; the shell asks the questions of every module and page, and knows none of them.
+
+#### Each view declares its menus, tools and panels
+
+The menus, the tools and the panels change from one scene to another, so the shell hosts their slots and asks the view of the section open what to put in them:
+
+- `toolsOf(state)`: the `ViewTool`s the view adds to the toolbar of the canvas, each a `CanvasToolbarItem` of the kit and what a click does. The shell adds only the tools every canvas has: move and comment before, zoom to fit after. Every part of the theme inherits the light and the dark preview and `Tidy up` from `ThemeSection`; a view of another module shows its own tools and not those.
+- `inspector(context, state: state)`: the content of the right panel, built from the parts of the kit (`InspectorHeader`, `InspectorSection`, `PropertyRow`…), beside the tab Comments every view shares.
+- `panel(context, state: state)` on the module: the content of the left panel under the apps, such as the groups of the strings with their search, in place of the list of the sections.
+- `menuOf(context, state: state, item: item)`: the lines of the menu of each item the view draws, in the panels, on the canvas or in the inspector, as `ContextMenuEntry`s of the kit (`ContextMenuItem`, `ContextMenuSubmenu`, `ContextMenuDivider`). An item is a `ViewItem`: it only says what it is, and the view open says what its menu holds, so the same item opens another menu in another scene. The shell puts the menu of the view open above everything it draws, with `ViewMenu`, and opens it on a right-click.
+
+#### The boards of a view move
+
+A preview made of boards gives a `PreviewBoard` of the kit, each board a `BoardSlot` with a `BoardId` named once for the section, such as `light` and `dark`. The shell gives the canvas a `BoardMover`. Its places come from the canvas module, for the family and the section open, through `CanvasState`, and each move goes back to it as one change that can be undone. A view only names its boards: `CanvasState(site).tidy(section)` gives them back to the layout of the canvas, as the `Tidy up` of the theme does. Every part of the theme gives its boards with `boardsOf`, and `ThemeSection` lays them out.
+
+The values of a list on the canvas move the same way. A `TokenGroup` wraps the layout of the values of a `TokenList`, each drawn by a `TokenSelectable`, which is an item of the group. A drop within the list moves the value. A drop into another list of the `TokenMoves` the view gives sends the edits the view makes for it, such as `themeEdits.moveColor`.
+
+An item drawn by a widget of the kit that takes the lines of its menu, such as a row of `EditableTable`, an `InspectorItem` or a `CanvasSelectable`, gets them from `ViewMenu.entriesOf(context, item: item)`; any other item is wrapped in a `ViewItemMenu`. A module gives its items a sealed family of its own, so its view switches over them with no case forgotten, and leaves the other items to the base class:
+
+```dart
+sealed class FlagsItem extends ViewItem {
+  const FlagsItem();
+}
+
+final class FlagItem extends FlagsItem {
+  final String name;
+
+  const FlagItem(this.name);
+}
+
+// In the view of the flags, a SiteSection<FlagsState>:
+@override
+List<ContextMenuEntry> menuOf(BuildContext context, {required FlagsState state, required ViewItem item}) =>
+    switch (item) {
+      FlagItem(:final name) => <ContextMenuEntry>[
+        ContextMenuItem(text: S.common.rename, icon: LucideIcons.pencil, onTap: () => state.startRenaming(name)),
+        const ContextMenuDivider(),
+        ContextMenuItem(text: S.common.delete, icon: LucideIcons.trash, isDestructive: true, onTap: () => state.remove(name)),
+      ],
+      _ => super.menuOf(context, state: state, item: item),
+    };
+
+// Where the view draws a flag:
+ViewItemMenu(item: FlagItem(name), child: FlagRow(name: name));
+```
+
+The base class gives an item the menu it has in every view, `ViewItem.standardMenuOf`, none by default: a comment, `CommentItem`, opens, resolves, copies or deletes its thread from its pin and from its row in the panel of the comments, in every view, and a view that wants more extends it. Every part of the theme gives its values, `TokenItem`s, the menu of their list; the strings give their own to a string (`StringKeyItem`), a group (`StringGroupItem`) and a language (`LanguageItem`); a page declares its menus the same way, with `SitePage.menuOf`, or `ModulePage.viewMenuOf` from the state of its module, such as the settings for each field of an app (`SettingsItem`).
+
+`test/src/features/forge/core/module/view_tool_test.dart` in the site pumps a view written in a test with a tool and an inspector of its own, and checks that the toolbar and the right panel show them and not those of the theme. `test/src/features/forge/core/widgets/view_menu_test.dart` pumps two views that draw the same item and checks that a right-click opens the menu each declares, and the menu of every view where a view declares none.
+
+A part of the theme that is a list of named values extends `TokenSection`, which builds the list, its editor in the inspector and its samples on the canvas from what the part gives: its values, their name and JSON, how one is renamed, created and drawn. `test/src/features/forge/modules/theme/sections/token_section_test.dart` in the site writes one in a test the way a new part is.
+
+### 6. The checks
+
+- The model, in `fiber/forge/sdk`: a test per file of the module, such as the one of the flags in `test/src/model/core/module/family_module_test.dart`.
+- The store, in `fiber/forge/sdk/server`: a round trip of the content through its folder.
+- The server, in `fiber/forge/sdk/server`: the routes of the module, and its native changes when it has some.
+- The services: the service of the module over a `FakeForge`, with `ForgeServicesTestBed`, and the contract of each of its observables with `observableContract`.
+- The site: its sections pumped with `SiteHarness`, which takes the list of modules to show, and `dart analyze` with no finding of the lints of `fiber_web_app`.
+
+Each package runs its tests after one `flutter pub get` in `fiber/forge`, as [One workspace](#one-workspace) shows.
+
+## FAQ
+
+### When does a module change the version of its section?
+
+When the shape of its section changes in a way no rename or default can express, such as a value that changes type. Its `TreeShape` adds a migration of the next version to its `migrations`, and the version of the section is that of the last migration; the other sections keep theirs.
+
+### Which pieces of the site can a module reuse?
+
+- `lib/src/features/forge/tokens/`: `TokenList` for any list of named values, `TokenListEditor` to edit it in the inspector, `TokenSelectable` to select a value on the canvas, and `TokenCard`. A value drawn in a `TokenSelectable` shows what `describe` gives in its badge and renames on a double-click; it is a `TokenItem`, whose menu the view declares, most often the menu of its list, `TokenItem.listMenuOf`, which renames, duplicates, copies, moves and deletes it.
+- The kit `fiber_web_templates`: `PreviewFrame`, a titled board of the canvas, and `PreviewBoard` for the canvas; `lib/src/features/forge/canvas/` gives `CanvasState`, which keeps where the boards stand.
+- The kit `fiber_web_ui`: `CommitField`, `NumberField` and `NumberSlider` with a unit, `ColorSwatchField` with its WCAG contrast and the color picker, `CurveEditor`, `NameSearchField`.
+- `lib/src/features/forge/shared/`: `ProblemList`, `UndoButtons` and the toasts of undo and redo.
+
+The theme is built from these pieces only, and the dense pieces of the kit, such as `InspectorItem` and `PropertyRow`, are there too.
+
+### How does a module write the files of the platforms of an app?
+
+`filesOf` writes Dart files that fiber forge owns whole. The files of the platforms, such as `AndroidManifest.xml` or `index.html`, belong to the app, so a module changes only values in them: `ServerModule.nativeChangesOf` gives the `NativeChange`s its content makes for a family, and fiber forge applies them after the Dart files, only when the content of that module changed for that family, or when the apps are written again with the button. The settings use them for the name and the icons of each app:
+
+- `NativeTextEdit` sets `NativeKey`s in a text file: a `PatternKey` replaces the value between a text before and a text after, escaped for XML, C or a Windows resource, and a `JsonKey` sets a value of a JSON file, keeping its indent;
+- `IconPicture` draws a picture of the design at one size, `IconSet` draws every size an Xcode icon set names in its `Contents.json`, and `IconFile` writes a Windows `.ico`.
+
+A platform the app has no folder of is skipped. A file or a key that is missing gives a problem that names it and says how to fix it, and then no file of the app is written. A file whose text or bytes would not change is left as it is, so writing the same content twice touches no file.
+
+```dart
+@override
+List<NativeChange> nativeChangesOf(FlagsSet content, {required DesignFamily family, required DesignContext project}) =>
+    <NativeChange>[
+      NativeTextEdit(
+        path: 'web/index.html',
+        keys: <NativeKey>[
+          PatternKey(name: 'flags', before: r'<meta\s+name="flags"\s+content="', value: flagsMeta(content.of(family))),
+        ],
+      ),
+    ];
+```
+
+### How does a module say what the files of an app hold?
+
+`ServerModule.appNoticesOf` reads the files of the app of a family and gives a `ModuleNotice` for each value its content would change, with the `NoticeOrigin.apps`: the settings give a `SettingsNotice` for each platform that shows another name than them, reading the files with the same `NativeKey`s that write them. fiber forge reads them at each answer and once each write of an app ends, never while the module is about to write that app, and sends them among the notices of the module; the site keeps them apart from the notices it works out from the design.
+
+### How does a module keep a picture?
+
+In the pictures of the design, the section `assets` of `<name>.forge`, shared by every module: `store.assets.keepImage` keeps the bytes once under their SHA-256 and gives an `ImageReference`, which the content of the module holds instead of the bytes, and `store.assets.bytesOf` gives them back. The pictures travel with git like the design, so a clone that pulls an edit gets the picture it names. The settings send them through routes of their own, `modules/settings/images`, in their folder of the server and of the client, and the site follows each picture with `ImagesService.imageOf`.
+
+### How does a module import its content from the apps?
+
+With a `ModuleImporter<C>` in `fiber/forge/sdk/server/lib/src/import/modules/<id>/`, added to `forgeImporters`, or a `FamilyImporter` for a content of one value per family, which gives the standard value of an app that is missing and reads only the apps that are there. fiber forge calls it once, when it makes the design folder of a project that has none; it must give back, from the files `filesOf` wrote, the content they came from, and fall back to the standard content, value by value, for what it cannot read. The importer reads the code without compiling it, with `package:analyzer`, so it lives in `fiber_forge_server`, which runs on the Dart VM only:
+
+```dart
+final class FlagsImporter extends FamilyImporter<FlagsSet, AppFlags> {
+  const FlagsImporter();
+
+  @override
+  FamilyModule<FlagsSet, AppFlags> get module => flagsModule;
+
+  @override
+  String get source => 'lib/src/common/flags.dart';
+
+  @override
+  ModuleImport<AppFlags> importApp(AppSources apps, {required DesignFamily family, required String project}) {
+    final code = apps.fileOf(family, path: source);
+    if (code == null) {
+      return ModuleImport<AppFlags>(
+        content: module.standardOf(family, project: project),
+        skipped: <SkippedValue>[
+          SkippedValue(family: family, file: source, name: '', reason: SkipReason.missingFile, isStandardKept: true),
+        ],
+      );
+    }
+    return ModuleImport<AppFlags>(content: parseFlags(code, family: family), skipped: const <SkippedValue>[]);
+  }
+}
+```
+
+The theme and the strings do the same with `ThemeImporter` and `StringsImporter`.
+
+### Can a module read the content of another?
+
+Yes: `validate` and `filesOf` get the project as a `DesignContext`, whose `contentOf(themeModule)` gives the themes, so a screen can check that the colors it names exist.
+
+### Are the comments a module?
+
+No: a module is content written into the apps, and a comment never writes one. The [comments](/forge/comments) follow the same patterns without being in the lists: a section of their own, `comments`, on the same `ForgeFolder` as the modules, a sealed `CommentChange` like the edits, a `CommentProblem` branch of the sealed `ForgeProblem`, the same optimistic queue in the client, the same observables in `CommentsService`, and routes and an event of their own, `/comments` and `comments`. So a change of a comment never writes the apps again nor enters the undo of the design.
+
+### How does fiber forge move to a newer opaldb?
+
+`fiber/forge/sdk/server/pubspec.yaml` names opaldb by the full sha of one commit, never by a branch: `fiber/cli` resolves the server without a committed lock, so a branch would let a change of opaldb break `fiber forge` on the next `dart pub get`, with nothing changed in this repository. To move to a newer opaldb:
+
+1. Put the full sha of the commit of opaldb in the `ref` of `opaldb` in `fiber/forge/sdk/server/pubspec.yaml`.
+2. Run `flutter pub get` in `fiber/forge`, then `dart run build_runner build` in `fiber/forge/sdk/server` to write the trees `*_tree.g.dart` again with the generator of that commit, and `dart format lib/src/store` to lay them at 120 columns.
+3. Fix the code that calls opaldb where its API changed, then run `dart analyze` and the tests of `fiber/forge/sdk/server`, which merge real git clones, `fiber/forge/services`, `fiber/forge/web` and `fiber/cli`, and `fiber forge` on a project.
+4. Commit the new `ref`, the trees and `fiber/forge/pubspec.lock` in one change.

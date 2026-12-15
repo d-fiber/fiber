@@ -7,7 +7,9 @@ environment:
 
 dependencies:
   fiber_services:
-    path: ../../fiber/services
+    git:
+      url: https://github.com/d-fiber/fiber_services.git
+      ref: d5314063d49ef79aa6f75645c310771111dde759
 
 hooks:
   user_defines:

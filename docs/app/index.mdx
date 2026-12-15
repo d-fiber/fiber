@@ -31,7 +31,7 @@ Future<void> main() async {
 
 `FiberServices` comes from your services package, which generates it. `router()` and `S` are generated in `lib/gen/app/` of the app, from your screens and from your texts. `runApp` is the one of Fiber: it starts the app side, then shows the `FiberApp`.
 
-See the [example app](https://github.com/d-fiber/fiber_flutter/blob/main/example/app/lib/main.dart) of the repository for a complete app with its [services](https://github.com/d-fiber/fiber_flutter/blob/main/example/services/lib/services.dart), and [example/lib/main.dart](https://github.com/d-fiber/fiber_flutter/blob/main/fiber/app/example/lib/main.dart) for a `FiberApp` alone.
+See the [example app](https://github.com/d-fiber/fiber/blob/main/example/app/lib/main.dart) of the repository for a complete app with its [services](https://github.com/d-fiber/fiber/blob/main/example/services/lib/services.dart), and [example/lib/main.dart](https://github.com/d-fiber/fiber_app/blob/main/example/lib/main.dart) for a `FiberApp` alone.
 
 ## Setup
 
@@ -49,8 +49,7 @@ The [fiber](/tooling/cli) command writes all of this for you with `fiber create 
    dependencies:
      fiber_app:
        git:
-         url: https://github.com/d-fiber/fiber_flutter.git
-         path: fiber/app
+         url: https://github.com/d-fiber/fiber_app.git
          ref: v1.0.0
      flutter:
        sdk: flutter
@@ -171,7 +170,7 @@ A widget marked `@NavigatorView` gets a route, built from the folder of its file
 context.navigator.shop.product(id: const ProductId('42'), tab: 2);
 ```
 
-`dart run fiber_app:build` writes the routes and the `router()` function into `lib/gen/app/routes.g.dart`. The [navigator guide](/app/navigator) covers the parameters, the results, the redirects, the transitions and the deep links. [example/navigator](https://github.com/d-fiber/fiber_flutter/blob/main/fiber/app/example/navigator/lib/main.dart) runs with `flutter run -d chrome`.
+`dart run fiber_app:build` writes the routes and the `router()` function into `lib/gen/app/routes.g.dart`. The [navigator guide](/app/navigator) covers the parameters, the results, the redirects, the transitions and the deep links. [example/navigator](https://github.com/d-fiber/fiber_app/blob/main/example/navigator/lib/main.dart) runs with `flutter run -d chrome`.
 
 ## Translating the texts
 
@@ -181,7 +180,7 @@ You write the texts in a CSV file, one column per language, and `dart run fiber_
 Text.body1(S.common.next); // Next, or Suivant on a phone in French
 ```
 
-Give `S.delegate` to the `strings` of `FiberApp`, as in [Usage](#usage): the app shows the language of the device among those of the CSV file, follows it when it changes, and `Format` and `Currency.current` follow the language the app shows. The [strings guide](/app/strings) covers the CSV file, how the user picks a language, and the commands that find unused and repeated texts. [example/strings](https://github.com/d-fiber/fiber_flutter/blob/main/fiber/app/example/strings/lib/main.dart) has no platform folders: run `flutter create --empty .` there before `flutter run`.
+Give `S.delegate` to the `strings` of `FiberApp`, as in [Usage](#usage): the app shows the language of the device among those of the CSV file, follows it when it changes, and `Format` and `Currency.current` follow the language the app shows. The [strings guide](/app/strings) covers the CSV file, how the user picks a language, and the commands that find unused and repeated texts. [example/strings](https://github.com/d-fiber/fiber_app/blob/main/example/strings/lib/main.dart) has no platform folders: run `flutter create --empty .` there before `flutter run`.
 
 ## Using assets
 
@@ -192,7 +191,7 @@ Assets.images.logo.image(width: 120);
 final products = await Assets.data.products.get();
 ```
 
-Images, SVG, Lottie animations, fonts, shaders, sounds, text, CSV and JSON files each get a typed getter. The [assets guide](/app/assets) covers each kind and the commands that find and delete unused assets. [example/assets](https://github.com/d-fiber/fiber_flutter/blob/main/fiber/app/example/assets/lib/main.dart) has no platform folders: run `flutter create --empty .` there before `flutter run`.
+Images, SVG, Lottie animations, fonts, shaders, sounds, text, CSV and JSON files each get a typed getter. The [assets guide](/app/assets) covers each kind and the commands that find and delete unused assets. [example/assets](https://github.com/d-fiber/fiber_app/blob/main/example/assets/lib/main.dart) has no platform folders: run `flutter create --empty .` there before `flutter run`.
 
 ## Writing dates, prices and measures
 
@@ -322,7 +321,7 @@ Future<void> startApp(WidgetTester tester) async {
 }
 ```
 
-Start the services before `pumpFiberApp`, so that the app side stops first at the end. A test that changes what the app side records calls `configure` before `pumpFiberApp`, which gives the defaults back at the end. A test that only needs fakes registers them with `Services.register` and uses `tester.pumpWidget(buildApp())`, which starts nothing. `main` builds its own `FiberApp`, so the test support builds one with the same arguments. The [example app](https://github.com/d-fiber/fiber_flutter/blob/main/example/app/test/support/app_harness.dart) is tested this way.
+Start the services before `pumpFiberApp`, so that the app side stops first at the end. A test that changes what the app side records calls `configure` before `pumpFiberApp`, which gives the defaults back at the end. A test that only needs fakes registers them with `Services.register` and uses `tester.pumpWidget(buildApp())`, which starts nothing. `main` builds its own `FiberApp`, so the test support builds one with the same arguments. The [example app](https://github.com/d-fiber/fiber/blob/main/example/app/test/support/app_harness.dart) is tested this way.
 
 ## Checking the code
 
@@ -336,8 +335,7 @@ include: package:fiber_app/lints.yaml
 plugins:
   fiber_app_lints:
     git:
-      url: https://github.com/d-fiber/fiber_flutter.git
-      path: fiber/app/lints
+      url: https://github.com/d-fiber/fiber_app_lints.git
       ref: v1.0.0
     diagnostics:
       unguarded_notify: true

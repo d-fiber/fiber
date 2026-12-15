@@ -92,11 +92,12 @@ final class DocsSite {
   static const String configPath = 'docs.json';
 
   /// The address of the site, which a route follows to open a page.
-  static const String url = 'https://docs.page/d-fiber/fiber_flutter';
+  static const String url = 'https://docs.page/d-fiber/fiber';
 
-  /// The address of the repository on GitHub, which `blob/main/<file>` or
-  /// `tree/main/<folder>` follows to open a file or a folder.
-  static const String githubUrl = 'https://github.com/d-fiber/fiber_flutter/';
+  /// The address of the repositories of Fiber on GitHub, which
+  /// `<repository>/blob/main/<file>` or `<repository>/tree/main/<folder>`
+  /// follows to open a file or a folder.
+  static const String githubUrl = 'https://github.com/d-fiber/';
 
   /// The files docs.page may read the page of [route] from: `<route>.mdx`,
   /// or the `index.mdx` of the folder `<route>`, which is how `/` is

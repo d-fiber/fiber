@@ -49,8 +49,7 @@ through git:
 dependencies:
   fiber_app:
     git:
-      url: https://github.com/d-fiber/fiber_flutter.git
-      path: fiber/app
+      url: https://github.com/d-fiber/fiber_app.git
       ref: v1.0.0
 ```
 
@@ -610,7 +609,7 @@ void main() {
 }
 ```
 
-The snippets below test the counter of [test/provider/counter](https://github.com/d-fiber/fiber_flutter/tree/main/fiber/app/test/provider/counter):
+The snippets below test the counter of [test/provider/counter](https://github.com/d-fiber/fiber_app/tree/main/test/provider/counter):
 `CounterProvider` counts the taps on plus and the seconds the screen is open,
 and `reset` notifies only when the count was not zero. The page labels its
 two builders `count` and `seconds`.
@@ -1162,7 +1161,7 @@ checks, and `fuzz`, the fuzz tests and the benchmarks, run with
 
 ## Example
 
-[test/provider/counter](https://github.com/d-fiber/fiber_flutter/tree/main/fiber/app/test/provider/counter) holds a counter on one
+[test/provider/counter](https://github.com/d-fiber/fiber_app/tree/main/test/provider/counter) holds a counter on one
 screen: `counter_provider.dart` with a `ProviderNotifier` whose `reset`
 notifies only when the count was not zero, and a stream subscription
 cancelled with `.store(this)`; `counter_view.dart` with `Provider`, two

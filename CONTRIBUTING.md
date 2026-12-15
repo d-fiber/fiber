@@ -21,21 +21,43 @@ the maintainer, and only the maintainer merges.
 Contributors without write access work from a fork: push the branch there and open the
 pull request from it.
 
-## Working on the repository
+## Working on the repositories
 
-The packages depend on each other through `path:`, and so does the example, so a change
-is seen everywhere at once. Fetch the dependencies in the package you work on, with
-`flutter pub get` or `dart pub get`, then run its checks. The packages of fiber forge
-share one pub workspace: one `flutter pub get` in `fiber/forge` fetches the four of them
-into the one `fiber/forge/pubspec.lock` ([One workspace](https://docs.page/d-fiber/fiber_flutter/forge/extending-forge#one-workspace)).
+Fiber is split into one repository per package, and this one gathers the docs, the
+example project and the checks between the packages:
+
+| Repository | What it holds | Visibility |
+| --- | --- | --- |
+| `d-fiber/fiber_app` | `fiber_app`, its DevTools app and its examples | public |
+| `d-fiber/fiber_app_lints` | `fiber_app_lints`, the analyzer plugin of the app | public |
+| `d-fiber/fiber_services` | `fiber_services` and its example | public |
+| `d-fiber/fiber_services_lints` | `fiber_services_lints`, the analyzer plugin of the services | public |
+| `d-fiber/fiber_cli` | the `fiber` command | private |
+| `d-fiber/fiber_forge` | fiber forge: its sdk, its server, its services and its site | private |
+| `d-fiber/fiber` | the docs, `example/`, `tool/ci`, `install` and `tool/dev` | private |
+
+`tool/dev/clone.sh` clones the six others beside this one, then writes an uncommitted
+`pubspec_overrides.yaml` in each package that depends on another one, so a change is
+seen everywhere at once:
+
+```sh
+bash tool/dev/clone.sh
+```
+
+Each repository has its own CI, its own releases and its own `CHANGELOG.md`. A change
+that spans several repositories is one pull request in each, merged from the bottom up:
+the lints, then `fiber_app` and `fiber_services`, then `fiber_forge`, then `fiber_cli`,
+then this repository, each one taking the new commit or tag of the ones below.
 
 `tool/ci/bin/check_all.dart` runs every `tool/ci/bin/check_*.dart` script: the license
 header, no comments in YAML and JSON files nor in the native files of the plugins and
 of the example apps (their platform folders and `.gitignore`; the files that Xcode and
 the Flutter tool write again, such as `project.pbxproj`, are left out), no records,
-versions that match their CHANGELOG, the rules of [Architecture](https://docs.page/d-fiber/fiber_flutter/architecture)
-and the docs site. Each script also runs alone from the root, such as
-`dart run tool/ci/bin/check_layers.dart`.
+versions that match their CHANGELOG, the rules of [Architecture](https://docs.page/d-fiber/fiber/architecture)
+and the docs site, over this repository and the clones beside it, each mounted at the
+folder the rules know it by (`fiber/app`, `fiber/services`, `fiber/cli`, `fiber/forge`,
+`fiber/app/lints`, `fiber/services/lints`). Each script also runs alone from `tool/ci`,
+such as `dart run bin/check_layers.dart`.
 
 The generated files are committed, and the CI fails when one is out of date. After a
 change to a generator or to the example, write them again:
@@ -57,8 +79,8 @@ The CI runs on the Flutter version pinned as the default of `flutter-version` in
 matches the CI:
 
 ```sh
-dart run tool/ci/bin/check_all.dart
-cd fiber/services/lints && dart analyze --fatal-infos . && dart test
+(cd tool/ci && dart run bin/check_all.dart)
+(cd ../fiber_services_lints && dart analyze --fatal-infos . && dart test)
 ```
 
 `tool/ci/bin/analyze_packages.dart` analyzes every package and every example as the CI
@@ -80,20 +102,20 @@ then move the pin in `.github/actions/setup-flutter/action.yml`.
 ## Changing the docs site
 
 [docs.page](https://use.docs.page) publishes the site from `docs.json` and `docs/` on
-`main`, at `https://docs.page/d-fiber/fiber_flutter`, and only serves public
+`main`, at `https://docs.page/d-fiber/fiber`, and only serves public
 repositories: until this one is public, the site exists only as a local preview.
 
 The site is the documentation of Fiber. The README of a package only gives its pitch,
 its limits, a short example and a link to its page. The notes for the maintainers, on
 how each package is built, live in the
-[Contributing](https://docs.page/d-fiber/fiber_flutter/contributing) tab of the site,
+[Contributing](https://docs.page/d-fiber/fiber/contributing) tab of the site,
 one page per package such as `docs/contributing/app/fiber-app.mdx`, and no package
 keeps a `doc/` folder. To change the documentation:
 
 1. Edit the MDX pages of `docs/` directly. Each page starts with a frontmatter that has
    a `title` and a `description`. Link another page by its route, such as
    `/app/provider#testing`, and a file or a folder of the repository by its URL on
-   GitHub, such as `https://github.com/d-fiber/fiber_flutter/blob/main/example/app/lib/main.dart`.
+   GitHub, such as `https://github.com/d-fiber/fiber/blob/main/example/app/lib/main.dart`.
 2. To add, move or remove a page, edit the `sidebar` of `docs.json` too: a route
    `/app/provider` is the file `docs/app/provider.mdx`, or `docs/app/provider/index.mdx`
    when other routes continue it. Its order there is the order of the site.
@@ -118,8 +140,8 @@ npx @docs.page/cli preview
 It opens `https://docs.page/preview` in the browser, which renders the local files and
 reloads when they change. `npx @docs.page/cli check --external-links off` also checks
 the pages with the rules of docs.page. Once pushed, a branch is shown at
-`https://docs.page/d-fiber/fiber_flutter~<branch>` and a pull request at
-`https://docs.page/d-fiber/fiber_flutter~<number>`.
+`https://docs.page/d-fiber/fiber~<branch>` and a pull request at
+`https://docs.page/d-fiber/fiber~<number>`.
 
 ## Releasing
 

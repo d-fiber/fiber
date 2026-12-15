@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FLUTTER_VERSION: "3.47.9"
+
+jobs:
+  rules:
+    name: Rules between the packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Clone the repositories of the packages beside this one
+        env:
+          TOKEN: ${{ secrets.FIBER_DEPENDENCIES_TOKEN }}
+        run: |
+          for name in fiber_app fiber_app_lints fiber_services fiber_services_lints fiber_cli fiber_forge; do
+            git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/d-fiber/$name.git" "../$name"
+          done
+      - working-directory: tool/ci
+        run: |
+          dart pub get
+          dart format --set-exit-if-changed .
+          dart analyze --fatal-infos
+          dart test
+          dart run bin/check_all.dart
+
+  example:
+    name: Example
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: |
+          for package in services app desktop web; do
+            (cd "example/$package" && flutter pub get && dart analyze --fatal-infos && flutter test)
+          done
+
+  scripts:
+    name: Scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: |
+          bash -n install
+          bash -n tool/dev/clone.sh
+
+  pull-request-title:
+    name: Pull request title
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: bash .github/scripts/check_title.sh "$TITLE"
+
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [rules, example, scripts, pull-request-title]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            if [[ "$result" != "success" && "$result" != "skipped" ]]; then
+              echo "A required job ended with: $result" >&2
+              exit 1
+            fi
+          done
+          echo "Every required job passed."

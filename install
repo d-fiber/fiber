@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repository="${FIBER_RELEASES_REPOSITORY:-d-fiber/fiber_cli}"
+
+fail() {
+  echo "install: $1" >&2
+  exit 1
+}
+
+command -v flutter >/dev/null || fail "Flutter is not on your PATH: install it from https://docs.flutter.dev/get-started/install, then run this script again"
+command -v dart >/dev/null || fail "Dart is not on your PATH: it comes with Flutter, add flutter/bin to your PATH, then run this script again"
+echo "Flutter $(flutter --version --machine 2>/dev/null | sed -n 's/.*"frameworkVersion": *"\([^"]*\)".*/\1/p'), Dart $(dart --version 2>&1 | sed -n 's/^Dart SDK version: \([^ ]*\).*/\1/p')"
+
+command -v gh >/dev/null || fail "the GitHub CLI, gh, downloads fiber from $repository: install it from https://cli.github.com, run gh auth login, then run this script again"
+gh auth status >/dev/null 2>&1 || fail "gh is not logged in to GitHub: run gh auth login with an account that can read $repository, then run this script again"
+gh repo view "$repository" >/dev/null 2>&1 || fail "gh cannot read $repository: ask the Fiber team for access, then run this script again"
+
+tag="$(gh release list --repo "$repository" --limit 1 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[0].tagName // empty')"
+if [ -z "$tag" ]; then
+  fail "$repository has no release yet, so there is no compiled fiber to install. Until the first one, run fiber from its sources: dart pub global activate --source git https://github.com/$repository.git"
+fi
+
+script="$(mktemp)"
+trap 'rm -f "$script"' EXIT
+gh release download "$tag" --repo "$repository" --pattern install.sh --output "$script" --clobber ||
+  fail "the release $tag of $repository holds no install.sh: the compiled fiber was not delivered for it yet"
+echo "Installing fiber ${tag#v} from $repository..."
+FIBER_RELEASES_REPOSITORY="$repository" bash "$script"

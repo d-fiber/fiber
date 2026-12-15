@@ -5,7 +5,7 @@ description: "For the people who change Fiber: how a change reaches main, how to
 
 For the people who change Fiber: how a change reaches `main`, how to check it locally, how to change this site, and how each package is built inside. The other tabs are for the people who use Fiber.
 
-[CONTRIBUTING.md](https://github.com/d-fiber/fiber_flutter/blob/main/CONTRIBUTING.md), at the root of the repository, holds the whole flow, the local CI and the release, and GitHub shows it to anyone who opens a pull request.
+[CONTRIBUTING.md](https://github.com/d-fiber/fiber/blob/main/CONTRIBUTING.md), at the root of the repository, holds the whole flow, the local CI and the release, and GitHub shows it to anyone who opens a pull request.
 
 ## The flow
 
@@ -17,7 +17,7 @@ The packages depend on each other through `path:`, so a change is seen everywher
 
 ```sh
 dart run tool/ci/bin/check_all.dart
-cd fiber/services/lints && dart analyze --fatal-infos . && dart test
+(cd ../fiber_services_lints && dart analyze --fatal-infos . && dart test)
 ```
 
 `check_all.dart` runs every `tool/ci/bin/check_*.dart` script: the license header, no comments in YAML and JSON files nor in the native files of the plugins and of the example apps (their platform folders and `.gitignore`; the files that Xcode and the Flutter tool write again, such as `project.pbxproj`, `GeneratedPluginRegistrant` and the `ephemeral` folders, are left out), no records, versions that match their CHANGELOG, the rules of [Architecture](/architecture) and this site.
@@ -28,7 +28,7 @@ cd fiber/services/lints && dart analyze --fatal-infos . && dart test
 
 docs.page publishes the site from `docs.json` and `docs/` on `main`. The pages of the other tabs are for the people who use Fiber. The pages of this tab are for the people who change it: one page per package, grouped like the other tabs, says where each part lives and why it works the way it does. A package keeps no documentation folder of its own: its README gives its pitch, its limits, a short example, and links to its page and to its page in this tab.
 
-1. Edit the MDX pages of `docs/` directly. Each page starts with a frontmatter that has a `title` and a `description`. Link another page by its route, such as `/app/provider#testing`, and a file or a folder of the repository by its URL on GitHub, such as `https://github.com/d-fiber/fiber_flutter/blob/main/example/app/lib/main.dart`.
+1. Edit the MDX pages of `docs/` directly. Each page starts with a frontmatter that has a `title` and a `description`. Link another page by its route, such as `/app/provider#testing`, and a file or a folder of the repository by its URL on GitHub, such as `https://github.com/d-fiber/fiber/blob/main/example/app/lib/main.dart`.
 2. To add, move or remove a page, edit the `sidebar` of `docs.json` too: a route `/app/provider` is the file `docs/app/provider.mdx`, or `docs/app/provider/index.mdx` when other routes continue it. Its order there is the order of the site.
 3. Validate from the root:
 

@@ -57,7 +57,7 @@ Future<void> main() async {
 }
 ```
 
-`FiberApp` is the root of your app, described in [fiber_app](/app), with its `router()`, its strings `S` and its `Theme`. See the [example services package](https://github.com/d-fiber/fiber_flutter/tree/main/example/services/lib) and the [example app](https://github.com/d-fiber/fiber_flutter/blob/main/example/app/lib/main.dart) for a complete project, and the [plugin example](https://github.com/d-fiber/fiber_flutter/blob/main/fiber/services/example/lib/main.dart) for the device, the jobs and the preferences on their own.
+`FiberApp` is the root of your app, described in [fiber_app](/app), with its `router()`, its strings `S` and its `Theme`. See the [example services package](https://github.com/d-fiber/fiber/tree/main/example/services/lib) and the [example app](https://github.com/d-fiber/fiber/blob/main/example/app/lib/main.dart) for a complete project, and the [plugin example](https://github.com/d-fiber/fiber_services/blob/main/example/lib/main.dart) for the device, the jobs and the preferences on their own.
 
 ## Setup
 
@@ -77,8 +77,7 @@ environment:
 dependencies:
   fiber_services:
     git:
-      url: https://github.com/d-fiber/fiber_flutter.git
-      path: fiber/services
+      url: https://github.com/d-fiber/fiber_services.git
       ref: v1.0.0
 
 hooks:
@@ -93,8 +92,7 @@ hooks:
 dependencies:
   fiber_app:
     git:
-      url: https://github.com/d-fiber/fiber_flutter.git
-      path: fiber/app
+      url: https://github.com/d-fiber/fiber_app.git
       ref: v1.0.0
   flutter:
     sdk: flutter
@@ -128,7 +126,7 @@ Extra arguments, such as `--verbose`, are passed on to build_runner. The service
 - the part of each file of `@Json` models, under `lib/gen/json/` in the same tree as `lib/`: `lib/models/task.dart` declares `part '../gen/json/models/task.g.dart';`;
 - the part of each file of `@Env` classes, under `lib/gen/env/`, with the values of their `.env` file as typed constants. See [env](https://pub.dev/packages/fiber_env).
 
-Export the generated file from the library of your services package, as [the example](https://github.com/d-fiber/fiber_flutter/blob/main/example/services/lib/services.dart) does, so the app imports `package:services/services.dart` alone.
+Export the generated file from the library of your services package, as [the example](https://github.com/d-fiber/fiber/blob/main/example/services/lib/services.dart) does, so the app imports `package:services/services.dart` alone.
 
 ### Lints
 
@@ -313,7 +311,7 @@ Services.register<TaskService>(service: FakeTaskService());
 addTearDown(Services.dispose);
 ```
 
-`testing.dart` also exports `openInMemoryDatabase()`, `MemoryKeyStore`, `LogDeviceSource.none()` and `AnalytikaDeviceSource.none()` for a test that calls `FiberServices.initialize` itself, and `startJobsForTest`, `JobsTestClock` and `FakeJobRequirements` for a test of the queue. See [Testing](/services/service-core#testing) and the [example app tests](https://github.com/d-fiber/fiber_flutter/tree/main/example/app/test).
+`testing.dart` also exports `openInMemoryDatabase()`, `MemoryKeyStore`, `LogDeviceSource.none()` and `AnalytikaDeviceSource.none()` for a test that calls `FiberServices.initialize` itself, and `startJobsForTest`, `JobsTestClock` and `FakeJobRequirements` for a test of the queue. See [Testing](/services/service-core#testing) and the [example app tests](https://github.com/d-fiber/fiber/tree/main/example/app/test).
 
 ## What the import gives you
 

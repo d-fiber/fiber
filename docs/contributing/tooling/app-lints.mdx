@@ -48,6 +48,6 @@ dart pub get
 dart test
 ```
 
-`test/src` mirrors `lib/src`. The tests of the rules about provider analyze code against `test/support/provider/provider_api_stub.dart`, a copy of the public API of provider, because the plugin cannot depend on Flutter; `provider_api_stub_test.dart` fails as soon as the copy and the real API differ. `test/integration` checks whole screens with every rule about provider at once. The [example](https://github.com/d-fiber/fiber_flutter/blob/main/fiber/app/lints/example/lib/stale_provider_read.dart) loads the plugin for real, by path, with the opt-in rules turned on.
+`test/src` mirrors `lib/src`. The tests of the rules about provider analyze code against `test/support/provider/provider_api_stub.dart`, a copy of the public API of provider, because the plugin cannot depend on Flutter; `provider_api_stub_test.dart` fails as soon as the copy and the real API differ. `test/integration` checks whole screens with every rule about provider at once. The [example](https://github.com/d-fiber/fiber_app/blob/main/example/lints/lib/stale_provider_read.dart) loads the plugin for real, by path, with the opt-in rules turned on.
 
 To add a rule, follow [Add a rule](/app/lints#add-a-rule) in the lints guide.

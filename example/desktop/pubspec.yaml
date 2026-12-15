@@ -7,7 +7,9 @@ environment:
 
 dependencies:
   fiber_app:
-    path: ../../fiber/app
+    git:
+      url: https://github.com/d-fiber/fiber_app.git
+      ref: b66939f62678d55ba8007be15699032bb55572dd
   flutter:
     sdk: flutter
   services:
