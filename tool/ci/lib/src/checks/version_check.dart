@@ -28,16 +28,15 @@
 // in legal action.
 
 import 'package:caleb_ci/src/checks/finding.dart';
-import 'package:caleb_ci/src/release/changelog.dart';
 import 'package:caleb_ci/src/repository.dart';
+import 'package:caleb_ci/src/workspace/changelog.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 
 /// Checks that the `version` of every package matches the first `## x.y.z`
 /// heading of its `CHANGELOG.md`.
 ///
 /// A version raised without its changelog entry, or an entry written for a
-/// version never set, gives a release whose notes are wrong. The release of
-/// `fiber_app` and `fiber_services` takes its notes from that heading.
+/// version never set, gives a release whose notes are wrong.
 final class VersionCheck implements RepositoryCheck {
   /// The packages to check.
   final Workspace workspace;

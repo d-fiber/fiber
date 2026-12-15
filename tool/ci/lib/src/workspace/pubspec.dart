@@ -105,19 +105,12 @@ final class Pubspec {
   /// The `version` field, or null when the pubspec has none.
   final String? version;
 
-  /// The `publish_to` field, or null when the pubspec has none.
-  final String? publishTo;
-
   /// Every dependency of every section.
   final List<Dependency> dependencies;
 
   /// The platforms of `flutter.plugin.platforms`, empty for a package that is
   /// not a Flutter plugin.
   final List<String> pluginPlatforms;
-
-  /// Whether the `hooks` block asks for the encrypted database library, which
-  /// the tests of the package then download.
-  final bool isSqlite3mcUsed;
 
   /// The directories of the members of the pub workspace this pubspec is
   /// the root of, relative to the repository root, empty for a package.
@@ -128,10 +121,8 @@ final class Pubspec {
     required this.directory,
     required this.name,
     required this.version,
-    required this.publishTo,
     required this.dependencies,
     required this.pluginPlatforms,
-    required this.isSqlite3mcUsed,
     this.workspaceMembers = const <String>[],
   });
 
@@ -150,18 +141,15 @@ final class Pubspec {
       throw FormatException('$directory/pubspec.yaml has no name.');
     }
     final version = document['version'];
-    final publishTo = document['publish_to'];
     return Pubspec(
       directory: directory,
       name: name,
       version: version?.toString(),
-      publishTo: publishTo is String ? publishTo : null,
       dependencies: <Dependency>[
         for (final section in DependencySection.values)
           ..._dependencies(directory: directory, section: section, node: document[section.key]),
       ],
       pluginPlatforms: _pluginPlatforms(document),
-      isSqlite3mcUsed: _usesSqlite3mc(document),
       workspaceMembers: _workspaceMembers(directory: directory, node: document['workspace']),
     );
   }
@@ -177,9 +165,6 @@ final class Pubspec {
 
   /// Whether this package is a Flutter plugin with native code.
   bool get isPlugin => pluginPlatforms.isNotEmpty;
-
-  /// Whether `publish_to: none` keeps this package off every package server.
-  bool get isPrivate => publishTo == 'none';
 
   /// The directories this pubspec depends on through `path:`.
   Set<String> get pathDependencies => <String>{
@@ -228,14 +213,5 @@ final class Pubspec {
     final platforms = plugin['platforms'];
     if (platforms is! YamlMap) return const <String>[];
     return <String>[for (final key in platforms.keys) key.toString()];
-  }
-
-  static bool _usesSqlite3mc(YamlMap document) {
-    final hooks = document['hooks'];
-    if (hooks is! YamlMap) return false;
-    final defines = hooks['user_defines'];
-    if (defines is! YamlMap) return false;
-    final sqlite3 = defines['sqlite3'];
-    return sqlite3 is YamlMap && sqlite3['source'] == 'sqlite3mc';
   }
 }

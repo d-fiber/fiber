@@ -46,44 +46,7 @@ void main() {
     expect(workspace.named('widgets')!.example!.name, 'widgets_example');
   });
 
-  test('a path dependency of the example is a dependency of the package', () {
-    // Arrange
-    final workspace = sampleWorkspace();
-
-    // Act
-    final dependencies = workspace.dependenciesOf(workspace.named('shell')!);
-
-    // Assert
-    expect(dependencies.map((package) => package.name), <String>['widgets']);
-  });
-
-  test('the dependents of a package are found through other packages', () {
-    // Arrange
-    final workspace = sampleWorkspace();
-    final core = workspace.named('core')!;
-
-    // Act
-    final dependents = workspace.dependentsOf(<Package>{core});
-
-    // Assert
-    expect(dependents.keys.map((package) => package.name).toSet(), <String>{'widgets', 'shell'});
-    expect(dependents.values.toSet(), <Package>{core});
-  });
-
-  test('the owner of a file is the package whose folder holds it', () {
-    // Arrange
-    final workspace = sampleWorkspace();
-
-    // Act
-    final owner = workspace.ownerOf('packages/widgets/example/lib/main.dart');
-    final none = workspace.ownerOf('README.md');
-
-    // Assert
-    expect(owner!.name, 'widgets');
-    expect(none, isNull);
-  });
-
-  test('a package nested in another owns its files and depends on it', () {
+  test('a package nested in another is a package of its own, with its example', () {
     // Arrange
     final repository = FixtureRepository.create(<String, String>{
       'fiber/app/pubspec.yaml': pubspec(name: 'app'),
@@ -94,19 +57,17 @@ void main() {
       ),
     }).repository;
     final workspace = Workspace.load(repository: repository);
-    final app = workspace.named('app')!;
 
     // Act
-    final owner = workspace.ownerOf('fiber/app/devtools/lib/main.dart');
-    final dependents = workspace.dependentsOf(<Package>{app});
+    final devtools = workspace.named('app_devtools');
 
     // Assert
-    expect(owner!.name, 'app_devtools');
-    expect(owner.example!.name, 'app_devtools_example');
-    expect(dependents.keys.map((package) => package.name), <String>['app_devtools']);
+    expect(workspace.packages.map((package) => package.name), <String>['app', 'app_devtools']);
+    expect(devtools!.example!.name, 'app_devtools_example');
+    expect(devtools.pathDependencies, <String>{'fiber/app'});
   });
 
-  test('the root of a pub workspace is not a package and its files belong to its members', () {
+  test('the root of a pub workspace is not a package and lists its members', () {
     // Arrange
     final repository = FixtureRepository.create(<String, String>{
       'fiber/forge/pubspec.yaml': 'name: forge_workspace\nworkspace:\n  - sdk\n  - sdk/server\n',
@@ -118,13 +79,9 @@ void main() {
 
     // Act
     final names = workspace.packages.map((package) => package.name);
-    final members = workspace.workspaceMembersOf('fiber/forge/pubspec.lock');
-    final none = workspace.workspaceMembersOf('fiber/forge/sdk/README.md');
 
     // Assert
     expect(names, <String>['cli', 'sdk', 'server']);
     expect(workspace.workspaceRoots.single.workspaceMembers, <String>['fiber/forge/sdk', 'fiber/forge/sdk/server']);
-    expect(members.map((package) => package.name), <String>['sdk', 'server']);
-    expect(none, isEmpty);
   });
 }

@@ -27,18 +27,34 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'dart:io';
+import 'package:caleb_ci/src/workspace/pubspec.dart';
 
-import 'package:caleb_ci/src/checks/check_runner.dart';
+/// The umbrella packages of Fiber, whose libraries for tests export
+/// `flutter_test`.
+///
+/// A package that depends on one of them, such as the services package or
+/// the app of a Fiber project, needs the Flutter SDK, even when its own
+/// pubspec lists neither `flutter` nor `flutter_test`.
+const List<String> umbrellaPackages = <String>['fiber_app', 'fiber_services'];
 
-/// Checks that `fiber_app`, `fiber_services` and `fiber_cli` have the same
-/// version, the one their shared release tag `v<version>` names.
+/// The SDK a package needs: its dependencies are fetched with it.
 ///
-/// Exits with 1 when the versions differ, after printing each place.
-///
-/// ```sh
-/// dart run bin/check_shared_version.dart
+/// ```dart
+/// PackageKind.of(pubspec).value; // 'flutter'
 /// ```
-void main() {
-  exitCode = runRules(<RepositoryRule>[RepositoryRule.sharedVersion]);
+enum PackageKind {
+  /// A pure Dart package, fetched with `dart pub get`.
+  dart('dart'),
+
+  /// A package that depends on the Flutter SDK, fetched with `flutter pub get`.
+  flutter('flutter');
+
+  /// The command of the SDK, `dart` or `flutter`.
+  final String value;
+
+  const PackageKind(this.value);
+
+  /// The kind of the package of [pubspec].
+  static PackageKind of(Pubspec pubspec) =>
+      pubspec.isFlutterUsed || umbrellaPackages.any(pubspec.dependsOn) ? PackageKind.flutter : PackageKind.dart;
 }

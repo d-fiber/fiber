@@ -27,11 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'dart:convert';
-
-import 'package:caleb_ci/src/affected/affected_packages.dart';
-import 'package:caleb_ci/src/affected/affected_report.dart';
-import 'package:caleb_ci/src/release/release_plan.dart';
+import 'package:caleb_ci/src/analysis/analysis_step.dart';
+import 'package:caleb_ci/src/analysis/package_kind.dart';
 import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 import 'package:test/test.dart';
@@ -39,13 +36,6 @@ import 'package:test/test.dart';
 void main() {
   final repository = Repository.locate();
   final workspace = Workspace.load(repository: repository);
-
-  Map<String, Object?> entryOf(AffectedPackages affected) {
-    final report = AffectedReport.of(affected: affected, files: repository.files().toSet());
-    final matrix = jsonDecode(report.matrixJson) as Map<String, Object?>;
-    final include = (matrix['include']! as List<Object?>).cast<Map<String, Object?>>();
-    return include.singleWhere((entry) => entry['name'] == 'fiber_cli');
-  }
 
   test('fiber_cli is a package of the repository, which takes fiber forge from its repository by git', () {
     // Act
@@ -56,27 +46,15 @@ void main() {
     expect(package?.pathDependencies, isEmpty);
   });
 
-  test('a change in fiber_cli tests fiber_cli as a Dart package', () {
+  test('fiber_cli is analyzed whole as a Dart package', () {
     // Arrange
-    final detector = AffectedDetector(workspace);
+    final package = workspace.named('fiber_cli')!;
 
     // Act
-    final affected = detector.detect(<String>['fiber/cli/lib/src/tool/commands/common/doctor/doctor.dart']);
-    final entry = entryOf(affected);
+    final steps = AnalysisStep.of(package: package, files: repository.files().toSet());
 
     // Assert
-    expect(affected.packages.map((item) => item.package.name), <String>['fiber_cli']);
-    expect(entry['kind'], 'dart');
-    expect(entry['test_runner'], 'dart');
-    expect(entry['codegen'], 'none');
-    expect(entry['analyze_paths'], '.');
-  });
-
-  test('fiber_cli is released with the umbrella packages', () {
-    // Act
-    const released = ReleasePlanner.releasedPackages;
-
-    // Assert
-    expect(released, <String>['fiber_app', 'fiber_services', 'fiber_cli']);
+    expect(steps.single.kind, PackageKind.dart);
+    expect(steps.single.analyzeCommand, <String>['dart', 'analyze', '--fatal-infos', '.']);
   });
 }

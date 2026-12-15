@@ -27,67 +27,26 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:caleb_ci/src/release/changelog.dart';
-import 'package:test/test.dart';
-
-void main() {
-  const source =
-      '# Changelog\n\n## [1.1.0] - 2026-11-28\n\n- Adds the router.\n'
-      '- Fixes the cache.\n\n## 1.0.0\n\n- First version.\n';
-
-  test('the latest version is the first heading with a version', () {
-    // Arrange
-    final changelog = Changelog(source);
-
-    // Act
-    final heading = changelog.latestHeading;
-
-    // Assert
-    expect(heading!.version, '1.1.0');
-    expect(heading.line, 3);
-  });
-
-  test('the section of a version stops at the next heading', () {
-    // Arrange
-    final changelog = Changelog(source);
-
-    // Act
-    final section = changelog.section('1.1.0');
-
-    // Assert
-    expect(section, '- Adds the router.\n- Fixes the cache.');
-  });
-
-  test('the last section runs to the end of the file', () {
-    // Arrange
-    final changelog = Changelog(source);
-
-    // Act
-    final section = changelog.section('1.0.0');
-
-    // Assert
-    expect(section, '- First version.');
-  });
-
-  test('a version without heading has no section', () {
-    // Arrange
-    final changelog = Changelog(source);
-
-    // Act
-    final section = changelog.section('2.0.0');
-
-    // Assert
-    expect(section, isNull);
-  });
-
-  test('a pre-release version is read whole', () {
-    // Arrange
-    final changelog = Changelog('## 2.0.0-dev.1\n');
-
-    // Act
-    final version = changelog.latestVersion;
-
-    // Assert
-    expect(version, '2.0.0-dev.1');
-  });
-}
+/// The diagnostic codes the analysis of the example of a package must
+/// report, by package name.
+///
+/// An example listed here shows diagnostics on purpose: its analysis may
+/// report warnings and infos but no error, and every code of its list must
+/// appear, which proves the analyzer plugin ran. Every other example must
+/// report nothing.
+///
+/// ```dart
+/// expectedExampleDiagnostics['fiber_app_lints']; // ['prefer_provider_select', ...]
+/// ```
+const Map<String, List<String>> expectedExampleDiagnostics = <String, List<String>>{
+  'fiber_app_lints': <String>[
+    'prefer_provider_select',
+    'select_builder_mismatch',
+    'select_mutable_object',
+    'stale_provider_read',
+    'unguarded_notify',
+    'unremoved_listener',
+    'unstored_subscription',
+    'untyped_provider_builder',
+  ],
+};

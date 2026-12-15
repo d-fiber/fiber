@@ -27,22 +27,27 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:caleb_ci/src/affected/matrix.dart';
+import 'package:caleb_ci/src/analysis/example_diagnostics.dart';
+import 'package:caleb_ci/src/analysis/package_kind.dart';
+import 'package:caleb_ci/src/workspace/workspace.dart';
+import 'package:path/path.dart' as p;
 
-/// One run of the analyzer that a package job of the CI makes: on the
-/// package itself, or on its example and the projects nested in it.
+/// One run of the analyzer on a package of Fiber: on the package itself, or
+/// on its example and the projects nested in it.
 ///
-/// `bin/analyze_packages.dart` runs the same steps on the computer, so a
+/// `bin/analyze_packages.dart` runs these steps on the computer, so a
 /// package or an example that no longer compiles fails before the pull
 /// request.
 ///
 /// ```dart
-/// for (final step in AnalysisStep.of(entry)) {
+/// for (final step in AnalysisStep.of(package: package, files: files)) {
 ///   step.fetchCommands.forEach(print);
 ///   print('${step.directory}: ${step.analyzeCommand.join(' ')}');
 /// }
 /// ```
 final class AnalysisStep {
+  static const List<String> _dartFolders = <String>['lib', 'test', 'bin', 'tool', 'integration_test'];
+
   /// The folder the commands run in, relative to the repository root.
   final String directory;
 
@@ -70,22 +75,33 @@ final class AnalysisStep {
     this.projects = const <String>[],
   });
 
-  /// The analyses of the package of [entry], then of its example, as the
-  /// workflow makes them.
+  /// The analyses of [package], then of its example, whose files are
+  /// [files] (every file of the repository).
   ///
   /// A package with no Dart folder of its own is not analyzed itself, and
-  /// its example is analyzed when it has one.
-  static List<AnalysisStep> of(MatrixEntry entry) {
-    final exampleKind = entry.exampleKind;
+  /// its example is analyzed when it has one. A package is analyzed whole,
+  /// `.`, when no other project is nested in it: `dart analyze` given a
+  /// folder below the root of a package reports none of the rules of the
+  /// analyzer plugins. A package that holds other projects, such as its
+  /// example, keeps its Dart folders, so it does not analyze them before
+  /// they are fetched.
+  static List<AnalysisStep> of({required Package package, required Set<String> files}) {
+    final example = package.example;
+    final folders = <String>[
+      for (final folder in _dartFolders)
+        if (files.any((file) => file.startsWith('${package.path}/$folder/') && file.endsWith('.dart'))) folder,
+    ];
+    final paths = folders.isEmpty || _projectsIn(files: files, folder: package.path).isNotEmpty
+        ? folders
+        : const <String>['.'];
     return <AnalysisStep>[
-      if (entry.analyzePaths.isNotEmpty)
-        AnalysisStep(directory: entry.path, kind: entry.kind, paths: entry.analyzePaths),
-      if (exampleKind != null)
+      if (paths.isNotEmpty) AnalysisStep(directory: package.path, kind: PackageKind.of(package.pubspec), paths: paths),
+      if (example != null)
         AnalysisStep(
-          directory: '${entry.path}/example',
-          kind: exampleKind,
-          expectedDiagnostics: entry.override.expectedExampleDiagnostics,
-          projects: entry.exampleProjects,
+          directory: example.directory,
+          kind: PackageKind.of(example),
+          expectedDiagnostics: expectedExampleDiagnostics[package.name] ?? const <String>[],
+          projects: _projectsIn(files: files, folder: example.directory),
         ),
     ];
   }
@@ -119,4 +135,15 @@ final class AnalysisStep {
     for (final code in expectedDiagnostics)
       if (!RegExp('- ${RegExp.escape(code)}\$', multiLine: true).hasMatch(report)) code,
   ];
+
+  /// The folders below [folder] that hold a `pubspec.yaml`, relative to
+  /// [folder], sorted.
+  static List<String> _projectsIn({required Set<String> files, required String folder}) {
+    final prefix = '$folder/';
+    return <String>[
+      for (final file in files)
+        if (file.startsWith(prefix) && p.posix.basename(file) == 'pubspec.yaml' && p.posix.dirname(file) != folder)
+          p.posix.dirname(file).substring(prefix.length),
+    ]..sort();
+  }
 }
