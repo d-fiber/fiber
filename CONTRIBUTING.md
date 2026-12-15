@@ -142,12 +142,14 @@ the pages with the rules of docs.page. Once pushed, a branch is shown at
 
 ## Releasing
 
-`fiber_app`, `fiber_services` and `fiber_cli` share one version. To release, bump the
-three to the same version, with a matching section at the top of their three
-CHANGELOGs, and merge into `main`. `.github/workflows/release.yaml` then creates one
-tag, such as `v1.1.0`, and one GitHub Release for all three. On the tag, run
-`dart run tool/deliver.dart` in `fiber/cli` to attach the compiled `fiber` of each
-machine to that release. No workflow builds it: the build hook of opaldb needs
-its private repository and Rust, and each macOS target needs a Mac of its own
-processor. `fiber create` writes projects on the tag of its own version, which
-is why it shares the version. Projects then move every `ref` to the new tag.
+Each package is released from its own repository, on its own version, as its README
+and its CHANGELOG say: a version with its section at the top of `CHANGELOG.md`, merged
+into `main`, then tagged `v<version>`. For `fiber_cli`, its CI creates the tag and the
+GitHub Release, and `dart run tool/deliver.dart`, run by hand on the tag, attaches the
+compiled `fiber` of each machine: the build hook of opaldb needs its private repository
+and Rust, and each macOS target needs a Mac of its own processor. `fiber create` takes
+`fiber_app` and `fiber_services` at the commits of `FiberPackage.ref` in fiber_cli, so
+a change to one of them reaches new projects once that ref is raised.
+
+`tool/ci/bin/check_versions.dart` checks, over the clones, that every version has its
+section in its CHANGELOG. This repository has no release of its own.

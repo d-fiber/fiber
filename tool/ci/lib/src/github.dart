@@ -31,8 +31,8 @@ import 'dart:io';
 
 /// The files and conventions GitHub Actions gives a step.
 ///
-/// Outside GitHub Actions, on a laptop, the outputs and the summary have no
-/// file to go to: [setOutput] and [appendSummary] then do nothing, and the
+/// Outside GitHub Actions, on a laptop, the summary has no
+/// file to go to: [appendSummary] then does nothing, and the
 /// scripts only print to the terminal.
 final class GitHubActions {
   final Map<String, String> _environment;
@@ -42,27 +42,6 @@ final class GitHubActions {
 
   /// Whether the script runs in a GitHub Actions job.
   bool get isActive => _environment['GITHUB_ACTIONS'] == 'true';
-
-  /// Sets the output [name] of the step to [value], read by the next jobs as
-  /// `needs.<job>.outputs.<name>`.
-  ///
-  /// The value may span several lines.
-  void setOutput({required String name, required String value}) {
-    final path = _environment['GITHUB_OUTPUT'];
-    if (path == null || path.isEmpty) return;
-    final delimiter = 'CALEB_CI_${DateTime.now().microsecondsSinceEpoch}';
-    File(path).writeAsStringSync('$name<<$delimiter\n$value\n$delimiter\n', mode: FileMode.append);
-  }
-
-  /// The url of the repository of the workflow, such as
-  /// `https://github.com/owner/repository.git`, or null outside GitHub
-  /// Actions.
-  String? get repositoryUrl {
-    final server = _environment['GITHUB_SERVER_URL'];
-    final repository = _environment['GITHUB_REPOSITORY'];
-    if (server == null || repository == null) return null;
-    return '$server/$repository.git';
-  }
 
   /// Adds [markdown] to the summary page of the job.
   void appendSummary(String markdown) {

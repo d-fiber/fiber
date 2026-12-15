@@ -42,7 +42,6 @@ import 'package:caleb_ci/src/checks/record_check.dart';
 import 'package:caleb_ci/src/checks/services_app_check.dart';
 import 'package:caleb_ci/src/checks/services_sources_check.dart';
 import 'package:caleb_ci/src/checks/shared_packages_check.dart';
-import 'package:caleb_ci/src/checks/shared_version_check.dart';
 import 'package:caleb_ci/src/checks/version_check.dart';
 import 'package:caleb_ci/src/github.dart';
 import 'package:caleb_ci/src/repository.dart';
@@ -61,9 +60,6 @@ enum RepositoryRule {
 
   /// The version of each package matches its changelog.
   versions,
-
-  /// `fiber_app`, `fiber_services` and `fiber_cli` have the same version.
-  sharedVersion,
 
   /// Only `fiber_app` and `fiber_services` declare the inner packages.
   innerPackages,
@@ -103,7 +99,6 @@ enum RepositoryRule {
     RepositoryRule.comments => CommentCheck(Workspace.load(repository: repository)),
     RepositoryRule.records => const RecordCheck(),
     RepositoryRule.versions => VersionCheck(Workspace.load(repository: repository)),
-    RepositoryRule.sharedVersion => SharedVersionCheck(workspace: Workspace.load(repository: repository)),
     RepositoryRule.innerPackages => InnerPackagesCheck(workspace: Workspace.load(repository: repository)),
     RepositoryRule.nativePlugins => NativePluginsCheck(Workspace.load(repository: repository)),
     RepositoryRule.servicesApp => ServicesAppCheck(Workspace.load(repository: repository)),

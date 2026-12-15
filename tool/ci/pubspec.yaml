@@ -1,7 +1,7 @@
 name: caleb_ci
 description: >-
-  The scripts of the continuous integration of the repository: affected
-  packages, repository rules, coverage summary and release helpers.
+  The scripts of the continuous integration of the repository: the rules
+  between the packages, their analysis and the coverage summary.
 publish_to: none
 
 environment:

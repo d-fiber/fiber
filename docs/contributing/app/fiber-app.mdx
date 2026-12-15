@@ -95,4 +95,4 @@ flutter test --platform chrome test/web
 
 ## The release
 
-`fiber_app`, `fiber_services` and `fiber_cli` share one version and one release tag, `v<version>`: `dart run bin/check_shared_version.dart`, from `tool/ci`, fails when they differ, and `dart run bin/check_versions.dart` fails when the first heading of `CHANGELOG.md` is not the version of the pubspec. An app gets `fiber_app` from git and receives only committed files, so the built DevTools extension in `extension/devtools/build` is committed before each tag.
+`fiber_app` has its own version and its own release, from its repository: `dart run bin/check_versions.dart`, from `tool/ci` of the repository fiber, fails when the first heading of `CHANGELOG.md` is not the version of the pubspec. Until it is on pub.dev, an app gets `fiber_app` from git and receives only committed files, so the built DevTools extension in `extension/devtools/build` is committed with every change to the tab.

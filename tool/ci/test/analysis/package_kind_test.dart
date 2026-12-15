@@ -27,34 +27,48 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:caleb_ci/src/release/release_tag.dart';
+import 'package:caleb_ci/src/analysis/package_kind.dart';
+import 'package:caleb_ci/src/workspace/pubspec.dart';
+import 'package:test/test.dart';
 
-/// The dependency an app writes in its pubspec to use a released package
-/// through git.
-final class GitDependency {
-  /// The name of the package.
-  final String name;
+void main() {
+  test('a pure Dart package is fetched with dart', () {
+    // Arrange
+    final pubspec = Pubspec.parse(directory: 'packages/core', source: 'name: core\n');
 
-  /// The directory of the package, relative to the repository root.
-  final String directory;
+    // Act
+    final kind = PackageKind.of(pubspec);
 
-  /// The release tag.
-  final ReleaseTag tag;
+    // Assert
+    expect(kind, PackageKind.dart);
+    expect(kind.value, 'dart');
+  });
 
-  /// The url of the git repository, or null when it is unknown: the lines
-  /// then hold a placeholder.
-  final String? url;
+  test('a package on the Flutter SDK is fetched with flutter', () {
+    // Arrange
+    final pubspec = Pubspec.parse(
+      directory: 'packages/store',
+      source: 'name: store\ndependencies:\n  flutter:\n    sdk: flutter\n',
+    );
 
-  /// The dependency on the package [name] in [directory] of the repository
-  /// at [url], at [tag].
-  const GitDependency({required this.name, required this.directory, required this.tag, this.url});
+    // Act
+    final kind = PackageKind.of(pubspec);
 
-  /// The lines of the dependency in a pubspec, indented by [indent].
-  List<String> lines([String indent = '']) => <String>[
-    '$indent$name:',
-    '$indent  git:',
-    '$indent    url: ${url ?? '<url of this repository>'}',
-    '$indent    path: $directory',
-    '$indent    ref: ${tag.name}',
-  ];
+    // Assert
+    expect(kind, PackageKind.flutter);
+  });
+
+  test('a package on an umbrella package needs Flutter without naming it', () {
+    // Arrange
+    final pubspec = Pubspec.parse(
+      directory: 'example/services',
+      source: 'name: services\ndependencies:\n  fiber_services:\n    path: ../../fiber_services\n',
+    );
+
+    // Act
+    final kind = PackageKind.of(pubspec);
+
+    // Assert
+    expect(kind, PackageKind.flutter);
+  });
 }

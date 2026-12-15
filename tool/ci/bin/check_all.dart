@@ -32,8 +32,7 @@ import 'dart:io';
 import 'package:caleb_ci/src/checks/check_runner.dart';
 
 /// Checks every rule of the repository: the Fiber header, no comment outside
-/// Dart, no record, versions that match the changelogs, one version for
-/// `fiber_app`, `fiber_services` and `fiber_cli`, the inner packages
+/// Dart, no record, versions that match the changelogs, the inner packages
 /// declared only by `fiber_app` and `fiber_services`, native code only in
 /// `fiber_services`, no `fiber_app` on the services side, `fiber_app` and
 /// `fiber_services` kept to their side of the shared packages, no

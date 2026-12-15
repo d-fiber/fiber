@@ -30,15 +30,12 @@
 import 'dart:io';
 
 import 'package:args/args.dart';
-import 'package:caleb_ci/src/affected/affected_packages.dart';
-import 'package:caleb_ci/src/affected/analysis_step.dart';
-import 'package:caleb_ci/src/affected/matrix.dart';
+import 'package:caleb_ci/src/analysis/analysis_step.dart';
 import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 
-/// Analyzes every package of the repository and its example, as the package
-/// jobs of the CI do: the examples of `fiber_app`, its DevTools app and the
-/// example of its lints included.
+/// Analyzes every package of Fiber cloned beside this repository and its
+/// example: the examples of `fiber_app` and its DevTools app included.
 ///
 /// Each project fetches its dependencies, those of the projects nested in
 /// it included, such as the small apps of the example of `fiber_app`, with
@@ -79,11 +76,7 @@ void main(List<String> arguments) {
   final failures = <String>[];
   for (final package in workspace.packages) {
     if (names.isNotEmpty && !names.contains(package.name)) continue;
-    final entry = MatrixEntry.of(
-      affected: AffectedPackage(package: package, reason: AffectedReason.fullRun),
-      files: files,
-    );
-    for (final step in AnalysisStep.of(entry)) {
+    for (final step in AnalysisStep.of(package: package, files: files)) {
       final failure = _analyze(step: step, repository: repository);
       if (failure != null) failures.add(failure);
     }

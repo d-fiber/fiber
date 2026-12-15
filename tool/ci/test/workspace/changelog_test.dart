@@ -27,21 +27,67 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// The git tag of a release of the repository, such as `v1.0.1`.
-///
-/// `fiber_app` and `fiber_services` share their inner packages through
-/// relative path dependencies, so an app that depends on both through git
-/// must take them from the same commit. The repository therefore has one tag
-/// per version, for every released package: `ref: v1.0.1`.
-extension type const ReleaseTag._(String name) {
-  static final RegExp _pattern = RegExp(r'^v(\d+\.\d+\.\d+.*)$');
+import 'package:caleb_ci/src/workspace/changelog.dart';
+import 'package:test/test.dart';
 
-  /// The tag of [version].
-  ReleaseTag.of(String version) : name = 'v$version';
+void main() {
+  const source =
+      '# Changelog\n\n## [1.1.0] - 2026-11-28\n\n- Adds the router.\n'
+      '- Fixes the cache.\n\n## 1.0.0\n\n- First version.\n';
 
-  /// The tag named [name], or null when [name] is not `v<version>`.
-  static ReleaseTag? parse(String name) => _pattern.hasMatch(name) ? ReleaseTag._(name) : null;
+  test('the latest version is the first heading with a version', () {
+    // Arrange
+    final changelog = Changelog(source);
 
-  /// The version the tag names, such as `1.0.1`.
-  String get version => name.substring(1);
+    // Act
+    final heading = changelog.latestHeading;
+
+    // Assert
+    expect(heading!.version, '1.1.0');
+    expect(heading.line, 3);
+  });
+
+  test('the section of a version stops at the next heading', () {
+    // Arrange
+    final changelog = Changelog(source);
+
+    // Act
+    final section = changelog.section('1.1.0');
+
+    // Assert
+    expect(section, '- Adds the router.\n- Fixes the cache.');
+  });
+
+  test('the last section runs to the end of the file', () {
+    // Arrange
+    final changelog = Changelog(source);
+
+    // Act
+    final section = changelog.section('1.0.0');
+
+    // Assert
+    expect(section, '- First version.');
+  });
+
+  test('a version without heading has no section', () {
+    // Arrange
+    final changelog = Changelog(source);
+
+    // Act
+    final section = changelog.section('2.0.0');
+
+    // Assert
+    expect(section, isNull);
+  });
+
+  test('a pre-release version is read whole', () {
+    // Arrange
+    final changelog = Changelog('## 2.0.0-dev.1\n');
+
+    // Act
+    final version = changelog.latestVersion;
+
+    // Assert
+    expect(version, '2.0.0-dev.1');
+  });
 }

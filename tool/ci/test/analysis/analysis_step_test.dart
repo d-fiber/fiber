@@ -29,10 +29,9 @@
 
 import 'dart:io';
 
-import 'package:caleb_ci/src/affected/affected_packages.dart';
-import 'package:caleb_ci/src/affected/analysis_step.dart';
-import 'package:caleb_ci/src/affected/matrix.dart';
-import 'package:caleb_ci/src/affected/package_overrides.dart';
+import 'package:caleb_ci/src/analysis/analysis_step.dart';
+import 'package:caleb_ci/src/analysis/example_diagnostics.dart';
+import 'package:caleb_ci/src/analysis/package_kind.dart';
 import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/pubspec.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
@@ -43,11 +42,7 @@ import '../support/sample_workspace.dart';
 void main() {
   List<AnalysisStep> stepsOf(String name) {
     final package = sampleWorkspace().named(name)!;
-    final entry = MatrixEntry.of(
-      affected: AffectedPackage(package: package, reason: AffectedReason.fullRun),
-      files: sampleFiles.keys.toSet(),
-    );
-    return AnalysisStep.of(entry);
+    return AnalysisStep.of(package: package, files: sampleFiles.keys.toSet());
   }
 
   test('a Flutter package and its example fetch with flutter and are analyzed with dart', () {
@@ -84,11 +79,7 @@ void main() {
 
     // Act
     for (final package in workspace.packages) {
-      final entry = MatrixEntry.of(
-        affected: AffectedPackage(package: package, reason: AffectedReason.fullRun),
-        files: files,
-      );
-      for (final step in AnalysisStep.of(entry)) {
+      for (final step in AnalysisStep.of(package: package, files: files)) {
         final options = File(repository.absolute('${step.directory}/analysis_options.yaml'));
         if (!options.existsSync()) continue;
         final content = options.readAsStringSync();
@@ -128,17 +119,14 @@ void main() {
         source: 'name: app_lints_example\ndependencies:\n  flutter:\n    sdk: flutter\n',
       ),
     );
-    final entry = MatrixEntry.of(
-      affected: AffectedPackage(package: package, reason: AffectedReason.fullRun),
-      files: const <String>{'fiber/app/lints/lib/lints.dart', 'fiber/app/lints/example/lib/main.dart'},
-    );
+    const files = <String>{'fiber/app/lints/lib/lints.dart', 'fiber/app/lints/example/lib/main.dart'};
 
     // Act
-    final steps = AnalysisStep.of(entry);
+    final steps = AnalysisStep.of(package: package, files: files);
 
     // Assert
     expect(steps.last.directory, 'fiber/app/lints/example');
-    expect(steps.last.expectedDiagnostics, packageOverrides['fiber_app_lints']!.expectedExampleDiagnostics);
+    expect(steps.last.expectedDiagnostics, expectedExampleDiagnostics['fiber_app_lints']);
   });
 
   test('the projects nested in an example are fetched before it is analyzed', () {
@@ -150,20 +138,17 @@ void main() {
         source: 'name: fiber_app_example\ndependencies:\n  flutter:\n    sdk: flutter\n',
       ),
     );
-    final entry = MatrixEntry.of(
-      affected: AffectedPackage(package: package, reason: AffectedReason.fullRun),
-      files: const <String>{
-        'fiber/app/lib/fiber_app.dart',
-        'fiber/app/example/pubspec.yaml',
-        'fiber/app/example/lib/main.dart',
-        'fiber/app/example/strings/pubspec.yaml',
-        'fiber/app/example/assets/pubspec.yaml',
-        'fiber/app/example/assets/lib/main.dart',
-      },
-    );
+    const files = <String>{
+      'fiber/app/lib/fiber_app.dart',
+      'fiber/app/example/pubspec.yaml',
+      'fiber/app/example/lib/main.dart',
+      'fiber/app/example/strings/pubspec.yaml',
+      'fiber/app/example/assets/pubspec.yaml',
+      'fiber/app/example/assets/lib/main.dart',
+    };
 
     // Act
-    final steps = AnalysisStep.of(entry);
+    final steps = AnalysisStep.of(package: package, files: files);
 
     // Assert
     expect(steps.first.fetchCommands, <List<String>>[
@@ -175,7 +160,6 @@ void main() {
       <String>['flutter', 'pub', 'get', '--directory', 'assets'],
       <String>['flutter', 'pub', 'get', '--directory', 'strings'],
     ]);
-    expect(entry.toJson()['example_projects'], 'assets strings');
   });
 
   test('every project nested in an analyzed folder of the repository is fetched first', () {
@@ -191,11 +175,7 @@ void main() {
 
     // Act
     for (final package in workspace.packages) {
-      final entry = MatrixEntry.of(
-        affected: AffectedPackage(package: package, reason: AffectedReason.fullRun),
-        files: files,
-      );
-      for (final step in AnalysisStep.of(entry)) {
+      for (final step in AnalysisStep.of(package: package, files: files)) {
         final folders = step.paths.isEmpty
             ? <String>[step.directory]
             : <String>[for (final path in step.paths) '${step.directory}/$path'];
@@ -210,12 +190,7 @@ void main() {
 
     // Assert
     expect(unfetched, isEmpty);
-    final fiberApp = AnalysisStep.of(
-      MatrixEntry.of(
-        affected: AffectedPackage(package: workspace.named('fiber_app')!, reason: AffectedReason.fullRun),
-        files: files,
-      ),
-    );
+    final fiberApp = AnalysisStep.of(package: workspace.named('fiber_app')!, files: files);
     expect(fiberApp.last.projects, <String>['assets', 'lints', 'navigator', 'strings']);
   });
 }

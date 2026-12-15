@@ -27,8 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'dart:collection';
-
 import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/pubspec.dart';
 import 'package:path/path.dart' as p;
@@ -59,22 +57,20 @@ final class Package {
   bool contains(String file) => file.startsWith('$path/');
 }
 
-/// The packages of the repository and the path dependencies between them.
+/// The packages of the repository and of the clones beside it.
 ///
 /// A package is a directory with a `pubspec.yaml`. A `pubspec.yaml` in the
 /// `example/` folder of a package is the example of that package, not a
-/// package of its own: a change in the example tests the package, and a path
+/// package of its own: the checks read it with the package, and a path
 /// dependency of the example counts as a dependency of the package.
 ///
 /// The root of a pub workspace, a `pubspec.yaml` that lists its members
 /// under `workspace:`, such as `fiber/forge`, is not a package: it holds no
-/// code, only the `pubspec.lock` its members share. A change to one of its
-/// files tests every member.
+/// code, only the `pubspec.lock` its members share.
 ///
 /// ```dart
-/// final workspace = Workspace.load(Repository.locate());
-/// workspace.dependentsOf(<Package>{workspace.named('fiber_analytika')!});
-/// // analytika, fiber_services, fiber_app...
+/// final workspace = Workspace.load(repository: Repository.locate());
+/// workspace.named('fiber_app')?.path; // fiber/app
 /// ```
 final class Workspace {
   /// Every package, sorted by path.
@@ -134,67 +130,4 @@ final class Workspace {
     }
     return null;
   }
-
-  /// The package whose directory holds [file], or null for a file outside
-  /// every package.
-  ///
-  /// When packages are nested, the deepest one wins.
-  Package? ownerOf(String file) {
-    Package? owner;
-    for (final package in packages) {
-      if (package.contains(file) && (owner == null || package.path.length > owner.path.length)) {
-        owner = package;
-      }
-    }
-    return owner;
-  }
-
-  /// The members of the pub workspace whose root folder directly holds
-  /// [file], such as its `pubspec.yaml` or `pubspec.lock`, or an empty list
-  /// for a file of no workspace root.
-  List<Package> workspaceMembersOf(String file) {
-    final directory = p.posix.dirname(file);
-    return <Package>[
-      for (final root in workspaceRoots)
-        if (root.directory == directory)
-          for (final package in packages)
-            if (root.workspaceMembers.contains(package.path)) package,
-    ];
-  }
-
-  /// The packages that [package] depends on through `path:`.
-  List<Package> dependenciesOf(Package package) => <Package>[
-    for (final other in packages)
-      if (package.pathDependencies.contains(other.path)) other,
-  ];
-
-  /// The packages that depend on one of [seeds], directly or through other
-  /// packages, mapped to the seed they were reached from.
-  ///
-  /// The seeds themselves are not in the result.
-  Map<Package, Package> dependentsOf(Set<Package> seeds) {
-    final reached = <Package, Package>{};
-    final queue = Queue<_Visit>.of(<_Visit>[for (final seed in seeds) _Visit(package: seed, origin: seed)]);
-    while (queue.isNotEmpty) {
-      final visit = queue.removeFirst();
-      for (final candidate in packages) {
-        if (seeds.contains(candidate) || reached.containsKey(candidate)) {
-          continue;
-        }
-        if (candidate.pathDependencies.contains(visit.package.path)) {
-          reached[candidate] = visit.origin;
-          queue.add(_Visit(package: candidate, origin: visit.origin));
-        }
-      }
-    }
-    return reached;
-  }
-}
-
-/// A package reached while walking the dependents, with the seed it came from.
-final class _Visit {
-  final Package package;
-  final Package origin;
-
-  const _Visit({required this.package, required this.origin});
 }
