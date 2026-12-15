@@ -3,7 +3,7 @@
   "name": "Fiber",
   "description": "A Flutter framework in two dependencies: fiber_app for the screens and fiber_services for the data.",
   "social": {
-    "github": "d-fiber/fiber_flutter"
+    "github": "d-fiber/fiber"
   },
   "tabs": [
     {

@@ -82,8 +82,7 @@ include: package:fiber_app/lints.yaml
 plugins:
   fiber_app_lints:
     git:
-      url: https://github.com/d-fiber/fiber_flutter.git
-      path: fiber/app/lints
+      url: https://github.com/d-fiber/fiber_app_lints.git
       ref: v1.0.0
     diagnostics:
       unguarded_notify: true
@@ -109,6 +108,6 @@ dart run fiber_app:fix lib/src/features/tasks
 
 ## Seeing it work
 
-[example/lib](https://github.com/d-fiber/fiber_flutter/blob/main/fiber/app/lints/example/lib/stale_provider_read.dart) holds one file per rule about provider. Run `flutter pub get`, then `dart analyze` in `example/`: it reports one diagnostic per rule, the opt-in ones included.
+[example/lib](https://github.com/d-fiber/fiber_app/blob/main/example/lints/lib/stale_provider_read.dart) holds one file per rule about provider. Run `flutter pub get`, then `dart analyze` in `example/`: it reports one diagnostic per rule, the opt-in ones included.
 
 To change this package, see [fiber_app_lints internals](/contributing/tooling/app-lints).

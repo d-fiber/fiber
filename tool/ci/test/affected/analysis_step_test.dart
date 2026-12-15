@@ -216,6 +216,6 @@ void main() {
         files: files,
       ),
     );
-    expect(fiberApp.last.projects, <String>['assets', 'navigator', 'strings']);
+    expect(fiberApp.last.projects, <String>['assets', 'lints', 'navigator', 'strings']);
   });
 }

@@ -1,0 +1,202 @@
+---
+title: "Design model"
+description: "The model of fiber_forge_sdk, the design of a Fiber project as fiber forge edits it, cut into modules, and the generators that write the files of its apps."
+---
+
+The model of `fiber_forge_sdk`, `package:fiber_forge_sdk/model.dart`, holds the design of a Fiber project, the colors, fonts, spaces, radii, shadows, durations and every other value of the theme of each app, as data you can edit, check and save. It also writes the theme files of an app, `lib/src/common/theme/*.dart`, from that data.
+
+## Why
+
+The theme of a Fiber app is code: one class per part, `Colors`, `Fonts`, `Spacing` and the others, each value a getter named by you. Code is the right place for the app to read it, but the wrong place to design it: a designer wants to see the colors side by side, pick a font from a list, and know at once when a name breaks a rule of the theme.
+
+The model is the same theme as data. A tool edits the data, checks it with the rules the lints of the app apply, and writes the code. The files it writes are formatted, carry no comment, and pass `dart analyze` with the lints of the app, so you never edit them by hand.
+
+It is pure Dart, with no file, no process and no Flutter, so the same package runs in the browser that shows the design and on the server that writes the files.
+
+## How
+
+A `ProjectDesign` holds the name of the project, the families of devices it makes an app for (mobile, desktop and web), and the content of each module of fiber forge. A module is one kind of content, with its own checks and its own files; the theme is the first, and the list of modules is `forgeModules`. [Extending forge](/forge/extending-forge) shows how a module is made.
+
+The content of the theme module is a `ThemeSet`, one `ThemeDesign` per family. A `ThemeDesign` holds every part of the theme:
+
+| Part | Holds | Written to |
+|---|---|---|
+| `colors` | groups of colors, each a light and a dark value, another color, or another color faded | `colors.dart` |
+| `fonts` | the family of the app and the text styles, one font for every system or one per system | `fonts.dart` |
+| `interaction` | the colors of a pressed, hovered or focused widget, and other numbers | `interaction.dart` |
+| `spacing`, `radii`, `borders`, `opacities` | named numbers | one file each |
+| `shadows` | named shadows of one layer or more | `shadows.dart` |
+| `sizes` | groups of sizes, such as `icon`, and sizes of no group | `sizes.dart` |
+| `durations`, `easings` | named durations, and named cubic curves or curves of Flutter | one file each |
+| `layout` | named paddings | `layout.dart` |
+| `transitions` | the change of mode, a circle or a fade, and other named changes | `transitions.dart` |
+
+Every value has a name you give it, which becomes the name of its getter: `Theme.spacing.medium` reads the space named `medium`.
+
+The content of the settings module is a `SettingsSet`, one `AppSettings` per family: `MobileSettings`, `DesktopSettings` and `WebSettings`, each with the `name` of the app and its `icon`, an `ImageReference` to a picture of the design file, or null to leave the icons of the app as they are, and the web with the `description` of the page. The settings write no Dart file: fiber forge writes them into the files of the platforms of each app, as [Settings](/forge/settings) shows. `settingsEdits` gives the edits the site sends:
+
+```dart
+final edits = <ForgeEdit>[
+  settingsEdits.name(family: DesignFamily.mobile, name: 'Shop'),
+  settingsEdits.description('Fresh food, at home.'),
+];
+final changed = design.edited(edits);
+changed.settingsOf(DesignFamily.mobile)!.name; // Shop
+```
+
+The content of the canvas module is a `CanvasSet`, one `AppCanvas` per family: for each section of the site with a board moved, a `SectionBoards` with the `BoardPlace` of each board moved, its `BoardName` and its top-left corner. A board with no place stands where the site lays it out. The canvas writes no file, and a move never writes an app again. `canvasEdits.place` and `canvasEdits.tidy` give the edits the site sends, one entry per board, so two people who move two boards keep both:
+
+```dart
+final placed = design.edited(
+  canvasEdits.place(
+    canvas: design.canvasOf(DesignFamily.mobile)!,
+    section: const SectionId('theme/colors'),
+    places: const <BoardPlace>[BoardPlace(board: BoardName('dark'), x: 0, y: 600)],
+  ),
+);
+```
+
+`themeEdits.moveColor` and `themeEdits.moveSize` move a color or a size to another place of its group, or into another group, as one change.
+
+The content of the strings module is a `StringsSet`, one `AppStrings` per family: its `languages`, the first being the reference, and its `groups`, each a `StringGroup` of `StringKey`s with a text per language. The strings write the `strings.csv` of each app, which `writeStringsCsv` gives and `readStringsCsv` reads, as [Strings](/forge/strings) shows. `stringsEdits` gives the edits the site sends:
+
+```dart
+final translated = design.edited(
+  stringsEdits.translation(family: DesignFamily.mobile, group: 'common', key: 'name', language: 'fr', text: 'Boutique'),
+);
+writeStringsCsv(translated.stringsOf(DesignFamily.mobile)!); // group;id;en;fr\ncommon;name;Shop;Boutique\n
+```
+
+### Start from the theme of a new project
+
+`ProjectDesign.standard` gives the standard content of every module, the themes `fiber create` writes in a new project, value for value:
+
+```dart
+import 'package:fiber_forge_sdk/model.dart';
+
+final design = ProjectDesign.standard(
+  name: 'shop',
+  families: <DesignFamily>[DesignFamily.mobile, DesignFamily.web],
+);
+```
+
+### Change a value
+
+Every class is immutable, compares by value and has a `copyWith`. `themeOf` and `withTheme` read and change the theme of a family without naming the module:
+
+```dart
+final mobile = design.themeOf(DesignFamily.mobile)!;
+final changed = design.withTheme(
+  mobile.copyWith(
+    spacing: <NumberToken>[...mobile.spacing, const NumberToken(name: 'gutter', value: 20)],
+  ),
+);
+```
+
+### Check it
+
+`validateDesign` lists what would not compile or what the lints of the app would report, and a message to show for each. A problem is a `ProjectProblem`, of the name or the families of the project, or a `ModuleProblem` of one module: a `ThemeProblem` names its family, its part and the value it is in:
+
+```dart
+for (final problem in validateDesign(changed)) {
+  print(problem.message);
+}
+```
+
+`noticesOfDesign` lists what deserves a look without stopping the files from being written, as `ModuleNotice`s, such as a `StringsNotice` for a string not translated into every language. A notice never refuses a change. Its `origin` says where it comes from: the design, or the files of the apps, such as a `SettingsNotice` of a platform that shows another name than the settings, which only the server reads.
+
+For the theme, it reports:
+
+* a name that is not a Dart name, a word of Dart, a name Fiber already gives the class, a name used twice, a name longer than 40 characters;
+* a name that holds its value, such as `size16` (the rank of an `x`, such as `x2Large`, stays), or a system of the family, such as `iosPadding`;
+* a group named after the app, Fiber, a family or its own class, such as `brandColors`;
+* a value Fiber asks for that is missing: the groups `action`, `background` and `text` with their `primary`, and the change of mode `themeChange`;
+* a negative size, an opacity outside 0 to 1, a number that is not finite, a font size of 0, a font weight other than 100 to 900, a font family Fiber does not know;
+* a step of a scale, such as `small` then `tiny`, smaller than the one before it;
+* a color that reads an unknown color or opacity, or reads itself through others;
+* a font per system of another family, such as an Android font in a web app.
+
+### Write the files
+
+`designFilesOf` writes the files every module gives one app, from a design with no problem, by their path from the root of the app:
+
+```dart
+final files = designFilesOf(changed, family: DesignFamily.mobile);
+// lib/src/common/theme/spacing.dart: ... double get gutter => 20; ...
+```
+
+The files of the theme come from `ThemeGenerator`, which writes the theme of one family alone. `modules` keeps the files of some modules only, as fiber forge writes the modules a change touched: `designFilesOf(design, family: DesignFamily.mobile, modules: <String>['strings'])` gives the `strings.csv` alone.
+
+Each file starts with a notice that it is generated, which the lints of the app accept in place of the license header. A design with a problem throws an `InvalidDesignException` that holds the problems.
+
+### Import it from the apps
+
+`importDesign`, in `package:fiber_forge_server/server.dart`, the server side of the sdk, reads the design of a project from the code its apps already hold, the inverse of the generators: the theme files a design wrote import as that design. It reads the code without compiling it, through `AppSources`, which gives the files of each app; the command reads them from the disk, a test gives them with `InMemoryAppSources`:
+
+```dart
+import 'package:fiber_forge_sdk/model.dart';
+import 'package:fiber_forge_server/server.dart';
+
+final apps = InMemoryAppSources(<DesignFamily, Map<String, String>>{
+  DesignFamily.mobile: designFilesOf(changed, family: DesignFamily.mobile),
+});
+final imported = importDesign(apps, name: 'shop', families: <DesignFamily>[DesignFamily.mobile]);
+imported.design == changed; // true
+imported.skipped; // none
+imported.problems; // none
+```
+
+A value written in a way the importer does not read keeps the standard value of the same name, or is left out when there is none, and is listed in `skipped` as a `SkippedValue` that names its family, its file, its name and its `SkipReason`. `problems` gives the problems of the imported design, kept as they are. Each module that can be imported has a `ModuleImporter` in `forgeImporters`, such as `themeImporter` and `stringsImporter`; the others start from their standard content. `fiber_forge_server` runs on the Dart VM only, so neither the services nor the site import it.
+
+### Edit it from the site
+
+A `ForgeEdit` changes the JSON of the content of one module, at a path of keys and names, the same way for every module: `ValueWrite` sets a key or replaces an entry of a list at its place, or adds it at the end, `EntryRemoval` removes one and `EntryMove` moves one. `inverseOn` gives the edits that undo it:
+
+```dart
+const edit = ValueWrite(
+  module: ModuleId('theme'),
+  path: <String>['mobile', 'spacing', 'gutter'],
+  value: <String, Object?>{'name': 'gutter', 'value': 20},
+);
+final content = edit.applyTo(design.themeSet.toJson());
+final undo = edit.inverseOn(design.themeSet.toJson());
+```
+
+### Save it
+
+`toJson` and `fromJson` write and read a design as JSON, the content of each module under its id, `{"name": "shop", "families": ["mobile"], "modules": {"theme": {"mobile": {...}}}}`. A module the JSON lacks, such as one added to fiber forge after the design was saved, starts from its standard content. A JSON that is not a design throws a `DesignFormatException` that says what is wrong and where, such as `modules.theme.mobile.spacing`:
+
+```dart
+final json = jsonEncode(changed.toJson());
+final read = ProjectDesign.fromJson(jsonDecode(json) as Map<String, Object?>);
+```
+
+## Example
+
+A web theme with a color of its own, faded from the color of the actions:
+
+```dart
+final web = standardTheme(DesignFamily.web);
+final theme = web.copyWith(
+  colors: <ColorGroup>[
+    ...web.colors,
+    const ColorGroup(
+      name: 'selection',
+      colors: <ColorToken>[
+        ColorToken(
+          name: 'row',
+          color: FadedColor(color: ColorReference(group: 'action', name: 'primary'), opacity: 'highlight'),
+        ),
+      ],
+    ),
+  ],
+);
+final design = themedProject(name: 'shop', themes: <ThemeDesign>[theme]);
+final colors = designFilesOf(design, family: DesignFamily.web)['lib/src/common/theme/colors.dart'];
+// final class SelectionColors {
+//   const SelectionColors();
+//   Color get row => const ActionColors().primary.withValues(alpha: const Opacities().highlight);
+// }
+```
+
+The screens then read `Theme.colors.selection.row`, as they read any color of the theme.

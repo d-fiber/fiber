@@ -89,7 +89,7 @@ windows/
                                                   events/, bridge/ (generated), test/
 ```
 
-Flutter registers one plugin class per platform, `FiberServicesPlugin` (`FiberServicesPluginCApi` on Windows), which only starts each group: today `DaemonPlugin`. The C and C++ files include each other from the root of their platform, as `#include "daemon/parts/battery/battery_bridge.h"`, so two groups may both have a `core/`. The Pigeon channels are named `dev.flutter.pigeon.daemon.*`. The Swift unit tests are in `ios/RunnerTests/` and `macos/RunnerTests/` of the [example](https://github.com/d-fiber/fiber_flutter/tree/main/fiber/services/example), whose `integration_test/` reads the real device on each platform.
+Flutter registers one plugin class per platform, `FiberServicesPlugin` (`FiberServicesPluginCApi` on Windows), which only starts each group: today `DaemonPlugin`. The C and C++ files include each other from the root of their platform, as `#include "daemon/parts/battery/battery_bridge.h"`, so two groups may both have a `core/`. The Pigeon channels are named `dev.flutter.pigeon.daemon.*`. The Swift unit tests are in `ios/RunnerTests/` and `macos/RunnerTests/` of the [example](https://github.com/d-fiber/fiber_services/tree/main/example), whose `integration_test/` reads the real device on each platform.
 
 To add a group, `camera` here:
 

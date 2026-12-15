@@ -47,13 +47,13 @@ void main() {
     return include.singleWhere((entry) => entry['name'] == 'fiber_cli');
   }
 
-  test('fiber_cli is a package of the repository, which runs fiber forge from its sdk', () {
+  test('fiber_cli is a package of the repository, which takes fiber forge from its repository by git', () {
     // Act
     final package = workspace.named('fiber_cli');
 
     // Assert
     expect(package?.path, 'fiber/cli');
-    expect(package?.pathDependencies, <String>{'fiber/forge/sdk', 'fiber/forge/sdk/server'});
+    expect(package?.pathDependencies, isEmpty);
   });
 
   test('a change in fiber_cli tests fiber_cli as a Dart package', () {
