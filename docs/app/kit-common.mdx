@@ -58,7 +58,7 @@ an app.
 Nothing of CLDR is kept in the repository. Each generator downloads the files
 it reads from the `cldr-json` repository of the Unicode Consortium on GitHub,
 at the tag `cldrVersion`, and writes its own files. Both run from
-`fiber/app`:
+the root of fiber_app:
 
 ```sh
 dart run tool/generate_cldr.dart        # lib/src/values/format/cldr/cldr_locales.g.dart, unit_preferences.g.dart

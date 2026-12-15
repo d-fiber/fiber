@@ -707,7 +707,7 @@ No. Only the typed assets do: `image()` and `svg()` build widgets, and
 the typed assets, so `dart run fiber_app:assets` runs as a plain Dart
 program; a test of `fiber_app` checks it. The reading of the assets folder,
 of the pubspec and of the getters the code uses lives in `fiber_app_lints`,
-the analyzer plugin nested in `fiber_app`, so the `no_hardcoded_asset` rule
+the analyzer plugin `fiber_app` depends on, so the `no_hardcoded_asset` rule
 and the commands always agree.
 
 ### My assets are not in `assets/`. Can I still use the commands?
@@ -739,8 +739,8 @@ work, the typed assets an app reads live in `lib/src/media/assets/`, and the
 tests under `test/src/tooling/assets/` and `test/src/media/assets/` follow the
 same layout. The steps the
 analyzer plugin also needs, such as the reading of `tree/`, of
-`pubspec/reading/`, of `naming/` and of `usage/`, live in `lib/src/assets/` of `fiber/app/lints`,
-the package `fiber_app_lints`:
+`pubspec/reading/`, of `naming/` and of `usage/`, live in `lib/src/assets/` of the package `fiber_app_lints`,
+in its own repository, [d-fiber/fiber_app_lints](https://github.com/d-fiber/fiber_app_lints):
 
 | Folder | What it holds |
 | --- | --- |

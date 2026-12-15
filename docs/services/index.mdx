@@ -78,7 +78,7 @@ dependencies:
   fiber_services:
     git:
       url: https://github.com/d-fiber/fiber_services.git
-      ref: v1.0.0
+      ref: d5314063d49ef79aa6f75645c310771111dde759
 
 hooks:
   user_defines:
@@ -93,7 +93,7 @@ dependencies:
   fiber_app:
     git:
       url: https://github.com/d-fiber/fiber_app.git
-      ref: v1.0.0
+      ref: b66939f62678d55ba8007be15699032bb55572dd
   flutter:
     sdk: flutter
   services:
@@ -105,7 +105,7 @@ hooks:
       source: sqlite3mc
 ```
 
-Give `fiber_app` and `fiber_services` the same `ref`: they share packages, and pub refuses one package from two refs.
+Neither umbrella is on pub.dev yet: take each from its repository at the commit `fiber create` writes (`FiberPackage.ref` of `fiber_cli`), since the two were tested together. A version on pub.dev will replace each git dependency. The packages they share, such as fiber_log and fiber_database, come from pub.dev.
 
 The `hooks` block picks the encrypted build of SQLite. Dart reads it only from the package you run, so both pubspecs carry it. Without it in `app/`, `FiberServices.initialize()` throws a `DatabaseNotEncryptedError`; in `services/`, it makes the tests run on the same database as your users.
 

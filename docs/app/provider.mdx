@@ -43,14 +43,15 @@ rebuilds are exactly the parts of the screen that changed.
 ## Installation
 
 provider is part of `fiber_app`, the runtime of a Fiber app. Add `fiber_app`
-through git:
+through git, at the commit `fiber create` uses (`FiberPackage.ref` of `fiber_cli`), until
+its first version is published on pub.dev:
 
 ```yaml
 dependencies:
   fiber_app:
     git:
       url: https://github.com/d-fiber/fiber_app.git
-      ref: v1.0.0
+      ref: b66939f62678d55ba8007be15699032bb55572dd
 ```
 
 Then import it:
@@ -1166,7 +1167,7 @@ screen: `counter_provider.dart` with a `ProviderNotifier` whose `reset`
 notifies only when the count was not zero, and a stream subscription
 cancelled with `.store(this)`; `counter_view.dart` with `Provider`, two
 `ProviderBuilder`s labelled `count` and `seconds`, each with a `select`, and
-`context.read`. Its tests use each helper of the test kit. From `fiber/app`:
+`context.read`. Its tests use each helper of the test kit. From the root of fiber_app:
 
 ```sh
 flutter test test/provider/counter

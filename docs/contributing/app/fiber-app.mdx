@@ -1,9 +1,9 @@
 ---
 title: "fiber_app internals"
-description: "For the people who change fiber_app: where each part lives, what checks the layout, and how the generated data and the nested packages are built."
+description: "For the people who change fiber_app: where each part lives, what checks the layout, and how the generated data, the DevTools app and the lints are built."
 ---
 
-For the people who change fiber_app: where each part lives, what checks the layout, and how the generated data and the nested packages are built. The page [fiber_app](/app) is for the people who use it.
+For the people who change fiber_app: where each part lives, what checks the layout, and how the generated data, the DevTools app and the lints are built. The page [fiber_app](/app) is for the people who use it.
 
 ## The public libraries
 
@@ -13,7 +13,7 @@ For the people who change fiber_app: where each part lives, what checks the layo
 | `lib/theme/mobile.dart`, `lib/theme/desktop.dart`, `lib/theme/web.dart` | The theme of each family of devices, under the same names: `FiberTheme`, `FiberFonts`, `ThemeFont`, `FiberInteraction`, `FiberIconSizes`, each `ThemeFont` its own class in `lib/src/app/theme/<family>/theme_font.dart`, with a `Font` per system of the family, and the parts they share, which each exports from `lib/src/app/theme/theme_parts.dart`. An app imports the one of its family, recorded in its `pubspec.yaml`, and the lint `theme_of_project_family` refuses the others. `lib/fiber_app.dart` exports none of them, only `FiberAppTheme`, the type `FiberApp` takes. Every base value is an abstract getter, so the app writes all of them and Fiber keeps no hidden default; the standard theme `FiberApp` shows when it is given none, `FiberTheme.standard`, holds the values `fiber create` writes, in `standard_colors.dart`, `standard_spacing.dart`, `standard_radii.dart`, `standard_borders.dart`, `standard_shadows.dart`, `standard_opacities.dart`, `standard_sizes.dart`, `standard_durations.dart`, `standard_easings.dart`, `standard_layout.dart`, `standard_transitions.dart` and the `standard_fonts.dart` and `standard_interaction.dart` of each family, and a test of `fiber_cli` checks that each template writes every base value and that each example app writes the theme of the template of its family. A value that differs per system is a fact of the system, worked out in Fiber from `ShownTheme`, never a value of the app: the `minTarget` of the interaction, and the `standard` size of the icons, which `FamilyIconSizes`, in `lib/src/app/theme/sizes/family_icon_sizes.dart`, gives for each family and each `FiberIconSizes` extends. The values are read with no `BuildContext` through the constants of the app's `Theme`: the getters, such as `ThemeColor.color` and `ThemeFont.style`, read the mode, the system and the font family `FiberApp` shows from `ShownTheme`, in `lib/src/app/theme/shown_theme.dart`, which `FiberThemeHost` writes before it marks every element below it to be built again, once per change of mode, of system or of language. A change of mode plays over a still picture of the old screen, taken with `RenderRepaintBoundary.toImageSync`, so the new mode is built once rather than on each frame. |
 | `lib/testing.dart` | `flutter_test`, `pumpFiberApp`, the test kit of provider and `startNetworkImageCacheForTest`. |
 | `lib/builder.dart` | The builders of the routes, named by `build.yaml`. An app never imports it. |
-| `lib/lints.yaml` | Includes the `analysis_options.yaml` at the root of the repository and declares the plugin `fiber_app_lints` by path, `../lints`. |
+| `lib/lints.yaml` | Includes `lib/core_lints.yaml`, the lint rules of the package, and declares the plugin `fiber_app_lints` from pub.dev, `^1.0.0`. |
 
 `test/exports_test.dart` holds what each library exports. `test/surface/witness_app.dart` is an app written with `fiber_app.dart` alone that names every widget of the Flutter surface: it stops compiling when the surface loses a name an app relies on, or gains a widget without the types it asks for. A widget an app needs is added to `flutter_surface.dart`, in its group, rather than imported from Flutter by the app.
 
@@ -36,7 +36,7 @@ lib/src/
 
 `tooling` uses `dart:io` and the analyzer, so no other family imports it: an app never ships the code of a command or a builder. `test/src` follows the same tree, file by file; `test/<name>` holds the scenarios of each part, such as `test/provider` or `test/navigator`.
 
-`dart run bin/check_app_sources.dart`, from `tool/ci` at the root of the repository, fails on a folder outside these families, on a folder deeper than three levels, and on a runtime file that imports `tooling`.
+`dart run bin/check_app_sources.dart`, from `tool/ci` of the repository fiber, with fiber_app cloned beside it, fails on a folder outside these families, on a folder deeper than three levels, and on a runtime file that imports `tooling`.
 
 ## The start of the app side
 
@@ -56,7 +56,7 @@ The other files of `bin/` are thin: each one runs a command of `lib/src/tooling/
 
 ## The generated data
 
-The data of format and money comes from Unicode CLDR. Run the generators from `fiber/app` after a change of `cldrVersion`:
+The data of format and money comes from Unicode CLDR. Run the generators from the root of fiber_app after a change of `cldrVersion`:
 
 ```shell
 dart run tool/generate_cldr.dart
@@ -67,7 +67,7 @@ dart run tool/generate_currencies.dart
 
 ## The icons
 
-`lib/src/app/theme/<family>/fiber_icons.g.dart` hold the `FiberIcons` of each family, written by a tool in `tool/icons`, never by hand. `tool/icons/icon_table.dart` lists each icon by its Cupertino name with the glyph of every other system: the Material glyph of Android, the Fluent glyph of Windows, the Yaru glyph of Linux and the Lucide glyph of the web, or none. To add an icon or change a glyph, edit the table, then measure and write the catalogs from `fiber/app`:
+`lib/src/app/theme/<family>/fiber_icons.g.dart` hold the `FiberIcons` of each family, written by a tool in `tool/icons`, never by hand. `tool/icons/icon_table.dart` lists each icon by its Cupertino name with the glyph of every other system: the Material glyph of Android, the Fluent glyph of Windows, the Yaru glyph of Linux and the Lucide glyph of the web, or none. To add an icon or change a glyph, edit the table, then measure and write the catalogs from the root of fiber_app:
 
 ```shell
 flutter test tool/icons/measure_icons_test.dart
@@ -78,12 +78,11 @@ The tool loads every icon font, draws each glyph at 256 logical pixels in a larg
 The Yaru font lives in `fonts/yaru` with its licence, the Lucide licence in `fonts/lucide`: `IconFonts.registerLicenses` adds both to the licence page, since neither package of Flutter declares them. `IconFonts.kept` holds one glyph of each font so that the icon tree shaker of a release build subsets every font the catalogs read, rather than shipping a font no constant names whole.
 
 
-## The nested packages
+## The DevTools app and the lints
 
-Two packages live inside `fiber_app`, each with its own pubspec:
+`devtools/`, [fiber_provider_devtools](/app/devtools), is the one package nested in `fiber_app`, with its own pubspec: the Flutter web app of the provider tab of DevTools. It is built into `extension/devtools/`, which `fiber_app` ships, and its [internals](/contributing/app/devtools) say how.
 
-- `lints/`, [fiber_app_lints](/tooling/app-lints), the analyzer plugin. It is pure Dart because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks; `fiber_app` depends on it, never the other way round. Its [internals](/contributing/tooling/app-lints) say more.
-- `devtools/`, [fiber_provider_devtools](/app/devtools), the Flutter web app of the provider tab of DevTools. It is built into `extension/devtools/`, which `fiber_app` ships, and its [internals](/contributing/app/devtools) say how.
+The analyzer plugin, [fiber_app_lints](/tooling/app-lints), lives in its own repository, [d-fiber/fiber_app_lints](https://github.com/d-fiber/fiber_app_lints), and comes from pub.dev. It is pure Dart because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks; `fiber_app` depends on it, never the other way round. Its [internals](/contributing/tooling/app-lints) say more.
 
 ## The tests
 

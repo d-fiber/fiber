@@ -5,7 +5,7 @@ description: "The fiber command line, which creates a Fiber project and runs its
 
 The `fiber` command line, which creates a Fiber project and runs its commands from any folder of it.
 
-A Fiber project is a small monorepo: `services/` on `fiber_services`, and one app per family of devices on `fiber_app` and `../services`: `app/` for mobile, `desktop/` and `web/`. `fiber create` writes every package on the same release, and the other commands find the root of the project from the folder you are in, so you type `fiber strings` instead of `cd app && dart run fiber_app:strings lib/src/common/strings/strings.csv`.
+A Fiber project is a small monorepo: `services/` on `fiber_services`, and one app per family of devices on `fiber_app` and `../services`: `app/` for mobile, `desktop/` and `web/`. `fiber create` takes `fiber_app` and `fiber_services` each at the commit this `fiber` was tested with, and the other commands find the root of the project from the folder you are in, so you type `fiber strings` instead of `cd app && dart run fiber_app:strings lib/src/common/strings/strings.csv`.
 
 The command is not on pub.dev, and its code stays in the private Fiber repository: you install it compiled, from the GitHub Releases of that repository. It needs `dart` and `flutter` on your `PATH` for the commands it runs, and it never carries its own copy of the generators: each project command runs the one of the Fiber version the project pins.
 
@@ -37,7 +37,7 @@ Each release holds one archive per machine: `fiber-macos-arm64.tar.gz`, `fiber-m
 Contributors who can read the repository can also run the command from its sources:
 
 ```sh
-dart pub global activate --source git https://github.com/d-fiber/fiber_cli.git --git-ref v1.0.0
+dart pub global activate --source git https://github.com/d-fiber/fiber_cli.git
 ```
 
 Make sure the pub cache `bin` folder is on your `PATH`, as pub tells you after the first install.
@@ -85,7 +85,7 @@ my_app/
   .gitattributes                /my_app.forge merge=union text eol=lf
   .gitignore                    ignores .env files but .env.example, and lib/gen/env/
   services/
-    pubspec.yaml                fiber_services at the release tag, hooks block
+    pubspec.yaml                fiber_services at its commit, hooks block
     analysis_options.yaml       include: package:fiber_services/lints.yaml
     build.yaml                  lets the build read the .env files of the package
     lib/services.dart           exports Services, FiberServices and the interfaces
@@ -95,7 +95,7 @@ my_app/
     test/analytics/analytics_service_test.dart
     test/counter/counter_service_test.dart
   app/                          the mobile app, package app
-    pubspec.yaml                fiber_app at the release tag, ../services, assets, hooks block, fiber: family: mobile
+    pubspec.yaml                fiber_app at its commit, ../services, assets, hooks block, fiber: family: mobile
     analysis_options.yaml       include: package:fiber_app/lints.yaml
     build.yaml                  lets the build read the .env files of the package
     devtools_options.yaml       turns on the provider tab of DevTools
@@ -265,14 +265,14 @@ fiber feature add tasks/add_task --app desktop
 $ fiber version
 fiber_cli 1.0.0
 Dart 3.13.7
-fiber_app: git https://github.com/acme/caleb.git at v1.0.0
-fiber_services: git https://github.com/acme/caleb.git at v1.0.0
+fiber_app: git https://github.com/acme/fiber_app.git at b66939f62678d55ba8007be15699032bb55572dd
+fiber_services: git https://github.com/acme/fiber_services.git at d5314063d49ef79aa6f75645c310771111dde759
 
 $ fiber upgrade                   # the newest release
 $ fiber upgrade --ref v1.1.0
 ```
 
-`fiber --version` prints the version alone. A new project gets the release of the command itself: `fiber` 1.0.0 creates projects on `v1.0.0`. To move a project to a new release, change the `ref` of both pubspecs, then run `flutter pub get` in each package and `fiber build --all`. Until you do, the commands keep running the version the project pins.
+`fiber --version` prints the version alone. A new project takes `fiber_app` and `fiber_services` each at the commit of `FiberPackage.ref` in the `fiber` that creates it, until both are on pub.dev. To move a project to newer commits, change the `ref` of the pubspecs, then run `flutter pub get` in each package and `fiber build --all`. Until you do, the commands keep running the version the project pins.
 
 `fiber upgrade` installs the newest release the way `fiber` was installed:
 

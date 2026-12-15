@@ -17,14 +17,14 @@ include: package:fiber_app/lints.yaml
 
 After the first `pub get`, restart the analysis server once so it loads the plugin.
 
-The plugin is the package `fiber_app_lints`, nested in `fiber_app` at `fiber/app/lints`, the way the DevTools app is nested at `fiber/app/devtools`. It ships with `fiber_app` and an app never declares it. It is a package of its own because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks, and `fiber_app` needs both: Flutter, and `sqlite3` through log and analytika. `fiber_app_lints` is pure Dart. It holds the rules, and the reading of assets and strings that the rules and the commands of `fiber_app` share, so the rules and `dart run fiber_app:assets` always agree on the assets and the texts. `fiber_app` depends on it, never the other way round, and the CI fails as soon as the plugin reaches Flutter or a package with build hooks, even through another package.
+The plugin is the package [fiber_app_lints](https://pub.dev/packages/fiber_app_lints), published on pub.dev from its own repository, [d-fiber/fiber_app_lints](https://github.com/d-fiber/fiber_app_lints). `package:fiber_app/lints.yaml` turns it on, so an app never declares it. It is a package of its own because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks, and `fiber_app` needs both: Flutter, and `sqlite3` through log and analytika. `fiber_app_lints` is pure Dart. It holds the rules, and the reading of assets and strings that the rules and the commands of `fiber_app` share, so the rules and `dart run fiber_app:assets` always agree on the assets and the texts. `fiber_app` depends on it, never the other way round, and the CI fails as soon as the plugin reaches Flutter or a package with build hooks, even through another package.
 
 Two rules about provider, `unguarded_notify` and `unremoved_listener`, are opt-in. An app turns them on under `diagnostics:`, with the whole `plugins:` block, since the analyzer does not merge it with the one of the included file:
 
 ```yaml
 plugins:
   fiber_app_lints:
-    path: ../../fiber/app/lints
+    version: ^1.0.0
     diagnostics:
       unguarded_notify: true
       unremoved_listener: true
@@ -1119,6 +1119,6 @@ The [example](https://github.com/d-fiber/fiber_app_lints/tree/main/example) hold
 
 ## Add a rule
 
-A rule of the app side lives in `fiber/app/lints` and follows the layout of fiber_lint: the rule in `lib/src/rules/<category>/`, its fix in `lib/src/fixes/<category>/`, its tests in `test/src/rules/<category>/`, then one line in the list of `lib/src/app_lints.dart`: `appLints` for a rule of a Fiber app, checked only in a package that depends on `fiber_app`, or `providerLints` for a rule about provider, checked everywhere.
+A rule of the app side lives in the repository [d-fiber/fiber_app_lints](https://github.com/d-fiber/fiber_app_lints) and follows the layout of fiber_lint: the rule in `lib/src/rules/<category>/`, its fix in `lib/src/fixes/<category>/`, its tests in `test/src/rules/<category>/`, then one line in the list of `lib/src/app_lints.dart`: `appLints` for a rule of a Fiber app, checked only in a package that depends on `fiber_app`, or `providerLints` for a rule about provider, checked everywhere.
 
 The tests of the rules about provider analyze code against `test/support/provider/provider_api_stub.dart`, a copy of the public API of provider, because the plugin cannot depend on Flutter. `provider_api_stub_test.dart` fails as soon as the copy and the real API differ. `test/integration/` checks whole screens with every rule about provider at once.
