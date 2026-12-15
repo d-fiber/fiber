@@ -5,15 +5,27 @@ description: "A Fiber project is a small monorepo: services/, a package on fiber
 
 A Fiber project is a small monorepo: `services/`, a package on `fiber_services` alone, and `app/`, the Flutter app on `fiber_app` and `../services`. The services never see a widget, and the app only sees the interfaces that `services` exports.
 
-The `fiber` command writes that layout for you. Install it from this repository, where `<tag>` is a release tag such as `v1.0.0`:
+The `fiber` command writes that layout for you. Install it compiled from the releases of this repository, with the [GitHub CLI](https://cli.github.com) logged in (`gh auth login`):
 
 ```shell
-dart pub global activate --source git https://github.com/d-fiber/fiber_flutter.git \
-  --git-path fiber/cli --git-ref <tag>
+gh release download --repo d-fiber/fiber_flutter --pattern install.sh --output - | sh
+```
+
+On Windows, in PowerShell:
+
+```powershell
+gh release download --repo d-fiber/fiber_flutter --pattern install.ps1 --output - | Out-String | Invoke-Expression
+```
+
+Then, once `~/.fiber/bin` is on your `PATH`:
+
+```shell
 fiber create my_app
 cd my_app/app
 flutter run
 ```
+
+Contributors can install it from its sources instead, with `dart pub global activate --source git https://github.com/d-fiber/fiber_flutter.git --git-path fiber/cli --git-ref <tag>`: see [fiber](/tooling/cli#usage).
 
 `fiber create` asks in a menu which devices the project is for, mobile (Android and iOS), desktop (macOS, Windows and Linux), the web, or several of them: move with the arrows, pick with the space bar, confirm with Enter. `--families mobile,desktop,web` answers it in a script. It writes `services/` and one app per family, side by side on those services, each a complete Fiber app:
 
