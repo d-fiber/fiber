@@ -128,6 +128,7 @@ three to the same version, with a matching section at the top of their three
 CHANGELOGs, and merge into `main`. `.github/workflows/release.yaml` then creates one
 tag, such as `v1.1.0`, and one GitHub Release for all three. On the tag, run
 `dart run tool/deliver.dart` in `fiber/cli` to attach the compiled `fiber` of each
-machine to that release. `fiber create` writes projects on the tag of its
-own version, which is why it shares the version. Projects then move every `ref` to the
-new tag.
+machine to that release. No workflow builds it: the build hook of opaldb needs
+its private repository and Rust, and each macOS target needs a Mac of its own
+processor. `fiber create` writes projects on the tag of its own version, which
+is why it shares the version. Projects then move every `ref` to the new tag.
