@@ -69,7 +69,7 @@ The name must be a valid Dart package name: lowercase letters, digits and unders
 
 | Option | What it does |
 | --- | --- |
-| `--git-url <url>` | The repository the packages come from. Defaults to the one `fiber` was installed from, or else to `https://github.com/<organization>/caleb.git` |
+| `--git-url <url>` | The repository the packages come from. Defaults to the one `fiber` was installed from, or else to `https://github.com/d-fiber/fiber_flutter.git`, such as for a compiled `fiber` |
 | `--org <domain>` | The reversed domain of the organization: the bundle identifier is `<org>.<name>`. `com.example` by default |
 | `--description <text>` | The description in the pubspecs and the README, `A Fiber app.` by default |
 | `--families <names>` | The devices of the apps, one app per family: `mobile`, `desktop`, `web`, or several, `mobile,desktop,web`. Asked when left out in a terminal, `mobile` otherwise |
@@ -131,8 +131,6 @@ common;name;My app;My app
 `fiber create` runs `flutter create` for the platform folders of each app, replaces the files the template owns, then runs `flutter pub get` in `services/` and in each app, and writes the generated files in the order they need: the services, then for each app the strings, the assets and the routes. The generated files come from the commands of the project, never from the template, so they always match the Fiber version it pins.
 
 Then it makes `<name>.forge`, the design of the theme of the apps, from the standard theme of the families you picked, the same theme it wrote in each app, and opens [fiber forge](/forge/forge-command) in the browser, where you set the colors, the fonts and every other value of the theme: each change writes `lib/src/common/theme/` of the apps again. Ctrl-C stops it, and `fiber forge` opens it again later. It opens fiber forge only when you run `fiber create` in a terminal, outside a continuous integration (`CI` or the variable of a known service is set), and once the dependencies are fetched; otherwise it makes `<name>.forge` and stops there. `--no-forge` makes neither.
-
-When the URL is still the placeholder, `fiber create` writes the project and fetches nothing. Replace `<organization>` in every pubspec, then run `flutter pub get` in each package and `fiber build --all`.
 
 ## Adding an app to a project
 
@@ -303,10 +301,6 @@ When a project command fails, `fiber` exits with that command's code, so `fiber 
 ### No Fiber project in /Users/me/code or its parents
 
 Every command except `create`, `doctor`, `version` and `upgrade` looks for the first folder, going up from where you are, that holds `services/pubspec.yaml` and the `pubspec.yaml` of at least one app, `app/`, `desktop/` or `web/`. Run it from inside the project, from the root as well as from `app/lib/src`, `desktop/test` or `services/test`. A project set up by hand works too, as long as it has those files; run `fiber doctor` to see what differs from what `fiber` expects.
-
-### The pubspecs point at `https://github.com/<organization>/caleb.git`
-
-`fiber create` did not know where Fiber comes from, because this `fiber` was not installed from git and you gave no `--git-url`. Replace `<organization>` in `services/pubspec.yaml` and in the `pubspec.yaml` of each app, then run `flutter pub get` in each package and `fiber build --all`, or create the project again with `--git-url`.
 
 ### older than a file it is generated from: run fiber build.
 
