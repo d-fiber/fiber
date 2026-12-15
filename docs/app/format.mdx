@@ -44,14 +44,14 @@ builds a formatter itself.
 
 ## Install
 
-`format` is part of fiber_app:
+`format` is part of fiber_app. `fiber_app` is not on pub.dev yet: until its first version is published there, take it from its repository by git, at the commit of `main` that `fiber create` uses (`FiberPackage.ref` of `fiber_cli`):
 
 ```yaml
 dependencies:
   fiber_app:
     git:
       url: https://github.com/d-fiber/fiber_app.git
-      ref: v1.0.0
+      ref: b66939f62678d55ba8007be15699032bb55572dd
 ```
 
 ```dart
@@ -405,7 +405,7 @@ and `lib/src/values/format/cldr/unit_preferences.g.dart`. Do not edit them by ha
 The `Currency` enum of money comes from the same release, written by
 `tool/generate_currencies.dart`.
 
-To regenerate them, from `fiber/app`:
+To regenerate them, from the root of fiber_app:
 
 ```sh
 dart run tool/generate_cldr.dart

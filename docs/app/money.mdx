@@ -52,14 +52,14 @@ cent disappears.
 
 ## Install
 
-`money` is part of fiber_app, next to [format](/app/format):
+`money` is part of fiber_app, next to [format](/app/format). `fiber_app` is not on pub.dev yet: until its first version is published there, take it from its repository by git, at the commit of `main` that `fiber create` uses (`FiberPackage.ref` of `fiber_cli`):
 
 ```yaml
 dependencies:
   fiber_app:
     git:
       url: https://github.com/d-fiber/fiber_app.git
-      ref: v1.0.0
+      ref: b66939f62678d55ba8007be15699032bb55572dd
 ```
 
 ```dart
@@ -398,7 +398,7 @@ same release format writes its phrases from. Nothing of CLDR is kept in the
 repository: the tool downloads `currencyData.json`, the English
 `currencies.json`, `likelySubtags.json` and `availableLocales.json` from the
 `cldr-json` repository of the Unicode Consortium on GitHub. Run it from
-`fiber/app`:
+the root of fiber_app:
 
 ```sh
 dart run tool/generate_currencies.dart

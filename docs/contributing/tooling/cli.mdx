@@ -18,7 +18,7 @@ For the people who change fiber_cli: how the commands run, where each part lives
 | `fiber assets` | `fiber_app:assets`, `assets_unused`, `assets_clean` |
 | `fiber test` | `dart analyze --fatal-infos` in each package |
 
-This keeps the generated files those of the Fiber version the project pins: a project on `v1.0.0` generates the files of `v1.0.0`, even with a newer `fiber` installed. A delegated command that fails makes `fiber` exit with its code, through `ToolExit`.
+This keeps the generated files those of the Fiber version the project pins: a project on a commit of `fiber_app` generates the files of that commit, even with a newer `fiber` installed. A delegated command that fails makes `fiber` exit with its code, through `ToolExit`.
 
 `fiber feature` and `fiber create` write files themselves, then run the same executables to write the strings, the assets and the routes.
 
@@ -72,7 +72,7 @@ A pubspec that does not read is reported once, by `LayoutCheck`; the other check
 
 ## Running and testing
 
-From `fiber/cli/`, `dart run bin/fiber.dart <command>` runs a command without installing it. `dart test` runs the unit tests with fake processes, from `test/src/_harness/`.
+From the root of fiber_cli, `dart run bin/fiber.dart <command>` runs a command without installing it. `dart test` runs the unit tests with fake processes, from `test/src/_harness/`.
 
 The end-to-end test creates a project in a temporary folder against this checkout, with the hidden option `fiber create --local-packages`, on the clones of `fiber_app` and `fiber_services` beside `fiber_cli`, then fetches, generates, analyzes and tests both packages. It takes a few minutes, so `dart test` skips it:
 

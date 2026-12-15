@@ -12,9 +12,9 @@ the maintainer, and only the maintainer merges.
 3. Keep the branch up to date with `git rebase origin/main`, never with a merge, and
    push it with `git push --force-with-lease`.
 4. Open a pull request against `main` and fill in the template.
-5. The CI must pass: its last job, **CI result**, is the one `main` requires. It checks
-   the repository rules, then analyzes, tests and builds every package the change
-   touches, along with the packages that depend on them.
+5. The CI must pass: its last job, **CI passed**, is the one `main` requires. It checks
+   the rules between the packages over the clones of their repositories, analyzes and
+   tests the example, and checks the scripts and the title of the pull request.
 6. The maintainer reviews and squash-merges. The title of the pull request becomes the
    commit on `main`, so it follows the same format as a commit.
 
@@ -54,9 +54,8 @@ header, no comments in YAML and JSON files nor in the native files of the plugin
 of the example apps (their platform folders and `.gitignore`; the files that Xcode and
 the Flutter tool write again, such as `project.pbxproj`, are left out), no records,
 versions that match their CHANGELOG, the rules of [Architecture](https://docs.page/d-fiber/fiber/architecture)
-and the docs site, over this repository and the clones beside it, each mounted at the
-folder the rules know it by (`fiber/app`, `fiber/services`, `fiber/cli`, `fiber/forge`,
-`fiber/app/lints`, `fiber/services/lints`). Each script also runs alone from `tool/ci`,
+and the docs site, over this repository and the clones of the six package repositories
+beside it. Each script also runs alone from `tool/ci`,
 such as `dart run bin/check_layers.dart`.
 
 The generated files are committed, and the CI fails when one is out of date. After a
@@ -74,9 +73,9 @@ The services go first, since the screens of the three apps read `Services`.
 
 ## Running the CI locally
 
-The CI runs on the Flutter version pinned as the default of `flutter-version` in
-`.github/actions/setup-flutter/action.yml`. Install that version locally so the result
-matches the CI:
+The CI runs on the Flutter version pinned as `FLUTTER_VERSION` in
+`.github/workflows/ci.yml`. Install that version locally so the result matches the CI,
+clone the packages beside this repository with `bash tool/dev/clone.sh`, then run:
 
 ```sh
 (cd tool/ci && dart run bin/check_all.dart)
@@ -84,8 +83,7 @@ matches the CI:
 ```
 
 `tool/ci/bin/analyze_packages.dart` analyzes every package and every example as the CI
-does, the examples of `fiber_app`, its DevTools app and the example of its lints
-included, so a change that breaks a package it does not touch fails before the pull
+does, the examples of `fiber_app` and its DevTools app included, so a change that breaks a package it does not touch fails before the pull
 request. It fetches the dependencies of each project first, those of the apps nested in
 an example included, so it passes on a fresh checkout with no command to run by hand:
 the generated files are committed, and the CI checks they are up to date.
@@ -95,9 +93,8 @@ the generated files are committed, and the CI checks they are up to date.
 dart run tool/ci/bin/analyze_packages.dart --package navigator_example
 ```
 
-Once a week, the CI also runs every package on the latest stable Flutter. When that run
-fails while the pinned one passes, the next Flutter release breaks something: fix it,
-then move the pin in `.github/actions/setup-flutter/action.yml`.
+Each package repository runs its own CI on its own pin of Flutter. To move to a newer
+Flutter, move the pin of each repository, this one included.
 
 ## Changing the docs site
 

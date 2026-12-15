@@ -13,7 +13,7 @@ This private repository gathers what spans every package of Fiber: the documenta
 | [d-fiber/fiber_cli](https://github.com/d-fiber/fiber_cli) | `fiber_cli` | The `fiber` command: creates a project and runs its commands from any folder (private) |
 | [d-fiber/fiber_forge](https://github.com/d-fiber/fiber_forge) | `fiber_forge` | fiber forge, the design of the apps in the browser, which `fiber forge` serves (private) |
 
-A project declares only `fiber_app` and `fiber_services`, from their repositories by git at a release tag until they are on pub.dev. They bring every other package at the version they were tested with. The encrypted database needs a `hooks` block in each pubspec, without which the app cannot open it. On the web, the database and the preferences are kept unencrypted.
+A project declares only `fiber_app` and `fiber_services`, from their repositories by git, each at the commit `fiber create` writes, until they are on pub.dev. They bring every other package at the version they were tested with. The encrypted database needs a `hooks` block in each pubspec, without which the app cannot open it. On the web, the database and the preferences are kept unencrypted.
 
 |             | Android | iOS   | Linux | macOS  | Web | Windows |
 |-------------|---------|-------|-------|--------|-----|---------|

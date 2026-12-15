@@ -50,11 +50,11 @@ flutter test
 
 ## Building into fiber_app
 
-The tab is built and copied into `fiber_app` with the `devtools_extensions` tool, from this folder, `fiber/app/devtools`:
+The tab is built and copied into `fiber_app` with the `devtools_extensions` tool, from this folder, `devtools/` of fiber_app:
 
 ```shell
 dart run devtools_extensions build_and_copy --source=. --dest=../extension/devtools
 dart run devtools_extensions validate --package=..
 ```
 
-`fiber/app/extension/devtools/config.yaml` names the extension `fiber_app`, which is the name DevTools shows and the key of `devtools_options.yaml`. The CI builds and validates it on each change. An app that gets `fiber_app` through git only receives committed files, so commit `extension/devtools/build` before each release tag.
+`extension/devtools/config.yaml` of fiber_app names the extension `fiber_app`, which is the name DevTools shows and the key of `devtools_options.yaml`. The CI builds and validates it on each change. An app that gets `fiber_app` through git only receives committed files, so commit `extension/devtools/build` with every change to the tab.

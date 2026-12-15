@@ -102,11 +102,11 @@ To add a group, `camera` here:
 
 ## The lints package
 
-The analyzer plugin is the package [fiber_services_lints](/tooling/services-lints), nested in `lints/`. It is a package of its own because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks, and `fiber_services` needs both. `lib/lints.yaml` turns it on with a `path:`, and `bin/fix.dart` applies its fixes. Its own [internals](/contributing/tooling/services-lints) say where a rule goes.
+The analyzer plugin is the package [fiber_services_lints](/tooling/services-lints), in its own repository, [d-fiber/fiber_services_lints](https://github.com/d-fiber/fiber_services_lints), and on pub.dev. It is a package of its own because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks, and `fiber_services` needs both. `lib/lints.yaml` turns it on from pub.dev, `fiber_services_lints: ^1.0.0`, and `bin/fix.dart` applies its fixes. Its own [internals](/contributing/tooling/services-lints) say where a rule goes.
 
 ## What the CI checks
 
-From `tool/ci` at the root of the repository:
+From `tool/ci` of the repository fiber, with fiber_services and fiber_services_lints cloned beside it:
 
 - `dart run bin/check_services_sources.dart` fails on a folder of `lib/src` outside these families, on a folder deeper than three levels, on a runtime file that imports `tooling`, and on a generated `.g.dart` outside `lib/gen/`.
 - `dart run bin/check_native_plugins.dart` fails when a package other than `fiber_services` declares platforms under `flutter: plugin:`.

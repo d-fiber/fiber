@@ -11,20 +11,20 @@ A tool that grows by adding cases to the theme code ends with every file knowing
 
 ## How
 
-fiber forge is a chain of responsibility of three projects, each depending only on the one before it:
+fiber forge is a chain of responsibility of three projects, each depending only on the one before it, all in the repository [d-fiber/fiber_forge](https://github.com/d-fiber/fiber_forge), whose paths this page gives:
 
 ```text
-fiber/forge/sdk          everything below the services: the model, the client, and in sdk/server the store,
+sdk                      everything below the services: the model, the client, and in sdk/server the store,
                          the server, the generation and the import
-fiber/forge/services     the services of the site, on fiber_web_services: every contract an Observable
-fiber/forge/web          the site, a Fiber app of fiber_web_app, which shows the services and sends their edits
+services                 the services of the site, on fiber_web_services: every contract an Observable
+web                      the site, a Fiber app of fiber_web_app, which shows the services and sends their edits
 ```
 
-The site imports `package:services/services.dart` alone for its data; the services import `package:fiber_forge_sdk/model.dart` and `client.dart` alone for forge; `fiber forge` and `fiber create` in `fiber/cli` only call `ForgeHost` of `package:fiber_forge_server/server.dart`, the glue of a command and nothing more.
+The site imports `package:services/services.dart` alone for its data; the services import `package:fiber_forge_sdk/model.dart` and `client.dart` alone for forge; `fiber forge` and `fiber create` in fiber_cli only call `ForgeHost` of `package:fiber_forge_server/server.dart`, the glue of a command and nothing more.
 
 ### One workspace
 
-The four packages are the members of one pub workspace, whose root is `fiber/forge/pubspec.yaml`: one `flutter pub get` in `fiber/forge`, or in any of its packages, resolves them together into the one `fiber/forge/pubspec.lock`, which is committed, so that the compiled site always builds from the same versions. The sdk and the server see the same analyzer, the same kit and the same `build` as the services and the site, so a version that breaks one of them breaks at once. `fiber/cli` stays outside the workspace, as every package outside `fiber/forge`: it takes the server through `path:` and resolves on its own.
+The four packages are the members of one pub workspace, whose root is the `pubspec.yaml` at the root of fiber_forge: one `flutter pub get` there, or in any of its packages, resolves them together into the one `pubspec.lock` beside it, which is committed, so that the compiled site always builds from the same versions. The sdk and the server see the same analyzer, the same kit and the same `build` as the services and the site, so a version that breaks one of them breaks at once. fiber_cli stays outside the workspace, in a repository of its own: it takes the sdk and the server by git, at one commit of fiber_forge, and resolves on its own. `tool/dev/clone.sh` of the repository fiber points it at a local clone of fiber_forge instead.
 
 ```sh
 cd fiber_forge
@@ -45,7 +45,7 @@ The site still compiles with neither opaldb nor `dart:io`: the lock holds the pa
 The sdk is cut by layer, then by module, and each layer keeps its own contract of a module and its own list of modules:
 
 ```text
-fiber/forge/sdk/                         the package fiber_forge_sdk, pure Dart, also in the browser
+sdk/                                     the package fiber_forge_sdk, pure Dart, also in the browser
   lib/model.dart                         the design, its modules, edits, problems, notices, comments and the wire
   lib/client.dart                        ForgeApi, ForgeEvents, ForgeDocument, ForgeComments
   lib/src/model/
@@ -55,7 +55,7 @@ fiber/forge/sdk/                         the package fiber_forge_sdk, pure Dart,
   lib/src/client/
     api/  events/  document/  comments/  optimistic/
     modules/settings/                    the routes of its own a module calls, such as its pictures
-fiber/forge/sdk/server/                  the package fiber_forge_server: dart:io, opaldb and the analyzer
+sdk/server/                              the package fiber_forge_server: dart:io, opaldb and the analyzer
   lib/server.dart                        ForgeHost, ForgeSession, ForgeWorkspace, ForgeStore, importDesign…
   lib/src/store/
     forge/  core/  assets/  comments/  project/
@@ -73,7 +73,7 @@ The sdk is two packages because one runtime cannot hold both: the store needs op
 ### The services
 
 ```text
-fiber/forge/services/            the package services, on fiber_web_services
+services/                        the package services, on fiber_web_services
   lib/models/                    DesignSnapshot, DesignLoad, ConnectionState, GenerationProgress, CommentsLoad,
                                  ImageLoad, FontLoad, ModuleAccess<C>, ValueRemoval, ObservablePartExtension
   lib/src/project/               DesignService, CommentsService, ImagesService, FontsService
@@ -85,7 +85,7 @@ Everything a service holds is an `Observable`: `value` now, `stream` for the val
 ### The site
 
 ```text
-fiber/forge/web/                 the package fiber_forge, on fiber_web_app
+web/                             the package fiber_forge, on fiber_web_app
   lib/main.dart                  starts the services, then shows a FiberWebApp
   lib/gen/                       the routes, the strings S and the widgets, generated
   lib/src/common/                the theme of the site and its strings.csv
@@ -156,14 +156,14 @@ They are extension types or enums: they cost nothing at run time and change noth
 
 ## Add a module, step by step
 
-The example is a module of flags: a list of named switches per app, written into `lib/src/common/flags.dart`. The same module, in the model, is written in `fiber/forge/sdk/test/support/flags/`, and `test/src/model/core/module/family_module_test.dart` proves that it gets its standard content, its JSON, its family checks, the edits of the site and its files with no other change to the model.
+The example is a module of flags: a list of named switches per app, written into `lib/src/common/flags.dart`. The same module, in the model, is written in `sdk/test/support/flags/`, and `test/src/model/core/module/family_module_test.dart` proves that it gets its standard content, its JSON, its family checks, the edits of the site and its files with no other change to the model.
 
 ### The folder template
 
 Each layer gets one folder named after the module, with only the subfolders it needs, named the same way in every module:
 
 ```text
-fiber/forge/sdk/lib/src/model/modules/flags/
+sdk/lib/src/model/modules/flags/
   flags.dart                  the barrel of the module, exported by model.dart
   flags_module.dart           FlagsModule and the constant flagsModule
   content/                    FlagsSet, AppFlags: the data, compared by value
@@ -172,17 +172,17 @@ fiber/forge/sdk/lib/src/model/modules/flags/
   validation/                 the checks of one app, when they outgrow the module
   edits/                      the edits the site sends, when they are more than one ValueWrite
   generation/                 the files written into the apps
-fiber/forge/sdk/lib/src/client/modules/flags/
+sdk/lib/src/client/modules/flags/
   ...                         the routes of its own, when it has some, such as the pictures of the settings
-fiber/forge/sdk/server/lib/src/store/modules/flags/
+sdk/server/lib/src/store/modules/flags/
   flags_store.dart  flags_folder.dart  tree/  records/  mapping/
-fiber/forge/sdk/server/lib/src/server/modules/flags/
+sdk/server/lib/src/server/modules/flags/
   flags_server_module.dart    and generation/, files/, images/ when it needs them
-fiber/forge/sdk/server/lib/src/import/modules/flags/
+sdk/server/lib/src/import/modules/flags/
   flags_importer.dart         FlagsImporter, when the apps already hold the content
-fiber/forge/services/lib/src/modules/
+services/lib/src/modules/
   flags_service.dart          FlagsService, which follows the flags and builds their edits
-fiber/forge/web/lib/src/features/forge/modules/flags/
+web/lib/src/features/forge/modules/flags/
   flags_site_module.dart  flags_state.dart  sections/  widgets/
 ```
 
@@ -233,7 +233,7 @@ const FlagsModule flagsModule = FlagsModule();
 - A content that is not one value per family extends `ForgeModule<C>` instead, and writes `standard`, `read`, `write` and `validate` itself.
 - A content that writes no file of the apps and must never write them again, such as the places of the boards of the canvas module, overrides `touchedFamilies` to give no family.
 
-Then one line in `fiber/forge/sdk/lib/src/model/modules/forge_modules.dart`:
+Then one line in `sdk/lib/src/model/modules/forge_modules.dart`:
 
 ```dart
 const List<ForgeModule<Object>> forgeModules = <ForgeModule<Object>>[
@@ -268,7 +268,7 @@ final class FlagsStore extends ModuleStore<FlagsSet, FlagsTree> {
 const FlagsStore flagsStore = FlagsStore();
 ```
 
-with `flagsStore` added to `moduleStores` in `fiber/forge/sdk/server/lib/src/store/modules/module_stores.dart`. Nothing is exported: `ForgeStore` reads and writes every module through the list.
+with `flagsStore` added to `moduleStores` in `sdk/server/lib/src/store/modules/module_stores.dart`. Nothing is exported: `ForgeStore` reads and writes every module through the list.
 
 ### 3. The server
 
@@ -283,7 +283,7 @@ final class FlagsServerModule extends ServerModule<FlagsSet> {
 }
 ```
 
-with `FlagsServerModule()` added to `serverModules` in `fiber/forge/sdk/server/lib/src/server/modules/server_modules.dart`. When it needs them, a server module also gives:
+with `FlagsServerModule()` added to `serverModules` in `sdk/server/lib/src/server/modules/server_modules.dart`. When it needs them, a server module also gives:
 
 - `stepsWith(runner)`: the `AppStep`s that run in an app once its files are written, each naming its `module` so that it runs only when that module changed. A step that runs a program is a `ProcessStep`, which only says which `ProgramCall` runs in which folder; fiber forge hands the same `ProgramRunner` to every module, the CLI giving its own, so a test runs them with a fake one;
 - `nativeChangesOf` for the files of the platforms of an app, and `appNoticesOf` for what those files hold that the content would change;
@@ -292,7 +292,7 @@ with `FlagsServerModule()` added to `serverModules` in `fiber/forge/sdk/server/l
 
 ### 4. The services
 
-The site reaches a module through a service of `fiber/forge/services`, which follows its content, its problems and its notices from the design as observables, says at which value of the JSON each problem is, and builds the edits of its values. The mixin `DesignModuleAccess` gives everything but `pathOf`, and `watch` follows any part of the design the module adds, such as the flags of one family:
+The site reaches a module through a service of `services`, which follows its content, its problems and its notices from the design as observables, says at which value of the JSON each problem is, and builds the edits of its values. The mixin `DesignModuleAccess` gives everything but `pathOf`, and `watch` follows any part of the design the module adds, such as the flags of one family:
 
 ```dart
 abstract interface class FlagsService implements ModuleAccess<FlagsSet> {
@@ -322,7 +322,7 @@ final class FlagsServiceImpl extends ServiceImpl with DesignModuleAccess<FlagsSe
 }
 ```
 
-`dart run fiber_web_services:build` in `fiber/forge/services` adds it to the facade, as `Services.modules.flags`; `package:services/testing.dart` gives the tests a `FakeForge` and `ForgeServicesTestBed`, which start the real services over it. Each observable of a contract gets the three tests of `test/support/observable_contract.dart`: it emits its value first, it emits on change, and it completes once the services are disposed.
+`dart run fiber_web_services:build` in `services` adds it to the facade, as `Services.modules.flags`; `package:services/testing.dart` gives the tests a `FakeForge` and `ForgeServicesTestBed`, which start the real services over it. Each observable of a contract gets the three tests of `test/support/observable_contract.dart`: it emits its value first, it emits on change, and it completes once the services are disposed.
 
 ### 5. The site
 
@@ -360,7 +360,7 @@ final class FlagsSiteModule extends SiteModule<FlagsState> {
 }
 ```
 
-with `FlagsSiteModule()` added to `siteModules` in `fiber/forge/web/lib/src/features/forge/modules/site_modules.dart`. Each `SiteSection` gives its `id`, `label`, `icon`, `inspector` and `preview`, and when it wants them `entriesOf` for the palette, `problemCountOf`, `toolsOf` and `menuOf`, and `isOnCanvas` false for a section whose preview is a page, such as the table of the strings. A module whose content is a list of its own, such as the groups of the strings, gives `panel`, shown under the apps in place of the list of its sections.
+with `FlagsSiteModule()` added to `siteModules` in `web/lib/src/features/forge/modules/site_modules.dart`. Each `SiteSection` gives its `id`, `label`, `icon`, `inspector` and `preview`, and when it wants them `entriesOf` for the palette, `problemCountOf`, `toolsOf` and `menuOf`, and `isOnCanvas` false for a section whose preview is a page, such as the table of the strings. A module whose content is a list of its own, such as the groups of the strings, gives `panel`, shown under the apps in place of the list of its sections.
 
 A screen of forms with no canvas, such as the settings, is a `SitePage` instead, added to `sitePages`; a page built from the state of a module extends `ModulePage`, which gives its `stateOf` and its `view`. A module or a page that must ask something before the apps are written again gives `regenerateQuestionOf`, such as the settings, which ask before writing a name a platform shows otherwise; the shell asks the questions of every module and page, and knows none of them.
 
@@ -416,13 +416,13 @@ A part of the theme that is a list of named values extends `TokenSection`, which
 
 ### 6. The checks
 
-- The model, in `fiber/forge/sdk`: a test per file of the module, such as the one of the flags in `test/src/model/core/module/family_module_test.dart`.
-- The store, in `fiber/forge/sdk/server`: a round trip of the content through its folder.
-- The server, in `fiber/forge/sdk/server`: the routes of the module, and its native changes when it has some.
+- The model, in `sdk`: a test per file of the module, such as the one of the flags in `test/src/model/core/module/family_module_test.dart`.
+- The store, in `sdk/server`: a round trip of the content through its folder.
+- The server, in `sdk/server`: the routes of the module, and its native changes when it has some.
 - The services: the service of the module over a `FakeForge`, with `ForgeServicesTestBed`, and the contract of each of its observables with `observableContract`.
 - The site: its sections pumped with `SiteHarness`, which takes the list of modules to show, and `dart analyze` with no finding of the lints of `fiber_web_app`.
 
-Each package runs its tests after one `flutter pub get` in `fiber/forge`, as [One workspace](#one-workspace) shows.
+Each package runs its tests after one `flutter pub get` at the root of fiber_forge, as [One workspace](#one-workspace) shows.
 
 ## FAQ
 
@@ -471,7 +471,7 @@ In the pictures of the design, the section `assets` of `<name>.forge`, shared by
 
 ### How does a module import its content from the apps?
 
-With a `ModuleImporter<C>` in `fiber/forge/sdk/server/lib/src/import/modules/<id>/`, added to `forgeImporters`, or a `FamilyImporter` for a content of one value per family, which gives the standard value of an app that is missing and reads only the apps that are there. fiber forge calls it once, when it makes the design folder of a project that has none; it must give back, from the files `filesOf` wrote, the content they came from, and fall back to the standard content, value by value, for what it cannot read. The importer reads the code without compiling it, with `package:analyzer`, so it lives in `fiber_forge_server`, which runs on the Dart VM only:
+With a `ModuleImporter<C>` in `sdk/server/lib/src/import/modules/<id>/`, added to `forgeImporters`, or a `FamilyImporter` for a content of one value per family, which gives the standard value of an app that is missing and reads only the apps that are there. fiber forge calls it once, when it makes the design folder of a project that has none; it must give back, from the files `filesOf` wrote, the content they came from, and fall back to the standard content, value by value, for what it cannot read. The importer reads the code without compiling it, with `package:analyzer`, so it lives in `fiber_forge_server`, which runs on the Dart VM only:
 
 ```dart
 final class FlagsImporter extends FamilyImporter<FlagsSet, AppFlags> {
@@ -511,9 +511,9 @@ No: a module is content written into the apps, and a comment never writes one. T
 
 ### How does fiber forge move to a newer opaldb?
 
-`fiber/forge/sdk/server/pubspec.yaml` names opaldb by the full sha of one commit, never by a branch: `fiber/cli` resolves the server without a committed lock, so a branch would let a change of opaldb break `fiber forge` on the next `dart pub get`, with nothing changed in this repository. To move to a newer opaldb:
+`sdk/server/pubspec.yaml` names opaldb by the full sha of one commit, never by a branch: fiber_cli resolves the server without a committed lock, so a branch would let a change of opaldb break `fiber forge` on the next `dart pub get`, with nothing changed in this repository. To move to a newer opaldb:
 
-1. Put the full sha of the commit of opaldb in the `ref` of `opaldb` in `fiber/forge/sdk/server/pubspec.yaml`.
-2. Run `flutter pub get` in `fiber/forge`, then `dart run build_runner build` in `fiber/forge/sdk/server` to write the trees `*_tree.g.dart` again with the generator of that commit, and `dart format lib/src/store` to lay them at 120 columns.
-3. Fix the code that calls opaldb where its API changed, then run `dart analyze` and the tests of `fiber/forge/sdk/server`, which merge real git clones, `fiber/forge/services`, `fiber/forge/web` and `fiber/cli`, and `fiber forge` on a project.
-4. Commit the new `ref`, the trees and `fiber/forge/pubspec.lock` in one change.
+1. Put the full sha of the commit of opaldb in the `ref` of `opaldb` in `sdk/server/pubspec.yaml`.
+2. Run `flutter pub get` at the root of fiber_forge, then `dart run build_runner build` in `sdk/server` to write the trees `*_tree.g.dart` again with the generator of that commit, and `dart format lib/src/store` to lay them at 120 columns.
+3. Fix the code that calls opaldb where its API changed, then run `dart analyze` and the tests of `sdk/server`, which merge real git clones, of `services`, of `web` and of fiber_cli, and `fiber forge` on a project.
+4. Commit the new `ref`, the trees and `pubspec.lock` in one change.
