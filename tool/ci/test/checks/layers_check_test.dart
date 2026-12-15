@@ -41,34 +41,11 @@ void main() {
   }
 
   final repository = <String, String>{
-    'packages/core/parity/pubspec.yaml': pubspec(name: 'fiber_parity'),
-    'packages/database/pubspec.yaml': pubspec(
-      name: 'fiber_database',
-      paths: <String, String>{'fiber_parity': '../core/parity'},
-    ),
-    'packages/core/json/pubspec.yaml': pubspec(name: 'fiber_json'),
-    'packages/services/insights/pubspec.yaml': pubspec(
-      name: 'fiber_insights',
-      paths: <String, String>{'fiber_database': '../../database'},
-    ),
-    'fiber/services/pubspec.yaml': pubspec(
-      name: 'fiber_services',
-      paths: <String, String>{
-        'fiber_insights': '../../packages/services/insights',
-        'fiber_database': '../../packages/database',
-        'fiber_json': '../../packages/core/json',
-      },
-    ),
-    'fiber/app/pubspec.yaml': pubspec(
-      name: 'fiber_app',
-      paths: <String, String>{
-        'fiber_database': '../../packages/database',
-        'fiber_insights': '../../packages/services/insights',
-      },
-    ),
+    'fiber/services/pubspec.yaml': pubspec(name: 'fiber_services', extra: '  fiber_json: ^1.0.0\n'),
+    'fiber/app/pubspec.yaml': pubspec(name: 'fiber_app', extra: '  fiber_database: ^1.0.0\n'),
   };
 
-  test('the services that build on data and core pass', () {
+  test('the services alone that declare json pass', () {
     // Act
     final findings = run(repository);
 
@@ -76,79 +53,13 @@ void main() {
     expect(findings, isEmpty);
   });
 
-  test('a package of core or data that declares a service fails', () {
-    // Arrange
-    final files = <String, String>{
-      ...repository,
-      'packages/core/parity/pubspec.yaml': pubspec(
-        name: 'fiber_parity',
-        paths: <String, String>{'fiber_insights': '../../services/insights'},
-      ),
-      'packages/database/example/pubspec.yaml': pubspec(
-        name: 'database_example',
-        extra:
-            'dev_dependencies:\n  fiber_services:\n'
-            '    path: ../../../../fiber/services\n',
-      ),
-    };
-
-    // Act
-    final findings = run(files);
-
-    // Assert
-    expect(findings, <Matcher>[
-      equals(
-        'packages/core/parity/pubspec.yaml: dependencies declares '
-        'fiber_insights, a package of the services: the services build on '
-        'core and the database, never the other way.',
-      ),
-      startsWith(
-        'packages/database/example/pubspec.yaml: dev_dependencies '
-        'declares fiber_services,',
-      ),
-    ]);
-  });
-
-  test('a shared package that declares a service fails', () {
-    // Arrange
-    final files = <String, String>{
-      ...repository,
-      'packages/shared/media/foundation/pubspec.yaml': pubspec(
-        name: 'fiber_media_foundation',
-        paths: <String, String>{'fiber_insights': '../../../services/insights'},
-      ),
-    };
-
-    // Act
-    final findings = run(files);
-
-    // Assert
-    expect(
-      findings.single,
-      'packages/shared/media/foundation/pubspec.yaml: dependencies declares '
-      'fiber_insights, a package of the services: the services build on '
-      'core and the database, never the other way.',
-    );
-  });
-
   test('fiber_app or a package nested in it that declares json fails', () {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/app/pubspec.yaml': pubspec(
-        name: 'fiber_app',
-        extra:
-            'dev_dependencies:\n  fiber_json:\n'
-            '    path: ../../packages/core/json\n',
-      ),
-      'fiber/app/lints/pubspec.yaml': pubspec(
-        name: 'fiber_app_lints',
-        paths: <String, String>{'fiber_json': '../../../packages/core/json'},
-      ),
-      'fiber/app/example/assets/pubspec.yaml': pubspec(
-        name: 'assets_example',
-        paths: <String, String>{'fiber_json': '../../../../packages/core/json'},
-      ),
+      'fiber/app/pubspec.yaml': pubspec(name: 'fiber_app', extra: 'dev_dependencies:\n  fiber_json: ^1.0.0\n'),
+      'fiber/app/lints/pubspec.yaml': pubspec(name: 'fiber_app_lints', extra: '  fiber_json: ^1.0.0\n'),
+      'fiber/app/example/assets/pubspec.yaml': pubspec(name: 'assets_example', extra: '  fiber_json: ^1.0.0\n'),
     };
 
     // Act

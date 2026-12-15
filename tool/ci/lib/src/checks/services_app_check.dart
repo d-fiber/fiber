@@ -37,10 +37,8 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// `fiber_app` holds the app side, with the kits `format`, `money` and
 /// `measure`. A service keeps an amount or a measure in plain values, and
 /// the app turns them into `Money` or a measure to write them on screen.
-/// The services side is `fiber_services`, the services of the example and
-/// every package of `packages/core`, `packages/database`, `packages/services`
-/// and `packages/shared`, with their examples: `fiber_app` depends on the
-/// shared packages of the app, never the other way.
+/// The services side is `fiber_services` and the services of the example,
+/// with their examples.
 ///
 /// ```dart
 /// final check = ServicesAppCheck(Workspace.load(repository: repository));
@@ -54,14 +52,7 @@ final class ServicesAppCheck implements RepositoryCheck {
   static const String app = 'fiber_app';
 
   /// The directories of the services side, relative to the repository root.
-  static const List<String> servicesSide = <String>[
-    'example/services',
-    'fiber/services',
-    'packages/core',
-    'packages/database',
-    'packages/services',
-    'packages/shared',
-  ];
+  static const List<String> servicesSide = <String>['example/services', 'fiber/services'];
 
   /// A check of [workspace].
   const ServicesAppCheck(this.workspace);

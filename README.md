@@ -22,12 +22,6 @@ The documentation is at [docs.page/d-fiber/fiber_flutter](https://docs.page/d-fi
 | [fiber_services](https://docs.page/d-fiber/fiber_flutter/services) | [fiber/services](fiber/services) | The services side: `@Service` classes, the device, the jobs, the preferences and the test bed |
 | [fiber_services_lints](https://docs.page/d-fiber/fiber_flutter/tooling/services-lints) | [fiber/services/lints](fiber/services/lints) | The analyzer plugin of the services side, turned on by `package:fiber_services/lints.yaml` |
 | [fiber_cli](https://docs.page/d-fiber/fiber_flutter/tooling/cli) | [fiber/cli](fiber/cli) | The `fiber` command: creates a project and runs its commands from any folder |
-| [fiber_analytika](https://docs.page/d-fiber/fiber_flutter/shared/analytika/foundation) | [packages/shared/analytika/foundation](packages/shared/analytika/foundation) | The tables of the analytics, shared by both sides |
-| [fiber_app_analytika](https://docs.page/d-fiber/fiber_flutter/shared/analytika/app) | [packages/shared/analytika/app](packages/shared/analytika/app) | `AnalytikaApp`, which records the taps, scrolls and screens, exported by `fiber_app` |
-| [fiber_services_analytika](https://docs.page/d-fiber/fiber_flutter/shared/analytika/services) | [packages/shared/analytika/services](packages/shared/analytika/services) | `Analytika`, started by a service: sessions, custom events, reads and deletions, exported by `fiber_services` |
-| [fiber_network_media](https://docs.page/d-fiber/fiber_flutter/shared/network-media/foundation) | [packages/shared/network_media/foundation](packages/shared/network_media/foundation) | The table and the files of the media fetched from the network |
-| [fiber_app_network_media](https://docs.page/d-fiber/fiber_flutter/shared/network-media/app) | [packages/shared/network_media/app](packages/shared/network_media/app) | Images of URLs kept on the device, exported by `fiber_app` |
-| [fiber_services_network_media](https://docs.page/d-fiber/fiber_flutter/shared/network-media/services) | [packages/shared/network_media/services](packages/shared/network_media/services) | `NetworkMediaStore`, which lists and deletes the stored media |
 
 A project declares only `fiber_app` and `fiber_services`. They bring every other package at the version they were tested with, and export what each side may use. [example](example) is a complete project, a small task app for mobile, desktop and the web on one services package, with tests on both sides.
 

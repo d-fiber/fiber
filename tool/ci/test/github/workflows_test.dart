@@ -129,18 +129,17 @@ void main() {
     expect(ci, contains(command));
   });
 
-  test('the release workflow attaches fiber for macOS, Linux and Windows', () {
+  test('the release workflow leaves the compiled fiber to tool/deliver.dart', () {
     // Arrange
     final workflow = load('.github/workflows/release.yaml');
 
     // Act
-    final job = (workflow['jobs'] as YamlMap)['executables'] as YamlMap;
-    final include = ((job['strategy'] as YamlMap)['matrix'] as YamlMap)['include'] as YamlList;
-    final runners = <Object?>[for (final entry in include) (entry as YamlMap)['os']];
+    final jobs = workflow['jobs'] as YamlMap;
 
     // Assert
-    expect(runners, <String>['ubuntu-latest', 'macos-latest', 'windows-latest']);
-    expect(repository.read('.github/workflows/release.yaml'), contains('dart compile exe bin/fiber.dart'));
+    expect(jobs.keys, <String>['plan', 'release']);
+    expect(repository.read('.github/workflows/release.yaml'), isNot(contains('dart compile exe')));
+    expect(repository.read('.github/workflows/release.yaml'), contains('dart run tool/deliver.dart'));
   });
 
   test('a new version of fiber_cli starts the release workflow', () {

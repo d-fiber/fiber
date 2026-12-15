@@ -47,7 +47,7 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// to the summary of the job.
 ///
 /// ```sh
-/// dart run bin/affected.dart --files packages/shared/analytika/foundation/lib/fiber_analytika.dart
+/// dart run bin/affected.dart --files fiber/services/lib/fiber_services.dart
 /// dart run bin/affected.dart --base origin/main --head HEAD --merge-base
 /// dart run bin/affected.dart --all --cause "weekly run"
 /// ```

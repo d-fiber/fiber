@@ -31,10 +31,9 @@ import 'dart:io';
 
 import 'package:caleb_ci/src/checks/check_runner.dart';
 
-/// Checks that the app side and the services side of `packages/shared`
-/// never depend on each other, that a foundation depends on neither, and
-/// that the app reaches a foundation only through the libraries it opens
-/// to the app.
+/// Checks that `fiber_app` declares no services package of the shared
+/// features, that `fiber_services` declares no app package, and that the
+/// app reaches a foundation only through the libraries it opens to the app.
 ///
 /// Exits with 1 when the rule is broken, after printing each pubspec or
 /// import that breaks it.

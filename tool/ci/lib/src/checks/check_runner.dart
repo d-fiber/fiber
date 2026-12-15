@@ -65,8 +65,7 @@ enum RepositoryRule {
   /// `fiber_app`, `fiber_services` and `fiber_cli` have the same version.
   sharedVersion,
 
-  /// Only `fiber_app`, `fiber_services` and `packages/` declare the packages
-  /// of `packages/`.
+  /// Only `fiber_app` and `fiber_services` declare the inner packages.
   innerPackages,
 
   /// Only `fiber_services` is a Flutter plugin with native code.
@@ -75,14 +74,12 @@ enum RepositoryRule {
   /// No package of the services side declares `fiber_app`.
   servicesApp,
 
-  /// No package of `packages/core`, `packages/database` or `packages/shared`
-  /// declares a package of the services, and the app declares no
-  /// `fiber_json`.
+  /// The app declares no `fiber_json`.
   layers,
 
-  /// The app side and the services side of `packages/shared` never declare
-  /// each other, a foundation declares neither, and the app imports a
-  /// foundation only through the libraries it opens to the app.
+  /// `fiber_app` declares no services package of the shared features,
+  /// `fiber_services` no app package, and the app imports a foundation only
+  /// through the libraries it opens to the app.
   sharedPackages,
 
   /// No analyzer plugin depends on Flutter or on a package with build hooks.

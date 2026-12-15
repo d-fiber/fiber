@@ -34,29 +34,24 @@ import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/pubspec.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 
-/// Checks the families of `packages/shared`, which the app and the services
-/// share: each `packages/shared/<name>/` holds a `foundation`, used by both
-/// sides, an `app`, used by `fiber_app`, and a `services`, used by
-/// `fiber_services`.
+/// Checks that `fiber_app` and `fiber_services` keep to their side of the
+/// shared features, analytika and network_media. Each one is published as
+/// three packages: a foundation used by both sides, an app package that
+/// `fiber_app` exports, and a services package that `fiber_services`
+/// exports.
 ///
 /// The app only sends what the user did; reading, changing, sending and
-/// deleting it is the services' job. A foundation still brings its tables
-/// up to date when it opens, whichever side opens it. So no package of the
-/// app side, `fiber_app` and every `packages/shared/<name>/app`, declares
-/// `fiber_services` nor a `packages/shared/<name>/services`; no package of
-/// the services side, `fiber_services` and every
-/// `packages/shared/<name>/services`, declares `fiber_app` nor a
-/// `packages/shared/<name>/app`; and a `packages/shared/<name>/foundation`
-/// declares none of them. Every section counts, `dev_dependencies`
-/// included, and the example of a package too.
+/// deleting it is the services' job. So `fiber_app` declares no package of
+/// [servicesSide], and `fiber_services` none of [appSide]. Every section
+/// counts, `dev_dependencies` included, and the example of each too.
 ///
-/// A foundation listed in [appLibraries] is imported by the `lib/` of the
-/// app side only through the libraries it names there: the analytics give
-/// the app `recording.dart`, which writes and never reads. The network media
-/// give it `caching.dart` and `files.dart`, the one exception to the rule:
-/// the image cache reads, updates and deletes its own entries and files,
-/// the housekeeping of a cache rather than data the services own, while
-/// what the services measure and announce stays in
+/// A foundation listed in [appLibraries] is imported by the `lib/` of
+/// `fiber_app` only through the libraries it names there: the analytics
+/// give the app `recording.dart`, which writes and never reads. The network
+/// media give it `caching.dart` and `files.dart`, the one exception to the
+/// rule: the image cache reads, updates and deletes its own entries and
+/// files, the housekeeping of a cache rather than data the services own,
+/// while what the services measure and announce stays in
 /// `fiber_network_media.dart`.
 ///
 /// ```dart
@@ -67,14 +62,21 @@ final class SharedPackagesCheck implements RepositoryCheck {
   /// The packages of the repository.
   final Workspace workspace;
 
-  /// The folder of the shared families, relative to the repository root.
-  static const String shared = 'packages/shared';
-
   /// The package of the app side.
   static const String app = 'fiber_app';
 
   /// The package of the services side.
   static const String services = 'fiber_services';
+
+  /// [app] and the app packages it exports.
+  static const List<String> appSide = <String>[app, 'fiber_app_analytika', 'fiber_app_network_media'];
+
+  /// [services] and the services packages it exports.
+  static const List<String> servicesSide = <String>[
+    services,
+    'fiber_services_analytika',
+    'fiber_services_network_media',
+  ];
 
   /// The libraries of a foundation that the `lib/` of the app side may
   /// import, by the name of the foundation; a foundation left out may be
@@ -91,63 +93,28 @@ final class SharedPackagesCheck implements RepositoryCheck {
   String get name => 'The shared packages keep the app and the services apart';
 
   @override
-  List<Finding> run(Repository repository) {
-    final appSide = <String>[
-      app,
-      for (final package in workspace.packages)
-        if (_sideOf(package) == _Side.app && package.name != app) package.name,
-    ];
-    final servicesSide = <String>[
-      services,
-      for (final package in workspace.packages)
-        if (_sideOf(package) == _Side.services && package.name != services) package.name,
-    ];
-    return <Finding>[
-      for (final package in workspace.packages)
-        for (final pubspec in <Pubspec>[package.pubspec, ?package.example])
-          ...switch (_sideOf(package)) {
-            _Side.app => _declarations(
-              pubspec: pubspec,
-              forbidden: servicesSide,
-              reason:
-                  'of the services side: the app only sends what the user '
-                  'did, the services read, send and delete it.',
-            ),
-            _Side.services => _declarations(
-              pubspec: pubspec,
-              forbidden: appSide,
-              reason:
-                  'of the app side: the services never depend on the app, '
-                  'which depends on them.',
-            ),
-            _Side.foundation => _declarations(
-              pubspec: pubspec,
-              forbidden: <String>[...appSide, ...servicesSide],
-              reason:
-                  'of one side: a foundation is shared by the app and the '
-                  'services, and depends on neither.',
-            ),
-            null => const <Finding>[],
-          },
-      for (final package in workspace.packages)
-        if (_sideOf(package) == _Side.app) ..._imports(repository: repository, package: package),
-    ];
-  }
-
-  /// The side of [package]: `fiber_app`, `fiber_services`, or its part of
-  /// a shared family, `null` for any other package.
-  static _Side? _sideOf(Package package) {
-    if (package.name == app) return _Side.app;
-    if (package.name == services) return _Side.services;
-    final parts = package.path.split('/');
-    if (parts.length != 4 || '${parts[0]}/${parts[1]}' != shared) return null;
-    return switch (parts[3]) {
-      'app' => _Side.app,
-      'services' => _Side.services,
-      'foundation' => _Side.foundation,
-      _ => null,
-    };
-  }
+  List<Finding> run(Repository repository) => <Finding>[
+    for (final package in workspace.packages)
+      for (final pubspec in <Pubspec>[package.pubspec, ?package.example])
+        if (package.name == app)
+          ..._declarations(
+            pubspec: pubspec,
+            forbidden: servicesSide,
+            reason:
+                'of the services side: the app only sends what the user '
+                'did, the services read, send and delete it.',
+          )
+        else if (package.name == services)
+          ..._declarations(
+            pubspec: pubspec,
+            forbidden: appSide,
+            reason:
+                'of the app side: the services never depend on the app, '
+                'which depends on them.',
+          ),
+    for (final package in workspace.packages)
+      if (package.name == app) ..._imports(repository: repository, package: package),
+  ];
 
   static List<Finding> _declarations({
     required Pubspec pubspec,
@@ -155,7 +122,7 @@ final class SharedPackagesCheck implements RepositoryCheck {
     required String reason,
   }) => <Finding>[
     for (final dependency in pubspec.dependencies)
-      if (forbidden.contains(dependency.name) && dependency.name != pubspec.name)
+      if (forbidden.contains(dependency.name))
         Finding(
           path: '${pubspec.directory}/pubspec.yaml',
           message:
@@ -202,6 +169,3 @@ final class SharedPackagesCheck implements RepositoryCheck {
 
   static String _packageOf(String uri) => uri.substring('package:'.length).split('/').first;
 }
-
-/// The side of a package of a shared family.
-enum _Side { foundation, app, services }

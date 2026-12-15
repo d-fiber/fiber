@@ -31,8 +31,8 @@ import 'dart:io';
 
 import 'package:caleb_ci/src/checks/check_runner.dart';
 
-/// Checks that no package of core or data declares a package of services,
-/// and that fiber_app and the packages nested in it declare no fiber_json.
+/// Checks that fiber_app and the packages nested in it declare no
+/// fiber_json, which only the services use.
 ///
 /// Exits with 1 when the rule is broken, after printing each pubspec that
 /// declares one.

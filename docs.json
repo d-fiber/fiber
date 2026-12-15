@@ -22,11 +22,6 @@
       "href": "/services"
     },
     {
-      "id": "shared",
-      "title": "Shared packages",
-      "href": "/shared"
-    },
-    {
       "id": "tooling",
       "title": "Tooling",
       "href": "/tooling"
@@ -145,42 +140,6 @@
       ]
     },
     {
-      "group": "analytika",
-      "tab": "shared",
-      "pages": [
-        {
-          "title": "Foundation",
-          "href": "/shared/analytika/foundation"
-        },
-        {
-          "title": "App",
-          "href": "/shared/analytika/app"
-        },
-        {
-          "title": "Services",
-          "href": "/shared/analytika/services"
-        }
-      ]
-    },
-    {
-      "group": "network_media",
-      "tab": "shared",
-      "pages": [
-        {
-          "title": "Foundation",
-          "href": "/shared/network-media/foundation"
-        },
-        {
-          "title": "App",
-          "href": "/shared/network-media/app"
-        },
-        {
-          "title": "Services",
-          "href": "/shared/network-media/services"
-        }
-      ]
-    },
-    {
       "group": "Command line",
       "tab": "tooling",
       "pages": [
@@ -273,42 +232,6 @@
       ]
     },
     {
-      "group": "analytika",
-      "tab": "contributing",
-      "pages": [
-        {
-          "title": "Foundation",
-          "href": "/contributing/shared/analytika/foundation"
-        },
-        {
-          "title": "App",
-          "href": "/contributing/shared/analytika/app"
-        },
-        {
-          "title": "Services",
-          "href": "/contributing/shared/analytika/services"
-        }
-      ]
-    },
-    {
-      "group": "network_media",
-      "tab": "contributing",
-      "pages": [
-        {
-          "title": "Foundation",
-          "href": "/contributing/shared/network-media/foundation"
-        },
-        {
-          "title": "App",
-          "href": "/contributing/shared/network-media/app"
-        },
-        {
-          "title": "Services",
-          "href": "/contributing/shared/network-media/services"
-        }
-      ]
-    },
-    {
       "group": "Tooling",
       "tab": "contributing",
       "pages": [
@@ -328,7 +251,6 @@
     }
   ],
   "redirects": {
-    "/shared": "/shared/analytika/foundation",
     "/tooling": "/tooling/cli"
   }
 }

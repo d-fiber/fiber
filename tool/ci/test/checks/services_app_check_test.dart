@@ -41,16 +41,9 @@ void main() {
   }
 
   final repository = <String, String>{
-    'fiber/app/pubspec.yaml': pubspec(
-      name: 'fiber_app',
-      paths: <String, String>{'fiber_log': '../../packages/core/log'},
-    ),
+    'fiber/app/pubspec.yaml': pubspec(name: 'fiber_app', extra: '  fiber_log: ^1.0.0\n'),
     'example/app/pubspec.yaml': pubspec(name: 'app', paths: <String, String>{'fiber_app': '../../fiber/app'}),
-    'fiber/services/pubspec.yaml': pubspec(
-      name: 'fiber_services',
-      paths: <String, String>{'fiber_log': '../../packages/core/log'},
-    ),
-    'packages/core/log/pubspec.yaml': pubspec(name: 'fiber_log'),
+    'fiber/services/pubspec.yaml': pubspec(name: 'fiber_services', extra: '  fiber_log: ^1.0.0\n'),
   };
 
   test('only the app side declares fiber_app', () {
@@ -77,71 +70,6 @@ void main() {
       'fiber/services/pubspec.yaml: dependencies declares fiber_app, the app '
       'side: keep an amount or a measure in plain fields on the services '
       'side, and let the app turn it into its type.',
-    );
-  });
-
-  test('a package of core, data or services that declares it fails', () {
-    // Arrange
-    final files = <String, String>{
-      ...repository,
-      'packages/core/parity/pubspec.yaml': pubspec(
-        name: 'fiber_parity',
-        paths: <String, String>{'fiber_app': '../../../fiber/app'},
-      ),
-      'packages/database/pubspec.yaml': pubspec(
-        name: 'fiber_database',
-        extra:
-            'dev_dependencies:\n  fiber_app:\n'
-            '    path: ../../../fiber/app\n',
-      ),
-      'packages/services/insights/example/pubspec.yaml': pubspec(
-        name: 'insights_example',
-        paths: <String, String>{'fiber_app': '../../../../fiber/app'},
-      ),
-      'packages/services/insights/pubspec.yaml': pubspec(name: 'fiber_insights'),
-    };
-
-    // Act
-    final findings = run(files);
-
-    // Assert
-    expect(findings, <Matcher>[
-      startsWith(
-        'packages/core/parity/pubspec.yaml: dependencies declares '
-        'fiber_app,',
-      ),
-      startsWith(
-        'packages/database/pubspec.yaml: dev_dependencies declares '
-        'fiber_app,',
-      ),
-      startsWith(
-        'packages/services/insights/example/pubspec.yaml: dependencies '
-        'declares '
-        'fiber_app,',
-      ),
-    ]);
-  });
-
-  test('a shared package that declares fiber_app fails', () {
-    // Arrange
-    final files = <String, String>{
-      ...repository,
-      'packages/shared/media/app/pubspec.yaml': pubspec(
-        name: 'fiber_media_app',
-        paths: <String, String>{'fiber_app': '../../../../fiber/app'},
-      ),
-    };
-
-    // Act
-    final findings = run(files);
-
-    // Assert
-    expect(
-      findings.single,
-      startsWith(
-        'packages/shared/media/app/pubspec.yaml: dependencies declares '
-        'fiber_app,',
-      ),
     );
   });
 

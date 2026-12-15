@@ -32,33 +32,19 @@ import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/pubspec.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 
-/// Checks that the dependencies point one way: the services build on
-/// `packages/database` and `packages/core`, and the app keeps out of what
-/// only the services use.
+/// Checks that the app keeps out of what only the services use.
 ///
-/// A package of `packages/core`, `packages/database` or `packages/shared`, or
-/// its example, declares no package of `packages/services` nor
-/// `fiber_services`, which holds the services, the jobs and the
-/// preferences. `fiber_app` and the
-/// packages nested in `fiber/app`, with their examples, declare none of
-/// [servicesOnly]: the `@Json` models live in the services of a project, so
-/// `fiber_json` is theirs alone.
+/// `fiber_app` and the packages nested in `fiber/app`, with their examples,
+/// declare none of [servicesOnly]: the `@Json` models live in the services
+/// of a project, so `fiber_json` is theirs alone.
 ///
 /// ```dart
 /// final check = LayersCheck(Workspace.load(repository: repository));
-/// check.run(repository); // empty while every dependency points the right way
+/// check.run(repository); // empty while the app declares no fiber_json
 /// ```
 final class LayersCheck implements RepositoryCheck {
   /// The packages of the repository.
   final Workspace workspace;
-
-  /// The folders below the services, relative to the repository root:
-  /// the building blocks, the database and the shared features, which the
-  /// services build on.
-  static const List<String> belowServices = <String>['packages/core', 'packages/database', 'packages/shared'];
-
-  /// The folders of the services, relative to the repository root.
-  static const List<String> services = <String>['packages/services', 'fiber/services'];
 
   /// The folder of `fiber_app` and of the packages nested in it.
   static const String app = 'fiber/app';
@@ -70,51 +56,26 @@ final class LayersCheck implements RepositoryCheck {
   const LayersCheck(this.workspace);
 
   @override
-  String get name => 'The dependencies point from the services down';
+  String get name => 'The app keeps out of what only the services use';
 
   @override
-  List<Finding> run(Repository repository) {
-    final servicesPackages = <String>[
-      for (final package in workspace.packages)
-        if (services.any((folder) => _isIn(package: package, folder: folder))) package.name,
-    ];
-    return <Finding>[
-      for (final package in workspace.packages)
-        for (final pubspec in <Pubspec>[package.pubspec, ?package.example])
-          if (belowServices.any((folder) => _isIn(package: package, folder: folder)))
-            ..._declarations(
-              pubspec: pubspec,
-              forbidden: servicesPackages,
-              reason:
-                  'a package of the services: the services build on core '
-                  'and the database, never the other way.',
-            )
-          else if (_isIn(package: package, folder: app))
-            ..._declarations(
-              pubspec: pubspec,
-              forbidden: servicesOnly,
-              reason:
-                  'which only the services use: the @Json models live in the '
-                  'services, and the app gets them from there.',
-            ),
-    ];
-  }
+  List<Finding> run(Repository repository) => <Finding>[
+    for (final package in workspace.packages)
+      if (_isInApp(package))
+        for (final pubspec in <Pubspec>[package.pubspec, ?package.example]) ..._declarations(pubspec),
+  ];
 
-  static bool _isIn({required Package package, required String folder}) =>
-      package.path == folder || package.path.startsWith('$folder/');
+  static bool _isInApp(Package package) => package.path == app || package.path.startsWith('$app/');
 
-  static List<Finding> _declarations({
-    required Pubspec pubspec,
-    required List<String> forbidden,
-    required String reason,
-  }) => <Finding>[
+  static List<Finding> _declarations(Pubspec pubspec) => <Finding>[
     for (final dependency in pubspec.dependencies)
-      if (forbidden.contains(dependency.name))
+      if (servicesOnly.contains(dependency.name))
         Finding(
           path: '${pubspec.directory}/pubspec.yaml',
           message:
-              '${dependency.section.key} declares ${dependency.name}, '
-              '$reason',
+              '${dependency.section.key} declares ${dependency.name}, which '
+              'only the services use: the @Json models live in the '
+              'services, and the app gets them from there.',
         ),
   ];
 }

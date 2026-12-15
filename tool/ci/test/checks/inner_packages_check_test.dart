@@ -41,19 +41,15 @@ void main() {
     final check = InnerPackagesCheck(
       workspace: Workspace.load(repository: repository),
       listFiles: const <String>[listFile],
-      published: const <String>['parity'],
+      inner: const <String>['jobs', 'log', 'parity'],
     );
     return check.run(repository).map((finding) => finding.toString()).toList();
   }
 
   final repository = <String, String>{
-    'packages/log/pubspec.yaml': pubspec(name: 'log'),
-    'packages/jobs/pubspec.yaml': pubspec(name: 'jobs', paths: <String, String>{'log': '../log'}),
-    'packages/jobs/example/pubspec.yaml': pubspec(name: 'jobs_example', paths: <String, String>{'jobs': '../'}),
     'fiber_services/pubspec.yaml': pubspec(
       name: 'fiber_services',
-      paths: <String, String>{'jobs': '../packages/jobs', 'log': '../packages/log'},
-      extra: '  parity: ^1.0.0\n',
+      extra: '  jobs: ^1.0.0\n  log: ^1.0.0\n  parity: ^1.0.0\n',
     ),
     'example/services/pubspec.yaml': pubspec(
       name: 'services',
@@ -62,7 +58,7 @@ void main() {
     listFile: "const List<String> fiberInnerPackages = <String>['jobs', 'log', 'parity'];\n",
   };
 
-  test('the umbrellas and the packages of the folder declare them', () {
+  test('the umbrellas declare them', () {
     // Act
     final findings = run(repository);
 
@@ -70,13 +66,14 @@ void main() {
     expect(findings, isEmpty);
   });
 
-  test('a package outside the folder that declares one fails', () {
+  test('another package that declares one fails', () {
     // Arrange
     final files = <String, String>{
       ...repository,
       'example/services/pubspec.yaml': pubspec(
         name: 'services',
-        paths: <String, String>{'fiber_services': '../../fiber_services', 'log': '../../packages/log'},
+        paths: <String, String>{'fiber_services': '../../fiber_services'},
+        extra: '  log: ^1.0.0\n',
       ),
     };
 
@@ -95,10 +92,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber_services/devtools/pubspec.yaml': pubspec(
-        name: 'services_devtools',
-        paths: <String, String>{'log': '../../packages/log'},
-      ),
+      'fiber_services/devtools/pubspec.yaml': pubspec(name: 'services_devtools', extra: '  log: ^1.0.0\n'),
     };
 
     // Act
@@ -112,10 +106,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/forge/sdk/pubspec.yaml': pubspec(
-        name: 'fiber_forge_sdk',
-        paths: <String, String>{'log': '../../../packages/log'},
-      ),
+      'fiber/forge/sdk/pubspec.yaml': pubspec(name: 'fiber_forge_sdk', extra: '  log: ^1.0.0\n'),
     };
 
     // Act
@@ -129,10 +120,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber_services/example/pubspec.yaml': pubspec(
-        name: 'fiber_services_example',
-        paths: <String, String>{'log': '../../packages/log'},
-      ),
+      'fiber_services/example/pubspec.yaml': pubspec(name: 'fiber_services_example', extra: '  log: ^1.0.0\n'),
     };
 
     // Act
@@ -146,7 +134,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'cli/pubspec.yaml': pubspec(name: 'fiber_cli', extra: 'dev_dependencies:\n  jobs:\n    path: ../packages/jobs\n'),
+      'cli/pubspec.yaml': pubspec(name: 'fiber_cli', extra: 'dev_dependencies:\n  jobs: ^1.0.0\n'),
     };
 
     // Act
@@ -171,24 +159,6 @@ void main() {
       '$listFile: fiberInnerPackages misses log, an inner package.',
       '$listFile: fiberInnerPackages holds old, which is not an inner package.',
     ]);
-  });
-
-  test('a package outside the folder that declares a published one fails', () {
-    // Arrange
-    final files = <String, String>{
-      ...repository,
-      'example/services/pubspec.yaml': pubspec(
-        name: 'services',
-        paths: <String, String>{'fiber_services': '../../fiber_services'},
-        extra: '  parity: ^1.0.0\n',
-      ),
-    };
-
-    // Act
-    final findings = run(files);
-
-    // Assert
-    expect(findings.single, startsWith('example/services/pubspec.yaml: dependencies declares parity,'));
   });
 
   test('a list file without the list fails', () {

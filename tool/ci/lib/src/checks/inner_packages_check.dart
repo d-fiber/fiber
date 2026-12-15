@@ -34,13 +34,12 @@ import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/pubspec.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 
-/// Checks that the packages of the `packages/` folder are declared only by
-/// `fiber_app`, `fiber_services` and the other packages of that folder, and
-/// that the lists of those packages written in Dart match the folder.
+/// Checks that the inner packages, those `fiber_app` and `fiber_services`
+/// are made of, are declared only by the umbrellas, and that the lists of
+/// those packages written in Dart match [inner].
 ///
-/// The inner packages published on pub.dev, listed in [published], left the
-/// folder but are still reached through the umbrella packages only, so they
-/// count as inner packages too.
+/// Each inner package is published on pub.dev from a repository of its
+/// own, and a project reaches it through the umbrella packages only.
 ///
 /// A package nested in the folder of an umbrella, such as the DevTools
 /// extension in `fiber/app/devtools`, ships with that umbrella and may
@@ -49,11 +48,10 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// them as well: they make the tool that designs a project, which no
 /// project depends on.
 ///
-/// A project reaches the inner packages through the umbrella packages only.
 /// `fiber doctor` checks the pubspecs of a project with its own copy of the
 /// list, since it cannot read this repository: this check keeps the copy in
-/// step with the inner packages. The `import_through_umbrella` rule of
-/// fiber_lint, published on its own, keeps a copy of its own.
+/// step with [inner]. The `import_through_umbrella` rule of fiber_lint,
+/// published on its own, keeps a copy of its own.
 final class InnerPackagesCheck implements RepositoryCheck {
   /// The packages of the repository.
   final Workspace workspace;
@@ -62,14 +60,10 @@ final class InnerPackagesCheck implements RepositoryCheck {
   /// the repository root. A file missing from the repository is skipped.
   final List<String> listFiles;
 
-  /// The inner packages published on pub.dev, which are no longer in
-  /// [folder].
-  final List<String> published;
+  /// The inner packages.
+  final List<String> inner;
 
-  /// The folder of the inner packages.
-  static const String folder = 'packages';
-
-  /// The packages outside [folder] that may declare an inner package.
+  /// The packages that may declare an inner package.
   static const List<String> umbrellas = <String>['fiber_app', 'fiber_services'];
 
   /// The folder of the packages of the tools, which may declare an inner
@@ -82,14 +76,20 @@ final class InnerPackagesCheck implements RepositoryCheck {
   /// A check of [workspace], whose lists are in [listFiles].
   const InnerPackagesCheck({
     required this.workspace,
-    this.published = const <String>[
+    this.inner = const <String>[
+      'fiber_analytika',
+      'fiber_app_analytika',
+      'fiber_app_network_media',
       'fiber_database',
       'fiber_env',
       'fiber_json',
       'fiber_lint',
       'fiber_log',
+      'fiber_network_media',
       'fiber_observable',
       'fiber_parity',
+      'fiber_services_analytika',
+      'fiber_services_network_media',
     ],
     this.listFiles = const <String>['fiber/cli/lib/src/project/layout/fiber_inner_packages.dart'],
   });
@@ -99,11 +99,7 @@ final class InnerPackagesCheck implements RepositoryCheck {
 
   @override
   List<Finding> run(Repository repository) {
-    final inner = <String>{
-      for (final package in workspace.packages)
-        if (package.path.startsWith('$folder/')) package.name,
-      ...published,
-    };
+    final names = inner.toSet();
     final umbrellaPaths = <String>[
       for (final package in workspace.packages)
         if (umbrellas.contains(package.name)) package.path,
@@ -112,14 +108,14 @@ final class InnerPackagesCheck implements RepositoryCheck {
       for (final package in workspace.packages)
         if (!_shippedByUmbrella(package: package, umbrellaPaths: umbrellaPaths))
           for (final pubspec in <Pubspec>[package.pubspec, ?package.example])
-            ..._declarations(pubspec: pubspec, inner: inner),
+            ..._declarations(pubspec: pubspec, inner: names),
       for (final path in listFiles)
-        if (repository.isFile(path)) ...listFindings(path: path, source: repository.read(path), inner: inner),
+        if (repository.isFile(path)) ...listFindings(path: path, source: repository.read(path), inner: names),
     ];
   }
 
   /// The findings of the list in the file at [path], whose text is
-  /// [source], against the packages [inner] of the folder.
+  /// [source], against the inner packages [inner].
   List<Finding> listFindings({required String path, required String source, required Set<String> inner}) {
     final listed = _listed(source);
     if (listed == null) {
@@ -138,7 +134,7 @@ final class InnerPackagesCheck implements RepositoryCheck {
 
   List<Finding> _declarations({required Pubspec pubspec, required Set<String> inner}) {
     final directory = pubspec.directory;
-    if (directory.startsWith('$folder/') || directory.startsWith('$toolsFolder/') || umbrellas.contains(pubspec.name)) {
+    if (directory.startsWith('$toolsFolder/') || umbrellas.contains(pubspec.name)) {
       return const <Finding>[];
     }
     return <Finding>[

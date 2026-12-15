@@ -101,7 +101,7 @@ final class AffectedPackages {
 ///
 /// ```dart
 /// final detector = AffectedDetector(workspace);
-/// detector.detect(<String>['packages/shared/analytika/foundation/lib/fiber_analytika.dart']);
+/// detector.detect(<String>['fiber/services/lib/fiber_services.dart']);
 /// ```
 final class AffectedDetector {
   /// The paths whose change tests every package: a directory when it ends
