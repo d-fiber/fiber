@@ -27,14 +27,17 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// What the build hook of `opaldb` and `tool/prebuilt.dart` share about the
-/// native engine: the targets it is built for, the prebuilt library of a
-/// target and its manifest, and the sources a library is built from.
+/// What the build hook of `fiber_opaldb` and `tool/prebuilt_check.dart`
+/// share about the native engine: the targets it is built for, the
+/// prebuilt library of a target and its manifest, and the sources a library
+/// is built from.
 ///
 /// A prebuilt library lies in `native/prebuilt/<target>/` of the package,
 /// next to a `manifest.json` that names it and records its SHA-256, its size,
-/// the Rust triple it was compiled for and the digest of the sources it was
-/// compiled from (see [sourcesDigest]). The hook hands over a prebuilt library
+/// the Rust triple it was compiled for, the digest of the sources it was
+/// compiled from (see [sourcesDigest]) and the commit of
+/// the engine repository they were taken from. `tool/deliver.dart` of
+/// the engine repository writes them, in the same format. The hook hands over a prebuilt library
 /// only when its bytes match the SHA-256 of its manifest, so that a library
 /// changed or cut short on its way is refused rather than loaded.
 library;
@@ -230,6 +233,7 @@ final class PrebuiltManifest {
     required this.bytes,
     required this.triple,
     required this.sources,
+    this.commit,
   });
 
   /// The manifest [json] writes, as [toJson] writes it.
@@ -246,6 +250,10 @@ final class PrebuiltManifest {
       bytes: field<int>('bytes'),
       triple: field<String>('triple'),
       sources: field<String>('sources'),
+      commit: switch (json['commit']) {
+        final String commit => commit,
+        _ => null,
+      },
     );
   }
 
@@ -288,6 +296,10 @@ final class PrebuiltManifest {
   /// [sourcesDigest] computes it.
   final String sources;
 
+  /// The commit of the engine repository the library was built from, or
+  /// `null` for a library delivered before the commit was recorded.
+  final String? commit;
+
   /// The JSON of the manifest, which [PrebuiltManifest.fromJson] reads.
   Map<String, Object?> toJson() => {
     'file': file,
@@ -295,6 +307,7 @@ final class PrebuiltManifest {
     'bytes': bytes,
     'triple': triple,
     'sources': sources,
+    if (commit != null) 'commit': commit,
   };
 
   /// Writes the manifest in [directory], with its fields in a fixed order
@@ -324,8 +337,8 @@ File? verifiedPrebuilt({
     throw EngineBuildError(
       'The prebuilt engine of opaldb for $target is missing: '
       '${library.path} is named by its manifest but is not there. Fetch '
-      'opaldb again, or build the engine from its sources (see the README of '
-      'opaldb).',
+      'fiber_opaldb again (dart pub get), or deliver the engine again from '
+      'the engine repository.',
     );
   }
   final digest = fileDigest(library);
@@ -334,8 +347,9 @@ File? verifiedPrebuilt({
       'The prebuilt engine of opaldb for $target does not match its '
       'manifest: ${library.path} has the SHA-256 $digest, but '
       '${PrebuiltManifest.fileName} records ${manifest.sha256}. The file was '
-      'changed or damaged; opaldb refuses to load it. Fetch opaldb again, or '
-      'build the engine from its sources (see the README of opaldb).',
+      'changed or damaged; fiber_opaldb refuses to load it. Fetch '
+      'fiber_opaldb again (dart pub get), or deliver the engine again from '
+      'the engine repository.',
     );
   }
   return library;

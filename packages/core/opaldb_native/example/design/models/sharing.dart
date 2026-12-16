@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:opaldb/opaldb.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 
 /// What a person may do in a design file.
 enum Role {

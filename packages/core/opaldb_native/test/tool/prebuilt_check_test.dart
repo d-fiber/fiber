@@ -41,17 +41,22 @@ import '../../tool/src/prebuilt_check.dart';
 void main() {
   final packageRoot = Directory.current.uri;
 
-  test('every committed library matches the sources of native/', () {
-    final states = prebuiltStates(packageRoot: packageRoot);
+  test('every committed library is intact and matches the sources of the engine repository beside', () {
+    // Arrange
+    final beside = Directory(p.join(p.dirname(packageRoot.toFilePath()), 'engine'));
+    final core = beside.existsSync() ? beside.uri : null;
+
+    // Act
+    final states = prebuiltStates(packageRoot: packageRoot, core: core);
+
+    // Assert
     expect(states, isNotEmpty);
     for (final state in states) {
       expect(state.isIntact, isTrue, reason: '${state.target} is damaged');
       expect(
         state.isFresh,
         isTrue,
-        reason:
-            '${state.target} was built from other sources: run '
-            '`dart run tool/prebuilt.dart build ${state.target}`',
+        reason: '${state.target} was built from other sources: run `dart run tool/deliver.dart` in the engine repository',
       );
       expect(state.flaws, isEmpty, reason: '${state.target}: ${state.flaws}');
     }

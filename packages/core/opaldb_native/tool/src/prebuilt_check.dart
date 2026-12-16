@@ -62,7 +62,9 @@ final class PrebuiltState {
   /// manifest.
   final bool isIntact;
 
-  /// Whether the library was built from the current sources of the engine.
+  /// Whether the library was built from the current sources of the engine,
+  /// or the check compared no sources, without a clone of
+  /// the engine repository.
   final bool isFresh;
 
   /// How the library breaks what its system asks of it, as [libraryFlaws]
@@ -71,9 +73,11 @@ final class PrebuiltState {
 }
 
 /// The prebuilt libraries of the package at [packageRoot], one for each
-/// folder of `native/prebuilt/` that holds a manifest, sorted by target.
-List<PrebuiltState> prebuiltStates({required Uri packageRoot}) {
-  final current = sourcesDigest(packageRoot.resolve('native/'));
+/// folder of `native/prebuilt/` that holds a manifest, sorted by target,
+/// compared with the sources of the clone of the engine repository at [core]
+/// when it is given.
+List<PrebuiltState> prebuiltStates({required Uri packageRoot, Uri? core}) {
+  final current = core == null ? null : sourcesDigest(core);
   final prebuilt = Directory.fromUri(packageRoot.resolve('native/prebuilt/'));
   if (!prebuilt.existsSync()) return [];
   final names = [
@@ -104,7 +108,7 @@ List<EngineTarget> missingTargets({required Uri packageRoot}) => [
 PrebuiltState? _state({
   required Uri packageRoot,
   required EngineTarget target,
-  required String sources,
+  required String? sources,
 }) {
   final directory = target.prebuiltDirectory(packageRoot);
   final manifest = PrebuiltManifest.read(directory);
@@ -116,7 +120,7 @@ PrebuiltState? _state({
     target: target,
     manifest: manifest,
     isIntact: isIntact,
-    isFresh: manifest.sources == sources,
+    isFresh: sources == null || manifest.sources == sources,
     flaws: isIntact ? libraryFlaws(target: target, library: library) : [],
   );
 }

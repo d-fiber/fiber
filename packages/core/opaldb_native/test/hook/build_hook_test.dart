@@ -43,6 +43,9 @@ import '../../hook/src/engine.dart';
 
 void main() {
   final packageRoot = Directory.current.uri;
+  final core = Directory(
+    Platform.environment['OPALDB_CORE'] ?? p.join(p.dirname(packageRoot.toFilePath()), 'engine'),
+  ).absolute.uri;
   final committed = [
     for (final target in EngineTarget.all)
       if (PrebuiltManifest.read(target.prebuiltDirectory(packageRoot)) != null) target,
@@ -293,7 +296,7 @@ void main() {
           check: (input, output) {
             final directory = target.prebuiltDirectory(packageRoot);
             final asset = output.assets.code.single;
-            expect(asset.id, 'package:opaldb/native');
+            expect(asset.id, 'package:fiber_opaldb/native');
             expect(asset.linkMode, isA<DynamicLoadingBundled>());
             expect(asset.file, directory.resolve(target.libraryFileName));
             expect(output.dependencies, [
@@ -306,7 +309,7 @@ void main() {
     }
 
     test(
-      'builds the library from its sources when asked to',
+      'builds the library from the sources of the engine repository when asked to',
       () async {
         final target = EngineTarget(
           os: OS.current,
@@ -316,7 +319,7 @@ void main() {
           mainMethod: build_hook.main,
           userDefines: PackageUserDefines(
             workspacePubspec: PackageUserDefinesSource(
-              defines: {'source_build': true},
+              defines: {'source_build': true, 'core_path': core.toFilePath()},
               basePath: packageRoot,
             ),
           ),
@@ -329,15 +332,41 @@ void main() {
               ),
             );
             expect(File.fromUri(asset.file!).existsSync(), isTrue);
-            expect(
-              output.dependencies,
-              contains(packageRoot.resolve('native/ffi/src/lib.rs')),
-            );
+            expect(output.dependencies, contains(core.resolve('ffi/src/lib.rs')));
           },
         );
       },
-      skip: findCargo(Platform.environment) == null ? 'cargo is not installed here' : false,
+      skip: findCargo(Platform.environment) == null
+          ? 'cargo is not installed here'
+          : !Directory.fromUri(core).existsSync()
+          ? 'no clone of the engine repository at ${core.toFilePath()}'
+          : false,
     );
+
+    test('refuses a target it holds no library for, rather than compiling', () async {
+      await expectLater(
+        testCodeBuildHook(
+          mainMethod: build_hook.main,
+          targetOS: OS.linux,
+          targetArchitecture: Architecture.riscv64,
+          check: (input, output) {},
+        ),
+        throwsA(anything),
+      );
+    });
+
+    test('refuses an app that supports an older iOS than the libraries', () async {
+      await expectLater(
+        testCodeBuildHook(
+          mainMethod: build_hook.main,
+          targetOS: OS.iOS,
+          targetArchitecture: Architecture.arm64,
+          iOSDeploymentVersion: AppleVersion(prebuiltIOSVersion - 1),
+          check: (input, output) {},
+        ),
+        throwsA(anything),
+      );
+    });
   });
 
   for (final checked in [
@@ -449,7 +478,7 @@ void main() {
   test('says what to install when cargo is missing', () async {
     await expectLater(
       buildFromSource(
-        workspace: packageRoot.resolve('native/'),
+        workspace: core,
         targetDirectory: Directory.systemTemp.uri.resolve('opaldb_none/'),
         target: EngineTarget.desktop.first,
         reason: 'opaldb has no prebuilt engine for macos-arm64',
@@ -485,7 +514,7 @@ CodeConfig _codeConfig({
   final builder = BuildInputBuilder()
     ..setupShared(
       packageRoot: root,
-      packageName: 'opaldb',
+      packageName: 'fiber_opaldb',
       outputFile: root.resolve('output.json'),
       outputDirectoryShared: root,
     )

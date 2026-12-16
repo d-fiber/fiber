@@ -27,41 +27,46 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// The build hook of `opaldb`, which hands the native library of its engine
-/// to the Dart build.
+/// The build hook of `fiber_opaldb`, which hands the native library of the
+/// engine of opaldb to the Dart build.
 ///
-/// The library is the cdylib `opaldb` of the crate `opaldb-ffi`, the one C
-/// interface of the cargo workspace in `native/` of this package. A package
-/// that depends on opaldb needs neither Rust nor a C compiler: the package
-/// holds the library already compiled for every desktop target, for iOS,
-/// its simulator and Android, in `native/prebuilt/<target>/`, and the hook
-/// hands over the one of the target of the build once its bytes match the
-/// SHA-256 of its manifest. A library that does not match is refused, never
-/// loaded.
+/// The library is the cdylib `opaldb` of the crate `opaldb-ffi`, the C
+/// interface of the cargo workspace of the engine repository, and the code
+/// asset `package:fiber_opaldb/native`, which every binding of
+/// `fiber_opaldb_dart` names. A project that depends on `fiber_opaldb`
+/// needs neither Rust nor a C compiler: the package holds the library
+/// already compiled for every desktop target, for iOS, its simulators and
+/// Android, in `native/prebuilt/<target>/`, delivered by the pull requests
+/// of the engine repository, and the hook hands over the one of the target of
+/// the build once its bytes match the SHA-256 of its manifest. A library
+/// that does not match is refused, never loaded, and so is a target with
+/// no library or an app that supports an older iOS or Android than the
+/// libraries do (iOS 15, Android API 24, the oldest a Flutter app
+/// supports).
 ///
-/// The hook builds the library from its Rust sources with cargo only in
-/// three cases: when the root package of the build asks for it, as opaldb itself
-/// does for its contributors, with
+/// The hook never compiles, except for the developers of the engine, who
+/// ask for it in the `pubspec.yaml` of the root package of the build:
 ///
 /// ```yaml
 /// hooks:
 ///   user_defines:
-///     opaldb:
+///     fiber_opaldb:
 ///       source_build: true
+///       core_path: ../engine
 /// ```
 ///
-/// in its `pubspec.yaml`, when the package holds no prebuilt library for
-/// the target, or when the app supports an older iOS or Android than the
-/// prebuilt library does (iOS 15, Android API 24, the oldest a Flutter app
-/// supports). Cargo then compiles in release into the shared output
-/// directory of the hook, where it keeps its work from one build to the
-/// next, and the hook names every source of the workspace, so that Dart runs
-/// it again only when one of them changes. When cargo is missing or fails,
-/// the build stops with a message that says what to install.
+/// `core_path` is the clone of the engine repository, from the folder of that
+/// `pubspec.yaml`, `../engine` when it is left out, as
+/// `tool/dev_setup.sh` lays the three repositories side by side. Cargo then
+/// compiles in release into the shared output directory of the hook, where
+/// it keeps its work from one build to the next, and the hook names every
+/// source of the workspace, so that Dart runs it again only when one of
+/// them changes. When cargo is missing or fails, the build stops with a
+/// message that says what to install.
 ///
 /// Dart runs this hook before `dart run`, `dart test` and `dart build`, so a
-/// package that depends on opaldb gets the library of its own target without
-/// a step of its own.
+/// package that depends on `fiber_opaldb` gets the library of its own target
+/// without a step of its own.
 library;
 
 import 'dart:io';
@@ -75,35 +80,48 @@ import 'src/engine.dart';
 /// The user-define that asks for a build of the engine from its sources.
 const String _sourceBuild = 'source_build';
 
+/// The user-define that names the clone of the engine repository.
+const String _corePath = 'core_path';
+
 /// Adds the library of the target of the build as the code asset
-/// `package:opaldb/native`, which every binding of the library names.
+/// `package:fiber_opaldb/native`, which every binding of the library names.
 void main(List<String> arguments) async {
   await build(arguments, (input, output) async {
     if (!input.config.buildCodeAssets) return;
     final code = input.config.code;
     final target = EngineTarget.of(code);
     final isSourceBuild = input.userDefines[_sourceBuild] == true;
-    final refusal = prebuiltRefusal(code);
-    final prebuilt = isSourceBuild || refusal != null
-        ? null
-        : verifiedPrebuilt(packageRoot: input.packageRoot, target: target);
-    final workspace = input.packageRoot.resolve('native/');
-    final library =
-        prebuilt ??
-        await buildFromSource(
-          workspace: workspace,
-          targetDirectory: input.outputDirectoryShared.resolve('cargo/'),
-          target: target,
-          variables: _variables(code: code, target: target),
-          reason: isSourceBuild
-              ? 'opaldb builds its engine from its Rust sources because '
-                    'hooks.user_defines.opaldb.$_sourceBuild is true'
-              : refusal != null
-              ? 'opaldb builds its engine from its Rust sources because '
-                    '$refusal'
-              : 'opaldb has no prebuilt engine for $target, so it must build '
-                    'it from its Rust sources',
+    final File library;
+    if (isSourceBuild) {
+      final workspace = Directory.fromUri(
+        input.userDefines.path(_corePath) ?? input.packageRoot.resolve('../engine/'),
+      ).uri;
+      library = await buildFromSource(
+        workspace: workspace,
+        targetDirectory: input.outputDirectoryShared.resolve('cargo/'),
+        target: target,
+        variables: _variables(code: code, target: target),
+        reason:
+            'fiber_opaldb builds its engine from the sources of ${workspace.toFilePath()} because '
+            'hooks.user_defines.fiber_opaldb.$_sourceBuild is true',
+      );
+      output.dependencies.addAll([for (final source in engineSources(workspace)) source.uri]);
+    } else {
+      final refusal = prebuiltRefusal(code);
+      if (refusal != null) throw EngineBuildError('fiber_opaldb cannot run here: $refusal.');
+      final prebuilt = verifiedPrebuilt(packageRoot: input.packageRoot, target: target);
+      if (prebuilt == null) {
+        throw EngineBuildError(
+          'fiber_opaldb holds no engine for $target. The engine is delivered for '
+          '${EngineTarget.all.join(', ')}.',
         );
+      }
+      library = prebuilt;
+      output.dependencies.addAll([
+        target.prebuiltDirectory(input.packageRoot).resolve(PrebuiltManifest.fileName),
+        prebuilt.uri,
+      ]);
+    }
     output.assets.code.add(
       CodeAsset(
         package: input.packageName,
@@ -111,14 +129,6 @@ void main(List<String> arguments) async {
         linkMode: DynamicLoadingBundled(),
         file: library.uri,
       ),
-    );
-    output.dependencies.addAll(
-      prebuilt == null
-          ? [for (final source in engineSources(workspace)) source.uri]
-          : [
-              target.prebuiltDirectory(input.packageRoot).resolve(PrebuiltManifest.fileName),
-              prebuilt.uri,
-            ],
     );
   });
 }

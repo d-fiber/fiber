@@ -50,7 +50,7 @@ import 'engine.dart';
 const String sourceBuildRequirements =
     'Building the engine from its sources needs Rust, installed with rustup '
     '(https://rustup.rs), which picks the version of '
-    'native/rust-toolchain.toml by itself, and a C compiler: the Xcode '
+    'the rust-toolchain.toml of the engine repository by itself, and a C compiler: the Xcode '
     'Command Line Tools on macOS (xcode-select --install), gcc or clang on '
     'Linux, the Visual Studio Build Tools with "Desktop development with C++" '
     'on Windows. An Android target also needs the Android NDK, installed with '

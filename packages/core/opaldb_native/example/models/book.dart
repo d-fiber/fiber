@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:opaldb/opaldb.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 
 /// A book of the shop, `<book>`, its title and its author as child elements.
 final class Book {

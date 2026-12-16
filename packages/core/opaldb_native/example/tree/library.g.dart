@@ -28,7 +28,7 @@
 // in legal action.
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
-import 'package:opaldb/opaldb.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 
 import '../models/book.dart';
 import '../models/bookstore.dart';

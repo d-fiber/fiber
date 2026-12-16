@@ -30,6 +30,7 @@
 @Timeout(Duration(minutes: 5))
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:code_assets/code_assets.dart';
@@ -40,7 +41,7 @@ import '../../hook/src/cargo.dart';
 import '../../hook/src/engine.dart';
 
 /// Runs the example of the library in a project of its own that depends on
-/// opaldb by path, on a machine without Rust: cargo is on no path of the
+/// fiber_opaldb by path, on a machine without Rust: cargo is on no path of the
 /// environment, so the engine can only come prebuilt.
 void main() {
   final packageRoot = Directory.current.uri;
@@ -49,11 +50,11 @@ void main() {
 
   late Directory project;
 
-  setUp(() => project = Directory.systemTemp.createTempSync('opaldb_no_rust'));
+  setUp(() => project = Directory.systemTemp.createTempSync('fiber_opaldb_no_rust'));
   tearDown(() => project.deleteSync(recursive: true));
 
   test(
-    'a project runs opaldb without Rust',
+    'a project runs fiber_opaldb without Rust',
     skip: isPrebuilt ? false : 'no prebuilt engine for $host',
     () async {
       final home = Directory(p.join(project.path, 'home'))..createSync();
@@ -65,9 +66,12 @@ void main() {
         'environment:\n'
         '  sdk: ^3.11.0\n'
         'dependencies:\n'
-        '  opaldb:\n'
+        '  fiber_opaldb:\n'
         '    path: ${p.current}\n'
-        '  path: any\n',
+        '  path: any\n'
+        'dependency_overrides:\n'
+        '  fiber_opaldb_dart:\n'
+        '    path: ${_resolvedRoot('fiber_opaldb_dart')}\n',
       );
       _copy(from: Directory('example'), to: Directory(p.join(app.path, 'bin')));
 
@@ -147,4 +151,15 @@ void _copy({required Directory from, required Directory to}) {
     target.parent.createSync(recursive: true);
     entity.copySync(target.path);
   }
+}
+
+/// The folder of the package [name] as this package resolved it, so that
+/// the project of the test reads `fiber_opaldb_dart` from the same source,
+/// with no network.
+String _resolvedRoot(String name) {
+  final config = File(p.join('.dart_tool', 'package_config.json'));
+  final json = jsonDecode(config.readAsStringSync()) as Map<String, Object?>;
+  final packages = (json['packages']! as List<Object?>).cast<Map<String, Object?>>();
+  final package = packages.firstWhere((package) => package['name'] == name);
+  return p.normalize(config.absolute.uri.resolve(package['rootUri']! as String).toFilePath());
 }
