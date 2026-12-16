@@ -75,10 +75,7 @@ environment:
   sdk: ">=3.13.0 <4.0.0"
 
 dependencies:
-  fiber_services:
-    git:
-      url: https://github.com/d-fiber/fiber_services.git
-      ref: d5314063d49ef79aa6f75645c310771111dde759
+  fiber_services: ^1.0.0
 
 hooks:
   user_defines:
@@ -90,10 +87,7 @@ hooks:
 
 ```yaml
 dependencies:
-  fiber_app:
-    git:
-      url: https://github.com/d-fiber/fiber_app.git
-      ref: b66939f62678d55ba8007be15699032bb55572dd
+  fiber_app: ^1.0.0
   flutter:
     sdk: flutter
   services:
@@ -105,7 +99,7 @@ hooks:
       source: sqlite3mc
 ```
 
-Neither umbrella is on pub.dev yet: take each from its repository at the commit `fiber create` writes (`FiberPackage.ref` of `fiber_cli`), since the two were tested together. A version on pub.dev will replace each git dependency. The packages they share, such as fiber_log and fiber_database, come from pub.dev.
+Both umbrellas come from pub.dev, at the versions `fiber create` writes, since the two were tested together. They bring the packages they share, such as fiber_log and fiber_database.
 
 The `hooks` block picks the encrypted build of SQLite. Dart reads it only from the package you run, so both pubspecs carry it. Without it in `app/`, `FiberServices.initialize()` throws a `DatabaseNotEncryptedError`; in `services/`, it makes the tests run on the same database as your users.
 

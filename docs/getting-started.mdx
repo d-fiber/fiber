@@ -27,7 +27,7 @@ flutter run
 
 Contributors can install it from its sources instead, with `dart pub global activate --source git https://github.com/d-fiber/fiber_cli.git --git-ref <tag>`: see [fiber](/tooling/cli#usage).
 
-The project depends on `fiber_app` and `fiber_services` from their repositories, `https://github.com/d-fiber/fiber_app.git` and `https://github.com/d-fiber/fiber_services.git`, each at the commit your `fiber` creates projects on (`FiberPackage.ref` of `fiber_cli`), until both are on pub.dev; `--git-organization` names another place that holds both, such as the forks of your team. A compiled `fiber` checks for newer releases in `d-fiber/fiber_cli`, or in the repository `FIBER_RELEASES_REPOSITORY` names.
+The project depends on `fiber_app` and `fiber_services` from pub.dev, at the versions your `fiber` creates projects on (`FiberPackage.version` of `fiber_cli`). A compiled `fiber` checks for newer releases in `d-fiber/fiber_cli`, or in the repository `FIBER_RELEASES_REPOSITORY` names.
 
 `fiber create` asks in a menu which devices the project is for, mobile (Android and iOS), desktop (macOS, Windows and Linux), the web, or several of them: move with the arrows, pick with the space bar, confirm with Enter. `--families mobile,desktop,web` answers it in a script. It writes `services/` and one app per family, side by side on those services, each a complete Fiber app:
 

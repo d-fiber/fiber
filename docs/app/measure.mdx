@@ -59,14 +59,11 @@ units of the user, belongs to [format](/app/format).
 
 ## Install
 
-`measure` is part of fiber_app, through `format`. `fiber_app` is not on pub.dev yet: until its first version is published there, take it from its repository by git, at the commit of `main` that `fiber create` uses (`FiberPackage.ref` of `fiber_cli`):
+`measure` is part of fiber_app, through `format`. Take `fiber_app` from pub.dev:
 
 ```yaml
 dependencies:
-  fiber_app:
-    git:
-      url: https://github.com/d-fiber/fiber_app.git
-      ref: b66939f62678d55ba8007be15699032bb55572dd
+  fiber_app: ^1.0.0
 ```
 
 ```dart

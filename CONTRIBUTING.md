@@ -144,12 +144,12 @@ the pages with the rules of docs.page. Once pushed, a branch is shown at
 
 Each package is released from its own repository, on its own version, as its README
 and its CHANGELOG say: a version with its section at the top of `CHANGELOG.md`, merged
-into `main`, then tagged `v<version>`. For `fiber_cli`, its CI creates the tag and the
+into `main`, then tagged `<package>-v<version>`, such as `fiber_cli-v1.1.0`. For `fiber_cli`, its CI creates the tag and the
 GitHub Release, and `dart run tool/deliver.dart`, run by hand on the tag, attaches the
 compiled `fiber` of each machine: the build hook of opaldb needs its private repository
 and Rust, and each macOS target needs a Mac of its own processor. `fiber create` takes
-`fiber_app` and `fiber_services` at the commits of `FiberPackage.ref` in fiber_cli, so
-a change to one of them reaches new projects once that ref is raised.
+`fiber_app` and `fiber_services` from pub.dev at the versions of `FiberPackage.version`
+in fiber_cli, so a release of one of them reaches new projects within that constraint.
 
 `tool/ci/bin/check_versions.dart` checks, over the clones, that every version has its
 section in its CHANGELOG. This repository has no release of its own.

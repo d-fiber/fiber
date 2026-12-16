@@ -25,5 +25,5 @@ script="$(mktemp)"
 trap 'rm -f "$script"' EXIT
 gh release download "$tag" --repo "$repository" --pattern install.sh --output "$script" --clobber ||
   fail "the release $tag of $repository holds no install.sh: the compiled fiber was not delivered for it yet"
-echo "Installing fiber ${tag#v} from $repository..."
+echo "Installing fiber ${tag#fiber_cli-v} from $repository..."
 FIBER_RELEASES_REPOSITORY="$repository" bash "$script"
