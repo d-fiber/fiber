@@ -80,7 +80,7 @@ The end-to-end test creates a project in a temporary folder against this checkou
 dart test --run-skipped --tags e2e
 ```
 
-`dart compile exe` refuses `fiber`, since opaldb has a build hook that compiles a native library, so the executables are built with `dart build cli`, which writes `bin/fiber` and the library in `lib/`. `tool/deliver.dart` builds every machine, packs each one into an archive, writes `manifest.json`, `SHA256SUMS` and the install scripts of `tool/install/`, and attaches them with `gh` to the release of the tag in `d-fiber/fiber_cli`, created when the tag has none:
+`dart compile exe` refuses `fiber`, since `fiber_opaldb` has a build hook that provides the native library of opaldb, so the executables are built with `dart build cli`, which writes `bin/fiber` and the library in `lib/`. `tool/deliver.dart` builds every machine, packs each one into an archive, writes `manifest.json`, `SHA256SUMS` and the install scripts of `tool/install/`, and attaches them with `gh` to the release of the tag in `d-fiber/fiber_cli`, created when the tag has none:
 
 ```sh
 cd fiber_cli
@@ -93,6 +93,6 @@ It runs on the commit of the release tag, with a clean tree, and checks that `re
 
 Dart builds the Linux targets from any machine, and macOS and Windows only on their own system and processor. From a Mac with Apple silicon, it builds `macos-arm64`, `linux-x64` and `linux-arm64`; it names the other ones with the machine that builds them. Run it there with `--targets` to add their archives to the same release, the manifest merged: `windows-x64` on Windows x64, and `macos-x64` on an Intel Mac, or on Apple silicon with Rosetta 2 and the macOS x64 Dart SDK given to `--dart`. `--allow-partial` publishes the archives built so far.
 
-The delivery is run by hand, on a machine of the team: no workflow builds the executables. The build hook of opaldb compiles its native library with Rust from the private repository `d-fiber/opaldb`, which the token of a workflow cannot read, each macOS target is only built on a Mac of its own processor, and two runners completing the same release at once would race on its manifest. The CI of fiber_cli creates the tag and the GitHub Release once a new version is merged, and reminds you in its summary to run `tool/deliver.dart` on the tag.
+The delivery is run by hand, on a machine of the team: no workflow builds the executables. The build hook of `fiber_opaldb` takes the native library of opaldb, already built for each target, from the private repository `d-fiber/fiber_opaldb`, which the token of a workflow cannot read, each macOS target is only built on a Mac of its own processor, and two runners completing the same release at once would race on its manifest. The CI of fiber_cli creates the tag and the GitHub Release once a new version is merged, and reminds you in its summary to run `tool/deliver.dart` on the tag.
 
 Nothing of the command reads a file of the repository at run time: the templates of `fiber create` are Dart constants, and `fiber_forge_server` embeds the compiled site of fiber forge (see [fiber forge](/forge/forge-command#the-site)), so the executable runs from any folder.
