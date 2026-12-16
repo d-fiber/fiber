@@ -31,7 +31,7 @@ dependencies:
   fiber_opaldb:
     git:
       url: git@github.com:d-fiber/fiber_opaldb.git
-      ref: fiber_opaldb-v1.0.0
+      ref: fiber_opaldb-v1.0.1
 
 dev_dependencies:
   build_runner: ^2.17.1

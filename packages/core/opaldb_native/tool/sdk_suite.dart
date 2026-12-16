@@ -38,7 +38,7 @@
 /// The tests of `fiber_opaldb_dart` run in its public CI on an engine
 /// written in Dart, which leaves out those tagged `engine`. This tool
 /// copies the package `fiber_opaldb_dart` this package resolved, a clone
-/// beside it or the checkout of its git dependency, into
+/// beside it or the package pub.dev gave, into
 /// `.dart_tool/sdk_suite/`, adds this package to its dependencies, so that
 /// the build hook of `fiber_opaldb` hands the native library to its tests
 /// and to the programs they compile with `dart build cli`, and

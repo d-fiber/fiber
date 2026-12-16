@@ -1,3 +1,7 @@
+## 1.0.1
+
+* Takes `fiber_opaldb_dart` 1.0.0 from pub.dev, at `^1.0.0`, in place of its git repository; the API and the code asset `package:fiber_opaldb/native` stay the same.
+
 ## 1.0.0
 
 * The package of opaldb for the projects of the Fiber team: `package:fiber_opaldb/fiber_opaldb.dart` exports the API of `fiber_opaldb_dart` whole, so a project depends on `fiber_opaldb` alone, in Dart or in Flutter.
