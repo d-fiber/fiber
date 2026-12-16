@@ -24,17 +24,20 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555
+        with:
+          ssh-private-key: |
+            ${{ secrets.DEPLOY_KEY_FIBER_CLI }}
+            ${{ secrets.DEPLOY_KEY_FIBER_FORGE }}
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
       - name: Clone the repositories of the packages beside this one
-        env:
-          TOKEN: ${{ secrets.FIBER_DEPENDENCIES_TOKEN }}
         run: |
           for name in fiber_app fiber_app_lints fiber_services fiber_services_lints fiber_cli fiber_forge; do
-            git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/d-fiber/$name.git" "../$name"
+            git clone --depth 1 "https://github.com/d-fiber/$name.git" "../$name"
           done
       - working-directory: tool/ci
         run: |
@@ -50,6 +53,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555
+        with:
+          ssh-private-key: |
+            ${{ secrets.DEPLOY_KEY_FIBER_CLI }}
+            ${{ secrets.DEPLOY_KEY_FIBER_FORGE }}
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -101,6 +109,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555
+        with:
+          ssh-private-key: |
+            ${{ secrets.DEPLOY_KEY_FIBER_CLI }}
+            ${{ secrets.DEPLOY_KEY_FIBER_FORGE }}
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
