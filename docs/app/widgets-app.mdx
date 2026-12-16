@@ -44,7 +44,7 @@ A test that sets `debugDefaultTargetPlatformOverride` itself resets it to `null`
 
 It draws nothing. The pages bring their own look, and with it everything that needs a Material or Cupertino ancestor.
 
-A screen made of Material widgets (`Scaffold`, `AppBar`, `ListTile`, `TextField`, `FilledButton`...) runs under it with two additions. `FiberApp` makes both, from the `strings` and the `theme` it takes; an app that builds a `FiberWidgetsApp` alone makes them itself:
+A screen made of Material widgets (`Scaffold`, `AppBar`, `ListTile`, `TextField`, `FilledButton`...), those of `material_ui` that `fiber_app.dart` exports, runs under it with two additions. `FiberApp` makes both, from the `strings` and the `theme` it takes; an app that builds a `FiberWidgetsApp` alone makes them itself:
 
 - The texts of Material. `AppBar`, for the tooltip of its back button, and `TextField` stop with "No MaterialLocalizations found" without them, and on iOS the menu of a selected text asks for the texts of Cupertino too. `localization: const FiberLocalization(delegates: GlobalMaterialLocalizations.delegates)` gives both, in every language Flutter knows.
 - A theme. Without one, the widgets take the default theme of Material. `builder: (_, child) { return Theme(data: theme, child: child ?? const SizedBox()); }` gives yours to every page.

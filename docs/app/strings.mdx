@@ -11,8 +11,8 @@ column per language, and one command writes a class `S` you use like this:
 Text.body1(S.common.next) // Next, or Suivant on a phone in French
 ```
 
-No ARB files, no `flutter gen-l10n`, and `flutter_localizations` only if you
-want the Material widgets translated too.
+No ARB files, no `flutter gen-l10n`, and the `GlobalMaterialLocalizations` of
+`material_ui` only if you want the Material widgets translated too.
 
 ## Why
 
@@ -150,9 +150,10 @@ MaterialApp(
 )
 ```
 
-`GlobalMaterialLocalizations` comes from `flutter_localizations` and
-translates the Material widgets (the back button, the text fields). `S`
-itself does not need it.
+`GlobalMaterialLocalizations` comes from `package:material_ui/material_ui.dart`,
+which `package:fiber_app/fiber_app.dart` exports, and translates the Material
+widgets (the back button, the text fields), with those of `cupertino_ui`.
+`S` itself does not need it.
 
 A widget that must rebuild when the language changes calls `S.of(context)`
 once in its `build`, which makes it depend on the language:

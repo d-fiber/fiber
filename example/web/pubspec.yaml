@@ -9,11 +9,14 @@ dependencies:
   fiber_app:
     git:
       url: https://github.com/d-fiber/fiber_app.git
-      ref: b66939f62678d55ba8007be15699032bb55572dd
+      ref: 7de26d243471b1b33ebc33265d609f2b0f538661
   flutter:
     sdk: flutter
   services:
     path: ../services
+
+dev_dependencies:
+  material_ui: ^1.14.0
 
 flutter:
   uses-material-design: true
