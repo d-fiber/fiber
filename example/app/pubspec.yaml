@@ -6,10 +6,7 @@ environment:
   sdk: ">=3.13.0 <4.0.0"
 
 dependencies:
-  fiber_app:
-    git:
-      url: https://github.com/d-fiber/fiber_app.git
-      ref: 7de26d243471b1b33ebc33265d609f2b0f538661
+  fiber_app: ^1.0.0
   flutter:
     sdk: flutter
   services:

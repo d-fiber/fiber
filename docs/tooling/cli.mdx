@@ -26,7 +26,7 @@ gh release download --repo d-fiber/fiber_cli --pattern install.ps1 --output - | 
 Then add the `bin` folder it names to your `PATH`; on Windows the script adds it, and a new terminal sees it. `FIBER_VERSION=1.1.0` installs another release than the newest, and `FIBER_HOME` another folder.
 
 ```sh
-fiber create my_app --git-organization https://github.com/acme
+fiber create my_app
 cd my_app
 fiber doctor
 cd app && flutter run
@@ -68,7 +68,6 @@ The name must be a valid Dart package name: lowercase letters, digits and unders
 
 | Option | What it does |
 | --- | --- |
-| `--git-organization <url>` | The place that holds the repositories `fiber_app` and `fiber_services`. Defaults to the one `fiber` was installed from, or else to `https://github.com/d-fiber`, such as for a compiled `fiber` |
 | `--org <domain>` | The reversed domain of the organization: the bundle identifier is `<org>.<name>`. `com.example` by default |
 | `--description <text>` | The description in the pubspecs and the README, `A Fiber app.` by default |
 | `--families <names>` | The devices of the apps, one app per family: `mobile`, `desktop`, `web`, or several, `mobile,desktop,web`. Asked when left out in a terminal, `mobile` otherwise |
@@ -263,16 +262,16 @@ fiber feature add tasks/add_task --app desktop
 
 ```sh
 $ fiber version
-fiber_cli 1.0.0
+fiber_cli 1.1.0
 Dart 3.13.7
-fiber_app: git https://github.com/acme/fiber_app.git at b66939f62678d55ba8007be15699032bb55572dd
-fiber_services: git https://github.com/acme/fiber_services.git at d5314063d49ef79aa6f75645c310771111dde759
+fiber_app: hosted ^1.0.0
+fiber_services: hosted ^1.0.0
 
 $ fiber upgrade                   # the newest release
-$ fiber upgrade --ref v1.1.0
+$ fiber upgrade --ref fiber_cli-v1.1.0
 ```
 
-`fiber --version` prints the version alone. A new project takes `fiber_app` and `fiber_services` each at the commit of `FiberPackage.ref` in the `fiber` that creates it, until both are on pub.dev. To move a project to newer commits, change the `ref` of the pubspecs, then run `flutter pub get` in each package and `fiber build --all`. Until you do, the commands keep running the version the project pins.
+`fiber --version` prints the version alone. A new project takes `fiber_app` and `fiber_services` from pub.dev, at the versions of `FiberPackage.version` in the `fiber` that creates it. To move a project to newer versions, raise the constraints of the pubspecs or run `flutter pub upgrade` in each package, then `fiber build --all`. A package taken from its repository by git, such as while working on it, is a warning of `fiber doctor` and `fiber version`. Until you do, the commands keep running the version the project pins.
 
 `fiber upgrade` installs the newest release the way `fiber` was installed:
 

@@ -21,7 +21,7 @@ It also starts what every Fiber app needs before its first frame: the shared dat
 
 ## Install
 
-Your services live in their own package, `services/`, next to the app. That package gets service_core through [fiber_services](/services), which holds it and re-exports it with log, jobs, database, analytika and observable, declares its builders, runs them for you and gives your tests their doubles. You depend on nothing else. `fiber_services` is not on pub.dev yet: until its first version is published there, take it from its repository by git, at the commit of `main` that `fiber create` uses (`FiberPackage.ref` of `fiber_cli`). Here is the whole `services/pubspec.yaml`:
+Your services live in their own package, `services/`, next to the app. That package gets service_core through [fiber_services](/services), which holds it and re-exports it with log, jobs, database, analytika and observable, declares its builders, runs them for you and gives your tests their doubles. You depend on nothing else, and take `fiber_services` from pub.dev. Here is the whole `services/pubspec.yaml`:
 
 ```yaml
 name: services
@@ -31,10 +31,7 @@ environment:
   sdk: ">=3.13.0 <4.0.0"
 
 dependencies:
-  fiber_services:
-    git:
-      url: https://github.com/d-fiber/fiber_services.git
-      ref: d5314063d49ef79aa6f75645c310771111dde759
+  fiber_services: ^1.0.0
 
 hooks:
   user_defines:
@@ -1314,10 +1311,7 @@ also generates the registry and starts the queue in `FiberServices.initialize()`
 
 ```yaml
 dependencies:
-  fiber_services:
-    git:
-      url: https://github.com/d-fiber/fiber_services.git
-      ref: d5314063d49ef79aa6f75645c310771111dde759
+  fiber_services: ^1.0.0
 ```
 
 ```dart

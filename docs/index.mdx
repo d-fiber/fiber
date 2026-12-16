@@ -5,7 +5,7 @@ description: "A Flutter framework in two dependencies: fiber_app for the screens
 
 A Flutter framework in two dependencies: `fiber_app` for the screens and `fiber_services` for the data, built on shared core packages, an encrypted database, lint plugins and the `fiber` command.
 
-`fiber_app` and `fiber_services` are not on pub.dev yet. Until their first versions are published there, a project gets them from their repositories, `d-fiber/fiber_app` and `d-fiber/fiber_services`, as git dependencies, each at the commit `fiber create` writes, and never declares the inner packages they are made of. The encrypted database needs a `hooks` block in each pubspec, without which the app cannot open it. The device is read by the native code of `fiber_services`, and by the browser on the web, where the database and the preferences are kept unencrypted:
+A project takes `fiber_app` and `fiber_services` from pub.dev, at the versions `fiber create` writes, and never declares the inner packages they are made of. The encrypted database needs a `hooks` block in each pubspec, without which the app cannot open it. The device is read by the native code of `fiber_services`, and by the browser on the web, where the database and the preferences are kept unencrypted:
 
 |             | Android | iOS   | Linux | macOS  | Web | Windows |
 |-------------|---------|-------|-------|--------|-----|---------|

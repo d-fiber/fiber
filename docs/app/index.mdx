@@ -37,7 +37,7 @@ See the [example app](https://github.com/d-fiber/fiber/blob/main/example/app/lib
 
 The [fiber](/tooling/cli) command writes all of this for you with `fiber create my_app`. To set up a project by hand:
 
-1. Depend on `fiber_app` from git, at a commit of its repository, and on your services package by path. `fiber_app` is not on pub.dev yet; a version there will replace the git dependency. This is the whole pubspec of an app:
+1. Depend on `fiber_app` from pub.dev, and on your services package by path. This is the whole pubspec of an app:
 
    ```yaml
    name: app
@@ -47,10 +47,7 @@ The [fiber](/tooling/cli) command writes all of this for you with `fiber create 
      sdk: ">=3.13.0 <4.0.0"
 
    dependencies:
-     fiber_app:
-       git:
-         url: https://github.com/d-fiber/fiber_app.git
-         ref: b66939f62678d55ba8007be15699032bb55572dd
+     fiber_app: ^1.0.0
      flutter:
        sdk: flutter
      services:
@@ -62,7 +59,7 @@ The [fiber](/tooling/cli) command writes all of this for you with `fiber create 
          source: sqlite3mc
    ```
 
-   There is no `dev_dependencies` section: the test kit and the commands come with `fiber_app`. Take `fiber_app` and the `fiber_services` of your services package each at the commit `fiber create` writes (`FiberPackage.ref` of `fiber_cli`): they were tested together, and the packages they share come from pub.dev. The `hooks` block turns on the encrypted build of SQLite that the database, the logs and the analytics use; Dart reads it only from the pubspec of the app, so it cannot come with `fiber_app`. Do not add the `provider` package of pub.dev: its names clash with the provider of Fiber, and `fiber doctor` reports it.
+   There is no `dev_dependencies` section: the test kit and the commands come with `fiber_app`. Take `fiber_app` and the `fiber_services` of your services package at the versions `fiber create` writes: they were tested together, and they bring the packages they share from pub.dev. The `hooks` block turns on the encrypted build of SQLite that the database, the logs and the analytics use; Dart reads it only from the pubspec of the app, so it cannot come with `fiber_app`. Do not add the `provider` package of pub.dev: its names clash with the provider of Fiber, and `fiber doctor` reports it.
 
 2. Turn on the lint rules and the `fiber_app_lints` plugin in `analysis_options.yaml`, then restart the analysis server once after the first `flutter pub get`:
 

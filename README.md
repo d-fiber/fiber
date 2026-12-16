@@ -35,7 +35,7 @@ fiber create my_app
 
 `install` checks Flutter, Dart and the GitHub CLI, then installs the compiled `fiber` from the releases of `d-fiber/fiber_cli`, which `gh` reads with your account.
 
-A project declares only `fiber_app` and `fiber_services`, from their repositories by git, each at the commit `fiber create` writes, until they are on pub.dev. They bring every other package at the version they were tested with. The encrypted database needs a `hooks` block in each pubspec, without which the app cannot open it. On the web, the database and the preferences are kept unencrypted.
+A project declares only `fiber_app` and `fiber_services`, from pub.dev, at the versions `fiber create` writes. They bring every other package at the version they were tested with. The encrypted database needs a `hooks` block in each pubspec, without which the app cannot open it. On the web, the database and the preferences are kept unencrypted.
 
 |             | Android | iOS   | Linux | macOS  | Web | Windows |
 |-------------|---------|-------|-------|--------|-----|---------|
