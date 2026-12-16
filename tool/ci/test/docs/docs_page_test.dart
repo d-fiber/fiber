@@ -61,7 +61,7 @@ void main() {
           'See [env](/data/env) and [usage](#usage).\n'
           '`[not](a-link)`\n'
           '```dart\n[not](a-link)\n```\n'
-          '[file](https://github.com/d-fiber/fiber_flutter/blob/main/README.md "title")\n';
+          '[file](https://github.com/d-fiber/fiber/blob/main/README.md "title")\n';
 
       // Act
       final page = DocsPage.parse(text);
@@ -70,7 +70,7 @@ void main() {
       expect(page.links.map((link) => '${link.line} ${link.target}'), <String>[
         '6 /data/env',
         '6 #usage',
-        '11 https://github.com/d-fiber/fiber_flutter/blob/main/README.md',
+        '11 https://github.com/d-fiber/fiber/blob/main/README.md',
       ]);
     });
 
