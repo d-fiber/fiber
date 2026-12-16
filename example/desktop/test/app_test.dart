@@ -34,7 +34,7 @@ import 'package:desktop_app/src/features/tasks/tasks/widgets/total_tile.dart';
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:fiber_app/theme/desktop.dart' show FiberIcons;
-import 'package:flutter/material.dart' show Brightness, Locale, Switch, TextInputAction, Title;
+import 'package:material_ui/material_ui.dart' show Brightness, Locale, Switch, TextInputAction, Title;
 import 'package:services/services.dart';
 import 'package:services/testing.dart' show Analytika, Log, ScreenArrival, TapInteraction;
 

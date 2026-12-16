@@ -33,7 +33,7 @@ import 'package:app/src/common/theme/theme.dart';
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:fiber_app/theme/mobile.dart' show FiberIcons;
-import 'package:flutter/material.dart' show Brightness, Locale, Switch, Title;
+import 'package:material_ui/material_ui.dart' show Brightness, Locale, Switch, Title;
 import 'package:services/services.dart';
 import 'package:services/testing.dart' show Analytika, Log, ScreenArrival, TapInteraction;
 

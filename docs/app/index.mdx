@@ -379,7 +379,7 @@ targets:
 
 ### No MaterialLocalizations found.
 
-`AppBar` and `TextField` need the texts of Material, which `FiberApp` gives but `FiberWidgetsApp` alone does not. Under a `FiberWidgetsApp`, give them with `FiberLocalization(delegates: [S.delegate, ...GlobalMaterialLocalizations.delegates])`.
+`AppBar` and `TextField` need the texts of Material, which `FiberApp` gives but `FiberWidgetsApp` alone does not. They are the widgets of `material_ui`, which `fiber_app.dart` exports: a widget taken from `package:flutter/material.dart`, which Flutter deprecates, is another type and finds neither these texts nor the theme of `FiberApp`. Under a `FiberWidgetsApp`, give them with `FiberLocalization(delegates: [S.delegate, ...GlobalMaterialLocalizations.delegates])`.
 
 ### My screens have no name in the logs.
 
