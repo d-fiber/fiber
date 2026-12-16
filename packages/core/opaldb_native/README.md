@@ -1,8 +1,30 @@
-# fiber_opaldb
+<h1 align="center">fiber_opaldb</h1>
 
-opaldb for the projects of the Fiber team: a local database for Dart, plain classes kept in a tree of files merged from per-writer journals, read and written by code that build_runner generates.
+<p align="center">
+  <strong>opaldb for the projects of the Fiber team: the API and its native engine in one dependency.</strong>
+</p>
 
-A project adds this package alone, in Dart or in Flutter. It exports the API of [`fiber_opaldb_dart`](https://github.com/d-fiber/fiber_opaldb_dart) and provides the native engine that API calls, built by the private engine repository and committed here for every target, so a project needs no Rust and no C compiler.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+  <img src="https://img.shields.io/badge/access-Fiber%20team-informational.svg" alt="Private to the Fiber team">
+</p>
+
+<p align="center">
+  <a href="doc/guide.md">Guide</a> |
+  <a href="#getting-started">Install</a> |
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+A local-first database for Dart and Flutter: plain classes kept in a tree of files merged from per-writer journals, read and written by code that `build_runner` generates. A project adds this package alone. It needs no Rust and no C compiler.
+
+## What it gives you
+
+- **The whole API.** It exports [`fiber_opaldb_dart`](https://github.com/d-fiber/fiber_opaldb_dart), and its builder writes generated code that imports `package:fiber_opaldb/fiber_opaldb.dart`.
+- **The engine for 12 targets.** The libraries for macOS, Linux, Windows, iOS and Android are committed, each checked by its SHA-256 before the build hook hands it to Dart.
+- **A hook that never compiles.** Flutter bundles the library into the app. Only engine developers build from source, with `source_build: true`.
+- **Tools for a tree.** `dart run fiber_opaldb:repair` repairs a tree, and `dart run fiber_opaldb:sweep` removes the assets no branch names.
+
+## Getting started
 
 ```yaml
 dependencies:
@@ -34,9 +56,9 @@ abstract interface class Shop {
 }
 ```
 
-`dart run build_runner build` writes `shop.g.dart`, which imports `package:fiber_opaldb/fiber_opaldb.dart`. `dart run fiber_opaldb:repair` and `dart run fiber_opaldb:sweep` repair a tree and sweep its assets. The guide is in [doc/guide.md](doc/guide.md), and the examples in `example/`: a library of books with a sealed value, and a design file changed by two designers at once.
+`dart run build_runner build` writes `shop.g.dart`. The [guide](doc/guide.md) covers queries, transactions, sharing with git and the one-file form.
 
-## The engine
+### Supported targets
 
 | System | Architectures |
 | --- | --- |
@@ -46,12 +68,32 @@ abstract interface class Shop {
 | iOS 15 or later | arm64 (iPhone), arm64 and x64 (simulator) |
 | Android 7.0 (API 24) or later | arm64-v8a, armeabi-v7a, x86_64 |
 
-The libraries live in `native/prebuilt/<target>/`, each with a `manifest.json` that records its SHA-256, the digest of the sources and the commit of the engine repository it was built from. The build hook hands Dart the library of the target it builds for once its bytes match, and refuses it otherwise; it never compiles. Flutter bundles it into the app: in a framework of its own on iOS and macOS, in `lib/<abi>/` of the APK or the bundle on Android, whose libraries are aligned on 16 KB pages.
+## In this repository
 
-The libraries arrive by the pull requests of `tool/bin/deliver.dart` of the engine repository. `dart run tool/prebuilt_check.dart` checks them, against the sources of `../engine` when it is there.
+| Folder | What it holds |
+| --- | --- |
+| `lib/` | The library that exports the API, and the builder |
+| `hook/` | The build hook that checks and hands over the library of the target |
+| `native/prebuilt/` | The 12 libraries, each with a `manifest.json`: SHA-256, digest of the sources, commit of the core |
+| `bin/` | `repair` and `sweep` |
+| `doc/` | The guide |
+| `example/` | A library of books with a sealed value, and a design file two designers change at once |
+| `tool/` | `dev_setup.sh`, `prebuilt_check.dart` and `sdk_suite.dart` |
 
-## Developing
+## The family
 
-`tool/dev_setup.sh` clones the three repositories side by side and points this package at the local `fiber_opaldb_dart`. `dart test` tests the hook and the libraries; `dart run tool/sdk_suite.dart` runs every test of `fiber_opaldb_dart` on the native engine, the tests tagged `engine` included. With `source_build: true` in the `user_defines` of `fiber_opaldb`, the hook builds the engine from `core_path`, `../engine` by default, for the developers of the engine.
+| Repository | What it does |
+| --- | --- |
+| [`fiber_opaldb_dart`](https://github.com/d-fiber/fiber_opaldb_dart) | The public API, the types and the builder |
+| the private engine repository | The Rust engine, and the tool that builds the 12 targets and delivers them here |
+| `fiber_opaldb` | This package: the API with its engine, for the team |
+
+`tool/dev_setup.sh` clones the three side by side and points this package at the local `fiber_opaldb_dart`. `dart test` tests the hook and the libraries. `dart run tool/sdk_suite.dart` runs every test of `fiber_opaldb_dart` on the native engine. `dart run tool/prebuilt_check.dart` checks the libraries, against the sources of `../engine` when it is there.
+
+## Contributing
 
 The changes are in [CHANGELOG.md](CHANGELOG.md). Security reports follow [SECURITY.md](SECURITY.md).
+
+## License
+
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](LICENSE).
