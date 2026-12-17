@@ -368,6 +368,20 @@ FiberBackgroundFacet(
 );
 ```
 
+`FiberSurface` draws every facet of a `FiberSurfaceStyle`: `Pressable`, `Bounceable`, `FiberPressable` and `FiberBounceable` are shortcuts on it. Each value follows the states of the surface and moves to a new state along the springs or timings of its `motion`. When the system asks for less motion, it jumps to the new state, or fades if `reducedMotion` says so. A surface written by hand takes its actions and states as parameters:
+
+```dart
+FiberSurface(
+  style: Theme.surfaces.card,
+  isSelected: provider.isPicked(store),
+  onTap: () => provider.pick(store),
+  tooltip: S.stores.pick,
+  child: StoreCard(store: store),
+);
+```
+
+The cursor and the tooltip only show on desktop and the web, and haptics only play on mobile.
+
 `FiberStyleScope` gives a `FiberControlSize` and a `FiberDensity` to a part of a screen, which a value matches with a `FiberContextCondition`; `FiberBrightnessScope` shows a subtree in the light or the dark mode, whatever the mode of the app. A `ThemeColor` takes a color for each contrast and for the elevated level, which the app shows when the system asks for more contrast.
 
 ### Stability
@@ -379,7 +393,7 @@ The lists styles are written with are closed: the states, the kinds of facet, th
 - It does not read the forced colors of Windows or of a browser yet, and draws its own colors under them ([fiber_app#36](https://github.com/d-fiber/fiber_app/issues/36)).
 - `ThemeColor.dynamicAccent` shows its own colors until Fiber reads the accent of each system ([fiber_app#37](https://github.com/d-fiber/fiber_app/issues/37)).
 - A widget below a `FiberBrightnessScope` that builds again on its own reads the mode of the app unless it calls `FiberBrightnessScope.maybeOf` ([fiber_app#38](https://github.com/d-fiber/fiber_app/issues/38)).
-- `FiberPressable` and `FiberBounceable` draw the background, the overlay, the shape, the size, the disabled opacity, the bounce, the haptics and the cursors of a surface style; the other facets of a surface are drawn by `FiberSurface`, which comes next.
+- Some facets of a surface are drawn as an approximation until Fiber draws them in full. A sparkle shows as a ripple ([fiber_app#53](https://github.com/d-fiber/fiber_app/issues/53)). A mesh is drawn as flat triangles ([fiber_app#59](https://github.com/d-fiber/fiber_app/issues/59)). A shader fill draws its fallback ([fiber_app#60](https://github.com/d-fiber/fiber_app/issues/60)). The glass of a backdrop has its blur, tint, saturation and brightness, but no refraction yet ([fiber_app#61](https://github.com/d-fiber/fiber_app/issues/61)). A sound of the app's assets plays nothing ([fiber_app#55](https://github.com/d-fiber/fiber_app/issues/55)). The haptics of each system play the closest of the five kinds Flutter plays ([fiber_app#68](https://github.com/d-fiber/fiber_app/issues/68)).
 
 ## Adding a value
 
