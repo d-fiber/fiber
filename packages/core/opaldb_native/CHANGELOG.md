@@ -1,3 +1,7 @@
+## 1.0.3
+
+* Takes `fiber_opaldb_dart` 1.1.1, at `^1.1.1`, which accepts `xml` from 7.0.1: an app that also depends on `flutter_svg` resolves again.
+
 ## 1.0.2
 
 * Takes `fiber_opaldb_dart` 1.1.0, at `^1.1.0`, and the latest version of each other dependency; requires Dart 3.14, which `fiber_opaldb_dart` 1.1.0 asks for.
