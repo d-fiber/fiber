@@ -9,47 +9,46 @@ import 'package:flutter/widgets.dart' show Axis, BuildContext, StatelessWidget, 
 
 import 'package:app/src/common/theme/theme.dart' show Theme;
 
-/// An empty space of `Theme.spacing`, one constructor per space, down
-/// a column, or along a row with [axis] set to [Axis.horizontal]:
+/// An empty space of `Theme.spacing`, one constructor per space, down a column, or along a row with [axis] set to
+/// [Axis.horizontal]:
 ///
 /// ```dart
 /// Column(children: [title, const Gap.none(), subtitle]);
 /// ```
 ///
-/// A space added to the spacing of the theme gets its constructor at the
-/// next build, and a space removed loses it.
+/// A space added to the spacing of the theme gets its constructor at the next build, and a space removed loses it.
 final class Gap extends StatelessWidget {
   final double Function() _extent;
 
-  /// The direction the space runs along: down a column by default.
-  final Axis axis;
+  /// The direction the space runs along: down a column when null.
+  final Axis? axis;
 
-  /// A space of `Theme.spacing.none`.
-  const Gap.none({super.key, this.axis = Axis.vertical}) : _extent = _spaceNone;
+  /// A space of ``Theme.spacing`.none`.
+  const Gap.none({super.key, this.axis}) : _extent = _spaceNone;
 
-  /// A space of `Theme.spacing.tiny`.
-  const Gap.tiny({super.key, this.axis = Axis.vertical}) : _extent = _spaceTiny;
+  /// A space of ``Theme.spacing`.tiny`.
+  const Gap.tiny({super.key, this.axis}) : _extent = _spaceTiny;
 
-  /// A space of `Theme.spacing.extraSmall`.
-  const Gap.extraSmall({super.key, this.axis = Axis.vertical}) : _extent = _spaceExtraSmall;
+  /// A space of ``Theme.spacing`.extraSmall`.
+  const Gap.extraSmall({super.key, this.axis}) : _extent = _spaceExtraSmall;
 
-  /// A space of `Theme.spacing.small`.
-  const Gap.small({super.key, this.axis = Axis.vertical}) : _extent = _spaceSmall;
+  /// A space of ``Theme.spacing`.small`.
+  const Gap.small({super.key, this.axis}) : _extent = _spaceSmall;
 
-  /// A space of `Theme.spacing.medium`.
-  const Gap.medium({super.key, this.axis = Axis.vertical}) : _extent = _spaceMedium;
+  /// A space of ``Theme.spacing`.medium`.
+  const Gap.medium({super.key, this.axis}) : _extent = _spaceMedium;
 
-  /// A space of `Theme.spacing.large`.
-  const Gap.large({super.key, this.axis = Axis.vertical}) : _extent = _spaceLarge;
+  /// A space of ``Theme.spacing`.large`.
+  const Gap.large({super.key, this.axis}) : _extent = _spaceLarge;
 
-  /// A space of `Theme.spacing.extraLarge`.
-  const Gap.extraLarge({super.key, this.axis = Axis.vertical}) : _extent = _spaceExtraLarge;
+  /// A space of ``Theme.spacing`.extraLarge`.
+  const Gap.extraLarge({super.key, this.axis}) : _extent = _spaceExtraLarge;
 
-  /// A space of `Theme.spacing.huge`.
-  const Gap.huge({super.key, this.axis = Axis.vertical}) : _extent = _spaceHuge;
+  /// A space of ``Theme.spacing`.huge`.
+  const Gap.huge({super.key, this.axis}) : _extent = _spaceHuge;
 
-  /// A space of `Theme.spacing.massive`.
-  const Gap.massive({super.key, this.axis = Axis.vertical}) : _extent = _spaceMassive;
+  /// A space of ``Theme.spacing`.massive`.
+  const Gap.massive({super.key, this.axis}) : _extent = _spaceMassive;
 
   @override
   Widget build(BuildContext context) => FiberGap(_extent(), axis: axis);

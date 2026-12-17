@@ -9,129 +9,73 @@ import 'package:flutter/widgets.dart' show Axis, BuildContext, Color, StatelessW
 
 import 'package:app/src/common/theme/theme.dart' show Theme;
 
-/// A thin line with a space of `Theme.spacing` on each side, one
-/// constructor per space, to split a column into parts, or a row with
-/// [axis] set to [Axis.horizontal]:
+/// A thin line with a space of `Theme.spacing` on each side, one constructor per space, to split a column into parts, or
+/// a row with [axis] set to [Axis.horizontal]:
 ///
 /// ```dart
-/// Column(children: [identityFields, const Separator.none(), passwordFields]);
+/// Column(children: [identityFields, Separator.none(), passwordFields]);
 /// ```
 ///
-/// A space added to the spacing of the theme gets its constructor at the
-/// next build, and a space removed loses it.
+/// A space added to the spacing of the theme gets its constructor at the next build, and a space removed loses it.
 final class Separator extends StatelessWidget {
   final double Function() _space;
 
-  /// The color of the line, `Theme.colors.outline.separator` when null.
+  /// The color of the line. Takes `Theme.colors.outline.separator` when null.
   final Color? color;
 
-  /// The thickness of the line, in logical pixels, `Theme.borders.thin` when null.
+  /// The thickness of the line, in logical pixels. Takes `Theme.borders.thin` when null.
   final double? thickness;
 
   /// The space left empty before the start of the line.
-  final double indent;
+  final double? indent;
 
   /// The space left empty after the end of the line.
-  final double endIndent;
+  final double? endIndent;
 
-  /// The direction of the list the line splits: down a column by default.
-  final Axis axis;
+  /// The direction of the list the line splits: down a column when null.
+  final Axis? axis;
 
-  /// A line with `Theme.spacing.none` on each side.
-  const Separator.none({
-    super.key,
-    this.color,
-    this.thickness,
-    this.indent = 0,
-    this.endIndent = 0,
-    this.axis = Axis.vertical,
-  }) : _space = _spaceNone;
+  /// A line with ``Theme.spacing`.none` on each side.
+  const Separator.none({super.key, this.color, this.thickness, this.indent, this.endIndent, this.axis})
+    : _space = _spaceNone;
 
-  /// A line with `Theme.spacing.tiny` on each side.
-  const Separator.tiny({
-    super.key,
-    this.color,
-    this.thickness,
-    this.indent = 0,
-    this.endIndent = 0,
-    this.axis = Axis.vertical,
-  }) : _space = _spaceTiny;
+  /// A line with ``Theme.spacing`.tiny` on each side.
+  const Separator.tiny({super.key, this.color, this.thickness, this.indent, this.endIndent, this.axis})
+    : _space = _spaceTiny;
 
-  /// A line with `Theme.spacing.extraSmall` on each side.
-  const Separator.extraSmall({
-    super.key,
-    this.color,
-    this.thickness,
-    this.indent = 0,
-    this.endIndent = 0,
-    this.axis = Axis.vertical,
-  }) : _space = _spaceExtraSmall;
+  /// A line with ``Theme.spacing`.extraSmall` on each side.
+  const Separator.extraSmall({super.key, this.color, this.thickness, this.indent, this.endIndent, this.axis})
+    : _space = _spaceExtraSmall;
 
-  /// A line with `Theme.spacing.small` on each side.
-  const Separator.small({
-    super.key,
-    this.color,
-    this.thickness,
-    this.indent = 0,
-    this.endIndent = 0,
-    this.axis = Axis.vertical,
-  }) : _space = _spaceSmall;
+  /// A line with ``Theme.spacing`.small` on each side.
+  const Separator.small({super.key, this.color, this.thickness, this.indent, this.endIndent, this.axis})
+    : _space = _spaceSmall;
 
-  /// A line with `Theme.spacing.medium` on each side.
-  const Separator.medium({
-    super.key,
-    this.color,
-    this.thickness,
-    this.indent = 0,
-    this.endIndent = 0,
-    this.axis = Axis.vertical,
-  }) : _space = _spaceMedium;
+  /// A line with ``Theme.spacing`.medium` on each side.
+  const Separator.medium({super.key, this.color, this.thickness, this.indent, this.endIndent, this.axis})
+    : _space = _spaceMedium;
 
-  /// A line with `Theme.spacing.large` on each side.
-  const Separator.large({
-    super.key,
-    this.color,
-    this.thickness,
-    this.indent = 0,
-    this.endIndent = 0,
-    this.axis = Axis.vertical,
-  }) : _space = _spaceLarge;
+  /// A line with ``Theme.spacing`.large` on each side.
+  const Separator.large({super.key, this.color, this.thickness, this.indent, this.endIndent, this.axis})
+    : _space = _spaceLarge;
 
-  /// A line with `Theme.spacing.extraLarge` on each side.
-  const Separator.extraLarge({
-    super.key,
-    this.color,
-    this.thickness,
-    this.indent = 0,
-    this.endIndent = 0,
-    this.axis = Axis.vertical,
-  }) : _space = _spaceExtraLarge;
+  /// A line with ``Theme.spacing`.extraLarge` on each side.
+  const Separator.extraLarge({super.key, this.color, this.thickness, this.indent, this.endIndent, this.axis})
+    : _space = _spaceExtraLarge;
 
-  /// A line with `Theme.spacing.huge` on each side.
-  const Separator.huge({
-    super.key,
-    this.color,
-    this.thickness,
-    this.indent = 0,
-    this.endIndent = 0,
-    this.axis = Axis.vertical,
-  }) : _space = _spaceHuge;
+  /// A line with ``Theme.spacing`.huge` on each side.
+  const Separator.huge({super.key, this.color, this.thickness, this.indent, this.endIndent, this.axis})
+    : _space = _spaceHuge;
 
-  /// A line with `Theme.spacing.massive` on each side.
-  const Separator.massive({
-    super.key,
-    this.color,
-    this.thickness,
-    this.indent = 0,
-    this.endIndent = 0,
-    this.axis = Axis.vertical,
-  }) : _space = _spaceMassive;
+  /// A line with ``Theme.spacing`.massive` on each side.
+  const Separator.massive({super.key, this.color, this.thickness, this.indent, this.endIndent, this.axis})
+    : _space = _spaceMassive;
 
   @override
   Widget build(BuildContext context) => FiberSeparator(
+    space: _space(),
     color: color ?? Theme.colors.outline.separator,
     thickness: thickness ?? Theme.borders.thin,
-    space: _space(),
     indent: indent,
     endIndent: endIndent,
     axis: axis,

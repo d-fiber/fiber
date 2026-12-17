@@ -1,6 +1,6 @@
 ---
 title: "widgets"
-description: "fiber_app ships unstyled widgets, and the build writes the styled ones of the app from the names of its theme: Text.title1, RichText.body1, LinkText.body2, Gap.medium, Separator.small, Icon.add from the icons of its family, and Pressable and Bounceable in its interaction and its pace."
+description: "fiber_app ships unstyled widgets, and the build writes the styled ones of the app from the names of its theme: Text.title1, RichText.body1, LinkText.body2, Gap.medium, Separator.small, Icon.add from the icons of its family, and Pressable and Bounceable from its surfaces."
 ---
 
 `fiber_app` gives no styled widget of its own. It ships **primitives** with no look, `FiberText`, `FiberRichText`, `FiberLinkText`, `FiberGap`, `FiberSeparator`, `FiberIcon`, `FiberPressable` and `FiberBounceable`, which take their style from outside, and the build writes the styled widgets of the app from the names of its own theme, into `lib/gen/widgets/`, one file per widget, that a screen imports with one line:
@@ -60,7 +60,7 @@ lib/gen/widgets/
     text.g.dart         Text, on FiberText
 ```
 
-A screen imports the barrel, `widgets.g.dart`, never a file of the tree, so a widget that moves or comes in changes no import. Each file reads the theme through functions of its own, private to it: the app sees `Text`, `RichText`, `LinkText`, `Gap`, `Separator`, `Icon`, `Pressable` and `Bounceable`, and no other name. The texts are written when the fonts have a style, the layout when the spacing has a value, the interaction always, and the barrel exports the files written. Add a space and build: only `gap.g.dart` and `separator.g.dart` change.
+A screen imports the barrel, `widgets.g.dart`, never a file of the tree, so a widget that moves or comes in changes no import. Each file reads the theme through functions of its own, private to it: the app sees `Text`, `RichText`, `LinkText`, `Gap`, `Separator`, `Icon`, `Pressable` and `Bounceable`, and no other name. The texts are written when the fonts have a style, the layout when the spacing has a value, `Pressable` and `Bounceable` always, and the barrel exports the files written. Add a space and build: only `gap.g.dart` and `separator.g.dart` change.
 
 ## How a font becomes `Text.title1`
 
@@ -277,52 +277,109 @@ Material Icons, Material Symbols (Apache 2.0), Cupertino Icons and Fluent UI Sys
 
 ## Pressable
 
-`Pressable` turns any widget into a surface that answers a tap, a double tap and a long press, such as a row of a list or a card. It has no shape of its own: it takes the size of its `child` unless `width` and `height` say otherwise, paints `color` under it, and cuts its corners to `radius`:
+`Pressable` turns any widget into a surface that answers a tap, a double tap and a long press, such as a row of a list or a card. Its look comes from the surfaces of the theme, `Theme.surfaces`: the getter `pressable` styles `Pressable(...)`, and every other getter, such as `card`, gives a constructor of the same name, `Pressable.card(...)`. Without surfaces, a `Pressable` lays no color and keeps the size of its child.
 
 ```dart
-Pressable(
-  onTap: () => provider.toggle(task),
-  onLongPress: () => provider.edit(context, task),
-  radius: Theme.radii.medium,
-  child: TaskRow(task: task),
-);
+// lib/src/common/theme/surfaces.dart
+final class Surfaces extends FiberSurfaces {
+  const Surfaces();
+
+  FiberSurfaceStyle get pressable => FiberSurfaceStyle(
+    feedback: FiberFeedbackFacet(
+      effects: <FiberFeedbackEffect>[
+        FiberOverlayFeedback(
+          color: FiberStateValues(
+            normal: Theme.colors.background.primary.withValues(alpha: 0),
+            pressed: Theme.interaction.pressed,
+            hovered: Theme.interaction.hovered,
+            focused: Theme.interaction.focused,
+          ),
+        ),
+      ],
+    ),
+    sizing: const FiberSizingFacet(isMinTargetKept: true),
+  );
+
+  FiberSurfaceStyle get card => pressable.merge(
+    FiberSurfaceStyle(shape: FiberShapeFacet(shape: FiberStates.all(FiberRoundedShape(radius: BorderRadius.circular(Theme.radii.medium))))),
+  );
+}
 ```
 
-Its feedback comes from the interaction of the theme: it lays `Theme.interaction.pressed` over its child while a finger or a button holds it, `Theme.interaction.hovered` while the mouse is over it, and `Theme.interaction.focused` while the keyboard is on it, and it is never smaller than `Theme.interaction.minTarget` on a side, the smallest target of the system the app runs on, its child in its center. A theme whose `Theme` holds no interaction gets a `Pressable` that lays no color. With `isEnabled: false` it answers nothing, the keyboard skips it, a screen reader says it is disabled, and it fades to `Theme.opacities.disabled`, or to half in a theme without it.
+```dart
+Pressable(onTap: () => provider.toggle(task), onLongPress: () => provider.edit(context, task), child: TaskRow(task: task));
+Pressable.card(onTap: () => provider.open(store), child: StoreCard(store: store));
+```
+
+A screen changes one facet without writing a new surface: each facet of the surface is a parameter, merged field by field over the surface, so `Pressable.card(shape: ..., child: ...)` keeps the overlay and the size of the card. With `isEnabled: false` it answers nothing, the keyboard skips it, a screen reader says it is disabled, and it fades to the `disabled` opacity of its `effects`, or to half without one.
 
 The keyboard reaches it with Tab and runs `onTap` with Enter or Space, and a screen reader reads it as a button. With `onDoubleTap` set, a tap waits the time of a second one before it runs.
 
 ## Bounceable
 
-`Bounceable` makes a child shrink while it is pressed and spring back when it is released, which gives a card or a button the feel of a key without moving anything around it:
+`Bounceable` makes a child shrink while it is pressed and spring back when it is released, which gives a card or a button the feel of a key without moving anything around it. It reads the same surfaces: the getter `bounceable` styles `Bounceable(...)`, every other getter gives `Bounceable.card(...)`. The first `FiberScaleFeedback` of the feedback gives the scale and the motion:
 
 ```dart
-Bounceable(onTap: () => provider.open(store), child: StoreCard(store: store));
-Bounceable(onTap: play, scale: 0.9, duration: Theme.durations.normal, child: cover);
+FiberSurfaceStyle get bounceable => const FiberSurfaceStyle(
+  feedback: FiberFeedbackFacet(
+    effects: <FiberFeedbackEffect>[
+      FiberScaleFeedback(scale: 0.96, motion: FiberMotionSpec.themed(FiberSpringToken.fastSpatial)),
+    ],
+  ),
+);
 ```
 
-It shrinks to `scale`, 96 % by default, in `Theme.durations.fastest` each way, along `Theme.easings.enter` on the way down and the same curve flipped on the way back, so that it starts fast and settles softly both ways. A theme without these names moves in 100 milliseconds along a decelerating curve; `duration` and `curve` override either. A tap too short for the press to show still bounces once, a long press bounces when it fires, and a drag that starts on the child, such as the scroll of a list, cancels the press without running anything. `onTapDown`, `onTapUp` and `onTapCancel` follow the press itself.
+Without a scale feedback it shrinks to 96 % in 100 milliseconds along a decelerating curve. `FiberMotionSpec.themed` names a spring of the theme, `Theme.springs`, the springs of Material 3 unless the theme gives its own. A tap too short for the press to show still bounces once, a long press bounces when it fires, and a drag that starts on the child, such as the scroll of a list, cancels the press without running anything. `onTapDown`, `onTapUp` and `onTapCancel` follow the press itself.
 
-`Bounceable` answers like a `Pressable` with no color: the same keyboard, screen reader, haptics, cursors and disabled state, faded to `Theme.opacities.disabled`. When the system asks for less motion, `MediaQuery.disableAnimations`, the child keeps its size and the actions still run.
-
-The two compose: a `Bounceable` around a `Pressable` shrinks while it is held and lays the pressed color, and the inner `Pressable` runs the action.
+`Bounceable` answers like a `Pressable`: the same keyboard, screen reader, haptics, cursors and disabled state. When the system asks for less motion, `MediaQuery.disableAnimations`, the child keeps its size and the actions still run.
 
 ### Each family answers in its own way
 
-`Pressable` and `Bounceable` follow the family of devices of the app, the family of the theme `FiberApp` shows, as `LinkText` and `RichText` do:
+The build writes, for each family, only the facets it draws:
 
-| Family | Feedback |
+| Family | Facets of `Pressable` and `Bounceable` |
 | --- | --- |
-| mobile | a tap, a double tap or a long press makes the phone vibrate briefly, unless `isHapticFeedbackOn: false`; nothing follows a mouse, and no cursor is ever set |
-| desktop and web | the mouse shows `cursor`, `SystemMouseCursors.click` by default, over a surface that answers, and `disabledCursor`, `SystemMouseCursors.basic` by default, over a disabled one; the surface lays the hovered color under the mouse; nothing vibrates |
-
-The generated widgets of a desktop or a web app take `cursor` and `disabledCursor`, those of a mobile app do not, since a phone has no cursor to show:
+| mobile | `haptics:` vibrates on the triggers its rules name; no `pointer:` or `keyboard:`, since a phone has no cursor to show |
+| desktop | `haptics:` (the trackpad of a Mac), `pointer:` for the cursor over a surface that answers and over a disabled one, `keyboard:` |
+| web | `pointer:` and `keyboard:`; no `haptics:` |
 
 ```dart
-Pressable(onTap: provider.save, isEnabled: provider.state.isValid, disabledCursor: SystemMouseCursors.forbidden, child: saveLabel);
+Pressable(
+  onTap: provider.save,
+  isEnabled: provider.state.isValid,
+  pointer: const FiberPointerFacet(cursor: FiberStates(normal: SystemMouseCursors.click, disabled: SystemMouseCursors.forbidden)),
+  child: saveLabel,
+);
 ```
 
 A surface with no action leaves the cursor of the widgets under it.
+
+## Styles
+
+A style is made of **facets**, one per thing a widget draws or answers with: `sizing`, `spacing`, `shape`, `background`, `border`, `focusRing`, `shadow`, `foreground`, `typography`, `effects`, `feedback`, `haptics`, `motion`, `pointer`, `keyboard`, `activation`, `accessibility` for a surface, and more for the widgets to come. A value that changes with the state of the widget is a `FiberStates`, whose `resolve` picks the value of a context first, then the first active state:
+
+```dart
+FiberBackgroundFacet(
+  fill: FiberStates(
+    normal: FiberFill.color(Theme.colors.background.secondary),
+    pressed: FiberFill.color(Theme.colors.background.tertiary),
+    disabled: FiberFill.color(Theme.colors.background.secondary.withValues(alpha: 0.5)),
+  ),
+);
+```
+
+`FiberStyleScope` gives a `FiberControlSize` and a `FiberDensity` to a part of a screen, which a value matches with a `FiberContextCondition`; `FiberBrightnessScope` shows a subtree in the light or the dark mode, whatever the mode of the app. A `ThemeColor` takes a color for each contrast and for the elevated level, which the app shows when the system asks for more contrast.
+
+### Stability
+
+The lists styles are written with are closed: the states, the kinds of facet, the kinds of haptic, the fills, the shapes, the effects of feedback. A new value of one of these enums, or a new variant of one of these sealed classes, comes only with a new major version of `fiber_app`, so that a `switch` of an app over them never stops compiling on a minor update.
+
+### What Fiber does not do
+
+- It does not read the forced colors of Windows or of a browser yet, and draws its own colors under them ([fiber_app#36](https://github.com/d-fiber/fiber_app/issues/36)).
+- `ThemeColor.dynamicAccent` shows its own colors until Fiber reads the accent of each system ([fiber_app#37](https://github.com/d-fiber/fiber_app/issues/37)).
+- A widget below a `FiberBrightnessScope` that builds again on its own reads the mode of the app unless it calls `FiberBrightnessScope.maybeOf` ([fiber_app#38](https://github.com/d-fiber/fiber_app/issues/38)).
+- `FiberPressable` and `FiberBounceable` draw the background, the overlay, the shape, the size, the disabled opacity, the bounce, the haptics and the cursors of a surface style; the other facets of a surface are drawn by `FiberSurface`, which comes next.
 
 ## Adding a value
 

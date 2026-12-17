@@ -17,6 +17,7 @@ import 'radii.dart';
 import 'shadows.dart';
 import 'sizes.dart';
 import 'spacing.dart';
+import 'surfaces.dart';
 import 'transitions.dart';
 
 final class Theme extends FiberTheme {
@@ -33,6 +34,7 @@ final class Theme extends FiberTheme {
   static const Easings easings = Easings();
   static const Layout layout = Layout();
   static const Transitions transitions = Transitions();
+  static const Surfaces surfaces = Surfaces();
 
   const Theme()
     : super(

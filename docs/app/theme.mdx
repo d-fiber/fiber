@@ -34,6 +34,10 @@ The app names its theme after what it is, with no prefix: `Theme`, `Colors`, `Ac
 | The easings | `Easings` | `FiberEasings` | `easings.dart` |
 | The layout | `Layout` | `FiberLayout` | `layout.dart` |
 | The transitions | `Transitions` | `FiberTransitions` | `transitions.dart` |
+| The surfaces | `Surfaces` | `FiberSurfaces` | `surfaces.dart` |
+| The springs, when the app gives its own | `Springs` | `FiberSprings` | `springs.dart` |
+
+`fiber create` writes `surfaces.dart` too, the look of the `Pressable` and the `Bounceable` the build generates (see [widgets](/app/widgets#pressable)): `Theme` holds it as `surfaces`, and the build reads it, while `FiberApp` does not. A theme takes its own springs as `springs:`, the springs a `FiberMotionSpec.themed` names; without them, Fiber uses the springs of Material 3. Neither file is required: `theme_parts_complete` asks for the fourteen others only.
 
 The values the app builds keep their names: a color is a `ThemeColor`, a style of text a `ThemeFont` of one `Font` or more, and a family a `ThemeFontFamily`, such as `FontFamily.inter`.
 

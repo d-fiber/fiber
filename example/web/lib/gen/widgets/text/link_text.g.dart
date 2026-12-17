@@ -10,17 +10,16 @@ import 'package:flutter/widgets.dart'
 
 import 'package:web_app/src/common/theme/theme.dart' show Theme;
 
-/// A text that runs [onTap] on a tap, in a style of `Theme.fonts`, one
-/// constructor for each, in `Theme.colors.action.link` unless [color] says otherwise:
+/// A text that runs [onTap] on a tap, in a style of `Theme.fonts`, one constructor for each, in `Theme.colors.action.link` unless
+/// [color] says otherwise:
 ///
 /// ```dart
 /// LinkText.display(S.login.forgotPassword, onTap: () => context.navigator.forgotPassword());
 /// ```
 ///
-/// A style added to the fonts of the theme gets its constructor at the next
-/// build, and a style removed loses it.
+/// A style added to the fonts of the theme gets its constructor at the next build, and a style removed loses it.
 final class LinkText extends StatelessWidget {
-  /// The text of the link.
+  /// The text to show.
   final String data;
 
   final TextStyle Function() _style;
@@ -28,7 +27,7 @@ final class LinkText extends StatelessWidget {
   /// Called on a tap.
   final VoidCallback onTap;
 
-  /// The color of the link, `Theme.colors.action.link` when null.
+  /// The color of the link. Takes `Theme.colors.action.link` when null.
   final Color? color;
 
   /// Whether a tap runs [onTap]; a disabled link is drawn at half opacity.
@@ -43,7 +42,7 @@ final class LinkText extends StatelessWidget {
   /// Whether a tap makes the device vibrate briefly.
   final bool isHapticFeedbackOn;
 
-  /// A link in `Theme.fonts.display`.
+  /// A link in ``Theme.fonts`.display`.
   const LinkText.display(
     this.data, {
     required this.onTap,
@@ -55,7 +54,7 @@ final class LinkText extends StatelessWidget {
     this.isHapticFeedbackOn = true,
   }) : _style = _fontDisplay;
 
-  /// A link in `Theme.fonts.largeTitle`.
+  /// A link in ``Theme.fonts`.largeTitle`.
   const LinkText.largeTitle(
     this.data, {
     required this.onTap,
@@ -67,7 +66,7 @@ final class LinkText extends StatelessWidget {
     this.isHapticFeedbackOn = true,
   }) : _style = _fontLargeTitle;
 
-  /// A link in `Theme.fonts.title1`.
+  /// A link in ``Theme.fonts`.title1`.
   const LinkText.title1(
     this.data, {
     required this.onTap,
@@ -79,7 +78,7 @@ final class LinkText extends StatelessWidget {
     this.isHapticFeedbackOn = true,
   }) : _style = _fontTitle1;
 
-  /// A link in `Theme.fonts.title2`.
+  /// A link in ``Theme.fonts`.title2`.
   const LinkText.title2(
     this.data, {
     required this.onTap,
@@ -91,7 +90,7 @@ final class LinkText extends StatelessWidget {
     this.isHapticFeedbackOn = true,
   }) : _style = _fontTitle2;
 
-  /// A link in `Theme.fonts.title3`.
+  /// A link in ``Theme.fonts`.title3`.
   const LinkText.title3(
     this.data, {
     required this.onTap,
@@ -103,7 +102,7 @@ final class LinkText extends StatelessWidget {
     this.isHapticFeedbackOn = true,
   }) : _style = _fontTitle3;
 
-  /// A link in `Theme.fonts.subtitle1`.
+  /// A link in ``Theme.fonts`.subtitle1`.
   const LinkText.subtitle1(
     this.data, {
     required this.onTap,
@@ -115,7 +114,7 @@ final class LinkText extends StatelessWidget {
     this.isHapticFeedbackOn = true,
   }) : _style = _fontSubtitle1;
 
-  /// A link in `Theme.fonts.subtitle2`.
+  /// A link in ``Theme.fonts`.subtitle2`.
   const LinkText.subtitle2(
     this.data, {
     required this.onTap,
@@ -127,7 +126,7 @@ final class LinkText extends StatelessWidget {
     this.isHapticFeedbackOn = true,
   }) : _style = _fontSubtitle2;
 
-  /// A link in `Theme.fonts.subtitle2Stronger`.
+  /// A link in ``Theme.fonts`.subtitle2Stronger`.
   const LinkText.subtitle2Stronger(
     this.data, {
     required this.onTap,
@@ -139,7 +138,7 @@ final class LinkText extends StatelessWidget {
     this.isHapticFeedbackOn = true,
   }) : _style = _fontSubtitle2Stronger;
 
-  /// A link in `Theme.fonts.body1`.
+  /// A link in ``Theme.fonts`.body1`.
   const LinkText.body1(
     this.data, {
     required this.onTap,
@@ -151,7 +150,7 @@ final class LinkText extends StatelessWidget {
     this.isHapticFeedbackOn = true,
   }) : _style = _fontBody1;
 
-  /// A link in `Theme.fonts.body1Strong`.
+  /// A link in ``Theme.fonts`.body1Strong`.
   const LinkText.body1Strong(
     this.data, {
     required this.onTap,
@@ -163,7 +162,7 @@ final class LinkText extends StatelessWidget {
     this.isHapticFeedbackOn = true,
   }) : _style = _fontBody1Strong;
 
-  /// A link in `Theme.fonts.body1Stronger`.
+  /// A link in ``Theme.fonts`.body1Stronger`.
   const LinkText.body1Stronger(
     this.data, {
     required this.onTap,
@@ -175,7 +174,7 @@ final class LinkText extends StatelessWidget {
     this.isHapticFeedbackOn = true,
   }) : _style = _fontBody1Stronger;
 
-  /// A link in `Theme.fonts.caption1`.
+  /// A link in ``Theme.fonts`.caption1`.
   const LinkText.caption1(
     this.data, {
     required this.onTap,
@@ -187,7 +186,7 @@ final class LinkText extends StatelessWidget {
     this.isHapticFeedbackOn = true,
   }) : _style = _fontCaption1;
 
-  /// A link in `Theme.fonts.caption1Strong`.
+  /// A link in ``Theme.fonts`.caption1Strong`.
   const LinkText.caption1Strong(
     this.data, {
     required this.onTap,
@@ -199,7 +198,7 @@ final class LinkText extends StatelessWidget {
     this.isHapticFeedbackOn = true,
   }) : _style = _fontCaption1Strong;
 
-  /// A link in `Theme.fonts.caption1Stronger`.
+  /// A link in ``Theme.fonts`.caption1Stronger`.
   const LinkText.caption1Stronger(
     this.data, {
     required this.onTap,
@@ -211,7 +210,7 @@ final class LinkText extends StatelessWidget {
     this.isHapticFeedbackOn = true,
   }) : _style = _fontCaption1Stronger;
 
-  /// A link in `Theme.fonts.caption2`.
+  /// A link in ``Theme.fonts`.caption2`.
   const LinkText.caption2(
     this.data, {
     required this.onTap,
@@ -223,7 +222,7 @@ final class LinkText extends StatelessWidget {
     this.isHapticFeedbackOn = true,
   }) : _style = _fontCaption2;
 
-  /// A link in `Theme.fonts.caption2Strong`.
+  /// A link in ``Theme.fonts`.caption2Strong`.
   const LinkText.caption2Strong(
     this.data, {
     required this.onTap,

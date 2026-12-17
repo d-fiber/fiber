@@ -4,26 +4,42 @@
 
 // ignore_for_file: type=lint
 
-import 'package:fiber_app/fiber_app.dart' show FiberPressable;
-import 'package:flutter/widgets.dart'
-    show BuildContext, Color, MouseCursor, StatelessWidget, SystemMouseCursors, VoidCallback, Widget;
+import 'package:fiber_app/fiber_app.dart'
+    show
+        FiberAccessibilityFacet,
+        FiberActivationFacet,
+        FiberBackgroundFacet,
+        FiberBorderFacet,
+        FiberEffectsFacet,
+        FiberFeedbackFacet,
+        FiberFocusRingFacet,
+        FiberForegroundFacet,
+        FiberKeyboardFacet,
+        FiberLayoutFacet,
+        FiberMotionFacet,
+        FiberPointerFacet,
+        FiberPressable,
+        FiberShadowFacet,
+        FiberShapeFacet,
+        FiberSizingFacet,
+        FiberSpacingFacet,
+        FiberSurfaceStyle,
+        FiberTypographyFacet;
+import 'package:flutter/widgets.dart' show BuildContext, StatelessWidget, VoidCallback, Widget;
 
 import 'package:web_app/src/common/theme/theme.dart' show Theme;
 
-/// A surface that answers a tap, a double tap and a long press, such as a
-/// row of a list or a card:
+/// A surface that answers a tap, a double tap and a long press, such as a row of a list or a card, in a surface of
+/// `Theme.surfaces`, one constructor for each:
 ///
 /// ```dart
-/// Pressable(onTap: () => provider.open(task), radius: 12, child: TaskRow(task: task));
+/// Pressable(onTap: () => provider.open(task), child: TaskRow(task: task));
 /// ```
 ///
-/// It lays `Theme.interaction.pressed` over [child] while it is pressed,
-/// `Theme.interaction.hovered` while the mouse is over it and
-/// `Theme.interaction.focused` while the keyboard is on it, and is never smaller
-/// than `Theme.interaction.minTarget` on a side.
-/// The mouse shows [cursor] over it, and [disabledCursor] once it is disabled;
-/// the keyboard runs [onTap] with Enter or Space, and a screen reader reads a
-/// button.
+/// The getter `pressable` of the surfaces gives `Pressable(...)`, and every other getter, such as `card`, gives
+/// `Pressable.card(...)`; with no surfaces, the surface answers with no look of its own. Each facet given, such as
+/// `shape:`, is merged over the style of the theme on this screen only. The keyboard runs [onTap] with Enter or
+/// Space, and a screen reader reads a button.
 final class Pressable extends StatelessWidget {
   /// The content of the surface.
   final Widget child;
@@ -37,65 +53,133 @@ final class Pressable extends StatelessWidget {
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// The color under [child], none when null.
-  final Color? color;
+  /// Called when a press that may become a tap starts.
+  final VoidCallback? onTapDown;
 
-  /// The width of the surface, the width of [child] when null.
-  final double? width;
+  /// Called when the pointer that pressed the widget is lifted on it.
+  final VoidCallback? onTapUp;
 
-  /// The height of the surface, the height of [child] when null.
-  final double? height;
+  /// Called when a press ends without a tap, such as when a scroll takes over.
+  final VoidCallback? onTapCancel;
 
-  /// The radius of the corners the surface and its colors are cut to.
-  final double radius;
-
-  /// Whether the surface answers; a disabled one is drawn at `Theme.opacities.disabled`.
+  /// Whether the widget answers; a disabled one is drawn as its style says once disabled.
   final bool isEnabled;
 
-  /// Whether a tap makes a phone vibrate briefly.
-  final bool isHapticFeedbackOn;
+  /// Changes the sizing of the style of the theme on this screen, merged over it.
+  final FiberSizingFacet? sizing;
 
-  /// The cursor the mouse shows over the widget.
-  final MouseCursor cursor;
+  /// Changes the spacing of the style of the theme on this screen, merged over it.
+  final FiberSpacingFacet? spacing;
 
-  /// The cursor the mouse shows over the widget once it is disabled.
-  final MouseCursor disabledCursor;
+  /// Changes the layout of the style of the theme on this screen, merged over it.
+  final FiberLayoutFacet? layout;
 
-  /// A surface around [child] that answers the actions it is given.
+  /// Changes the shape of the style of the theme on this screen, merged over it.
+  final FiberShapeFacet? shape;
+
+  /// Changes the background of the style of the theme on this screen, merged over it.
+  final FiberBackgroundFacet? background;
+
+  /// Changes the border of the style of the theme on this screen, merged over it.
+  final FiberBorderFacet? border;
+
+  /// Changes the focusRing of the style of the theme on this screen, merged over it.
+  final FiberFocusRingFacet? focusRing;
+
+  /// Changes the shadow of the style of the theme on this screen, merged over it.
+  final FiberShadowFacet? shadow;
+
+  /// Changes the foreground of the style of the theme on this screen, merged over it.
+  final FiberForegroundFacet? foreground;
+
+  /// Changes the typography of the style of the theme on this screen, merged over it.
+  final FiberTypographyFacet? typography;
+
+  /// Changes the effects of the style of the theme on this screen, merged over it.
+  final FiberEffectsFacet? effects;
+
+  /// Changes the feedback of the style of the theme on this screen, merged over it.
+  final FiberFeedbackFacet? feedback;
+
+  /// Changes the motion of the style of the theme on this screen, merged over it.
+  final FiberMotionFacet? motion;
+
+  /// Changes the pointer of the style of the theme on this screen, merged over it.
+  final FiberPointerFacet? pointer;
+
+  /// Changes the keyboard of the style of the theme on this screen, merged over it.
+  final FiberKeyboardFacet? keyboard;
+
+  /// Changes the activation of the style of the theme on this screen, merged over it.
+  final FiberActivationFacet? activation;
+
+  /// Changes the accessibility of the style of the theme on this screen, merged over it.
+  final FiberAccessibilityFacet? accessibility;
+
+  final FiberSurfaceStyle Function() _style;
+
+  /// A surface in the style `pressable` of the theme.
   const Pressable({
     required this.child,
     super.key,
     this.onTap,
     this.onDoubleTap,
     this.onLongPress,
-    this.color,
-    this.width,
-    this.height,
-    this.radius = 0,
+    this.onTapDown,
+    this.onTapUp,
+    this.onTapCancel,
     this.isEnabled = true,
-    this.isHapticFeedbackOn = true,
-    this.cursor = SystemMouseCursors.click,
-    this.disabledCursor = SystemMouseCursors.basic,
-  });
+    this.sizing,
+    this.spacing,
+    this.layout,
+    this.shape,
+    this.background,
+    this.border,
+    this.focusRing,
+    this.shadow,
+    this.foreground,
+    this.typography,
+    this.effects,
+    this.feedback,
+    this.motion,
+    this.pointer,
+    this.keyboard,
+    this.activation,
+    this.accessibility,
+  }) : _style = _stylePressable;
 
   @override
   Widget build(BuildContext context) => FiberPressable(
+    style: _style().merge(
+      FiberSurfaceStyle(
+        sizing: sizing,
+        spacing: spacing,
+        layout: layout,
+        shape: shape,
+        background: background,
+        border: border,
+        focusRing: focusRing,
+        shadow: shadow,
+        foreground: foreground,
+        typography: typography,
+        effects: effects,
+        feedback: feedback,
+        motion: motion,
+        pointer: pointer,
+        keyboard: keyboard,
+        activation: activation,
+        accessibility: accessibility,
+      ),
+    ),
     onTap: onTap,
     onDoubleTap: onDoubleTap,
     onLongPress: onLongPress,
-    color: color,
-    pressedColor: Theme.interaction.pressed,
-    hoveredColor: Theme.interaction.hovered,
-    focusedColor: Theme.interaction.focused,
-    minSize: Theme.interaction.minTarget,
-    width: width,
-    height: height,
-    radius: radius,
+    onTapDown: onTapDown,
+    onTapUp: onTapUp,
+    onTapCancel: onTapCancel,
     isEnabled: isEnabled,
-    disabledOpacity: Theme.opacities.disabled,
-    isHapticFeedbackOn: isHapticFeedbackOn,
-    cursor: cursor,
-    disabledCursor: disabledCursor,
     child: child,
   );
 }
+
+FiberSurfaceStyle _stylePressable() => Theme.surfaces.pressable;
