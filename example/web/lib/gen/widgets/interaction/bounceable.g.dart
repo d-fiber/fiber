@@ -4,24 +4,42 @@
 
 // ignore_for_file: type=lint
 
-import 'package:fiber_app/fiber_app.dart' show FiberBounceable;
-import 'package:flutter/widgets.dart'
-    show BuildContext, Curve, MouseCursor, StatelessWidget, SystemMouseCursors, VoidCallback, Widget;
+import 'package:fiber_app/fiber_app.dart'
+    show
+        FiberAccessibilityFacet,
+        FiberActivationFacet,
+        FiberBackgroundFacet,
+        FiberBorderFacet,
+        FiberBounceable,
+        FiberEffectsFacet,
+        FiberFeedbackFacet,
+        FiberFocusRingFacet,
+        FiberForegroundFacet,
+        FiberKeyboardFacet,
+        FiberLayoutFacet,
+        FiberMotionFacet,
+        FiberPointerFacet,
+        FiberShadowFacet,
+        FiberShapeFacet,
+        FiberSizingFacet,
+        FiberSpacingFacet,
+        FiberSurfaceStyle,
+        FiberTypographyFacet;
+import 'package:flutter/widgets.dart' show BuildContext, StatelessWidget, VoidCallback, Widget;
 
 import 'package:web_app/src/common/theme/theme.dart' show Theme;
 
-/// A child that shrinks while it is pressed and springs back when it is
-/// released, such as a card or a button:
+/// A child that shrinks while it is pressed and springs back when it is released, such as a card or a button, in
+/// a surface of `Theme.surfaces`, one constructor for each:
 ///
 /// ```dart
 /// Bounceable(onTap: () => provider.open(store), child: StoreCard(store: store));
 /// ```
 ///
-/// It shrinks in `Theme.durations.fastest` each way
-/// along `Theme.easings.enter`, unless [duration] and [curve] say otherwise.
-/// The mouse shows [cursor] over it, and [disabledCursor] once it is disabled;
-/// the keyboard runs [onTap] with Enter or Space, and a screen reader reads a
-/// button. When the system asks for less motion, the child keeps its size.
+/// The getter `bounceable` of the surfaces gives `Bounceable(...)`, and every other getter, such as `card`, gives
+/// `Bounceable.card(...)`; with no surfaces, the child bounces as Fiber makes it. Each facet given, such as
+/// `feedback:`, is merged over the style of the theme on this screen only. The keyboard runs [onTap] with Enter or
+/// Space, and a screen reader reads a button. When the system asks for less motion, the child keeps its size.
 final class Bounceable extends StatelessWidget {
   /// The widget that shrinks and springs back.
   final Widget child;
@@ -35,36 +53,69 @@ final class Bounceable extends StatelessWidget {
   /// Called when a press that may become a tap starts.
   final VoidCallback? onTapDown;
 
-  /// Called when the pointer that pressed the child is lifted on it.
+  /// Called when the pointer that pressed the widget is lifted on it.
   final VoidCallback? onTapUp;
 
   /// Called when a press ends without a tap, such as when a scroll takes over.
   final VoidCallback? onTapCancel;
 
-  /// How long the child takes to shrink, and as long to spring back
-  /// again, `Theme.durations.fastest` when null.
-  final Duration? duration;
-
-  /// How the child shrinks, `Theme.easings.enter` when null; it springs back along the
-  /// same curve flipped.
-  final Curve? curve;
-
-  /// The size of the child at the bottom of a press, as a factor of its size.
-  final double scale;
-
-  /// Whether the child answers; a disabled one is drawn at `Theme.opacities.disabled`.
+  /// Whether the widget answers; a disabled one is drawn as its style says once disabled.
   final bool isEnabled;
 
-  /// Whether a tap or a long press makes a phone vibrate briefly.
-  final bool isHapticFeedbackOn;
+  /// Changes the sizing of the style of the theme on this screen, merged over it.
+  final FiberSizingFacet? sizing;
 
-  /// The cursor the mouse shows over the widget.
-  final MouseCursor cursor;
+  /// Changes the spacing of the style of the theme on this screen, merged over it.
+  final FiberSpacingFacet? spacing;
 
-  /// The cursor the mouse shows over the widget once it is disabled.
-  final MouseCursor disabledCursor;
+  /// Changes the layout of the style of the theme on this screen, merged over it.
+  final FiberLayoutFacet? layout;
 
-  /// A [child] that bounces when it is pressed.
+  /// Changes the shape of the style of the theme on this screen, merged over it.
+  final FiberShapeFacet? shape;
+
+  /// Changes the background of the style of the theme on this screen, merged over it.
+  final FiberBackgroundFacet? background;
+
+  /// Changes the border of the style of the theme on this screen, merged over it.
+  final FiberBorderFacet? border;
+
+  /// Changes the focusRing of the style of the theme on this screen, merged over it.
+  final FiberFocusRingFacet? focusRing;
+
+  /// Changes the shadow of the style of the theme on this screen, merged over it.
+  final FiberShadowFacet? shadow;
+
+  /// Changes the foreground of the style of the theme on this screen, merged over it.
+  final FiberForegroundFacet? foreground;
+
+  /// Changes the typography of the style of the theme on this screen, merged over it.
+  final FiberTypographyFacet? typography;
+
+  /// Changes the effects of the style of the theme on this screen, merged over it.
+  final FiberEffectsFacet? effects;
+
+  /// Changes the feedback of the style of the theme on this screen, merged over it.
+  final FiberFeedbackFacet? feedback;
+
+  /// Changes the motion of the style of the theme on this screen, merged over it.
+  final FiberMotionFacet? motion;
+
+  /// Changes the pointer of the style of the theme on this screen, merged over it.
+  final FiberPointerFacet? pointer;
+
+  /// Changes the keyboard of the style of the theme on this screen, merged over it.
+  final FiberKeyboardFacet? keyboard;
+
+  /// Changes the activation of the style of the theme on this screen, merged over it.
+  final FiberActivationFacet? activation;
+
+  /// Changes the accessibility of the style of the theme on this screen, merged over it.
+  final FiberAccessibilityFacet? accessibility;
+
+  final FiberSurfaceStyle Function() _style;
+
+  /// A child that bounces in the surface `bounceable` of the theme.
   const Bounceable({
     required this.child,
     super.key,
@@ -73,30 +124,57 @@ final class Bounceable extends StatelessWidget {
     this.onTapDown,
     this.onTapUp,
     this.onTapCancel,
-    this.duration,
-    this.curve,
-    this.scale = 0.96,
     this.isEnabled = true,
-    this.isHapticFeedbackOn = true,
-    this.cursor = SystemMouseCursors.click,
-    this.disabledCursor = SystemMouseCursors.basic,
-  });
+    this.sizing,
+    this.spacing,
+    this.layout,
+    this.shape,
+    this.background,
+    this.border,
+    this.focusRing,
+    this.shadow,
+    this.foreground,
+    this.typography,
+    this.effects,
+    this.feedback,
+    this.motion,
+    this.pointer,
+    this.keyboard,
+    this.activation,
+    this.accessibility,
+  }) : _style = _styleBounceable;
 
   @override
   Widget build(BuildContext context) => FiberBounceable(
+    style: _style().merge(
+      FiberSurfaceStyle(
+        sizing: sizing,
+        spacing: spacing,
+        layout: layout,
+        shape: shape,
+        background: background,
+        border: border,
+        focusRing: focusRing,
+        shadow: shadow,
+        foreground: foreground,
+        typography: typography,
+        effects: effects,
+        feedback: feedback,
+        motion: motion,
+        pointer: pointer,
+        keyboard: keyboard,
+        activation: activation,
+        accessibility: accessibility,
+      ),
+    ),
     onTap: onTap,
     onLongPress: onLongPress,
     onTapDown: onTapDown,
     onTapUp: onTapUp,
     onTapCancel: onTapCancel,
-    duration: duration ?? Theme.durations.fastest,
-    curve: curve ?? Theme.easings.enter,
-    scale: scale,
     isEnabled: isEnabled,
-    disabledOpacity: Theme.opacities.disabled,
-    isHapticFeedbackOn: isHapticFeedbackOn,
-    cursor: cursor,
-    disabledCursor: disabledCursor,
     child: child,
   );
 }
+
+FiberSurfaceStyle _styleBounceable() => Theme.surfaces.bounceable;

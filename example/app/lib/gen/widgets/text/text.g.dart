@@ -10,22 +10,20 @@ import 'package:flutter/widgets.dart'
 
 import 'package:app/src/common/theme/theme.dart' show Theme;
 
-/// A text in a style of `Theme.fonts`, one constructor for each, in
-/// `Theme.colors.text.primary` unless [color] says otherwise:
+/// A text in a style of `Theme.fonts`, one constructor for each, in `Theme.colors.text.primary` unless [color] says otherwise:
 ///
 /// ```dart
 /// Text.display(S.home.title, maxLines: 1, overflow: TextOverflow.ellipsis);
 /// ```
 ///
-/// A style added to the fonts of the theme gets its constructor at the next
-/// build, and a style removed loses it.
+/// A style added to the fonts of the theme gets its constructor at the next build, and a style removed loses it.
 final class Text extends StatelessWidget {
   /// The text to show.
   final String data;
 
   final TextStyle Function() _style;
 
-  /// The color of the text, `Theme.colors.text.primary` when null.
+  /// The color of the text. Takes `Theme.colors.text.primary` when null.
   final Color? color;
 
   /// How the lines align, the start of the line when null.
@@ -46,10 +44,10 @@ final class Text extends StatelessWidget {
   /// How a long text opens on a tap, instead of being cut.
   final FiberReadMore? readMore;
 
-  /// The color of the button of [readMore], `Theme.colors.action.link` when null.
+  /// The color of the button of [readMore]. Takes `Theme.colors.action.link` when null.
   final Color? readMoreColor;
 
-  /// A text in `Theme.fonts.display`.
+  /// A text in ``Theme.fonts`.display`.
   const Text.display(
     this.data, {
     super.key,
@@ -63,7 +61,7 @@ final class Text extends StatelessWidget {
     this.readMoreColor,
   }) : _style = _fontDisplay;
 
-  /// A text in `Theme.fonts.largeTitle`.
+  /// A text in ``Theme.fonts`.largeTitle`.
   const Text.largeTitle(
     this.data, {
     super.key,
@@ -77,7 +75,7 @@ final class Text extends StatelessWidget {
     this.readMoreColor,
   }) : _style = _fontLargeTitle;
 
-  /// A text in `Theme.fonts.title1`.
+  /// A text in ``Theme.fonts`.title1`.
   const Text.title1(
     this.data, {
     super.key,
@@ -91,7 +89,7 @@ final class Text extends StatelessWidget {
     this.readMoreColor,
   }) : _style = _fontTitle1;
 
-  /// A text in `Theme.fonts.title2`.
+  /// A text in ``Theme.fonts`.title2`.
   const Text.title2(
     this.data, {
     super.key,
@@ -105,7 +103,7 @@ final class Text extends StatelessWidget {
     this.readMoreColor,
   }) : _style = _fontTitle2;
 
-  /// A text in `Theme.fonts.title3`.
+  /// A text in ``Theme.fonts`.title3`.
   const Text.title3(
     this.data, {
     super.key,
@@ -119,7 +117,7 @@ final class Text extends StatelessWidget {
     this.readMoreColor,
   }) : _style = _fontTitle3;
 
-  /// A text in `Theme.fonts.body1Strong`.
+  /// A text in ``Theme.fonts`.body1Strong`.
   const Text.body1Strong(
     this.data, {
     super.key,
@@ -133,7 +131,7 @@ final class Text extends StatelessWidget {
     this.readMoreColor,
   }) : _style = _fontBody1Strong;
 
-  /// A text in `Theme.fonts.body1`.
+  /// A text in ``Theme.fonts`.body1`.
   const Text.body1(
     this.data, {
     super.key,
@@ -147,7 +145,7 @@ final class Text extends StatelessWidget {
     this.readMoreColor,
   }) : _style = _fontBody1;
 
-  /// A text in `Theme.fonts.body2Strong`.
+  /// A text in ``Theme.fonts`.body2Strong`.
   const Text.body2Strong(
     this.data, {
     super.key,
@@ -161,7 +159,7 @@ final class Text extends StatelessWidget {
     this.readMoreColor,
   }) : _style = _fontBody2Strong;
 
-  /// A text in `Theme.fonts.body2`.
+  /// A text in ``Theme.fonts`.body2`.
   const Text.body2(
     this.data, {
     super.key,
@@ -175,7 +173,7 @@ final class Text extends StatelessWidget {
     this.readMoreColor,
   }) : _style = _fontBody2;
 
-  /// A text in `Theme.fonts.caption1Strong`.
+  /// A text in ``Theme.fonts`.caption1Strong`.
   const Text.caption1Strong(
     this.data, {
     super.key,
@@ -189,7 +187,7 @@ final class Text extends StatelessWidget {
     this.readMoreColor,
   }) : _style = _fontCaption1Strong;
 
-  /// A text in `Theme.fonts.caption1`.
+  /// A text in ``Theme.fonts`.caption1`.
   const Text.caption1(
     this.data, {
     super.key,
@@ -203,7 +201,7 @@ final class Text extends StatelessWidget {
     this.readMoreColor,
   }) : _style = _fontCaption1;
 
-  /// A text in `Theme.fonts.caption2Strong`.
+  /// A text in ``Theme.fonts`.caption2Strong`.
   const Text.caption2Strong(
     this.data, {
     super.key,
@@ -217,7 +215,7 @@ final class Text extends StatelessWidget {
     this.readMoreColor,
   }) : _style = _fontCaption2Strong;
 
-  /// A text in `Theme.fonts.caption2`.
+  /// A text in ``Theme.fonts`.caption2`.
   const Text.caption2(
     this.data, {
     super.key,

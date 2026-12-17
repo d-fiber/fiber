@@ -9,185 +9,147 @@ import 'package:flutter/widgets.dart' show BuildContext, Color, StatelessWidget,
 
 import 'package:desktop_app/src/common/theme/theme.dart' show Theme;
 
-/// A line of text made of [items], each with its own style, color, icon or
-/// action, in a style of `Theme.fonts`, one constructor for each. A piece
-/// is in `Theme.colors.text.primary`, and a piece with an action in
-/// `Theme.colors.action.link`, unless [color], [linkColor] or the piece says
-/// otherwise; a piece takes another style of the fonts with its `style`:
+/// A line of text made of [items], each with its own style, color, icon or action, in a style of `Theme.fonts`, one
+/// constructor for each. A piece is in `Theme.colors.text.primary`, and a piece with an action in `Theme.colors.action.link`, unless [color],
+/// [linkColor] or the piece says otherwise; a piece takes another style of the fonts with its `style`:
 ///
 /// ```dart
-/// RichText.display(
-///   items: [
-///     FiberRichTextItem(S.signUp.accept),
-///     FiberRichTextItem(S.signUp.terms, style: Theme.fonts.title1Strong, onTap: openTerms),
-///   ],
-/// );
+/// RichText.display(items: [FiberRichTextItem(S.signUp.accept), FiberRichTextItem(S.signUp.terms, onTap: openTerms)]);
 /// ```
 ///
-/// A style added to the fonts of the theme gets its constructor at the next
-/// build, and a style removed loses it.
+/// A style added to the fonts of the theme gets its constructor at the next build, and a style removed loses it.
 final class RichText extends StatelessWidget {
+  final TextStyle Function() _style;
+
   /// The pieces of the line, in order; two are joined by a space.
   final List<FiberRichTextItem> items;
 
-  final TextStyle Function() _style;
-
-  /// The color of a piece with no action, `Theme.colors.text.primary` when null.
+  /// The color of a piece with no action. Takes `Theme.colors.text.primary` when null.
   final Color? color;
 
-  /// The color of a piece with an action, `Theme.colors.action.link` when null.
+  /// The color of a piece with an action. Takes `Theme.colors.action.link` when null.
   final Color? linkColor;
 
   /// How the lines align, the start of the line when null.
   final TextAlign? textAlign;
 
-  /// The space between the icon of a piece and its text.
-  final double iconSpacing;
+  /// The space between the icon of a piece and its text, the one Fiber leaves when null.
+  final double? iconSpacing;
 
-  /// A line in `Theme.fonts.display`.
-  const RichText.display({
-    required this.items,
-    super.key,
-    this.color,
-    this.linkColor,
-    this.textAlign,
-    this.iconSpacing = 12,
-  }) : _style = _fontDisplay;
+  /// A line in ``Theme.fonts`.display`.
+  const RichText.display({required this.items, super.key, this.color, this.linkColor, this.textAlign, this.iconSpacing})
+    : _style = _fontDisplay;
 
-  /// A line in `Theme.fonts.largeTitle`.
+  /// A line in ``Theme.fonts`.largeTitle`.
   const RichText.largeTitle({
     required this.items,
     super.key,
     this.color,
     this.linkColor,
     this.textAlign,
-    this.iconSpacing = 12,
+    this.iconSpacing,
   }) : _style = _fontLargeTitle;
 
-  /// A line in `Theme.fonts.title1`.
-  const RichText.title1({
-    required this.items,
-    super.key,
-    this.color,
-    this.linkColor,
-    this.textAlign,
-    this.iconSpacing = 12,
-  }) : _style = _fontTitle1;
+  /// A line in ``Theme.fonts`.title1`.
+  const RichText.title1({required this.items, super.key, this.color, this.linkColor, this.textAlign, this.iconSpacing})
+    : _style = _fontTitle1;
 
-  /// A line in `Theme.fonts.title1Strong`.
+  /// A line in ``Theme.fonts`.title1Strong`.
   const RichText.title1Strong({
     required this.items,
     super.key,
     this.color,
     this.linkColor,
     this.textAlign,
-    this.iconSpacing = 12,
+    this.iconSpacing,
   }) : _style = _fontTitle1Strong;
 
-  /// A line in `Theme.fonts.title2`.
-  const RichText.title2({
-    required this.items,
-    super.key,
-    this.color,
-    this.linkColor,
-    this.textAlign,
-    this.iconSpacing = 12,
-  }) : _style = _fontTitle2;
+  /// A line in ``Theme.fonts`.title2`.
+  const RichText.title2({required this.items, super.key, this.color, this.linkColor, this.textAlign, this.iconSpacing})
+    : _style = _fontTitle2;
 
-  /// A line in `Theme.fonts.title2Strong`.
+  /// A line in ``Theme.fonts`.title2Strong`.
   const RichText.title2Strong({
     required this.items,
     super.key,
     this.color,
     this.linkColor,
     this.textAlign,
-    this.iconSpacing = 12,
+    this.iconSpacing,
   }) : _style = _fontTitle2Strong;
 
-  /// A line in `Theme.fonts.title3`.
-  const RichText.title3({
-    required this.items,
-    super.key,
-    this.color,
-    this.linkColor,
-    this.textAlign,
-    this.iconSpacing = 12,
-  }) : _style = _fontTitle3;
+  /// A line in ``Theme.fonts`.title3`.
+  const RichText.title3({required this.items, super.key, this.color, this.linkColor, this.textAlign, this.iconSpacing})
+    : _style = _fontTitle3;
 
-  /// A line in `Theme.fonts.title3Strong`.
+  /// A line in ``Theme.fonts`.title3Strong`.
   const RichText.title3Strong({
     required this.items,
     super.key,
     this.color,
     this.linkColor,
     this.textAlign,
-    this.iconSpacing = 12,
+    this.iconSpacing,
   }) : _style = _fontTitle3Strong;
 
-  /// A line in `Theme.fonts.subtitle1`.
+  /// A line in ``Theme.fonts`.subtitle1`.
   const RichText.subtitle1({
     required this.items,
     super.key,
     this.color,
     this.linkColor,
     this.textAlign,
-    this.iconSpacing = 12,
+    this.iconSpacing,
   }) : _style = _fontSubtitle1;
 
-  /// A line in `Theme.fonts.subtitle2`.
+  /// A line in ``Theme.fonts`.subtitle2`.
   const RichText.subtitle2({
     required this.items,
     super.key,
     this.color,
     this.linkColor,
     this.textAlign,
-    this.iconSpacing = 12,
+    this.iconSpacing,
   }) : _style = _fontSubtitle2;
 
-  /// A line in `Theme.fonts.body1`.
-  const RichText.body1({
-    required this.items,
-    super.key,
-    this.color,
-    this.linkColor,
-    this.textAlign,
-    this.iconSpacing = 12,
-  }) : _style = _fontBody1;
+  /// A line in ``Theme.fonts`.body1`.
+  const RichText.body1({required this.items, super.key, this.color, this.linkColor, this.textAlign, this.iconSpacing})
+    : _style = _fontBody1;
 
-  /// A line in `Theme.fonts.body1Strong`.
+  /// A line in ``Theme.fonts`.body1Strong`.
   const RichText.body1Strong({
     required this.items,
     super.key,
     this.color,
     this.linkColor,
     this.textAlign,
-    this.iconSpacing = 12,
+    this.iconSpacing,
   }) : _style = _fontBody1Strong;
 
-  /// A line in `Theme.fonts.caption1`.
+  /// A line in ``Theme.fonts`.caption1`.
   const RichText.caption1({
     required this.items,
     super.key,
     this.color,
     this.linkColor,
     this.textAlign,
-    this.iconSpacing = 12,
+    this.iconSpacing,
   }) : _style = _fontCaption1;
 
-  /// A line in `Theme.fonts.caption1Strong`.
+  /// A line in ``Theme.fonts`.caption1Strong`.
   const RichText.caption1Strong({
     required this.items,
     super.key,
     this.color,
     this.linkColor,
     this.textAlign,
-    this.iconSpacing = 12,
+    this.iconSpacing,
   }) : _style = _fontCaption1Strong;
 
   @override
   Widget build(BuildContext context) => FiberRichText(
-    items: items,
     style: _style(),
+    items: items,
     color: color ?? Theme.colors.text.primary,
     linkColor: linkColor ?? Theme.colors.action.link,
     textAlign: textAlign,

@@ -10,48 +10,39 @@ import 'package:flutter/widgets.dart' show BuildContext, Color, StatelessWidget,
 
 import 'package:web_app/src/common/theme/theme.dart' show Theme;
 
-/// An icon of the family of the app, one constructor for each, drawn with
-/// the glyph of the system it runs on, `Theme.sizes.icon.standard` logical pixels wide, in
-/// `Theme.colors.text.primary` unless [size] and [color] say otherwise:
+/// An icon of the family of the app, one constructor for each, drawn with the glyph of the system it runs on,
+/// `Theme.sizes.icon.standard` logical pixels wide, in `Theme.colors.text.primary` unless [size] and [color] say otherwise:
 ///
 /// ```dart
 /// Icon.add(semanticLabel: S.home.add);
 /// ```
 ///
-/// Each glyph grows by a scale measured for it, so that every icon fills its
-/// square alike whatever the font it comes from. The icons are those of
-/// `FiberIcons`: an icon that a system of the family cannot draw is not
-/// there.
+/// Each glyph grows by a scale measured for it, so that every icon fills its square alike whatever the font it
+/// comes from. The icons are those of `FiberIcons`: an icon that a system of the family cannot draw is not there.
 ///
-/// With an [animation], the icon moves each time [animateOn] changes, a
-/// value of the state of the view model, and never on its first build:
-///
-/// ```dart
-/// Icon.add(animation: IconAnimation.pop(duration: Theme.durations.normal), animateOn: count);
-/// ```
+/// With an [animation], the icon moves each time [animateOn] changes, a value of the state of the provider, and
+/// never on its first build.
 final class Icon extends StatelessWidget {
   final FamilyIcon _icon;
 
-  /// The side of the square of the icon, in logical pixels, `Theme.sizes.icon.standard`,
-  /// the size the system the app runs on draws its icons at, when null.
+  /// The side of the square of the icon, in logical pixels. Takes `Theme.sizes.icon.standard` when
+  /// null.
   final double? size;
 
-  /// The color of the icon, `Theme.colors.text.primary` when null.
+  /// The color of the icon. Takes `Theme.colors.text.primary` when null.
   final Color? color;
 
-  /// What a screen reader says of the icon; nothing when null, for an
-  /// icon beside a text that says it already.
+  /// What a screen reader says of the icon; nothing when null, for an icon beside a text that says
+  /// it already.
   final String? semanticLabel;
 
-  /// Whether the glyph grows by its measured scale; when false, it is drawn
-  /// as its font draws it.
+  /// Whether the glyph grows by its measured scale; when false, it is drawn as its font draws it.
   final bool isScaleUsed;
 
   /// How the icon moves when [animateOn] changes; it stays still when null.
   final IconAnimation? animation;
 
-  /// The value that plays [animation] each time it changes, such as
-  /// `isLiked` or a count.
+  /// The value that plays [animation] each time it changes, such as `isLiked` or a count.
   final Object? animateOn;
 
   /// glyph `plus`.
