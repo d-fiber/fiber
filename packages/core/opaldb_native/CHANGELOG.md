@@ -1,3 +1,8 @@
+## 1.0.2
+
+* Takes `fiber_opaldb_dart` 1.1.0, at `^1.1.0`, and the latest version of each other dependency; requires Dart 3.14, which `fiber_opaldb_dart` 1.1.0 asks for.
+* The libraries in `native/prebuilt/` are built from the engine repository at `b1bf8a3`, with its crates at their latest versions; the format of the data stays the same.
+
 ## 1.0.1
 
 * Takes `fiber_opaldb_dart` 1.0.0 from pub.dev, at `^1.0.0`, in place of its git repository; the API and the code asset `package:fiber_opaldb/native` stay the same.
