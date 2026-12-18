@@ -90,6 +90,21 @@ void main() {
     });
   });
 
+  test('locate mounts a git worktree, whose .git is a file', () {
+    // Arrange
+    final parent = _temporaryFolder();
+    final root = _workingTree(parent: parent, path: 'hub');
+    File(p.join(parent.path, 'services', '.git'))
+      ..createSync(recursive: true)
+      ..writeAsStringSync('gitdir: /elsewhere\n');
+
+    // Act
+    final repository = Repository.locate(root);
+
+    // Assert
+    expect(repository.mounts, <String, String>{'fiber/services': p.join(parent.path, 'services')});
+  });
+
   test('locate prefers the short folder when both clones are there', () {
     // Arrange
     final parent = _temporaryFolder();

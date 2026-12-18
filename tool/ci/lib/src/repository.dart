@@ -108,13 +108,15 @@ final class Repository {
 
   /// The clone of the repository [name] in [parent]: at its short folder of
   /// [cloneFolders], else at the folder named like the repository, else null.
+  ///
+  /// A git worktree counts as a clone: its `.git` is a file, not a folder.
   static String? _cloneOf({required String parent, required String name}) {
     final candidates = <String>[
       p.joinAll(<String>[parent, ...cloneFolders[name]!.split('/')]),
       p.join(parent, name),
     ];
     for (final candidate in candidates) {
-      if (Directory(p.join(candidate, '.git')).existsSync()) return candidate;
+      if (FileSystemEntity.typeSync(p.join(candidate, '.git')) != FileSystemEntityType.notFound) return candidate;
     }
     return null;
   }
