@@ -145,6 +145,21 @@ keeps a `doc/` folder. To change the documentation:
    opens no page, no heading or no file of the repository. `check_all.dart` and the CI
    run it too.
 
+4. A `dart` block whose first line is `// file: <path>`, such as
+   `// file: lib/src/tasks/task_service.dart`, is a complete file of a services package,
+   and the rules of `fiber_services` check it. Write that line on every block a reader may
+   copy as a whole file, and leave it out of a fragment or of a form shown as wrong. Check
+   the pages from the root:
+
+   ```sh
+   dart run tool/ci/bin/analyze_docs.dart --page docs/services/index.mdx
+   ```
+
+   The complete files of each page become a services package of their own, with the
+   pubspec and the analysis options of `example/services`, which the script builds and
+   analyzes with `--fatal-infos`. Each diagnostic is printed at its line of the page. The
+   CI runs it on every page.
+
 To preview the site before pushing, with Node.js installed, run from the root:
 
 ```sh
