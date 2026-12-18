@@ -41,8 +41,6 @@ abstract interface class ClockService {
 
 @Service(isInternal: true)
 final class ClockServiceImpl extends ServiceImpl implements ClockService {
-  const ClockServiceImpl();
-
   @override
   DateTime now() => readNow();
 }
@@ -189,6 +187,11 @@ The rules read as a service a class annotated with `@Service()` or a class that 
 | `service_mutable_state_observable` | A field of a service that changes after it is created, or a final `List`, `Set` or `Map` changed in place, which nobody can follow: it is an observable, such as `ObservableInt` or `ObservableList<Task>`. Dependencies, preferences, subscriptions, timers and resources are left alone. | None: change the type and its reads. |
 | `service_no_shadowing` | A local, a parameter or a closure parameter named like a member of the service, such as `(count) => count + 1` in a service with `count`: inside, the name reads the local, not the member. The parameter of a `set<Name>` method is left alone. | None: name it after what it holds, such as `current`, `nextCount` or `newCount`. |
 | `service_doc_sentence` | The doc of a member of a contract whose last sentence does not end with `.`, `!` or `?`, or `:` before a code block. | Adds the period. |
+| `service_class_shape` | A contract that is not an `abstract interface class`, a member of a contract with a body, or an implementation that is not a `final class`: `'ConfigService' is the contract of 'ConfigServiceImpl': declare it 'abstract interface class ConfigService', with no member body.` | Writes the modifiers. A body stays, for you to move into the implementation. |
+| `service_constructor` | A constructor of a service that receives no other service, such as `const ClockServiceImpl();`: `'ClockServiceImpl()' receives no service: a service without dependency declares no constructor.` | Deletes the constructor when it does nothing; move any work it does into `init()`. |
+| `preference_key` | The key of a preference that is not a string literal, not in snake_case (an `init.` prefix is allowed for `lib/init.dart`), or that another preference of the package has: `'autoSync' is not a preference key: write 'auto_sync' (snake_case, with an optional 'init.' prefix).` | Writes the key in snake_case, unless another preference has it. A key changed loses the value kept under the old one on each device. |
+| `job_annotation` | A class that extends `JobTask` without `@Job`, which the builder never registers, so `Jobs.enqueue` throws. | Writes `@Job('<the class in snake_case>')`, such as `@Job('upload_photo')`. |
+| `job_in_service_file` | A job declared in a file without service, such as `lib/src/jobs/upload_photo.dart`, or in a service file that does not enqueue it: `'UploadPhoto' is declared in a file without service: a job is declared at the end of the file of the service that enqueues it.` A job with `every:` runs on a schedule and stays in the file of the service whose work it does. | None: move it below the extension of the service that enqueues it. |
 {/* agents:rules:end */}
 
 A dependency is a private field that the constructor sets: they are positional, `TaskServiceImpl(this._clock, this._sync)`, since the builder passes them in order: `named_parameters_from_two` leaves the constructor of a `@Service` class alone. The dependencies come before the constructor, and the other fields, such as an observable the service keeps or a `late final` table, after it: `fields_first` leaves an implementation to `service_impl_member_order`. A `static const` of the implementation stays in it, with its other fields; only top-level `const` and `final` variables are constants of the file, and they are private. An enum of the service is public and stays in its file, which alone reads it.
@@ -200,7 +203,7 @@ What the rules leave alone:
 - a contract of another package, or of a generated file such as a Pigeon interface: it cannot be moved, so its implementation stays where it is;
 - a contract that no service of the package implements, such as an interface the native code implements: it is not a service;
 - a stream alone in a contract, with no value next to it;
-- the jobs of `lib/src/`, the classes that extend `JobTask`, and its private declarations;
+- the private declarations of `lib/src/`; its jobs, the classes that extend `JobTask`, are checked by `job_annotation` and `job_in_service_file` only;
 - the generated files, `.g.dart`, `.freezed.dart` and every file of `lib/gen/`, and the files outside `lib/`, such as the tests and their fakes.
 
 ## Fixing a whole package

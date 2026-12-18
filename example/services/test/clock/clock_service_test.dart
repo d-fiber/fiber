@@ -31,7 +31,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:services/src/clock/clock_service.dart';
 
 void main() => test('the clock reads the time in UTC', () {
-  final now = const ClockServiceImpl().now();
+  final now = ClockServiceImpl().now();
 
   expect(now.isUtc, isTrue);
 });
