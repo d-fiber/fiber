@@ -67,10 +67,7 @@ final class SettingsView extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: Theme.spacing.medium),
                     child: Tracked(
                       id: const AnalytikaId('sync_now'),
-                      child: FilledButton(
-                        onPressed: provider.onSyncNow,
-                        child: Text.body1Strong(S.settings.syncNow, color: Theme.colors.action.onPrimary),
-                      ),
+                      child: Button.primary(S.settings.syncNow, onTap: provider.onSyncNow),
                     ),
                   );
                 },
@@ -81,7 +78,7 @@ final class SettingsView extends StatelessWidget {
                   return SwitchListTile(
                     title: Text.body1(S.settings.syncOnMetered),
                     value: provider.state.isMeteredSyncAllowed,
-                    onChanged: (isAllowed) => provider.setMeteredSyncAllowed(isAllowed: isAllowed),
+                    onChanged: provider.setMeteredSyncAllowed,
                   );
                 },
               ),

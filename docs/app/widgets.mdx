@@ -210,7 +210,7 @@ The constructors come from the spacing rather than from the colors: the space ar
 `Icon` draws an icon of the family of the app, one constructor per icon, with the glyph of the system the app runs on: a Material glyph on Android and a Cupertino one on iOS for the same `Icon.heartFill()`. It is drawn at `Theme.sizes.icon.standard`, the size Fiber works out for the system (24 on Android and in a browser, 22 on iOS, 16 on a computer, see [theme](/app/theme#sizes)), in `Theme.colors.text.primary`, unless `size` and `color` say otherwise, and `semanticLabel` gives what a screen reader says:
 
 ```dart
-FloatingActionButton(onPressed: provider.add, child: const Icon.add());
+IconButton.filled(icon: const Icon.add(), tooltip: S.tasks.add, onTap: provider.add);
 Pressable(onTap: onRemove, accessibility: AccessibilityFacet(label: S.tasks.remove), child: const Icon.trash());
 Icon.heartFill(size: 32, color: Theme.colors.action.primary, semanticLabel: S.post.like);
 ```
@@ -351,6 +351,32 @@ Pressable(
 ```
 
 A surface with no action leaves the cursor of the widgets under it.
+
+## Button and IconButton
+
+`Button` is a button with a label, and `IconButton` a button that shows an icon alone. Their look comes from the buttons of the theme, `Theme.buttons`, in `lib/src/common/theme/buttons.dart`: each getter gives a constructor of the same name, a `ButtonStyle` getter one of `Button`, such as `Button.primary(...)`, and an `IconButtonStyle` getter one of `IconButton`, such as `IconButton.plain(...)`. `fiber create` writes five of them for the family of the app, `primary`, `secondary` and `text` for `Button`, `plain` and `filled` for `IconButton`, with every value written out:
+
+```dart
+// lib/src/common/theme/buttons.dart
+final class Buttons extends BaseButtons {
+  const Buttons();
+
+  ButtonStyle get primary => ButtonStyle(
+    sizing: SizingFacet(height: const Sizes().control.medium, isMinTargetKept: true, isShrinkWrapped: true),
+    background: BackgroundFacet(fill: States(normal: Fill.color(const Colors().action.primary))),
+    foreground: ForegroundFacet(color: States(normal: const Colors().action.onPrimary)),
+    activation: ActivationFacet(asyncPolicy: AsyncPolicy.blockWhileRunning, loadingDelay: const Durations().fastest),
+  );
+}
+```
+
+```dart
+Button.primary(S.add.save, onTap: () => provider.save(context));
+Button.text(S.common.cancel, onTap: () => provider.close(context), leading: const Icon.xmark());
+IconButton.filled(icon: const Icon.add(), tooltip: S.tasks.add, onTap: () => provider.openAddTask(context));
+```
+
+The label of a `Button` is its first argument; `leading` and `trailing` sit on each side of it. An `IconButton` has no text, so its `tooltip` is what a screen reader reads, and it shows next to the button while the mouse rests on it, on a computer and in a browser. When `onTap` returns a future, the button ignores the next taps and shows a spinner until the future ends, as the `activation` of its style says, and keeps its size; an error of the action is not caught. With no action, or with `isEnabled: false`, it is drawn as its style says once disabled and does not answer. Like a `Pressable`, each facet is a parameter merged over the style, and `RawButton` and `RawIconButton` take a style the theme has no name for.
 
 ## Styles
 

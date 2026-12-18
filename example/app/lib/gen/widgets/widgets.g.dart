@@ -4,6 +4,8 @@
 
 // ignore_for_file: type=lint
 
+export 'button/button.g.dart';
+export 'button/icon_button.g.dart';
 export 'icon/icon.g.dart';
 export 'interaction/bounceable.g.dart';
 export 'interaction/pressable.g.dart';

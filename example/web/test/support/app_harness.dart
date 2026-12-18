@@ -44,7 +44,11 @@ import 'package:services/testing.dart'
         NetworkKind;
 import 'package:web_app/gen/app/routes.g.dart';
 import 'package:web_app/gen/app/strings.g.dart';
+import 'package:web_app/gen/widgets/widgets.g.dart' show IconButton;
 import 'package:web_app/src/common/theme/theme.dart';
+
+Finder iconButtonWith(String tooltip) =>
+    find.byWidgetPredicate((widget) => widget is IconButton && widget.tooltip == tooltip);
 
 AppRoot buildApp() {
   return AppRoot(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
@@ -63,11 +67,11 @@ Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
 }
 
 Future<void> addTaskThroughForm({required WidgetTester tester, required String title, required String cost}) async {
-  await tester.tap(find.byType(FloatingActionButton));
+  await tester.tap(iconButtonWith(S.tasks.add));
   await tester.pumpAndSettle();
   await tester.enterText(find.byKey(const ValueKey<String>('title')), title);
   await tester.enterText(find.byKey(const ValueKey<String>('cost')), cost);
-  await tester.tap(find.byType(FilledButton));
+  await tester.tap(find.text(S.add.save));
   await tester.runAsync(() => Future<void>.delayed(Duration.zero));
   await tester.pumpAndSettle();
 }
@@ -81,7 +85,7 @@ const DeviceNetwork wifi = DeviceNetwork(kind: NetworkKind.wifi, isOnline: true,
 
 const DeviceNetwork offline = DeviceNetwork(kind: NetworkKind.wifi, isOnline: false, isMetered: false);
 
-List<String> loggedMessages() => [for (final entry in Log.logs.ofCurrentRun.value.reversed) entry.message];
+List<String> loggedMessages() => Log.logs.ofCurrentRun.value.reversed.map((entry) => entry.message).toList();
 
 List<AnalytikaInteraction> currentInteractions() =>
     Analytika.interactions.ofSession(Analytika.sessions.currentId!).value;

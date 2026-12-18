@@ -50,10 +50,10 @@ final class TasksView extends StatelessWidget {
             actions: [
               Tracked(
                 id: TasksAction.openSettings.analytikaId,
-                child: Pressable(
+                child: IconButton.plain(
+                  icon: const Icon.gear(),
+                  tooltip: S.common.settings,
                   onTap: () => provider.openSettings(context),
-                  accessibility: AccessibilityFacet(label: S.common.settings, role: SemanticRole.button),
-                  child: const Icon.gear(),
                 ),
               ),
             ],
@@ -76,7 +76,7 @@ final class TasksView extends StatelessWidget {
                   return SwitchListTile(
                     title: Text.body1(S.tasks.showDone),
                     value: provider.state.isDoneShown,
-                    onChanged: (isShown) => provider.setDoneShown(isShown: isShown),
+                    onChanged: provider.setDoneShown,
                   );
                 },
               ),
@@ -96,10 +96,10 @@ final class TasksView extends StatelessWidget {
           ),
           floatingActionButton: Tracked(
             id: TasksAction.addTask.analytikaId,
-            child: FloatingActionButton(
+            child: IconButton.filled(
+              icon: const Icon.add(),
               tooltip: S.tasks.add,
-              onPressed: () => provider.openAddTask(context),
-              child: const Icon.add(),
+              onTap: () => provider.openAddTask(context),
             ),
           ),
         );

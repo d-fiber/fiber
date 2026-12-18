@@ -78,10 +78,7 @@ final class AddTaskView extends StatelessWidget {
               const Gap.large(),
               Tracked(
                 id: const AnalytikaId('save_task'),
-                child: FilledButton(
-                  onPressed: () => provider.save(context),
-                  child: Text.body1Strong(S.add.save, color: Theme.colors.action.onPrimary),
-                ),
+                child: Button.primary(S.add.save, onTap: () => provider.save(context)),
               ),
             ],
           ),
