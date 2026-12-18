@@ -67,6 +67,11 @@ jobs:
           for package in services app desktop web; do
             (cd "example/$package" && flutter pub get && dart analyze --fatal-infos && flutter test)
           done
+      - name: Analyze the complete files of the docs with the rules of the services
+        working-directory: tool/ci
+        run: |
+          dart pub get
+          dart run bin/analyze_docs.dart
 
   scripts:
     name: Scripts
