@@ -1,3 +1,8 @@
+## 1.0.4
+
+* A source build of the engine without `core_path` reads the engine repository from `../core`, the folder the team now clones it in, and still from `../engine` when there is no `../core`. `tool/prebuilt_check.dart` compares the libraries with the same clone.
+* `tool/dev_setup.sh` clones the three repositories into `native`, `dart` and `core`, and points this package at `../dart`.
+
 ## 1.0.3
 
 * Takes `fiber_opaldb_dart` 1.1.1, at `^1.1.1`, which accepts `xml` from 7.0.1: an app that also depends on `flutter_svg` resolves again.

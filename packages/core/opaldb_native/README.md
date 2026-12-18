@@ -88,7 +88,7 @@ abstract interface class Shop {
 | the private engine repository | The Rust engine, and the tool that builds the 12 targets and delivers them here |
 | `fiber_opaldb` | This package: the API with its engine, for the team |
 
-`tool/dev_setup.sh` clones the three side by side and points this package at the local `fiber_opaldb_dart`. `dart test` tests the hook and the libraries. `dart run tool/sdk_suite.dart` runs every test of `fiber_opaldb_dart` on the native engine. `dart run tool/prebuilt_check.dart` checks the libraries, against the sources of `../engine` when it is there.
+`tool/dev_setup.sh` clones the three side by side, this package in `native/`, `fiber_opaldb_dart` in `dart/` and the engine repository in `core/`, and points this package at `../dart`. `dart test` tests the hook and the libraries. `dart run tool/sdk_suite.dart` runs every test of `fiber_opaldb_dart` on the native engine. `dart run tool/prebuilt_check.dart` checks the libraries, against the sources of `../core` when it is there.
 
 ## Contributing
 

@@ -358,6 +358,22 @@ File? verifiedPrebuilt({
 /// The SHA-256 of the bytes of [file], in lower-case hexadecimal.
 String fileDigest(File file) => sha256.convert(file.readAsBytesSync()).toString();
 
+/// The clone of the engine repository beside the package at [packageRoot]:
+/// `../core/`, the folder the team clones it in, else
+/// `../engine/`, named like its repository, as a clone made
+/// before; `../core/` when neither is there.
+///
+/// ```dart
+/// besideCore(Uri.directory('/dev/opaldb/native/')); // file:///dev/opaldb/core/
+/// ```
+Uri besideCore(Uri packageRoot) {
+  for (final folder in ['../core/', '../engine/']) {
+    final candidate = packageRoot.resolve(folder);
+    if (Directory.fromUri(candidate).existsSync()) return candidate;
+  }
+  return packageRoot.resolve('../core/');
+}
+
 /// Every file of the cargo workspace at [workspace] whose change changes
 /// the engine: its manifest, its lock file, its toolchain, and the manifest,
 /// the build script and the sources of each of its crates; the tests of a

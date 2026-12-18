@@ -30,16 +30,16 @@
 /// Checks the prebuilt libraries of the engine that `fiber_opaldb` holds.
 ///
 /// ```sh
-/// dart run tool/prebuilt_check.dart                               # beside ../engine
-/// dart run tool/prebuilt_check.dart --core ~/dev/engine
+/// dart run tool/prebuilt_check.dart                               # beside ../core
+/// dart run tool/prebuilt_check.dart --core ~/dev/opaldb/core
 /// ```
 ///
 /// The check fails when a library does not match its manifest or breaks
 /// what its system asks of it (see [libraryFlaws]), and when it was built
 /// from other sources than those of the clone of the engine repository it is
-/// given, `../engine` when there is one, so that a change of the
-/// engine without a new delivery is caught; it lists the targets that have
-/// no library. The libraries come from `tool/deliver.dart` of
+/// given, or of the one beside it when there is one (see [besideCore]), so
+/// that a change of the engine without a new delivery is caught; it lists
+/// the targets that have no library. The libraries come from `tool/deliver.dart` of
 /// the engine repository, which builds them all and opens the pull request
 /// that commits them here.
 library;
@@ -55,7 +55,7 @@ void main(List<String> arguments) {
   final Uri? core;
   switch (arguments) {
     case []:
-      final beside = Directory.fromUri(packageRoot.resolve('../engine/'));
+      final beside = Directory.fromUri(besideCore(packageRoot));
       core = beside.existsSync() ? beside.uri : null;
     case ['--core', final path]:
       core = Directory(path).absolute.uri;

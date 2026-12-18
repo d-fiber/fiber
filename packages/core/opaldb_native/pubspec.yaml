@@ -2,7 +2,7 @@ name: fiber_opaldb
 description: >-
   opaldb for the projects of the Fiber team: the API of fiber_opaldb_dart with
   its native engine, prebuilt for every target and checked by SHA-256.
-version: 1.0.3
+version: 1.0.4
 publish_to: none
 repository: https://github.com/d-fiber/fiber_opaldb
 

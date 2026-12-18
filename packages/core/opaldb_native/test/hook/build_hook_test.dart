@@ -44,7 +44,7 @@ import '../../hook/src/engine.dart';
 void main() {
   final packageRoot = Directory.current.uri;
   final core = Directory(
-    Platform.environment['OPALDB_CORE'] ?? p.join(p.dirname(packageRoot.toFilePath()), 'engine'),
+    Platform.environment['OPALDB_CORE'] ?? besideCore(packageRoot).toFilePath(),
   ).absolute.uri;
   final committed = [
     for (final target in EngineTarget.all)
@@ -232,6 +232,48 @@ void main() {
         },
       );
       expect(targetVariables(target: EngineTarget.parse('linux-x64')), isEmpty);
+    });
+  });
+
+  group('besideCore', () {
+    late Directory root;
+    late Uri native;
+
+    setUp(() {
+      root = Directory.systemTemp.createTempSync('opaldb_clones');
+      native = (Directory(p.join(root.path, 'native'))..createSync()).uri;
+    });
+    tearDown(() => root.deleteSync(recursive: true));
+
+    test('takes ../core, the folder the team clones the engine repository in', () {
+      // Arrange
+      Directory(p.join(root.path, 'core')).createSync();
+      Directory(p.join(root.path, 'engine')).createSync();
+
+      // Act
+      final core = besideCore(native);
+
+      // Assert
+      expect(core, Directory(p.join(root.path, 'core')).uri);
+    });
+
+    test('takes ../engine when there is no ../core', () {
+      // Arrange
+      Directory(p.join(root.path, 'engine')).createSync();
+
+      // Act
+      final core = besideCore(native);
+
+      // Assert
+      expect(core, Directory(p.join(root.path, 'engine')).uri);
+    });
+
+    test('names ../core when no clone is there', () {
+      // Act
+      final core = besideCore(native);
+
+      // Assert
+      expect(core, Directory(p.join(root.path, 'core')).uri);
     });
   });
 
