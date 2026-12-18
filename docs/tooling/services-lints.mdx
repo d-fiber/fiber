@@ -41,10 +41,12 @@ abstract interface class ClockService {
 
 @Service(isInternal: true)
 final class ClockServiceImpl extends ServiceImpl implements ClockService {
-  const ClockServiceImpl();
-
   @override
-  DateTime now() => DateTime.now().toUtc();
+  DateTime now() => readNow();
+}
+
+extension on ClockServiceImpl {
+  DateTime readNow() => DateTime.now().toUtc();
 }
 ```
 
@@ -76,7 +78,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   final TaskService _tasks;
   final ClockService _clock;
 
-  SyncServiceImpl({required this._tasks, required this._clock});
+  SyncServiceImpl(this._tasks, this._clock);
 
   final ObservableBoolean _isSyncing = ObservableBoolean();
 
@@ -85,26 +87,34 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 
   @override
   Future<void> sync() async {
-    _isSyncing.setTrue();
-    await send(_tasks.changedSince(_clock.now()));
-    _isSyncing.setFalse();
+    startSyncing();
+    await send(readChangedTasks());
+    stopSyncing();
   }
 
   @override
-  Future<void> dispose() => _isSyncing.close();
+  Future<void> dispose() => closeIsSyncing();
 }
 
 extension on SyncServiceImpl {
+  void startSyncing() => _isSyncing.setTrue();
+
+  List<Task> readChangedTasks() => _tasks.changedSince(_clock.now());
+
+  void stopSyncing() => _isSyncing.setFalse();
+
   Future<void> send(List<Task> tasks) async {
     await Future<void>.delayed(_timeout);
     log.sync.synced(tasks: tasks.length);
   }
+
+  Future<void> closeIsSyncing() => _isSyncing.close();
 }
 ```
 
 The implementation declares, from the top, the fields its constructor sets, its constructors, its other fields, the members of its contract in the order the contract declares them, then the hooks of `ServiceImpl`, `init()` first and `dispose()` last. It only turns its contract into `@override` members: its helpers live in one unnamed extension right below it, which is seen only in its file, reads the private fields of the class, and names its members without `_`.
 
-Everything else the services exchange, the models, enums, ids, errors, events, tables and preferences, lives in `lib/models/`, in the folders of the features, and the library of the package exports what the app reads:
+A preference stays at the top of the file of the service that reads it. Everything else the services exchange, the models, enums, ids, errors, events and tables, lives in `lib/models/`, in the folders of the features, and the library of the package exports what the app reads:
 
 ```text
 lib/
@@ -118,6 +128,7 @@ lib/
 
 The rules read as a service a class annotated with `@Service()` or a class that extends or implements `ServiceImpl`, and as its contract the type it is read as, by the rule of the builder: its abstract superclass, else its only interface.
 
+{/* agents:rules:start */}
 | Rule | Reports | Quick fix |
 | --- | --- | --- |
 | `service_in_contract_file` | A service declared in another file than its contract: `'ClockServiceImpl' implements 'ClockService', which is declared in another file: a service lives in the file of its contract.` | None: moving the class means merging the imports of two files. Cut the class, paste it below its contract, and delete the file left empty. |
@@ -155,7 +166,7 @@ The rules read as a service a class annotated with `@Service()` or a class that 
 | `service_stream_listener_name` | A method of the extension that subscribes to a stream and is not named `listenTo` and what the stream gives. | Renames it, such as `listenToNetwork`. |
 | `service_stream_listener_alone` | A `listenTo` method that holds more than its one subscription, and the `cancel` and reset of its field. | Moves the other statements to a method called right after it. An early `return` is left to you. |
 | `service_stream_listener_handler` | A handler of a `listen` that is a function when it is complex, more than three statements, a loop, a `try`, a `switch` or a function of its own, or a method given by name when it is simple. | Writes the method in the `listen`, or moves the function to a method `on` and what the stream gives. |
-| `service_stream_resubscribe` | A subscription nested in the handler of another one that does not cancel the previous one first. | Writes `_userSub?.cancel();` then `_userSub = null;` before it. |
+| `service_stream_resubscribe` | A subscription nested in the handler of another one that does not cancel the previous one first. A `listenTo` that can run again (called from a handler or from any method other than `init()`) without `_xSub?.cancel();` and `_xSub = null;` then a blank line above its `listen`: `'listenToMessages' can run again while '_pendingSub' is subscribed: it first cancels the previous subscription.`; its caller cancelling instead; a `listenTo` called once from `init()` that cancels anyway. | Writes the two statements before the nested subscription. Moves them from the caller into the `listenTo`, turning its arrow into a block, or removes them from a `listenTo` that runs once, which becomes an arrow again. |
 | `service_stream_subscription_field` | A subscription not kept in a private, nullable field named `_<what>Sub`, neither `late` nor `final`, at the bottom of the class. | Renames the field, makes it nullable, with `?.` on its reads, and moves it. |
 | `typed_log_messages_only` | A log written as a free text in `lib/src/`, with `log.info` and the other severities, or with `Log`: `'log.info' writes a free text: a service writes only the typed messages of its @LogMessages group.` Each message is then declared once, with its severity, its text and its values. | Declares the message in the group of the file, creating the group and its `part` when there is none, turns each value of the text into a named parameter, and calls it. Run `dart run fiber_services:build` after. |
 | `service_private_constants` | A public top-level variable of `lib/src/`, a constant or a preference, or one read from another file. A constant belongs to the service that reads it; what the app reads goes through the contract. | Makes it private and renames its uses in the file. |
@@ -164,8 +175,26 @@ The rules read as a service a class annotated with `@Service()` or a class that 
 | `service_reserved_names` | A member of a service or of its contract named `create`, which the builder refuses, or `override`, which hides `@override`. | None: rename the member. |
 | `service_start_order` | A service that needs a service of a larger `order`, which the builder refuses: the service it needs would not exist yet. A lazy dependency is followed to what it needs. | None: lower the `order` of the dependency, or raise its own. |
 | `initialize_functions` | An `@Initialize()` outside `lib/init.dart`, a function that is private, generic, takes a parameter, is a generator, or does not return `void` or `Future<void>`, and in `lib/init.dart` anything else than its imports, its `@Initialize()` functions and the private `final` preferences they read: `'lib/init.dart' holds a declaration that is neither an '@Initialize()' function nor one of their preferences.` The builder refuses the same. | Writes a private function that one `@Initialize()` function calls once in its place. |
+| `service_no_swallowed_catch` | A `catch` of a service that neither rethrows, throws nor logs: `This catch hides the failure: a service rethrows it, throws its own error, or logs it.` | None: rethrow, throw an error of the service, or write a typed log message. |
+| `service_async_needs_await` | A method of a service that is `async` but awaits nothing: `'toggle' is async but awaits nothing: async only wraps its result in another Future.` A contract declares a `Future` only when its implementation awaits something, so the method and its contract become synchronous, `void toggle(TaskId id)`. `init()`, `dispose()` and `start()` are left alone. | Removes `async` when the body returns the `Future` itself; making the contract synchronous is left to you. |
+| `service_override_single_guard` | An override with more than one guard, an `if` that returns or throws: the conditions go into one `can<Name>()` of the extension, so the override reads as its steps. | None: write the `can<Name>()` method and test it once. |
+| `service_single_database_open` | `ServicesTables.open()` called in more than one file of the package: one service opens the tables, and the others read it through its contract. | None: keep the open in one service. |
+| `service_no_empty_init` | An `init()` with an empty body, which does what `ServiceImpl` already does. | Removes it. |
+| `service_no_static_state` | A static field of a service other than a private `const`: the state of a service lives in its instance, which a test creates again. | None: make it an instance field, or a private `const`. |
+| `contract_no_stream_controller` | A member of a contract that gives a `StreamController` or another `Sink`, through which the app could push values into the service. | None: give an `Observable` or a `Stream`, and a method for what the app sends. |
+| `contract_observable_state` | A getter of a contract that gives a plain value, such as `Cost get openTotal`, which a screen reads once and never learns changed: a contract gives an `Observable`, a `Stream` or a `Future`. | None: give `Observable<Cost>`, kept up to date by the service. |
+| `service_getter_no_work` | A getter of a service that loops or works on a collection on each read, with `where`, `map`, `fold` or a method that does: a getter reads a field or an observable. | None: compute the value when it changes, in an observable. |
+| `service_mutable_state_observable` | A field of a service that changes after it is created, or a final `List`, `Set` or `Map` changed in place, which nobody can follow: it is an observable, such as `ObservableInt` or `ObservableList<Task>`. Dependencies, preferences, subscriptions, timers and resources are left alone. | None: change the type and its reads. |
+| `service_no_shadowing` | A local, a parameter or a closure parameter named like a member of the service, such as `(count) => count + 1` in a service with `count`: inside, the name reads the local, not the member. The parameter of a `set<Name>` method is left alone. | None: name it after what it holds, such as `current`, `nextCount` or `newCount`. |
+| `service_doc_sentence` | The doc of a member of a contract whose last sentence does not end with `.`, `!` or `?`, or `:` before a code block. | Adds the period. |
+| `service_class_shape` | A contract that is not an `abstract interface class`, a member of a contract with a body, or an implementation that is not a `final class`: `'ConfigService' is the contract of 'ConfigServiceImpl': declare it 'abstract interface class ConfigService', with no member body.` | Writes the modifiers. A body stays, for you to move into the implementation. |
+| `service_constructor` | A constructor of a service that receives no other service, such as `const ClockServiceImpl();`: `'ClockServiceImpl()' receives no service: a service without dependency declares no constructor.` | Deletes the constructor when it does nothing; move any work it does into `init()`. |
+| `preference_key` | The key of a preference that is not a string literal, not in snake_case (an `init.` prefix is allowed for `lib/init.dart`), or that another preference of the package has: `'autoSync' is not a preference key: write 'auto_sync' (snake_case, with an optional 'init.' prefix).` | Writes the key in snake_case, unless another preference has it. A key changed loses the value kept under the old one on each device. |
+| `job_annotation` | A class that extends `JobTask` without `@Job`, which the builder never registers, so `Jobs.enqueue` throws. | Writes `@Job('<the class in snake_case>')`, such as `@Job('upload_photo')`. |
+| `job_in_service_file` | A job declared in a file without service, such as `lib/src/jobs/upload_photo.dart`, or in a service file that does not enqueue it: `'UploadPhoto' is declared in a file without service: a job is declared at the end of the file of the service that enqueues it.` A job with `every:` runs on a schedule and stays in the file of the service whose work it does. | None: move it below the extension of the service that enqueues it. |
+{/* agents:rules:end */}
 
-A dependency is a private field that the constructor sets: one is positional, `const ClockServiceImpl(this._example)`, and from two on they are named, `{required this._tasks, required this._clock}`, as `named_parameters_from_two` asks. The dependencies come before the constructor, and the other fields, such as an observable the service keeps or a `late final` table, after it: `fields_first` leaves an implementation to `service_impl_member_order`. A `static const` of the implementation stays in it, with its other fields; only top-level `const` and `final` variables are constants of the file, and they are private. An enum of the service is public and stays in its file, which alone reads it.
+A dependency is a private field that the constructor sets: they are positional, `TaskServiceImpl(this._clock, this._sync)`, since the builder passes them in order: `named_parameters_from_two` leaves the constructor of a `@Service` class alone. The dependencies come before the constructor, and the other fields, such as an observable the service keeps or a `late final` table, after it: `fields_first` leaves an implementation to `service_impl_member_order`. A `static const` of the implementation stays in it, with its other fields; only top-level `const` and `final` variables are constants of the file, and they are private. An enum of the service is public and stays in its file, which alone reads it.
 
 A group of log messages that several services write lives in the file of one of them, the one whose tag it carries; the rules do not ask which. The app has the same rules for its providers, `log_messages_in_provider`, `log_messages_at_top` and `typed_log_messages_only` of [app_lints](/app/lints).
 
@@ -174,7 +203,7 @@ What the rules leave alone:
 - a contract of another package, or of a generated file such as a Pigeon interface: it cannot be moved, so its implementation stays where it is;
 - a contract that no service of the package implements, such as an interface the native code implements: it is not a service;
 - a stream alone in a contract, with no value next to it;
-- the jobs of `lib/src/`, the classes that extend `JobTask`, and its private declarations;
+- the private declarations of `lib/src/`; its jobs, the classes that extend `JobTask`, are checked by `job_annotation` and `job_in_service_file` only;
 - the generated files, `.g.dart`, `.freezed.dart` and every file of `lib/gen/`, and the files outside `lib/`, such as the tests and their fakes.
 
 ## Fixing a whole package

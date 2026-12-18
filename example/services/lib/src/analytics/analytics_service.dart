@@ -34,8 +34,6 @@ abstract interface class AnalyticsService {}
 
 @Service(isInternal: true)
 final class AnalyticsServiceImpl extends ServiceImpl implements AnalyticsService {
-  const AnalyticsServiceImpl();
-
   @override
   Future<void> init() => initializeAnalytika();
 }

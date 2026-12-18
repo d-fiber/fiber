@@ -81,20 +81,20 @@ abstract interface class TaskService {
   /// What the user plans to spend on the open tasks, kept between two launches.
   Observable<Cost> get budget;
 
-  /// What the open tasks cost, in the currency of [budget].
-  Cost get openTotal;
+  /// What the open tasks cost, in the currency of [budget]: `openTotal.value` now, `openTotal.stream` for each change.
+  Observable<Cost> get openTotal;
 
   /// The tasks changed after [since], or every task when [since] is null.
   List<Task> changedSince(DateTime? since);
 
   /// Adds an open task, and throws a [TaskTitleEmptyError] when [title] is blank.
-  Future<Task> add({required String title, required Cost cost});
+  Task add({required String title, required Cost cost});
 
   /// Marks the task [id] done, or open again when it is done.
-  Future<void> toggle(TaskId id);
+  void toggle(TaskId id);
 
   /// Removes the task [id]; an unknown id does nothing.
-  Future<void> remove(TaskId id);
+  void remove(TaskId id);
 
   /// Shows or hides the tasks already done, as [isDoneShown] reads.
   Future<void> setDoneShown(bool isShown);
@@ -107,6 +107,9 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   TaskServiceImpl(this._clock);
 
   final ObservableObject<List<Task>> _tasks = ObservableObject<List<Task>>(value: const <Task>[]);
+  final ObservableObject<Cost> _openTotal = ObservableObject<Cost>(
+    value: const Cost(minorUnits: 0, currencyCode: 'EUR'),
+  );
   late final ServicesTables _database;
 
   @override
@@ -119,16 +122,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   Observable<Cost> get budget => _budget.toObservable();
 
   @override
-  Cost get openTotal {
-    final currencyCode = readCurrencyCode();
-    var minorUnits = 0;
-    for (final task in readTasks()) {
-      if (!task.isDone && task.cost.currencyCode == currencyCode) {
-        minorUnits += task.cost.minorUnits;
-      }
-    }
-    return createCost(minorUnits: minorUnits, currencyCode: currencyCode);
-  }
+  Observable<Cost> get openTotal => _openTotal.toObservable();
 
   @override
   List<Task> changedSince(DateTime? since) {
@@ -137,7 +131,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   }
 
   @override
-  Future<Task> add({required String title, required Cost cost}) async {
+  Task add({required String title, required Cost cost}) {
     final trimmed = title.trim();
     if (trimmed.isEmpty) {
       throw TaskTitleEmptyError();
@@ -151,7 +145,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   }
 
   @override
-  Future<void> toggle(TaskId id) async {
+  void toggle(TaskId id) {
     final task = findRow(id);
     if (task == null) return;
     final now = readNow();
@@ -166,7 +160,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   }
 
   @override
-  Future<void> remove(TaskId id) async {
+  void remove(TaskId id) {
     if (deleteRow(id) == 0) return;
     reload();
     logRemoved(id);
@@ -186,6 +180,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   Future<void> dispose() async {
     closeDatabase();
     await closeTasks();
+    await closeOpenTotal();
   }
 }
 
@@ -193,6 +188,18 @@ extension on TaskServiceImpl {
   void reload() {
     final rows = _database.items.order(column: (o) => o.id).get();
     _tasks.value = List<Task>.unmodifiable(rows.map(taskOf).toList());
+    _openTotal.value = totalOf(_tasks.value);
+  }
+
+  Cost totalOf(List<Task> current) {
+    final currencyCode = _budget.value.currencyCode;
+    var minorUnits = 0;
+    for (final task in current) {
+      if (!task.isDone && task.cost.currencyCode == currencyCode) {
+        minorUnits += task.cost.minorUnits;
+      }
+    }
+    return Cost(minorUnits: minorUnits, currencyCode: currencyCode);
   }
 
   Task taskOf(TaskRow row) => Task(
@@ -203,13 +210,6 @@ extension on TaskServiceImpl {
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   );
-
-  String readCurrencyCode() => _budget.value.currencyCode;
-
-  List<Task> readTasks() => _tasks.value;
-
-  Cost createCost({required int minorUnits, required String currencyCode}) =>
-      Cost(minorUnits: minorUnits, currencyCode: currencyCode);
 
   List<TaskRow> readRows(DateTime? since) => since == null
       ? _database.items.order(column: (o) => o.id).get()
@@ -258,6 +258,8 @@ extension on TaskServiceImpl {
   void closeDatabase() => _database.close();
 
   Future<void> closeTasks() => _tasks.close();
+
+  Future<void> closeOpenTotal() => _openTotal.close();
 }
 
 Object? _costToJson(Cost cost) => <String, Object>{_minorUnitsKey: cost.minorUnits, _currencyKey: cost.currencyCode};
