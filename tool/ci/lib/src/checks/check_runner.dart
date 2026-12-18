@@ -30,6 +30,7 @@
 import 'dart:io';
 
 import 'package:caleb_ci/src/checks/analyzer_plugins_check.dart';
+import 'package:caleb_ci/src/checks/app_folder_cycles_check.dart';
 import 'package:caleb_ci/src/checks/app_sources_check.dart';
 import 'package:caleb_ci/src/checks/comments/comment_check.dart';
 import 'package:caleb_ci/src/checks/docs_check.dart';
@@ -85,6 +86,10 @@ enum RepositoryRule {
   /// deep, and no runtime family imports `tooling`.
   appSources,
 
+  /// No folder of `fiber/app/lib/src` reaches itself again through its
+  /// imports.
+  appFolderCycles,
+
   /// `fiber/services/lib/src` holds only its family folders, at most three
   /// levels deep, and no runtime family imports `tooling`.
   servicesSources,
@@ -106,6 +111,7 @@ enum RepositoryRule {
     RepositoryRule.sharedPackages => SharedPackagesCheck(Workspace.load(repository: repository)),
     RepositoryRule.analyzerPlugins => AnalyzerPluginsCheck(Workspace.load(repository: repository)),
     RepositoryRule.appSources => const AppSourcesCheck(),
+    RepositoryRule.appFolderCycles => const AppFolderCyclesCheck(),
     RepositoryRule.servicesSources => const ServicesSourcesCheck(),
     RepositoryRule.docs => const DocsCheck(),
   };

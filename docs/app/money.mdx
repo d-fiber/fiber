@@ -376,9 +376,9 @@ their files are:
 
 ```
 lib/src/values/money/
-  amounts/        Money, and the text toString and the errors write an amount with
+  amounts/        Money, the text toString and the errors write an amount with, the sealed
+                  MoneyError and its cases, and the amount of a division by zero
   currency/       the generated Currency enum, and the region and language it reads
-  errors/         the sealed MoneyError and its cases, and the amount of a division by zero
 ```
 
 The generator that writes `currency.g.dart` lives in `lib/src/tooling/money/`;
