@@ -98,7 +98,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   }
 
   @override
-  Future<void> setMeteredSyncAllowed(bool isAllowed) => saveMeteredSyncAllowed(isAllowed);
+  Future<void> setMeteredSyncAllowed(bool isAllowed) => saveIsMeteredSyncAllowed(isAllowed);
 
   @override
   void init() => listenToNetwork();
@@ -122,7 +122,7 @@ extension on SyncServiceImpl {
     _isSyncing.value = false;
   }
 
-  Future<void> saveMeteredSyncAllowed(bool isAllowed) => _isMeteredSyncAllowed.set(isAllowed);
+  Future<bool> saveIsMeteredSyncAllowed(bool isAllowed) => _isMeteredSyncAllowed.set(isAllowed);
 
   void listenToNetwork() => _networkSub = daemon.network.stream.listen((network) {
     if (network?.isOnline ?? false) unawaited(sync());
@@ -313,7 +313,7 @@ The class only turns its contract into `@override` members. Its members come in 
 3. **The other fields**: the observables the service keeps, such as `_isSyncing`, and the `late final` values its `init()` sets (`service_mutable_state_observable`, `late_field_set_in_init`).
 4. **The members of the contract**, in the order of the contract. A getter returns the read-only view of its observable or preference, `_isSyncing.observable()`, and does no work (`read_only_observable_from_service`, `service_getter_no_work`).
 5. **`init()`**, when the service has something to start: `void init() => listenToNetwork();` when nothing is awaited, `Future<void> init() async { ... }` when something is (`service_hook_signature`, `service_no_empty_init`). There is no `dispose()`: a service lives as long as the app.
-6. **The subscriptions and timers**, last: `StreamSubscription<T>? _<what>Sub` and `Timer? _<what>Timer`, private and nullable (`service_stream_subscription_field`, `service_timer_field`).
+6. **The timers, then the subscriptions**, last: `Timer? _<what>Timer` and `StreamSubscription<T>? _<what>Sub`, private and nullable (`service_timer_field`, `service_stream_subscription_field`).
 
 Each override only calls the methods of the extension, with its parameters, its local variables, `if`, `return`, `throw` and literals, and holds at most one guard (`service_overrides_call_extension`, `service_override_single_guard`). It then reads as the steps of the service. A service never reads `Services`: it asks for what it needs in its constructor (`service_no_services_facade`).
 
@@ -326,7 +326,7 @@ A helper of one statement is named after that statement, as the fixes name the h
 | The statement | The helper |
 | --- | --- |
 | `_tasks.add(...)`: a method of a field or of a dependency | the method, then the field: `addTasks` |
-| `_isAllowed.set(v)`, `_isAllowed.update(...)`: a preference written | `save` and the preference without `_is`: `saveAllowed` |
+| `_isAllowed.set(v)`, `_isAllowed.update(...)`: a preference written | `save` and the preference without `_`: `saveIsAllowed` |
 | `_x.value = v`, `_x = v` | `setX` |
 | `_x.value` or `_x` read | `readX` |
 | `_x++`, `_x--` | `incrementX`, `decrementX` |
@@ -334,7 +334,7 @@ A helper of one statement is named after that statement, as the fixes name the h
 | `log.<group>.<message>(...)` | `log` and the message: `logAdded` |
 | `Jobs.enqueue(task: SyncTasks())` | `enqueueSyncTasks` |
 | `DateTime.now().toUtc()` | `toUtcNow` |
-| `_xTimer?.cancel()` | `cancelXTimer` |
+| `_xTimer?.cancel()`, then `_xTimer = null` | `cancelXTimer` |
 
 A helper of several statements, such as the guard `canSync()` or `sendChangedTasks()`, is named after what it does.
 

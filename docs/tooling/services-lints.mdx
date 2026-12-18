@@ -52,7 +52,7 @@ extension on ClockServiceImpl {
 
 Both live in one file, named after the contract. The file declares, from the top, its constants, its preferences, its group of log messages, the contract, the implementation, the unnamed extension that holds the helpers of the implementation, then its jobs. [The shape of a service](/services/shape) gives that file complete, with the rule behind each block.
 
-The implementation declares, from the top, the fields its constructor sets, its constructor, its other fields, the members of its contract in the order the contract declares them, `init()`, then its subscriptions and timers. It only turns its contract into `@override` members: its helpers live in one unnamed extension right below it, which is seen only in its file, reads the private fields of the class, and names its members without `_`. A service has no `dispose()`: it lives as long as the app.
+The implementation declares, from the top, the fields its constructor sets, its constructor, its other fields, the members of its contract in the order the contract declares them, `init()`, then its timers and its subscriptions. It only turns its contract into `@override` members: its helpers live in one unnamed extension right below it, which is seen only in its file, reads the private fields of the class, and names its members without `_`. A service has no `dispose()`: it lives as long as the app.
 
 A preference stays at the top of the file of the service that reads it. Everything else the services exchange, the models, enums, ids, errors, events and tables, lives in `lib/models/`, in the folders of the features, and the library of the package exports what the app reads:
 

@@ -48,7 +48,7 @@ final class LaunchCounterServiceImpl extends ServiceImpl implements LaunchCounte
 }
 
 extension on LaunchCounterServiceImpl {
-  Future<void> saveLaunches() => _launches.update((count) => count + 1);
+  Future<bool> saveLaunches() => _launches.update((count) => count + 1);
 
   void logLaunched() => log.launchCounter.launched(count: _launches.value);
 }
