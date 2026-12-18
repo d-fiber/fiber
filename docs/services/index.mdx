@@ -53,11 +53,11 @@ import 'package:services/gen/services.g.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();
-  await runApp(FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
+  await runApp(AppRoot(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
 }
 ```
 
-`FiberApp` is the root of your app, described in [fiber_app](/app), with its `router()`, its strings `S` and its `Theme`. See the [example services package](https://github.com/d-fiber/fiber/tree/main/example/services/lib) and the [example app](https://github.com/d-fiber/fiber/blob/main/example/app/lib/main.dart) for a complete project, and the [plugin example](https://github.com/d-fiber/fiber_services/blob/main/example/lib/main.dart) for the device, the jobs and the preferences on their own.
+`AppRoot` is the root of your app, described in [fiber_app](/app), with its `router()`, its strings `S` and its `Theme`. See the [example services package](https://github.com/d-fiber/fiber/tree/main/example/services/lib) and the [example app](https://github.com/d-fiber/fiber/blob/main/example/app/lib/main.dart) for a complete project, and the [plugin example](https://github.com/d-fiber/fiber_services/blob/main/example/lib/main.dart) for the device, the jobs and the preferences on their own.
 
 ## Setup
 
@@ -87,7 +87,7 @@ hooks:
 
 ```yaml
 dependencies:
-  fiber_app: ^1.0.0
+  fiber_app: ^2.0.0
   flutter:
     sdk: flutter
   services:
@@ -295,7 +295,7 @@ final bed = await tester.runAsync(
     dispose: () async => tester.runAsync(FiberServices.dispose),
   ),
 );
-await tester.pumpFiberApp(buildApp());
+await tester.pumpAppRoot(buildApp());
 ```
 
 To replace a service with a fake, register it under the type of its getter:

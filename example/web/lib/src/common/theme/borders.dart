@@ -5,7 +5,7 @@
 
 import 'package:fiber_app/theme/web.dart';
 
-final class Borders extends FiberBorders {
+final class Borders extends BaseBorders {
   const Borders();
 
   double get thin => 1;

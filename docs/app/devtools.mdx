@@ -30,7 +30,7 @@ It follows an app on any platform that `flutter run` reaches in debug mode, and 
    Future<void> main() async {
      await FiberServices.initialize();
      ProviderDebug.enable();
-     await runApp(FiberApp(router: router(), title: () => S.common.tasks));
+     await runApp(AppRoot(router: router(), title: () => S.common.tasks));
    }
    ```
 

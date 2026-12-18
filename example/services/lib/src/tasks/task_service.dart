@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
+
 import '../../gen/database/tables.g.dart';
 import '../../models/tasks/cost.dart';
 import '../../models/tasks/task.dart';

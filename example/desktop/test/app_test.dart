@@ -33,7 +33,7 @@ import 'package:desktop_app/src/common/theme/theme.dart';
 import 'package:desktop_app/src/features/tasks/tasks/widgets/total_tile.dart';
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
-import 'package:fiber_app/theme/desktop.dart' show FiberIcons;
+import 'package:fiber_app/theme/desktop.dart' show FamilyIcons;
 import 'package:material_ui/material_ui.dart' show Brightness, Locale, Switch, TextInputAction, Title;
 import 'package:services/services.dart';
 import 'package:services/testing.dart' show Analytika, Log, ScreenArrival, TapInteraction;
@@ -42,7 +42,7 @@ import 'support/app_harness.dart';
 import 'support/fake_sync_service.dart';
 import 'support/fake_task_service.dart';
 
-Finder _markOf(FamilyIcon icon) => find.byWidgetPredicate((widget) => widget is FiberIcon && widget.icon == icon);
+Finder _markOf(FamilyIcon icon) => find.byWidgetPredicate((widget) => widget is RawIcon && widget.icon == icon);
 
 void main() {
   testWidgets('the app opens on an empty list with its services ready', (tester) async {
@@ -89,7 +89,7 @@ void main() {
     expect(Theme.colors.isDark, isTrue);
     expect(Theme.colors.action.primary, const Color(0xFFFA062B));
     expect(Theme.colors.feedback.warning, const Color(0xFFFD7F2B));
-    final total = tester.widget<FiberText>(find.widgetWithText(FiberText, '${S.tasks.openTotal}: €0.00'));
+    final total = tester.widget<RawText>(find.widgetWithText(RawText, '${S.tasks.openTotal}: €0.00'));
     expect(total.color, Theme.colors.action.primary);
   });
 
@@ -108,12 +108,12 @@ void main() {
 
   testWidgets('a task over the budget flips the mark of the total to a warning', (tester) async {
     await startApp(tester);
-    expect(_markOf(FiberIcons.checkmarkCircle), findsOneWidget);
+    expect(_markOf(FamilyIcons.checkmarkCircle), findsOneWidget);
 
     await addTaskThroughForm(tester: tester, title: 'Buy a bike', cost: '60');
 
-    expect(_markOf(FiberIcons.exclamationmarkCircle), findsOneWidget);
-    expect(_markOf(FiberIcons.checkmarkCircle), findsNothing);
+    expect(_markOf(FamilyIcons.exclamationmarkCircle), findsOneWidget);
+    expect(_markOf(FamilyIcons.checkmarkCircle), findsNothing);
     expect(tester.hasRunningAnimations, isFalse);
   });
 
@@ -220,7 +220,7 @@ void main() {
     await startApp(tester);
     reportNetwork(wifi);
     await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
-    await tester.tap(find.byTooltip(S.common.settings));
+    await tester.tap(find.bySemanticsLabel(S.common.settings));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(S.settings.syncNow));
@@ -235,7 +235,7 @@ void main() {
   testWidgets('an offline sync from the settings asks to try again later', (tester) async {
     await startApp(tester);
     reportNetwork(offline);
-    await tester.tap(find.byTooltip(S.common.settings));
+    await tester.tap(find.bySemanticsLabel(S.common.settings));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(S.settings.syncNow));
@@ -274,7 +274,7 @@ void main() {
     Services.register<SyncService>(service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)));
     addTearDown(Services.dispose);
 
-    await tester.pumpFiberApp(buildApp());
+    await tester.pumpAppRoot(buildApp());
     await tester.pumpAndSettle();
 
     expect(FiberServices.isInitialized.value, isFalse);

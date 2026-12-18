@@ -6,7 +6,7 @@
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Layout extends FiberLayout {
+final class Layout extends BaseLayout {
   const Layout();
 
   EdgeInsets get page => const EdgeInsets.all(16);

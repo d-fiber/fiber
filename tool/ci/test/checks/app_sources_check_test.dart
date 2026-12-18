@@ -43,7 +43,7 @@ void main() {
 
   final layout = <String, String>{
     '$src/run_app.dart': "import 'package:fiber_app/src/app/fiber_app.dart';\n",
-    '$src/app/fiber_app.dart': 'final class FiberApp {}\n',
+    '$src/app/fiber_app.dart': 'final class AppRoot {}\n',
     '$src/values/format/cldr/by_style.dart': 'final class ByStyle {}\n',
     '$src/tooling/format/writing/locales_file.dart':
         "import 'package:fiber_app/src/values/format/cldr/by_style.dart';\n",

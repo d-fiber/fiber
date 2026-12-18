@@ -46,8 +46,8 @@ import 'package:services/testing.dart'
         Log,
         NetworkKind;
 
-FiberApp buildApp() {
-  return FiberApp(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
+AppRoot buildApp() {
+  return AppRoot(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
 }
 
 Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
@@ -57,7 +57,7 @@ Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
       dispose: () async => tester.runAsync(FiberServices.dispose),
     ),
   );
-  await tester.pumpFiberApp(buildApp());
+  await tester.pumpAppRoot(buildApp());
   await tester.pumpAndSettle();
   return bed!;
 }

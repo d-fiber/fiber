@@ -6,7 +6,7 @@
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/theme/web.dart';
 
-final class Easings extends FiberEasings {
+final class Easings extends BaseEasings {
   const Easings();
 
   Curve get standard => const Cubic(0.25, 0.1, 0.25, 1);

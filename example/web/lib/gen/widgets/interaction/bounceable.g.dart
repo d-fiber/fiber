@@ -6,25 +6,25 @@
 
 import 'package:fiber_app/fiber_app.dart'
     show
-        FiberAccessibilityFacet,
-        FiberActivationFacet,
-        FiberBackgroundFacet,
-        FiberBorderFacet,
-        FiberBounceable,
-        FiberEffectsFacet,
-        FiberFeedbackFacet,
-        FiberFocusRingFacet,
-        FiberForegroundFacet,
-        FiberKeyboardFacet,
-        FiberLayoutFacet,
-        FiberMotionFacet,
-        FiberPointerFacet,
-        FiberShadowFacet,
-        FiberShapeFacet,
-        FiberSizingFacet,
-        FiberSpacingFacet,
-        FiberSurfaceStyle,
-        FiberTypographyFacet;
+        AccessibilityFacet,
+        ActivationFacet,
+        BackgroundFacet,
+        BorderFacet,
+        EffectsFacet,
+        FeedbackFacet,
+        FocusRingFacet,
+        ForegroundFacet,
+        KeyboardFacet,
+        LayoutFacet,
+        MotionFacet,
+        PointerFacet,
+        RawBounceable,
+        ShadowFacet,
+        ShapeFacet,
+        SizingFacet,
+        SpacingFacet,
+        SurfaceStyle,
+        TypographyFacet;
 import 'package:flutter/widgets.dart' show BuildContext, StatelessWidget, VoidCallback, Widget;
 
 import 'package:web_app/src/common/theme/theme.dart' show Theme;
@@ -63,57 +63,57 @@ final class Bounceable extends StatelessWidget {
   final bool isEnabled;
 
   /// Changes the sizing of the style of the theme on this screen, merged over it.
-  final FiberSizingFacet? sizing;
+  final SizingFacet? sizing;
 
   /// Changes the spacing of the style of the theme on this screen, merged over it.
-  final FiberSpacingFacet? spacing;
+  final SpacingFacet? spacing;
 
   /// Changes the layout of the style of the theme on this screen, merged over it.
-  final FiberLayoutFacet? layout;
+  final LayoutFacet? layout;
 
   /// Changes the shape of the style of the theme on this screen, merged over it.
-  final FiberShapeFacet? shape;
+  final ShapeFacet? shape;
 
   /// Changes the background of the style of the theme on this screen, merged over it.
-  final FiberBackgroundFacet? background;
+  final BackgroundFacet? background;
 
   /// Changes the border of the style of the theme on this screen, merged over it.
-  final FiberBorderFacet? border;
+  final BorderFacet? border;
 
   /// Changes the focusRing of the style of the theme on this screen, merged over it.
-  final FiberFocusRingFacet? focusRing;
+  final FocusRingFacet? focusRing;
 
   /// Changes the shadow of the style of the theme on this screen, merged over it.
-  final FiberShadowFacet? shadow;
+  final ShadowFacet? shadow;
 
   /// Changes the foreground of the style of the theme on this screen, merged over it.
-  final FiberForegroundFacet? foreground;
+  final ForegroundFacet? foreground;
 
   /// Changes the typography of the style of the theme on this screen, merged over it.
-  final FiberTypographyFacet? typography;
+  final TypographyFacet? typography;
 
   /// Changes the effects of the style of the theme on this screen, merged over it.
-  final FiberEffectsFacet? effects;
+  final EffectsFacet? effects;
 
   /// Changes the feedback of the style of the theme on this screen, merged over it.
-  final FiberFeedbackFacet? feedback;
+  final FeedbackFacet? feedback;
 
   /// Changes the motion of the style of the theme on this screen, merged over it.
-  final FiberMotionFacet? motion;
+  final MotionFacet? motion;
 
   /// Changes the pointer of the style of the theme on this screen, merged over it.
-  final FiberPointerFacet? pointer;
+  final PointerFacet? pointer;
 
   /// Changes the keyboard of the style of the theme on this screen, merged over it.
-  final FiberKeyboardFacet? keyboard;
+  final KeyboardFacet? keyboard;
 
   /// Changes the activation of the style of the theme on this screen, merged over it.
-  final FiberActivationFacet? activation;
+  final ActivationFacet? activation;
 
   /// Changes the accessibility of the style of the theme on this screen, merged over it.
-  final FiberAccessibilityFacet? accessibility;
+  final AccessibilityFacet? accessibility;
 
-  final FiberSurfaceStyle Function() _style;
+  final SurfaceStyle Function() _style;
 
   /// A child that bounces in the surface `bounceable` of the theme.
   const Bounceable({
@@ -145,9 +145,9 @@ final class Bounceable extends StatelessWidget {
   }) : _style = _styleBounceable;
 
   @override
-  Widget build(BuildContext context) => FiberBounceable(
+  Widget build(BuildContext context) => RawBounceable(
     style: _style().merge(
-      FiberSurfaceStyle(
+      SurfaceStyle(
         sizing: sizing,
         spacing: spacing,
         layout: layout,
@@ -177,4 +177,4 @@ final class Bounceable extends StatelessWidget {
   );
 }
 
-FiberSurfaceStyle _styleBounceable() => Theme.surfaces.bounceable;
+SurfaceStyle _styleBounceable() => Theme.surfaces.bounceable;

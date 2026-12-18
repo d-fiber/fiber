@@ -4,9 +4,9 @@
 
 // ignore_for_file: type=lint
 
-import 'package:fiber_app/fiber_app.dart' show FiberReadMore, FiberText;
+import 'package:fiber_app/fiber_app.dart' show RawText, ReadMore, TextStyle;
 import 'package:flutter/widgets.dart'
-    show BuildContext, Color, StatelessWidget, TextAlign, TextDecoration, TextOverflow, TextStyle, Widget;
+    show BuildContext, Color, StatelessWidget, TextAlign, TextDecoration, TextOverflow, Widget;
 
 import 'package:app/src/common/theme/theme.dart' show Theme;
 
@@ -42,7 +42,7 @@ final class Text extends StatelessWidget {
   final int? maxLength;
 
   /// How a long text opens on a tap, instead of being cut.
-  final FiberReadMore? readMore;
+  final ReadMore? readMore;
 
   /// The color of the button of [readMore]. Takes `Theme.colors.action.link` when null.
   final Color? readMoreColor;
@@ -230,7 +230,7 @@ final class Text extends StatelessWidget {
   }) : _style = _fontCaption2;
 
   @override
-  Widget build(BuildContext context) => FiberText(
+  Widget build(BuildContext context) => RawText(
     data,
     style: _style(),
     color: color ?? Theme.colors.text.primary,

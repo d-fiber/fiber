@@ -119,7 +119,7 @@ The services keep `lib/src/` for their services alone: the models they exchange,
 
 With one family, you get `services/` and the folder of that app alone.
 
-The CSV holds one row, `common;name`, which `main.dart` gives `FiberApp` as the title of the app and the home screen shows in its bar. Its text is the project name in words, `My app` for `my_app`, in English and in French:
+The CSV holds one row, `common;name`, which `main.dart` gives `AppRoot` as the title of the app and the home screen shows in its bar. Its text is the project name in words, `My app` for `my_app`, in English and in French:
 
 ```
 group;id;en;fr
@@ -262,13 +262,13 @@ fiber feature add tasks/add_task --app desktop
 
 ```sh
 $ fiber version
-fiber_cli 1.1.0
+fiber_cli 2.0.0
 Dart 3.13.7
-fiber_app: hosted ^1.0.0
+fiber_app: hosted ^2.0.0
 fiber_services: hosted ^1.0.0
 
 $ fiber upgrade                   # the newest release
-$ fiber upgrade --ref fiber_cli-v1.1.0
+$ fiber upgrade --ref fiber_cli-v2.0.0
 ```
 
 `fiber --version` prints the version alone. A new project takes `fiber_app` and `fiber_services` from pub.dev, at the versions of `FiberPackage.version` in the `fiber` that creates it. To move a project to newer versions, raise the constraints of the pubspecs or run `flutter pub upgrade` in each package, then `fiber build --all`. A package taken from its repository by git, such as while working on it, is a warning of `fiber doctor` and `fiber version`. Until you do, the commands keep running the version the project pins.

@@ -6,7 +6,7 @@
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/theme/web.dart';
 
-final class Fonts extends FiberFonts {
+final class Fonts extends BaseFonts {
   const Fonts();
 
   @override
