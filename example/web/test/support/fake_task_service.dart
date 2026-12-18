@@ -50,16 +50,20 @@ final class FakeTaskService implements TaskService {
   Observable<Cost> get budget => storedBudget.toObservable();
 
   @override
-  Cost get openTotal => Cost(
-    minorUnits: storedTasks.value.where((task) => !task.isDone).fold(0, (total, task) => total + task.cost.minorUnits),
-    currencyCode: storedBudget.value.currencyCode,
-  );
+  Observable<Cost> get openTotal => ObservableObject<Cost>(
+    value: Cost(
+      minorUnits: storedTasks.value
+          .where((task) => !task.isDone)
+          .fold(0, (total, task) => total + task.cost.minorUnits),
+      currencyCode: storedBudget.value.currencyCode,
+    ),
+  ).toObservable();
 
   @override
   List<Task> changedSince(DateTime? since) => storedTasks.value;
 
   @override
-  Future<Task> add({required String title, required Cost cost}) async {
+  Task add({required String title, required Cost cost}) {
     addedTitles.add(title);
     final task = taskNamed(title: title, id: storedTasks.value.length + 1, cost: cost);
     storedTasks.value = <Task>[...storedTasks.value, task];
@@ -67,13 +71,13 @@ final class FakeTaskService implements TaskService {
   }
 
   @override
-  Future<void> toggle(TaskId id) async => storedTasks.value = <Task>[
+  void toggle(TaskId id) => storedTasks.value = <Task>[
     for (final task in storedTasks.value)
       if (task.id == id) taskNamed(title: task.title, id: id.value, cost: task.cost, isDone: !task.isDone) else task,
   ];
 
   @override
-  Future<void> remove(TaskId id) async => storedTasks.value = <Task>[
+  void remove(TaskId id) => storedTasks.value = <Task>[
     for (final task in storedTasks.value)
       if (task.id != id) task,
   ];

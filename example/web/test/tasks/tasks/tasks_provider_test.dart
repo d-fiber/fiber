@@ -57,7 +57,7 @@ void main() {
     'a new task in the service notifies once with the new total',
     build: () => withFakes(tasks: service, build: TasksProvider.new),
     act: (_) async {
-      await service.add(
+      service.add(
         title: 'Buy flowers',
         cost: const Cost(minorUnits: 1200, currencyCode: 'EUR'),
       );

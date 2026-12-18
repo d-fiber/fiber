@@ -37,7 +37,7 @@ import '../support/services_bed.dart';
 void main() => test('the analytics record from the start of the services', () async {
   await startServices();
 
-  await Services.tasks.task.add(title: 'Buy bread', cost: bread);
+  Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
   expect(Analytika.isInitialized.value, isTrue);
   expect(trackedEvents(), <AnalytikaEventName>[TaskAdded.eventName]);

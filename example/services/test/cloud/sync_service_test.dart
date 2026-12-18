@@ -90,8 +90,8 @@ void main() {
   test('an online sync sends the changed tasks and keeps its time', () async {
     await startServices();
     reportNetwork(wifi);
-    await Services.tasks.task.add(title: 'Buy bread', cost: bread);
-    await Services.tasks.task.add(title: 'Buy flowers', cost: flowers);
+    Services.tasks.task.add(title: 'Buy bread', cost: bread);
+    Services.tasks.task.add(title: 'Buy flowers', cost: flowers);
 
     final result = await Services.cloud.sync.sync();
 
@@ -106,7 +106,7 @@ void main() {
   test('a second sync sends only what changed after the first', () async {
     await startServices();
     reportNetwork(wifi);
-    await Services.tasks.task.add(title: 'Buy bread', cost: bread);
+    Services.tasks.task.add(title: 'Buy bread', cost: bread);
     await Services.cloud.sync.sync();
 
     final result = await Services.cloud.sync.sync();
