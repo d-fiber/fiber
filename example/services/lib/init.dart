@@ -26,19 +26,8 @@
 // Unauthorized copying or reproduction of this script, in whole or in part,
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
-
 import 'package:fiber_services/fiber_services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:services/models/tasks/task_added.dart';
-import 'package:services/services.dart';
 
-import '../support/services_bed.dart';
-
-void main() => test('the analytics record from the start of the services', () async {
-  await startServices();
-
-  Services.tasks.task.add(title: 'Buy bread', cost: bread);
-
-  expect(Analytika.isInitialized.value, isTrue);
-  expect(trackedEvents(), <AnalytikaEventName>[TaskAdded.eventName]);
-});
+/// Starts the analytics before the services, so every launch, session and screen is recorded on the device.
+@Initialize()
+Future<void> initializeAnalytika() => Analytika.initialize();

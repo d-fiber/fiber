@@ -28,16 +28,17 @@
 // in legal action.
 
 import 'package:fiber_services/fiber_services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:services/models/tasks/task_added.dart';
+import 'package:services/services.dart';
 
-/// Starts the analytics with the services, so every launch, session and screen is recorded on the device.
-abstract interface class AnalyticsService {}
+import 'support/services_bed.dart';
 
-@Service(isInternal: true)
-final class AnalyticsServiceImpl extends ServiceImpl implements AnalyticsService {
-  @override
-  Future<void> init() => initializeAnalytika();
-}
+void main() => test('the analytics record from the start of the services', () async {
+  await startServices();
 
-extension on AnalyticsServiceImpl {
-  Future<void> initializeAnalytika() => Analytika.initialize();
-}
+  Services.tasks.task.add(title: 'Buy bread', cost: bread);
+
+  expect(Analytika.isInitialized.value, isTrue);
+  expect(trackedEvents(), <AnalytikaEventName>[TaskAdded.eventName]);
+});
