@@ -53,15 +53,14 @@ final class TaskList extends StatelessWidget {
       );
     }
     return ListView(
-      children: [
-        for (final task in tasks)
-          TaskTile(
-            key: ValueKey<TaskId>(task.id),
-            task: task,
-            onToggle: () => onToggle(task),
-            onRemove: () => onRemove(task),
-          ),
-      ],
+      children: tasks.map((task) {
+        return TaskTile(
+          key: ValueKey<TaskId>(task.id),
+          task: task,
+          onToggle: () => onToggle(task),
+          onRemove: () => onRemove(task),
+        );
+      }).toList(),
     );
   }
 }

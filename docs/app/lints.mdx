@@ -306,7 +306,7 @@ The values of the theme no file reads are not a rule: `fiber theme unused` lists
 
 #### theme_file_classes
 
-Each file holds the class of its part and nothing else, so a value is always found where its name says: `colors.dart` holds `Colors extends BaseColors` and its groups of colors, `fonts.dart` holds `Fonts extends BaseFonts`, `sizes.dart` holds `Sizes extends BaseSizes` and its groups of sizes, and so on for `spacing.dart`, `radii.dart`, `borders.dart`, `shadows.dart`, `opacities.dart`, `durations.dart`, `easings.dart`, `interaction.dart`, `layout.dart` (`Layout extends BaseLayout`), `transitions.dart` (`Transitions extends BaseTransitions`) and `theme.dart`, with `surfaces.dart` (`Surfaces extends BaseSurfaces`) and `springs.dart` (`Springs extends BaseSprings`) when the app has them. An enum, a mixin, an extension, a function, a variable, a second class, the class of another part, a `part` and an `export` are reported, each by name; so is any other Dart file of the folder or of a folder inside it:
+Each file holds the class of its part and nothing else, so a value is always found where its name says: `colors.dart` holds `Colors extends BaseColors` and its groups of colors, `fonts.dart` holds `Fonts extends BaseFonts`, `sizes.dart` holds `Sizes extends BaseSizes` and its groups of sizes, and so on for `spacing.dart`, `radii.dart`, `borders.dart`, `shadows.dart`, `opacities.dart`, `durations.dart`, `easings.dart`, `interaction.dart`, `layout.dart` (`Layout extends BaseLayout`), `transitions.dart` (`Transitions extends BaseTransitions`) and `theme.dart`, with `surfaces.dart` (`Surfaces extends BaseSurfaces`), `buttons.dart` (`Buttons extends BaseButtons`) and `springs.dart` (`Springs extends BaseSprings`) when the app has them. An enum, a mixin, an extension, a function, a variable, a second class, the class of another part, a `part` and an `export` are reported, each by name; so is any other Dart file of the folder or of a folder inside it:
 
 ```dart
 // spacing.dart: reported
@@ -674,7 +674,7 @@ These were rules once. A rule runs again only on the file that changed, so a wid
 
 ### Providers
 
-A provider and its state live in one file named after them. Twenty-three rules check it:
+A provider and its state live in one file named after them. Twenty-four rules check it:
 
 | Rule | What it reports |
 | --- | --- |
@@ -684,6 +684,7 @@ A provider and its state live in one file named after them. Twenty-three rules c
 | `state_types_in_provider_file` | An enum or a class of the app that a state uses, declared in its own file or below the state. It goes in the file of the provider, above the state, such as `AddTaskError` above `AddTaskState`. |
 | `log_messages_in_provider` | A group of log messages, a class annotated with `@LogMessages`, declared in a file that declares no provider: a view, a widget, a state in its own file, a helper. A view calls its provider, which decides what is worth a log entry, so the messages are declared where they are written, in the file of the provider, above its state. The message names the provider file of the folder, such as `tasks_provider.dart`. |
 | `log_messages_at_top` | A group of log messages in the file of a provider declared below the state or the provider, or a second group. A provider has one group, above its state, like `SettingsLogs` above `SettingsState`; the types it uses, such as an enum given as a reason, may come before it, and a provider whose state is declared elsewhere keeps it above the provider. The quick fix moves a group declared too low above the state; the messages of a second group go into the first one by hand. |
+| `typed_log_messages_only` | A log written as a free text in `lib/`, through `Log.info` and the other severities or a `LogWriter`: an app writes only the typed messages of the `@LogMessages` group of a provider. Inside a provider or its extension, the quick fix declares the message in the group of the file, creating the group and its `part` when there is none, and calls it through `log.<group>`. |
 | `unused_provider_member` | A private member of the provider, its state or their extensions, or a member of the extension without a name, that the file of the provider never reads again: remove it. A public member is what the view reads; one no view reads is listed by `fiber code unused` (see [Unused code](#unused-code)). |
 | `provider_parameter_name` | A parameter that holds a provider named other than `provider`, such as `(vm) => vm.state.count`. Every screen reads `provider.state...` and `provider.save(...)`. |
 | `simple_provider_state` | A state that holds more than its variables: a method or a getter, a value given to the constructor that is not `final` although nothing changes it, a value written in place that is `final`. A controller of Flutter created with the state stays `final`. A `List`, a `Set` or a `Map` that the provider changes in place stays `final`. |
@@ -792,7 +793,7 @@ final class CounterView extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             actions: [
-              IconButton(onPressed: provider.reset, icon: const Icon.arrowClockwise()),
+              IconButton.plain(icon: const Icon.arrowClockwise(), tooltip: 'Reset', onTap: provider.reset),
             ],
           ),
           body: ProviderBuilder<CounterProvider>(
@@ -816,9 +817,10 @@ final class IncrementButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FloatingActionButton(
-      onPressed: onPressed,
-      child: const Icon.add(),
+    return IconButton.filled(
+      icon: const Icon.add(),
+      tooltip: 'Add one',
+      onTap: onPressed,
     );
   }
 }

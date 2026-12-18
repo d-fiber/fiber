@@ -146,9 +146,10 @@ final class CounterView extends StatelessWidget {
             builder: (p) => Text.body1('${p.state.value}'),
           ),
         ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: provider.increment,
-          child: const Icon.add(),
+        floatingActionButton: IconButton.filled(
+          icon: const Icon.add(),
+          tooltip: 'Add one',
+          onTap: provider.increment,
         ),
       ),
     );
@@ -161,7 +162,7 @@ runs its `select`, sees that the value changed, and rebuilds the `Text`.
 The `Scaffold`, the app bar and the button are not touched.
 
 The `provider` given to the builder is the view model itself. Use it for
-callbacks (`onPressed: provider.increment`). Do not use it to show state
+callbacks (`onTap: provider.increment`). Do not use it to show state
 directly in the builder: the builder never runs again, so the value would
 stay as it was on the first frame. State goes through a `ProviderBuilder`.
 
@@ -674,7 +675,7 @@ testWidgets('a tap on plus rebuilds the count only', (tester) async {
 
   await expectRebuilds(
     tester: tester,
-    action: () => tester.tap(find.byType(FloatingActionButton)),
+    action: () => tester.tap(find.byWidgetPredicate((widget) => widget is IconButton && widget.tooltip == 'Add one')),
     exactly: {'count': 1, 'seconds': 0},
     others: 0,
   );
@@ -703,11 +704,11 @@ testWidgets('a session on the counter makes no useless notify', (
 ) async {
   await tester.pumpWidget(const MaterialApp(home: CounterView()));
 
-  await tester.tap(find.byType(FloatingActionButton));
+  await tester.tap(find.byWidgetPredicate((widget) => widget is IconButton && widget.tooltip == 'Add one'));
   await tester.pump();
-  await tester.tap(find.byType(IconButton));
+  await tester.tap(find.byWidgetPredicate((widget) => widget is IconButton && widget.tooltip == 'Reset'));
   await tester.pump();
-  await tester.tap(find.byType(IconButton));
+  await tester.tap(find.byWidgetPredicate((widget) => widget is IconButton && widget.tooltip == 'Reset'));
   await tester.pump();
 
   expectNoUselessNotifies();
@@ -738,10 +739,10 @@ testWidgets('the counter keeps its rebuild profile', (tester) async {
       ),
       RebuildStep(
         name: 'tap plus',
-        action: (tester) => tester.tap(find.byType(FloatingActionButton)),
+        action: (tester) => tester.tap(find.byWidgetPredicate((widget) => widget is IconButton && widget.tooltip == 'Add one')),
         budget: const Budget(maxBuilds: 1, maxNotifies: 1),
       ),
-      RebuildStep(name: 'reset', action: (tester) => tester.tap(find.byType(IconButton))),
+      RebuildStep(name: 'reset', action: (tester) => tester.tap(find.byWidgetPredicate((widget) => widget is IconButton && widget.tooltip == 'Reset'))),
     ],
   );
 });
@@ -773,7 +774,7 @@ testWidgets('a tap on plus stays within its budget', (tester) async {
 
   final report = await expectBudget(
     tester: tester,
-    action: () => tester.tap(find.byType(FloatingActionButton)),
+    action: () => tester.tap(find.byWidgetPredicate((widget) => widget is IconButton && widget.tooltip == 'Add one')),
     maxBuilds: 1,
     maxSelectEvaluations: 2,
     maxNotifies: 1,

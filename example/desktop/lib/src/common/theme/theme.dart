@@ -6,6 +6,7 @@
 import 'package:fiber_app/theme/desktop.dart';
 
 import 'borders.dart';
+import 'buttons.dart';
 import 'colors.dart';
 import 'durations.dart';
 import 'easings.dart';
@@ -35,6 +36,7 @@ final class Theme extends BaseTheme {
   static const Layout layout = Layout();
   static const Transitions transitions = Transitions();
   static const Surfaces surfaces = Surfaces();
+  static const Buttons buttons = Buttons();
 
   const Theme()
     : super(

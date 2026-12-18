@@ -35,9 +35,10 @@ The app names its theme after what it is, with no prefix: `Theme`, `Colors`, `Ac
 | The layout | `Layout` | `BaseLayout` | `layout.dart` |
 | The transitions | `Transitions` | `BaseTransitions` | `transitions.dart` |
 | The surfaces | `Surfaces` | `BaseSurfaces` | `surfaces.dart` |
+| The buttons | `Buttons` | `BaseButtons` | `buttons.dart` |
 | The springs, when the app gives its own | `Springs` | `BaseSprings` | `springs.dart` |
 
-`fiber create` writes `surfaces.dart` too, the look of the `Pressable` and the `Bounceable` the build generates (see [widgets](/app/widgets#pressable)): `Theme` holds it as `surfaces`, and the build reads it, while `AppRoot` does not. A theme takes its own springs as `springs:`, the springs a `MotionSpec.themed` names; without them, Fiber uses the springs of Material 3. Neither file is required: `theme_parts_complete` asks for the fourteen others only.
+`fiber create` writes `surfaces.dart` too, the look of the `Pressable` and the `Bounceable` the build generates (see [widgets](/app/widgets#pressable)), and `buttons.dart`, the look of the `Button` and the `IconButton` it generates (see [widgets](/app/widgets#button-and-iconbutton)): `Theme` holds them as `surfaces` and `buttons`, and the build reads them, while `AppRoot` does not. A theme takes its own springs as `springs:`, the springs a `MotionSpec.themed` names; without them, Fiber uses the springs of Material 3. None of these files is required: `theme_parts_complete` asks for the fourteen others only.
 
 The values the app builds keep their names: a color is a `ThemeColor`, a style of text a `ThemeFont` of one `Font` or more, and a family a `ThemeFontFamily`, such as `FontFamily.inter`.
 
@@ -644,4 +645,4 @@ A widget that reads `Theme` does not tell Flutter it depends on the theme. So wh
 
 ## Material widgets
 
-The theme draws nothing by itself, but `AppRoot` gives the Material widgets a Material theme made from it: `colorSchemeSeed` from the primary action color, `brightness` from the mode on screen, `scaffoldBackgroundColor` from the primary background, `highlightColor` and `splashColor` from `interaction.pressed`, `hoverColor` from `interaction.hovered`, `focusColor` from `interaction.focused`, and the thickness of `scrollbarTheme` from `interaction.scrollbarThickness`. It is made again when the mode changes, so an `AppBar` or a `FilledButton` follows the mode with nothing to write.
+The theme draws nothing by itself, but `AppRoot` gives the Material widgets a Material theme made from it: `colorSchemeSeed` from the primary action color, `brightness` from the mode on screen, `scaffoldBackgroundColor` from the primary background, `highlightColor` and `splashColor` from `interaction.pressed`, `hoverColor` from `interaction.hovered`, `focusColor` from `interaction.focused`, and the thickness of `scrollbarTheme` from `interaction.scrollbarThickness`. It is made again when the mode changes, so an `AppBar` or a `TextField` follows the mode with nothing to write.

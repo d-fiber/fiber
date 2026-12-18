@@ -137,7 +137,7 @@ void main() {
 
   testWidgets('Enter in the form saves the task, as on a computer', (tester) async {
     await startApp(tester);
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(iconButtonWith(S.tasks.add));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey<String>('title')), 'Buy flowers');
     await tester.enterText(find.byKey(const ValueKey<String>('cost')), '12.5');
@@ -164,10 +164,10 @@ void main() {
 
   testWidgets('a form without a title shows its error and logs it', (tester) async {
     await startApp(tester);
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(iconButtonWith(S.tasks.add));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(FilledButton));
+    await tester.tap(find.text(S.add.save));
     await tester.pumpAndSettle();
 
     expect(find.text(S.add.emptyTitle), findsOneWidget);
@@ -177,7 +177,7 @@ void main() {
   testWidgets('a tracked tap is captured and the router follows the screens', (tester) async {
     await startApp(tester);
 
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(iconButtonWith(S.tasks.add));
     await tester.pumpAndSettle();
 
     final tap = currentInteractions().whereType<TapInteraction>().single;
@@ -220,7 +220,7 @@ void main() {
     await startApp(tester);
     reportNetwork(wifi);
     await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
-    await tester.tap(find.bySemanticsLabel(S.common.settings));
+    await tester.tap(iconButtonWith(S.common.settings));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(S.settings.syncNow));
@@ -235,7 +235,7 @@ void main() {
   testWidgets('an offline sync from the settings asks to try again later', (tester) async {
     await startApp(tester);
     reportNetwork(offline);
-    await tester.tap(find.bySemanticsLabel(S.common.settings));
+    await tester.tap(iconButtonWith(S.common.settings));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(S.settings.syncNow));

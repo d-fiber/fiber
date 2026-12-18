@@ -146,9 +146,10 @@ final class CounterView extends StatelessWidget {
               return Text.body1(Format.number.integer(provider.state.value));
             },
           ),
-          floatingActionButton: FloatingActionButton(
-            onPressed: provider.increment,
-            child: const Icon.add(),
+          floatingActionButton: IconButton.filled(
+            icon: const Icon.add(),
+            tooltip: 'Add one',
+            onTap: provider.increment,
           ),
         );
       },
@@ -376,7 +377,7 @@ targets:
 
 ### No MaterialLocalizations found.
 
-`AppBar` and `TextField` need the texts of Material, which `AppRoot` gives but `RootWidgetsApp` alone does not. They are the widgets of `material_ui`, which `fiber_app.dart` exports: a widget taken from `package:flutter/material.dart`, which Flutter deprecates, is another type and finds neither these texts nor the theme of `AppRoot`. Under a `RootWidgetsApp`, give them with `Localization(delegates: [S.delegate, ...GlobalMaterialLocalizations.delegates])`. The widgets Fiber draws itself are not exported: `MaterialApp` and `ThemeData`, which `AppRoot` and the theme replace, and `IconButton`, which the app draws with the generated `Pressable` and `Icon`.
+`AppBar` and `TextField` need the texts of Material, which `AppRoot` gives but `RootWidgetsApp` alone does not. They are the widgets of `material_ui`, which `fiber_app.dart` exports: a widget taken from `package:flutter/material.dart`, which Flutter deprecates, is another type and finds neither these texts nor the theme of `AppRoot`. Under a `RootWidgetsApp`, give them with `Localization(delegates: [S.delegate, ...GlobalMaterialLocalizations.delegates])`. The widgets Fiber draws itself are not exported: `MaterialApp` and `ThemeData`, which `AppRoot` and the theme replace, and `IconButton`, `FilledButton` and `FloatingActionButton`, which the generated `Button` and `IconButton` replace (see [widgets](/app/widgets#button-and-iconbutton)).
 
 ### My screens have no name in the logs.
 
