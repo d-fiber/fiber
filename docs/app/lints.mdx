@@ -101,7 +101,7 @@ shows. The list lives in
 `lib/src/rules/imports/services_only_import.dart`: add a package there to keep the app out of
 it too. Like every rule of the app, it only runs in a package that depends on
 `fiber_app`, so the services package and the Fiber packages are never reported. A test of
-the app that reads the logs gets `Log` from `package:fiber_services/testing.dart`,
+the app that reads the logs gets `Logan` from `package:fiber_services/testing.dart`,
 through its services package.
 
 Bad:
@@ -109,7 +109,7 @@ Bad:
 ```dart
 import 'package:fiber_log/fiber_log.dart';
 
-final latest = Log.logs.latest(20).value;
+final latest = Logan.logs.latest(20).value;
 ```
 
 Good:
@@ -220,7 +220,7 @@ Text.body1(Format.number.decimal(value: ratio, digits: 2))
 
 A `toString()` or a `toStringAsPrecision` of such a value is reported as well, such as `date.toString()` or `'${date.day.toString().padLeft(2, '0')}'`.
 
-A log is for the developer, not the user, so what a `log` call writes is left alone: a message of a `@LogMessages` group such as `log.sync.done(at: date.toIso8601String())`, or `log.info` in a service, stays as it is. A message can also take the value itself as a typed parameter, such as `log.sync.done(at: date)` with a `DateTime`: the entry keeps it in its data, in UTC.
+A log is for the developer, not the user, so what a `log` call writes is left alone: a message of a `@Log` group such as `log.sync.done(at: date.toIso8601String())`, or `log.info` in a service, stays as it is. A message can also take the value itself as a typed parameter, such as `log.sync.done(at: date)` with a `DateTime`: the entry keeps it in its data, in UTC.
 
 ### app_layout
 
@@ -682,9 +682,9 @@ A provider and its state live in one file named after them. Twenty-four rules ch
 | `provider_naming` | A provider or a state that does not take the name of its file: `counter_provider.dart` holds `CounterProvider` and `CounterState`. |
 | `state_in_provider_file` | A state declared in another file than its provider. |
 | `state_types_in_provider_file` | An enum or a class of the app that a state uses, declared in its own file or below the state. It goes in the file of the provider, above the state, such as `AddTaskError` above `AddTaskState`. |
-| `log_messages_in_provider` | A group of log messages, a class annotated with `@LogMessages`, declared in a file that declares no provider: a view, a widget, a state in its own file, a helper. A view calls its provider, which decides what is worth a log entry, so the messages are declared where they are written, in the file of the provider, above its state. The message names the provider file of the folder, such as `tasks_provider.dart`. |
+| `log_messages_in_provider` | A group of log messages, a class annotated with `@Log`, declared in a file that declares no provider: a view, a widget, a state in its own file, a helper. A view calls its provider, which decides what is worth a log entry, so the messages are declared where they are written, in the file of the provider, above its state. The message names the provider file of the folder, such as `tasks_provider.dart`. |
 | `log_messages_at_top` | A group of log messages in the file of a provider declared below the state or the provider, or a second group. A provider has one group, above its state, like `SettingsLogs` above `SettingsState`; the types it uses, such as an enum given as a reason, may come before it, and a provider whose state is declared elsewhere keeps it above the provider. The quick fix moves a group declared too low above the state; the messages of a second group go into the first one by hand. |
-| `typed_log_messages_only` | A log written as a free text in `lib/`, through `Log.info` and the other severities or a `LogWriter`: an app writes only the typed messages of the `@LogMessages` group of a provider. Inside a provider or its extension, the quick fix declares the message in the group of the file, creating the group and its `part` when there is none, and calls it through `log.<group>`. |
+| `typed_log_messages_only` | A log written as a free text in `lib/`, through `Logan.info` and the other severities or a `LogWriter`: an app writes only the typed messages of the `@Log` group of a provider. Inside a provider or its extension, the quick fix declares the message in the group of the file, creating the group and its `part` when there is none, and calls it through `log.<group>`. |
 | `unused_provider_member` | A private member of the provider, its state or their extensions, or a member of the extension without a name, that the file of the provider never reads again: remove it. A public member is what the view reads; one no view reads is listed by `fiber code unused` (see [Unused code](#unused-code)). |
 | `provider_parameter_name` | A parameter that holds a provider named other than `provider`, such as `(vm) => vm.state.count`. Every screen reads `provider.state...` and `provider.save(...)`. |
 | `simple_provider_state` | A state that holds more than its variables: a method or a getter, a value given to the constructor that is not `final` although nothing changes it, a value written in place that is `final`. A controller of Flutter created with the state stays `final`. A `List`, a `Set` or a `Map` that the provider changes in place stays `final`. |
@@ -744,7 +744,7 @@ extension CounterStateExtension on CounterState {
 - **The provider** reads `Services` itself: directly in the state it gives to `super`, since a field is not ready there, and everywhere else through a private final field such as `final _network = Services.network;`, written at the top of the class with the other fields (`fields_first` of [fiber_lint](https://pub.dev/packages/fiber_lint)). Streams, values and methods all go through it.
 - **A subscription** ends with `.store(this)`, checked by [unstored_subscription](#unstored_subscription).
 
-A view creates its provider without arguments, `create: (_) => CounterProvider()`, and a test puts its fakes behind `Services` first: `Services.register<NetworkService>(service: FakeNetworkService())`, released by `addTearDown(Services.dispose)`.
+A view creates its provider without arguments, `create: (_) => CounterProvider()`, and a test puts its fakes behind `Services` first: `Services.register<NetworkService>(service: FakeNetworkService())`, released by `addTearDown(Services.reset)`.
 
 ### Views
 
