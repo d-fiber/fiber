@@ -1,11 +1,12 @@
 ---
 title: "strings"
-description: "The strings of fiber_app turn one CSV file of translations into typed Dart getters."
+description: "The strings of fiber_app turn one CSV file of translations into typed Dart getters and methods."
 ---
 
-The strings of `fiber_app` turn one CSV file of translations into typed Dart getters. You
-keep every string of your app in a spreadsheet, one row per string and one
-column per language, and one command writes a class `S` you use like this:
+The strings of `fiber_app` turn one CSV file of translations into typed Dart
+getters, and methods for the texts with variables. You keep every string of
+your app in a spreadsheet, one row per string and one column per language,
+and one command writes a class `S` you use like this:
 
 ```dart
 Text.body1(S.common.next) // Next, or Suivant on a phone in French
@@ -107,6 +108,74 @@ Text.body1(S.settings.languageHint);
 ```
 
 Run the command again after each change of the CSV, and commit both files.
+
+### Texts with variables
+
+A text can hold values the code gives it. Write each one as a variable,
+`{<type>_<name>}`, where the prefix gives its type:
+
+| Prefix | Type | Example | Shown as |
+| --- | --- | --- | --- |
+| `s` | `String` | `{s_name}` | `Ana` |
+| `i` | `int` | `{i_count}` | `3` |
+| `d` | `double` | `{d_price}` | `2.5` |
+| `ls` | `List<String>` | `{ls_names}` | `Ana, Bo` |
+| `li` | `List<int>` | `{li_counts}` | `5, 4, 3` |
+| `ld` | `List<double>` | `{ld_prices}` | `2.5, 3.0` |
+
+A string with variables becomes a method instead of a getter. With one
+variable, its value is the only argument:
+
+```csv
+group;id;en;fr
+add;title;{i_tasks} New task;{i_tasks} Nouvelle tâche
+```
+
+```dart
+String title(int tasks) => switch (_language ?? S.current) {
+  Language.fr => '$tasks Nouvelle tâche',
+  _ => '$tasks New task',
+};
+```
+
+```dart
+Text.body1(S.add.title(3)); // 3 New task
+```
+
+From two variables on, every argument is named and required, in the order
+the variables first appear in the first text of the row. Each language
+places them where its grammar needs them:
+
+```csv
+add;summary;{i_tasks} tasks for {s_owner};{s_owner} a {i_tasks} tâches
+```
+
+```dart
+S.add.summary(tasks: 2, owner: 'Ana'); // 2 tasks for Ana, or Ana a 2 tâches
+```
+
+A list shows its values separated by a comma and a space, without brackets:
+`{li_counts} tasks` with `[5, 4, 3]` shows `5, 4, 3 tasks`. A number shows
+its `toString()` (`2.5`, `3.0`): format it beforehand with
+[format](/app/format), as a `String` variable, when it needs the separators
+of a language.
+
+The rules of the variables:
+
+- The name after `_` is the name of the parameter, in lowerCamelCase:
+  `{s_first_name}` gives `firstName`. It cannot be a Dart keyword (`class`),
+  a word Dart reserves in some places (`required`), nor `int` or `double`.
+- A variable may appear several times in a text; it is still one argument.
+- Every language of a string writes the same variables with the same
+  types, in any order. An empty cell still falls back to the first text of
+  the row.
+- Only a brace of the shape `{<letters>_<name>}` is a variable. Any other
+  brace stays text as it is: `{name}`, `{}` or a brace alone.
+- A prefix other than the six above, such as `{b_isOn}` or `{x_count}`, is
+  refused with the list of the prefixes.
+
+`S.add.title(3)` counts as a use of `add.title` for `unused`, `clean` and
+`common`, and `common` keeps the arguments when it renames the call.
 
 ### The language of the phone
 
@@ -243,7 +312,8 @@ dart run fiber_app:strings_unused lib/src/common/strings/strings.csv
 dart run fiber_app:strings_unused lib/src/common/strings/strings.csv --include-test --fail
 ```
 
-A string is used when the code of `lib/` reaches it (`S.common.next`,
+A string is used when the code of `lib/` reaches it (`S.common.next`, the
+call `S.add.title(3)` of a string with variables,
 `strings.S.common.next` through an import prefix, or
 `S.languageOf(Language.fr).common.next`), or reaches its whole group
 (`final group = S.common;`, or `S.common` given to a function).
@@ -369,7 +439,9 @@ final exit = await const GenerateStringsCommand().execute(
   translated text of its row. In the CSV above, `S.auth.passwordHint` gives
   the English text on a phone in Portuguese.
 - Texts are kept exactly as written, spaces included, and anything is allowed
-  in them: `$`, `\`, quotes, braces, emoji, right to left scripts, HTML.
+  in them: `$`, `\`, quotes, braces, emoji, right to left scripts, HTML. Only
+  a brace of the shape `{i_count}` is read, as a
+  [variable](#texts-with-variables).
 - Blank rows are skipped. Line ends may be `\n`, `\r\n` (Windows) or `\r`
   (old Mac files), and a byte order mark at the start is ignored.
 - The file is UTF-8, which a spreadsheet writes when you export as
@@ -465,6 +537,10 @@ the reason, exit code 65 for a CSV with a mistake:
 | A group named `int` or `identical` | The code of `S` reads that name, which the group would hide. |
 | A file that is not UTF-8 (`Café` saved as Latin-1) | Its accents would be read wrong. |
 | A Dart keyword, a name starting with a digit, or with accents (`class`, `1st`, `café`) | It cannot name a getter. |
+| A variable with an unknown prefix (`{b_isOn}`, `{x_count}`) | No type can be given to its parameter. The error lists the prefixes. |
+| A variable named like a keyword or a type (`{s_class}`, `{i_int}`) | It cannot name a parameter. |
+| One name with two types (`{i_count}` and `{s_count}`) | One parameter has one type. |
+| A language that lacks a variable, writes one more, or gives it another type | Every language of a string takes the same arguments. The error names the language and the variable. |
 
 A CSV at `lib/src/common/strings.csv`, where apps kept it before, is not read
 either, whether the command names it or names
@@ -506,9 +582,10 @@ Dart code.
 
 ### Are plurals or placeholders supported?
 
-Not in the CSV. A getter returns a fixed `String`, and `{name}` in a text stays
-`{name}`. Build a sentence with a number in your code, or use `format` for relative times, durations and units,
-which handle the plural forms of every language.
+Placeholders are, as [variables](#texts-with-variables): `{i_count} tasks`.
+Plurals are not: a text has one form whatever its numbers, and `{name}`
+without a prefix stays `{name}`. Use `format` for relative times, durations
+and units, which handle the plural forms of every language.
 
 ## How the code is organized
 
