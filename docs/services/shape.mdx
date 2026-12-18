@@ -1,0 +1,378 @@
+---
+title: "The shape of a service"
+description: "The one way to write a service of a Fiber app: the complete files in their exact order, the rule behind each block, and what to use when."
+---
+
+Every service of a Fiber app has the same shape. This page gives it once, complete, in the exact order of its file, with the rule that holds each block in place. Write a new service by copying these files and renaming, not from the shorter examples of the other pages: they show one feature each, and link back here for the rest.
+
+The rules come from three places. The builder, `dart run fiber_services:build`, stops on a service it cannot create. [fiber_services_lints](/tooling/services-lints) reports the rest in `dart analyze` and in your editor, and `dart run fiber_services:fix` applies the fixes it can. The rules of [fiber_lint](https://pub.dev/packages/fiber_lint), such as `named_parameters_from_two`, hold on both sides of the project.
+
+## The files of a feature
+
+A feature is a folder: `tasks`, `cloud`. Its services live in `lib/src/<feature>/`, one file per service, named after its contract. What the services exchange, the models, enums, ids, errors and events, lives in `lib/models/<feature>/`. The library of the package exports the contracts the app reads and their models, nothing else.
+
+```text
+services/
+  lib/
+    services.dart                    the contracts and models the app reads
+    init.dart                        the @Initialize functions, when there are some
+    models/tasks/task.dart           Task
+    src/clock/clock_service.dart     ClockService, internal
+    src/tasks/task_service.dart      TaskService
+    src/cloud/sync_service.dart      SyncService and its job SyncTasks
+    gen/                             written by the build, never by hand
+  test/
+    cloud/sync_service_test.dart     one test file per service
+```
+
+The folder gives the group of the getter, and the contract without `Service` gives the getter: `lib/src/cloud/sync_service.dart` is read as `Services.cloud.sync`.
+
+## The complete service
+
+`SyncService` holds every block a service can have. Its file, from the top:
+
+{/* agents:service:start */}
+```dart
+// file: lib/src/cloud/sync_service.dart
+import 'dart:async';
+
+import 'package:fiber_services/fiber_services.dart';
+
+import '../../gen/services.g.dart';
+import '../clock/clock_service.dart';
+import '../tasks/task_service.dart';
+
+part '../../gen/log/cloud/sync_service.g.dart';
+
+const Duration _syncPeriod = Duration(hours: 6);
+
+final PreferenceBoolean _isMeteredSyncAllowed = PreferenceBoolean(key: 'metered_sync_allowed');
+final PreferenceDateTimeOrNull _lastSyncedAt = PreferenceDateTimeOrNull(key: 'last_synced_at');
+
+@Log(tag: 'sync')
+abstract final class SyncLogs {
+  @InfoLog('{tasks} tasks synced.')
+  void synced({required int tasks});
+}
+
+/// Sends the tasks changed since the last sync: when the device comes online, every six hours, and when asked.
+abstract interface class SyncService {
+  /// When the last sync completed, in UTC, or null before the first one.
+  Observable<DateTime?> get lastSyncedAt;
+
+  /// Whether a sync is running now.
+  Observable<bool> get isSyncing;
+
+  /// Whether a sync may run on a metered network, kept between two launches.
+  Observable<bool> get isMeteredSyncAllowed;
+
+  /// Sends the changed tasks now, unless a sync is running or the network does not allow it.
+  Future<void> sync();
+
+  /// Allows or forbids a sync on a metered network, as [isMeteredSyncAllowed] reads.
+  Future<void> setMeteredSyncAllowed(bool isAllowed);
+}
+
+@Service()
+final class SyncServiceImpl extends ServiceImpl implements SyncService {
+  final ClockService _clock;
+  final TaskService _task;
+
+  SyncServiceImpl({required this._clock, required this._task});
+
+  final ObservableBoolean _isSyncing = ObservableBoolean();
+
+  @override
+  Observable<DateTime?> get lastSyncedAt => _lastSyncedAt.observable();
+
+  @override
+  Observable<bool> get isSyncing => _isSyncing.observable();
+
+  @override
+  Observable<bool> get isMeteredSyncAllowed => _isMeteredSyncAllowed.observable();
+
+  @override
+  Future<void> sync() async {
+    if (!await canSync()) return;
+    await sendChangedTasks();
+  }
+
+  @override
+  Future<void> setMeteredSyncAllowed(bool isAllowed) => saveMeteredSyncAllowed(isAllowed);
+
+  @override
+  void init() => listenToNetwork();
+
+  StreamSubscription<DeviceNetwork?>? _networkSub;
+}
+
+extension on SyncServiceImpl {
+  Future<bool> canSync() async {
+    if (_isSyncing.value) return false;
+    final network = await daemon.network.read();
+    if (network == null || !network.isOnline) return false;
+    return network.isMetered != true || _isMeteredSyncAllowed.value;
+  }
+
+  Future<void> sendChangedTasks() async {
+    _isSyncing.value = true;
+    final tasks = _task.changedSince(_lastSyncedAt.value);
+    await _lastSyncedAt.set(_clock.now());
+    log.sync.synced(tasks: tasks.length);
+    _isSyncing.value = false;
+  }
+
+  Future<void> saveMeteredSyncAllowed(bool isAllowed) => _isMeteredSyncAllowed.set(isAllowed);
+
+  void listenToNetwork() => _networkSub = daemon.network.stream.listen((network) {
+    if (network?.isOnline ?? false) unawaited(sync());
+  });
+}
+
+@Job('sync_tasks', every: _syncPeriod)
+final class SyncTasks extends JobTask {
+  const SyncTasks();
+
+  @override
+  List<JobRequirement> get requires => const <JobRequirement>[JobRequirement.network];
+
+  @override
+  Future<JobOutcome> run(JobContext context) async {
+    await Services.cloud.sync.sync();
+    return const JobOutcome.done();
+  }
+}
+```
+{/* agents:service:end */}
+
+The services it needs, the model they exchange, and the library of the package:
+
+```dart
+// file: lib/src/tasks/task_service.dart
+import 'package:fiber_services/fiber_services.dart';
+
+import '../../models/tasks/task.dart';
+import '../clock/clock_service.dart';
+
+part '../../gen/log/tasks/task_service.g.dart';
+
+@Log(tag: 'task')
+abstract final class TaskLogs {
+  @InfoLog('Task added.')
+  void added();
+}
+
+/// The tasks of the user, kept while the app runs.
+abstract interface class TaskService {
+  /// Every task, oldest first.
+  Observable<List<Task>> get tasks;
+
+  /// The tasks changed after [since], or every task when [since] is null.
+  List<Task> changedSince(DateTime? since);
+
+  /// Adds an open task titled [title].
+  void add(String title);
+}
+
+@Service()
+final class TaskServiceImpl extends ServiceImpl implements TaskService {
+  final ClockService _clock;
+
+  TaskServiceImpl(this._clock);
+
+  final ObservableList<Task> _tasks = ObservableList<Task>();
+
+  @override
+  Observable<List<Task>> get tasks => _tasks.observable();
+
+  @override
+  List<Task> changedSince(DateTime? since) => readChangedSince(since);
+
+  @override
+  void add(String title) {
+    addTasks(title);
+    logAdded();
+  }
+}
+
+extension on TaskServiceImpl {
+  List<Task> readChangedSince(DateTime? since) =>
+      _tasks.value.where((task) => since == null || task.updatedAt.isAfter(since)).toList();
+
+  void addTasks(String title) => _tasks.add(Task(title: title, updatedAt: _clock.now()));
+
+  void logAdded() => log.task.added();
+}
+```
+
+```dart
+// file: lib/src/clock/clock_service.dart
+import 'package:fiber_services/fiber_services.dart';
+
+/// The time of the device, read in one place so that a test can fix it.
+abstract interface class ClockService {
+  /// The time now, in UTC.
+  DateTime now();
+}
+
+@Service(isInternal: true)
+final class ClockServiceImpl extends ServiceImpl implements ClockService {
+  @override
+  DateTime now() => toUtcNow();
+}
+
+extension on ClockServiceImpl {
+  DateTime toUtcNow() => DateTime.now().toUtc();
+}
+```
+
+```dart
+// file: lib/models/tasks/task.dart
+import 'package:fiber_services/fiber_services.dart';
+
+final class Task with Parity {
+  final String title;
+  final DateTime updatedAt;
+
+  const Task({required this.title, required this.updatedAt});
+
+  @override
+  void props(ParityProps props) => props
+    ..value('title', title)
+    ..value('updatedAt', updatedAt);
+}
+```
+
+```dart
+// file: lib/services.dart
+library;
+
+export 'package:services/gen/services.g.dart';
+export 'package:services/models/tasks/task.dart';
+export 'package:services/src/cloud/sync_service.dart' show SyncService;
+export 'package:services/src/tasks/task_service.dart' show TaskService;
+```
+
+And its test, one file per service:
+
+```dart
+// file: test/cloud/sync_service_test.dart
+import 'package:fiber_services/testing.dart';
+import 'package:services/services.dart';
+
+void main() {
+  test('a sync without network sends nothing', () async {
+    // Arrange
+    await FiberServicesTestBed.start(initialize: FiberServices.initialize, reset: FiberServices.reset);
+    Services.tasks.task.add('Buy bread');
+
+    // Act
+    await Services.cloud.sync.sync();
+
+    // Assert
+    expect(Services.cloud.sync.lastSyncedAt.value, isNull);
+  });
+
+  test('a sync on a metered network can be allowed', () async {
+    // Arrange
+    await FiberServicesTestBed.start(initialize: FiberServices.initialize, reset: FiberServices.reset);
+
+    // Act
+    await Services.cloud.sync.setMeteredSyncAllowed(true);
+
+    // Assert
+    expect(Services.cloud.sync.isMeteredSyncAllowed.value, isTrue);
+  });
+}
+```
+
+## Block by block
+
+The file of a service holds these blocks, in this order, and nothing else. `service_file_order` reports a block written below one that comes after it.
+
+| # | Block | Write | Rule |
+| --- | --- | --- | --- |
+| 1 | Imports | `dart:` first, then the packages, then the files of the package by relative paths. | `directives_ordering`, `prefer_relative_imports` |
+| 2 | `part` | `part '../../gen/log/<feature>/<name>_service.g.dart';` when the file declares log messages. The build writes that file. | `typed_log_messages_only`, whose fix writes it |
+| 3 | Constants | Private top-level `const`, such as `_syncPeriod`. A constant belongs to the service that reads it. | `service_private_constants` |
+| 4 | Preferences | Private top-level `final`, typed, with a literal key in snake_case, unique in the package. A `PreferenceBoolean` is named `_is<What>`. | `preference_in_service_file`, `preference_from_another_service`, `preference_key`, `boolean_name_is` |
+| 5 | Log messages | One `@Log(tag: '<name>')` group named `<Name>Logs`, where `<Name>` is the contract without `Service` and the tag its snake case. Each message is named after what just happened, with its values as named parameters. | `log_messages_in_service`, `log_group_name`, `typed_log_messages_only` |
+| 6 | Contract | `abstract interface class <Name>Service`, every member documented by a sentence, no body. Observables first, then the other getters, then the methods that return a value, then the methods that change something. | `service_class_shape`, `documented_contract`, `service_doc_sentence`, `contract_member_order`, `contract_observable_state`, `read_only_observable_in_contract`, `service_contract_types` |
+| 7 | Implementation | `@Service() final class <Name>ServiceImpl extends ServiceImpl implements <Name>Service`: one contract, nothing else implemented. | `service_class_shape`, `service_impl_name`, `service_impl_contract`, `service_annotation`, the builder |
+| 8 | Extension | One unnamed `extension on <Name>ServiceImpl`, right below the class, with every helper of the service. | `service_helpers_in_extension`, `service_extension_layout` |
+| 9 | Jobs | The `@Job` tasks the service enqueues or schedules. | `job_in_service_file`, `job_annotation` |
+
+A file of `lib/src/` declares one service, named after its contract (`one_service_per_file`, `service_file_name`). Its models go to `lib/models/` (`model_in_models_folder`), and a file without a service has no place in `lib/src/` (`only_service_files_in_src`).
+
+## The implementation
+
+The class only turns its contract into `@override` members. Its members come in this order (`service_impl_member_order`):
+
+1. **The dependencies**: one private `final` field per service it needs, typed as its contract and named `_` followed by the getter of that service, so a `TaskService` is `_task`. They are sorted by the name of their type (`private_service_dependencies`, `service_dependency_name`, `service_dependency_order`).
+2. **The constructor**: none when the service needs no other service. Otherwise it takes only the dependencies, `this._x`: one is positional, `TaskServiceImpl(this._clock)`, and two or more are named and required, `SyncServiceImpl({required this._clock, required this._task})` (`service_constructor`, the builder).
+3. **The other fields**: the observables the service keeps, such as `_isSyncing`, and the `late final` values its `init()` sets (`service_mutable_state_observable`, `late_field_set_in_init`).
+4. **The members of the contract**, in the order of the contract. A getter returns the read-only view of its observable or preference, `_isSyncing.observable()`, and does no work (`read_only_observable_from_service`, `service_getter_no_work`).
+5. **`init()`**, when the service has something to start: `void init() => listenToNetwork();` when nothing is awaited, `Future<void> init() async { ... }` when something is (`service_hook_signature`, `service_no_empty_init`). There is no `dispose()`: a service lives as long as the app.
+6. **The subscriptions and timers**, last: `StreamSubscription<T>? _<what>Sub` and `Timer? _<what>Timer`, private and nullable (`service_stream_subscription_field`, `service_timer_field`).
+
+Each override only calls the methods of the extension, with its parameters, its local variables, `if`, `return`, `throw` and literals, and holds at most one guard (`service_overrides_call_extension`, `service_override_single_guard`). It then reads as the steps of the service. A service never reads `Services`: it asks for what it needs in its constructor (`service_no_services_facade`).
+
+## The extension
+
+The extension holds every helper, in the order the class first calls them, depth first; a helper the class never calls goes last (`service_extension_member_order`). It is unnamed, so it is seen only in its file and its members need no `_`. A helper may call a member of the contract, as `listenToNetwork` calls `sync()`, rather than repeat it.
+
+A helper of one statement is named after that statement, as the fixes name the helpers they write (`service_helper_name`):
+
+| The statement | The helper |
+| --- | --- |
+| `_tasks.add(...)`: a method of a field or of a dependency | the method, then the field: `addTasks` |
+| `_isAllowed.set(v)`, `_isAllowed.update(...)`: a preference written | `save` and the preference without `_is`: `saveAllowed` |
+| `_x.value = v`, `_x = v` | `setX` |
+| `_x.value` or `_x` read | `readX` |
+| `_x++`, `_x--` | `incrementX`, `decrementX` |
+| `_x += n`, `_x -= n` | `increaseX`, `decreaseX` |
+| `log.<group>.<message>(...)` | `log` and the message: `logAdded` |
+| `Jobs.enqueue(task: SyncTasks())` | `enqueueSyncTasks` |
+| `DateTime.now().toUtc()` | `toUtcNow` |
+| `_xTimer?.cancel()` | `cancelXTimer` |
+
+A helper of several statements, such as the guard `canSync()` or `sendChangedTasks()`, is named after what it does.
+
+A helper that subscribes to a stream is named `listenTo<What>` and holds only its subscription. Its handler is a function written in the `listen` when it is short, and a method `on<What>` otherwise (`service_stream_listener_name`, `service_stream_listener_alone`, `service_stream_listener_handler`). A closure never types its parameters: `(network) { ... }` (`avoid_types_on_closure_parameters`).
+
+## Jobs
+
+A job lives in the file of the service that enqueues or schedules it, below the extension, marked `@Job('<its name in snake_case>')` (`job_in_service_file`, `job_annotation`). It holds values, never a service, since it may run at the next launch: it reads what it needs in `run`, the one place outside the tests that reads `Services`. Its constructor is `const`, and from two parameters on they are named (`named_parameters_from_two`). A periodic job, `every:`, takes no parameter. See [Jobs](/services/service-core#jobs) for the options.
+
+## When to use what
+
+{/* agents:when:start */}
+| You need | Write | Not |
+| --- | --- | --- |
+| Work that belongs to no service, before every service, such as the default locale | an `@Initialize()` function of `lib/init.dart` | a service created only for it |
+| Work that belongs to one service, such as starting the analytics | the `init()` of that service, internal when no screen reads it, `@Service(isInternal: true)`, with `order: -1` when the other services must wait for it | an `@Initialize()` function that reads the preferences of a service |
+| A service only a few screens read, with nothing to start | `@Service(isLazy: true)`, created at its first read; it cannot override `init()` | `isLazy` on a service with an `init()` |
+| A service no screen reads, such as a clock or a client | `@Service(isInternal: true)`: created, given to the services that ask for it, absent from `Services` | a contract with members the app must not call |
+| A state the app shows and follows | an `Observable<T>` getter in the contract, backed by a private observable or preference | a plain `T get`, or a `Stream<T>` next to a value |
+| A value the app reads once, computed now | a method that returns it, such as `List<Task> changedSince(DateTime? since)` | a getter that computes |
+| A change the app asks for | a method, `void add(String title)`, or `Future<void> setX(bool isX)` when it awaits | a public observable or preference |
+| A value kept between launches | a private preference at the top of the file | a field, a table for one value, a public preference |
+| Work that must survive a restart, or wait for the network | a `@Job` in the file of the service, enqueued with `Jobs.enqueue` | a `Timer` or a retry loop |
+| Work every few hours, after a restart too | a periodic job, `@Job('name', every: ...)` | a `Timer.periodic` |
+| Work every few seconds while the app runs | a `Timer? _<what>Timer` started by a helper | a job |
+| The time now | the `now()` of the `ClockService` (`time_from_clock_service`) | `DateTime.now()` |
+| The device: network, battery, storage... | `daemon`, in the service | a plugin in the app |
+| A line in the logs | a message of the `@Log` group of the file | `log.info(...)` with a free text |
+{/* agents:when:end */}
+
+## Checking a service
+
+From the services package, after each change:
+
+```sh
+dart run fiber_services:fix
+dart run fiber_services:build
+dart analyze
+```
+
+`fix` applies every fix of the rules, `build` writes `lib/gen/` again, and `dart analyze` at the root of the package reports what is left. A service is done when the three are quiet. Every rule, with what it reports and its fix, is in [the rules of fiber_services_lints](/tooling/services-lints#rules).

@@ -1,15 +1,15 @@
 ---
-title: "service_core"
-description: "service_core, the core of fiber_services, creates the services of your app from their classes."
+title: "Guide"
+description: "How fiber_services creates the services of your app from their classes, and the device, the jobs and the preferences that come with them."
 ---
 
-service_core, the core of `fiber_services`, creates the services of your app from their classes. You write each service as a class annotated with `@Service()`, run `dart run fiber_services:build`, and read it from anywhere with a typed getter such as `Services.app.localization`. The builder works out the order the services have to be created in, awaits what they need to prepare, and gives you one call to start everything: `FiberServices.initialize()`.
+`fiber_services` creates the services of your app from their classes. You write each service as a class annotated with `@Service()`, run `dart run fiber_services:build`, and read it from anywhere with a typed getter such as `Services.app.localization`. The builder works out the order the services have to be created in, awaits what they need to prepare, and gives you one call to start everything: `FiberServices.initialize()`.
 
 ## Why
 
-Without it, every service is created by hand before `runApp`, in an order you have to keep right each time a constructor changes. Then you write a facade by hand so that the screens can read them, and you remember to dispose of them in the reverse order.
+Without it, every service is created by hand before `runApp`, in an order you have to keep right each time a constructor changes. Then you write a facade by hand so that the screens can read them.
 
-service_core reads your classes instead and writes all of that for you:
+fiber_services reads your classes instead and writes all of that for you:
 
 - each service gets the other services its constructor asks for;
 - a service is always created after the ones it needs, and its `init()` is awaited before anyone reads it;
@@ -21,7 +21,7 @@ It also starts what every Fiber app needs before its first frame: the shared dat
 
 ## Install
 
-Your services live in their own package, `services/`, next to the app. That package gets service_core through [fiber_services](/services), which holds it and re-exports it with log, jobs, database, analytika and observable, declares its builders, runs them for you and gives your tests their doubles. You depend on nothing else, and take `fiber_services` from pub.dev. Here is the whole `services/pubspec.yaml`:
+Your services live in their own package, `services/`, next to the app. That package depends on [fiber_services](/services), which re-exports log, jobs, database, analytika and observable, declares its builders, runs them for you and gives your tests their doubles. You depend on nothing else, and take `fiber_services` from pub.dev. Here is the whole `services/pubspec.yaml`:
 
 ```yaml
 name: services
@@ -31,7 +31,7 @@ environment:
   sdk: ">=3.13.0 <4.0.0"
 
 dependencies:
-  fiber_services: ^1.0.0
+  fiber_services: ^2.0.0
 
 hooks:
   user_defines:
@@ -51,83 +51,30 @@ import 'package:fiber_services/fiber_services.dart';
 
 ### Writing a service
 
-A service is a contract, the interface the rest of the app reads, and its implementation, a class annotated with `@Service()` that extends `ServiceImpl`, which the builder creates. The smallest one:
+A service is a contract, the interface the rest of the app reads, and its implementation, a class annotated with `@Service()` that extends `ServiceImpl`, which the builder creates. Both live in one file named after the contract, the contract first. The smallest one:
 
 ```dart
-// lib/src/clock/clock_service.dart
+// file: lib/src/clock/clock_service.dart
+import 'package:fiber_services/fiber_services.dart';
+
+/// The time of the device, read in one place so that a test can fix it.
 abstract interface class ClockService {
+  /// The time now, in UTC.
+  DateTime now();
 }
 
 @Service(isInternal: true)
 final class ClockServiceImpl extends ServiceImpl implements ClockService {
-  const ClockServiceImpl();
+  @override
+  DateTime now() => toUtcNow();
+}
+
+extension on ClockServiceImpl {
+  DateTime toUtcNow() => DateTime.now().toUtc();
 }
 ```
 
-Both live in one file named after the contract, the contract first, and the implementation is named after the contract followed by `Impl`. What it needs, it receives in private fields that its constructor sets, `const ClockServiceImpl(this._example)`. The models it exchanges, its enums, ids, errors and events, live in `lib/models/`, never in `lib/src/`. [fiber_services_lints](/tooling/services-lints#a-service) reports a service written otherwise. A fuller one:
-
-```dart
-// lib/src/device/network_service.dart
-part '../../gen/log/device/network_service.g.dart';
-
-@LogMessages(tag: 'network')
-abstract final class NetworkLogs {
-  @DebugLog('Network read at {at}.')
-  void read({required DateTime at});
-}
-
-abstract interface class NetworkService {
-  Observable<bool> get isOnline;
-
-  Future<void> check();
-}
-
-@Service()
-final class NetworkServiceImpl extends ServiceImpl implements NetworkService {
-  final ClockService _clock;
-
-  NetworkServiceImpl(this._clock);
-
-  final ObservableBoolean _isOnline = ObservableBoolean();
-  Timer? _timer;
-
-  @override
-  Observable<bool> get isOnline => _isOnline.toObservable();
-
-  @override
-  Future<void> check() => updateIsOnline();
-
-  @override
-  Future<void> init() async {
-    await check();
-    startTimer();
-  }
-
-  @override
-  Future<void> dispose() async {
-    cancelTimer();
-    await closeIsOnline();
-  }
-}
-
-extension on NetworkServiceImpl {
-  Future<void> updateIsOnline() async => _isOnline.value = await isReachable();
-
-  Future<bool> isReachable() async {
-    final network = await daemon.network.read();
-    log.network.read(at: _clock.now());
-    return network?.isOnline ?? false;
-  }
-
-  void startTimer() => _timer = Timer.periodic(const Duration(minutes: 1), (_) => check());
-
-  void cancelTimer() => _timer?.cancel();
-
-  Future<void> closeIsOnline() => _isOnline.close();
-}
-```
-
-The implementation reads in one order: the fields its constructor sets, its constructor, its other fields, the members of its contract in the order the contract declares them, then `init()` and `dispose()`. It only turns the contract into `@override` members, and each override only calls the methods of the extension, so that it reads as the steps of the service: what does the work, such as `isReachable()` or `startTimer()`, goes in the unnamed extension right below the class, named after what it does. Its logs are the typed messages of `NetworkLogs`, declared above the contract. An unnamed extension is seen only in its file, so its members need no `_`, and it reads the private fields of the class.
+Each override only calls the methods of the unnamed extension below the class, named after what they do, so that it reads as the steps of the service. [The shape of a service](/services/shape) gives the complete file, with its preferences, its log messages, its dependencies, its subscriptions and its jobs, in the exact order the rules ask, and the rule behind each block. Start every service from there.
 
 Then run the builder:
 
@@ -135,29 +82,25 @@ Then run the builder:
 dart run fiber_services:build
 ```
 
-It writes `lib/gen/services.g.dart`, and you read the service with:
-
-```dart
-Services.device.network.isOnline.value;
-```
+It writes `lib/gen/services.g.dart`, and the app reads a service that is not internal with its getter, such as `Services.cloud.sync.isSyncing.value`.
 
 When the package declares `@Job` tasks, the builder of [jobs](#jobs), which `fiber_services` applies before this one, writes `lib/gen/jobs.g.dart`, and the generated `FiberServices.initialize()` hands its registry to the queue. Without `@Job`, the queue starts with no kind of job.
 
 From the class, the builder takes:
 
-- **how to create it**: its public unnamed constructor;
-- **the type it is read as**: its abstract superclass, else its only interface, else the class itself (`ServiceImpl` never counts). Here, a `NetworkService`;
-- **its getter**: that type without its `Service` suffix, so `network`;
-- **its group**: the folder of its file, under `lib`, a first `src` folder skipped. Here, `Services.device`.
+- **how to create it**: its public unnamed constructor, which takes only the services it needs;
+- **the type it is read as**: its contract, the one interface it implements. Here, a `ClockService`;
+- **its getter**: the contract without its `Service` suffix, so `clock`;
+- **its group**: the folder of its file, under `lib`, a first `src` folder skipped. Here, `Services.clock`.
 
-The builder also reads a class that is read as itself, `PackageInfoService extends ServiceImpl` as a `PackageInfoService` with `Services.app.packageInfo`, but `service_impl_contract` reports it: write a contract and its implementation.
+The builder stops on a service without a contract, on one that implements several interfaces, and on a contract that is not an `abstract interface class`, with the declaration to write.
 
 ### Starting the services
 
 `main` awaits `FiberServices.initialize()` before anything else. The builder generates it next to `Services`, in the same file:
 
 ```dart
-import 'package:my_app/gen/services.g.dart';
+import 'package:services/services.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();
@@ -165,96 +108,116 @@ Future<void> main() async {
 }
 ```
 
-`FiberServices.initialize()` makes sure the Flutter binding exists, opens the shared database, starts `Log` and the preferences together, gives `Analytika` the device, starts the queue of the jobs paused, and then creates your services. So every service can log, read its preferences and enqueue jobs already in its `init()`. The analytics start in the `init()` of the service that calls `Analytika.initialize()`; an event recorded before waits in memory and is written once they start. Once every service is created, the jobs start to run, so that no task reads a service that does not exist yet.
+`FiberServices.initialize()` makes sure the Flutter binding exists, opens the shared database, starts `Logan` and the preferences together, gives `Analytika` the device, starts the queue of the jobs paused, and then creates your services. So every service can log, read its preferences and enqueue jobs already in its `init()`. The analytics start in the `init()` of the service that calls `Analytika.initialize()`; an event recorded before waits in memory and is written once they start. Once every service is created, the jobs start to run, so that no task reads a service that does not exist yet.
 
-Calling it a second time gives you the future of the first call. If it throws, what it started is released and a later call tries again. If you call it while `FiberServices.dispose()` is still running, it waits for that dispose to finish first.
+Calling it a second time gives you the future of the first call. If it throws, what it started is reset and a later call tries again. `FiberServices.isInitialized` is an `Observable<bool>`: `false` before the start, `true` once it completes, and `false` again after a failed start.
 
-`FiberServices.dispose()` does the opposite, in the reverse order: the jobs first, so that no task runs on a service being released, then your services, then the preferences, `Analytika` when a service started it, and `Log`. That way a service can still log and read its preferences while it releases. If one of those steps throws, the next ones still run, and the first error is thrown at the end.
+The services live as long as the app: there is nothing to stop and nothing to release. The process ends with them. A test starts the services again from scratch with `FiberServices.reset()`, which forgets every service and stops the jobs, the preferences, the analytics and the logs (see [Testing](#testing)).
 
-`FiberServices.initialize()` also takes `log` (`LogOptions`), `jobs` (`JobsOptions`: how many jobs run at once, the default retry policy, the timeout of an attempt, how long finished jobs are kept, how many worker isolates run the `@Job.background` tasks and what each runs first). The options of the analytics, the retention, the session timeout and the `AnalytikaSender` that sends them to a server you choose, are given to `Analytika.initialize()` in the service that starts them:
+`FiberServices.initialize()` also takes `log` (`LogOptions`) and `jobs` (`JobsOptions`: how many jobs run at once, the default retry policy, the timeout of an attempt, how long finished jobs are kept, how many worker isolates run the `@Job.background` tasks and what each runs first). The options of the analytics, the retention, the session timeout and the `AnalytikaSender` that sends them to a server you choose, are given to `Analytika.initialize()` in the internal service that starts them:
 
 ```dart
+// file: lib/src/analytics/analytics_service.dart
+import 'package:fiber_services/fiber_services.dart';
+
+/// Starts the analytics with the services, so every launch, session and screen is recorded on the device.
 abstract interface class AnalyticsService {}
 
-@Service()
+@Service(isInternal: true)
 final class AnalyticsServiceImpl extends ServiceImpl implements AnalyticsService {
   @override
-  Future<void> init() =>
-      Analytika.initialize(retentionDays: 30, sender: BackendSender());
+  Future<void> init() async {
+    await initializeAnalytika();
+  }
+}
+
+extension on AnalyticsServiceImpl {
+  Future<void> initializeAnalytika() => Analytika.initialize(retentionDays: 30);
 }
 ```
 
-Remove that line and the analytics record nothing.
+Remove that service and the analytics record nothing.
 
-### init() and dispose()
+### init()
 
-`ServiceImpl` gives every service the same two moments of its life.
-
-`init()` runs once, right after the service is created. This is where you read what has to be awaited, add listeners and start timers. Nothing else reads the service before its `init()` completes, so you store the awaited values in `late final` fields and read them later without `await`:
+`ServiceImpl` gives every service one moment of its life to override: `init()`, run once, right after the service is created. This is where it reads what has to be awaited, subscribes to streams and starts timers. Nothing else reads the service before its `init()` completes, so it stores the awaited values in `late final` fields and reads them later without `await`:
 
 ```dart
-abstract interface class PackageInfoService {
-  String get appName;
+// file: lib/src/app/version_service.dart
+import 'package:fiber_services/fiber_services.dart';
 
-  String get version;
+/// The version of the app, read once at the start.
+abstract interface class VersionService {
+  /// The version of the app, such as `1.4.0`, or `unknown` when the device does not tell.
+  String version();
 }
 
 @Service()
-final class PackageInfoServiceImpl extends ServiceImpl implements PackageInfoService {
-  late final String _appName;
+final class VersionServiceImpl extends ServiceImpl implements VersionService {
   late final String _version;
 
   @override
-  String get appName => _appName;
-
-  @override
-  String get version => _version;
+  String version() => readVersion();
 
   @override
   Future<void> init() async {
-    _appName = await Future.value('Example');
-    _version = await Future.value('1.0.0');
+    await loadVersion();
   }
+}
+
+extension on VersionServiceImpl {
+  String readVersion() => _version;
+
+  Future<void> loadVersion() async => _version = (await daemon.app.read())?.version ?? 'unknown';
 }
 ```
 
-`dispose()` runs on `FiberServices.dispose()` (or `Services.dispose()`). Cancel your timers and subscriptions there and close your observables. The services are released in the reverse order of their creation, so the services you depend on are still there while you release.
+Write `void init() => listenToNetwork();` when nothing is awaited, and `Future<void> init() async { ... }` when something is. A service with nothing to start has no `init()`. The builder does not call an `init()` that a service does not override.
 
-You only override the ones you need. The builder does not call an `init()` or a `dispose()` that a service does not override.
+A service has no `dispose()`. Its subscriptions, timers and observables live as long as the app, which is as long as the service. A test that must not keep them replaces the service with a fake (see [Testing](#testing)).
 
 ### Depending on another service
 
-Ask for another service in your constructor, typed as the type it is read as:
+Ask for another service in your constructor, typed as its contract, in a private field named after its getter:
 
 ```dart
-@LogMessages(tag: 'error_reporting')
+// file: lib/src/app/error_reporting_service.dart
+import 'package:fiber_services/fiber_services.dart';
+
+import 'version_service.dart';
+
+part '../../gen/log/app/error_reporting_service.g.dart';
+
+@Log(tag: 'error_reporting')
 abstract final class ErrorReportingLogs {
   @ErrorLog('Reported in version {version}.')
   void reported({required String version, Object? error});
 }
 
+/// Reports the errors the app did not expect, with the version they happened in.
 abstract interface class ErrorReportingService {
+  /// Writes [error] to the logs, with the version of the app.
   void report(Object error);
 }
 
 @Service()
 final class ErrorReportingServiceImpl extends ServiceImpl implements ErrorReportingService {
-  final PackageInfoService _packageInfo;
+  final VersionService _version;
 
-  const ErrorReportingServiceImpl(this._packageInfo);
+  ErrorReportingServiceImpl(this._version);
 
   @override
   void report(Object error) => logReported(error);
 }
 
 extension on ErrorReportingServiceImpl {
-  void logReported(Object error) => log.errorReporting.reported(version: _packageInfo.version, error: error);
+  void logReported(Object error) => log.errorReporting.reported(version: _version.version(), error: error);
 }
 ```
 
-The builder passes the `PackageInfoService` it created, and creates `ErrorReportingServiceImpl` only once `PackageInfoServiceImpl.init()` completed.
+The builder passes the `VersionService` it created, and creates `ErrorReportingServiceImpl` only once `VersionServiceImpl.init()` completed. One dependency is positional; from two on they are named and required, `{required this._clock, required this._task}`, sorted by the name of their type.
 
-A required parameter whose type is not a service stops the build. An optional one keeps its default value.
+The constructor takes nothing else: a parameter that is not a service, or one that is optional, stops the build.
 
 ### What every service already has
 
@@ -262,16 +225,19 @@ A required parameter whose type is not a service stops the build. An optional on
 
 | Getter | What it is |
 |---|---|
-| `log` | Writes the typed messages of the `@LogMessages` group of the file to the logs of the app, `log.cart.synced(items: 3)`, never a free text, which `dart run fiber_services:build` writes in `lib/gen/log/`, in the tree of `lib/src/` (`lib/src/cart/cart_service.dart`, which declares the group above its contract, gets `lib/gen/log/cart/cart_service.g.dart`; see [log messages](https://pub.dev/packages/fiber_log)). |
+| `log` | Writes the typed messages of the `@Log` group of the file to the logs of the app, `log.cart.synced(items: 3)`, never a free text, which `dart run fiber_services:build` writes in `lib/gen/log/`, in the tree of `lib/src/` (`lib/src/cart/cart_service.dart`, which declares the group above its contract, gets `lib/gen/log/cart/cart_service.g.dart`; see [log messages](https://pub.dev/packages/fiber_log)). |
 | `analytika` | Records to the analytics: `analytika.track(const CartPaid(items: 3, method: PaymentMethod.card))`. Nothing is recorded until a service calls `Analytika.initialize()`. |
 | `daemon` | The device: network, battery, memory, window and the other parts of `Daemon`. |
 
+A service follows a part of the device in a helper of its extension, which `init()` calls, and keeps the subscription in a nullable field at the bottom of the class:
+
 ```dart
-Stream<bool> get canSync => daemon.network.stream
-    .map((network) => network.isOnline && network.isMetered != true);
+void listenToNetwork() => _networkSub = daemon.network.stream.listen((network) {
+  if (network?.isOnline ?? false) unawaited(sync());
+});
 ```
 
-`daemon` is the only way to the device in a Fiber app. The device is read by the native code of service_core, described in [Daemon](#daemon), and service_core exports the types a service needs to read it (`DeviceNetwork`, `DeviceBattery`, `NetworkKind`, `BatteryState`...). The app has no access to it: a screen that shows the network reads it from a service. Log, the analytics and the jobs do not read the device either: each one declares what it needs of it in an interface of its own (`LogDeviceSource`, `AnalytikaDeviceSource`, `JobRequirements`), and `FiberServices.initialize()` fills them from `Daemon`. A test sets what the device reports with `Daemon.instance.debugOverride`.
+`daemon` is the only way to the device in a Fiber app. The device is read by the native code of fiber_services, described in [Daemon](#daemon), and fiber_services exports the types a service needs to read it (`DeviceNetwork`, `DeviceBattery`, `NetworkKind`, `BatteryState`...). The app has no access to it: a screen that shows the network reads it from a service. `Logan`, the analytics and the jobs do not read the device either: each one declares what it needs of it in an interface of its own (`LogDeviceSource`, `AnalytikaDeviceSource`, `JobRequirements`), and `FiberServices.initialize()` fills them from `Daemon`. A test sets what the device reports with `Daemon.instance.debugOverride`.
 
 ### The start order, step by step
 
@@ -317,76 +283,58 @@ Future<void> trustCompanyCertificate() async {
 
 `Services.initialize()` calls these functions first, in the order of the file and one after the other, awaiting the ones that return a `Future`, then creates the services. They run once the database, the logs and the preferences are ready, so a function can:
 
-- log, with `Log`;
+- log, with `Logan`;
 - read and write preferences, encrypted ones included. `lib/init.dart` declares its own, private to the file, as above. The preferences of a service stay private to its file: when a function needs a value a service owns, that work belongs to the `init()` of the service, with `order: -1` when it must run before the others;
 - read the constants of a `.env` file through its `@Env` class, as `Configuration.defaultLocale` above.
 
-The functions run again on each later start, such as after `FiberServices.dispose()` in a test, so they do not count on running once per process.
+The functions run again on each later start, such as after `FiberServices.reset()` in a test, so they do not count on running once per process.
 
-When one of them throws, the start stops with its error, as when the `init()` of a service throws: no service is created, what `FiberServices.initialize()` started is released, and a later call tries again.
+When one of them throws, the start stops with its error, as when the `init()` of a service throws: no service is created, what `FiberServices.initialize()` started is reset, and a later call tries again.
 
 A function of `lib/init.dart` is public, takes no parameter and returns `void` or `Future<void>`. The build stops otherwise, and on an `@Initialize` outside of `lib/init.dart` (see [What the build reports](#what-the-build-reports)). Without `lib/init.dart`, or without an annotated function in it, the generated code is the same as before.
+
 
 ### @Service options
 
 ```dart
-const Service({String? name, bool lazy = false, int? order, bool internal = false});
+const Service({String? name, bool isLazy = false, int? order, bool isInternal = false});
 ```
 
-**`name`** replaces the getter name taken from the type. It must be lowerCamelCase.
+[When to use what](/services/shape#when-to-use-what) says which option fits which need.
+
+**`name`** replaces the getter name taken from the contract. It must be lowerCamelCase. Use it only when the getter would repeat its group; otherwise rename the contract.
 
 ```dart
-@Service(name: 'preferences')
-final class SharedPreferencesServiceImpl extends ServiceImpl implements SharedPreferencesService { ... }
+@Service(name: 'all')
+final class CapabilitiesServiceImpl extends ServiceImpl implements CapabilitiesService { ... }
 
-Services.settings.preferences; // rather than Services.settings.sharedPreferences
+Services.capabilities.all; // rather than Services.capabilities.capabilities
 ```
 
 **`isLazy: true`** creates the service the first time its getter is read, instead of in `Services.initialize()`. A service that only a few screens use then costs nothing to the start of the app. A getter cannot wait, so a lazy service cannot override `init()`.
 
 ```dart
 @Service(isLazy: true)
-final class SynchronizationRequestServiceImpl extends ServiceImpl
-    implements SynchronizationRequestService {
-  final NetworkService _network;
+final class ReportServiceImpl extends ServiceImpl implements ReportService {
   final ClockService _clock;
+  final TaskService _task;
 
-  SynchronizationRequestServiceImpl({
-    required this._network,
-    required this._clock,
-  });
+  ReportServiceImpl({required this._clock, required this._task});
 
   ...
 }
 ```
 
-**`order`** places a service among the services that do not need one another. It is `0` when you leave it out, and smaller runs first: every `init()` of a smaller order completes before any `init()` of a larger order starts. Give `order: -1` to something everybody else counts on, such as the error reporting or the locale:
+**`order`** places a service among the services that do not need one another. It is `0` when you leave it out, and smaller runs first: every `init()` of a smaller order completes before any `init()` of a larger order starts. Give `order: -1` to something everybody else counts on, such as the error reporting or the locale. It only orders `init()`, so a service without one takes none:
 
 ```dart
 @Service(order: -1)
-final class LocalizationServiceImpl extends ServiceImpl
-    with WidgetsBindingObserver
-    implements LocalizationService { ... }
+final class LocalizationServiceImpl extends ServiceImpl implements LocalizationService { ... }
 ```
 
 `order` never creates a service before one it needs: the build stops if a service has a smaller order than a service it needs.
 
-**`isInternal: true`** keeps the service out of `Services`. It is still created once, in the right order, given to the services that ask for it, and released, but no screen can read it. Use it for plumbing such as an HTTP client or a clock:
-
-```dart
-// lib/src/clock/clock_service.dart
-abstract interface class ClockService {
-  DateTime now();
-}
-
-@Service(isInternal: true)
-final class ClockServiceImpl extends ServiceImpl implements ClockService {
-  const ClockServiceImpl();
-
-  @override
-  DateTime now() => DateTime.now().toUtc();
-}
-```
+**`isInternal: true`** keeps the service out of `Services`. It is still created once, in the right order, and given to the services that ask for it, but no screen can read it. Use it for plumbing such as an HTTP client, the start of the analytics, or the `ClockService` of [Writing a service](#writing-a-service). A service whose contract has no member is internal.
 
 ### Folders and the generated facades
 
@@ -413,85 +361,86 @@ targets:
 
 A service outside that root stops the build.
 
+
 ### Reading the preferences
 
-The [preferences](#preferences) of the app are part of service_core: you declare each one once, typed, with its key, and read it anywhere without `await`.
+The [preferences](#preferences) of the app are part of fiber_services. A service declares each of its preferences once, typed, with its key, as a private top-level `final` at the top of its file, and reads it without `await`. Only that file reads and writes it; the app and the other services read it through the contract of the service, which returns its `observable()`, a view that can only be read.
 
 ```dart
-final PreferenceEnumeration<ThemeMode> theme = PreferenceEnumeration(
+final PreferenceEnumeration<ThemeMode> _theme = PreferenceEnumeration(
   key: 'theme',
   defaultValue: ThemeMode.system,
   values: ThemeMode.values,
 );
 
-final theme = theme.value;
-await theme.set(ThemeMode.dark);
+final mode = _theme.value;
+await _theme.set(ThemeMode.dark);
 ```
 
 A value that may be missing is declared with the `OrNull` class of its type, and a secret, such as a token, with `isEncrypted: true`: its value is encrypted again with a key of its own before it reaches the encrypted database, so the database inspector or an export of the table only shows ciphertext.
 
 ```dart
-final PreferenceStringOrNull refreshToken =
-    PreferenceStringOrNull(key: 'refresh_token', isEncrypted: true);
+final PreferenceStringOrNull _refreshToken = PreferenceStringOrNull(key: 'refresh_token', isEncrypted: true);
 ```
 
-Every preference has the same members, `value`, `stream`, `set`, `update` and `reset` among them. A change that depends on the value now is an `update`, such as `launchCount.update((count) => count + 1)`.
+Every preference has the same members, `value`, `stream`, `set`, `update` and `reset` among them. A change that depends on the value now is an `update`, such as `_launches.update((count) => count + 1)`.
 
-`FiberServices.initialize()` loads them all before the first `init()`, so a service reads its preferences already in its `init()`, and `FiberServices.dispose()` releases them after the services. When an encrypted value cannot be read, such as after its key was lost, the preference reads its default value and `FiberServices.initialize()` writes the `PreferenceEncryptionIssue` to `Log` as a warning, which names the key and never the value. A service reads every preference at once through `Preferences.store`. The types, the errors and the edge cases are in [Preferences](#preferences).
+`FiberServices.initialize()` loads them all before the first `init()`, so a service reads its preferences already in its `init()`. When an encrypted value cannot be read, such as after its key was lost, the preference reads its default value and `FiberServices.initialize()` writes the `PreferenceEncryptionIssue` to the logs as a warning, which names the key and never the value. A service reads every preference at once through `Preferences.store`. The types, the errors and the edge cases are in [Preferences](#preferences).
 
 ### Testing
 
-**Start everything in memory.** Your tests import `package:fiber_services/testing.dart` next to the main library. `FiberServicesTestBed.start` runs the generated `FiberServices.initialize()` on a database in memory, a key store in memory and no device, and releases everything at the end of the test:
+**Start everything in memory.** Your tests import `package:fiber_services/testing.dart`, which exports `flutter_test` and every double. `FiberServicesTestBed.start` runs the generated `FiberServices.initialize()` on a database in memory, a key store in memory and no device, and calls `FiberServices.reset()` at the end of the test:
 
 ```dart
-import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/testing.dart';
-import 'package:services/gen/services.g.dart';
+import 'package:services/services.dart';
 
 void main() {
-  test('the launch counter starts at one', () async {
-    await FiberServicesTestBed.start(
-      initialize: FiberServices.initialize,
-      dispose: FiberServices.dispose,
-      preferences: MemoryPreferencesStorage(),
-    );
+  test('the version is unknown without a device', () async {
+    // Arrange
+    await FiberServicesTestBed.start(initialize: FiberServices.initialize, reset: FiberServices.reset);
 
-    expect(Services.app.launch.launchCount, 1);
+    // Act
+    final version = Services.app.version.version();
+
+    // Assert
+    expect(version, 'unknown');
   });
 }
 ```
 
-Without `preferences`, the preferences go to the database in memory, which the bed hands back as `bed.database`. A test that calls `FiberServices.initialize()` itself finds every double in `testing.dart`: `openInMemoryDatabase()`, `MemoryKeyStore()`, `MemoryPreferencesStorage()`, `LogDeviceSource.none()` and `AnalytikaDeviceSource.none()`.
+`preferences: MemoryPreferencesStorage({'launches': '4'})` starts with stored preferences; without it, the preferences go to the database in memory, which the bed hands back as `bed.database`. A test that calls `FiberServices.initialize()` itself finds every double in `testing.dart`: `openInMemoryDatabase()`, `MemoryKeyStore()`, `MemoryPreferencesStorage()`, `LogDeviceSource.none()` and `AnalytikaDeviceSource.none()`.
 
-**Replace one service with a fake.** `Services.register<T>()` puts your fake in place of the service read as `T`, so the code under test reads it through the very same getter as the app:
+**Replace one service with a fake.** `Services.register<T>(service: fake)` puts your fake in place of the service read as `T`, so the code under test reads it through the very same getter as the app. A service that keeps a timer or a subscription for the life of the app is replaced this way in the tests that must not keep them:
 
 ```dart
 final class _OfflineNetwork implements NetworkService {
   @override
-  Observable<bool> get isOnline =>
-      const Observable(value: false, stream: Stream.empty());
+  Observable<bool> get isOnline => const Observable(value: false, stream: Stream.empty());
 }
 
 test('a test reads its fake through the same getter', () {
+  // Arrange
   Services.register<NetworkService>(service: _OfflineNetwork());
-  addTearDown(Services.dispose);
+  addTearDown(Services.reset);
 
-  expect(Services.device.network.isOnline.value, isFalse);
+  // Act
+  final isOnline = Services.device.network.isOnline.value;
+
+  // Assert
+  expect(isOnline, isFalse);
 });
 ```
 
-`T` is the type of the getter (`NetworkService`, not `NetworkServiceImpl`). Registering a type no service is read as throws a `ServiceNotRegistrableError`. Internal services can be replaced the same way.
+`T` is the contract (`NetworkService`, not `NetworkServiceImpl`). Registering a type no service is read as throws a `ServiceNotRegistrableError`. Internal services can be replaced the same way.
 
 **Create the services alone.** A test that needs the services but not the logs or the analytics loads the preferences first, then calls `Services.initialize()`:
 
 ```dart
-await Preferences.initialize(
-  storage: MemoryPreferencesStorage(),
-  keys: MemoryKeyStore(),
-);
+await Preferences.initialize(storage: MemoryPreferencesStorage(), keys: MemoryKeyStore());
 addTearDown(Preferences.dispose);
-
 await Services.initialize();
+addTearDown(Services.reset);
 ```
 
 The `MemoryKeyStore` keeps the key of the encrypted preferences in memory; `FiberServicesTestBed` gives one already.
@@ -532,7 +481,7 @@ There is nothing to set up in `main`. The plugin registers itself, and
 
 ### Where it lives
 
-`Daemon` is part of service_core: its Dart code is in `lib/src/device/`
+`Daemon` is part of fiber_services: its Dart code is in `lib/src/device/`
 of fiber_services, its native code in the `daemon` group of `android/`,
 `darwin/`, `windows/` and `linux/`, so fiber_services is the Flutter plugin
 of Fiber. A service reads the device
@@ -553,10 +502,10 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 ```
 
 The app has no access to the device: `fiber_app` does not export it, and
-the `services_only_import` rule reports an app that imports service_core. A
+the `services_only_import` rule reports an app that imports fiber_services. A
 screen gets what it shows of the device from a service. log, analytika
 and jobs do not read the device either: each one declares what it needs in
-an interface of its own, which service_core fills when the services start.
+an interface of its own, which fiber_services fills when the services start.
 The CI of the repository fails when another package declares native code.
 
 ### Usage
@@ -1371,14 +1320,14 @@ launch.
 
 ### Where it lives
 
-The queue is part of service_core: its code is in `lib/src/jobs/`, its tables in
+The queue is part of fiber_services: its code is in `lib/src/jobs/`, its tables in
 `lib/gen/database/jobs.tables.g.dart` and `lib/gen/database/jobs.schema.g.dart`, and its code generator in
 `lib/builder.dart`, next to the one of the services. It comes with `fiber_services`, which
 also generates the registry and starts the queue in `FiberServices.initialize()`:
 
 ```yaml
 dependencies:
-  fiber_services: ^1.0.0
+  fiber_services: ^2.0.0
 ```
 
 ```dart
@@ -1401,13 +1350,12 @@ the field of its name (`this.photoId`):
 @Job('upload_photo')
 final class UploadPhoto extends JobTask {
   final PhotoId photoId;
-  final String? caption;
 
-  const UploadPhoto(this.photoId, {this.caption});
+  const UploadPhoto(this.photoId);
 
   @override
   Future<JobOutcome> run(JobContext context) async {
-    final response = await Services.photos.upload.send(photoId, caption);
+    final response = await Services.photos.upload.send(photoId);
     return switch (response.statusCode) {
       200 => const JobOutcome.done(),
       429 || 503 => JobOutcome.retry(response.retryAfter),
@@ -1417,7 +1365,7 @@ final class UploadPhoto extends JobTask {
 }
 ```
 
-A task holds values, never a service or a callback: it may run at the next launch, long
+A task lives in the file of the service that enqueues it, below its extension ([The shape of a service](/services/shape#jobs)). From two parameters on, they are named, as `named_parameters_from_two` asks. A task holds values, never a service or a callback: it may run at the next launch, long
 after the object that enqueued it is gone. It reads what it needs in `run`.
 
 #### 2. Generate the registry
@@ -1520,7 +1468,7 @@ final class UploadPhoto extends JobTask {
 ```dart
 final id = await Jobs.enqueue(task: UploadPhoto(photo.id));
 await Jobs.enqueue(task: NotifyFriends(photo.id), after: [id]);
-await Jobs.enqueue(task: CleanCache(), runAt: DateTime.now().add(const Duration(minutes: 1)));
+await Jobs.enqueue(task: const CleanCache(), runAt: _clock.now().add(const Duration(minutes: 1)));
 ```
 
 | Parameter | Default | What it does |
@@ -1567,7 +1515,7 @@ List<JobRequirement> get requires => const [JobRequirement.unmeteredNetwork];
 
 The queue does not read the device itself: it asks the `JobRequirements` it was started
 with. `FiberServices.initialize()` gives it the device the app runs on, through
-service_core. Each requirement is then offered only where it means the same on every
+fiber_services. Each requirement is then offered only where it means the same on every
 system of a family:
 
 | Requirement | Met when | Phones | Desktops | Web |
@@ -1689,7 +1637,7 @@ final class ResizePhoto extends JobTask {
   final String path;
   final int width;
 
-  const ResizePhoto(this.path, this.width);
+  const ResizePhoto({required this.path, required this.width});
 
   @override
   Future<JobOutcome> run(JobContext context) async {
@@ -1707,7 +1655,7 @@ Nothing else changes: it is enqueued, retried, cancelled and read like any other
 | Right for | a task that mostly waits: requests, files, the database | a task that computes: images, hashing, parsing, compression |
 | Its fields, `JobContext` (`progress`, `isCancelled`, `cancelled`) | yes | yes |
 | `dart:io`, `http`, pure Dart packages, plugins | yes | yes |
-| `Services`, `Jobs`, `Log`, `Analytika`, other singletons of the app | yes | no, and the generator refuses the first four |
+| `Services`, `Jobs`, `Logan`, `Analytika`, other singletons of the app | yes | no, and the generator refuses the first four |
 | Widgets, `BuildContext` | no, a task has no screen | no, and the generator refuses them |
 | A timeout | cancels the context; the task runs on until it returns | stops the task: the job can run again at once |
 | On the web | next to the screens | next to the screens too |
@@ -1815,7 +1763,7 @@ its result is ignored, and its job does not start again before it returns.
   `interrupted` and the job runs again after the wait of its policy, or fails if that was
   its last attempt. The attempt counts so that a job that crashes the app cannot crash
   it at every launch.
-- **Disposed.** `Jobs.dispose()`, which `FiberServices.dispose()` calls, cancels the
+- **Disposed.** `Jobs.dispose()`, which `FiberServices.reset()` calls, cancels the
   context of each running task and puts its job back in the queue without counting the
   attempt: a clean stop is not the fault of the job.
 - **Old jobs.** The finished jobs and the attempts older than `keepFinishedFor` are
@@ -1870,7 +1818,7 @@ Each refusal names the class and what to change:
   two libraries;
 - a `@Job.background` class whose code names a widget or another class of the widgets,
   material, cupertino, rendering or scheduler layers of Flutter, or `Services`, `Jobs`,
-  `Log` or `Analytika`: a background task has none of them.
+  `Logan` or `Analytika`: a background task has none of them.
 
 ### Storage
 
@@ -1968,7 +1916,7 @@ or use `JobsOptions(workers: JobWorkers.none())` to run background tasks next to
 screens. Without a `JobsTestClock`, `isFakeAsync` and the fake time of a widget test move
 the clock of the queue too. With the services of
 `fiber_services`, `FiberServicesTestBed.start` starts the queue as the app does, on the
-device that service_core reads: set the network with `Daemon.instance.debugOverride` when
+device that fiber_services reads: set the network with `Daemon.instance.debugOverride` when
 a job requires it.
 
 ### FAQ
@@ -2061,14 +2009,13 @@ the requirements read from the device (see [The start order, step by step](#the-
 
 ## Preferences
 
-The preferences keep the small values your app remembers between two launches: a theme, a flag, a counter, the last screen opened. You declare each one once, with its key, its type and its default value, and read it anywhere without `await`.
+The preferences keep the small values your app remembers between two launches: a theme, a flag, a counter, the last screen opened. You declare each one once, with its key, its type and its default value, at the top of the file of the service that reads it, and read it without `await`.
 
 ```dart
-final PreferenceBoolean onboardingDone =
-    PreferenceBoolean(key: 'onboarding_done');
+final PreferenceBoolean _isOnboardingDone = PreferenceBoolean(key: 'onboarding_done');
 
-onboardingDone.value; // false
-await onboardingDone.set(true);
+_isOnboardingDone.value; // false
+await _isOnboardingDone.set(true);
 ```
 
 The values live in a table of the encrypted database of [database](https://pub.dev/packages/fiber_database), and each preference is an `Observable` of [observable](https://pub.dev/packages/fiber_observable), so a screen follows it like any other value of the app.
@@ -2106,7 +2053,7 @@ Here each value gets a declaration instead:
 
 ### Where it lives
 
-The preferences are part of service_core: their code is in `lib/src/preferences/`,
+The preferences are part of fiber_services: their code is in `lib/src/preferences/`,
 their table in `lib/gen/database/preferences.tables.g.dart` and its history in
 `lib/gen/database/preferences.schema.g.dart`. They come with `fiber_services`, and a service
 finds every class of this section in the one library it imports:
@@ -2115,8 +2062,7 @@ finds every class of this section in the one library it imports:
 import 'package:fiber_services/fiber_services.dart';
 ```
 
-`FiberServices.initialize()` loads the preferences before the `init()` of your services,
-and `FiberServices.dispose()` releases them after.
+`FiberServices.initialize()` loads the preferences before the `init()` of your services.
 
 A package that only keeps preferences still depends on `fiber_services`, imports
 `package:fiber_services/fiber_services.dart`, and adds the `hooks` block that turns on
@@ -2131,23 +2077,23 @@ hooks:
 
 ### Getting started
 
-Declare each preference as a top-level `final` at the top of the file of the service that reads it. The other services, and the app, read it through the contract of that service, which returns its `toObservable()`, a view that can only be read:
+Declare each preference as a private top-level `final` at the top of the file of the service that reads it, with a literal key in snake_case, unique in the package. Only that file reads and writes it: the other services, and the app, read it through the contract of that service, which returns its `observable()`, a view that can only be read ([The shape of a service](/services/shape#the-complete-service)):
 
 ```dart
-final PreferenceBoolean legalConditionsAccepted = PreferenceBoolean(
+final PreferenceBoolean _isLegalAccepted = PreferenceBoolean(
   key: 'legal_conditions_accepted',
 );
 
-final PreferenceStringOrNull originalUrl =
+final PreferenceStringOrNull _originalUrl =
     PreferenceStringOrNull(key: 'original_url');
 
-final PreferenceEnumeration<ThemeMode> theme = PreferenceEnumeration(
+final PreferenceEnumeration<ThemeMode> _theme = PreferenceEnumeration(
   key: 'theme',
   defaultValue: ThemeMode.system,
   values: ThemeMode.values,
 );
 
-final PreferenceInt launchCount = PreferenceInt(key: 'launch_count', min: 0);
+final PreferenceInt _launchCount = PreferenceInt(key: 'launch_count', min: 0);
 ```
 
 Load them once, before the first read. With fiber_services, `FiberServices.initialize()` does it for you. Without it:
@@ -2160,31 +2106,28 @@ Future<void> main() async {
 }
 ```
 
-Then read and write them anywhere:
+Then read and write them in the file that declares them:
 
 ```dart
-final theme = theme.value;
-await theme.set(ThemeMode.dark);
-await launchCount.update((count) => count + 1);
-await originalUrl.set(null);
+final mode = _theme.value;
+await _theme.set(ThemeMode.dark);
+await _launchCount.update((count) => count + 1);
+await _originalUrl.set(null);
 ```
 
 Every preference has the same few members, whatever its type: `value`, `stream`, `key`, `defaultValue`, `isEncrypted`, `isStored`, `set(value)`, `update((value) => ...)` and `reset()`. There are no helpers per type: when the new value depends on the one before, write it in `update`. It runs after the writes asked for before it, so it always sees their result.
 
 ### Following a preference
 
-Every preference is an `Observable`: it has a `value` and a `stream` that starts with the current value and then gives each new one. A widget follows it with a `StreamBuilder`, and two preferences combine like any other observables:
+Every preference is an `Observable`: it has a `value` and a `stream` that starts with the current value and then gives each new one. The contract of the service hands its `observable()` to the app, which follows it like any other observable, and two preferences combine like any other observables:
 
 ```dart
-StreamBuilder(
-  initialData: theme.value,
-  stream: theme.stream,
-  builder: (context, theme) => MaterialApp(themeMode: theme.data, ...),
-);
+@override
+Observable<ThemeMode> get theme => _theme.observable();
 
 final mustAcceptTerms = Combined.of2(
-  a: legalConditionsAccepted,
-  b: launchCount,
+  a: _isLegalAccepted,
+  b: _launchCount,
   combine: (a, b) => !a && b > 0,
 );
 ```
@@ -2210,19 +2153,19 @@ Each type comes in two classes. The first one always has a value, its default va
 Every class takes `key` and `isEncrypted` (`false` unless you say so), and the non-null ones take a `defaultValue`. All of them are named parameters:
 
 ```dart
-final PreferenceBoolean onboardingDone =
+final PreferenceBoolean _isOnboardingDone =
     PreferenceBoolean(key: 'onboarding_done');
 
-final PreferenceString refreshToken =
+final PreferenceString _refreshToken =
     PreferenceString(key: 'refresh_token', isEncrypted: true);
 
-final PreferenceStringOrNull lastUrl =
+final PreferenceStringOrNull _lastUrl =
     PreferenceStringOrNull(key: 'last_url');
 
-final PreferenceIntOrNull pin =
+final PreferenceIntOrNull _pin =
     PreferenceIntOrNull(key: 'pin', isEncrypted: true);
 
-final PreferenceEnumerationOrNull<ThemeMode> forcedTheme =
+final PreferenceEnumerationOrNull<ThemeMode> _forcedTheme =
     PreferenceEnumerationOrNull(key: 'forced_theme', values: ThemeMode.values);
 ```
 
@@ -2258,10 +2201,10 @@ Every write returns a `Future<bool>`, `false` when the storage refused the value
 Your own class is kept through its JSON:
 
 ```dart
-final PreferenceObject<Filters> filters = PreferenceObject(
+final PreferenceObject<Filters> _filters = PreferenceObject(
   key: 'filters',
   defaultValue: Filters.none,
-  toJson: (filters) => filters.toJson(),
+  toJson: (value) => value.toJson(),
   fromJson: Filters.fromJson,
 );
 ```
@@ -2271,19 +2214,19 @@ final PreferenceObject<Filters> filters = PreferenceObject(
 Some values deserve more than the encryption of the database: a token, a PIN, the name of the user. Declare them with `isEncrypted: true`, on any type:
 
 ```dart
-final PreferenceStringOrNull name =
+final PreferenceStringOrNull _name =
     PreferenceStringOrNull(key: 'name', isEncrypted: true);
 
-final PreferenceString refreshToken =
+final PreferenceString _refreshToken =
     PreferenceString(key: 'refresh_token', isEncrypted: true);
 
-final PreferenceInt failedUnlocks =
+final PreferenceInt _failedUnlocks =
     PreferenceInt(key: 'failed_unlocks', min: 0, isEncrypted: true);
 
-final PreferenceObject<Session> session = PreferenceObject(
+final PreferenceObject<Session> _session = PreferenceObject(
   key: 'session',
   defaultValue: Session.none,
-  toJson: (session) => session.toJson(),
+  toJson: (value) => value.toJson(),
   fromJson: Session.fromJson,
   isEncrypted: true,
 );
@@ -2317,11 +2260,11 @@ None of these cases throws, and none of them deletes anything. The way the datab
 
 A key store can fail for a moment, such as the Android Keystore right after a boot. Before it reports anything, the store is read three times, half a second in all; a key given at the second or third read opens every value as usual.
 
-What could not be read is told by `Preferences.store.issues`, a list of `PreferenceEncryptionIssue` that `FiberServices.initialize()` writes to the logs of `Log` as a warning. An issue names the keys, never the values. Read it once the preferences are loaded, to ask the user to sign in again when the token is gone, for instance:
+What could not be read is told by `Preferences.store.issues`, a list of `PreferenceEncryptionIssue` that `FiberServices.initialize()` writes to the logs as a warning. An issue names the keys, never the values. Read it once the preferences are loaded, to ask the user to sign in again when the token is gone, for instance:
 
 ```dart
 final lost = Preferences.store.issues.whereType<PreferenceValueKeyLost>();
-if (lost.any((issue) => issue.keys.contains(refreshToken.key))) {
+if (lost.any((issue) => issue.keys.contains(_refreshToken.key))) {
   showSignIn();
 }
 ```
@@ -2338,11 +2281,11 @@ On the web, the database is not encrypted either: a key would have to sit in the
 
 ### Every preference at once
 
-`Preferences.store` is the `PreferencesStore` of every preference: the keys kept, the reset of one preference, or the reset of all of them when the user signs out. A service of fiber_services reads the same store as `preferences`:
+`Preferences.store` is the `PreferencesStore` of every preference: the keys kept, the reset of one preference, or the reset of all of them when the user signs out. A service reads it in a helper of its extension:
 
 ```dart
 Future<void> signOut() async {
-  await Preferences.store.reset(originalUrl);
+  await Preferences.store.reset(_originalUrl);
   await Preferences.store.clear();
 }
 ```
@@ -2381,14 +2324,20 @@ The mistakes of declaration are caught for you, each with a `PreferenceSetupErro
 A test keeps its preferences in memory with a `MemoryPreferencesStorage`, and releases them at the end:
 
 ```dart
-setUp(() => Preferences.initialize(storage: MemoryPreferencesStorage()));
-tearDown(Preferences.dispose);
+final PreferenceBoolean _isOnboardingDone = PreferenceBoolean(key: 'onboarding_done');
 
-test('the onboarding is done once set', () async {
-  await onboardingDone.set(true);
+void main() {
+  setUp(() => Preferences.initialize(storage: MemoryPreferencesStorage()));
+  tearDown(Preferences.dispose);
 
-  expect(onboardingDone.value, isTrue);
-});
+  test('the onboarding is done once set', () async {
+    // Act
+    await _isOnboardingDone.set(true);
+
+    // Assert
+    expect(_isOnboardingDone.value, isTrue);
+  });
+}
 ```
 
 A `MemoryPreferencesStorage` can start with values, given as the JSON text each key holds, to test what an older version of the app left behind. It keeps its values across `close()`, so a test that gives the same storage to a second `Preferences.initialize()` checks what survives a restart:
@@ -2396,7 +2345,7 @@ A `MemoryPreferencesStorage` can start with values, given as the JSON text each 
 ```dart
 final storage = MemoryPreferencesStorage({'launch_count': '2'});
 await Preferences.initialize(storage: storage);
-await launchCount.update((count) => count + 1);
+await _launchCount.update((count) => count + 1);
 await Preferences.dispose();
 storage.values; // {launch_count: 3}
 ```
@@ -2423,7 +2372,7 @@ setUp(
 - **`double.nan`, `double.infinity` and `double.negativeInfinity`** are kept, as the texts `NaN`, `Infinity` and `-Infinity`. On a `PreferenceDouble` with a bound, `NaN` reads the default value.
 - **`-0.0`** is kept as `-0.0` and reads back with its sign. Although `-0.0 == 0.0` in Dart, setting one over the other writes and emits, and `-0.0` set on a default of `0.0` is kept.
 - **An `int` keeps its 64 bits** on a phone and a desktop, from `-9223372036854775808` to `9223372036854775807`. On the web a number is a `double`, exact only up to 2^53 - 1: `set` and `update` throw a `PreferenceIntPrecisionError` beyond `±9007199254740991`, before anything is written, rather than keep a rounded number. Keep a larger number, such as an id from a server, as a `String`.
-- **Two preferences of the same type on the same key** share what is kept. Each one still reads its own default value while nothing is kept.
+- **Two preferences on the same key** stop the build of a services package, which names both places. Outside one, where no build runs, two preferences of the same type on the same key share what is kept, and each one still reads its own default value while nothing is kept.
 - **An `update` that gives back the value now**, such as a number already at its `max` plus one, writes nothing and emits nothing.
 - **Very long texts and keys outside ASCII** are kept as they are.
 - **`Preferences.initialize()` called twice with two storages** loads the first one only.
@@ -2456,7 +2405,7 @@ Yes. The preferences are loaded before the functions of `lib/init.dart` run. Dec
 
 #### Can two preferences share a key?
 
-No. Each one would read and overwrite the value of the other, so the build stops and names both.
+No. Each one would read and overwrite the value of the other, so the build stops and names both, and `preference_key` reports them in the editor. The keys of `lib/init.dart` and of the parts count too.
 
 #### Why does my preference throw a PreferencesNotInitializedError?
 
@@ -2519,17 +2468,20 @@ The builder checks your services while it reads them. Each problem stops the bui
 | Situation | What the message asks |
 |---|---|
 | A `@Service` class neither extends nor implements `ServiceImpl` | The declaration to write, `extends ServiceImpl`. |
+| A service that implements no contract, or several | The declaration to write: one contract, `final class TaskServiceImpl extends ServiceImpl implements TaskService`. |
+| A contract that is not an `abstract interface class` | The declaration to write, `abstract interface class TaskService`. |
 | The class is private or abstract | Annotate a public class that can be built. |
 | No public unnamed constructor | Add one: the builder creates the service with it. |
 | The class declares a `create()` | Use a constructor and read what you await in `init()`. |
-| A required parameter matches no `@Service` | Annotate the class that provides it, or make the parameter optional. |
+| A parameter of the constructor that is not a required service, `this._x` | Take only the services the service needs; read anything else in `init()`. |
+| A required parameter matches no `@Service` | Annotate the class that provides it. |
 | Services need each other | The cycle, as `A needs B needs A`. |
-| Two services are read as the same type | Make one of them implement another abstract class. |
-| A lazy service overrides `init()` | Move that work elsewhere, or remove `lazy`. |
+| Two services are read as the same type | Give each one its own contract. |
+| A lazy service overrides `init()` | Move that work elsewhere, or remove `isLazy`. |
 | A lazy service has an `order` | Remove `order`: `Services.initialize()` does not create it. |
 | A service has a smaller `order` than a service it needs | The orders to give each of them. |
 | An internal service has a `name` | Remove `name`: there is no getter to name. |
-| An internal lazy service that no service needs | Give it to a constructor, or remove `internal` or `lazy`. |
+| An internal lazy service that no service needs | Give it to a constructor, or remove `isInternal` or `isLazy`. |
 | A `name` that is not lowerCamelCase | Rename it. |
 | Two getters of one group get the same name | Rename one, with `@Service(name: ...)` for a service. |
 | A folder that does not start with a letter, or a first folder named `fiber` | Rename the folder. |
@@ -2542,13 +2494,14 @@ The builder checks your services while it reads them. Each problem stops the bui
 | An `@Initialize` function that is private, generic, has a parameter or is a generator | Make it public, without type parameter or parameter. |
 | An `@Initialize` function written `void f() async` | Return `Future<void>`, which the start awaits. |
 | An `@Initialize` function that returns anything else than `void` or `Future<void>`, such as `Future<int>` or `FutureOr<void>` | Return `void` or `Future<void>`. |
-| Two preferences of the package kept under the same key | Both places, file and line: give one another key, or keep one preference. |
+| A preference key that is not a literal in snake_case, `init.` allowed as a prefix | The key to write. |
+| Two preferences of the package kept under the same key, `lib/init.dart` and the parts included | Both places, file and line: give one another key, or keep one preference. |
 
 At run time, the mistakes of setup throw a `ServiceSetupError` that says what to write:
 
-- `ServicesNotInitializedError`: a service was read before `FiberServices.initialize()` (or `Services.initialize()` in a test), or after `dispose()`;
-- `ServiceAlreadyRegisteredError`: a service is already there, call `Services.dispose()` first;
-- `ServiceNotRegistrableError`: `Services.register<T>()` with a type no service is read as;
+- `ServicesNotInitializedError`: a service was read before `FiberServices.initialize()` (or `Services.initialize()` in a test), or after a reset;
+- `ServiceAlreadyRegisteredError`: a service is already there, call `Services.reset()` first;
+- `ServiceNotRegistrableError`: `Services.register<T>(service: fake)` with a type no service is read as;
 - `ServiceCycleError`: a lazy service reads itself while it is created.
 
 ## Edge cases
@@ -2564,18 +2517,17 @@ These are the corners we tested on purpose, and what happens there. None of them
 - **A dependency on a type of the same name as a service, from another library.** It is not matched to that service. If the parameter is required, the build stops and names both libraries.
 - **An annotation written through a constant of another library**, such as `const service = Service();` then `@service`, is not seen: the builder reads the text of each file before it resolves it. Write `@Service()` as it is. An import prefix, as in `@app.Service()`, works.
 - **`@Service()` on an enum, a mixin or an extension type.** The analyzer warns, and the builder ignores it.
-- **A service that implements two interfaces** is read as its own class, since the builder cannot choose. Ask for the class in the constructors, or make one of the interfaces its abstract superclass.
+- **A service that implements two interfaces** stops the build, since the builder cannot choose the type it is read as: a service implements its contract alone.
 - **A file outside `lib/`** is never read, so a `@Service()` in `test/` gives nothing.
 - **A service deleted or renamed** disappears from `Services` at the next build. The services that asked for it stop the build until you change their constructors.
 
-### The start and the release
+### The start and the reset
 
-- **A service whose `init()` throws.** `Services.initialize()` releases the services that already started, the last started first, empties every getter and throws the error. The service that threw is not released: release what its `init()` started before it throws. A later call starts from scratch. Through `FiberServices.initialize()`, the preferences, `Analytika` and `Log` are released too, `FiberServices.isInitialized.value` stays `false`, and a later call tries again.
+- **A service whose `init()` throws.** `Services.initialize()` forgets the services that already started, empties every getter and throws the error. A later call starts from scratch. Through `FiberServices.initialize()`, the preferences, `Analytika` and `Logan` are reset too, `FiberServices.isInitialized.value` stays `false`, and a later call tries again.
 - **A constructor that throws** behaves the same way.
 - **`Services.initialize()` called twice.** While the first call runs, the second one completes with it. Once it ran, the second one throws a `ServiceAlreadyRegisteredError` before it creates anything. The same goes after a `Services.register()`.
-- **`Services.dispose()` while `Services.initialize()` runs.** It waits for the start, then releases everything.
-- **`dispose()` twice, or before any start.** Nothing happens.
-- **A service whose `dispose()` throws.** The other services are still released, and so are the preferences, `Analytika` and `Log` through `FiberServices.dispose()`. The first error is thrown once everything ran.
+- **`Services.reset()` while `Services.initialize()` runs.** It waits for the start, then forgets everything.
+- **`reset()` twice, or before any start.** Nothing happens.
 - **A service whose `init()` reads a lazy service through its getter.** The lazy service is created then, so the services it needs must already be started. The builder only sees the needs of the constructors, so give the reader a larger `order` when it does this.
 - **A slow `init()`.** The start waits for it, and the services of the same stage run meanwhile.
 
@@ -2589,17 +2541,17 @@ A few words mean one thing everywhere in the code:
 
 | Word | Means |
 | --- | --- |
-| service | A class annotated with `@Service()` that extends or implements `ServiceImpl`. The app has one of each. |
-| type it is read as | The abstract superclass of a service, else its only interface, else its own class. A parameter of that type receives the service. |
+| service | A class annotated with `@Service()` that extends `ServiceImpl` and implements its contract. The app has one of each. |
+| type it is read as | The contract of a service, the one interface it implements. A parameter of that type receives the service. |
 | getter | How the app reads a service, such as `Services.app.localization`. |
 | facade | The generated class of one folder: `Services` for the root, `AppServices` for `app/`. Its getters are the services and the sub-folders of that folder. |
 | slot | The private field of `Services` that holds one service, a `ServiceSlot`. |
-| scope | The `ServiceScope` that hands out the slots and releases the services, the last created first. |
+| scope | The `ServiceScope` that hands out the slots and forgets them on a reset. |
 | create | Call the constructor of a service. |
 | start | Create a service and await its `init()`. |
-| release | Call the `dispose()` of a service, or of `Log`, `Analytika`, the preferences and the jobs. |
-| lazy | Created the first time its getter is read, rather than by `Services.initialize()`. |
-| internal | Given to the services that need it, with no getter. |
+| reset | Forget every service, and stop `Logan`, `Analytika`, the preferences and the jobs, so that a test starts from scratch. |
+| lazy (`isLazy`) | Created the first time its getter is read, rather than by `Services.initialize()`. |
+| internal (`isInternal`) | Given to the services that need it, with no getter. |
 | order | The number of `@Service(order:)`, `0` when it has none: every `init()` of a smaller order completes before any of a larger one starts. |
 | stage | The services `Services.initialize()` starts together, since none of them needs another. |
 | initializer | A function of `lib/init.dart` annotated with `@Initialize()`, called before any service is created. |
@@ -2613,7 +2565,7 @@ service/          @Service and ServiceImpl, the base of every service
                   their callbacks, releaseAll
   errors/         the sealed ServiceSetupError
   startup/        ServicesStartup, which the generated FiberServices runs, its StartupPlan,
-                  and the link that adds the breadcrumbs of Analytika to the errors of Log
+                  and the link that adds the breadcrumbs of Analytika to the errors of Logan
 device/           Daemon, the device, read by the native code, and the device handed to log,
                   the analytics and the jobs in adapters/: see Daemon above
 jobs/             Jobs, the queue of @Job tasks and its tables: see Jobs above
@@ -2637,7 +2589,7 @@ Every mistake the builder finds is a class of one of three sealed families, by t
 
 The generated file imports `src/service/scope/service_scope.dart` and `src/service/startup/services_startup.dart`, so those two paths stay where they are: moving them means generating every services package again.
 
-`test/src/` follows the same tree, `test/support/` holds the helpers of the daemon, of the jobs and of the preferences, and `test/scenarios/` holds the end-to-end cases: the builder run on real files with the real analyzer, and the generated startup run with the real database, `Log`, `Analytika` and preferences.
+`test/src/` follows the same tree, `test/support/` holds the helpers of the daemon, of the jobs and of the preferences, and `test/scenarios/` holds the end-to-end cases: the builder run on real files with the real analyzer, and the generated startup run with the real database, `Logan`, `Analytika` and preferences.
 
 ## FAQ
 
@@ -2651,7 +2603,7 @@ The ideas will feel familiar, and you write less:
 - **Async start without ceremony.** `init()` is awaited before anyone reads the service, and the independent ones run in parallel.
 - **The same tools for tests.** `Services.register<T>(service: fake)` plays the role of registering a fake in get_it, through the same getters as the app.
 
-`lazy` is close to `@lazySingleton`, and `internal` keeps a service visible to the other services only, which get_it has no notion of.
+`isLazy` is close to `@lazySingleton`, and `isInternal` keeps a service visible to the other services only, which get_it has no notion of.
 
 ### Can I read a service from a widget or a ViewModel?
 
@@ -2659,7 +2611,7 @@ Yes. `Services` is a set of static getters, so you read `Services.app.localizati
 
 ### I get a ServicesNotInitializedError. What did I miss?
 
-Something read a service before `await FiberServices.initialize()` completed in `main`, or after `FiberServices.dispose()`. In a test, start the services (or register a fake) before the code under test runs.
+Something read a service before `await FiberServices.initialize()` completed in `main`, or after `FiberServices.reset()` in a test. In a test, start the services (or register a fake) before the code under test runs.
 
 ### Two of my services must start one after the other, but neither needs the other. What do I do?
 
@@ -2667,20 +2619,20 @@ Give the first one a smaller `order`, for example `@Service(order: -1)`. Every `
 
 ### Why is my service missing from Services?
 
-Either it is `internal`, which is the point of that option, or its file is outside the `root` folder the builder reads, or the builder has not run since you added it. Run `dart run fiber_services:build` again, or keep `dart run fiber_services:watch` running.
+Either it is internal, `isInternal: true`, which is the point of that option, or its file is outside the `root` folder the builder reads, or the builder has not run since you added it. Run `dart run fiber_services:build` again, or keep `dart run fiber_services:watch` running.
 
 ### Do I have to dispose of my services myself?
 
-No. `FiberServices.dispose()` releases every service that overrides `dispose()`, the last created first. A lazy service that was never read was never created, so it is never released either.
+No, and there is nothing to dispose of: a service lives as long as the app, and the process ends with it. A test that starts the services calls `FiberServices.reset()`, which `FiberServicesTestBed` does on its own at the end of the test.
 
 ## Reference
 
 | Name | What it is |
 |---|---|
-| `@Service()` | Marks a class as a service, with `name`, `lazy`, `order` and `internal`. |
-| `ServiceImpl` | The base of every service: `init()`, `dispose()`, and the `log`, `analytika`, `preferences` and `daemon` getters. |
-| `Services` (generated) | `initialize()`, `dispose()`, `register<T>()`, `isInitialized` (an `Observable<bool>`), and one group per folder. |
-| `FiberServices` (generated) | `initialize()`, `dispose()` and `isInitialized`, an `Observable<bool>`, for the whole service layer. |
+| `@Service()` | Marks a class as a service, with `name`, `isLazy`, `order` and `isInternal`. |
+| `ServiceImpl` | The base of every service: `init()`, and the `log`, `analytika` and `daemon` getters. |
+| `Services` (generated) | `initialize()`, `reset()` for tests, `register<T>()`, `isInitialized` (an `Observable<bool>`), and one group per folder. |
+| `FiberServices` (generated) | `initialize()`, `reset()` for tests and `isInitialized`, an `Observable<bool>`, for the whole service layer. |
 | `Preference<T>` and its subclasses | Typed, observable preferences stored in database: see [Preferences](#preferences). |
 | `Preferences` | `initialize()` and `dispose()` of the preferences alone, for tests. |
 | `PreferencesStore` | Every preference at once, from `Preferences.store`. |
@@ -2690,4 +2642,4 @@ No. `FiberServices.dispose()` releases every service that overrides `dispose()`,
 | `startJobsForTest`, `JobsTestClock`, `FakeJobRequirements` | The queue in a test, from `package:fiber_services/testing.dart`. |
 | `jobsBuilder`, `servicesBuilder`, `serviceCollector` | The builders of `package:fiber_services/builder.dart`. |
 
-service_core also re-exports [log](https://pub.dev/packages/fiber_log), [analytika](https://pub.dev/packages/fiber_services_analytika) and [observable](https://pub.dev/packages/fiber_observable), so a service uses them without importing them. It exports `Daemon` and the types of the device too: the `daemon` getter of `ServiceImpl` is how the rest of the app reaches the device.
+fiber_services also re-exports [log](https://pub.dev/packages/fiber_log), [analytika](https://pub.dev/packages/fiber_services_analytika) and [observable](https://pub.dev/packages/fiber_observable), so a service uses them without importing them. It exports `Daemon` and the types of the device too: the `daemon` getter of `ServiceImpl` is how the rest of the app reaches the device.
