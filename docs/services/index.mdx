@@ -257,6 +257,8 @@ await FiberServices.initialize(
 );
 ```
 
+Before the first service, it calls the `@Initialize()` functions of `lib/init.dart`, in the order of the file: the place for work that belongs to no service, such as setting the default locale. They can log, read and write preferences, and read the constants of a `.env` file. See [Running code before the services](/services/service-core#running-code-before-the-services-initialize).
+
 Calling `initialize` again returns the future of the first call. When it throws, what it started is released and a later call tries again. It throws the `DatabaseSetupError` of the database, the `LogException` or `JobsException` of an invalid option, or what the `init()` of a service threw, such as an `AnalytikaException`.
 
 `FiberServices.dispose()` stops the jobs, then releases your services (the last created first), the preferences, the analytics when a service started them, and the logs. `FiberServices.isInitialized` is an `Observable<bool>`, `true` between a completed `initialize` and the next `dispose`.

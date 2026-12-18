@@ -260,6 +260,48 @@ With a localization service of `order: -1`, three services that need nothing, an
 
 Because independent `init()` calls run together, two services must not count on running one after the other. When they do, for a reason no constructor shows, use `order`.
 
+### Running code before the services: @Initialize
+
+Some work has to happen once before any service exists and belongs to no service: setting the default locale, trusting a certificate, registering a handler. Rather than picking a service to do it in its constructor, or doing it in `main` before `FiberServices.initialize()`, where the logs and the preferences are not ready yet, write it in `lib/init.dart` and annotate each function with `@Initialize()`:
+
+```dart
+// lib/init.dart
+import 'package:fiber_services/fiber_services.dart';
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
+import 'package:my_app_services/src/configuration.dart';
+
+final PreferenceDateTimeOrNull _firstLaunch = PreferenceDateTimeOrNull(key: 'init.first_launch');
+
+@Initialize()
+void setDefaultLocale() {
+  Intl.defaultLocale = Configuration.defaultLocale;
+}
+
+@Initialize()
+Future<void> recordFirstLaunch() async {
+  if (_firstLaunch.value == null) await _firstLaunch.set(DateTime.now());
+}
+
+@Initialize()
+Future<void> trustCompanyCertificate() async {
+  final certificate = await rootBundle.load('assets/company_ca.pem');
+  SecurityContext.defaultContext.setTrustedCertificatesBytes(certificate.buffer.asUint8List());
+}
+```
+
+`Services.initialize()` calls these functions first, in the order of the file and one after the other, awaiting the ones that return a `Future`, then creates the services. They run once the database, the logs and the preferences are ready, so a function can:
+
+- log, with `Log`;
+- read and write preferences, encrypted ones included. `lib/init.dart` declares its own, private to the file, as above. The preferences of a service stay private to its file: when a function needs a value a service owns, that work belongs to the `init()` of the service, with `order: -1` when it must run before the others;
+- read the constants of a `.env` file through its `@Env` class, as `Configuration.defaultLocale` above.
+
+The functions run again on each later start, such as after `FiberServices.dispose()` in a test, so they do not count on running once per process.
+
+When one of them throws, the start stops with its error, as when the `init()` of a service throws: no service is created, what `FiberServices.initialize()` started is released, and a later call tries again.
+
+A function of `lib/init.dart` is public, takes no parameter and returns `void` or `Future<void>`. The build stops otherwise, and on an `@Initialize` outside of `lib/init.dart` (see [What the build reports](#what-the-build-reports)). Without `lib/init.dart`, or without an annotated function in it, the generated code is the same as before.
+
 ### @Service options
 
 ```dart
@@ -2383,6 +2425,14 @@ Not once the app is published. A new key reads the default value on every device
 
 Yes. `FiberServices.initialize()` loads every preference before the first `init()`.
 
+#### Can I read a preference in an `@Initialize` function?
+
+Yes. The preferences are loaded before the functions of `lib/init.dart` run. Declare the ones they need in `lib/init.dart`, private to the file.
+
+#### Can two preferences share a key?
+
+No. Each one would read and overwrite the value of the other, so the build stops and names both.
+
 #### Why does my preference throw a PreferencesNotInitializedError?
 
 It was read before `Preferences.initialize()` (or `FiberServices.initialize()`) completed, or after `Preferences.dispose()`. In a test, load the preferences in `setUp`.
@@ -2463,6 +2513,11 @@ The builder checks your services while it reads them. Each problem stops the bui
 | Two types of the same name, from two libraries, both written in the generated file | Rename one of them. |
 | A type of a service named like a type the generated file uses, such as `LogOptions` or `AppServices` | Rename it. |
 | A service outside the `root` folder | Move it, or change `root`. |
+| An `@Initialize` outside of `lib/init.dart`, or on a method | Move the function to `lib/init.dart`, at the top level. |
+| An `@Initialize` function that is private, generic, has a parameter or is a generator | Make it public, without type parameter or parameter. |
+| An `@Initialize` function written `void f() async` | Return `Future<void>`, which the start awaits. |
+| An `@Initialize` function that returns anything else than `void` or `Future<void>`, such as `Future<int>` or `FutureOr<void>` | Return `void` or `Future<void>`. |
+| Two preferences of the package kept under the same key | Both places, file and line: give one another key, or keep one preference. |
 
 At run time, the mistakes of setup throw a `ServiceSetupError` that says what to write:
 
@@ -2522,6 +2577,7 @@ A few words mean one thing everywhere in the code:
 | internal | Given to the services that need it, with no getter. |
 | order | The number of `@Service(order:)`, `0` when it has none: every `init()` of a smaller order completes before any of a larger one starts. |
 | stage | The services `Services.initialize()` starts together, since none of them needs another. |
+| initializer | A function of `lib/init.dart` annotated with `@Initialize()`, called before any service is created. |
 | spec | What the first pass of the builder reads of a service or of a parameter, saved as JSON for the second pass. |
 
 `lib/src/` of fiber_services is sorted by family, then by what each part is:
