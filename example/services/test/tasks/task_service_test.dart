@@ -42,14 +42,14 @@ void main() {
 
     expect(service.tasks.value, isEmpty);
     expect(service.budget.value, const Cost(minorUnits: 5000, currencyCode: 'EUR'));
-    expect(service.openTotal, const Cost(minorUnits: 0, currencyCode: 'EUR'));
+    expect(service.openTotal.value, const Cost(minorUnits: 0, currencyCode: 'EUR'));
     expect(loggedMessages(), contains('0 tasks loaded.'));
   });
 
   test('an added task is kept in the database and logged', () async {
     final bed = await startServices();
 
-    final task = await Services.tasks.task.add(title: '  Buy bread ', cost: bread);
+    final task = Services.tasks.task.add(title: '  Buy bread ', cost: bread);
 
     expect(task.title, 'Buy bread');
     expect(task.isDone, isFalse);
@@ -64,7 +64,7 @@ void main() {
   test('an added task is recorded', () async {
     await startServices();
 
-    await Services.tasks.task.add(title: 'Buy bread', cost: bread);
+    Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
     expect(trackedEvents(), <AnalytikaEventName>[TaskAdded.eventName]);
   });
@@ -72,17 +72,17 @@ void main() {
   test('a blank title throws a TaskTitleEmptyError', () async {
     await startServices();
 
-    final adding = Services.tasks.task.add(title: '   ', cost: bread);
+    Task add() => Services.tasks.task.add(title: '   ', cost: bread);
 
-    await expectLater(adding, throwsA(isA<TaskTitleEmptyError>()));
+    expect(add, throwsA(isA<TaskTitleEmptyError>()));
     expect(Services.tasks.task.tasks.value, isEmpty);
   });
 
   test('toggling a task marks it done and records it', () async {
     await startServices();
-    final task = await Services.tasks.task.add(title: 'Buy bread', cost: bread);
+    final task = Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
-    await Services.tasks.task.toggle(task.id);
+    Services.tasks.task.toggle(task.id);
 
     expect(Services.tasks.task.tasks.value.single.isDone, isTrue);
     expect(trackedEvents().last, TaskCompleted.eventName);
@@ -91,10 +91,10 @@ void main() {
 
   test('toggling a done task opens it again', () async {
     await startServices();
-    final task = await Services.tasks.task.add(title: 'Buy bread', cost: bread);
-    await Services.tasks.task.toggle(task.id);
+    final task = Services.tasks.task.add(title: 'Buy bread', cost: bread);
+    Services.tasks.task.toggle(task.id);
 
-    await Services.tasks.task.toggle(task.id);
+    Services.tasks.task.toggle(task.id);
 
     expect(Services.tasks.task.tasks.value.single.isDone, isFalse);
     expect(loggedMessages(), contains('Task opened again.'));
@@ -103,33 +103,33 @@ void main() {
   test('the open total sums the open tasks only', () async {
     await startServices();
     final service = Services.tasks.task;
-    final done = await service.add(title: 'Buy flowers', cost: flowers);
-    await service.add(title: 'Buy bread', cost: bread);
-    await service.add(title: 'Buy more bread', cost: bread);
+    final done = service.add(title: 'Buy flowers', cost: flowers);
+    service.add(title: 'Buy bread', cost: bread);
+    service.add(title: 'Buy more bread', cost: bread);
 
-    await service.toggle(done.id);
+    service.toggle(done.id);
 
-    expect(service.openTotal, const Cost(minorUnits: 500, currencyCode: 'EUR'));
+    expect(service.openTotal.value, const Cost(minorUnits: 500, currencyCode: 'EUR'));
   });
 
   test('the open total leaves out a task in another currency', () async {
     await startServices();
     final service = Services.tasks.task;
-    await service.add(title: 'Buy bread', cost: bread);
+    service.add(title: 'Buy bread', cost: bread);
 
-    await service.add(
+    service.add(
       title: 'Buy chocolate',
       cost: const Cost(minorUnits: 700, currencyCode: 'CHF'),
     );
 
-    expect(service.openTotal, bread);
+    expect(service.openTotal.value, bread);
   });
 
   test('removing a task deletes its row', () async {
     final bed = await startServices();
-    final task = await Services.tasks.task.add(title: 'Buy bread', cost: bread);
+    final task = Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
-    await Services.tasks.task.remove(task.id);
+    Services.tasks.task.remove(task.id);
 
     expect(Services.tasks.task.tasks.value, isEmpty);
     expect(bed.database.select('SELECT id FROM services_items'), isEmpty);
@@ -137,10 +137,10 @@ void main() {
 
   test('a missing task is neither toggled nor removed', () async {
     await startServices();
-    final task = await Services.tasks.task.add(title: 'Buy bread', cost: bread);
+    final task = Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
-    await Services.tasks.task.toggle(const TaskId(404));
-    await Services.tasks.task.remove(const TaskId(404));
+    Services.tasks.task.toggle(const TaskId(404));
+    Services.tasks.task.remove(const TaskId(404));
 
     expect(Services.tasks.task.tasks.value, <Task>[task]);
   });
@@ -166,7 +166,7 @@ void main() {
   test('the tasks changed since a time are the ones updated after it', () async {
     await startServices();
     final service = Services.tasks.task;
-    final first = await service.add(title: 'Buy bread', cost: bread);
+    final first = service.add(title: 'Buy bread', cost: bread);
 
     final changed = service.changedSince(first.updatedAt);
 

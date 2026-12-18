@@ -70,7 +70,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
         TasksState(
           tasks: Services.tasks.task.tasks.value,
           isDoneShown: Services.tasks.task.isDoneShown.value,
-          openTotal: Services.tasks.task.openTotal.toMoney(),
+          openTotal: Services.tasks.task.openTotal.value.toMoney(),
           budget: Services.tasks.task.budget.value.toMoney(),
         ),
       ) {
@@ -83,9 +83,9 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
 
   Future<void> openSettings(BuildContext context) => context.navigator.settings();
 
-  Future<void> toggle(Task task) => _tasks.toggle(task.id);
+  void toggle(Task task) => _tasks.toggle(task.id);
 
-  Future<void> remove(Task task) => _tasks.remove(task.id);
+  void remove(Task task) => _tasks.remove(task.id);
 
   Future<void> setDoneShown(bool isShown) async {
     if (isShown) {
@@ -100,7 +100,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     if (listEquals(tasks, state._tasks)) return;
     state
       .._tasks = tasks
-      ..openTotal = _tasks.openTotal.toMoney();
+      ..openTotal = _tasks.openTotal.value.toMoney();
     notifyListeners();
   }
 
@@ -115,7 +115,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     if (money == state.budget) return;
     state
       ..budget = money
-      ..openTotal = _tasks.openTotal.toMoney();
+      ..openTotal = _tasks.openTotal.value.toMoney();
     notifyListeners();
   }
 }
