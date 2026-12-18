@@ -130,6 +130,7 @@ lib/
 
 The rules read as a service a class annotated with `@Service()` or a class that extends or implements `ServiceImpl`, and as its contract the type it is read as, by the rule of the builder: its abstract superclass, else its only interface.
 
+{/* agents:rules:start */}
 | Rule | Reports | Quick fix |
 | --- | --- | --- |
 | `service_in_contract_file` | A service declared in another file than its contract: `'ClockServiceImpl' implements 'ClockService', which is declared in another file: a service lives in the file of its contract.` | None: moving the class means merging the imports of two files. Cut the class, paste it below its contract, and delete the file left empty. |
@@ -188,6 +189,7 @@ The rules read as a service a class annotated with `@Service()` or a class that 
 | `service_mutable_state_observable` | A field of a service that changes after it is created, or a final `List`, `Set` or `Map` changed in place, which nobody can follow: it is an observable, such as `ObservableInt` or `ObservableList<Task>`. Dependencies, preferences, subscriptions, timers and resources are left alone. | None: change the type and its reads. |
 | `service_no_shadowing` | A local, a parameter or a closure parameter named like a member of the service, such as `(count) => count + 1` in a service with `count`: inside, the name reads the local, not the member. The parameter of a `set<Name>` method is left alone. | None: name it after what it holds, such as `current`, `nextCount` or `newCount`. |
 | `service_doc_sentence` | The doc of a member of a contract whose last sentence does not end with `.`, `!` or `?`, or `:` before a code block. | Adds the period. |
+{/* agents:rules:end */}
 
 A dependency is a private field that the constructor sets: they are positional, `TaskServiceImpl(this._clock, this._sync)`, since the builder passes them in order: `named_parameters_from_two` leaves the constructor of a `@Service` class alone. The dependencies come before the constructor, and the other fields, such as an observable the service keeps or a `late final` table, after it: `fields_first` leaves an implementation to `service_impl_member_order`. A `static const` of the implementation stays in it, with its other fields; only top-level `const` and `final` variables are constants of the file, and they are private. An enum of the service is public and stays in its file, which alone reads it.
 
