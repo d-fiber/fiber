@@ -68,7 +68,7 @@ abstract interface class SyncService {
   Future<SyncResult> sync();
 
   /// Allows or forbids a sync on a metered network, as [isMeteredSyncAllowed] reads.
-  Future<void> setMeteredSyncAllowed({required bool isAllowed});
+  Future<void> setMeteredSyncAllowed(bool isAllowed);
 }
 
 @Service()
@@ -91,20 +91,20 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 
   @override
   Future<SyncResult> sync() async {
-    if (_isSyncing.value) return skip(SyncSkipReason.alreadyRunning);
-    _isSyncing.setTrue();
+    if (readSyncing()) return skip(SyncSkipReason.alreadyRunning);
+    startSyncing();
     try {
       return await syncWhenAllowed();
     } finally {
-      _isSyncing.setFalse();
+      endSyncing();
     }
   }
 
   @override
-  Future<void> setMeteredSyncAllowed({required bool isAllowed}) => _isMeteredSyncAllowed.set(isAllowed);
+  Future<void> setMeteredSyncAllowed(bool isAllowed) => setIsMeteredSyncAllowed(isAllowed);
 
   @override
-  Future<void> dispose() => _isSyncing.close();
+  Future<void> dispose() => closeSyncing();
 }
 
 extension on SyncServiceImpl {
@@ -130,4 +130,14 @@ extension on SyncServiceImpl {
     analytika.track(TasksSyncSkipped(reason));
     return SyncSkipped(reason);
   }
+
+  bool readSyncing() => _isSyncing.value;
+
+  void startSyncing() => _isSyncing.setTrue();
+
+  void endSyncing() => _isSyncing.setFalse();
+
+  Future<bool> setIsMeteredSyncAllowed(bool isAllowed) => _isMeteredSyncAllowed.set(isAllowed);
+
+  Future<void> closeSyncing() => _isSyncing.close();
 }

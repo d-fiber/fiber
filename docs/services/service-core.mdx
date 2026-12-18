@@ -68,6 +68,14 @@ Both live in one file named after the contract, the contract first, and the impl
 
 ```dart
 // lib/src/device/network_service.dart
+part '../../gen/log/device/network_service.g.dart';
+
+@LogMessages(tag: 'network')
+abstract final class NetworkLogs {
+  @DebugLog('Network read at {at}.')
+  void read({required DateTime at});
+}
+
 abstract interface class NetworkService {
   Observable<bool> get isOnline;
 
@@ -87,31 +95,39 @@ final class NetworkServiceImpl extends ServiceImpl implements NetworkService {
   Observable<bool> get isOnline => _isOnline.toObservable();
 
   @override
-  Future<void> check() async => _isOnline.value = await isReachable();
+  Future<void> check() => updateIsOnline();
 
   @override
   Future<void> init() async {
     await check();
-    _timer = Timer.periodic(const Duration(minutes: 1), (_) => check());
+    startTimer();
   }
 
   @override
   Future<void> dispose() async {
-    _timer?.cancel();
-    await _isOnline.close();
+    cancelTimer();
+    await closeIsOnline();
   }
 }
 
 extension on NetworkServiceImpl {
+  Future<void> updateIsOnline() async => _isOnline.value = await isReachable();
+
   Future<bool> isReachable() async {
     final network = await daemon.network.read();
-    log.info(message: 'Network read at ${_clock.now()}.');
+    log.network.read(at: _clock.now());
     return network?.isOnline ?? false;
   }
+
+  void startTimer() => _timer = Timer.periodic(const Duration(minutes: 1), (_) => check());
+
+  void cancelTimer() => _timer?.cancel();
+
+  Future<void> closeIsOnline() => _isOnline.close();
 }
 ```
 
-The implementation reads in one order: the fields its constructor sets, its constructor, its other fields, the members of its contract in the order the contract declares them, then `init()` and `dispose()`. It only turns the contract into `@override` members: what helps them, such as `isReachable()`, goes in the unnamed extension right below the class. An unnamed extension is seen only in its file, so its members need no `_`, and it reads the private fields of the class.
+The implementation reads in one order: the fields its constructor sets, its constructor, its other fields, the members of its contract in the order the contract declares them, then `init()` and `dispose()`. It only turns the contract into `@override` members, and each override only calls the methods of the extension, so that it reads as the steps of the service: what does the work, such as `isReachable()` or `startTimer()`, goes in the unnamed extension right below the class, named after what it does. Its logs are the typed messages of `NetworkLogs`, declared above the contract. An unnamed extension is seen only in its file, so its members need no `_`, and it reads the private fields of the class.
 
 Then run the builder:
 
@@ -211,6 +227,12 @@ You only override the ones you need. The builder does not call an `init()` or a 
 Ask for another service in your constructor, typed as the type it is read as:
 
 ```dart
+@LogMessages(tag: 'error_reporting')
+abstract final class ErrorReportingLogs {
+  @ErrorLog('Reported in version {version}.')
+  void reported({required String version, Object? error});
+}
+
 abstract interface class ErrorReportingService {
   void report(Object error);
 }
@@ -222,8 +244,11 @@ final class ErrorReportingServiceImpl extends ServiceImpl implements ErrorReport
   const ErrorReportingServiceImpl(this._packageInfo);
 
   @override
-  void report(Object error) =>
-      log.info(message: '$error', data: <String, Object?>{'version': _packageInfo.version});
+  void report(Object error) => logReported(error);
+}
+
+extension on ErrorReportingServiceImpl {
+  void logReported(Object error) => log.errorReporting.reported(version: _packageInfo.version, error: error);
 }
 ```
 
@@ -237,7 +262,7 @@ A required parameter whose type is not a service stops the build. An optional on
 
 | Getter | What it is |
 |---|---|
-| `log` | Writes to the logs of the app: `log.info(message: 'Cart synced.', tag: AppTags.sync)`, or a typed message of a `@LogMessages` group, `log.cart.synced(items: 3)`, which `dart run fiber_services:build` writes in `lib/gen/log/`, in the tree of `lib/src/` (`lib/src/cart/cart_service.dart`, which declares the group above its contract, gets `lib/gen/log/cart/cart_service.g.dart`; see [log messages](https://pub.dev/packages/fiber_log)). |
+| `log` | Writes the typed messages of the `@LogMessages` group of the file to the logs of the app, `log.cart.synced(items: 3)`, never a free text, which `dart run fiber_services:build` writes in `lib/gen/log/`, in the tree of `lib/src/` (`lib/src/cart/cart_service.dart`, which declares the group above its contract, gets `lib/gen/log/cart/cart_service.g.dart`; see [log messages](https://pub.dev/packages/fiber_log)). |
 | `analytika` | Records to the analytics: `analytika.track(const CartPaid(items: 3, method: PaymentMethod.card))`. Nothing is recorded until a service calls `Analytika.initialize()`. |
 | `daemon` | The device: network, battery, memory, window and the other parts of `Daemon`. |
 

@@ -97,7 +97,7 @@ abstract interface class TaskService {
   Future<void> remove(TaskId id);
 
   /// Shows or hides the tasks already done, as [isDoneShown] reads.
-  Future<void> setDoneShown({required bool isShown});
+  Future<void> setDoneShown(bool isShown);
 }
 
 @Service()
@@ -120,22 +120,20 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
 
   @override
   Cost get openTotal {
-    final currencyCode = _budget.value.currencyCode;
+    final currencyCode = readCurrencyCode();
     var minorUnits = 0;
-    for (final task in _tasks.value) {
+    for (final task in readTasks()) {
       if (!task.isDone && task.cost.currencyCode == currencyCode) {
         minorUnits += task.cost.minorUnits;
       }
     }
-    return Cost(minorUnits: minorUnits, currencyCode: currencyCode);
+    return createCost(minorUnits: minorUnits, currencyCode: currencyCode);
   }
 
   @override
   List<Task> changedSince(DateTime? since) {
-    final rows = since == null
-        ? _database.items.order(column: (o) => o.id).get()
-        : _database.items.where((o) => o.updatedAt.gt(since)).order(column: (o) => o.id).get();
-    return <Task>[for (final row in rows) taskOf(row)];
+    final rows = readRows(since);
+    return rows.map(taskOf).toList();
   }
 
   @override
@@ -144,67 +142,57 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
     if (trimmed.isEmpty) {
       throw TaskTitleEmptyError();
     }
-    final now = _clock.now();
-    final row = _database.items
-        .insert(
-          TaskRowDraft(
-            title: trimmed,
-            costMinorUnits: cost.minorUnits,
-            costCurrency: cost.currencyCode,
-            createdAt: now,
-            updatedAt: now,
-          ),
-        )
-        .orThrow();
+    final now = readNow();
+    final row = insertRow(trimmed: trimmed, cost: cost, now: now);
     reload();
-    log.task.added(tasks: _tasks.value.length);
-    analytika.track(TaskAdded(cost));
+    logAdded();
+    trackTaskAdded(cost);
     return taskOf(row);
   }
 
   @override
   Future<void> toggle(TaskId id) async {
-    final task = _database.items.find(id);
+    final task = findRow(id);
     if (task == null) return;
-    final now = _clock.now();
-    _database.items.where((o) => o.id.eq(id)).update((o) => o.isDone(!task.isDone)..updatedAt(now));
+    final now = readNow();
+    toggleRow(id: id, task: task, now: now);
     reload();
     if (task.isDone) {
-      log.task.reopened(id: id);
+      logReopened(id);
       return;
     }
-    log.task.done(id: id);
-    analytika.track(TaskCompleted(now.difference(task.createdAt)));
+    logDone(id);
+    trackTaskCompleted(now: now, task: task);
   }
 
   @override
   Future<void> remove(TaskId id) async {
-    if (_database.items.deleteEach([id]).orThrow() == 0) return;
+    if (deleteRow(id) == 0) return;
     reload();
-    log.task.removed(id: id);
+    logRemoved(id);
   }
 
   @override
-  Future<void> setDoneShown({required bool isShown}) => _isDoneShown.set(isShown);
+  Future<void> setDoneShown(bool isShown) => setIsDoneShown(isShown);
 
   @override
   Future<void> init() async {
-    _database = await ServicesTables.open();
+    await openDatabase();
     reload();
-    log.task.loaded(count: _tasks.value.length);
+    logLoaded();
   }
 
   @override
   Future<void> dispose() async {
-    _database.close();
-    await _tasks.close();
+    closeDatabase();
+    await closeTasks();
   }
 }
 
 extension on TaskServiceImpl {
   void reload() {
     final rows = _database.items.order(column: (o) => o.id).get();
-    _tasks.value = List<Task>.unmodifiable(<Task>[for (final row in rows) taskOf(row)]);
+    _tasks.value = List<Task>.unmodifiable(rows.map(taskOf).toList());
   }
 
   Task taskOf(TaskRow row) => Task(
@@ -215,6 +203,61 @@ extension on TaskServiceImpl {
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   );
+
+  String readCurrencyCode() => _budget.value.currencyCode;
+
+  List<Task> readTasks() => _tasks.value;
+
+  Cost createCost({required int minorUnits, required String currencyCode}) =>
+      Cost(minorUnits: minorUnits, currencyCode: currencyCode);
+
+  List<TaskRow> readRows(DateTime? since) => since == null
+      ? _database.items.order(column: (o) => o.id).get()
+      : _database.items.where((o) => o.updatedAt.gt(since)).order(column: (o) => o.id).get();
+
+  DateTime readNow() => _clock.now();
+
+  TaskRow insertRow({required String trimmed, required Cost cost, required DateTime now}) => _database.items
+      .insert(
+        TaskRowDraft(
+          title: trimmed,
+          costMinorUnits: cost.minorUnits,
+          costCurrency: cost.currencyCode,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      )
+      .orThrow();
+
+  void logAdded() => log.task.added(tasks: _tasks.value.length);
+
+  void trackTaskAdded(Cost cost) => analytika.track(TaskAdded(cost));
+
+  TaskRow? findRow(TaskId id) => _database.items.find(id);
+
+  void toggleRow({required TaskId id, required TaskRow task, required DateTime now}) =>
+      _database.items.where((o) => o.id.eq(id)).update((o) => o.isDone(!task.isDone)..updatedAt(now));
+
+  void logReopened(TaskId id) => log.task.reopened(id: id);
+
+  void logDone(TaskId id) => log.task.done(id: id);
+
+  void trackTaskCompleted({required DateTime now, required TaskRow task}) =>
+      analytika.track(TaskCompleted(now.difference(task.createdAt)));
+
+  int deleteRow(TaskId id) => _database.items.deleteEach([id]).orThrow();
+
+  void logRemoved(TaskId id) => log.task.removed(id: id);
+
+  Future<bool> setIsDoneShown(bool isShown) => _isDoneShown.set(isShown);
+
+  Future<void> openDatabase() async => _database = await ServicesTables.open();
+
+  void logLoaded() => log.task.loaded(count: _tasks.value.length);
+
+  void closeDatabase() => _database.close();
+
+  Future<void> closeTasks() => _tasks.close();
 }
 
 Object? _costToJson(Cost cost) => <String, Object>{_minorUnitsKey: cost.minorUnits, _currencyKey: cost.currencyCode};

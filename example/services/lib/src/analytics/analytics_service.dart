@@ -37,5 +37,9 @@ final class AnalyticsServiceImpl extends ServiceImpl implements AnalyticsService
   const AnalyticsServiceImpl();
 
   @override
-  Future<void> init() => Analytika.initialize();
+  Future<void> init() => initializeAnalytika();
+}
+
+extension on AnalyticsServiceImpl {
+  Future<void> initializeAnalytika() => Analytika.initialize();
 }
