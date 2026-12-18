@@ -93,7 +93,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     } else {
       log.taskList.doneHidden();
     }
-    await _tasks.setDoneShown(isShown: isShown);
+    await _tasks.setDoneShown(isShown);
   }
 
   void _onTasks(List<Task> tasks) {

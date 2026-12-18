@@ -40,5 +40,9 @@ final class ClockServiceImpl extends ServiceImpl implements ClockService {
   const ClockServiceImpl();
 
   @override
-  DateTime now() => DateTime.now().toUtc();
+  DateTime now() => nowInUtc();
+}
+
+extension on ClockServiceImpl {
+  DateTime nowInUtc() => DateTime.now().toUtc();
 }

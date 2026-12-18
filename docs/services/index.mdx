@@ -19,7 +19,15 @@ A service is an interface that the rest of the app reads, and a class marked `@S
 // services/lib/src/stats/launch_counter_service.dart
 import 'package:fiber_services/fiber_services.dart';
 
+part '../../gen/log/stats/launch_counter_service.g.dart';
+
 final PreferenceInt _launches = PreferenceInt(key: 'launches', min: 0);
+
+@LogMessages(tag: 'launch_counter')
+abstract final class LaunchCounterLogs {
+  @InfoLog('Launch {count}.')
+  void launched({required int count});
+}
 
 /// How many times the app was launched.
 abstract interface class LaunchCounterService {
@@ -37,12 +45,22 @@ final class LaunchCounterServiceImpl extends ServiceImpl
 
   @override
   Future<void> init() async {
-    await _launches.update((count) => count + 1);
-    _count = _launches.value;
-    log.info(message: 'Launch $_count.');
+    await countLaunch();
+    logLaunch();
   }
 }
+
+extension on LaunchCounterServiceImpl {
+  Future<void> countLaunch() async {
+    await _launches.update((count) => count + 1);
+    _count = _launches.value;
+  }
+
+  void logLaunch() => log.launchCounter.launched(count: _count);
+}
 ```
+
+The overrides read as the steps of the service, each a method of the unnamed extension named after what it does. The service writes typed messages only: `LaunchCounterLogs` declares each one with its severity, its text and its values.
 
 `dart run fiber_services:build` writes `FiberServices` and `Services` into `services/lib/gen/services.g.dart`. The `main` of the app awaits one call before it shows anything. From then on, the app reads the service as `Services.stats.launchCounter`:
 
@@ -176,11 +194,11 @@ See the [service guide](/services/service-core) for dependencies, the options, t
 Every service has a `log` getter, a `LogWriter`, and an `analytika` getter, an `AnalytikaWriter`, with nothing to inject:
 
 ```dart
-log.info(message: 'Tasks synced.', data: {'count': changed.length});
+log.tasks.synced(count: changed.length);
 analytika.track(TasksSynced(changed.length));
 ```
 
-`TasksSynced` is an `AnalytikaEvent`: a class with a constant name and typed fields.
+`log.tasks` writes the messages of the `@LogMessages(tag: 'tasks')` group of the file, which `dart run fiber_services:build` generates; a service never logs a free text. `TasksSynced` is an `AnalytikaEvent`: a class with a constant name and typed fields.
 
 The app only records the analytics of its screens. A custom event, an error shown or a retry is recorded by a service. Nothing is recorded until one of your services starts the analytics in its `init()`:
 

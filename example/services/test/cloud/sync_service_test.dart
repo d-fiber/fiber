@@ -79,7 +79,7 @@ void main() {
   test('a sync on a metered network runs once it is allowed', () async {
     await startServices();
     reportNetwork(cellular);
-    await Services.cloud.sync.setMeteredSyncAllowed(isAllowed: true);
+    await Services.cloud.sync.setMeteredSyncAllowed(true);
 
     final result = await Services.cloud.sync.sync();
 

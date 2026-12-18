@@ -59,5 +59,5 @@ final class FakeSyncService implements SyncService {
   }
 
   @override
-  Future<void> setMeteredSyncAllowed({required bool isAllowed}) async => _isMeteredSyncAllowed.value = isAllowed;
+  Future<void> setMeteredSyncAllowed(bool isAllowed) async => _isMeteredSyncAllowed.value = isAllowed;
 }
