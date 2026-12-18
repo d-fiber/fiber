@@ -6,7 +6,7 @@
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/theme/web.dart';
 
-final class Interaction extends FiberInteraction {
+final class Interaction extends BaseInteraction {
   const Interaction();
 
   double get scrollbarThickness => 8;

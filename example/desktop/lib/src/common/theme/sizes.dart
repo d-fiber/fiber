@@ -5,7 +5,7 @@
 
 import 'package:fiber_app/theme/desktop.dart';
 
-final class Sizes extends FiberSizes {
+final class Sizes extends BaseSizes {
   const Sizes();
 
   IconSizes get icon => const IconSizes();
@@ -17,7 +17,7 @@ final class Sizes extends FiberSizes {
   double get content => 720;
 }
 
-final class IconSizes extends FiberIconSizes {
+final class IconSizes extends BaseIconSizes {
   const IconSizes();
 
   double get small => 12;

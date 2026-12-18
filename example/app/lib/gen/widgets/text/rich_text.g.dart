@@ -4,8 +4,8 @@
 
 // ignore_for_file: type=lint
 
-import 'package:fiber_app/fiber_app.dart' show FiberRichText, FiberRichTextItem;
-import 'package:flutter/widgets.dart' show BuildContext, Color, StatelessWidget, TextAlign, TextStyle, Widget;
+import 'package:fiber_app/fiber_app.dart' show RawRichText, RichTextItem, TextStyle;
+import 'package:flutter/widgets.dart' show BuildContext, Color, StatelessWidget, TextAlign, Widget;
 
 import 'package:app/src/common/theme/theme.dart' show Theme;
 
@@ -14,7 +14,7 @@ import 'package:app/src/common/theme/theme.dart' show Theme;
 /// [linkColor] or the piece says otherwise; a piece takes another style of the fonts with its `style`:
 ///
 /// ```dart
-/// RichText.display(items: [FiberRichTextItem(S.signUp.accept), FiberRichTextItem(S.signUp.terms, onTap: openTerms)]);
+/// RichText.display(items: [RichTextItem(S.signUp.accept), RichTextItem(S.signUp.terms, onTap: openTerms)]);
 /// ```
 ///
 /// A style added to the fonts of the theme gets its constructor at the next build, and a style removed loses it.
@@ -22,7 +22,7 @@ final class RichText extends StatelessWidget {
   final TextStyle Function() _style;
 
   /// The pieces of the line, in order; two are joined by a space.
-  final List<FiberRichTextItem> items;
+  final List<RichTextItem> items;
 
   /// The color of a piece with no action. Takes `Theme.colors.text.primary` when null.
   final Color? color;
@@ -131,7 +131,7 @@ final class RichText extends StatelessWidget {
   }) : _style = _fontCaption2;
 
   @override
-  Widget build(BuildContext context) => FiberRichText(
+  Widget build(BuildContext context) => RawRichText(
     style: _style(),
     items: items,
     color: color ?? Theme.colors.text.primary,

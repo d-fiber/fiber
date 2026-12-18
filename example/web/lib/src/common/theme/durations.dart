@@ -5,7 +5,7 @@
 
 import 'package:fiber_app/theme/web.dart';
 
-final class Durations extends FiberDurations {
+final class Durations extends BaseDurations {
   const Durations();
 
   Duration get instant => const Duration(milliseconds: 50);

@@ -4,8 +4,8 @@
 
 // ignore_for_file: type=lint
 
-import 'package:fiber_app/fiber_app.dart' show FamilyIcon, FiberIcon, IconAnimation;
-import 'package:fiber_app/theme/desktop.dart' show FiberIcons;
+import 'package:fiber_app/fiber_app.dart' show FamilyIcon, IconAnimation, RawIcon;
+import 'package:fiber_app/theme/desktop.dart' show FamilyIcons;
 import 'package:flutter/widgets.dart' show BuildContext, Color, StatelessWidget, Widget;
 
 import 'package:desktop_app/src/common/theme/theme.dart' show Theme;
@@ -18,7 +18,7 @@ import 'package:desktop_app/src/common/theme/theme.dart' show Theme;
 /// ```
 ///
 /// Each glyph grows by a scale measured for it, so that every icon fills its square alike whatever the font it
-/// comes from. The icons are those of `FiberIcons`: an icon that a system of the family cannot draw is not there.
+/// comes from. The icons are those of `FamilyIcons`: an icon that a system of the family cannot draw is not there.
 ///
 /// With an [animation], the icon moves each time [animateOn] changes, a value of the state of the provider, and
 /// never on its first build.
@@ -47,7 +47,7 @@ final class Icon extends StatelessWidget {
 
   /// macos `add`, windows `add_24_regular`, linux `plus`.
   ///
-  /// The icon `FiberIcons.add`.
+  /// The icon `FamilyIcons.add`.
   const Icon.add({
     super.key,
     this.size,
@@ -56,11 +56,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.add;
+  }) : _icon = FamilyIcons.add;
 
   /// macos `airplane`, windows `airplane_24_regular`, linux `aircraft`.
   ///
-  /// The icon `FiberIcons.airplane`.
+  /// The icon `FamilyIcons.airplane`.
   const Icon.airplane({
     super.key,
     this.size,
@@ -69,11 +69,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.airplane;
+  }) : _icon = FamilyIcons.airplane;
 
   /// macos `antenna_radiowaves_left_right`, windows `cellular_data_1_24_regular`, linux `radio`.
   ///
-  /// The icon `FiberIcons.antennaRadiowavesLeftRight`.
+  /// The icon `FamilyIcons.antennaRadiowavesLeftRight`.
   const Icon.antennaRadiowavesLeftRight({
     super.key,
     this.size,
@@ -82,11 +82,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.antennaRadiowavesLeftRight;
+  }) : _icon = FamilyIcons.antennaRadiowavesLeftRight;
 
   /// macos `arrow_2_circlepath`, windows `arrow_sync_24_regular`, linux `sync`.
   ///
-  /// The icon `FiberIcons.arrow2Circlepath`.
+  /// The icon `FamilyIcons.arrow2Circlepath`.
   const Icon.arrow2Circlepath({
     super.key,
     this.size,
@@ -95,11 +95,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrow2Circlepath;
+  }) : _icon = FamilyIcons.arrow2Circlepath;
 
   /// macos `arrow_2_squarepath`, windows `arrow_repeat_all_24_regular`, linux `repeat`.
   ///
-  /// The icon `FiberIcons.arrow2Squarepath`.
+  /// The icon `FamilyIcons.arrow2Squarepath`.
   const Icon.arrow2Squarepath({
     super.key,
     this.size,
@@ -108,11 +108,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrow2Squarepath;
+  }) : _icon = FamilyIcons.arrow2Squarepath;
 
   /// macos `arrow_clockwise`, windows `arrow_clockwise_24_regular`, linux `refresh`.
   ///
-  /// The icon `FiberIcons.arrowClockwise`.
+  /// The icon `FamilyIcons.arrowClockwise`.
   const Icon.arrowClockwise({
     super.key,
     this.size,
@@ -121,11 +121,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowClockwise;
+  }) : _icon = FamilyIcons.arrowClockwise;
 
   /// macos `arrow_down`, windows `arrow_down_24_regular`, linux `arrow_down`.
   ///
-  /// The icon `FiberIcons.arrowDown`.
+  /// The icon `FamilyIcons.arrowDown`.
   const Icon.arrowDown({
     super.key,
     this.size,
@@ -134,11 +134,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowDown;
+  }) : _icon = FamilyIcons.arrowDown;
 
   /// macos `arrow_down_right_arrow_up_left`, windows `arrow_minimize_24_regular`, linux `fullscreen_exit`.
   ///
-  /// The icon `FiberIcons.arrowDownRightArrowUpLeft`.
+  /// The icon `FamilyIcons.arrowDownRightArrowUpLeft`.
   const Icon.arrowDownRightArrowUpLeft({
     super.key,
     this.size,
@@ -147,11 +147,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowDownRightArrowUpLeft;
+  }) : _icon = FamilyIcons.arrowDownRightArrowUpLeft;
 
   /// macos `arrow_down_to_line`, windows `arrow_download_24_regular`, linux `go_bottom`.
   ///
-  /// The icon `FiberIcons.arrowDownToLine`.
+  /// The icon `FamilyIcons.arrowDownToLine`.
   const Icon.arrowDownToLine({
     super.key,
     this.size,
@@ -160,11 +160,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowDownToLine;
+  }) : _icon = FamilyIcons.arrowDownToLine;
 
   /// macos `arrow_left`, windows `arrow_left_24_regular`, linux `arrow_left`.
   ///
-  /// The icon `FiberIcons.arrowLeft`.
+  /// The icon `FamilyIcons.arrowLeft`.
   const Icon.arrowLeft({
     super.key,
     this.size,
@@ -173,11 +173,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowLeft;
+  }) : _icon = FamilyIcons.arrowLeft;
 
   /// macos `arrow_left_to_line`, windows `arrow_previous_24_regular`, linux `go_first`.
   ///
-  /// The icon `FiberIcons.arrowLeftToLine`.
+  /// The icon `FamilyIcons.arrowLeftToLine`.
   const Icon.arrowLeftToLine({
     super.key,
     this.size,
@@ -186,11 +186,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowLeftToLine;
+  }) : _icon = FamilyIcons.arrowLeftToLine;
 
   /// macos `arrow_right`, windows `arrow_right_24_regular`, linux `arrow_right`.
   ///
-  /// The icon `FiberIcons.arrowRight`.
+  /// The icon `FamilyIcons.arrowRight`.
   const Icon.arrowRight({
     super.key,
     this.size,
@@ -199,11 +199,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowRight;
+  }) : _icon = FamilyIcons.arrowRight;
 
   /// macos `arrow_right_to_line`, windows `arrow_next_24_regular`, linux `go_last`.
   ///
-  /// The icon `FiberIcons.arrowRightToLine`.
+  /// The icon `FamilyIcons.arrowRightToLine`.
   const Icon.arrowRightToLine({
     super.key,
     this.size,
@@ -212,11 +212,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowRightToLine;
+  }) : _icon = FamilyIcons.arrowRightToLine;
 
   /// macos `arrow_up`, windows `arrow_up_24_regular`, linux `arrow_up`.
   ///
-  /// The icon `FiberIcons.arrowUp`.
+  /// The icon `FamilyIcons.arrowUp`.
   const Icon.arrowUp({
     super.key,
     this.size,
@@ -225,11 +225,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowUp;
+  }) : _icon = FamilyIcons.arrowUp;
 
   /// macos `arrow_up_left_arrow_down_right`, windows `arrow_maximize_24_regular`, linux `fullscreen`.
   ///
-  /// The icon `FiberIcons.arrowUpLeftArrowDownRight`.
+  /// The icon `FamilyIcons.arrowUpLeftArrowDownRight`.
   const Icon.arrowUpLeftArrowDownRight({
     super.key,
     this.size,
@@ -238,11 +238,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowUpLeftArrowDownRight;
+  }) : _icon = FamilyIcons.arrowUpLeftArrowDownRight;
 
   /// macos `arrow_up_to_line`, windows `arrow_upload_24_regular`, linux `go_top`.
   ///
-  /// The icon `FiberIcons.arrowUpToLine`.
+  /// The icon `FamilyIcons.arrowUpToLine`.
   const Icon.arrowUpToLine({
     super.key,
     this.size,
@@ -251,11 +251,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowUpToLine;
+  }) : _icon = FamilyIcons.arrowUpToLine;
 
   /// macos `arrow_uturn_left`, windows `arrow_hook_up_left_24_regular`, linux `undo`.
   ///
-  /// The icon `FiberIcons.arrowUturnLeft`.
+  /// The icon `FamilyIcons.arrowUturnLeft`.
   const Icon.arrowUturnLeft({
     super.key,
     this.size,
@@ -264,11 +264,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowUturnLeft;
+  }) : _icon = FamilyIcons.arrowUturnLeft;
 
   /// macos `arrow_uturn_right`, windows `arrow_hook_up_right_24_regular`, linux `redo`.
   ///
-  /// The icon `FiberIcons.arrowUturnRight`.
+  /// The icon `FamilyIcons.arrowUturnRight`.
   const Icon.arrowUturnRight({
     super.key,
     this.size,
@@ -277,11 +277,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowUturnRight;
+  }) : _icon = FamilyIcons.arrowUturnRight;
 
   /// macos `arrowshape_turn_up_left`, windows `arrow_reply_24_regular`, linux `reply`.
   ///
-  /// The icon `FiberIcons.arrowshapeTurnUpLeft`.
+  /// The icon `FamilyIcons.arrowshapeTurnUpLeft`.
   const Icon.arrowshapeTurnUpLeft({
     super.key,
     this.size,
@@ -290,11 +290,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowshapeTurnUpLeft;
+  }) : _icon = FamilyIcons.arrowshapeTurnUpLeft;
 
   /// macos `arrowshape_turn_up_left_2`, windows `arrow_reply_all_24_regular`, linux `reply_all`.
   ///
-  /// The icon `FiberIcons.arrowshapeTurnUpLeft2`.
+  /// The icon `FamilyIcons.arrowshapeTurnUpLeft2`.
   const Icon.arrowshapeTurnUpLeft2({
     super.key,
     this.size,
@@ -303,11 +303,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowshapeTurnUpLeft2;
+  }) : _icon = FamilyIcons.arrowshapeTurnUpLeft2;
 
   /// macos `arrowtriangle_down_fill`, windows `caret_down_24_filled`, linux `pan_down`.
   ///
-  /// The icon `FiberIcons.arrowtriangleDownFill`.
+  /// The icon `FamilyIcons.arrowtriangleDownFill`.
   const Icon.arrowtriangleDownFill({
     super.key,
     this.size,
@@ -316,11 +316,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowtriangleDownFill;
+  }) : _icon = FamilyIcons.arrowtriangleDownFill;
 
   /// macos `arrowtriangle_left_fill`, windows `caret_left_24_filled`, linux `pan_start`.
   ///
-  /// The icon `FiberIcons.arrowtriangleLeftFill`.
+  /// The icon `FamilyIcons.arrowtriangleLeftFill`.
   const Icon.arrowtriangleLeftFill({
     super.key,
     this.size,
@@ -329,11 +329,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowtriangleLeftFill;
+  }) : _icon = FamilyIcons.arrowtriangleLeftFill;
 
   /// macos `arrowtriangle_right_fill`, windows `caret_right_24_filled`, linux `pan_end`.
   ///
-  /// The icon `FiberIcons.arrowtriangleRightFill`.
+  /// The icon `FamilyIcons.arrowtriangleRightFill`.
   const Icon.arrowtriangleRightFill({
     super.key,
     this.size,
@@ -342,11 +342,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowtriangleRightFill;
+  }) : _icon = FamilyIcons.arrowtriangleRightFill;
 
   /// macos `arrowtriangle_up_fill`, windows `caret_up_24_filled`, linux `pan_up`.
   ///
-  /// The icon `FiberIcons.arrowtriangleUpFill`.
+  /// The icon `FamilyIcons.arrowtriangleUpFill`.
   const Icon.arrowtriangleUpFill({
     super.key,
     this.size,
@@ -355,11 +355,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowtriangleUpFill;
+  }) : _icon = FamilyIcons.arrowtriangleUpFill;
 
   /// macos `backward_fill`, windows `rewind_24_filled`, linux `fast_backward`.
   ///
-  /// The icon `FiberIcons.backwardFill`.
+  /// The icon `FamilyIcons.backwardFill`.
   const Icon.backwardFill({
     super.key,
     this.size,
@@ -368,11 +368,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.backwardFill;
+  }) : _icon = FamilyIcons.backwardFill;
 
   /// macos `bag`, windows `shopping_bag_24_regular`, linux `application_bag`.
   ///
-  /// The icon `FiberIcons.bag`.
+  /// The icon `FamilyIcons.bag`.
   const Icon.bag({
     super.key,
     this.size,
@@ -381,11 +381,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bag;
+  }) : _icon = FamilyIcons.bag;
 
   /// macos `bag_fill`, windows `shopping_bag_24_filled`, linux `application_bag_filled`.
   ///
-  /// The icon `FiberIcons.bagFill`.
+  /// The icon `FamilyIcons.bagFill`.
   const Icon.bagFill({
     super.key,
     this.size,
@@ -394,11 +394,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bagFill;
+  }) : _icon = FamilyIcons.bagFill;
 
   /// macos `bars`, windows `navigation_24_regular`, linux `menu`.
   ///
-  /// The icon `FiberIcons.bars`.
+  /// The icon `FamilyIcons.bars`.
   const Icon.bars({
     super.key,
     this.size,
@@ -407,11 +407,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bars;
+  }) : _icon = FamilyIcons.bars;
 
   /// macos `battery_0`, windows `battery_0_24_regular`, linux `battery_empty`.
   ///
-  /// The icon `FiberIcons.battery0`.
+  /// The icon `FamilyIcons.battery0`.
   const Icon.battery0({
     super.key,
     this.size,
@@ -420,11 +420,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.battery0;
+  }) : _icon = FamilyIcons.battery0;
 
   /// macos `battery_100`, windows `battery_10_24_regular`, linux `battery_full`.
   ///
-  /// The icon `FiberIcons.battery100`.
+  /// The icon `FamilyIcons.battery100`.
   const Icon.battery100({
     super.key,
     this.size,
@@ -433,11 +433,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.battery100;
+  }) : _icon = FamilyIcons.battery100;
 
   /// macos `battery_25`, windows `battery_3_24_regular`, linux `battery_3`.
   ///
-  /// The icon `FiberIcons.battery25`.
+  /// The icon `FamilyIcons.battery25`.
   const Icon.battery25({
     super.key,
     this.size,
@@ -446,11 +446,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.battery25;
+  }) : _icon = FamilyIcons.battery25;
 
   /// macos `battery_75_percent`, windows `battery_7_24_regular`, linux `battery_7`.
   ///
-  /// The icon `FiberIcons.battery75Percent`.
+  /// The icon `FamilyIcons.battery75Percent`.
   const Icon.battery75Percent({
     super.key,
     this.size,
@@ -459,11 +459,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.battery75Percent;
+  }) : _icon = FamilyIcons.battery75Percent;
 
   /// macos `battery_charging`, windows `battery_charge_24_regular`, linux `battery_full_charging`.
   ///
-  /// The icon `FiberIcons.batteryCharging`.
+  /// The icon `FamilyIcons.batteryCharging`.
   const Icon.batteryCharging({
     super.key,
     this.size,
@@ -472,11 +472,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.batteryCharging;
+  }) : _icon = FamilyIcons.batteryCharging;
 
   /// macos `battery_empty`, windows `battery_0_24_regular`, linux `battery_empty`.
   ///
-  /// The icon `FiberIcons.batteryEmpty`.
+  /// The icon `FamilyIcons.batteryEmpty`.
   const Icon.batteryEmpty({
     super.key,
     this.size,
@@ -485,11 +485,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.batteryEmpty;
+  }) : _icon = FamilyIcons.batteryEmpty;
 
   /// macos `bell`, windows `alert_24_regular`, linux `bell`.
   ///
-  /// The icon `FiberIcons.bell`.
+  /// The icon `FamilyIcons.bell`.
   const Icon.bell({
     super.key,
     this.size,
@@ -498,11 +498,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bell;
+  }) : _icon = FamilyIcons.bell;
 
   /// macos `bell_fill`, windows `alert_24_filled`, linux `bell_filled`.
   ///
-  /// The icon `FiberIcons.bellFill`.
+  /// The icon `FamilyIcons.bellFill`.
   const Icon.bellFill({
     super.key,
     this.size,
@@ -511,11 +511,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bellFill;
+  }) : _icon = FamilyIcons.bellFill;
 
   /// macos `bell_solid`, windows `alert_24_filled`, linux `bell_filled`.
   ///
-  /// The icon `FiberIcons.bellSolid`.
+  /// The icon `FamilyIcons.bellSolid`.
   const Icon.bellSolid({
     super.key,
     this.size,
@@ -524,11 +524,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bellSolid;
+  }) : _icon = FamilyIcons.bellSolid;
 
   /// macos `bluetooth`, windows `bluetooth_24_regular`, linux `bluetooth`.
   ///
-  /// The icon `FiberIcons.bluetooth`.
+  /// The icon `FamilyIcons.bluetooth`.
   const Icon.bluetooth({
     super.key,
     this.size,
@@ -537,11 +537,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bluetooth;
+  }) : _icon = FamilyIcons.bluetooth;
 
   /// macos `bold`, windows `text_bold_24_regular`, linux `bold`.
   ///
-  /// The icon `FiberIcons.bold`.
+  /// The icon `FamilyIcons.bold`.
   const Icon.bold({
     super.key,
     this.size,
@@ -550,11 +550,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bold;
+  }) : _icon = FamilyIcons.bold;
 
   /// macos `book`, windows `book_24_regular`, linux `book`.
   ///
-  /// The icon `FiberIcons.book`.
+  /// The icon `FamilyIcons.book`.
   const Icon.book({
     super.key,
     this.size,
@@ -563,11 +563,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.book;
+  }) : _icon = FamilyIcons.book;
 
   /// macos `book_fill`, windows `book_24_filled`, linux `book_filled`.
   ///
-  /// The icon `FiberIcons.bookFill`.
+  /// The icon `FamilyIcons.bookFill`.
   const Icon.bookFill({
     super.key,
     this.size,
@@ -576,11 +576,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bookFill;
+  }) : _icon = FamilyIcons.bookFill;
 
   /// macos `bookmark`, windows `bookmark_24_regular`, linux `bookmark`.
   ///
-  /// The icon `FiberIcons.bookmark`.
+  /// The icon `FamilyIcons.bookmark`.
   const Icon.bookmark({
     super.key,
     this.size,
@@ -589,11 +589,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bookmark;
+  }) : _icon = FamilyIcons.bookmark;
 
   /// macos `bookmark_fill`, windows `bookmark_24_filled`, linux `bookmark_filled`.
   ///
-  /// The icon `FiberIcons.bookmarkFill`.
+  /// The icon `FamilyIcons.bookmarkFill`.
   const Icon.bookmarkFill({
     super.key,
     this.size,
@@ -602,11 +602,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bookmarkFill;
+  }) : _icon = FamilyIcons.bookmarkFill;
 
   /// macos `bubble_left`, windows `chat_24_regular`, linux `chat_bubble`.
   ///
-  /// The icon `FiberIcons.bubbleLeft`.
+  /// The icon `FamilyIcons.bubbleLeft`.
   const Icon.bubbleLeft({
     super.key,
     this.size,
@@ -615,11 +615,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bubbleLeft;
+  }) : _icon = FamilyIcons.bubbleLeft;
 
   /// macos `bubble_left_fill`, windows `chat_24_filled`, linux `chat_bubble_filled`.
   ///
-  /// The icon `FiberIcons.bubbleLeftFill`.
+  /// The icon `FamilyIcons.bubbleLeftFill`.
   const Icon.bubbleLeftFill({
     super.key,
     this.size,
@@ -628,11 +628,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bubbleLeftFill;
+  }) : _icon = FamilyIcons.bubbleLeftFill;
 
   /// macos `bubble_right`, windows `comment_24_regular`, linux `chat_bubble`.
   ///
-  /// The icon `FiberIcons.bubbleRight`.
+  /// The icon `FamilyIcons.bubbleRight`.
   const Icon.bubbleRight({
     super.key,
     this.size,
@@ -641,11 +641,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bubbleRight;
+  }) : _icon = FamilyIcons.bubbleRight;
 
   /// macos `bubble_right_fill`, windows `comment_24_filled`, linux `chat_bubble_filled`.
   ///
-  /// The icon `FiberIcons.bubbleRightFill`.
+  /// The icon `FamilyIcons.bubbleRightFill`.
   const Icon.bubbleRightFill({
     super.key,
     this.size,
@@ -654,11 +654,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bubbleRightFill;
+  }) : _icon = FamilyIcons.bubbleRightFill;
 
   /// macos `calendar`, windows `calendar_24_regular`, linux `calendar`.
   ///
-  /// The icon `FiberIcons.calendar`.
+  /// The icon `FamilyIcons.calendar`.
   const Icon.calendar({
     super.key,
     this.size,
@@ -667,11 +667,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.calendar;
+  }) : _icon = FamilyIcons.calendar;
 
   /// macos `calendar_today`, windows `calendar_today_24_regular`, linux `calendar_day`.
   ///
-  /// The icon `FiberIcons.calendarToday`.
+  /// The icon `FamilyIcons.calendarToday`.
   const Icon.calendarToday({
     super.key,
     this.size,
@@ -680,11 +680,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.calendarToday;
+  }) : _icon = FamilyIcons.calendarToday;
 
   /// macos `camera`, windows `camera_24_regular`, linux `camera_photo`.
   ///
-  /// The icon `FiberIcons.camera`.
+  /// The icon `FamilyIcons.camera`.
   const Icon.camera({
     super.key,
     this.size,
@@ -693,11 +693,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.camera;
+  }) : _icon = FamilyIcons.camera;
 
   /// macos `camera_fill`, windows `camera_24_filled`, linux `camera_photo_filed`.
   ///
-  /// The icon `FiberIcons.cameraFill`.
+  /// The icon `FamilyIcons.cameraFill`.
   const Icon.cameraFill({
     super.key,
     this.size,
@@ -706,11 +706,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cameraFill;
+  }) : _icon = FamilyIcons.cameraFill;
 
   /// macos `captions_bubble`, windows `closed_caption_24_regular`, linux `subtitles`.
   ///
-  /// The icon `FiberIcons.captionsBubble`.
+  /// The icon `FamilyIcons.captionsBubble`.
   const Icon.captionsBubble({
     super.key,
     this.size,
@@ -719,11 +719,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.captionsBubble;
+  }) : _icon = FamilyIcons.captionsBubble;
 
   /// macos `chat_bubble`, windows `chat_24_regular`, linux `chat_bubble`.
   ///
-  /// The icon `FiberIcons.chatBubble`.
+  /// The icon `FamilyIcons.chatBubble`.
   const Icon.chatBubble({
     super.key,
     this.size,
@@ -732,11 +732,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chatBubble;
+  }) : _icon = FamilyIcons.chatBubble;
 
   /// macos `chat_bubble_fill`, windows `chat_24_filled`, linux `chat_bubble_filled`.
   ///
-  /// The icon `FiberIcons.chatBubbleFill`.
+  /// The icon `FamilyIcons.chatBubbleFill`.
   const Icon.chatBubbleFill({
     super.key,
     this.size,
@@ -745,11 +745,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chatBubbleFill;
+  }) : _icon = FamilyIcons.chatBubbleFill;
 
   /// macos `chat_bubble_text`, windows `comment_text_24_regular`, linux `chat_text`.
   ///
-  /// The icon `FiberIcons.chatBubbleText`.
+  /// The icon `FamilyIcons.chatBubbleText`.
   const Icon.chatBubbleText({
     super.key,
     this.size,
@@ -758,11 +758,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chatBubbleText;
+  }) : _icon = FamilyIcons.chatBubbleText;
 
   /// macos `chat_bubble_text_fill`, windows `comment_text_24_filled`, linux `chat_text_filled`.
   ///
-  /// The icon `FiberIcons.chatBubbleTextFill`.
+  /// The icon `FamilyIcons.chatBubbleTextFill`.
   const Icon.chatBubbleTextFill({
     super.key,
     this.size,
@@ -771,11 +771,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chatBubbleTextFill;
+  }) : _icon = FamilyIcons.chatBubbleTextFill;
 
   /// macos `check_mark`, windows `checkmark_24_regular`, linux `checkmark`.
   ///
-  /// The icon `FiberIcons.checkMark`.
+  /// The icon `FamilyIcons.checkMark`.
   const Icon.checkMark({
     super.key,
     this.size,
@@ -784,11 +784,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkMark;
+  }) : _icon = FamilyIcons.checkMark;
 
   /// macos `checkmark`, windows `checkmark_24_regular`, linux `checkmark`.
   ///
-  /// The icon `FiberIcons.checkmark`.
+  /// The icon `FamilyIcons.checkmark`.
   const Icon.checkmark({
     super.key,
     this.size,
@@ -797,11 +797,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmark;
+  }) : _icon = FamilyIcons.checkmark;
 
   /// macos `checkmark_alt`, windows `checkmark_24_regular`, linux `ok_simple`.
   ///
-  /// The icon `FiberIcons.checkmarkAlt`.
+  /// The icon `FamilyIcons.checkmarkAlt`.
   const Icon.checkmarkAlt({
     super.key,
     this.size,
@@ -810,11 +810,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmarkAlt;
+  }) : _icon = FamilyIcons.checkmarkAlt;
 
   /// macos `checkmark_alt_circle`, windows `checkmark_circle_24_regular`, linux `ok`.
   ///
-  /// The icon `FiberIcons.checkmarkAltCircle`.
+  /// The icon `FamilyIcons.checkmarkAltCircle`.
   const Icon.checkmarkAltCircle({
     super.key,
     this.size,
@@ -823,11 +823,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmarkAltCircle;
+  }) : _icon = FamilyIcons.checkmarkAltCircle;
 
   /// macos `checkmark_alt_circle_fill`, windows `checkmark_circle_24_filled`, linux `ok_filled`.
   ///
-  /// The icon `FiberIcons.checkmarkAltCircleFill`.
+  /// The icon `FamilyIcons.checkmarkAltCircleFill`.
   const Icon.checkmarkAltCircleFill({
     super.key,
     this.size,
@@ -836,11 +836,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmarkAltCircleFill;
+  }) : _icon = FamilyIcons.checkmarkAltCircleFill;
 
   /// macos `checkmark_circle`, windows `checkmark_circle_24_regular`, linux `ok`.
   ///
-  /// The icon `FiberIcons.checkmarkCircle`.
+  /// The icon `FamilyIcons.checkmarkCircle`.
   const Icon.checkmarkCircle({
     super.key,
     this.size,
@@ -849,11 +849,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmarkCircle;
+  }) : _icon = FamilyIcons.checkmarkCircle;
 
   /// macos `checkmark_circle_fill`, windows `checkmark_circle_24_filled`, linux `ok_filled`.
   ///
-  /// The icon `FiberIcons.checkmarkCircleFill`.
+  /// The icon `FamilyIcons.checkmarkCircleFill`.
   const Icon.checkmarkCircleFill({
     super.key,
     this.size,
@@ -862,11 +862,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmarkCircleFill;
+  }) : _icon = FamilyIcons.checkmarkCircleFill;
 
   /// macos `checkmark_square`, windows `checkbox_checked_24_regular`, linux `checkbox_checked`.
   ///
-  /// The icon `FiberIcons.checkmarkSquare`.
+  /// The icon `FamilyIcons.checkmarkSquare`.
   const Icon.checkmarkSquare({
     super.key,
     this.size,
@@ -875,11 +875,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmarkSquare;
+  }) : _icon = FamilyIcons.checkmarkSquare;
 
   /// macos `checkmark_square_fill`, windows `checkbox_checked_24_filled`, linux `checkbox_checked`.
   ///
-  /// The icon `FiberIcons.checkmarkSquareFill`.
+  /// The icon `FamilyIcons.checkmarkSquareFill`.
   const Icon.checkmarkSquareFill({
     super.key,
     this.size,
@@ -888,11 +888,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmarkSquareFill;
+  }) : _icon = FamilyIcons.checkmarkSquareFill;
 
   /// macos `chevron_back`, windows `chevron_left_24_regular`, linux `go_previous`.
   ///
-  /// The icon `FiberIcons.chevronBack`.
+  /// The icon `FamilyIcons.chevronBack`.
   const Icon.chevronBack({
     super.key,
     this.size,
@@ -901,11 +901,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronBack;
+  }) : _icon = FamilyIcons.chevronBack;
 
   /// macos `chevron_compact_down`, windows `chevron_down_24_regular`, linux `pan_down`.
   ///
-  /// The icon `FiberIcons.chevronCompactDown`.
+  /// The icon `FamilyIcons.chevronCompactDown`.
   const Icon.chevronCompactDown({
     super.key,
     this.size,
@@ -914,11 +914,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronCompactDown;
+  }) : _icon = FamilyIcons.chevronCompactDown;
 
   /// macos `chevron_compact_left`, windows `chevron_left_24_regular`, linux `pan_start`.
   ///
-  /// The icon `FiberIcons.chevronCompactLeft`.
+  /// The icon `FamilyIcons.chevronCompactLeft`.
   const Icon.chevronCompactLeft({
     super.key,
     this.size,
@@ -927,11 +927,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronCompactLeft;
+  }) : _icon = FamilyIcons.chevronCompactLeft;
 
   /// macos `chevron_compact_right`, windows `chevron_right_24_regular`, linux `pan_end`.
   ///
-  /// The icon `FiberIcons.chevronCompactRight`.
+  /// The icon `FamilyIcons.chevronCompactRight`.
   const Icon.chevronCompactRight({
     super.key,
     this.size,
@@ -940,11 +940,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronCompactRight;
+  }) : _icon = FamilyIcons.chevronCompactRight;
 
   /// macos `chevron_compact_up`, windows `chevron_up_24_regular`, linux `pan_up`.
   ///
-  /// The icon `FiberIcons.chevronCompactUp`.
+  /// The icon `FamilyIcons.chevronCompactUp`.
   const Icon.chevronCompactUp({
     super.key,
     this.size,
@@ -953,11 +953,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronCompactUp;
+  }) : _icon = FamilyIcons.chevronCompactUp;
 
   /// macos `chevron_down`, windows `chevron_down_24_regular`, linux `go_down`.
   ///
-  /// The icon `FiberIcons.chevronDown`.
+  /// The icon `FamilyIcons.chevronDown`.
   const Icon.chevronDown({
     super.key,
     this.size,
@@ -966,11 +966,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronDown;
+  }) : _icon = FamilyIcons.chevronDown;
 
   /// macos `chevron_forward`, windows `chevron_right_24_regular`, linux `go_next`.
   ///
-  /// The icon `FiberIcons.chevronForward`.
+  /// The icon `FamilyIcons.chevronForward`.
   const Icon.chevronForward({
     super.key,
     this.size,
@@ -979,11 +979,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronForward;
+  }) : _icon = FamilyIcons.chevronForward;
 
   /// macos `chevron_left`, windows `chevron_left_24_regular`, linux `go_previous`.
   ///
-  /// The icon `FiberIcons.chevronLeft`.
+  /// The icon `FamilyIcons.chevronLeft`.
   const Icon.chevronLeft({
     super.key,
     this.size,
@@ -992,11 +992,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronLeft;
+  }) : _icon = FamilyIcons.chevronLeft;
 
   /// macos `chevron_left_slash_chevron_right`, windows `code_24_regular`, linux `code`.
   ///
-  /// The icon `FiberIcons.chevronLeftSlashChevronRight`.
+  /// The icon `FamilyIcons.chevronLeftSlashChevronRight`.
   const Icon.chevronLeftSlashChevronRight({
     super.key,
     this.size,
@@ -1005,11 +1005,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronLeftSlashChevronRight;
+  }) : _icon = FamilyIcons.chevronLeftSlashChevronRight;
 
   /// macos `chevron_right`, windows `chevron_right_24_regular`, linux `go_next`.
   ///
-  /// The icon `FiberIcons.chevronRight`.
+  /// The icon `FamilyIcons.chevronRight`.
   const Icon.chevronRight({
     super.key,
     this.size,
@@ -1018,11 +1018,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronRight;
+  }) : _icon = FamilyIcons.chevronRight;
 
   /// macos `chevron_up`, windows `chevron_up_24_regular`, linux `go_up`.
   ///
-  /// The icon `FiberIcons.chevronUp`.
+  /// The icon `FamilyIcons.chevronUp`.
   const Icon.chevronUp({
     super.key,
     this.size,
@@ -1031,11 +1031,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronUp;
+  }) : _icon = FamilyIcons.chevronUp;
 
   /// macos `circle`, windows `circle_24_regular`, linux `radiobox`.
   ///
-  /// The icon `FiberIcons.circle`.
+  /// The icon `FamilyIcons.circle`.
   const Icon.circle({
     super.key,
     this.size,
@@ -1044,11 +1044,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.circle;
+  }) : _icon = FamilyIcons.circle;
 
   /// macos `circle_fill`, windows `circle_24_filled`, linux `radiobox_filled`.
   ///
-  /// The icon `FiberIcons.circleFill`.
+  /// The icon `FamilyIcons.circleFill`.
   const Icon.circleFill({
     super.key,
     this.size,
@@ -1057,11 +1057,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.circleFill;
+  }) : _icon = FamilyIcons.circleFill;
 
   /// macos `clear`, windows `dismiss_circle_24_regular`, linux `edit_clear`.
   ///
-  /// The icon `FiberIcons.clear`.
+  /// The icon `FamilyIcons.clear`.
   const Icon.clear({
     super.key,
     this.size,
@@ -1070,11 +1070,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.clear;
+  }) : _icon = FamilyIcons.clear;
 
   /// macos `clock`, windows `clock_24_regular`, linux `clock`.
   ///
-  /// The icon `FiberIcons.clock`.
+  /// The icon `FamilyIcons.clock`.
   const Icon.clock({
     super.key,
     this.size,
@@ -1083,11 +1083,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.clock;
+  }) : _icon = FamilyIcons.clock;
 
   /// macos `clock_fill`, windows `clock_24_filled`, linux `clock_filled`.
   ///
-  /// The icon `FiberIcons.clockFill`.
+  /// The icon `FamilyIcons.clockFill`.
   const Icon.clockFill({
     super.key,
     this.size,
@@ -1096,11 +1096,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.clockFill;
+  }) : _icon = FamilyIcons.clockFill;
 
   /// macos `cloud`, windows `cloud_24_regular`, linux `cloud`.
   ///
-  /// The icon `FiberIcons.cloud`.
+  /// The icon `FamilyIcons.cloud`.
   const Icon.cloud({
     super.key,
     this.size,
@@ -1109,11 +1109,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloud;
+  }) : _icon = FamilyIcons.cloud;
 
   /// macos `cloud_bolt`, windows `weather_thunderstorm_24_regular`, linux `storm`.
   ///
-  /// The icon `FiberIcons.cloudBolt`.
+  /// The icon `FamilyIcons.cloudBolt`.
   const Icon.cloudBolt({
     super.key,
     this.size,
@@ -1122,11 +1122,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudBolt;
+  }) : _icon = FamilyIcons.cloudBolt;
 
   /// macos `cloud_bolt_fill`, windows `weather_thunderstorm_24_filled`, linux `storm_filled`.
   ///
-  /// The icon `FiberIcons.cloudBoltFill`.
+  /// The icon `FamilyIcons.cloudBoltFill`.
   const Icon.cloudBoltFill({
     super.key,
     this.size,
@@ -1135,11 +1135,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudBoltFill;
+  }) : _icon = FamilyIcons.cloudBoltFill;
 
   /// macos `cloud_fill`, windows `cloud_24_filled`, linux `cloud_filled`.
   ///
-  /// The icon `FiberIcons.cloudFill`.
+  /// The icon `FamilyIcons.cloudFill`.
   const Icon.cloudFill({
     super.key,
     this.size,
@@ -1148,11 +1148,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudFill;
+  }) : _icon = FamilyIcons.cloudFill;
 
   /// macos `cloud_fog`, windows `weather_fog_24_regular`, linux `fog`.
   ///
-  /// The icon `FiberIcons.cloudFog`.
+  /// The icon `FamilyIcons.cloudFog`.
   const Icon.cloudFog({
     super.key,
     this.size,
@@ -1161,11 +1161,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudFog;
+  }) : _icon = FamilyIcons.cloudFog;
 
   /// macos `cloud_fog_fill`, windows `weather_fog_24_filled`, linux `fog_filled`.
   ///
-  /// The icon `FiberIcons.cloudFogFill`.
+  /// The icon `FamilyIcons.cloudFogFill`.
   const Icon.cloudFogFill({
     super.key,
     this.size,
@@ -1174,11 +1174,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudFogFill;
+  }) : _icon = FamilyIcons.cloudFogFill;
 
   /// macos `cloud_moon`, windows `weather_partly_cloudy_night_24_regular`, linux `few_clouds_night`.
   ///
-  /// The icon `FiberIcons.cloudMoon`.
+  /// The icon `FamilyIcons.cloudMoon`.
   const Icon.cloudMoon({
     super.key,
     this.size,
@@ -1187,11 +1187,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudMoon;
+  }) : _icon = FamilyIcons.cloudMoon;
 
   /// macos `cloud_moon_fill`, windows `weather_partly_cloudy_night_24_filled`, linux `few_clouds_night_filled`.
   ///
-  /// The icon `FiberIcons.cloudMoonFill`.
+  /// The icon `FamilyIcons.cloudMoonFill`.
   const Icon.cloudMoonFill({
     super.key,
     this.size,
@@ -1200,11 +1200,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudMoonFill;
+  }) : _icon = FamilyIcons.cloudMoonFill;
 
   /// macos `cloud_rain`, windows `weather_rain_24_regular`, linux `rain`.
   ///
-  /// The icon `FiberIcons.cloudRain`.
+  /// The icon `FamilyIcons.cloudRain`.
   const Icon.cloudRain({
     super.key,
     this.size,
@@ -1213,11 +1213,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudRain;
+  }) : _icon = FamilyIcons.cloudRain;
 
   /// macos `cloud_rain_fill`, windows `weather_rain_24_filled`, linux `rain_filled`.
   ///
-  /// The icon `FiberIcons.cloudRainFill`.
+  /// The icon `FamilyIcons.cloudRainFill`.
   const Icon.cloudRainFill({
     super.key,
     this.size,
@@ -1226,11 +1226,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudRainFill;
+  }) : _icon = FamilyIcons.cloudRainFill;
 
   /// macos `cloud_snow`, windows `weather_snow_24_regular`, linux `snow`.
   ///
-  /// The icon `FiberIcons.cloudSnow`.
+  /// The icon `FamilyIcons.cloudSnow`.
   const Icon.cloudSnow({
     super.key,
     this.size,
@@ -1239,11 +1239,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudSnow;
+  }) : _icon = FamilyIcons.cloudSnow;
 
   /// macos `cloud_snow_fill`, windows `weather_snow_24_filled`, linux `snow_filled`.
   ///
-  /// The icon `FiberIcons.cloudSnowFill`.
+  /// The icon `FamilyIcons.cloudSnowFill`.
   const Icon.cloudSnowFill({
     super.key,
     this.size,
@@ -1252,11 +1252,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudSnowFill;
+  }) : _icon = FamilyIcons.cloudSnowFill;
 
   /// macos `cloud_sun`, windows `weather_partly_cloudy_day_24_regular`, linux `few_clouds`.
   ///
-  /// The icon `FiberIcons.cloudSun`.
+  /// The icon `FamilyIcons.cloudSun`.
   const Icon.cloudSun({
     super.key,
     this.size,
@@ -1265,11 +1265,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudSun;
+  }) : _icon = FamilyIcons.cloudSun;
 
   /// macos `cloud_sun_fill`, windows `weather_partly_cloudy_day_24_filled`, linux `few_clouds_filled`.
   ///
-  /// The icon `FiberIcons.cloudSunFill`.
+  /// The icon `FamilyIcons.cloudSunFill`.
   const Icon.cloudSunFill({
     super.key,
     this.size,
@@ -1278,11 +1278,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudSunFill;
+  }) : _icon = FamilyIcons.cloudSunFill;
 
   /// macos `color_filter`, windows `color_24_regular`, linux `colors`.
   ///
-  /// The icon `FiberIcons.colorFilter`.
+  /// The icon `FamilyIcons.colorFilter`.
   const Icon.colorFilter({
     super.key,
     this.size,
@@ -1291,11 +1291,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.colorFilter;
+  }) : _icon = FamilyIcons.colorFilter;
 
   /// macos `color_filter_fill`, windows `color_24_filled`, linux `colors_filled`.
   ///
-  /// The icon `FiberIcons.colorFilterFill`.
+  /// The icon `FamilyIcons.colorFilterFill`.
   const Icon.colorFilterFill({
     super.key,
     this.size,
@@ -1304,11 +1304,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.colorFilterFill;
+  }) : _icon = FamilyIcons.colorFilterFill;
 
   /// macos `compass`, windows `compass_northwest_24_regular`, linux `compass`.
   ///
-  /// The icon `FiberIcons.compass`.
+  /// The icon `FamilyIcons.compass`.
   const Icon.compass({
     super.key,
     this.size,
@@ -1317,11 +1317,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.compass;
+  }) : _icon = FamilyIcons.compass;
 
   /// macos `compass_fill`, windows `compass_northwest_24_filled`, linux `compass_filled`.
   ///
-  /// The icon `FiberIcons.compassFill`.
+  /// The icon `FamilyIcons.compassFill`.
   const Icon.compassFill({
     super.key,
     this.size,
@@ -1330,11 +1330,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.compassFill;
+  }) : _icon = FamilyIcons.compassFill;
 
   /// macos `conversation_bubble`, windows `chat_24_regular`, linux `chat_bubble`.
   ///
-  /// The icon `FiberIcons.conversationBubble`.
+  /// The icon `FamilyIcons.conversationBubble`.
   const Icon.conversationBubble({
     super.key,
     this.size,
@@ -1343,11 +1343,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.conversationBubble;
+  }) : _icon = FamilyIcons.conversationBubble;
 
   /// macos `decrease_indent`, windows `text_indent_decrease_24_regular`, linux `indent_less`.
   ///
-  /// The icon `FiberIcons.decreaseIndent`.
+  /// The icon `FamilyIcons.decreaseIndent`.
   const Icon.decreaseIndent({
     super.key,
     this.size,
@@ -1356,11 +1356,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.decreaseIndent;
+  }) : _icon = FamilyIcons.decreaseIndent;
 
   /// macos `delete`, windows `delete_24_regular`, linux `trash`.
   ///
-  /// The icon `FiberIcons.delete`.
+  /// The icon `FamilyIcons.delete`.
   const Icon.delete({
     super.key,
     this.size,
@@ -1369,11 +1369,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.delete;
+  }) : _icon = FamilyIcons.delete;
 
   /// macos `delete_left`, windows `backspace_24_regular`, linux `edit_clear`.
   ///
-  /// The icon `FiberIcons.deleteLeft`.
+  /// The icon `FamilyIcons.deleteLeft`.
   const Icon.deleteLeft({
     super.key,
     this.size,
@@ -1382,11 +1382,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.deleteLeft;
+  }) : _icon = FamilyIcons.deleteLeft;
 
   /// macos `delete_left_fill`, windows `backspace_24_filled`, linux `edit_clear_filled`.
   ///
-  /// The icon `FiberIcons.deleteLeftFill`.
+  /// The icon `FamilyIcons.deleteLeftFill`.
   const Icon.deleteLeftFill({
     super.key,
     this.size,
@@ -1395,11 +1395,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.deleteLeftFill;
+  }) : _icon = FamilyIcons.deleteLeftFill;
 
   /// macos `delete_simple`, windows `delete_24_regular`, linux `trash`.
   ///
-  /// The icon `FiberIcons.deleteSimple`.
+  /// The icon `FamilyIcons.deleteSimple`.
   const Icon.deleteSimple({
     super.key,
     this.size,
@@ -1408,11 +1408,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.deleteSimple;
+  }) : _icon = FamilyIcons.deleteSimple;
 
   /// macos `delete_solid`, windows `delete_24_filled`, linux `trash_filled`.
   ///
-  /// The icon `FiberIcons.deleteSolid`.
+  /// The icon `FamilyIcons.deleteSolid`.
   const Icon.deleteSolid({
     super.key,
     this.size,
@@ -1421,11 +1421,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.deleteSolid;
+  }) : _icon = FamilyIcons.deleteSolid;
 
   /// macos `desktopcomputer`, windows `desktop_24_regular`, linux `computer`.
   ///
-  /// The icon `FiberIcons.desktopcomputer`.
+  /// The icon `FamilyIcons.desktopcomputer`.
   const Icon.desktopcomputer({
     super.key,
     this.size,
@@ -1434,11 +1434,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.desktopcomputer;
+  }) : _icon = FamilyIcons.desktopcomputer;
 
   /// macos `device_desktop`, windows `desktop_24_regular`, linux `monitor`.
   ///
-  /// The icon `FiberIcons.deviceDesktop`.
+  /// The icon `FamilyIcons.deviceDesktop`.
   const Icon.deviceDesktop({
     super.key,
     this.size,
@@ -1447,11 +1447,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.deviceDesktop;
+  }) : _icon = FamilyIcons.deviceDesktop;
 
   /// macos `device_phone_portrait`, windows `phone_24_regular`, linux `smartphone`.
   ///
-  /// The icon `FiberIcons.devicePhonePortrait`.
+  /// The icon `FamilyIcons.devicePhonePortrait`.
   const Icon.devicePhonePortrait({
     super.key,
     this.size,
@@ -1460,11 +1460,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.devicePhonePortrait;
+  }) : _icon = FamilyIcons.devicePhonePortrait;
 
   /// macos `doc`, windows `document_24_regular`, linux `document`.
   ///
-  /// The icon `FiberIcons.doc`.
+  /// The icon `FamilyIcons.doc`.
   const Icon.doc({
     super.key,
     this.size,
@@ -1473,11 +1473,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.doc;
+  }) : _icon = FamilyIcons.doc;
 
   /// macos `doc_fill`, windows `document_24_filled`, linux `document_filled`.
   ///
-  /// The icon `FiberIcons.docFill`.
+  /// The icon `FamilyIcons.docFill`.
   const Icon.docFill({
     super.key,
     this.size,
@@ -1486,11 +1486,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docFill;
+  }) : _icon = FamilyIcons.docFill;
 
   /// macos `doc_on_clipboard`, windows `clipboard_paste_24_regular`, linux `paste`.
   ///
-  /// The icon `FiberIcons.docOnClipboard`.
+  /// The icon `FamilyIcons.docOnClipboard`.
   const Icon.docOnClipboard({
     super.key,
     this.size,
@@ -1499,11 +1499,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docOnClipboard;
+  }) : _icon = FamilyIcons.docOnClipboard;
 
   /// macos `doc_on_clipboard_fill`, windows `clipboard_paste_24_filled`, linux `paste_filled`.
   ///
-  /// The icon `FiberIcons.docOnClipboardFill`.
+  /// The icon `FamilyIcons.docOnClipboardFill`.
   const Icon.docOnClipboardFill({
     super.key,
     this.size,
@@ -1512,11 +1512,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docOnClipboardFill;
+  }) : _icon = FamilyIcons.docOnClipboardFill;
 
   /// macos `doc_plaintext`, windows `document_text_24_regular`, linux `text_editor`.
   ///
-  /// The icon `FiberIcons.docPlaintext`.
+  /// The icon `FamilyIcons.docPlaintext`.
   const Icon.docPlaintext({
     super.key,
     this.size,
@@ -1525,11 +1525,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docPlaintext;
+  }) : _icon = FamilyIcons.docPlaintext;
 
   /// macos `doc_text`, windows `document_text_24_regular`, linux `text_editor`.
   ///
-  /// The icon `FiberIcons.docText`.
+  /// The icon `FamilyIcons.docText`.
   const Icon.docText({
     super.key,
     this.size,
@@ -1538,11 +1538,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docText;
+  }) : _icon = FamilyIcons.docText;
 
   /// macos `doc_text_fill`, windows `document_text_24_filled`, linux `text_editor_filled`.
   ///
-  /// The icon `FiberIcons.docTextFill`.
+  /// The icon `FamilyIcons.docTextFill`.
   const Icon.docTextFill({
     super.key,
     this.size,
@@ -1551,11 +1551,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docTextFill;
+  }) : _icon = FamilyIcons.docTextFill;
 
   /// macos `drop`, windows `drop_24_regular`, linux `droplets`.
   ///
-  /// The icon `FiberIcons.drop`.
+  /// The icon `FamilyIcons.drop`.
   const Icon.drop({
     super.key,
     this.size,
@@ -1564,11 +1564,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.drop;
+  }) : _icon = FamilyIcons.drop;
 
   /// macos `eject`, windows `arrow_eject_20_regular`, linux `eject`.
   ///
-  /// The icon `FiberIcons.eject`.
+  /// The icon `FamilyIcons.eject`.
   const Icon.eject({
     super.key,
     this.size,
@@ -1577,11 +1577,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.eject;
+  }) : _icon = FamilyIcons.eject;
 
   /// macos `eject_fill`, windows `arrow_eject_20_filled`, linux `eject`.
   ///
-  /// The icon `FiberIcons.ejectFill`.
+  /// The icon `FamilyIcons.ejectFill`.
   const Icon.ejectFill({
     super.key,
     this.size,
@@ -1590,11 +1590,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.ejectFill;
+  }) : _icon = FamilyIcons.ejectFill;
 
   /// macos `ellipsis`, windows `more_horizontal_24_regular`, linux `view_more_horizontal`.
   ///
-  /// The icon `FiberIcons.ellipsis`.
+  /// The icon `FamilyIcons.ellipsis`.
   const Icon.ellipsis({
     super.key,
     this.size,
@@ -1603,11 +1603,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.ellipsis;
+  }) : _icon = FamilyIcons.ellipsis;
 
   /// macos `ellipsis_vertical`, windows `more_vertical_24_regular`, linux `view_more`.
   ///
-  /// The icon `FiberIcons.ellipsisVertical`.
+  /// The icon `FamilyIcons.ellipsisVertical`.
   const Icon.ellipsisVertical({
     super.key,
     this.size,
@@ -1616,11 +1616,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.ellipsisVertical;
+  }) : _icon = FamilyIcons.ellipsisVertical;
 
   /// macos `envelope`, windows `mail_24_regular`, linux `mail`.
   ///
-  /// The icon `FiberIcons.envelope`.
+  /// The icon `FamilyIcons.envelope`.
   const Icon.envelope({
     super.key,
     this.size,
@@ -1629,11 +1629,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.envelope;
+  }) : _icon = FamilyIcons.envelope;
 
   /// macos `envelope_badge`, windows `mail_unread_24_regular`, linux `mail_unread`.
   ///
-  /// The icon `FiberIcons.envelopeBadge`.
+  /// The icon `FamilyIcons.envelopeBadge`.
   const Icon.envelopeBadge({
     super.key,
     this.size,
@@ -1642,11 +1642,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.envelopeBadge;
+  }) : _icon = FamilyIcons.envelopeBadge;
 
   /// macos `envelope_badge_fill`, windows `mail_unread_24_filled`, linux `mail_unread_filled`.
   ///
-  /// The icon `FiberIcons.envelopeBadgeFill`.
+  /// The icon `FamilyIcons.envelopeBadgeFill`.
   const Icon.envelopeBadgeFill({
     super.key,
     this.size,
@@ -1655,11 +1655,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.envelopeBadgeFill;
+  }) : _icon = FamilyIcons.envelopeBadgeFill;
 
   /// macos `envelope_fill`, windows `mail_24_filled`, linux `mail_filled`.
   ///
-  /// The icon `FiberIcons.envelopeFill`.
+  /// The icon `FamilyIcons.envelopeFill`.
   const Icon.envelopeFill({
     super.key,
     this.size,
@@ -1668,11 +1668,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.envelopeFill;
+  }) : _icon = FamilyIcons.envelopeFill;
 
   /// macos `envelope_open`, windows `mail_read_24_regular`, linux `mail_open`.
   ///
-  /// The icon `FiberIcons.envelopeOpen`.
+  /// The icon `FamilyIcons.envelopeOpen`.
   const Icon.envelopeOpen({
     super.key,
     this.size,
@@ -1681,11 +1681,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.envelopeOpen;
+  }) : _icon = FamilyIcons.envelopeOpen;
 
   /// macos `envelope_open_fill`, windows `mail_read_24_filled`, linux `mail_open_filled`.
   ///
-  /// The icon `FiberIcons.envelopeOpenFill`.
+  /// The icon `FamilyIcons.envelopeOpenFill`.
   const Icon.envelopeOpenFill({
     super.key,
     this.size,
@@ -1694,11 +1694,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.envelopeOpenFill;
+  }) : _icon = FamilyIcons.envelopeOpenFill;
 
   /// macos `escape`, windows `sign_out_24_regular`, linux `log_out`.
   ///
-  /// The icon `FiberIcons.escape`.
+  /// The icon `FamilyIcons.escape`.
   const Icon.escape({
     super.key,
     this.size,
@@ -1707,11 +1707,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.escape;
+  }) : _icon = FamilyIcons.escape;
 
   /// macos `exclamationmark`, windows `important_24_regular`, linux `important`.
   ///
-  /// The icon `FiberIcons.exclamationmark`.
+  /// The icon `FamilyIcons.exclamationmark`.
   const Icon.exclamationmark({
     super.key,
     this.size,
@@ -1720,11 +1720,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.exclamationmark;
+  }) : _icon = FamilyIcons.exclamationmark;
 
   /// macos `exclamationmark_circle`, windows `error_circle_24_regular`, linux `error`.
   ///
-  /// The icon `FiberIcons.exclamationmarkCircle`.
+  /// The icon `FamilyIcons.exclamationmarkCircle`.
   const Icon.exclamationmarkCircle({
     super.key,
     this.size,
@@ -1733,11 +1733,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.exclamationmarkCircle;
+  }) : _icon = FamilyIcons.exclamationmarkCircle;
 
   /// macos `exclamationmark_circle_fill`, windows `error_circle_24_filled`, linux `error_filled`.
   ///
-  /// The icon `FiberIcons.exclamationmarkCircleFill`.
+  /// The icon `FamilyIcons.exclamationmarkCircleFill`.
   const Icon.exclamationmarkCircleFill({
     super.key,
     this.size,
@@ -1746,11 +1746,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.exclamationmarkCircleFill;
+  }) : _icon = FamilyIcons.exclamationmarkCircleFill;
 
   /// macos `exclamationmark_triangle`, windows `warning_24_regular`, linux `warning`.
   ///
-  /// The icon `FiberIcons.exclamationmarkTriangle`.
+  /// The icon `FamilyIcons.exclamationmarkTriangle`.
   const Icon.exclamationmarkTriangle({
     super.key,
     this.size,
@@ -1759,11 +1759,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.exclamationmarkTriangle;
+  }) : _icon = FamilyIcons.exclamationmarkTriangle;
 
   /// macos `exclamationmark_triangle_fill`, windows `warning_24_filled`, linux `warning_filled`.
   ///
-  /// The icon `FiberIcons.exclamationmarkTriangleFill`.
+  /// The icon `FamilyIcons.exclamationmarkTriangleFill`.
   const Icon.exclamationmarkTriangleFill({
     super.key,
     this.size,
@@ -1772,11 +1772,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.exclamationmarkTriangleFill;
+  }) : _icon = FamilyIcons.exclamationmarkTriangleFill;
 
   /// macos `eye`, windows `eye_24_regular`, linux `eye`.
   ///
-  /// The icon `FiberIcons.eye`.
+  /// The icon `FamilyIcons.eye`.
   const Icon.eye({
     super.key,
     this.size,
@@ -1785,11 +1785,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.eye;
+  }) : _icon = FamilyIcons.eye;
 
   /// macos `eye_fill`, windows `eye_24_filled`, linux `eye_filled`.
   ///
-  /// The icon `FiberIcons.eyeFill`.
+  /// The icon `FamilyIcons.eyeFill`.
   const Icon.eyeFill({
     super.key,
     this.size,
@@ -1798,11 +1798,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.eyeFill;
+  }) : _icon = FamilyIcons.eyeFill;
 
   /// macos `eye_slash`, windows `eye_off_24_regular`, linux `hide`.
   ///
-  /// The icon `FiberIcons.eyeSlash`.
+  /// The icon `FamilyIcons.eyeSlash`.
   const Icon.eyeSlash({
     super.key,
     this.size,
@@ -1811,11 +1811,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.eyeSlash;
+  }) : _icon = FamilyIcons.eyeSlash;
 
   /// macos `eye_slash_fill`, windows `eye_off_24_filled`, linux `hide_filled`.
   ///
-  /// The icon `FiberIcons.eyeSlashFill`.
+  /// The icon `FamilyIcons.eyeSlashFill`.
   const Icon.eyeSlashFill({
     super.key,
     this.size,
@@ -1824,11 +1824,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.eyeSlashFill;
+  }) : _icon = FamilyIcons.eyeSlashFill;
 
   /// macos `eye_solid`, windows `eye_24_filled`, linux `eye_filled`.
   ///
-  /// The icon `FiberIcons.eyeSolid`.
+  /// The icon `FamilyIcons.eyeSolid`.
   const Icon.eyeSolid({
     super.key,
     this.size,
@@ -1837,11 +1837,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.eyeSolid;
+  }) : _icon = FamilyIcons.eyeSolid;
 
   /// macos `eyedropper`, windows `eyedropper_24_regular`, linux `color_select`.
   ///
-  /// The icon `FiberIcons.eyedropper`.
+  /// The icon `FamilyIcons.eyedropper`.
   const Icon.eyedropper({
     super.key,
     this.size,
@@ -1850,11 +1850,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.eyedropper;
+  }) : _icon = FamilyIcons.eyedropper;
 
   /// macos `eyedropper_full`, windows `eyedropper_24_regular`, linux `color_select`.
   ///
-  /// The icon `FiberIcons.eyedropperFull`.
+  /// The icon `FamilyIcons.eyedropperFull`.
   const Icon.eyedropperFull({
     super.key,
     this.size,
@@ -1863,11 +1863,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.eyedropperFull;
+  }) : _icon = FamilyIcons.eyedropperFull;
 
   /// macos `flag`, windows `flag_24_regular`, linux `flag`.
   ///
-  /// The icon `FiberIcons.flag`.
+  /// The icon `FamilyIcons.flag`.
   const Icon.flag({
     super.key,
     this.size,
@@ -1876,11 +1876,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.flag;
+  }) : _icon = FamilyIcons.flag;
 
   /// macos `flag_fill`, windows `flag_24_filled`, linux `flag_filled`.
   ///
-  /// The icon `FiberIcons.flagFill`.
+  /// The icon `FamilyIcons.flagFill`.
   const Icon.flagFill({
     super.key,
     this.size,
@@ -1889,11 +1889,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.flagFill;
+  }) : _icon = FamilyIcons.flagFill;
 
   /// macos `floppy_disk`, windows `save_24_regular`, linux `floppy`.
   ///
-  /// The icon `FiberIcons.floppyDisk`.
+  /// The icon `FamilyIcons.floppyDisk`.
   const Icon.floppyDisk({
     super.key,
     this.size,
@@ -1902,11 +1902,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.floppyDisk;
+  }) : _icon = FamilyIcons.floppyDisk;
 
   /// macos `folder`, windows `folder_24_regular`, linux `folder`.
   ///
-  /// The icon `FiberIcons.folder`.
+  /// The icon `FamilyIcons.folder`.
   const Icon.folder({
     super.key,
     this.size,
@@ -1915,11 +1915,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.folder;
+  }) : _icon = FamilyIcons.folder;
 
   /// macos `folder_badge_plus`, windows `folder_add_24_regular`, linux `folder_new`.
   ///
-  /// The icon `FiberIcons.folderBadgePlus`.
+  /// The icon `FamilyIcons.folderBadgePlus`.
   const Icon.folderBadgePlus({
     super.key,
     this.size,
@@ -1928,11 +1928,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.folderBadgePlus;
+  }) : _icon = FamilyIcons.folderBadgePlus;
 
   /// macos `folder_fill`, windows `folder_24_filled`, linux `folder_filled`.
   ///
-  /// The icon `FiberIcons.folderFill`.
+  /// The icon `FamilyIcons.folderFill`.
   const Icon.folderFill({
     super.key,
     this.size,
@@ -1941,11 +1941,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.folderFill;
+  }) : _icon = FamilyIcons.folderFill;
 
   /// macos `folder_fill_badge_plus`, windows `folder_add_24_filled`, linux `folder_new_filled`.
   ///
-  /// The icon `FiberIcons.folderFillBadgePlus`.
+  /// The icon `FamilyIcons.folderFillBadgePlus`.
   const Icon.folderFillBadgePlus({
     super.key,
     this.size,
@@ -1954,11 +1954,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.folderFillBadgePlus;
+  }) : _icon = FamilyIcons.folderFillBadgePlus;
 
   /// macos `forward_fill`, windows `fast_forward_24_filled`, linux `fast_forward`.
   ///
-  /// The icon `FiberIcons.forwardFill`.
+  /// The icon `FamilyIcons.forwardFill`.
   const Icon.forwardFill({
     super.key,
     this.size,
@@ -1967,11 +1967,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.forwardFill;
+  }) : _icon = FamilyIcons.forwardFill;
 
   /// macos `gamecontroller`, windows `games_24_regular`, linux `game_controller`.
   ///
-  /// The icon `FiberIcons.gamecontroller`.
+  /// The icon `FamilyIcons.gamecontroller`.
   const Icon.gamecontroller({
     super.key,
     this.size,
@@ -1980,11 +1980,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gamecontroller;
+  }) : _icon = FamilyIcons.gamecontroller;
 
   /// macos `gamecontroller_alt_fill`, windows `games_24_filled`, linux `games_filled`.
   ///
-  /// The icon `FiberIcons.gamecontrollerAltFill`.
+  /// The icon `FamilyIcons.gamecontrollerAltFill`.
   const Icon.gamecontrollerAltFill({
     super.key,
     this.size,
@@ -1993,11 +1993,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gamecontrollerAltFill;
+  }) : _icon = FamilyIcons.gamecontrollerAltFill;
 
   /// macos `gamecontroller_fill`, windows `games_24_filled`, linux `game_controller_filled`.
   ///
-  /// The icon `FiberIcons.gamecontrollerFill`.
+  /// The icon `FamilyIcons.gamecontrollerFill`.
   const Icon.gamecontrollerFill({
     super.key,
     this.size,
@@ -2006,11 +2006,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gamecontrollerFill;
+  }) : _icon = FamilyIcons.gamecontrollerFill;
 
   /// macos `gear`, windows `settings_24_regular`, linux `gear`.
   ///
-  /// The icon `FiberIcons.gear`.
+  /// The icon `FamilyIcons.gear`.
   const Icon.gear({
     super.key,
     this.size,
@@ -2019,11 +2019,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gear;
+  }) : _icon = FamilyIcons.gear;
 
   /// macos `gear_alt`, windows `settings_24_regular`, linux `settings`.
   ///
-  /// The icon `FiberIcons.gearAlt`.
+  /// The icon `FamilyIcons.gearAlt`.
   const Icon.gearAlt({
     super.key,
     this.size,
@@ -2032,11 +2032,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gearAlt;
+  }) : _icon = FamilyIcons.gearAlt;
 
   /// macos `gear_alt_fill`, windows `settings_24_filled`, linux `settings_filled`.
   ///
-  /// The icon `FiberIcons.gearAltFill`.
+  /// The icon `FamilyIcons.gearAltFill`.
   const Icon.gearAltFill({
     super.key,
     this.size,
@@ -2045,11 +2045,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gearAltFill;
+  }) : _icon = FamilyIcons.gearAltFill;
 
   /// macos `globe`, windows `globe_24_regular`, linux `globe`.
   ///
-  /// The icon `FiberIcons.globe`.
+  /// The icon `FamilyIcons.globe`.
   const Icon.globe({
     super.key,
     this.size,
@@ -2058,11 +2058,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.globe;
+  }) : _icon = FamilyIcons.globe;
 
   /// macos `gobackward`, windows `arrow_counterclockwise_24_regular`, linux `rotate_left`.
   ///
-  /// The icon `FiberIcons.gobackward`.
+  /// The icon `FamilyIcons.gobackward`.
   const Icon.gobackward({
     super.key,
     this.size,
@@ -2071,11 +2071,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gobackward;
+  }) : _icon = FamilyIcons.gobackward;
 
   /// macos `goforward`, windows `arrow_clockwise_24_regular`, linux `rotate_right`.
   ///
-  /// The icon `FiberIcons.goforward`.
+  /// The icon `FamilyIcons.goforward`.
   const Icon.goforward({
     super.key,
     this.size,
@@ -2084,11 +2084,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.goforward;
+  }) : _icon = FamilyIcons.goforward;
 
   /// macos `hammer`, windows `wrench_24_regular`, linux `wrench`.
   ///
-  /// The icon `FiberIcons.hammer`.
+  /// The icon `FamilyIcons.hammer`.
   const Icon.hammer({
     super.key,
     this.size,
@@ -2097,11 +2097,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.hammer;
+  }) : _icon = FamilyIcons.hammer;
 
   /// macos `hammer_fill`, windows `wrench_24_filled`, linux `wrench_filled`.
   ///
-  /// The icon `FiberIcons.hammerFill`.
+  /// The icon `FamilyIcons.hammerFill`.
   const Icon.hammerFill({
     super.key,
     this.size,
@@ -2110,11 +2110,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.hammerFill;
+  }) : _icon = FamilyIcons.hammerFill;
 
   /// macos `hand_thumbsdown`, windows `thumb_dislike_24_regular`, linux `thumb_down`.
   ///
-  /// The icon `FiberIcons.handThumbsdown`.
+  /// The icon `FamilyIcons.handThumbsdown`.
   const Icon.handThumbsdown({
     super.key,
     this.size,
@@ -2123,11 +2123,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.handThumbsdown;
+  }) : _icon = FamilyIcons.handThumbsdown;
 
   /// macos `hand_thumbsdown_fill`, windows `thumb_dislike_24_filled`, linux `thumb_down_filled`.
   ///
-  /// The icon `FiberIcons.handThumbsdownFill`.
+  /// The icon `FamilyIcons.handThumbsdownFill`.
   const Icon.handThumbsdownFill({
     super.key,
     this.size,
@@ -2136,11 +2136,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.handThumbsdownFill;
+  }) : _icon = FamilyIcons.handThumbsdownFill;
 
   /// macos `hand_thumbsup`, windows `thumb_like_24_regular`, linux `thumb_up`.
   ///
-  /// The icon `FiberIcons.handThumbsup`.
+  /// The icon `FamilyIcons.handThumbsup`.
   const Icon.handThumbsup({
     super.key,
     this.size,
@@ -2149,11 +2149,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.handThumbsup;
+  }) : _icon = FamilyIcons.handThumbsup;
 
   /// macos `hand_thumbsup_fill`, windows `thumb_like_24_filled`, linux `thumb_up_filled`.
   ///
-  /// The icon `FiberIcons.handThumbsupFill`.
+  /// The icon `FamilyIcons.handThumbsupFill`.
   const Icon.handThumbsupFill({
     super.key,
     this.size,
@@ -2162,11 +2162,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.handThumbsupFill;
+  }) : _icon = FamilyIcons.handThumbsupFill;
 
   /// macos `headphones`, windows `headphones_24_regular`, linux `headphones`.
   ///
-  /// The icon `FiberIcons.headphones`.
+  /// The icon `FamilyIcons.headphones`.
   const Icon.headphones({
     super.key,
     this.size,
@@ -2175,11 +2175,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.headphones;
+  }) : _icon = FamilyIcons.headphones;
 
   /// macos `heart`, windows `heart_24_regular`, linux `heart`.
   ///
-  /// The icon `FiberIcons.heart`.
+  /// The icon `FamilyIcons.heart`.
   const Icon.heart({
     super.key,
     this.size,
@@ -2188,11 +2188,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.heart;
+  }) : _icon = FamilyIcons.heart;
 
   /// macos `heart_fill`, windows `heart_24_filled`, linux `heart_filled`.
   ///
-  /// The icon `FiberIcons.heartFill`.
+  /// The icon `FamilyIcons.heartFill`.
   const Icon.heartFill({
     super.key,
     this.size,
@@ -2201,11 +2201,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.heartFill;
+  }) : _icon = FamilyIcons.heartFill;
 
   /// macos `hifispeaker`, windows `speaker_2_24_regular`, linux `speaker`.
   ///
-  /// The icon `FiberIcons.hifispeaker`.
+  /// The icon `FamilyIcons.hifispeaker`.
   const Icon.hifispeaker({
     super.key,
     this.size,
@@ -2214,11 +2214,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.hifispeaker;
+  }) : _icon = FamilyIcons.hifispeaker;
 
   /// macos `hifispeaker_fill`, windows `speaker_2_24_filled`, linux `speaker_filled`.
   ///
-  /// The icon `FiberIcons.hifispeakerFill`.
+  /// The icon `FamilyIcons.hifispeakerFill`.
   const Icon.hifispeakerFill({
     super.key,
     this.size,
@@ -2227,11 +2227,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.hifispeakerFill;
+  }) : _icon = FamilyIcons.hifispeakerFill;
 
   /// macos `hourglass`, windows `hourglass_24_regular`, linux `hourglass`.
   ///
-  /// The icon `FiberIcons.hourglass`.
+  /// The icon `FamilyIcons.hourglass`.
   const Icon.hourglass({
     super.key,
     this.size,
@@ -2240,11 +2240,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.hourglass;
+  }) : _icon = FamilyIcons.hourglass;
 
   /// macos `house`, windows `home_24_regular`, linux `home`.
   ///
-  /// The icon `FiberIcons.house`.
+  /// The icon `FamilyIcons.house`.
   const Icon.house({
     super.key,
     this.size,
@@ -2253,11 +2253,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.house;
+  }) : _icon = FamilyIcons.house;
 
   /// macos `house_alt`, windows `home_24_regular`, linux `home`.
   ///
-  /// The icon `FiberIcons.houseAlt`.
+  /// The icon `FamilyIcons.houseAlt`.
   const Icon.houseAlt({
     super.key,
     this.size,
@@ -2266,11 +2266,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.houseAlt;
+  }) : _icon = FamilyIcons.houseAlt;
 
   /// macos `house_alt_fill`, windows `home_24_filled`, linux `home_filled`.
   ///
-  /// The icon `FiberIcons.houseAltFill`.
+  /// The icon `FamilyIcons.houseAltFill`.
   const Icon.houseAltFill({
     super.key,
     this.size,
@@ -2279,11 +2279,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.houseAltFill;
+  }) : _icon = FamilyIcons.houseAltFill;
 
   /// macos `house_fill`, windows `home_24_filled`, linux `home_filled`.
   ///
-  /// The icon `FiberIcons.houseFill`.
+  /// The icon `FamilyIcons.houseFill`.
   const Icon.houseFill({
     super.key,
     this.size,
@@ -2292,11 +2292,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.houseFill;
+  }) : _icon = FamilyIcons.houseFill;
 
   /// macos `hurricane`, windows `weather_hail_day_24_regular`, linux `tornado`.
   ///
-  /// The icon `FiberIcons.hurricane`.
+  /// The icon `FamilyIcons.hurricane`.
   const Icon.hurricane({
     super.key,
     this.size,
@@ -2305,11 +2305,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.hurricane;
+  }) : _icon = FamilyIcons.hurricane;
 
   /// macos `increase_indent`, windows `text_indent_increase_24_regular`, linux `indent_more`.
   ///
-  /// The icon `FiberIcons.increaseIndent`.
+  /// The icon `FamilyIcons.increaseIndent`.
   const Icon.increaseIndent({
     super.key,
     this.size,
@@ -2318,11 +2318,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.increaseIndent;
+  }) : _icon = FamilyIcons.increaseIndent;
 
   /// macos `info`, windows `info_24_regular`, linux `information`.
   ///
-  /// The icon `FiberIcons.info`.
+  /// The icon `FamilyIcons.info`.
   const Icon.info({
     super.key,
     this.size,
@@ -2331,11 +2331,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.info;
+  }) : _icon = FamilyIcons.info;
 
   /// macos `info_circle`, windows `info_24_regular`, linux `information`.
   ///
-  /// The icon `FiberIcons.infoCircle`.
+  /// The icon `FamilyIcons.infoCircle`.
   const Icon.infoCircle({
     super.key,
     this.size,
@@ -2344,11 +2344,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.infoCircle;
+  }) : _icon = FamilyIcons.infoCircle;
 
   /// macos `info_circle_fill`, windows `info_24_filled`, linux `information_filled`.
   ///
-  /// The icon `FiberIcons.infoCircleFill`.
+  /// The icon `FamilyIcons.infoCircleFill`.
   const Icon.infoCircleFill({
     super.key,
     this.size,
@@ -2357,11 +2357,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.infoCircleFill;
+  }) : _icon = FamilyIcons.infoCircleFill;
 
   /// macos `italic`, windows `text_italic_24_regular`, linux `italic`.
   ///
-  /// The icon `FiberIcons.italic`.
+  /// The icon `FamilyIcons.italic`.
   const Icon.italic({
     super.key,
     this.size,
@@ -2370,11 +2370,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.italic;
+  }) : _icon = FamilyIcons.italic;
 
   /// macos `keyboard`, windows `keyboard_24_regular`, linux `keyboard`.
   ///
-  /// The icon `FiberIcons.keyboard`.
+  /// The icon `FamilyIcons.keyboard`.
   const Icon.keyboard({
     super.key,
     this.size,
@@ -2383,11 +2383,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.keyboard;
+  }) : _icon = FamilyIcons.keyboard;
 
   /// macos `lab_flask`, windows `beaker_24_regular`, linux `beaker`.
   ///
-  /// The icon `FiberIcons.labFlask`.
+  /// The icon `FamilyIcons.labFlask`.
   const Icon.labFlask({
     super.key,
     this.size,
@@ -2396,11 +2396,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.labFlask;
+  }) : _icon = FamilyIcons.labFlask;
 
   /// macos `lab_flask_solid`, windows `beaker_24_filled`, linux `beaker_filled`.
   ///
-  /// The icon `FiberIcons.labFlaskSolid`.
+  /// The icon `FamilyIcons.labFlaskSolid`.
   const Icon.labFlaskSolid({
     super.key,
     this.size,
@@ -2409,11 +2409,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.labFlaskSolid;
+  }) : _icon = FamilyIcons.labFlaskSolid;
 
   /// macos `lightbulb`, windows `lightbulb_24_regular`, linux `light_bulb_on`.
   ///
-  /// The icon `FiberIcons.lightbulb`.
+  /// The icon `FamilyIcons.lightbulb`.
   const Icon.lightbulb({
     super.key,
     this.size,
@@ -2422,11 +2422,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lightbulb;
+  }) : _icon = FamilyIcons.lightbulb;
 
   /// macos `lightbulb_fill`, windows `lightbulb_24_filled`, linux `light_bulb_on_filled`.
   ///
-  /// The icon `FiberIcons.lightbulbFill`.
+  /// The icon `FamilyIcons.lightbulbFill`.
   const Icon.lightbulbFill({
     super.key,
     this.size,
@@ -2435,11 +2435,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lightbulbFill;
+  }) : _icon = FamilyIcons.lightbulbFill;
 
   /// macos `line_horizontal_3`, windows `line_horizontal_3_24_regular`, linux `menu`.
   ///
-  /// The icon `FiberIcons.lineHorizontal3`.
+  /// The icon `FamilyIcons.lineHorizontal3`.
   const Icon.lineHorizontal3({
     super.key,
     this.size,
@@ -2448,11 +2448,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lineHorizontal3;
+  }) : _icon = FamilyIcons.lineHorizontal3;
 
   /// macos `link`, windows `link_24_regular`, linux `insert_link`.
   ///
-  /// The icon `FiberIcons.link`.
+  /// The icon `FamilyIcons.link`.
   const Icon.link({
     super.key,
     this.size,
@@ -2461,11 +2461,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.link;
+  }) : _icon = FamilyIcons.link;
 
   /// macos `list_bullet`, windows `text_bullet_list_ltr_24_regular`, linux `unordered_list`.
   ///
-  /// The icon `FiberIcons.listBullet`.
+  /// The icon `FamilyIcons.listBullet`.
   const Icon.listBullet({
     super.key,
     this.size,
@@ -2474,11 +2474,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.listBullet;
+  }) : _icon = FamilyIcons.listBullet;
 
   /// macos `list_number`, windows `text_number_list_ltr_24_regular`, linux `ordered_list`.
   ///
-  /// The icon `FiberIcons.listNumber`.
+  /// The icon `FamilyIcons.listNumber`.
   const Icon.listNumber({
     super.key,
     this.size,
@@ -2487,11 +2487,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.listNumber;
+  }) : _icon = FamilyIcons.listNumber;
 
   /// macos `lock`, windows `lock_closed_24_regular`, linux `lock`.
   ///
-  /// The icon `FiberIcons.lock`.
+  /// The icon `FamilyIcons.lock`.
   const Icon.lock({
     super.key,
     this.size,
@@ -2500,11 +2500,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lock;
+  }) : _icon = FamilyIcons.lock;
 
   /// macos `lock_fill`, windows `lock_closed_24_filled`, linux `lock_filled`.
   ///
-  /// The icon `FiberIcons.lockFill`.
+  /// The icon `FamilyIcons.lockFill`.
   const Icon.lockFill({
     super.key,
     this.size,
@@ -2513,11 +2513,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lockFill;
+  }) : _icon = FamilyIcons.lockFill;
 
   /// macos `loop`, windows `arrow_repeat_all_24_regular`, linux `repeat`.
   ///
-  /// The icon `FiberIcons.loop`.
+  /// The icon `FamilyIcons.loop`.
   const Icon.loop({
     super.key,
     this.size,
@@ -2526,11 +2526,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.loop;
+  }) : _icon = FamilyIcons.loop;
 
   /// macos `macwindow`, windows `window_24_regular`, linux `window`.
   ///
-  /// The icon `FiberIcons.macwindow`.
+  /// The icon `FamilyIcons.macwindow`.
   const Icon.macwindow({
     super.key,
     this.size,
@@ -2539,11 +2539,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.macwindow;
+  }) : _icon = FamilyIcons.macwindow;
 
   /// macos `mail`, windows `mail_24_regular`, linux `mail`.
   ///
-  /// The icon `FiberIcons.mail`.
+  /// The icon `FamilyIcons.mail`.
   const Icon.mail({
     super.key,
     this.size,
@@ -2552,11 +2552,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.mail;
+  }) : _icon = FamilyIcons.mail;
 
   /// macos `mail_solid`, windows `mail_24_filled`, linux `mail_filled`.
   ///
-  /// The icon `FiberIcons.mailSolid`.
+  /// The icon `FamilyIcons.mailSolid`.
   const Icon.mailSolid({
     super.key,
     this.size,
@@ -2565,11 +2565,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.mailSolid;
+  }) : _icon = FamilyIcons.mailSolid;
 
   /// macos `map_pin`, windows `location_24_regular`, linux `location`.
   ///
-  /// The icon `FiberIcons.mapPin`.
+  /// The icon `FamilyIcons.mapPin`.
   const Icon.mapPin({
     super.key,
     this.size,
@@ -2578,11 +2578,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.mapPin;
+  }) : _icon = FamilyIcons.mapPin;
 
   /// macos `map_pin_ellipse`, windows `location_24_regular`, linux `location`.
   ///
-  /// The icon `FiberIcons.mapPinEllipse`.
+  /// The icon `FamilyIcons.mapPinEllipse`.
   const Icon.mapPinEllipse({
     super.key,
     this.size,
@@ -2591,11 +2591,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.mapPinEllipse;
+  }) : _icon = FamilyIcons.mapPinEllipse;
 
   /// macos `mic`, windows `mic_24_regular`, linux `microphone`.
   ///
-  /// The icon `FiberIcons.mic`.
+  /// The icon `FamilyIcons.mic`.
   const Icon.mic({
     super.key,
     this.size,
@@ -2604,11 +2604,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.mic;
+  }) : _icon = FamilyIcons.mic;
 
   /// macos `mic_fill`, windows `mic_24_filled`, linux `microphone_filled`.
   ///
-  /// The icon `FiberIcons.micFill`.
+  /// The icon `FamilyIcons.micFill`.
   const Icon.micFill({
     super.key,
     this.size,
@@ -2617,11 +2617,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.micFill;
+  }) : _icon = FamilyIcons.micFill;
 
   /// macos `mic_slash`, windows `mic_off_24_regular`, linux `microphone_muted`.
   ///
-  /// The icon `FiberIcons.micSlash`.
+  /// The icon `FamilyIcons.micSlash`.
   const Icon.micSlash({
     super.key,
     this.size,
@@ -2630,11 +2630,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.micSlash;
+  }) : _icon = FamilyIcons.micSlash;
 
   /// macos `mic_slash_fill`, windows `mic_off_24_filled`, linux `microphone_muted_filled`.
   ///
-  /// The icon `FiberIcons.micSlashFill`.
+  /// The icon `FamilyIcons.micSlashFill`.
   const Icon.micSlashFill({
     super.key,
     this.size,
@@ -2643,11 +2643,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.micSlashFill;
+  }) : _icon = FamilyIcons.micSlashFill;
 
   /// macos `mic_solid`, windows `mic_24_filled`, linux `microphone_filled`.
   ///
-  /// The icon `FiberIcons.micSolid`.
+  /// The icon `FamilyIcons.micSolid`.
   const Icon.micSolid({
     super.key,
     this.size,
@@ -2656,11 +2656,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.micSolid;
+  }) : _icon = FamilyIcons.micSolid;
 
   /// macos `minus`, windows `subtract_24_regular`, linux `minus`.
   ///
-  /// The icon `FiberIcons.minus`.
+  /// The icon `FamilyIcons.minus`.
   const Icon.minus({
     super.key,
     this.size,
@@ -2669,11 +2669,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.minus;
+  }) : _icon = FamilyIcons.minus;
 
   /// macos `moon`, windows `weather_moon_24_regular`, linux `clear_night`.
   ///
-  /// The icon `FiberIcons.moon`.
+  /// The icon `FamilyIcons.moon`.
   const Icon.moon({
     super.key,
     this.size,
@@ -2682,11 +2682,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.moon;
+  }) : _icon = FamilyIcons.moon;
 
   /// macos `moon_fill`, windows `weather_moon_24_filled`, linux `clear_night_filled`.
   ///
-  /// The icon `FiberIcons.moonFill`.
+  /// The icon `FamilyIcons.moonFill`.
   const Icon.moonFill({
     super.key,
     this.size,
@@ -2695,11 +2695,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.moonFill;
+  }) : _icon = FamilyIcons.moonFill;
 
   /// macos `multiply`, windows `dismiss_24_regular`, linux `window_close`.
   ///
-  /// The icon `FiberIcons.multiply`.
+  /// The icon `FamilyIcons.multiply`.
   const Icon.multiply({
     super.key,
     this.size,
@@ -2708,11 +2708,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.multiply;
+  }) : _icon = FamilyIcons.multiply;
 
   /// macos `music_albums`, windows `music_note_2_24_regular`, linux `library_music`.
   ///
-  /// The icon `FiberIcons.musicAlbums`.
+  /// The icon `FamilyIcons.musicAlbums`.
   const Icon.musicAlbums({
     super.key,
     this.size,
@@ -2721,11 +2721,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.musicAlbums;
+  }) : _icon = FamilyIcons.musicAlbums;
 
   /// macos `music_albums_fill`, windows `music_note_2_24_filled`, linux `library_music_filled`.
   ///
-  /// The icon `FiberIcons.musicAlbumsFill`.
+  /// The icon `FamilyIcons.musicAlbumsFill`.
   const Icon.musicAlbumsFill({
     super.key,
     this.size,
@@ -2734,11 +2734,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.musicAlbumsFill;
+  }) : _icon = FamilyIcons.musicAlbumsFill;
 
   /// macos `music_note`, windows `music_note_1_24_regular`, linux `music_note`.
   ///
-  /// The icon `FiberIcons.musicNote`.
+  /// The icon `FamilyIcons.musicNote`.
   const Icon.musicNote({
     super.key,
     this.size,
@@ -2747,11 +2747,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.musicNote;
+  }) : _icon = FamilyIcons.musicNote;
 
   /// macos `music_note_2`, windows `music_note_2_24_regular`, linux `music_note`.
   ///
-  /// The icon `FiberIcons.musicNote2`.
+  /// The icon `FamilyIcons.musicNote2`.
   const Icon.musicNote2({
     super.key,
     this.size,
@@ -2760,11 +2760,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.musicNote2;
+  }) : _icon = FamilyIcons.musicNote2;
 
   /// macos `music_note_list`, windows `text_bullet_list_square_24_regular`, linux `playlist`.
   ///
-  /// The icon `FiberIcons.musicNoteList`.
+  /// The icon `FamilyIcons.musicNoteList`.
   const Icon.musicNoteList({
     super.key,
     this.size,
@@ -2773,11 +2773,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.musicNoteList;
+  }) : _icon = FamilyIcons.musicNoteList;
 
   /// macos `padlock`, windows `lock_closed_24_regular`, linux `lock`.
   ///
-  /// The icon `FiberIcons.padlock`.
+  /// The icon `FamilyIcons.padlock`.
   const Icon.padlock({
     super.key,
     this.size,
@@ -2786,11 +2786,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.padlock;
+  }) : _icon = FamilyIcons.padlock;
 
   /// macos `padlock_solid`, windows `lock_closed_24_filled`, linux `lock_filled`.
   ///
-  /// The icon `FiberIcons.padlockSolid`.
+  /// The icon `FamilyIcons.padlockSolid`.
   const Icon.padlockSolid({
     super.key,
     this.size,
@@ -2799,11 +2799,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.padlockSolid;
+  }) : _icon = FamilyIcons.padlockSolid;
 
   /// macos `paperclip`, windows `attach_24_regular`, linux `paper_clip`.
   ///
-  /// The icon `FiberIcons.paperclip`.
+  /// The icon `FamilyIcons.paperclip`.
   const Icon.paperclip({
     super.key,
     this.size,
@@ -2812,11 +2812,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.paperclip;
+  }) : _icon = FamilyIcons.paperclip;
 
   /// macos `paperplane`, windows `send_24_regular`, linux `send`.
   ///
-  /// The icon `FiberIcons.paperplane`.
+  /// The icon `FamilyIcons.paperplane`.
   const Icon.paperplane({
     super.key,
     this.size,
@@ -2825,11 +2825,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.paperplane;
+  }) : _icon = FamilyIcons.paperplane;
 
   /// macos `paperplane_fill`, windows `send_24_filled`, linux `send_filled`.
   ///
-  /// The icon `FiberIcons.paperplaneFill`.
+  /// The icon `FamilyIcons.paperplaneFill`.
   const Icon.paperplaneFill({
     super.key,
     this.size,
@@ -2838,11 +2838,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.paperplaneFill;
+  }) : _icon = FamilyIcons.paperplaneFill;
 
   /// macos `pause`, windows `pause_24_regular`, linux `media_pause`.
   ///
-  /// The icon `FiberIcons.pause`.
+  /// The icon `FamilyIcons.pause`.
   const Icon.pause({
     super.key,
     this.size,
@@ -2851,11 +2851,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.pause;
+  }) : _icon = FamilyIcons.pause;
 
   /// macos `pause_fill`, windows `pause_24_filled`, linux `media_pause`.
   ///
-  /// The icon `FiberIcons.pauseFill`.
+  /// The icon `FamilyIcons.pauseFill`.
   const Icon.pauseFill({
     super.key,
     this.size,
@@ -2864,11 +2864,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.pauseFill;
+  }) : _icon = FamilyIcons.pauseFill;
 
   /// macos `pen`, windows `pen_24_regular`, linux `pen`.
   ///
-  /// The icon `FiberIcons.pen`.
+  /// The icon `FamilyIcons.pen`.
   const Icon.pen({
     super.key,
     this.size,
@@ -2877,11 +2877,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.pen;
+  }) : _icon = FamilyIcons.pen;
 
   /// macos `pencil`, windows `edit_24_regular`, linux `pen`.
   ///
-  /// The icon `FiberIcons.pencil`.
+  /// The icon `FamilyIcons.pencil`.
   const Icon.pencil({
     super.key,
     this.size,
@@ -2890,11 +2890,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.pencil;
+  }) : _icon = FamilyIcons.pencil;
 
   /// macos `person`, windows `person_24_regular`, linux `user`.
   ///
-  /// The icon `FiberIcons.person`.
+  /// The icon `FamilyIcons.person`.
   const Icon.person({
     super.key,
     this.size,
@@ -2903,11 +2903,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.person;
+  }) : _icon = FamilyIcons.person;
 
   /// macos `person_2`, windows `people_24_regular`, linux `users`.
   ///
-  /// The icon `FiberIcons.person2`.
+  /// The icon `FamilyIcons.person2`.
   const Icon.person2({
     super.key,
     this.size,
@@ -2916,11 +2916,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.person2;
+  }) : _icon = FamilyIcons.person2;
 
   /// macos `person_2_alt`, windows `people_24_regular`, linux `users`.
   ///
-  /// The icon `FiberIcons.person2Alt`.
+  /// The icon `FamilyIcons.person2Alt`.
   const Icon.person2Alt({
     super.key,
     this.size,
@@ -2929,11 +2929,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.person2Alt;
+  }) : _icon = FamilyIcons.person2Alt;
 
   /// macos `person_2_fill`, windows `people_24_filled`, linux `users_filled`.
   ///
-  /// The icon `FiberIcons.person2Fill`.
+  /// The icon `FamilyIcons.person2Fill`.
   const Icon.person2Fill({
     super.key,
     this.size,
@@ -2942,11 +2942,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.person2Fill;
+  }) : _icon = FamilyIcons.person2Fill;
 
   /// macos `person_3`, windows `people_community_24_regular`, linux `users`.
   ///
-  /// The icon `FiberIcons.person3`.
+  /// The icon `FamilyIcons.person3`.
   const Icon.person3({
     super.key,
     this.size,
@@ -2955,11 +2955,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.person3;
+  }) : _icon = FamilyIcons.person3;
 
   /// macos `person_3_fill`, windows `people_community_24_filled`, linux `users_filled`.
   ///
-  /// The icon `FiberIcons.person3Fill`.
+  /// The icon `FamilyIcons.person3Fill`.
   const Icon.person3Fill({
     super.key,
     this.size,
@@ -2968,11 +2968,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.person3Fill;
+  }) : _icon = FamilyIcons.person3Fill;
 
   /// macos `person_add`, windows `person_add_24_regular`, linux `user_new`.
   ///
-  /// The icon `FiberIcons.personAdd`.
+  /// The icon `FamilyIcons.personAdd`.
   const Icon.personAdd({
     super.key,
     this.size,
@@ -2981,11 +2981,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personAdd;
+  }) : _icon = FamilyIcons.personAdd;
 
   /// macos `person_add_solid`, windows `person_add_24_filled`, linux `user_new_filled`.
   ///
-  /// The icon `FiberIcons.personAddSolid`.
+  /// The icon `FamilyIcons.personAddSolid`.
   const Icon.personAddSolid({
     super.key,
     this.size,
@@ -2994,11 +2994,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personAddSolid;
+  }) : _icon = FamilyIcons.personAddSolid;
 
   /// macos `person_alt`, windows `person_24_regular`, linux `user`.
   ///
-  /// The icon `FiberIcons.personAlt`.
+  /// The icon `FamilyIcons.personAlt`.
   const Icon.personAlt({
     super.key,
     this.size,
@@ -3007,11 +3007,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personAlt;
+  }) : _icon = FamilyIcons.personAlt;
 
   /// macos `person_badge_plus`, windows `person_add_24_regular`, linux `user_new`.
   ///
-  /// The icon `FiberIcons.personBadgePlus`.
+  /// The icon `FamilyIcons.personBadgePlus`.
   const Icon.personBadgePlus({
     super.key,
     this.size,
@@ -3020,11 +3020,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personBadgePlus;
+  }) : _icon = FamilyIcons.personBadgePlus;
 
   /// macos `person_badge_plus_fill`, windows `person_add_24_filled`, linux `user_new_filled`.
   ///
-  /// The icon `FiberIcons.personBadgePlusFill`.
+  /// The icon `FamilyIcons.personBadgePlusFill`.
   const Icon.personBadgePlusFill({
     super.key,
     this.size,
@@ -3033,11 +3033,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personBadgePlusFill;
+  }) : _icon = FamilyIcons.personBadgePlusFill;
 
   /// macos `person_crop_circle_badge_plus`, windows `person_add_24_regular`, linux `user_new`.
   ///
-  /// The icon `FiberIcons.personCropCircleBadgePlus`.
+  /// The icon `FamilyIcons.personCropCircleBadgePlus`.
   const Icon.personCropCircleBadgePlus({
     super.key,
     this.size,
@@ -3046,11 +3046,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personCropCircleBadgePlus;
+  }) : _icon = FamilyIcons.personCropCircleBadgePlus;
 
   /// macos `person_fill`, windows `person_24_filled`, linux `user_filled`.
   ///
-  /// The icon `FiberIcons.personFill`.
+  /// The icon `FamilyIcons.personFill`.
   const Icon.personFill({
     super.key,
     this.size,
@@ -3059,11 +3059,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personFill;
+  }) : _icon = FamilyIcons.personFill;
 
   /// macos `personalhotspot`, windows `wifi_1_24_regular`, linux `network_hotspot`.
   ///
-  /// The icon `FiberIcons.personalhotspot`.
+  /// The icon `FamilyIcons.personalhotspot`.
   const Icon.personalhotspot({
     super.key,
     this.size,
@@ -3072,11 +3072,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personalhotspot;
+  }) : _icon = FamilyIcons.personalhotspot;
 
   /// macos `phone`, windows `call_24_regular`, linux `phone`.
   ///
-  /// The icon `FiberIcons.phone`.
+  /// The icon `FamilyIcons.phone`.
   const Icon.phone({
     super.key,
     this.size,
@@ -3085,11 +3085,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phone;
+  }) : _icon = FamilyIcons.phone;
 
   /// macos `phone_arrow_down_left`, windows `call_inbound_24_regular`, linux `call_incoming`.
   ///
-  /// The icon `FiberIcons.phoneArrowDownLeft`.
+  /// The icon `FamilyIcons.phoneArrowDownLeft`.
   const Icon.phoneArrowDownLeft({
     super.key,
     this.size,
@@ -3098,11 +3098,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phoneArrowDownLeft;
+  }) : _icon = FamilyIcons.phoneArrowDownLeft;
 
   /// macos `phone_arrow_up_right`, windows `call_outbound_24_regular`, linux `call_outgoing`.
   ///
-  /// The icon `FiberIcons.phoneArrowUpRight`.
+  /// The icon `FamilyIcons.phoneArrowUpRight`.
   const Icon.phoneArrowUpRight({
     super.key,
     this.size,
@@ -3111,11 +3111,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phoneArrowUpRight;
+  }) : _icon = FamilyIcons.phoneArrowUpRight;
 
   /// macos `phone_down`, windows `call_end_24_regular`, linux `call_stop`.
   ///
-  /// The icon `FiberIcons.phoneDown`.
+  /// The icon `FamilyIcons.phoneDown`.
   const Icon.phoneDown({
     super.key,
     this.size,
@@ -3124,11 +3124,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phoneDown;
+  }) : _icon = FamilyIcons.phoneDown;
 
   /// macos `photo`, windows `image_24_regular`, linux `image`.
   ///
-  /// The icon `FiberIcons.photo`.
+  /// The icon `FamilyIcons.photo`.
   const Icon.photo({
     super.key,
     this.size,
@@ -3137,11 +3137,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.photo;
+  }) : _icon = FamilyIcons.photo;
 
   /// macos `photo_camera`, windows `camera_24_regular`, linux `camera_photo`.
   ///
-  /// The icon `FiberIcons.photoCamera`.
+  /// The icon `FamilyIcons.photoCamera`.
   const Icon.photoCamera({
     super.key,
     this.size,
@@ -3150,11 +3150,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.photoCamera;
+  }) : _icon = FamilyIcons.photoCamera;
 
   /// macos `photo_camera_solid`, windows `camera_24_filled`, linux `camera_photo_filed`.
   ///
-  /// The icon `FiberIcons.photoCameraSolid`.
+  /// The icon `FamilyIcons.photoCameraSolid`.
   const Icon.photoCameraSolid({
     super.key,
     this.size,
@@ -3163,11 +3163,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.photoCameraSolid;
+  }) : _icon = FamilyIcons.photoCameraSolid;
 
   /// macos `photo_fill`, windows `image_24_filled`, linux `image_filled`.
   ///
-  /// The icon `FiberIcons.photoFill`.
+  /// The icon `FamilyIcons.photoFill`.
   const Icon.photoFill({
     super.key,
     this.size,
@@ -3176,11 +3176,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.photoFill;
+  }) : _icon = FamilyIcons.photoFill;
 
   /// macos `pin`, windows `pin_24_regular`, linux `pin`.
   ///
-  /// The icon `FiberIcons.pin`.
+  /// The icon `FamilyIcons.pin`.
   const Icon.pin({
     super.key,
     this.size,
@@ -3189,11 +3189,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.pin;
+  }) : _icon = FamilyIcons.pin;
 
   /// macos `placemark`, windows `location_24_regular`, linux `location`.
   ///
-  /// The icon `FiberIcons.placemark`.
+  /// The icon `FamilyIcons.placemark`.
   const Icon.placemark({
     super.key,
     this.size,
@@ -3202,11 +3202,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.placemark;
+  }) : _icon = FamilyIcons.placemark;
 
   /// macos `play`, windows `play_24_regular`, linux `media_play`.
   ///
-  /// The icon `FiberIcons.play`.
+  /// The icon `FamilyIcons.play`.
   const Icon.play({
     super.key,
     this.size,
@@ -3215,11 +3215,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.play;
+  }) : _icon = FamilyIcons.play;
 
   /// macos `play_fill`, windows `play_24_filled`, linux `media_play`.
   ///
-  /// The icon `FiberIcons.playFill`.
+  /// The icon `FamilyIcons.playFill`.
   const Icon.playFill({
     super.key,
     this.size,
@@ -3228,11 +3228,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.playFill;
+  }) : _icon = FamilyIcons.playFill;
 
   /// macos `plus`, windows `add_24_regular`, linux `plus`.
   ///
-  /// The icon `FiberIcons.plus`.
+  /// The icon `FamilyIcons.plus`.
   const Icon.plus({
     super.key,
     this.size,
@@ -3241,11 +3241,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.plus;
+  }) : _icon = FamilyIcons.plus;
 
   /// macos `power`, windows `power_24_regular`, linux `power`.
   ///
-  /// The icon `FiberIcons.power`.
+  /// The icon `FamilyIcons.power`.
   const Icon.power({
     super.key,
     this.size,
@@ -3254,11 +3254,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.power;
+  }) : _icon = FamilyIcons.power;
 
   /// macos `printer`, windows `print_24_regular`, linux `printer`.
   ///
-  /// The icon `FiberIcons.printer`.
+  /// The icon `FamilyIcons.printer`.
   const Icon.printer({
     super.key,
     this.size,
@@ -3267,11 +3267,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.printer;
+  }) : _icon = FamilyIcons.printer;
 
   /// macos `printer_fill`, windows `print_24_filled`, linux `printer_filled`.
   ///
-  /// The icon `FiberIcons.printerFill`.
+  /// The icon `FamilyIcons.printerFill`.
   const Icon.printerFill({
     super.key,
     this.size,
@@ -3280,11 +3280,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.printerFill;
+  }) : _icon = FamilyIcons.printerFill;
 
   /// macos `purchased`, windows `shopping_bag_24_regular`, linux `application_bag`.
   ///
-  /// The icon `FiberIcons.purchased`.
+  /// The icon `FamilyIcons.purchased`.
   const Icon.purchased({
     super.key,
     this.size,
@@ -3293,11 +3293,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.purchased;
+  }) : _icon = FamilyIcons.purchased;
 
   /// macos `question`, windows `question_24_regular`, linux `question`.
   ///
-  /// The icon `FiberIcons.question`.
+  /// The icon `FamilyIcons.question`.
   const Icon.question({
     super.key,
     this.size,
@@ -3306,11 +3306,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.question;
+  }) : _icon = FamilyIcons.question;
 
   /// macos `question_circle`, windows `question_circle_24_regular`, linux `question`.
   ///
-  /// The icon `FiberIcons.questionCircle`.
+  /// The icon `FamilyIcons.questionCircle`.
   const Icon.questionCircle({
     super.key,
     this.size,
@@ -3319,11 +3319,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.questionCircle;
+  }) : _icon = FamilyIcons.questionCircle;
 
   /// macos `question_circle_fill`, windows `question_circle_24_filled`, linux `question_filled`.
   ///
-  /// The icon `FiberIcons.questionCircleFill`.
+  /// The icon `FamilyIcons.questionCircleFill`.
   const Icon.questionCircleFill({
     super.key,
     this.size,
@@ -3332,11 +3332,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.questionCircleFill;
+  }) : _icon = FamilyIcons.questionCircleFill;
 
   /// macos `rays`, windows `weather_sunny_24_regular`, linux `sun`.
   ///
-  /// The icon `FiberIcons.rays`.
+  /// The icon `FamilyIcons.rays`.
   const Icon.rays({
     super.key,
     this.size,
@@ -3345,11 +3345,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rays;
+  }) : _icon = FamilyIcons.rays;
 
   /// macos `recordingtape`, windows `voicemail_24_regular`, linux `tape`.
   ///
-  /// The icon `FiberIcons.recordingtape`.
+  /// The icon `FamilyIcons.recordingtape`.
   const Icon.recordingtape({
     super.key,
     this.size,
@@ -3358,11 +3358,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.recordingtape;
+  }) : _icon = FamilyIcons.recordingtape;
 
   /// macos `rectangle_arrow_up_right_arrow_down_left`, windows `arrow_expand_24_regular`, linux `fullscreen`.
   ///
-  /// The icon `FiberIcons.rectangleArrowUpRightArrowDownLeft`.
+  /// The icon `FamilyIcons.rectangleArrowUpRightArrowDownLeft`.
   const Icon.rectangleArrowUpRightArrowDownLeft({
     super.key,
     this.size,
@@ -3371,11 +3371,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleArrowUpRightArrowDownLeft;
+  }) : _icon = FamilyIcons.rectangleArrowUpRightArrowDownLeft;
 
   /// macos `rectangle_grid_2x2`, windows `grid_24_regular`, linux `app_grid`.
   ///
-  /// The icon `FiberIcons.rectangleGrid2x2`.
+  /// The icon `FamilyIcons.rectangleGrid2x2`.
   const Icon.rectangleGrid2x2({
     super.key,
     this.size,
@@ -3384,11 +3384,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleGrid2x2;
+  }) : _icon = FamilyIcons.rectangleGrid2x2;
 
   /// macos `repeat`, windows `arrow_repeat_all_24_regular`, linux `repeat`.
   ///
-  /// The icon `FiberIcons.repeat`.
+  /// The icon `FamilyIcons.repeat`.
   const Icon.repeat({
     super.key,
     this.size,
@@ -3397,11 +3397,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.repeat;
+  }) : _icon = FamilyIcons.repeat;
 
   /// macos `repeat_1`, windows `arrow_repeat_1_24_regular`, linux `repeat_single`.
   ///
-  /// The icon `FiberIcons.repeat1`.
+  /// The icon `FamilyIcons.repeat1`.
   const Icon.repeat1({
     super.key,
     this.size,
@@ -3410,11 +3410,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.repeat1;
+  }) : _icon = FamilyIcons.repeat1;
 
   /// macos `resize`, windows `arrow_maximize_24_regular`, linux `fullscreen`.
   ///
-  /// The icon `FiberIcons.resize`.
+  /// The icon `FamilyIcons.resize`.
   const Icon.resize({
     super.key,
     this.size,
@@ -3423,11 +3423,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.resize;
+  }) : _icon = FamilyIcons.resize;
 
   /// macos `rotate_left`, windows `arrow_rotate_counterclockwise_24_regular`, linux `rotate_left`.
   ///
-  /// The icon `FiberIcons.rotateLeft`.
+  /// The icon `FamilyIcons.rotateLeft`.
   const Icon.rotateLeft({
     super.key,
     this.size,
@@ -3436,11 +3436,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rotateLeft;
+  }) : _icon = FamilyIcons.rotateLeft;
 
   /// macos `rotate_right`, windows `arrow_rotate_clockwise_24_regular`, linux `rotate_right`.
   ///
-  /// The icon `FiberIcons.rotateRight`.
+  /// The icon `FamilyIcons.rotateRight`.
   const Icon.rotateRight({
     super.key,
     this.size,
@@ -3449,11 +3449,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rotateRight;
+  }) : _icon = FamilyIcons.rotateRight;
 
   /// macos `scissors`, windows `cut_24_regular`, linux `cut`.
   ///
-  /// The icon `FiberIcons.scissors`.
+  /// The icon `FamilyIcons.scissors`.
   const Icon.scissors({
     super.key,
     this.size,
@@ -3462,11 +3462,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.scissors;
+  }) : _icon = FamilyIcons.scissors;
 
   /// macos `scissors_alt`, windows `cut_24_regular`, linux `cut`.
   ///
-  /// The icon `FiberIcons.scissorsAlt`.
+  /// The icon `FamilyIcons.scissorsAlt`.
   const Icon.scissorsAlt({
     super.key,
     this.size,
@@ -3475,11 +3475,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.scissorsAlt;
+  }) : _icon = FamilyIcons.scissorsAlt;
 
   /// macos `scope`, windows `target_24_regular`, linux `target`.
   ///
-  /// The icon `FiberIcons.scope`.
+  /// The icon `FamilyIcons.scope`.
   const Icon.scope({
     super.key,
     this.size,
@@ -3488,11 +3488,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.scope;
+  }) : _icon = FamilyIcons.scope;
 
   /// macos `search`, windows `search_24_regular`, linux `search`.
   ///
-  /// The icon `FiberIcons.search`.
+  /// The icon `FamilyIcons.search`.
   const Icon.search({
     super.key,
     this.size,
@@ -3501,11 +3501,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.search;
+  }) : _icon = FamilyIcons.search;
 
   /// macos `settings`, windows `settings_24_regular`, linux `settings`.
   ///
-  /// The icon `FiberIcons.settings`.
+  /// The icon `FamilyIcons.settings`.
   const Icon.settings({
     super.key,
     this.size,
@@ -3514,11 +3514,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.settings;
+  }) : _icon = FamilyIcons.settings;
 
   /// macos `settings_solid`, windows `settings_24_filled`, linux `settings_filled`.
   ///
-  /// The icon `FiberIcons.settingsSolid`.
+  /// The icon `FamilyIcons.settingsSolid`.
   const Icon.settingsSolid({
     super.key,
     this.size,
@@ -3527,11 +3527,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.settingsSolid;
+  }) : _icon = FamilyIcons.settingsSolid;
 
   /// macos `shield`, windows `shield_24_regular`, linux `shield`.
   ///
-  /// The icon `FiberIcons.shield`.
+  /// The icon `FamilyIcons.shield`.
   const Icon.shield({
     super.key,
     this.size,
@@ -3540,11 +3540,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.shield;
+  }) : _icon = FamilyIcons.shield;
 
   /// macos `shield_fill`, windows `shield_24_filled`, linux `shield_filled`.
   ///
-  /// The icon `FiberIcons.shieldFill`.
+  /// The icon `FamilyIcons.shieldFill`.
   const Icon.shieldFill({
     super.key,
     this.size,
@@ -3553,11 +3553,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.shieldFill;
+  }) : _icon = FamilyIcons.shieldFill;
 
   /// macos `shuffle_medium`, windows `arrow_shuffle_24_regular`, linux `shuffle`.
   ///
-  /// The icon `FiberIcons.shuffleMedium`.
+  /// The icon `FamilyIcons.shuffleMedium`.
   const Icon.shuffleMedium({
     super.key,
     this.size,
@@ -3566,11 +3566,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.shuffleMedium;
+  }) : _icon = FamilyIcons.shuffleMedium;
 
   /// macos `sidebar_left`, windows `panel_left_24_regular`, linux `sidebar`.
   ///
-  /// The icon `FiberIcons.sidebarLeft`.
+  /// The icon `FamilyIcons.sidebarLeft`.
   const Icon.sidebarLeft({
     super.key,
     this.size,
@@ -3579,11 +3579,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sidebarLeft;
+  }) : _icon = FamilyIcons.sidebarLeft;
 
   /// macos `sidebar_right`, windows `panel_right_24_regular`, linux `sidebar_right`.
   ///
-  /// The icon `FiberIcons.sidebarRight`.
+  /// The icon `FamilyIcons.sidebarRight`.
   const Icon.sidebarRight({
     super.key,
     this.size,
@@ -3592,11 +3592,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sidebarRight;
+  }) : _icon = FamilyIcons.sidebarRight;
 
   /// macos `smallcircle_circle`, windows `record_24_regular`, linux `radiobox_checked`.
   ///
-  /// The icon `FiberIcons.smallcircleCircle`.
+  /// The icon `FamilyIcons.smallcircleCircle`.
   const Icon.smallcircleCircle({
     super.key,
     this.size,
@@ -3605,11 +3605,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.smallcircleCircle;
+  }) : _icon = FamilyIcons.smallcircleCircle;
 
   /// macos `smallcircle_circle_fill`, windows `record_24_filled`, linux `radiobox_checked`.
   ///
-  /// The icon `FiberIcons.smallcircleCircleFill`.
+  /// The icon `FamilyIcons.smallcircleCircleFill`.
   const Icon.smallcircleCircleFill({
     super.key,
     this.size,
@@ -3618,11 +3618,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.smallcircleCircleFill;
+  }) : _icon = FamilyIcons.smallcircleCircleFill;
 
   /// macos `smiley`, windows `emoji_24_regular`, linux `emote_smile`.
   ///
-  /// The icon `FiberIcons.smiley`.
+  /// The icon `FamilyIcons.smiley`.
   const Icon.smiley({
     super.key,
     this.size,
@@ -3631,11 +3631,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.smiley;
+  }) : _icon = FamilyIcons.smiley;
 
   /// macos `smiley_fill`, windows `emoji_24_filled`, linux `emote_smile_filled`.
   ///
-  /// The icon `FiberIcons.smileyFill`.
+  /// The icon `FamilyIcons.smileyFill`.
   const Icon.smileyFill({
     super.key,
     this.size,
@@ -3644,11 +3644,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.smileyFill;
+  }) : _icon = FamilyIcons.smileyFill;
 
   /// macos `smoke`, windows `weather_fog_24_regular`, linux `fog`.
   ///
-  /// The icon `FiberIcons.smoke`.
+  /// The icon `FamilyIcons.smoke`.
   const Icon.smoke({
     super.key,
     this.size,
@@ -3657,11 +3657,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.smoke;
+  }) : _icon = FamilyIcons.smoke;
 
   /// macos `smoke_fill`, windows `weather_fog_24_filled`, linux `fog_filled`.
   ///
-  /// The icon `FiberIcons.smokeFill`.
+  /// The icon `FamilyIcons.smokeFill`.
   const Icon.smokeFill({
     super.key,
     this.size,
@@ -3670,11 +3670,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.smokeFill;
+  }) : _icon = FamilyIcons.smokeFill;
 
   /// macos `snow`, windows `weather_snow_24_regular`, linux `snow`.
   ///
-  /// The icon `FiberIcons.snow`.
+  /// The icon `FamilyIcons.snow`.
   const Icon.snow({
     super.key,
     this.size,
@@ -3683,11 +3683,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.snow;
+  }) : _icon = FamilyIcons.snow;
 
   /// macos `sort_down`, windows `arrow_sort_down_24_regular`, linux `sort_descending`.
   ///
-  /// The icon `FiberIcons.sortDown`.
+  /// The icon `FamilyIcons.sortDown`.
   const Icon.sortDown({
     super.key,
     this.size,
@@ -3696,11 +3696,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sortDown;
+  }) : _icon = FamilyIcons.sortDown;
 
   /// macos `sort_up`, windows `arrow_sort_up_24_regular`, linux `sort_ascending`.
   ///
-  /// The icon `FiberIcons.sortUp`.
+  /// The icon `FamilyIcons.sortUp`.
   const Icon.sortUp({
     super.key,
     this.size,
@@ -3709,11 +3709,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sortUp;
+  }) : _icon = FamilyIcons.sortUp;
 
   /// macos `speaker`, windows `speaker_0_24_regular`, linux `speaker`.
   ///
-  /// The icon `FiberIcons.speaker`.
+  /// The icon `FamilyIcons.speaker`.
   const Icon.speaker({
     super.key,
     this.size,
@@ -3722,11 +3722,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speaker;
+  }) : _icon = FamilyIcons.speaker;
 
   /// macos `speaker_1`, windows `speaker_1_24_regular`, linux `speaker_low`.
   ///
-  /// The icon `FiberIcons.speaker1`.
+  /// The icon `FamilyIcons.speaker1`.
   const Icon.speaker1({
     super.key,
     this.size,
@@ -3735,11 +3735,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speaker1;
+  }) : _icon = FamilyIcons.speaker1;
 
   /// macos `speaker_1_fill`, windows `speaker_1_24_filled`, linux `speaker_low_filled`.
   ///
-  /// The icon `FiberIcons.speaker1Fill`.
+  /// The icon `FamilyIcons.speaker1Fill`.
   const Icon.speaker1Fill({
     super.key,
     this.size,
@@ -3748,11 +3748,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speaker1Fill;
+  }) : _icon = FamilyIcons.speaker1Fill;
 
   /// macos `speaker_2`, windows `speaker_2_24_regular`, linux `speaker_medium`.
   ///
-  /// The icon `FiberIcons.speaker2`.
+  /// The icon `FamilyIcons.speaker2`.
   const Icon.speaker2({
     super.key,
     this.size,
@@ -3761,11 +3761,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speaker2;
+  }) : _icon = FamilyIcons.speaker2;
 
   /// macos `speaker_2_fill`, windows `speaker_2_24_filled`, linux `speaker_medium_filled`.
   ///
-  /// The icon `FiberIcons.speaker2Fill`.
+  /// The icon `FamilyIcons.speaker2Fill`.
   const Icon.speaker2Fill({
     super.key,
     this.size,
@@ -3774,11 +3774,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speaker2Fill;
+  }) : _icon = FamilyIcons.speaker2Fill;
 
   /// macos `speaker_3`, windows `speaker_2_24_regular`, linux `speaker_high`.
   ///
-  /// The icon `FiberIcons.speaker3`.
+  /// The icon `FamilyIcons.speaker3`.
   const Icon.speaker3({
     super.key,
     this.size,
@@ -3787,11 +3787,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speaker3;
+  }) : _icon = FamilyIcons.speaker3;
 
   /// macos `speaker_3_fill`, windows `speaker_2_24_filled`, linux `speaker_high_filled`.
   ///
-  /// The icon `FiberIcons.speaker3Fill`.
+  /// The icon `FamilyIcons.speaker3Fill`.
   const Icon.speaker3Fill({
     super.key,
     this.size,
@@ -3800,11 +3800,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speaker3Fill;
+  }) : _icon = FamilyIcons.speaker3Fill;
 
   /// macos `speaker_fill`, windows `speaker_0_24_filled`, linux `speaker_filled`.
   ///
-  /// The icon `FiberIcons.speakerFill`.
+  /// The icon `FamilyIcons.speakerFill`.
   const Icon.speakerFill({
     super.key,
     this.size,
@@ -3813,11 +3813,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speakerFill;
+  }) : _icon = FamilyIcons.speakerFill;
 
   /// macos `speaker_slash`, windows `speaker_mute_24_regular`, linux `speaker_muted`.
   ///
-  /// The icon `FiberIcons.speakerSlash`.
+  /// The icon `FamilyIcons.speakerSlash`.
   const Icon.speakerSlash({
     super.key,
     this.size,
@@ -3826,11 +3826,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speakerSlash;
+  }) : _icon = FamilyIcons.speakerSlash;
 
   /// macos `speaker_slash_fill`, windows `speaker_mute_24_filled`, linux `speaker_muted_filled`.
   ///
-  /// The icon `FiberIcons.speakerSlashFill`.
+  /// The icon `FamilyIcons.speakerSlashFill`.
   const Icon.speakerSlashFill({
     super.key,
     this.size,
@@ -3839,11 +3839,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speakerSlashFill;
+  }) : _icon = FamilyIcons.speakerSlashFill;
 
   /// macos `speaker_slash_fill_rtl`, windows `speaker_mute_24_filled`, linux `speaker_muted_filled`.
   ///
-  /// The icon `FiberIcons.speakerSlashFillRtl`.
+  /// The icon `FamilyIcons.speakerSlashFillRtl`.
   const Icon.speakerSlashFillRtl({
     super.key,
     this.size,
@@ -3852,11 +3852,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speakerSlashFillRtl;
+  }) : _icon = FamilyIcons.speakerSlashFillRtl;
 
   /// macos `speaker_slash_rtl`, windows `speaker_mute_24_regular`, linux `speaker_muted`.
   ///
-  /// The icon `FiberIcons.speakerSlashRtl`.
+  /// The icon `FamilyIcons.speakerSlashRtl`.
   const Icon.speakerSlashRtl({
     super.key,
     this.size,
@@ -3865,11 +3865,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speakerSlashRtl;
+  }) : _icon = FamilyIcons.speakerSlashRtl;
 
   /// macos `square`, windows `square_24_regular`, linux `checkbox`.
   ///
-  /// The icon `FiberIcons.square`.
+  /// The icon `FamilyIcons.square`.
   const Icon.square({
     super.key,
     this.size,
@@ -3878,11 +3878,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.square;
+  }) : _icon = FamilyIcons.square;
 
   /// macos `square_arrow_down`, windows `arrow_download_24_regular`, linux `download`.
   ///
-  /// The icon `FiberIcons.squareArrowDown`.
+  /// The icon `FamilyIcons.squareArrowDown`.
   const Icon.squareArrowDown({
     super.key,
     this.size,
@@ -3891,11 +3891,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareArrowDown;
+  }) : _icon = FamilyIcons.squareArrowDown;
 
   /// macos `square_arrow_down_fill`, windows `arrow_download_24_filled`, linux `download_filled`.
   ///
-  /// The icon `FiberIcons.squareArrowDownFill`.
+  /// The icon `FamilyIcons.squareArrowDownFill`.
   const Icon.squareArrowDownFill({
     super.key,
     this.size,
@@ -3904,11 +3904,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareArrowDownFill;
+  }) : _icon = FamilyIcons.squareArrowDownFill;
 
   /// macos `square_arrow_up`, windows `share_ios_24_regular`, linux `share`.
   ///
-  /// The icon `FiberIcons.squareArrowUp`.
+  /// The icon `FamilyIcons.squareArrowUp`.
   const Icon.squareArrowUp({
     super.key,
     this.size,
@@ -3917,11 +3917,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareArrowUp;
+  }) : _icon = FamilyIcons.squareArrowUp;
 
   /// macos `square_arrow_up_fill`, windows `share_ios_24_filled`, linux `share_filled`.
   ///
-  /// The icon `FiberIcons.squareArrowUpFill`.
+  /// The icon `FamilyIcons.squareArrowUpFill`.
   const Icon.squareArrowUpFill({
     super.key,
     this.size,
@@ -3930,11 +3930,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareArrowUpFill;
+  }) : _icon = FamilyIcons.squareArrowUpFill;
 
   /// macos `square_fill`, windows `square_24_filled`, linux `checkbox_filled`.
   ///
-  /// The icon `FiberIcons.squareFill`.
+  /// The icon `FamilyIcons.squareFill`.
   const Icon.squareFill({
     super.key,
     this.size,
@@ -3943,11 +3943,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareFill;
+  }) : _icon = FamilyIcons.squareFill;
 
   /// macos `square_grid_2x2`, windows `grid_24_regular`, linux `app_grid`.
   ///
-  /// The icon `FiberIcons.squareGrid2x2`.
+  /// The icon `FamilyIcons.squareGrid2x2`.
   const Icon.squareGrid2x2({
     super.key,
     this.size,
@@ -3956,11 +3956,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareGrid2x2;
+  }) : _icon = FamilyIcons.squareGrid2x2;
 
   /// macos `star`, windows `star_24_regular`, linux `star`.
   ///
-  /// The icon `FiberIcons.star`.
+  /// The icon `FamilyIcons.star`.
   const Icon.star({
     super.key,
     this.size,
@@ -3969,11 +3969,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.star;
+  }) : _icon = FamilyIcons.star;
 
   /// macos `star_fill`, windows `star_24_filled`, linux `star_filled`.
   ///
-  /// The icon `FiberIcons.starFill`.
+  /// The icon `FamilyIcons.starFill`.
   const Icon.starFill({
     super.key,
     this.size,
@@ -3982,11 +3982,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.starFill;
+  }) : _icon = FamilyIcons.starFill;
 
   /// macos `star_lefthalf_fill`, windows `star_half_24_filled`, linux `star_semi_filled`.
   ///
-  /// The icon `FiberIcons.starLefthalfFill`.
+  /// The icon `FamilyIcons.starLefthalfFill`.
   const Icon.starLefthalfFill({
     super.key,
     this.size,
@@ -3995,11 +3995,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.starLefthalfFill;
+  }) : _icon = FamilyIcons.starLefthalfFill;
 
   /// macos `stop`, windows `stop_24_regular`, linux `media_stop`.
   ///
-  /// The icon `FiberIcons.stop`.
+  /// The icon `FamilyIcons.stop`.
   const Icon.stop({
     super.key,
     this.size,
@@ -4008,11 +4008,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.stop;
+  }) : _icon = FamilyIcons.stop;
 
   /// macos `stop_fill`, windows `stop_24_filled`, linux `media_stop`.
   ///
-  /// The icon `FiberIcons.stopFill`.
+  /// The icon `FamilyIcons.stopFill`.
   const Icon.stopFill({
     super.key,
     this.size,
@@ -4021,11 +4021,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.stopFill;
+  }) : _icon = FamilyIcons.stopFill;
 
   /// macos `stopwatch`, windows `timer_24_regular`, linux `stopwatch`.
   ///
-  /// The icon `FiberIcons.stopwatch`.
+  /// The icon `FamilyIcons.stopwatch`.
   const Icon.stopwatch({
     super.key,
     this.size,
@@ -4034,11 +4034,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.stopwatch;
+  }) : _icon = FamilyIcons.stopwatch;
 
   /// macos `stopwatch_fill`, windows `timer_24_filled`, linux `stopwatch_filled`.
   ///
-  /// The icon `FiberIcons.stopwatchFill`.
+  /// The icon `FamilyIcons.stopwatchFill`.
   const Icon.stopwatchFill({
     super.key,
     this.size,
@@ -4047,11 +4047,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.stopwatchFill;
+  }) : _icon = FamilyIcons.stopwatchFill;
 
   /// macos `sun_max`, windows `weather_sunny_24_regular`, linux `sun`.
   ///
-  /// The icon `FiberIcons.sunMax`.
+  /// The icon `FamilyIcons.sunMax`.
   const Icon.sunMax({
     super.key,
     this.size,
@@ -4060,11 +4060,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sunMax;
+  }) : _icon = FamilyIcons.sunMax;
 
   /// macos `sun_max_fill`, windows `weather_sunny_24_filled`, linux `sun_filled`.
   ///
-  /// The icon `FiberIcons.sunMaxFill`.
+  /// The icon `FamilyIcons.sunMaxFill`.
   const Icon.sunMaxFill({
     super.key,
     this.size,
@@ -4073,11 +4073,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sunMaxFill;
+  }) : _icon = FamilyIcons.sunMaxFill;
 
   /// macos `tag`, windows `tag_24_regular`, linux `tag`.
   ///
-  /// The icon `FiberIcons.tag`.
+  /// The icon `FamilyIcons.tag`.
   const Icon.tag({
     super.key,
     this.size,
@@ -4086,11 +4086,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tag;
+  }) : _icon = FamilyIcons.tag;
 
   /// macos `tag_fill`, windows `tag_24_filled`, linux `tag_filled`.
   ///
-  /// The icon `FiberIcons.tagFill`.
+  /// The icon `FamilyIcons.tagFill`.
   const Icon.tagFill({
     super.key,
     this.size,
@@ -4099,11 +4099,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tagFill;
+  }) : _icon = FamilyIcons.tagFill;
 
   /// macos `text_aligncenter`, windows `text_align_center_24_regular`, linux `justify_center`.
   ///
-  /// The icon `FiberIcons.textAligncenter`.
+  /// The icon `FamilyIcons.textAligncenter`.
   const Icon.textAligncenter({
     super.key,
     this.size,
@@ -4112,11 +4112,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textAligncenter;
+  }) : _icon = FamilyIcons.textAligncenter;
 
   /// macos `text_alignleft`, windows `text_align_left_24_regular`, linux `justify_left`.
   ///
-  /// The icon `FiberIcons.textAlignleft`.
+  /// The icon `FamilyIcons.textAlignleft`.
   const Icon.textAlignleft({
     super.key,
     this.size,
@@ -4125,11 +4125,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textAlignleft;
+  }) : _icon = FamilyIcons.textAlignleft;
 
   /// macos `text_alignright`, windows `text_align_right_24_regular`, linux `justify_right`.
   ///
-  /// The icon `FiberIcons.textAlignright`.
+  /// The icon `FamilyIcons.textAlignright`.
   const Icon.textAlignright({
     super.key,
     this.size,
@@ -4138,11 +4138,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textAlignright;
+  }) : _icon = FamilyIcons.textAlignright;
 
   /// macos `text_insert`, windows `text_add_20_regular`, linux `insert_text`.
   ///
-  /// The icon `FiberIcons.textInsert`.
+  /// The icon `FamilyIcons.textInsert`.
   const Icon.textInsert({
     super.key,
     this.size,
@@ -4151,11 +4151,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textInsert;
+  }) : _icon = FamilyIcons.textInsert;
 
   /// macos `text_justify`, windows `text_align_justify_24_regular`, linux `justify_fill`.
   ///
-  /// The icon `FiberIcons.textJustify`.
+  /// The icon `FamilyIcons.textJustify`.
   const Icon.textJustify({
     super.key,
     this.size,
@@ -4164,11 +4164,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textJustify;
+  }) : _icon = FamilyIcons.textJustify;
 
   /// macos `text_justifyleft`, windows `text_align_left_24_regular`, linux `justify_left`.
   ///
-  /// The icon `FiberIcons.textJustifyleft`.
+  /// The icon `FamilyIcons.textJustifyleft`.
   const Icon.textJustifyleft({
     super.key,
     this.size,
@@ -4177,11 +4177,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textJustifyleft;
+  }) : _icon = FamilyIcons.textJustifyleft;
 
   /// macos `text_justifyright`, windows `text_align_right_24_regular`, linux `justify_right`.
   ///
-  /// The icon `FiberIcons.textJustifyright`.
+  /// The icon `FamilyIcons.textJustifyright`.
   const Icon.textJustifyright({
     super.key,
     this.size,
@@ -4190,11 +4190,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textJustifyright;
+  }) : _icon = FamilyIcons.textJustifyright;
 
   /// macos `textformat`, windows `text_font_24_regular`, linux `font`.
   ///
-  /// The icon `FiberIcons.textformat`.
+  /// The icon `FamilyIcons.textformat`.
   const Icon.textformat({
     super.key,
     this.size,
@@ -4203,11 +4203,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textformat;
+  }) : _icon = FamilyIcons.textformat;
 
   /// macos `textformat_abc_dottedunderline`, windows `text_abc_underline_double_32_regular`, linux `check_spelling`.
   ///
-  /// The icon `FiberIcons.textformatAbcDottedunderline`.
+  /// The icon `FamilyIcons.textformatAbcDottedunderline`.
   const Icon.textformatAbcDottedunderline({
     super.key,
     this.size,
@@ -4216,11 +4216,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textformatAbcDottedunderline;
+  }) : _icon = FamilyIcons.textformatAbcDottedunderline;
 
   /// macos `textformat_alt`, windows `text_font_24_regular`, linux `font`.
   ///
-  /// The icon `FiberIcons.textformatAlt`.
+  /// The icon `FamilyIcons.textformatAlt`.
   const Icon.textformatAlt({
     super.key,
     this.size,
@@ -4229,11 +4229,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textformatAlt;
+  }) : _icon = FamilyIcons.textformatAlt;
 
   /// macos `timer`, windows `timer_24_regular`, linux `stopwatch`.
   ///
-  /// The icon `FiberIcons.timer`.
+  /// The icon `FamilyIcons.timer`.
   const Icon.timer({
     super.key,
     this.size,
@@ -4242,11 +4242,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.timer;
+  }) : _icon = FamilyIcons.timer;
 
   /// macos `timer_fill`, windows `timer_24_filled`, linux `stopwatch_filled`.
   ///
-  /// The icon `FiberIcons.timerFill`.
+  /// The icon `FamilyIcons.timerFill`.
   const Icon.timerFill({
     super.key,
     this.size,
@@ -4255,11 +4255,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.timerFill;
+  }) : _icon = FamilyIcons.timerFill;
 
   /// macos `today`, windows `calendar_today_24_regular`, linux `calendar_day`.
   ///
-  /// The icon `FiberIcons.today`.
+  /// The icon `FamilyIcons.today`.
   const Icon.today({
     super.key,
     this.size,
@@ -4268,11 +4268,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.today;
+  }) : _icon = FamilyIcons.today;
 
   /// macos `today_fill`, windows `calendar_today_24_filled`, linux `calendar_day_filled`.
   ///
-  /// The icon `FiberIcons.todayFill`.
+  /// The icon `FamilyIcons.todayFill`.
   const Icon.todayFill({
     super.key,
     this.size,
@@ -4281,11 +4281,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.todayFill;
+  }) : _icon = FamilyIcons.todayFill;
 
   /// macos `tornado`, windows `weather_hail_day_24_regular`, linux `tornado`.
   ///
-  /// The icon `FiberIcons.tornado`.
+  /// The icon `FamilyIcons.tornado`.
   const Icon.tornado({
     super.key,
     this.size,
@@ -4294,11 +4294,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tornado;
+  }) : _icon = FamilyIcons.tornado;
 
   /// macos `trash`, windows `delete_24_regular`, linux `trash`.
   ///
-  /// The icon `FiberIcons.trash`.
+  /// The icon `FamilyIcons.trash`.
   const Icon.trash({
     super.key,
     this.size,
@@ -4307,11 +4307,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trash;
+  }) : _icon = FamilyIcons.trash;
 
   /// macos `trash_fill`, windows `delete_24_filled`, linux `trash_filled`.
   ///
-  /// The icon `FiberIcons.trashFill`.
+  /// The icon `FamilyIcons.trashFill`.
   const Icon.trashFill({
     super.key,
     this.size,
@@ -4320,11 +4320,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trashFill;
+  }) : _icon = FamilyIcons.trashFill;
 
   /// macos `tray`, windows `tray_item_remove_24_regular`, linux `inbox`.
   ///
-  /// The icon `FiberIcons.tray`.
+  /// The icon `FamilyIcons.tray`.
   const Icon.tray({
     super.key,
     this.size,
@@ -4333,11 +4333,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tray;
+  }) : _icon = FamilyIcons.tray;
 
   /// macos `tray_arrow_up`, windows `tray_item_add_24_regular`, linux `outbox`.
   ///
-  /// The icon `FiberIcons.trayArrowUp`.
+  /// The icon `FamilyIcons.trayArrowUp`.
   const Icon.trayArrowUp({
     super.key,
     this.size,
@@ -4346,11 +4346,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trayArrowUp;
+  }) : _icon = FamilyIcons.trayArrowUp;
 
   /// macos `tray_arrow_up_fill`, windows `tray_item_add_24_filled`, linux `outbox_filled`.
   ///
-  /// The icon `FiberIcons.trayArrowUpFill`.
+  /// The icon `FamilyIcons.trayArrowUpFill`.
   const Icon.trayArrowUpFill({
     super.key,
     this.size,
@@ -4359,11 +4359,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trayArrowUpFill;
+  }) : _icon = FamilyIcons.trayArrowUpFill;
 
   /// macos `tray_fill`, windows `tray_item_remove_24_filled`, linux `inbox_filled`.
   ///
-  /// The icon `FiberIcons.trayFill`.
+  /// The icon `FamilyIcons.trayFill`.
   const Icon.trayFill({
     super.key,
     this.size,
@@ -4372,11 +4372,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trayFill;
+  }) : _icon = FamilyIcons.trayFill;
 
   /// macos `tray_full`, windows `mail_inbox_24_regular`, linux `inbox`.
   ///
-  /// The icon `FiberIcons.trayFull`.
+  /// The icon `FamilyIcons.trayFull`.
   const Icon.trayFull({
     super.key,
     this.size,
@@ -4385,11 +4385,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trayFull;
+  }) : _icon = FamilyIcons.trayFull;
 
   /// macos `tray_full_fill`, windows `mail_inbox_24_filled`, linux `inbox_filled`.
   ///
-  /// The icon `FiberIcons.trayFullFill`.
+  /// The icon `FamilyIcons.trayFullFill`.
   const Icon.trayFullFill({
     super.key,
     this.size,
@@ -4398,11 +4398,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trayFullFill;
+  }) : _icon = FamilyIcons.trayFullFill;
 
   /// macos `tree`, windows `tree_deciduous_24_regular`, linux `tree`.
   ///
-  /// The icon `FiberIcons.tree`.
+  /// The icon `FamilyIcons.tree`.
   const Icon.tree({
     super.key,
     this.size,
@@ -4411,11 +4411,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tree;
+  }) : _icon = FamilyIcons.tree;
 
   /// macos `tv`, windows `tv_24_regular`, linux `television`.
   ///
-  /// The icon `FiberIcons.tv`.
+  /// The icon `FamilyIcons.tv`.
   const Icon.tv({
     super.key,
     this.size,
@@ -4424,11 +4424,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tv;
+  }) : _icon = FamilyIcons.tv;
 
   /// macos `tv_fill`, windows `tv_24_filled`, linux `television_filled`.
   ///
-  /// The icon `FiberIcons.tvFill`.
+  /// The icon `FamilyIcons.tvFill`.
   const Icon.tvFill({
     super.key,
     this.size,
@@ -4437,11 +4437,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tvFill;
+  }) : _icon = FamilyIcons.tvFill;
 
   /// macos `underline`, windows `text_underline_24_regular`, linux `underline`.
   ///
-  /// The icon `FiberIcons.underline`.
+  /// The icon `FamilyIcons.underline`.
   const Icon.underline({
     super.key,
     this.size,
@@ -4450,11 +4450,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.underline;
+  }) : _icon = FamilyIcons.underline;
 
   /// macos `videocam`, windows `video_24_regular`, linux `camera_video`.
   ///
-  /// The icon `FiberIcons.videocam`.
+  /// The icon `FamilyIcons.videocam`.
   const Icon.videocam({
     super.key,
     this.size,
@@ -4463,11 +4463,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.videocam;
+  }) : _icon = FamilyIcons.videocam;
 
   /// macos `videocam_fill`, windows `video_24_filled`, linux `camera_video_filed`.
   ///
-  /// The icon `FiberIcons.videocamFill`.
+  /// The icon `FamilyIcons.videocamFill`.
   const Icon.videocamFill({
     super.key,
     this.size,
@@ -4476,11 +4476,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.videocamFill;
+  }) : _icon = FamilyIcons.videocamFill;
 
   /// macos `wifi`, windows `wifi_1_24_regular`, linux `network_wireless`.
   ///
-  /// The icon `FiberIcons.wifi`.
+  /// The icon `FamilyIcons.wifi`.
   const Icon.wifi({
     super.key,
     this.size,
@@ -4489,11 +4489,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.wifi;
+  }) : _icon = FamilyIcons.wifi;
 
   /// macos `wifi_slash`, windows `wifi_off_24_regular`, linux `network_wireless_disabled`.
   ///
-  /// The icon `FiberIcons.wifiSlash`.
+  /// The icon `FamilyIcons.wifiSlash`.
   const Icon.wifiSlash({
     super.key,
     this.size,
@@ -4502,11 +4502,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.wifiSlash;
+  }) : _icon = FamilyIcons.wifiSlash;
 
   /// macos `wind`, windows `weather_squalls_24_regular`, linux `wind`.
   ///
-  /// The icon `FiberIcons.wind`.
+  /// The icon `FamilyIcons.wind`.
   const Icon.wind({
     super.key,
     this.size,
@@ -4515,11 +4515,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.wind;
+  }) : _icon = FamilyIcons.wind;
 
   /// macos `wrench`, windows `wrench_24_regular`, linux `wrench`.
   ///
-  /// The icon `FiberIcons.wrench`.
+  /// The icon `FamilyIcons.wrench`.
   const Icon.wrench({
     super.key,
     this.size,
@@ -4528,11 +4528,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.wrench;
+  }) : _icon = FamilyIcons.wrench;
 
   /// macos `wrench_fill`, windows `wrench_24_filled`, linux `wrench_filled`.
   ///
-  /// The icon `FiberIcons.wrenchFill`.
+  /// The icon `FamilyIcons.wrenchFill`.
   const Icon.wrenchFill({
     super.key,
     this.size,
@@ -4541,11 +4541,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.wrenchFill;
+  }) : _icon = FamilyIcons.wrenchFill;
 
   /// macos `xmark`, windows `dismiss_24_regular`, linux `window_close`.
   ///
-  /// The icon `FiberIcons.xmark`.
+  /// The icon `FamilyIcons.xmark`.
   const Icon.xmark({
     super.key,
     this.size,
@@ -4554,11 +4554,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.xmark;
+  }) : _icon = FamilyIcons.xmark;
 
   /// macos `zoom_in`, windows `zoom_in_24_regular`, linux `zoom_in`.
   ///
-  /// The icon `FiberIcons.zoomIn`.
+  /// The icon `FamilyIcons.zoomIn`.
   const Icon.zoomIn({
     super.key,
     this.size,
@@ -4567,11 +4567,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.zoomIn;
+  }) : _icon = FamilyIcons.zoomIn;
 
   /// macos `zoom_out`, windows `zoom_out_24_regular`, linux `zoom_out`.
   ///
-  /// The icon `FiberIcons.zoomOut`.
+  /// The icon `FamilyIcons.zoomOut`.
   const Icon.zoomOut({
     super.key,
     this.size,
@@ -4580,10 +4580,10 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.zoomOut;
+  }) : _icon = FamilyIcons.zoomOut;
 
   @override
-  Widget build(BuildContext context) => FiberIcon(
+  Widget build(BuildContext context) => RawIcon(
     _icon,
     size: size ?? Theme.sizes.icon.standard,
     color: color ?? Theme.colors.text.primary,

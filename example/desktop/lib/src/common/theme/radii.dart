@@ -5,7 +5,7 @@
 
 import 'package:fiber_app/theme/desktop.dart';
 
-final class Radii extends FiberRadii {
+final class Radii extends BaseRadii {
   const Radii();
 
   double get small => 4;

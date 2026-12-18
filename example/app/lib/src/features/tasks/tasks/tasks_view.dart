@@ -50,10 +50,10 @@ final class TasksView extends StatelessWidget {
             actions: [
               Tracked(
                 id: TasksAction.openSettings.analytikaId,
-                child: IconButton(
-                  tooltip: S.common.settings,
-                  onPressed: () => provider.openSettings(context),
-                  icon: const Icon.gear(),
+                child: Pressable(
+                  onTap: () => provider.openSettings(context),
+                  accessibility: AccessibilityFacet(label: S.common.settings, role: SemanticRole.button),
+                  child: const Icon.gear(),
                 ),
               ),
             ],

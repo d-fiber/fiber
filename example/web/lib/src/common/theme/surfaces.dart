@@ -9,14 +9,14 @@ import 'package:fiber_app/theme/web.dart';
 import 'interaction.dart';
 import 'opacities.dart';
 
-final class Surfaces extends FiberSurfaces {
+final class Surfaces extends BaseSurfaces {
   const Surfaces();
 
-  FiberSurfaceStyle get pressable => FiberSurfaceStyle(
-    feedback: FiberFeedbackFacet(
-      effects: <FiberFeedbackEffect>[
-        FiberOverlayFeedback(
-          color: FiberStateValues(
+  SurfaceStyle get pressable => SurfaceStyle(
+    feedback: FeedbackFacet(
+      effects: <FeedbackEffect>[
+        OverlayFeedback(
+          color: StateValues(
             normal: const Interaction().pressed.withValues(alpha: 0),
             pressed: const Interaction().pressed,
             hovered: const Interaction().hovered,
@@ -25,16 +25,14 @@ final class Surfaces extends FiberSurfaces {
         ),
       ],
     ),
-    sizing: const FiberSizingFacet(isMinTargetKept: true),
-    effects: FiberEffectsFacet(opacity: FiberStates(normal: 1, disabled: const Opacities().disabled)),
+    sizing: const SizingFacet(isMinTargetKept: true),
+    effects: EffectsFacet(opacity: States(normal: 1, disabled: const Opacities().disabled)),
   );
 
-  FiberSurfaceStyle get bounceable => FiberSurfaceStyle(
-    feedback: const FiberFeedbackFacet(
-      effects: <FiberFeedbackEffect>[
-        FiberScaleFeedback(scale: 0.96, motion: FiberMotionSpec.themed(FiberSpringToken.fastSpatial)),
-      ],
+  SurfaceStyle get bounceable => SurfaceStyle(
+    feedback: const FeedbackFacet(
+      effects: <FeedbackEffect>[ScaleFeedback(scale: 0.96, motion: MotionSpec.themed(SpringToken.fastSpatial))],
     ),
-    effects: FiberEffectsFacet(opacity: FiberStates(normal: 1, disabled: const Opacities().disabled)),
+    effects: EffectsFacet(opacity: States(normal: 1, disabled: const Opacities().disabled)),
   );
 }

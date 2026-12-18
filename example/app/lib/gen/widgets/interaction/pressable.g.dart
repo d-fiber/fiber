@@ -6,24 +6,24 @@
 
 import 'package:fiber_app/fiber_app.dart'
     show
-        FiberAccessibilityFacet,
-        FiberActivationFacet,
-        FiberBackgroundFacet,
-        FiberBorderFacet,
-        FiberEffectsFacet,
-        FiberFeedbackFacet,
-        FiberFocusRingFacet,
-        FiberForegroundFacet,
-        FiberHapticsFacet,
-        FiberLayoutFacet,
-        FiberMotionFacet,
-        FiberPressable,
-        FiberShadowFacet,
-        FiberShapeFacet,
-        FiberSizingFacet,
-        FiberSpacingFacet,
-        FiberSurfaceStyle,
-        FiberTypographyFacet;
+        AccessibilityFacet,
+        ActivationFacet,
+        BackgroundFacet,
+        BorderFacet,
+        EffectsFacet,
+        FeedbackFacet,
+        FocusRingFacet,
+        ForegroundFacet,
+        HapticsFacet,
+        LayoutFacet,
+        MotionFacet,
+        RawPressable,
+        ShadowFacet,
+        ShapeFacet,
+        SizingFacet,
+        SpacingFacet,
+        SurfaceStyle,
+        TypographyFacet;
 import 'package:flutter/widgets.dart' show BuildContext, StatelessWidget, VoidCallback, Widget;
 
 import 'package:app/src/common/theme/theme.dart' show Theme;
@@ -65,54 +65,54 @@ final class Pressable extends StatelessWidget {
   final bool isEnabled;
 
   /// Changes the sizing of the style of the theme on this screen, merged over it.
-  final FiberSizingFacet? sizing;
+  final SizingFacet? sizing;
 
   /// Changes the spacing of the style of the theme on this screen, merged over it.
-  final FiberSpacingFacet? spacing;
+  final SpacingFacet? spacing;
 
   /// Changes the layout of the style of the theme on this screen, merged over it.
-  final FiberLayoutFacet? layout;
+  final LayoutFacet? layout;
 
   /// Changes the shape of the style of the theme on this screen, merged over it.
-  final FiberShapeFacet? shape;
+  final ShapeFacet? shape;
 
   /// Changes the background of the style of the theme on this screen, merged over it.
-  final FiberBackgroundFacet? background;
+  final BackgroundFacet? background;
 
   /// Changes the border of the style of the theme on this screen, merged over it.
-  final FiberBorderFacet? border;
+  final BorderFacet? border;
 
   /// Changes the focusRing of the style of the theme on this screen, merged over it.
-  final FiberFocusRingFacet? focusRing;
+  final FocusRingFacet? focusRing;
 
   /// Changes the shadow of the style of the theme on this screen, merged over it.
-  final FiberShadowFacet? shadow;
+  final ShadowFacet? shadow;
 
   /// Changes the foreground of the style of the theme on this screen, merged over it.
-  final FiberForegroundFacet? foreground;
+  final ForegroundFacet? foreground;
 
   /// Changes the typography of the style of the theme on this screen, merged over it.
-  final FiberTypographyFacet? typography;
+  final TypographyFacet? typography;
 
   /// Changes the effects of the style of the theme on this screen, merged over it.
-  final FiberEffectsFacet? effects;
+  final EffectsFacet? effects;
 
   /// Changes the feedback of the style of the theme on this screen, merged over it.
-  final FiberFeedbackFacet? feedback;
+  final FeedbackFacet? feedback;
 
   /// Changes the haptics of the style of the theme on this screen, merged over it.
-  final FiberHapticsFacet? haptics;
+  final HapticsFacet? haptics;
 
   /// Changes the motion of the style of the theme on this screen, merged over it.
-  final FiberMotionFacet? motion;
+  final MotionFacet? motion;
 
   /// Changes the activation of the style of the theme on this screen, merged over it.
-  final FiberActivationFacet? activation;
+  final ActivationFacet? activation;
 
   /// Changes the accessibility of the style of the theme on this screen, merged over it.
-  final FiberAccessibilityFacet? accessibility;
+  final AccessibilityFacet? accessibility;
 
-  final FiberSurfaceStyle Function() _style;
+  final SurfaceStyle Function() _style;
 
   /// A surface in the style `pressable` of the theme.
   const Pressable({
@@ -144,9 +144,9 @@ final class Pressable extends StatelessWidget {
   }) : _style = _stylePressable;
 
   @override
-  Widget build(BuildContext context) => FiberPressable(
+  Widget build(BuildContext context) => RawPressable(
     style: _style().merge(
-      FiberSurfaceStyle(
+      SurfaceStyle(
         sizing: sizing,
         spacing: spacing,
         layout: layout,
@@ -176,4 +176,4 @@ final class Pressable extends StatelessWidget {
   );
 }
 
-FiberSurfaceStyle _stylePressable() => Theme.surfaces.pressable;
+SurfaceStyle _stylePressable() => Theme.surfaces.pressable;

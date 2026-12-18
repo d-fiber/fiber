@@ -5,7 +5,7 @@
 
 import 'package:fiber_app/theme/desktop.dart';
 
-final class Opacities extends FiberOpacities {
+final class Opacities extends BaseOpacities {
   const Opacities();
 
   double get disabled => 0.4;

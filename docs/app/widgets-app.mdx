@@ -1,17 +1,17 @@
 ---
 title: "widgets_app"
-description: "FiberWidgetsApp is the root widget that FiberApp builds."
+description: "RootWidgetsApp is the root widget that AppRoot builds."
 ---
 
-`FiberWidgetsApp` is the root widget that `FiberApp` builds. `MaterialApp` and `CupertinoApp` each come with the habits of one design: a Material app on an iPhone scrolls like Android unless you tell it otherwise, and a Cupertino app on Windows answers ⌘ shortcuts nobody has. `FiberWidgetsApp` is built like them, on Flutter's own `WidgetsApp`, but it brings no look at all. It reads the system once and behaves like it.
+`RootWidgetsApp` is the root widget that `AppRoot` builds. `MaterialApp` and `CupertinoApp` each come with the habits of one design: a Material app on an iPhone scrolls like Android unless you tell it otherwise, and a Cupertino app on Windows answers ⌘ shortcuts nobody has. `RootWidgetsApp` is built like them, on Flutter's own `WidgetsApp`, but it brings no look at all. It reads the system once and behaves like it.
 
-A Fiber app gets it through `FiberApp` and never builds it itself. Without the rest of Fiber, it takes the same parameters, with any `RouterConfig`:
+A Fiber app gets it through `AppRoot` and never builds it itself. Without the rest of Fiber, it takes the same parameters, with any `RouterConfig`:
 
 ```dart
-FiberWidgetsApp(
+RootWidgetsApp(
   routerConfig: router,
   title: () => 'Tasks',
-  localization: const FiberLocalization(
+  localization: const Localization(
     supportedLocales: <Locale>[Locale('en'), Locale('fr')],
     delegates: <LocalizationsDelegate<Object?>>[TasksStrings.delegate],
   ),
@@ -22,18 +22,18 @@ FiberWidgetsApp(
 | --- | --- |
 | `routerConfig` | the pages and their addresses: the generated `AppRouter` of a Fiber app, or any `RouterConfig` |
 | `title` | the name in the task switcher and in the browser tab, asked again when the language changes |
-| `localization` | a `FiberLocalization`: the languages (`locale`, `supportedLocales`, `delegates`); the direction of the text of every language Flutter knows is added for you. Without a `locale`, the app shows the first language of the device among `supportedLocales`, a language of the same code when the exact one is missing, else the first of them, and picks again when the device changes language or the app comes back to the screen |
+| `localization` | a `Localization`: the languages (`locale`, `supportedLocales`, `delegates`); the direction of the text of every language Flutter knows is added for you. Without a `locale`, the app shows the first language of the device among `supportedLocales`, a language of the same code when the exact one is missing, else the first of them, and picks again when the device changes language or the app comes back to the screen |
 | `builder` | wraps every page: a theme, a banner when the network is down |
 
 It shows no "debug" ribbon, gives the app a blue color in Android's recent apps, and saves no state for the system to bring back.
 
 ## The system it follows
 
-It always behaves like the system it runs on, `FiberPlatform.current`. A widget below reads that system with `FiberPlatformScope.of(context)`. A test or a preview shows another one with Flutter's `debugDefaultTargetPlatformOverride`, which `FiberPlatform.current` reads, and so do Flutter's own widgets that adapt to the platform, such as the text fields. In a test, let a variant set it and reset it at the end:
+It always behaves like the system it runs on, `DevicePlatform.current`. A widget below reads that system with `PlatformScope.of(context)`. A test or a preview shows another one with Flutter's `debugDefaultTargetPlatformOverride`, which `DevicePlatform.current` reads, and so do Flutter's own widgets that adapt to the platform, such as the text fields. In a test, let a variant set it and reset it at the end:
 
 ```dart
 testWidgets('goes back with Command+[', (tester) async {
-  await tester.pumpFiberApp(buildApp());
+  await tester.pumpAppRoot(buildApp());
   // ...
 }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 ```
@@ -44,9 +44,9 @@ A test that sets `debugDefaultTargetPlatformOverride` itself resets it to `null`
 
 It draws nothing. The pages bring their own look, and with it everything that needs a Material or Cupertino ancestor.
 
-A screen made of Material widgets (`Scaffold`, `AppBar`, `ListTile`, `TextField`, `FilledButton`...), those of `material_ui` that `fiber_app.dart` exports, runs under it with two additions. `FiberApp` makes both, from the `strings` and the `theme` it takes; an app that builds a `FiberWidgetsApp` alone makes them itself:
+A screen made of Material widgets (`Scaffold`, `AppBar`, `ListTile`, `TextField`, `FilledButton`...), those of `material_ui` that `fiber_app.dart` exports, runs under it with two additions. `AppRoot` makes both, from the `strings` and the `theme` it takes; an app that builds a `RootWidgetsApp` alone makes them itself:
 
-- The texts of Material. `AppBar`, for the tooltip of its back button, and `TextField` stop with "No MaterialLocalizations found" without them, and on iOS the menu of a selected text asks for the texts of Cupertino too. `localization: const FiberLocalization(delegates: GlobalMaterialLocalizations.delegates)` gives both, in every language Flutter knows.
+- The texts of Material. `AppBar`, for the tooltip of its back button, and `TextField` stop with "No MaterialLocalizations found" without them, and on iOS the menu of a selected text asks for the texts of Cupertino too. `localization: const Localization(delegates: GlobalMaterialLocalizations.delegates)` gives both, in every language Flutter knows.
 - A theme. Without one, the widgets take the default theme of Material. `builder: (_, child) { return Theme(data: theme, child: child ?? const SizedBox()); }` gives yours to every page.
 
 The `Scaffold` brings its own `Material`, so the texts and the ink of its body need nothing more. There is no `ScaffoldMessenger` above the pages: a screen that shows snack bars places one itself.
@@ -59,11 +59,11 @@ Everything below was checked against Flutter 3.47 in the SDK sources: `MaterialA
 
 ### What MaterialApp and CupertinoApp add on top of WidgetsApp
 
-| Piece | MaterialApp | CupertinoApp | FiberWidgetsApp |
+| Piece | MaterialApp | CupertinoApp | RootWidgetsApp |
 | --- | --- | --- | --- |
-| Scroll behavior | `MaterialScrollBehavior`: stretch on Android, Material scrollbar on desktop | `CupertinoScrollBehavior`: bounce everywhere | `FiberScrollBehavior`, per system, see below |
+| Scroll behavior | `MaterialScrollBehavior`: stretch on Android, Material scrollbar on desktop | `CupertinoScrollBehavior`: bounce everywhere | `PlatformScrollBehavior`, per system, see below |
 | Hero controller | arc tween (`MaterialRectArcTween`) | straight line | arc on Android, straight line elsewhere |
-| Shortcuts | `WidgetsApp.defaultShortcuts`, chosen from the device | same | the same keys chosen from `FiberPlatform.current`, plus the back and close keys of each computer |
+| Shortcuts | `WidgetsApp.defaultShortcuts`, chosen from the device | same | the same keys chosen from `DevicePlatform.current`, plus the back and close keys of each computer |
 | Localizations | adds the default Material and Cupertino ones | adds the default Cupertino ones | adds `GlobalWidgetsLocalizations`, for the direction of the text in every language |
 | Theme, selection colors, scaffold messenger | yes | yes | no, it draws nothing |
 
@@ -111,7 +111,7 @@ The app adds no `PlatformMenuBar`. The macOS runner Flutter creates already has 
 
 On the web, the system is the visitor's. Flutter's web engine reads `navigator.platform`, and for Android the user agent, then maps the result to the platform:
 
-| Visitor | Read by the engine | FiberPlatform |
+| Visitor | Read by the engine | DevicePlatform |
 | --- | --- | --- |
 | iPhone | `iPhone` | `ios` |
 | iPad | `MacIntel` (Safari asks for the desktop site), with more than 2 touch points | `ios` |
@@ -127,7 +127,7 @@ A browser keeps its own behavior: the keys are those of a web page whatever the 
 
 ## Example
 
-[example/lib/main.dart](https://github.com/d-fiber/fiber_app/blob/main/example/lib/main.dart) is a list and the page of a row, started with `runApp` and a `FiberApp`, with nothing but the `FiberWidgetsApp` it builds and its router. Run it on your machine or in Chrome to feel the scrolling and the keys of each system:
+[example/lib/main.dart](https://github.com/d-fiber/fiber_app/blob/main/example/lib/main.dart) is a list and the page of a row, started with `runApp` and a `AppRoot`, with nothing but the `RootWidgetsApp` it builds and its router. Run it on your machine or in Chrome to feel the scrolling and the keys of each system:
 
 ```shell
 cd example

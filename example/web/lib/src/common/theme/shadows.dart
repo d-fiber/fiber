@@ -8,7 +8,7 @@ import 'package:fiber_app/theme/web.dart';
 
 import 'colors.dart';
 
-final class Shadows extends FiberShadows {
+final class Shadows extends BaseShadows {
   const Shadows();
 
   List<BoxShadow> get card => <BoxShadow>[

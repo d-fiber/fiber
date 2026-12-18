@@ -3,7 +3,7 @@ title: "widgets"
 description: "fiber_app ships unstyled widgets, and the build writes the styled ones of the app from the names of its theme: Text.title1, RichText.body1, LinkText.body2, Gap.medium, Separator.small, Icon.add from the icons of its family, and Pressable and Bounceable from its surfaces."
 ---
 
-`fiber_app` gives no styled widget of its own. It ships **primitives** with no look, `FiberText`, `FiberRichText`, `FiberLinkText`, `FiberGap`, `FiberSeparator`, `FiberIcon`, `FiberPressable` and `FiberBounceable`, which take their style from outside, and the build writes the styled widgets of the app from the names of its own theme, into `lib/gen/widgets/`, one file per widget, that a screen imports with one line:
+`fiber_app` gives no styled widget of its own. It ships **primitives** with no look, `RawText`, `RawRichText`, `RawLinkText`, `RawGap`, `RawSeparator`, `RawIcon`, `RawPressable` and `RawBounceable`, which take their style from outside, and the build writes the styled widgets of the app from the names of its own theme, into `lib/gen/widgets/`, one file per widget, that a screen imports with one line:
 
 ```dart
 import '../../../gen/widgets/widgets.g.dart';
@@ -15,7 +15,7 @@ Column(
     Text.body1(S.home.subtitle, color: Theme.colors.text.secondary),
     const Separator.large(),
     Text.caption1(S.home.legal, maxLines: 2, overflow: TextOverflow.ellipsis),
-    RichText.caption1(items: [FiberRichTextItem(S.signUp.accept), FiberRichTextItem(S.signUp.terms, onTap: openTerms)]),
+    RichText.caption1(items: [RichTextItem(S.signUp.accept), RichTextItem(S.signUp.terms, onTap: openTerms)]),
     LinkText.body2(S.login.forgotPassword, onTap: () => context.navigator.forgotPassword()),
     const Icon.heartFill(),
     Pressable(onTap: () => provider.open(task), child: TaskRow(task: task)),
@@ -47,28 +47,28 @@ The files follow the tree of the primitives in `fiber_app`, each named after the
 lib/gen/widgets/
   widgets.g.dart        exports every file below
   icon/
-    icon.g.dart         Icon, on FiberIcon
+    icon.g.dart         Icon, on RawIcon
   interaction/
-    bounceable.g.dart   Bounceable, on FiberBounceable
-    pressable.g.dart    Pressable, on FiberPressable
+    bounceable.g.dart   Bounceable, on RawBounceable
+    pressable.g.dart    Pressable, on RawPressable
   layout/
-    gap.g.dart          Gap, on FiberGap
-    separator.g.dart    Separator, on FiberSeparator
+    gap.g.dart          Gap, on RawGap
+    separator.g.dart    Separator, on RawSeparator
   text/
-    link_text.g.dart    LinkText, on FiberLinkText
-    rich_text.g.dart    RichText, on FiberRichText
-    text.g.dart         Text, on FiberText
+    link_text.g.dart    LinkText, on RawLinkText
+    rich_text.g.dart    RichText, on RawRichText
+    text.g.dart         Text, on RawText
 ```
 
 A screen imports the barrel, `widgets.g.dart`, never a file of the tree, so a widget that moves or comes in changes no import. Each file reads the theme through functions of its own, private to it: the app sees `Text`, `RichText`, `LinkText`, `Gap`, `Separator`, `Icon`, `Pressable` and `Bounceable`, and no other name. The texts are written when the fonts have a style, the layout when the spacing has a value, `Pressable` and `Bounceable` always, and the barrel exports the files written. Add a space and build: only `gap.g.dart` and `separator.g.dart` change.
 
 ## How a font becomes `Text.title1`
 
-`fiber build`, `dart run fiber_app:build` in the app, reads `lib/src/common/theme/theme.dart` with the analyzer, finds the `Theme` that extends `FiberTheme`, and the class of each of its parts. It writes one constructor for each public getter that gives a `TextStyle` in the fonts, `body1` included, and one for each `double` of the spacing. The paddings of the layout, such as `Theme.layout.page`, are `EdgeInsets` a `Padding` takes as they are, and give no `Gap` and no `Separator`:
+`fiber build`, `dart run fiber_app:build` in the app, reads `lib/src/common/theme/theme.dart` with the analyzer, finds the `Theme` that extends `BaseTheme`, and the class of each of its parts. It writes one constructor for each public getter that gives a `TextStyle` in the fonts, `body1` included, and one for each `double` of the spacing. The paddings of the layout, such as `Theme.layout.page`, are `EdgeInsets` a `Padding` takes as they are, and give no `Gap` and no `Separator`:
 
 ```dart
 // lib/src/common/theme/fonts.dart
-final class Fonts extends FiberFonts {
+final class Fonts extends BaseFonts {
   const Fonts();
 
   @override
@@ -91,7 +91,7 @@ final class Text extends StatelessWidget {
   const Text.title1(this.data, {super.key, this.color, this.textAlign, this.overflow, /* … */}) : _style = _fontTitle1;
 
   @override
-  Widget build(BuildContext context) => FiberText(
+  Widget build(BuildContext context) => RawText(
     data,
     style: _style(),
     color: color ?? Theme.colors.text.primary,
@@ -119,29 +119,29 @@ In `fiber watch`, `dart run fiber_app:watch`, the build writes the files again e
 | `readMore` | How a long text opens on a tap instead of being cut. |
 | `readMoreColor` | The color of the button of `readMore`, `Theme.colors.action.link` by default, or `Theme.colors.action.primary` when the action colors have no `link`. |
 
-A long text opens with a `FiberReadMore`, whose words come from the strings of the app:
+A long text opens with a `ReadMore`, whose words come from the strings of the app:
 
 ```dart
 // The last lines fade out, with "Read more" under them.
-Text.body1(store.description, readMore: FiberReadMore.fade(more: S.common.readMore, maxLines: 4));
+Text.body1(store.description, readMore: ReadMore.fade(more: S.common.readMore, maxLines: 4));
 
 // The last line ends with "… Read more", and "Read less" once open.
-Text.body1(store.description, readMore: FiberReadMore.inline(more: S.common.readMore, less: S.common.readLess));
+Text.body1(store.description, readMore: ReadMore.inline(more: S.common.readMore, less: S.common.readLess));
 ```
 
-A text that fits shows as it is, with no button. On desktop and the web, the pointer becomes a hand over a text that opens and over its words. `FiberReadMore.fade` takes an `alignment` for its button and a `button` that replaces its words by a widget of the app.
+A text that fits shows as it is, with no button. On desktop and the web, the pointer becomes a hand over a text that opens and over its words. `ReadMore.fade` takes an `alignment` for its button and a `button` that replaces its words by a widget of the app.
 
 ## RichText
 
-`RichText` writes one line made of pieces, each a `FiberRichTextItem` with its own style, color, icon or action, in the style of its constructor. Two pieces are joined by a space, unless the first already ends with one:
+`RichText` writes one line made of pieces, each a `RichTextItem` with its own style, color, icon or action, in the style of its constructor. Two pieces are joined by a space, unless the first already ends with one:
 
 ```dart
 RichText.caption1(
   items: [
-    FiberRichTextItem(S.signUp.accept),
-    FiberRichTextItem(S.signUp.terms, onTap: () => context.navigator.terms()),
-    FiberRichTextItem(S.signUp.and),
-    FiberRichTextItem(S.signUp.privacy, style: Theme.fonts.caption1Strong, onTap: () => context.navigator.privacy()),
+    RichTextItem(S.signUp.accept),
+    RichTextItem(S.signUp.terms, onTap: () => context.navigator.terms()),
+    RichTextItem(S.signUp.and),
+    RichTextItem(S.signUp.privacy, style: Theme.fonts.caption1Strong, onTap: () => context.navigator.privacy()),
   ],
 );
 ```
@@ -160,7 +160,7 @@ A piece takes:
 | --- | --- |
 | `style` | Another style of the theme for this piece, such as `Theme.fonts.body1Strong`, the style of the line by default. |
 | `color` | Its own color, over the one of the line. |
-| `icon` and `iconPosition` | An icon of `FiberIcons` such as `FiberIcons.arrowRight`, drawn with the glyph of the system, at 0.7 of the size of its font, `FiberRichTextIconPosition.left` of the text by default, or `.right`. |
+| `icon` and `iconPosition` | An icon of `FamilyIcons` such as `FamilyIcons.arrowRight`, drawn with the glyph of the system, at 0.7 of the size of its font, `RichTextIconPosition.left` of the text by default, or `.right`. |
 | `onTap` | Makes the piece a link: a tap runs it, after a brief vibration, and on desktop and the web the pointer becomes a hand over it. |
 | `isEnabled` | `false` keeps a tap from running `onTap`, draws a link with no color of its own at half opacity, and on desktop and the web keeps the arrow of the system over it. |
 | `isHapticFeedbackOn` | `false` taps with no vibration. |
@@ -168,9 +168,9 @@ A piece takes:
 ```dart
 RichText.body1(
   items: [
-    FiberRichTextItem(S.cart.total),
-    FiberRichTextItem(Format.currency.format(money: total), style: Theme.fonts.body1Strong),
-    FiberRichTextItem(S.common.next, icon: FiberIcons.arrowRight, iconPosition: FiberRichTextIconPosition.right, onTap: next),
+    RichTextItem(S.cart.total),
+    RichTextItem(Format.currency.format(money: total), style: Theme.fonts.body1Strong),
+    RichTextItem(S.common.next, icon: FamilyIcons.arrowRight, iconPosition: RichTextIconPosition.right, onTap: next),
   ],
 );
 ```
@@ -211,11 +211,11 @@ The constructors come from the spacing rather than from the colors: the space ar
 
 ```dart
 FloatingActionButton(onPressed: provider.add, child: const Icon.add());
-IconButton(tooltip: S.tasks.remove, onPressed: onRemove, icon: const Icon.trash());
+Pressable(onTap: onRemove, accessibility: AccessibilityFacet(label: S.tasks.remove), child: const Icon.trash());
 Icon.heartFill(size: 32, color: Theme.colors.action.primary, semanticLabel: S.post.like);
 ```
 
-The icons are named after the Cupertino glyphs, in lowerCamelCase: `add_circled` is `Icon.addCircled()`, `heart_fill` is `Icon.heartFill()`. The build reads them in `FiberIcons`, which the theme library of the family gives, so the constructors follow the family the theme imports:
+The icons are named after the Cupertino glyphs, in lowerCamelCase: `add_circled` is `Icon.addCircled()`, `heart_fill` is `Icon.heartFill()`. The build reads them in `FamilyIcons`, which the theme library of the family gives, so the constructors follow the family the theme imports:
 
 | Family | Systems and their glyphs | Icons |
 | --- | --- | --- |
@@ -227,7 +227,7 @@ An icon is in a family only when every system of the family has its own glyph fo
 
 ### The measured scale
 
-The glyphs of a font do not fill their box alike: a plus is a thin cross in the middle of its square, a filled circle reaches its edges, and the fonts of two systems draw the same icon at two sizes. Each glyph of `FiberIcons` carries a scale that grows it until its ink touches the edge of its square, so every icon reads at the size it is given, whatever its font. The box of the icon stays `size` wide; only the glyph grows. `isScaleUsed: false` draws the glyph as its font draws it, to line it up with a text of the same size.
+The glyphs of a font do not fill their box alike: a plus is a thin cross in the middle of its square, a filled circle reaches its edges, and the fonts of two systems draw the same icon at two sizes. Each glyph of `FamilyIcons` carries a scale that grows it until its ink touches the edge of its square, so every icon reads at the size it is given, whatever its font. The box of the icon stays `size` wide; only the glyph grows. `isScaleUsed: false` draws the glyph as its font draws it, to line it up with a text of the same size.
 
 The scales are measured by drawing each glyph at 256 logical pixels in a larger square, reading the pixels of its ink, and dividing half the side by the farthest reach of the ink from the center. They agree with scales measured by hand, a glyph grown in a bordered square until it touches the border, within 0.05 for nearly every glyph.
 
@@ -281,14 +281,14 @@ Material Icons, Material Symbols (Apache 2.0), Cupertino Icons and Fluent UI Sys
 
 ```dart
 // lib/src/common/theme/surfaces.dart
-final class Surfaces extends FiberSurfaces {
+final class Surfaces extends BaseSurfaces {
   const Surfaces();
 
-  FiberSurfaceStyle get pressable => FiberSurfaceStyle(
-    feedback: FiberFeedbackFacet(
-      effects: <FiberFeedbackEffect>[
-        FiberOverlayFeedback(
-          color: FiberStateValues(
+  SurfaceStyle get pressable => SurfaceStyle(
+    feedback: FeedbackFacet(
+      effects: <FeedbackEffect>[
+        OverlayFeedback(
+          color: StateValues(
             normal: Theme.colors.background.primary.withValues(alpha: 0),
             pressed: Theme.interaction.pressed,
             hovered: Theme.interaction.hovered,
@@ -297,11 +297,11 @@ final class Surfaces extends FiberSurfaces {
         ),
       ],
     ),
-    sizing: const FiberSizingFacet(isMinTargetKept: true),
+    sizing: const SizingFacet(isMinTargetKept: true),
   );
 
-  FiberSurfaceStyle get card => pressable.merge(
-    FiberSurfaceStyle(shape: FiberShapeFacet(shape: FiberStates.all(FiberRoundedShape(radius: BorderRadius.circular(Theme.radii.medium))))),
+  SurfaceStyle get card => pressable.merge(
+    SurfaceStyle(shape: ShapeFacet(shape: States.all(RoundedShape(radius: BorderRadius.circular(Theme.radii.medium))))),
   );
 }
 ```
@@ -317,19 +317,17 @@ The keyboard reaches it with Tab and runs `onTap` with Enter or Space, and a scr
 
 ## Bounceable
 
-`Bounceable` makes a child shrink while it is pressed and spring back when it is released, which gives a card or a button the feel of a key without moving anything around it. It reads the same surfaces: the getter `bounceable` styles `Bounceable(...)`, every other getter gives `Bounceable.card(...)`. The first `FiberScaleFeedback` of the feedback gives the scale and the motion:
+`Bounceable` makes a child shrink while it is pressed and spring back when it is released, which gives a card or a button the feel of a key without moving anything around it. It reads the same surfaces: the getter `bounceable` styles `Bounceable(...)`, every other getter gives `Bounceable.card(...)`. The first `ScaleFeedback` of the feedback gives the scale and the motion:
 
 ```dart
-FiberSurfaceStyle get bounceable => const FiberSurfaceStyle(
-  feedback: FiberFeedbackFacet(
-    effects: <FiberFeedbackEffect>[
-      FiberScaleFeedback(scale: 0.96, motion: FiberMotionSpec.themed(FiberSpringToken.fastSpatial)),
-    ],
+SurfaceStyle get bounceable => const SurfaceStyle(
+  feedback: FeedbackFacet(
+    effects: <FeedbackEffect>[ScaleFeedback(scale: 0.96, motion: MotionSpec.themed(SpringToken.fastSpatial))],
   ),
 );
 ```
 
-Without a scale feedback it shrinks to 96 % in 100 milliseconds along a decelerating curve. `FiberMotionSpec.themed` names a spring of the theme, `Theme.springs`, the springs of Material 3 unless the theme gives its own. A tap too short for the press to show still bounces once, a long press bounces when it fires, and a drag that starts on the child, such as the scroll of a list, cancels the press without running anything. `onTapDown`, `onTapUp` and `onTapCancel` follow the press itself.
+Without a scale feedback it shrinks to 96 % in 100 milliseconds along a decelerating curve. `MotionSpec.themed` names a spring of the theme, `Theme.springs`, the springs of Material 3 unless the theme gives its own. A tap too short for the press to show still bounces once, a long press bounces when it fires, and a drag that starts on the child, such as the scroll of a list, cancels the press without running anything. `onTapDown`, `onTapUp` and `onTapCancel` follow the press itself.
 
 `Bounceable` answers like a `Pressable`: the same keyboard, screen reader, haptics, cursors and disabled state. When the system asks for less motion, `MediaQuery.disableAnimations`, the child keeps its size and the actions still run.
 
@@ -347,7 +345,7 @@ The build writes, for each family, only the facets it draws:
 Pressable(
   onTap: provider.save,
   isEnabled: provider.state.isValid,
-  pointer: const FiberPointerFacet(cursor: FiberStates(normal: SystemMouseCursors.click, disabled: SystemMouseCursors.forbidden)),
+  pointer: const PointerFacet(cursor: States(normal: SystemMouseCursors.click, disabled: SystemMouseCursors.forbidden)),
   child: saveLabel,
 );
 ```
@@ -356,22 +354,22 @@ A surface with no action leaves the cursor of the widgets under it.
 
 ## Styles
 
-A style is made of **facets**, one per thing a widget draws or answers with: `sizing`, `spacing`, `shape`, `background`, `border`, `focusRing`, `shadow`, `foreground`, `typography`, `effects`, `feedback`, `haptics`, `motion`, `pointer`, `keyboard`, `activation`, `accessibility` for a surface, and more for the widgets to come. A value that changes with the state of the widget is a `FiberStates`, whose `resolve` picks the value of a context first, then the first active state:
+A style is made of **facets**, one per thing a widget draws or answers with: `sizing`, `spacing`, `shape`, `background`, `border`, `focusRing`, `shadow`, `foreground`, `typography`, `effects`, `feedback`, `haptics`, `motion`, `pointer`, `keyboard`, `activation`, `accessibility` for a surface, and more for the widgets to come. A value that changes with the state of the widget is a `States`, whose `resolve` picks the value of a context first, then the first active state:
 
 ```dart
-FiberBackgroundFacet(
-  fill: FiberStates(
-    normal: FiberFill.color(Theme.colors.background.secondary),
-    pressed: FiberFill.color(Theme.colors.background.tertiary),
-    disabled: FiberFill.color(Theme.colors.background.secondary.withValues(alpha: 0.5)),
+BackgroundFacet(
+  fill: States(
+    normal: Fill.color(Theme.colors.background.secondary),
+    pressed: Fill.color(Theme.colors.background.tertiary),
+    disabled: Fill.color(Theme.colors.background.secondary.withValues(alpha: 0.5)),
   ),
 );
 ```
 
-`FiberSurface` draws every facet of a `FiberSurfaceStyle`: `Pressable`, `Bounceable`, `FiberPressable` and `FiberBounceable` are shortcuts on it. Each value follows the states of the surface and moves to a new state along the springs or timings of its `motion`. When the system asks for less motion, it jumps to the new state, or fades if `reducedMotion` says so. A surface written by hand takes its actions and states as parameters:
+`Surface` draws every facet of a `SurfaceStyle`: `Pressable`, `Bounceable`, `RawPressable` and `RawBounceable` are shortcuts on it. Each value follows the states of the surface and moves to a new state along the springs or timings of its `motion`. When the system asks for less motion, it jumps to the new state, or fades if `reducedMotion` says so. A surface written by hand takes its actions and states as parameters:
 
 ```dart
-FiberSurface(
+Surface(
   style: Theme.surfaces.card,
   isSelected: provider.isPicked(store),
   onTap: () => provider.pick(store),
@@ -382,7 +380,7 @@ FiberSurface(
 
 The cursor and the tooltip only show on desktop and the web, and haptics only play on mobile.
 
-`FiberStyleScope` gives a `FiberControlSize` and a `FiberDensity` to a part of a screen, which a value matches with a `FiberContextCondition`; `FiberBrightnessScope` shows a subtree in the light or the dark mode, whatever the mode of the app. A `ThemeColor` takes a color for each contrast and for the elevated level, which the app shows when the system asks for more contrast.
+`StyleScope` gives a `ControlSize` and a `Density` to a part of a screen, which a value matches with a `ContextCondition`; `BrightnessScope` shows a subtree in the light or the dark mode, whatever the mode of the app. A `ThemeColor` takes a color for each contrast and for the elevated level, which the app shows when the system asks for more contrast.
 
 ### Stability
 
@@ -392,7 +390,7 @@ The lists styles are written with are closed: the states, the kinds of facet, th
 
 - It does not read the forced colors of Windows or of a browser yet, and draws its own colors under them ([fiber_app#36](https://github.com/d-fiber/fiber_app/issues/36)).
 - `ThemeColor.dynamicAccent` shows its own colors until Fiber reads the accent of each system ([fiber_app#37](https://github.com/d-fiber/fiber_app/issues/37)).
-- A widget below a `FiberBrightnessScope` that builds again on its own reads the mode of the app unless it calls `FiberBrightnessScope.maybeOf` ([fiber_app#38](https://github.com/d-fiber/fiber_app/issues/38)).
+- A widget below a `BrightnessScope` that builds again on its own reads the mode of the app unless it calls `BrightnessScope.maybeOf` ([fiber_app#38](https://github.com/d-fiber/fiber_app/issues/38)).
 - Some facets of a surface are drawn as an approximation until Fiber draws them in full. A sparkle shows as a ripple ([fiber_app#53](https://github.com/d-fiber/fiber_app/issues/53)). A mesh is drawn as flat triangles ([fiber_app#59](https://github.com/d-fiber/fiber_app/issues/59)). A shader fill draws its fallback ([fiber_app#60](https://github.com/d-fiber/fiber_app/issues/60)). The glass of a backdrop has its blur, tint, saturation and brightness, but no refraction yet ([fiber_app#61](https://github.com/d-fiber/fiber_app/issues/61)). A sound of the app's assets plays nothing ([fiber_app#55](https://github.com/d-fiber/fiber_app/issues/55)). The haptics of each system play the closest of the five kinds Flutter plays ([fiber_app#68](https://github.com/d-fiber/fiber_app/issues/68)).
 
 ## Adding a value
@@ -400,7 +398,7 @@ The lists styles are written with are closed: the states, the kinds of facet, th
 Add a getter to the part, then build:
 
 ```dart
-final class Spacing extends FiberSpacing {
+final class Spacing extends BaseSpacing {
   const Spacing();
 
   // none to massive.
@@ -420,14 +418,14 @@ fiber build
 The primitives are there for what the theme has no name for. They take every value as an argument:
 
 ```dart
-FiberText(S.cart.total, style: Theme.fonts.body1.copyWith(fontSize: 40), color: Theme.colors.action.primary);
-FiberRichText(items: items, style: Theme.fonts.body1.copyWith(fontSize: 40), linkColor: Theme.colors.action.primary);
-FiberLinkText(S.login.help, style: Theme.fonts.body1.copyWith(fontSize: 40), onTap: openHelp);
-FiberGap(Theme.spacing.card * 2);
-FiberSeparator(color: Theme.colors.feedback.error, thickness: 2, space: Theme.spacing.small);
-FiberIcon(FiberIcons.heartFill, size: 64, color: Theme.colors.action.primary);
-FiberPressable(onTap: openCart, pressedColor: Theme.colors.action.primary.withValues(alpha: 0.2), child: cart);
-FiberBounceable(onTap: play, duration: Theme.durations.slow, curve: Curves.elasticOut, scale: 0.8, child: cover);
+RawText(S.cart.total, style: Theme.fonts.body1.copyWith(fontSize: 40), color: Theme.colors.action.primary);
+RawRichText(items: items, style: Theme.fonts.body1.copyWith(fontSize: 40), linkColor: Theme.colors.action.primary);
+RawLinkText(S.login.help, style: Theme.fonts.body1.copyWith(fontSize: 40), onTap: openHelp);
+RawGap(Theme.spacing.card * 2);
+RawSeparator(color: Theme.colors.feedback.error, thickness: 2, space: Theme.spacing.small);
+RawIcon(FamilyIcons.heartFill, size: 64, color: Theme.colors.action.primary);
+RawPressable(onTap: openCart, pressedColor: Theme.colors.action.primary.withValues(alpha: 0.2), child: cart);
+RawBounceable(onTap: play, duration: Theme.durations.slow, curve: Curves.elasticOut, scale: 0.8, child: cover);
 ```
 
 `fiber_app.dart` exports neither the `Text`, the `RichText`, the `Icon` nor the `Icons` of Flutter: a screen writes the `Text`, the `RichText` and the `Icon` of the app, so that the two never meet in one file. Widgets of your own that compose these, such as a card with a title and a separator, live in the `widgets/` folder of their feature.

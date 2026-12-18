@@ -8,7 +8,7 @@ import 'package:fiber_app/theme/desktop.dart';
 
 import 'opacities.dart';
 
-final class Colors extends FiberColors {
+final class Colors extends BaseColors {
   const Colors();
 
   @override
@@ -31,7 +31,7 @@ final class Colors extends FiberColors {
   NavigationColors get navigation => const NavigationColors();
 }
 
-final class ActionColors extends FiberActionColors {
+final class ActionColors extends BaseActionColors {
   const ActionColors();
 
   @override
@@ -44,7 +44,7 @@ final class ActionColors extends FiberActionColors {
   Color get highlight => primary.withValues(alpha: const Opacities().highlight);
 }
 
-final class BackgroundColors extends FiberBackgroundColors {
+final class BackgroundColors extends BaseBackgroundColors {
   const BackgroundColors();
 
   @override
@@ -53,7 +53,7 @@ final class BackgroundColors extends FiberBackgroundColors {
   Color get secondary => const ThemeColor(light: Color(0xFFFCFAFC), dark: Color(0xFF252525)).color;
 }
 
-final class TextColors extends FiberTextColors {
+final class TextColors extends BaseTextColors {
   const TextColors();
 
   @override

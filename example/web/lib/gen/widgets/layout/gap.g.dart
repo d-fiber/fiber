@@ -4,7 +4,7 @@
 
 // ignore_for_file: type=lint
 
-import 'package:fiber_app/fiber_app.dart' show FiberGap;
+import 'package:fiber_app/fiber_app.dart' show RawGap;
 import 'package:flutter/widgets.dart' show Axis, BuildContext, StatelessWidget, Widget;
 
 import 'package:web_app/src/common/theme/theme.dart' show Theme;
@@ -51,7 +51,7 @@ final class Gap extends StatelessWidget {
   const Gap.massive({super.key, this.axis}) : _extent = _spaceMassive;
 
   @override
-  Widget build(BuildContext context) => FiberGap(_extent(), axis: axis);
+  Widget build(BuildContext context) => RawGap(_extent(), axis: axis);
 }
 
 double _spaceNone() => Theme.spacing.none;

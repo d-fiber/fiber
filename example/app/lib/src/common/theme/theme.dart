@@ -20,7 +20,7 @@ import 'spacing.dart';
 import 'surfaces.dart';
 import 'transitions.dart';
 
-final class Theme extends FiberTheme {
+final class Theme extends BaseTheme {
   static const Colors colors = Colors();
   static const Fonts fonts = Fonts();
   static const Interaction interaction = Interaction();

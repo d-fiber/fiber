@@ -5,7 +5,7 @@
 
 import 'package:fiber_app/theme/mobile.dart';
 
-final class Transitions extends FiberTransitions {
+final class Transitions extends BaseTransitions {
   const Transitions();
 
   @override

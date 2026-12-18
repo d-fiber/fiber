@@ -104,7 +104,7 @@ The tab Theme of the rail lists the sections of the theme:
 | Sample screen | Nothing: it lists the problems of each part | A screen of the app in the light and the dark mode, and its buttons |
 | Colors | Groups of colors; each a color for each mode, another color, or another color faded by an opacity of the theme | Every color in both modes, with its WCAG contrast on the background in a pill that reads on any color |
 | Fonts | The family, a Google font found by typing its name or a font of the assets; the text styles, each with its size and line height in pixels, its weight, its letter spacing, its own family, the same on every system or one per system | A sentence in each style, for each system |
-| Interaction | The colors laid over a widget pressed, hovered and focused, which may fade the brand, and numbers such as the thickness of the scrollbar | A `FiberPressable` and a `FiberBounceable` to press, and each value |
+| Interaction | The colors laid over a widget pressed, hovered and focused, which may fade the brand, and numbers such as the thickness of the scrollbar | A `RawPressable` and a `RawBounceable` to press, and each value |
 | Spacing, Radii, Borders, Opacities | Numbers from the smallest, each on a slider with its unit | A ruler, corners, borders, faded colors |
 | Shadows | Shadows of one or more layers, each a color, an offset, a blur and a spread | A card for each shadow |
 | Sizes | Groups of sizes, such as the icons, and sizes on their own | Each size drawn to scale |
@@ -157,7 +157,7 @@ Undo and redo walk the changes the command took, in this page. An undo is a chan
 
 ### The preview
 
-The previews read the theme of the app open, in the light or the dark mode the toolbar of the canvas picks. The buttons and the sample screen are drawn by the widgets of fiber_app (`FiberPressable`, `FiberBounceable`, `FiberText`, `FiberGap`, `FiberSeparator`), given the values of the theme, so they press, hover and bounce as they do in the app. The Google fonts load in the browser; a font of the assets of the app shows in the font of the page.
+The previews read the theme of the app open, in the light or the dark mode the toolbar of the canvas picks. The buttons and the sample screen are drawn by the widgets of fiber_app (`RawPressable`, `RawBounceable`, `RawText`, `RawGap`, `RawSeparator`), given the values of the theme, so they press, hover and bounce as they do in the app. The Google fonts load in the browser; a font of the assets of the app shows in the font of the page.
 
 ### How the site is built
 

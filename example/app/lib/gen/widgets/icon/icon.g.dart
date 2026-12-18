@@ -4,8 +4,8 @@
 
 // ignore_for_file: type=lint
 
-import 'package:fiber_app/fiber_app.dart' show FamilyIcon, FiberIcon, IconAnimation;
-import 'package:fiber_app/theme/mobile.dart' show FiberIcons;
+import 'package:fiber_app/fiber_app.dart' show FamilyIcon, IconAnimation, RawIcon;
+import 'package:fiber_app/theme/mobile.dart' show FamilyIcons;
 import 'package:flutter/widgets.dart' show BuildContext, Color, StatelessWidget, Widget;
 
 import 'package:app/src/common/theme/theme.dart' show Theme;
@@ -18,7 +18,7 @@ import 'package:app/src/common/theme/theme.dart' show Theme;
 /// ```
 ///
 /// Each glyph grows by a scale measured for it, so that every icon fills its square alike whatever the font it
-/// comes from. The icons are those of `FiberIcons`: an icon that a system of the family cannot draw is not there.
+/// comes from. The icons are those of `FamilyIcons`: an icon that a system of the family cannot draw is not there.
 ///
 /// With an [animation], the icon moves each time [animateOn] changes, a value of the state of the provider, and
 /// never on its first build.
@@ -47,7 +47,7 @@ final class Icon extends StatelessWidget {
 
   /// android `add`, ios `add`.
   ///
-  /// The icon `FiberIcons.add`.
+  /// The icon `FamilyIcons.add`.
   const Icon.add({
     super.key,
     this.size,
@@ -56,11 +56,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.add;
+  }) : _icon = FamilyIcons.add;
 
   /// android `add_circle_outline`, ios `add_circled`.
   ///
-  /// The icon `FiberIcons.addCircled`.
+  /// The icon `FamilyIcons.addCircled`.
   const Icon.addCircled({
     super.key,
     this.size,
@@ -69,11 +69,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.addCircled;
+  }) : _icon = FamilyIcons.addCircled;
 
   /// android `add_circle`, ios `add_circled_solid`.
   ///
-  /// The icon `FiberIcons.addCircledSolid`.
+  /// The icon `FamilyIcons.addCircledSolid`.
   const Icon.addCircledSolid({
     super.key,
     this.size,
@@ -82,11 +82,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.addCircledSolid;
+  }) : _icon = FamilyIcons.addCircledSolid;
 
   /// android `airplanemode_active`, ios `airplane`.
   ///
-  /// The icon `FiberIcons.airplane`.
+  /// The icon `FamilyIcons.airplane`.
   const Icon.airplane({
     super.key,
     this.size,
@@ -95,11 +95,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.airplane;
+  }) : _icon = FamilyIcons.airplane;
 
   /// android `access_alarms`, ios `alarm`.
   ///
-  /// The icon `FiberIcons.alarm`.
+  /// The icon `FamilyIcons.alarm`.
   const Icon.alarm({
     super.key,
     this.size,
@@ -108,11 +108,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.alarm;
+  }) : _icon = FamilyIcons.alarm;
 
   /// android `access_alarms`, ios `alarm_fill`.
   ///
-  /// The icon `FiberIcons.alarmFill`.
+  /// The icon `FamilyIcons.alarmFill`.
   const Icon.alarmFill({
     super.key,
     this.size,
@@ -121,11 +121,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.alarmFill;
+  }) : _icon = FamilyIcons.alarmFill;
 
   /// android `alt_route`, ios `alt`.
   ///
-  /// The icon `FiberIcons.alt`.
+  /// The icon `FamilyIcons.alt`.
   const Icon.alt({
     super.key,
     this.size,
@@ -134,11 +134,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.alt;
+  }) : _icon = FamilyIcons.alt;
 
   /// android `bug_report_outlined`, ios `ant`.
   ///
-  /// The icon `FiberIcons.ant`.
+  /// The icon `FamilyIcons.ant`.
   const Icon.ant({
     super.key,
     this.size,
@@ -147,11 +147,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.ant;
+  }) : _icon = FamilyIcons.ant;
 
   /// android `bug_report`, ios `ant_fill`.
   ///
-  /// The icon `FiberIcons.antFill`.
+  /// The icon `FamilyIcons.antFill`.
   const Icon.antFill({
     super.key,
     this.size,
@@ -160,11 +160,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.antFill;
+  }) : _icon = FamilyIcons.antFill;
 
   /// android `settings_input_antenna`, ios `antenna_radiowaves_left_right`.
   ///
-  /// The icon `FiberIcons.antennaRadiowavesLeftRight`.
+  /// The icon `FamilyIcons.antennaRadiowavesLeftRight`.
   const Icon.antennaRadiowavesLeftRight({
     super.key,
     this.size,
@@ -173,11 +173,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.antennaRadiowavesLeftRight;
+  }) : _icon = FamilyIcons.antennaRadiowavesLeftRight;
 
   /// android `apps`, ios `app`.
   ///
-  /// The icon `FiberIcons.app`.
+  /// The icon `FamilyIcons.app`.
   const Icon.app({
     super.key,
     this.size,
@@ -186,11 +186,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.app;
+  }) : _icon = FamilyIcons.app;
 
   /// android `app_badging`, ios `app_badge`.
   ///
-  /// The icon `FiberIcons.appBadge`.
+  /// The icon `FamilyIcons.appBadge`.
   const Icon.appBadge({
     super.key,
     this.size,
@@ -199,11 +199,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.appBadge;
+  }) : _icon = FamilyIcons.appBadge;
 
   /// android `archive_outlined`, ios `archivebox`.
   ///
-  /// The icon `FiberIcons.archivebox`.
+  /// The icon `FamilyIcons.archivebox`.
   const Icon.archivebox({
     super.key,
     this.size,
@@ -212,11 +212,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.archivebox;
+  }) : _icon = FamilyIcons.archivebox;
 
   /// android `archive`, ios `archivebox_fill`.
   ///
-  /// The icon `FiberIcons.archiveboxFill`.
+  /// The icon `FamilyIcons.archiveboxFill`.
   const Icon.archiveboxFill({
     super.key,
     this.size,
@@ -225,11 +225,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.archiveboxFill;
+  }) : _icon = FamilyIcons.archiveboxFill;
 
   /// android `autorenew`, ios `arrow_2_circlepath`.
   ///
-  /// The icon `FiberIcons.arrow2Circlepath`.
+  /// The icon `FamilyIcons.arrow2Circlepath`.
   const Icon.arrow2Circlepath({
     super.key,
     this.size,
@@ -238,11 +238,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrow2Circlepath;
+  }) : _icon = FamilyIcons.arrow2Circlepath;
 
   /// android `change_circle_outlined`, ios `arrow_2_circlepath_circle`.
   ///
-  /// The icon `FiberIcons.arrow2CirclepathCircle`.
+  /// The icon `FamilyIcons.arrow2CirclepathCircle`.
   const Icon.arrow2CirclepathCircle({
     super.key,
     this.size,
@@ -251,11 +251,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrow2CirclepathCircle;
+  }) : _icon = FamilyIcons.arrow2CirclepathCircle;
 
   /// android `change_circle`, ios `arrow_2_circlepath_circle_fill`.
   ///
-  /// The icon `FiberIcons.arrow2CirclepathCircleFill`.
+  /// The icon `FamilyIcons.arrow2CirclepathCircleFill`.
   const Icon.arrow2CirclepathCircleFill({
     super.key,
     this.size,
@@ -264,11 +264,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrow2CirclepathCircleFill;
+  }) : _icon = FamilyIcons.arrow2CirclepathCircleFill;
 
   /// android `repeat`, ios `arrow_2_squarepath`.
   ///
-  /// The icon `FiberIcons.arrow2Squarepath`.
+  /// The icon `FamilyIcons.arrow2Squarepath`.
   const Icon.arrow2Squarepath({
     super.key,
     this.size,
@@ -277,11 +277,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrow2Squarepath;
+  }) : _icon = FamilyIcons.arrow2Squarepath;
 
   /// android `call_split`, ios `arrow_branch`.
   ///
-  /// The icon `FiberIcons.arrowBranch`.
+  /// The icon `FamilyIcons.arrowBranch`.
   const Icon.arrowBranch({
     super.key,
     this.size,
@@ -290,11 +290,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowBranch;
+  }) : _icon = FamilyIcons.arrowBranch;
 
   /// android `refresh`, ios `arrow_clockwise`.
   ///
-  /// The icon `FiberIcons.arrowClockwise`.
+  /// The icon `FamilyIcons.arrowClockwise`.
   const Icon.arrowClockwise({
     super.key,
     this.size,
@@ -303,11 +303,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowClockwise;
+  }) : _icon = FamilyIcons.arrowClockwise;
 
   /// android `refresh`, ios `arrow_counterclockwise`.
   ///
-  /// The icon `FiberIcons.arrowCounterclockwise`.
+  /// The icon `FamilyIcons.arrowCounterclockwise`.
   const Icon.arrowCounterclockwise({
     super.key,
     this.size,
@@ -316,11 +316,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowCounterclockwise;
+  }) : _icon = FamilyIcons.arrowCounterclockwise;
 
   /// android `arrow_downward`, ios `arrow_down`.
   ///
-  /// The icon `FiberIcons.arrowDown`.
+  /// The icon `FamilyIcons.arrowDown`.
   const Icon.arrowDown({
     super.key,
     this.size,
@@ -329,11 +329,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowDown;
+  }) : _icon = FamilyIcons.arrowDown;
 
   /// android `arrow_circle_down_outlined`, ios `arrow_down_circle`.
   ///
-  /// The icon `FiberIcons.arrowDownCircle`.
+  /// The icon `FamilyIcons.arrowDownCircle`.
   const Icon.arrowDownCircle({
     super.key,
     this.size,
@@ -342,11 +342,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowDownCircle;
+  }) : _icon = FamilyIcons.arrowDownCircle;
 
   /// android `arrow_circle_down`, ios `arrow_down_circle_fill`.
   ///
-  /// The icon `FiberIcons.arrowDownCircleFill`.
+  /// The icon `FamilyIcons.arrowDownCircleFill`.
   const Icon.arrowDownCircleFill({
     super.key,
     this.size,
@@ -355,11 +355,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowDownCircleFill;
+  }) : _icon = FamilyIcons.arrowDownCircleFill;
 
   /// android `south_west`, ios `arrow_down_left`.
   ///
-  /// The icon `FiberIcons.arrowDownLeft`.
+  /// The icon `FamilyIcons.arrowDownLeft`.
   const Icon.arrowDownLeft({
     super.key,
     this.size,
@@ -368,11 +368,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowDownLeft;
+  }) : _icon = FamilyIcons.arrowDownLeft;
 
   /// android `south_east`, ios `arrow_down_right`.
   ///
-  /// The icon `FiberIcons.arrowDownRight`.
+  /// The icon `FamilyIcons.arrowDownRight`.
   const Icon.arrowDownRight({
     super.key,
     this.size,
@@ -381,11 +381,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowDownRight;
+  }) : _icon = FamilyIcons.arrowDownRight;
 
   /// android `hide`, ios `arrow_down_right_arrow_up_left`.
   ///
-  /// The icon `FiberIcons.arrowDownRightArrowUpLeft`.
+  /// The icon `FamilyIcons.arrowDownRightArrowUpLeft`.
   const Icon.arrowDownRightArrowUpLeft({
     super.key,
     this.size,
@@ -394,11 +394,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowDownRightArrowUpLeft;
+  }) : _icon = FamilyIcons.arrowDownRightArrowUpLeft;
 
   /// android `vertical_align_bottom`, ios `arrow_down_to_line`.
   ///
-  /// The icon `FiberIcons.arrowDownToLine`.
+  /// The icon `FamilyIcons.arrowDownToLine`.
   const Icon.arrowDownToLine({
     super.key,
     this.size,
@@ -407,11 +407,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowDownToLine;
+  }) : _icon = FamilyIcons.arrowDownToLine;
 
   /// android `arrow_back`, ios `arrow_left`.
   ///
-  /// The icon `FiberIcons.arrowLeft`.
+  /// The icon `FamilyIcons.arrowLeft`.
   const Icon.arrowLeft({
     super.key,
     this.size,
@@ -420,11 +420,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowLeft;
+  }) : _icon = FamilyIcons.arrowLeft;
 
   /// android `arrow_circle_left`, ios `arrow_left_circle`.
   ///
-  /// The icon `FiberIcons.arrowLeftCircle`.
+  /// The icon `FamilyIcons.arrowLeftCircle`.
   const Icon.arrowLeftCircle({
     super.key,
     this.size,
@@ -433,11 +433,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowLeftCircle;
+  }) : _icon = FamilyIcons.arrowLeftCircle;
 
   /// android `arrow_range`, ios `arrow_left_right`.
   ///
-  /// The icon `FiberIcons.arrowLeftRight`.
+  /// The icon `FamilyIcons.arrowLeftRight`.
   const Icon.arrowLeftRight({
     super.key,
     this.size,
@@ -446,11 +446,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowLeftRight;
+  }) : _icon = FamilyIcons.arrowLeftRight;
 
   /// android `keyboard_tab_rtl`, ios `arrow_left_to_line`.
   ///
-  /// The icon `FiberIcons.arrowLeftToLine`.
+  /// The icon `FamilyIcons.arrowLeftToLine`.
   const Icon.arrowLeftToLine({
     super.key,
     this.size,
@@ -459,11 +459,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowLeftToLine;
+  }) : _icon = FamilyIcons.arrowLeftToLine;
 
   /// android `merge`, ios `arrow_merge`.
   ///
-  /// The icon `FiberIcons.arrowMerge`.
+  /// The icon `FamilyIcons.arrowMerge`.
   const Icon.arrowMerge({
     super.key,
     this.size,
@@ -472,11 +472,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowMerge;
+  }) : _icon = FamilyIcons.arrowMerge;
 
   /// android `arrow_forward`, ios `arrow_right`.
   ///
-  /// The icon `FiberIcons.arrowRight`.
+  /// The icon `FamilyIcons.arrowRight`.
   const Icon.arrowRight({
     super.key,
     this.size,
@@ -485,11 +485,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowRight;
+  }) : _icon = FamilyIcons.arrowRight;
 
   /// android `sync_alt`, ios `arrow_right_arrow_left`.
   ///
-  /// The icon `FiberIcons.arrowRightArrowLeft`.
+  /// The icon `FamilyIcons.arrowRightArrowLeft`.
   const Icon.arrowRightArrowLeft({
     super.key,
     this.size,
@@ -498,11 +498,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowRightArrowLeft;
+  }) : _icon = FamilyIcons.arrowRightArrowLeft;
 
   /// android `keyboard_tab`, ios `arrow_right_to_line`.
   ///
-  /// The icon `FiberIcons.arrowRightToLine`.
+  /// The icon `FamilyIcons.arrowRightToLine`.
   const Icon.arrowRightToLine({
     super.key,
     this.size,
@@ -511,11 +511,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowRightToLine;
+  }) : _icon = FamilyIcons.arrowRightToLine;
 
   /// android `swap_calls`, ios `arrow_swap`.
   ///
-  /// The icon `FiberIcons.arrowSwap`.
+  /// The icon `FamilyIcons.arrowSwap`.
   const Icon.arrowSwap({
     super.key,
     this.size,
@@ -524,11 +524,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowSwap;
+  }) : _icon = FamilyIcons.arrowSwap;
 
   /// android `subdirectory_arrow_left`, ios `arrow_turn_down_left`.
   ///
-  /// The icon `FiberIcons.arrowTurnDownLeft`.
+  /// The icon `FamilyIcons.arrowTurnDownLeft`.
   const Icon.arrowTurnDownLeft({
     super.key,
     this.size,
@@ -537,11 +537,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowTurnDownLeft;
+  }) : _icon = FamilyIcons.arrowTurnDownLeft;
 
   /// android `subdirectory_arrow_right`, ios `arrow_turn_down_right`.
   ///
-  /// The icon `FiberIcons.arrowTurnDownRight`.
+  /// The icon `FamilyIcons.arrowTurnDownRight`.
   const Icon.arrowTurnDownRight({
     super.key,
     this.size,
@@ -550,11 +550,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowTurnDownRight;
+  }) : _icon = FamilyIcons.arrowTurnDownRight;
 
   /// android `turn_left`, ios `arrow_turn_up_left`.
   ///
-  /// The icon `FiberIcons.arrowTurnUpLeft`.
+  /// The icon `FamilyIcons.arrowTurnUpLeft`.
   const Icon.arrowTurnUpLeft({
     super.key,
     this.size,
@@ -563,11 +563,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowTurnUpLeft;
+  }) : _icon = FamilyIcons.arrowTurnUpLeft;
 
   /// android `turn_right`, ios `arrow_turn_up_right`.
   ///
-  /// The icon `FiberIcons.arrowTurnUpRight`.
+  /// The icon `FamilyIcons.arrowTurnUpRight`.
   const Icon.arrowTurnUpRight({
     super.key,
     this.size,
@@ -576,11 +576,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowTurnUpRight;
+  }) : _icon = FamilyIcons.arrowTurnUpRight;
 
   /// android `arrow_upward`, ios `arrow_up`.
   ///
-  /// The icon `FiberIcons.arrowUp`.
+  /// The icon `FamilyIcons.arrowUp`.
   const Icon.arrowUp({
     super.key,
     this.size,
@@ -589,11 +589,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowUp;
+  }) : _icon = FamilyIcons.arrowUp;
 
   /// android `height`, ios `arrow_up_down`.
   ///
-  /// The icon `FiberIcons.arrowUpDown`.
+  /// The icon `FamilyIcons.arrowUpDown`.
   const Icon.arrowUpDown({
     super.key,
     this.size,
@@ -602,11 +602,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowUpDown;
+  }) : _icon = FamilyIcons.arrowUpDown;
 
   /// android `north_west`, ios `arrow_up_left`.
   ///
-  /// The icon `FiberIcons.arrowUpLeft`.
+  /// The icon `FamilyIcons.arrowUpLeft`.
   const Icon.arrowUpLeft({
     super.key,
     this.size,
@@ -615,11 +615,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowUpLeft;
+  }) : _icon = FamilyIcons.arrowUpLeft;
 
   /// android `fullscreen`, ios `arrow_up_left_arrow_down_right`.
   ///
-  /// The icon `FiberIcons.arrowUpLeftArrowDownRight`.
+  /// The icon `FamilyIcons.arrowUpLeftArrowDownRight`.
   const Icon.arrowUpLeftArrowDownRight({
     super.key,
     this.size,
@@ -628,11 +628,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowUpLeftArrowDownRight;
+  }) : _icon = FamilyIcons.arrowUpLeftArrowDownRight;
 
   /// android `north_east`, ios `arrow_up_right`.
   ///
-  /// The icon `FiberIcons.arrowUpRight`.
+  /// The icon `FamilyIcons.arrowUpRight`.
   const Icon.arrowUpRight({
     super.key,
     this.size,
@@ -641,11 +641,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowUpRight;
+  }) : _icon = FamilyIcons.arrowUpRight;
 
   /// android `vertical_align_top`, ios `arrow_up_to_line`.
   ///
-  /// The icon `FiberIcons.arrowUpToLine`.
+  /// The icon `FamilyIcons.arrowUpToLine`.
   const Icon.arrowUpToLine({
     super.key,
     this.size,
@@ -654,11 +654,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowUpToLine;
+  }) : _icon = FamilyIcons.arrowUpToLine;
 
   /// android `u_turn_left`, ios `arrow_uturn_left`.
   ///
-  /// The icon `FiberIcons.arrowUturnLeft`.
+  /// The icon `FamilyIcons.arrowUturnLeft`.
   const Icon.arrowUturnLeft({
     super.key,
     this.size,
@@ -667,11 +667,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowUturnLeft;
+  }) : _icon = FamilyIcons.arrowUturnLeft;
 
   /// android `u_turn_right`, ios `arrow_uturn_right`.
   ///
-  /// The icon `FiberIcons.arrowUturnRight`.
+  /// The icon `FamilyIcons.arrowUturnRight`.
   const Icon.arrowUturnRight({
     super.key,
     this.size,
@@ -680,11 +680,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowUturnRight;
+  }) : _icon = FamilyIcons.arrowUturnRight;
 
   /// android `reply_outlined`, ios `arrowshape_turn_up_left`.
   ///
-  /// The icon `FiberIcons.arrowshapeTurnUpLeft`.
+  /// The icon `FamilyIcons.arrowshapeTurnUpLeft`.
   const Icon.arrowshapeTurnUpLeft({
     super.key,
     this.size,
@@ -693,11 +693,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowshapeTurnUpLeft;
+  }) : _icon = FamilyIcons.arrowshapeTurnUpLeft;
 
   /// android `reply_all`, ios `arrowshape_turn_up_left_2`.
   ///
-  /// The icon `FiberIcons.arrowshapeTurnUpLeft2`.
+  /// The icon `FamilyIcons.arrowshapeTurnUpLeft2`.
   const Icon.arrowshapeTurnUpLeft2({
     super.key,
     this.size,
@@ -706,11 +706,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowshapeTurnUpLeft2;
+  }) : _icon = FamilyIcons.arrowshapeTurnUpLeft2;
 
   /// android `reply_all_outlined`, ios `arrowshape_turn_up_left_2_fill`.
   ///
-  /// The icon `FiberIcons.arrowshapeTurnUpLeft2Fill`.
+  /// The icon `FamilyIcons.arrowshapeTurnUpLeft2Fill`.
   const Icon.arrowshapeTurnUpLeft2Fill({
     super.key,
     this.size,
@@ -719,11 +719,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowshapeTurnUpLeft2Fill;
+  }) : _icon = FamilyIcons.arrowshapeTurnUpLeft2Fill;
 
   /// android `arrow_drop_down_circle_outlined`, ios `arrowtriangle_down_circle`.
   ///
-  /// The icon `FiberIcons.arrowtriangleDownCircle`.
+  /// The icon `FamilyIcons.arrowtriangleDownCircle`.
   const Icon.arrowtriangleDownCircle({
     super.key,
     this.size,
@@ -732,11 +732,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowtriangleDownCircle;
+  }) : _icon = FamilyIcons.arrowtriangleDownCircle;
 
   /// android `arrow_drop_down_circle_sharp`, ios `arrowtriangle_down_circle_fill`.
   ///
-  /// The icon `FiberIcons.arrowtriangleDownCircleFill`.
+  /// The icon `FamilyIcons.arrowtriangleDownCircleFill`.
   const Icon.arrowtriangleDownCircleFill({
     super.key,
     this.size,
@@ -745,11 +745,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowtriangleDownCircleFill;
+  }) : _icon = FamilyIcons.arrowtriangleDownCircleFill;
 
   /// android `arrow_drop_down`, ios `arrowtriangle_down_fill`.
   ///
-  /// The icon `FiberIcons.arrowtriangleDownFill`.
+  /// The icon `FamilyIcons.arrowtriangleDownFill`.
   const Icon.arrowtriangleDownFill({
     super.key,
     this.size,
@@ -758,11 +758,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowtriangleDownFill;
+  }) : _icon = FamilyIcons.arrowtriangleDownFill;
 
   /// android `arrow_left_outlined`, ios `arrowtriangle_left_fill`.
   ///
-  /// The icon `FiberIcons.arrowtriangleLeftFill`.
+  /// The icon `FamilyIcons.arrowtriangleLeftFill`.
   const Icon.arrowtriangleLeftFill({
     super.key,
     this.size,
@@ -771,11 +771,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowtriangleLeftFill;
+  }) : _icon = FamilyIcons.arrowtriangleLeftFill;
 
   /// android `arrow_right_outlined`, ios `arrowtriangle_right_fill`.
   ///
-  /// The icon `FiberIcons.arrowtriangleRightFill`.
+  /// The icon `FamilyIcons.arrowtriangleRightFill`.
   const Icon.arrowtriangleRightFill({
     super.key,
     this.size,
@@ -784,11 +784,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowtriangleRightFill;
+  }) : _icon = FamilyIcons.arrowtriangleRightFill;
 
   /// android `arrow_drop_up`, ios `arrowtriangle_up_fill`.
   ///
-  /// The icon `FiberIcons.arrowtriangleUpFill`.
+  /// The icon `FamilyIcons.arrowtriangleUpFill`.
   const Icon.arrowtriangleUpFill({
     super.key,
     this.size,
@@ -797,11 +797,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.arrowtriangleUpFill;
+  }) : _icon = FamilyIcons.arrowtriangleUpFill;
 
   /// android `alternate_email`, ios `at`.
   ///
-  /// The icon `FiberIcons.at`.
+  /// The icon `FamilyIcons.at`.
   const Icon.at({
     super.key,
     this.size,
@@ -810,11 +810,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.at;
+  }) : _icon = FamilyIcons.at;
 
   /// android `fast_rewind`, ios `backward_fill`.
   ///
-  /// The icon `FiberIcons.backwardFill`.
+  /// The icon `FamilyIcons.backwardFill`.
   const Icon.backwardFill({
     super.key,
     this.size,
@@ -823,11 +823,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.backwardFill;
+  }) : _icon = FamilyIcons.backwardFill;
 
   /// android `shopping_bag_outlined`, ios `bag`.
   ///
-  /// The icon `FiberIcons.bag`.
+  /// The icon `FamilyIcons.bag`.
   const Icon.bag({
     super.key,
     this.size,
@@ -836,11 +836,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bag;
+  }) : _icon = FamilyIcons.bag;
 
   /// android `shopping_bag`, ios `bag_fill`.
   ///
-  /// The icon `FiberIcons.bagFill`.
+  /// The icon `FamilyIcons.bagFill`.
   const Icon.bagFill({
     super.key,
     this.size,
@@ -849,11 +849,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bagFill;
+  }) : _icon = FamilyIcons.bagFill;
 
   /// android `barcode`, ios `barcode`.
   ///
-  /// The icon `FiberIcons.barcode`.
+  /// The icon `FamilyIcons.barcode`.
   const Icon.barcode({
     super.key,
     this.size,
@@ -862,11 +862,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.barcode;
+  }) : _icon = FamilyIcons.barcode;
 
   /// android `qr_code_scanner`, ios `barcode_viewfinder`.
   ///
-  /// The icon `FiberIcons.barcodeViewfinder`.
+  /// The icon `FamilyIcons.barcodeViewfinder`.
   const Icon.barcodeViewfinder({
     super.key,
     this.size,
@@ -875,11 +875,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.barcodeViewfinder;
+  }) : _icon = FamilyIcons.barcodeViewfinder;
 
   /// android `menu`, ios `bars`.
   ///
-  /// The icon `FiberIcons.bars`.
+  /// The icon `FamilyIcons.bars`.
   const Icon.bars({
     super.key,
     this.size,
@@ -888,11 +888,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bars;
+  }) : _icon = FamilyIcons.bars;
 
   /// android `battery_android_0`, ios `battery_0`.
   ///
-  /// The icon `FiberIcons.battery0`.
+  /// The icon `FamilyIcons.battery0`.
   const Icon.battery0({
     super.key,
     this.size,
@@ -901,11 +901,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.battery0;
+  }) : _icon = FamilyIcons.battery0;
 
   /// android `battery_android_full`, ios `battery_100`.
   ///
-  /// The icon `FiberIcons.battery100`.
+  /// The icon `FamilyIcons.battery100`.
   const Icon.battery100({
     super.key,
     this.size,
@@ -914,11 +914,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.battery100;
+  }) : _icon = FamilyIcons.battery100;
 
   /// android `battery_android_2`, ios `battery_25`.
   ///
-  /// The icon `FiberIcons.battery25`.
+  /// The icon `FamilyIcons.battery25`.
   const Icon.battery25({
     super.key,
     this.size,
@@ -927,11 +927,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.battery25;
+  }) : _icon = FamilyIcons.battery25;
 
   /// android `battery_android_6`, ios `battery_75_percent`.
   ///
-  /// The icon `FiberIcons.battery75Percent`.
+  /// The icon `FamilyIcons.battery75Percent`.
   const Icon.battery75Percent({
     super.key,
     this.size,
@@ -940,11 +940,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.battery75Percent;
+  }) : _icon = FamilyIcons.battery75Percent;
 
   /// android `battery_android_bolt`, ios `battery_charging`.
   ///
-  /// The icon `FiberIcons.batteryCharging`.
+  /// The icon `FamilyIcons.batteryCharging`.
   const Icon.batteryCharging({
     super.key,
     this.size,
@@ -953,11 +953,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.batteryCharging;
+  }) : _icon = FamilyIcons.batteryCharging;
 
   /// android `battery_android_0`, ios `battery_empty`.
   ///
-  /// The icon `FiberIcons.batteryEmpty`.
+  /// The icon `FamilyIcons.batteryEmpty`.
   const Icon.batteryEmpty({
     super.key,
     this.size,
@@ -966,11 +966,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.batteryEmpty;
+  }) : _icon = FamilyIcons.batteryEmpty;
 
   /// android `bed_outlined`, ios `bed_double`.
   ///
-  /// The icon `FiberIcons.bedDouble`.
+  /// The icon `FamilyIcons.bedDouble`.
   const Icon.bedDouble({
     super.key,
     this.size,
@@ -979,11 +979,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bedDouble;
+  }) : _icon = FamilyIcons.bedDouble;
 
   /// android `bed`, ios `bed_double_fill`.
   ///
-  /// The icon `FiberIcons.bedDoubleFill`.
+  /// The icon `FamilyIcons.bedDoubleFill`.
   const Icon.bedDoubleFill({
     super.key,
     this.size,
@@ -992,11 +992,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bedDoubleFill;
+  }) : _icon = FamilyIcons.bedDoubleFill;
 
   /// android `notifications_none`, ios `bell`.
   ///
-  /// The icon `FiberIcons.bell`.
+  /// The icon `FamilyIcons.bell`.
   const Icon.bell({
     super.key,
     this.size,
@@ -1005,11 +1005,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bell;
+  }) : _icon = FamilyIcons.bell;
 
   /// android `circle_notifications_outlined`, ios `bell_circle`.
   ///
-  /// The icon `FiberIcons.bellCircle`.
+  /// The icon `FamilyIcons.bellCircle`.
   const Icon.bellCircle({
     super.key,
     this.size,
@@ -1018,11 +1018,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bellCircle;
+  }) : _icon = FamilyIcons.bellCircle;
 
   /// android `circle_notifications_rounded`, ios `bell_circle_fill`.
   ///
-  /// The icon `FiberIcons.bellCircleFill`.
+  /// The icon `FamilyIcons.bellCircleFill`.
   const Icon.bellCircleFill({
     super.key,
     this.size,
@@ -1031,11 +1031,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bellCircleFill;
+  }) : _icon = FamilyIcons.bellCircleFill;
 
   /// android `notifications_sharp`, ios `bell_fill`.
   ///
-  /// The icon `FiberIcons.bellFill`.
+  /// The icon `FamilyIcons.bellFill`.
   const Icon.bellFill({
     super.key,
     this.size,
@@ -1044,11 +1044,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bellFill;
+  }) : _icon = FamilyIcons.bellFill;
 
   /// android `notifications_off_outlined`, ios `bell_slash`.
   ///
-  /// The icon `FiberIcons.bellSlash`.
+  /// The icon `FamilyIcons.bellSlash`.
   const Icon.bellSlash({
     super.key,
     this.size,
@@ -1057,11 +1057,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bellSlash;
+  }) : _icon = FamilyIcons.bellSlash;
 
   /// android `notifications_off`, ios `bell_slash_fill`.
   ///
-  /// The icon `FiberIcons.bellSlashFill`.
+  /// The icon `FamilyIcons.bellSlashFill`.
   const Icon.bellSlashFill({
     super.key,
     this.size,
@@ -1070,11 +1070,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bellSlashFill;
+  }) : _icon = FamilyIcons.bellSlashFill;
 
   /// android `notifications_sharp`, ios `bell_solid`.
   ///
-  /// The icon `FiberIcons.bellSolid`.
+  /// The icon `FamilyIcons.bellSolid`.
   const Icon.bellSolid({
     super.key,
     this.size,
@@ -1083,11 +1083,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bellSolid;
+  }) : _icon = FamilyIcons.bellSolid;
 
   /// android `delete_forever_outlined`, ios `bin_xmark`.
   ///
-  /// The icon `FiberIcons.binXmark`.
+  /// The icon `FamilyIcons.binXmark`.
   const Icon.binXmark({
     super.key,
     this.size,
@@ -1096,11 +1096,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.binXmark;
+  }) : _icon = FamilyIcons.binXmark;
 
   /// android `delete_forever`, ios `bin_xmark_fill`.
   ///
-  /// The icon `FiberIcons.binXmarkFill`.
+  /// The icon `FamilyIcons.binXmarkFill`.
   const Icon.binXmarkFill({
     super.key,
     this.size,
@@ -1109,11 +1109,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.binXmarkFill;
+  }) : _icon = FamilyIcons.binXmarkFill;
 
   /// android `currency_bitcoin`, ios `bitcoin`.
   ///
-  /// The icon `FiberIcons.bitcoin`.
+  /// The icon `FamilyIcons.bitcoin`.
   const Icon.bitcoin({
     super.key,
     this.size,
@@ -1122,11 +1122,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bitcoin;
+  }) : _icon = FamilyIcons.bitcoin;
 
   /// android `bluetooth`, ios `bluetooth`.
   ///
-  /// The icon `FiberIcons.bluetooth`.
+  /// The icon `FamilyIcons.bluetooth`.
   const Icon.bluetooth({
     super.key,
     this.size,
@@ -1135,11 +1135,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bluetooth;
+  }) : _icon = FamilyIcons.bluetooth;
 
   /// android `format_bold`, ios `bold`.
   ///
-  /// The icon `FiberIcons.bold`.
+  /// The icon `FamilyIcons.bold`.
   const Icon.bold({
     super.key,
     this.size,
@@ -1148,11 +1148,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bold;
+  }) : _icon = FamilyIcons.bold;
 
   /// android `bolt`, ios `bolt`.
   ///
-  /// The icon `FiberIcons.bolt`.
+  /// The icon `FamilyIcons.bolt`.
   const Icon.bolt({
     super.key,
     this.size,
@@ -1161,11 +1161,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bolt;
+  }) : _icon = FamilyIcons.bolt;
 
   /// android `offline_bolt`, ios `bolt_circle`.
   ///
-  /// The icon `FiberIcons.boltCircle`.
+  /// The icon `FamilyIcons.boltCircle`.
   const Icon.boltCircle({
     super.key,
     this.size,
@@ -1174,11 +1174,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.boltCircle;
+  }) : _icon = FamilyIcons.boltCircle;
 
   /// android `menu_book_outlined`, ios `book`.
   ///
-  /// The icon `FiberIcons.book`.
+  /// The icon `FamilyIcons.book`.
   const Icon.book({
     super.key,
     this.size,
@@ -1187,11 +1187,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.book;
+  }) : _icon = FamilyIcons.book;
 
   /// android `menu_book`, ios `book_fill`.
   ///
-  /// The icon `FiberIcons.bookFill`.
+  /// The icon `FamilyIcons.bookFill`.
   const Icon.bookFill({
     super.key,
     this.size,
@@ -1200,11 +1200,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bookFill;
+  }) : _icon = FamilyIcons.bookFill;
 
   /// android `bookmark_border`, ios `bookmark`.
   ///
-  /// The icon `FiberIcons.bookmark`.
+  /// The icon `FamilyIcons.bookmark`.
   const Icon.bookmark({
     super.key,
     this.size,
@@ -1213,11 +1213,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bookmark;
+  }) : _icon = FamilyIcons.bookmark;
 
   /// android `bookmark`, ios `bookmark_fill`.
   ///
-  /// The icon `FiberIcons.bookmarkFill`.
+  /// The icon `FamilyIcons.bookmarkFill`.
   const Icon.bookmarkFill({
     super.key,
     this.size,
@@ -1226,11 +1226,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bookmarkFill;
+  }) : _icon = FamilyIcons.bookmarkFill;
 
   /// android `work_outline`, ios `briefcase`.
   ///
-  /// The icon `FiberIcons.briefcase`.
+  /// The icon `FamilyIcons.briefcase`.
   const Icon.briefcase({
     super.key,
     this.size,
@@ -1239,11 +1239,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.briefcase;
+  }) : _icon = FamilyIcons.briefcase;
 
   /// android `work`, ios `briefcase_fill`.
   ///
-  /// The icon `FiberIcons.briefcaseFill`.
+  /// The icon `FamilyIcons.briefcaseFill`.
   const Icon.briefcaseFill({
     super.key,
     this.size,
@@ -1252,11 +1252,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.briefcaseFill;
+  }) : _icon = FamilyIcons.briefcaseFill;
 
   /// android `chat_bubble_outline`, ios `bubble_left`.
   ///
-  /// The icon `FiberIcons.bubbleLeft`.
+  /// The icon `FamilyIcons.bubbleLeft`.
   const Icon.bubbleLeft({
     super.key,
     this.size,
@@ -1265,11 +1265,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bubbleLeft;
+  }) : _icon = FamilyIcons.bubbleLeft;
 
   /// android `forum`, ios `bubble_left_bubble_right_fill`.
   ///
-  /// The icon `FiberIcons.bubbleLeftBubbleRightFill`.
+  /// The icon `FamilyIcons.bubbleLeftBubbleRightFill`.
   const Icon.bubbleLeftBubbleRightFill({
     super.key,
     this.size,
@@ -1278,11 +1278,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bubbleLeftBubbleRightFill;
+  }) : _icon = FamilyIcons.bubbleLeftBubbleRightFill;
 
   /// android `chat_bubble`, ios `bubble_left_fill`.
   ///
-  /// The icon `FiberIcons.bubbleLeftFill`.
+  /// The icon `FamilyIcons.bubbleLeftFill`.
   const Icon.bubbleLeftFill({
     super.key,
     this.size,
@@ -1291,11 +1291,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bubbleLeftFill;
+  }) : _icon = FamilyIcons.bubbleLeftFill;
 
   /// android `tooltip`, ios `bubble_middle_bottom_fill`.
   ///
-  /// The icon `FiberIcons.bubbleMiddleBottomFill`.
+  /// The icon `FamilyIcons.bubbleMiddleBottomFill`.
   const Icon.bubbleMiddleBottomFill({
     super.key,
     this.size,
@@ -1304,11 +1304,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bubbleMiddleBottomFill;
+  }) : _icon = FamilyIcons.bubbleMiddleBottomFill;
 
   /// android `mode_comment_outlined`, ios `bubble_right`.
   ///
-  /// The icon `FiberIcons.bubbleRight`.
+  /// The icon `FamilyIcons.bubbleRight`.
   const Icon.bubbleRight({
     super.key,
     this.size,
@@ -1317,11 +1317,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bubbleRight;
+  }) : _icon = FamilyIcons.bubbleRight;
 
   /// android `mode_comment`, ios `bubble_right_fill`.
   ///
-  /// The icon `FiberIcons.bubbleRightFill`.
+  /// The icon `FamilyIcons.bubbleRightFill`.
   const Icon.bubbleRightFill({
     super.key,
     this.size,
@@ -1330,11 +1330,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bubbleRightFill;
+  }) : _icon = FamilyIcons.bubbleRightFill;
 
   /// android `apartment`, ios `building_2_fill`.
   ///
-  /// The icon `FiberIcons.building2Fill`.
+  /// The icon `FamilyIcons.building2Fill`.
   const Icon.building2Fill({
     super.key,
     this.size,
@@ -1343,11 +1343,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.building2Fill;
+  }) : _icon = FamilyIcons.building2Fill;
 
   /// android `directions_bus`, ios `bus`.
   ///
-  /// The icon `FiberIcons.bus`.
+  /// The icon `FamilyIcons.bus`.
   const Icon.bus({
     super.key,
     this.size,
@@ -1356,11 +1356,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.bus;
+  }) : _icon = FamilyIcons.bus;
 
   /// android `calendar_today`, ios `calendar`.
   ///
-  /// The icon `FiberIcons.calendar`.
+  /// The icon `FamilyIcons.calendar`.
   const Icon.calendar({
     super.key,
     this.size,
@@ -1369,11 +1369,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.calendar;
+  }) : _icon = FamilyIcons.calendar;
 
   /// android `calendar_month`, ios `calendar_today`.
   ///
-  /// The icon `FiberIcons.calendarToday`.
+  /// The icon `FamilyIcons.calendarToday`.
   const Icon.calendarToday({
     super.key,
     this.size,
@@ -1382,11 +1382,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.calendarToday;
+  }) : _icon = FamilyIcons.calendarToday;
 
   /// android `photo_camera_outlined`, ios `camera`.
   ///
-  /// The icon `FiberIcons.camera`.
+  /// The icon `FamilyIcons.camera`.
   const Icon.camera({
     super.key,
     this.size,
@@ -1395,11 +1395,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.camera;
+  }) : _icon = FamilyIcons.camera;
 
   /// android `photo_camera`, ios `camera_fill`.
   ///
-  /// The icon `FiberIcons.cameraFill`.
+  /// The icon `FamilyIcons.cameraFill`.
   const Icon.cameraFill({
     super.key,
     this.size,
@@ -1408,11 +1408,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cameraFill;
+  }) : _icon = FamilyIcons.cameraFill;
 
   /// android `switch_camera_outlined`, ios `camera_rotate`.
   ///
-  /// The icon `FiberIcons.cameraRotate`.
+  /// The icon `FamilyIcons.cameraRotate`.
   const Icon.cameraRotate({
     super.key,
     this.size,
@@ -1421,11 +1421,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cameraRotate;
+  }) : _icon = FamilyIcons.cameraRotate;
 
   /// android `switch_camera`, ios `camera_rotate_fill`.
   ///
-  /// The icon `FiberIcons.cameraRotateFill`.
+  /// The icon `FamilyIcons.cameraRotateFill`.
   const Icon.cameraRotateFill({
     super.key,
     this.size,
@@ -1434,11 +1434,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cameraRotateFill;
+  }) : _icon = FamilyIcons.cameraRotateFill;
 
   /// android `keyboard_capslock`, ios `capslock_fill`.
   ///
-  /// The icon `FiberIcons.capslockFill`.
+  /// The icon `FamilyIcons.capslockFill`.
   const Icon.capslockFill({
     super.key,
     this.size,
@@ -1447,11 +1447,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.capslockFill;
+  }) : _icon = FamilyIcons.capslockFill;
 
   /// android `subtitles_rounded`, ios `captions_bubble`.
   ///
-  /// The icon `FiberIcons.captionsBubble`.
+  /// The icon `FamilyIcons.captionsBubble`.
   const Icon.captionsBubble({
     super.key,
     this.size,
@@ -1460,11 +1460,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.captionsBubble;
+  }) : _icon = FamilyIcons.captionsBubble;
 
   /// android `directions_car_filled_outlined`, ios `car`.
   ///
-  /// The icon `FiberIcons.car`.
+  /// The icon `FamilyIcons.car`.
   const Icon.car({
     super.key,
     this.size,
@@ -1473,11 +1473,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.car;
+  }) : _icon = FamilyIcons.car;
 
   /// android `directions_car_filled`, ios `car_fill`.
   ///
-  /// The icon `FiberIcons.carFill`.
+  /// The icon `FamilyIcons.carFill`.
   const Icon.carFill({
     super.key,
     this.size,
@@ -1486,11 +1486,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.carFill;
+  }) : _icon = FamilyIcons.carFill;
 
   /// android `shopping_cart_outlined`, ios `cart`.
   ///
-  /// The icon `FiberIcons.cart`.
+  /// The icon `FamilyIcons.cart`.
   const Icon.cart({
     super.key,
     this.size,
@@ -1499,11 +1499,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cart;
+  }) : _icon = FamilyIcons.cart;
 
   /// android `shopping_cart`, ios `cart_fill`.
   ///
-  /// The icon `FiberIcons.cartFill`.
+  /// The icon `FamilyIcons.cartFill`.
   const Icon.cartFill({
     super.key,
     this.size,
@@ -1512,11 +1512,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cartFill;
+  }) : _icon = FamilyIcons.cartFill;
 
   /// android `bar_chart`, ios `chart_bar_fill`.
   ///
-  /// The icon `FiberIcons.chartBarFill`.
+  /// The icon `FamilyIcons.chartBarFill`.
   const Icon.chartBarFill({
     super.key,
     this.size,
@@ -1525,11 +1525,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chartBarFill;
+  }) : _icon = FamilyIcons.chartBarFill;
 
   /// android `pie_chart_outline`, ios `chart_pie`.
   ///
-  /// The icon `FiberIcons.chartPie`.
+  /// The icon `FamilyIcons.chartPie`.
   const Icon.chartPie({
     super.key,
     this.size,
@@ -1538,11 +1538,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chartPie;
+  }) : _icon = FamilyIcons.chartPie;
 
   /// android `pie_chart`, ios `chart_pie_fill`.
   ///
-  /// The icon `FiberIcons.chartPieFill`.
+  /// The icon `FamilyIcons.chartPieFill`.
   const Icon.chartPieFill({
     super.key,
     this.size,
@@ -1551,11 +1551,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chartPieFill;
+  }) : _icon = FamilyIcons.chartPieFill;
 
   /// android `chat_bubble_outline`, ios `chat_bubble`.
   ///
-  /// The icon `FiberIcons.chatBubble`.
+  /// The icon `FamilyIcons.chatBubble`.
   const Icon.chatBubble({
     super.key,
     this.size,
@@ -1564,11 +1564,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chatBubble;
+  }) : _icon = FamilyIcons.chatBubble;
 
   /// android `forum_outlined`, ios `chat_bubble_2`.
   ///
-  /// The icon `FiberIcons.chatBubble2`.
+  /// The icon `FamilyIcons.chatBubble2`.
   const Icon.chatBubble2({
     super.key,
     this.size,
@@ -1577,11 +1577,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chatBubble2;
+  }) : _icon = FamilyIcons.chatBubble2;
 
   /// android `forum`, ios `chat_bubble_2_fill`.
   ///
-  /// The icon `FiberIcons.chatBubble2Fill`.
+  /// The icon `FamilyIcons.chatBubble2Fill`.
   const Icon.chatBubble2Fill({
     super.key,
     this.size,
@@ -1590,11 +1590,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chatBubble2Fill;
+  }) : _icon = FamilyIcons.chatBubble2Fill;
 
   /// android `chat_bubble`, ios `chat_bubble_fill`.
   ///
-  /// The icon `FiberIcons.chatBubbleFill`.
+  /// The icon `FamilyIcons.chatBubbleFill`.
   const Icon.chatBubbleFill({
     super.key,
     this.size,
@@ -1603,11 +1603,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chatBubbleFill;
+  }) : _icon = FamilyIcons.chatBubbleFill;
 
   /// android `chat`, ios `chat_bubble_text`.
   ///
-  /// The icon `FiberIcons.chatBubbleText`.
+  /// The icon `FamilyIcons.chatBubbleText`.
   const Icon.chatBubbleText({
     super.key,
     this.size,
@@ -1616,11 +1616,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chatBubbleText;
+  }) : _icon = FamilyIcons.chatBubbleText;
 
   /// android `chat`, ios `chat_bubble_text_fill`.
   ///
-  /// The icon `FiberIcons.chatBubbleTextFill`.
+  /// The icon `FamilyIcons.chatBubbleTextFill`.
   const Icon.chatBubbleTextFill({
     super.key,
     this.size,
@@ -1629,11 +1629,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chatBubbleTextFill;
+  }) : _icon = FamilyIcons.chatBubbleTextFill;
 
   /// android `check`, ios `check_mark`.
   ///
-  /// The icon `FiberIcons.checkMark`.
+  /// The icon `FamilyIcons.checkMark`.
   const Icon.checkMark({
     super.key,
     this.size,
@@ -1642,11 +1642,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkMark;
+  }) : _icon = FamilyIcons.checkMark;
 
   /// android `check`, ios `checkmark`.
   ///
-  /// The icon `FiberIcons.checkmark`.
+  /// The icon `FamilyIcons.checkmark`.
   const Icon.checkmark({
     super.key,
     this.size,
@@ -1655,11 +1655,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmark;
+  }) : _icon = FamilyIcons.checkmark;
 
   /// android `done_rounded`, ios `checkmark_alt`.
   ///
-  /// The icon `FiberIcons.checkmarkAlt`.
+  /// The icon `FamilyIcons.checkmarkAlt`.
   const Icon.checkmarkAlt({
     super.key,
     this.size,
@@ -1668,11 +1668,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmarkAlt;
+  }) : _icon = FamilyIcons.checkmarkAlt;
 
   /// android `check_circle_outline`, ios `checkmark_alt_circle`.
   ///
-  /// The icon `FiberIcons.checkmarkAltCircle`.
+  /// The icon `FamilyIcons.checkmarkAltCircle`.
   const Icon.checkmarkAltCircle({
     super.key,
     this.size,
@@ -1681,11 +1681,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmarkAltCircle;
+  }) : _icon = FamilyIcons.checkmarkAltCircle;
 
   /// android `check_circle`, ios `checkmark_alt_circle_fill`.
   ///
-  /// The icon `FiberIcons.checkmarkAltCircleFill`.
+  /// The icon `FamilyIcons.checkmarkAltCircleFill`.
   const Icon.checkmarkAltCircleFill({
     super.key,
     this.size,
@@ -1694,11 +1694,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmarkAltCircleFill;
+  }) : _icon = FamilyIcons.checkmarkAltCircleFill;
 
   /// android `check_circle_outline`, ios `checkmark_circle`.
   ///
-  /// The icon `FiberIcons.checkmarkCircle`.
+  /// The icon `FamilyIcons.checkmarkCircle`.
   const Icon.checkmarkCircle({
     super.key,
     this.size,
@@ -1707,11 +1707,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmarkCircle;
+  }) : _icon = FamilyIcons.checkmarkCircle;
 
   /// android `check_circle`, ios `checkmark_circle_fill`.
   ///
-  /// The icon `FiberIcons.checkmarkCircleFill`.
+  /// The icon `FamilyIcons.checkmarkCircleFill`.
   const Icon.checkmarkCircleFill({
     super.key,
     this.size,
@@ -1720,11 +1720,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmarkCircleFill;
+  }) : _icon = FamilyIcons.checkmarkCircleFill;
 
   /// android `verified_user_outlined`, ios `checkmark_shield`.
   ///
-  /// The icon `FiberIcons.checkmarkShield`.
+  /// The icon `FamilyIcons.checkmarkShield`.
   const Icon.checkmarkShield({
     super.key,
     this.size,
@@ -1733,11 +1733,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmarkShield;
+  }) : _icon = FamilyIcons.checkmarkShield;
 
   /// android `verified_user`, ios `checkmark_shield_fill`.
   ///
-  /// The icon `FiberIcons.checkmarkShieldFill`.
+  /// The icon `FamilyIcons.checkmarkShieldFill`.
   const Icon.checkmarkShieldFill({
     super.key,
     this.size,
@@ -1746,11 +1746,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmarkShieldFill;
+  }) : _icon = FamilyIcons.checkmarkShieldFill;
 
   /// android `check_box_outlined`, ios `checkmark_square`.
   ///
-  /// The icon `FiberIcons.checkmarkSquare`.
+  /// The icon `FamilyIcons.checkmarkSquare`.
   const Icon.checkmarkSquare({
     super.key,
     this.size,
@@ -1759,11 +1759,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmarkSquare;
+  }) : _icon = FamilyIcons.checkmarkSquare;
 
   /// android `check_box`, ios `checkmark_square_fill`.
   ///
-  /// The icon `FiberIcons.checkmarkSquareFill`.
+  /// The icon `FamilyIcons.checkmarkSquareFill`.
   const Icon.checkmarkSquareFill({
     super.key,
     this.size,
@@ -1772,11 +1772,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.checkmarkSquareFill;
+  }) : _icon = FamilyIcons.checkmarkSquareFill;
 
   /// android `arrow_back_ios_new`, ios `chevron_back`.
   ///
-  /// The icon `FiberIcons.chevronBack`.
+  /// The icon `FamilyIcons.chevronBack`.
   const Icon.chevronBack({
     super.key,
     this.size,
@@ -1785,11 +1785,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronBack;
+  }) : _icon = FamilyIcons.chevronBack;
 
   /// android `expand_more`, ios `chevron_compact_down`.
   ///
-  /// The icon `FiberIcons.chevronCompactDown`.
+  /// The icon `FamilyIcons.chevronCompactDown`.
   const Icon.chevronCompactDown({
     super.key,
     this.size,
@@ -1798,11 +1798,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronCompactDown;
+  }) : _icon = FamilyIcons.chevronCompactDown;
 
   /// android `chevron_left`, ios `chevron_compact_left`.
   ///
-  /// The icon `FiberIcons.chevronCompactLeft`.
+  /// The icon `FamilyIcons.chevronCompactLeft`.
   const Icon.chevronCompactLeft({
     super.key,
     this.size,
@@ -1811,11 +1811,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronCompactLeft;
+  }) : _icon = FamilyIcons.chevronCompactLeft;
 
   /// android `chevron_right`, ios `chevron_compact_right`.
   ///
-  /// The icon `FiberIcons.chevronCompactRight`.
+  /// The icon `FamilyIcons.chevronCompactRight`.
   const Icon.chevronCompactRight({
     super.key,
     this.size,
@@ -1824,11 +1824,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronCompactRight;
+  }) : _icon = FamilyIcons.chevronCompactRight;
 
   /// android `expand_less`, ios `chevron_compact_up`.
   ///
-  /// The icon `FiberIcons.chevronCompactUp`.
+  /// The icon `FamilyIcons.chevronCompactUp`.
   const Icon.chevronCompactUp({
     super.key,
     this.size,
@@ -1837,11 +1837,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronCompactUp;
+  }) : _icon = FamilyIcons.chevronCompactUp;
 
   /// android `expand_more`, ios `chevron_down`.
   ///
-  /// The icon `FiberIcons.chevronDown`.
+  /// The icon `FamilyIcons.chevronDown`.
   const Icon.chevronDown({
     super.key,
     this.size,
@@ -1850,11 +1850,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronDown;
+  }) : _icon = FamilyIcons.chevronDown;
 
   /// android `expand_circle_down_outlined`, ios `chevron_down_circle`.
   ///
-  /// The icon `FiberIcons.chevronDownCircle`.
+  /// The icon `FamilyIcons.chevronDownCircle`.
   const Icon.chevronDownCircle({
     super.key,
     this.size,
@@ -1863,11 +1863,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronDownCircle;
+  }) : _icon = FamilyIcons.chevronDownCircle;
 
   /// android `expand_circle_down`, ios `chevron_down_circle_fill`.
   ///
-  /// The icon `FiberIcons.chevronDownCircleFill`.
+  /// The icon `FamilyIcons.chevronDownCircleFill`.
   const Icon.chevronDownCircleFill({
     super.key,
     this.size,
@@ -1876,11 +1876,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronDownCircleFill;
+  }) : _icon = FamilyIcons.chevronDownCircleFill;
 
   /// android `arrow_forward_ios`, ios `chevron_forward`.
   ///
-  /// The icon `FiberIcons.chevronForward`.
+  /// The icon `FamilyIcons.chevronForward`.
   const Icon.chevronForward({
     super.key,
     this.size,
@@ -1889,11 +1889,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronForward;
+  }) : _icon = FamilyIcons.chevronForward;
 
   /// android `chevron_left`, ios `chevron_left`.
   ///
-  /// The icon `FiberIcons.chevronLeft`.
+  /// The icon `FamilyIcons.chevronLeft`.
   const Icon.chevronLeft({
     super.key,
     this.size,
@@ -1902,11 +1902,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronLeft;
+  }) : _icon = FamilyIcons.chevronLeft;
 
   /// android `keyboard_double_arrow_left`, ios `chevron_left_2`.
   ///
-  /// The icon `FiberIcons.chevronLeft2`.
+  /// The icon `FamilyIcons.chevronLeft2`.
   const Icon.chevronLeft2({
     super.key,
     this.size,
@@ -1915,11 +1915,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronLeft2;
+  }) : _icon = FamilyIcons.chevronLeft2;
 
   /// android `code`, ios `chevron_left_slash_chevron_right`.
   ///
-  /// The icon `FiberIcons.chevronLeftSlashChevronRight`.
+  /// The icon `FamilyIcons.chevronLeftSlashChevronRight`.
   const Icon.chevronLeftSlashChevronRight({
     super.key,
     this.size,
@@ -1928,11 +1928,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronLeftSlashChevronRight;
+  }) : _icon = FamilyIcons.chevronLeftSlashChevronRight;
 
   /// android `chevron_right`, ios `chevron_right`.
   ///
-  /// The icon `FiberIcons.chevronRight`.
+  /// The icon `FamilyIcons.chevronRight`.
   const Icon.chevronRight({
     super.key,
     this.size,
@@ -1941,11 +1941,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronRight;
+  }) : _icon = FamilyIcons.chevronRight;
 
   /// android `keyboard_double_arrow_right`, ios `chevron_right_2`.
   ///
-  /// The icon `FiberIcons.chevronRight2`.
+  /// The icon `FamilyIcons.chevronRight2`.
   const Icon.chevronRight2({
     super.key,
     this.size,
@@ -1954,11 +1954,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronRight2;
+  }) : _icon = FamilyIcons.chevronRight2;
 
   /// android `expand_less`, ios `chevron_up`.
   ///
-  /// The icon `FiberIcons.chevronUp`.
+  /// The icon `FamilyIcons.chevronUp`.
   const Icon.chevronUp({
     super.key,
     this.size,
@@ -1967,11 +1967,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronUp;
+  }) : _icon = FamilyIcons.chevronUp;
 
   /// android `unfold_more`, ios `chevron_up_chevron_down`.
   ///
-  /// The icon `FiberIcons.chevronUpChevronDown`.
+  /// The icon `FamilyIcons.chevronUpChevronDown`.
   const Icon.chevronUpChevronDown({
     super.key,
     this.size,
@@ -1980,11 +1980,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.chevronUpChevronDown;
+  }) : _icon = FamilyIcons.chevronUpChevronDown;
 
   /// android `circle_outlined`, ios `circle`.
   ///
-  /// The icon `FiberIcons.circle`.
+  /// The icon `FamilyIcons.circle`.
   const Icon.circle({
     super.key,
     this.size,
@@ -1993,11 +1993,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.circle;
+  }) : _icon = FamilyIcons.circle;
 
   /// android `circle`, ios `circle_fill`.
   ///
-  /// The icon `FiberIcons.circleFill`.
+  /// The icon `FamilyIcons.circleFill`.
   const Icon.circleFill({
     super.key,
     this.size,
@@ -2006,11 +2006,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.circleFill;
+  }) : _icon = FamilyIcons.circleFill;
 
   /// android `grid_on`, ios `circle_grid_3x3`.
   ///
-  /// The icon `FiberIcons.circleGrid3x3`.
+  /// The icon `FamilyIcons.circleGrid3x3`.
   const Icon.circleGrid3x3({
     super.key,
     this.size,
@@ -2019,11 +2019,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.circleGrid3x3;
+  }) : _icon = FamilyIcons.circleGrid3x3;
 
   /// android `contrast`, ios `circle_lefthalf_fill`.
   ///
-  /// The icon `FiberIcons.circleLefthalfFill`.
+  /// The icon `FamilyIcons.circleLefthalfFill`.
   const Icon.circleLefthalfFill({
     super.key,
     this.size,
@@ -2032,11 +2032,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.circleLefthalfFill;
+  }) : _icon = FamilyIcons.circleLefthalfFill;
 
   /// android `clear`, ios `clear`.
   ///
-  /// The icon `FiberIcons.clear`.
+  /// The icon `FamilyIcons.clear`.
   const Icon.clear({
     super.key,
     this.size,
@@ -2045,11 +2045,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.clear;
+  }) : _icon = FamilyIcons.clear;
 
   /// android `access_time_outlined`, ios `clock`.
   ///
-  /// The icon `FiberIcons.clock`.
+  /// The icon `FamilyIcons.clock`.
   const Icon.clock({
     super.key,
     this.size,
@@ -2058,11 +2058,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.clock;
+  }) : _icon = FamilyIcons.clock;
 
   /// android `access_time_filled`, ios `clock_fill`.
   ///
-  /// The icon `FiberIcons.clockFill`.
+  /// The icon `FamilyIcons.clockFill`.
   const Icon.clockFill({
     super.key,
     this.size,
@@ -2071,11 +2071,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.clockFill;
+  }) : _icon = FamilyIcons.clockFill;
 
   /// android `cloud_outlined`, ios `cloud`.
   ///
-  /// The icon `FiberIcons.cloud`.
+  /// The icon `FamilyIcons.cloud`.
   const Icon.cloud({
     super.key,
     this.size,
@@ -2084,11 +2084,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloud;
+  }) : _icon = FamilyIcons.cloud;
 
   /// android `thunderstorm_outlined`, ios `cloud_bolt`.
   ///
-  /// The icon `FiberIcons.cloudBolt`.
+  /// The icon `FamilyIcons.cloudBolt`.
   const Icon.cloudBolt({
     super.key,
     this.size,
@@ -2097,11 +2097,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudBolt;
+  }) : _icon = FamilyIcons.cloudBolt;
 
   /// android `thunderstorm`, ios `cloud_bolt_fill`.
   ///
-  /// The icon `FiberIcons.cloudBoltFill`.
+  /// The icon `FamilyIcons.cloudBoltFill`.
   const Icon.cloudBoltFill({
     super.key,
     this.size,
@@ -2110,11 +2110,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudBoltFill;
+  }) : _icon = FamilyIcons.cloudBoltFill;
 
   /// android `cloud_download_outlined`, ios `cloud_download`.
   ///
-  /// The icon `FiberIcons.cloudDownload`.
+  /// The icon `FamilyIcons.cloudDownload`.
   const Icon.cloudDownload({
     super.key,
     this.size,
@@ -2123,11 +2123,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudDownload;
+  }) : _icon = FamilyIcons.cloudDownload;
 
   /// android `cloud_download`, ios `cloud_download_fill`.
   ///
-  /// The icon `FiberIcons.cloudDownloadFill`.
+  /// The icon `FamilyIcons.cloudDownloadFill`.
   const Icon.cloudDownloadFill({
     super.key,
     this.size,
@@ -2136,11 +2136,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudDownloadFill;
+  }) : _icon = FamilyIcons.cloudDownloadFill;
 
   /// android `cloud`, ios `cloud_fill`.
   ///
-  /// The icon `FiberIcons.cloudFill`.
+  /// The icon `FamilyIcons.cloudFill`.
   const Icon.cloudFill({
     super.key,
     this.size,
@@ -2149,11 +2149,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudFill;
+  }) : _icon = FamilyIcons.cloudFill;
 
   /// android `foggy`, ios `cloud_fog`.
   ///
-  /// The icon `FiberIcons.cloudFog`.
+  /// The icon `FamilyIcons.cloudFog`.
   const Icon.cloudFog({
     super.key,
     this.size,
@@ -2162,11 +2162,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudFog;
+  }) : _icon = FamilyIcons.cloudFog;
 
   /// android `foggy`, ios `cloud_fog_fill`.
   ///
-  /// The icon `FiberIcons.cloudFogFill`.
+  /// The icon `FamilyIcons.cloudFogFill`.
   const Icon.cloudFogFill({
     super.key,
     this.size,
@@ -2175,11 +2175,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudFogFill;
+  }) : _icon = FamilyIcons.cloudFogFill;
 
   /// android `weather_hail`, ios `cloud_hail`.
   ///
-  /// The icon `FiberIcons.cloudHail`.
+  /// The icon `FamilyIcons.cloudHail`.
   const Icon.cloudHail({
     super.key,
     this.size,
@@ -2188,11 +2188,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudHail;
+  }) : _icon = FamilyIcons.cloudHail;
 
   /// android `weather_hail`, ios `cloud_hail_fill`.
   ///
-  /// The icon `FiberIcons.cloudHailFill`.
+  /// The icon `FamilyIcons.cloudHailFill`.
   const Icon.cloudHailFill({
     super.key,
     this.size,
@@ -2201,11 +2201,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudHailFill;
+  }) : _icon = FamilyIcons.cloudHailFill;
 
   /// android `nightlight_outlined`, ios `cloud_moon`.
   ///
-  /// The icon `FiberIcons.cloudMoon`.
+  /// The icon `FamilyIcons.cloudMoon`.
   const Icon.cloudMoon({
     super.key,
     this.size,
@@ -2214,11 +2214,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudMoon;
+  }) : _icon = FamilyIcons.cloudMoon;
 
   /// android `nightlight`, ios `cloud_moon_fill`.
   ///
-  /// The icon `FiberIcons.cloudMoonFill`.
+  /// The icon `FamilyIcons.cloudMoonFill`.
   const Icon.cloudMoonFill({
     super.key,
     this.size,
@@ -2227,11 +2227,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudMoonFill;
+  }) : _icon = FamilyIcons.cloudMoonFill;
 
   /// android `rainy`, ios `cloud_rain`.
   ///
-  /// The icon `FiberIcons.cloudRain`.
+  /// The icon `FamilyIcons.cloudRain`.
   const Icon.cloudRain({
     super.key,
     this.size,
@@ -2240,11 +2240,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudRain;
+  }) : _icon = FamilyIcons.cloudRain;
 
   /// android `rainy`, ios `cloud_rain_fill`.
   ///
-  /// The icon `FiberIcons.cloudRainFill`.
+  /// The icon `FamilyIcons.cloudRainFill`.
   const Icon.cloudRainFill({
     super.key,
     this.size,
@@ -2253,11 +2253,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudRainFill;
+  }) : _icon = FamilyIcons.cloudRainFill;
 
   /// android `ac_unit_outlined`, ios `cloud_snow`.
   ///
-  /// The icon `FiberIcons.cloudSnow`.
+  /// The icon `FamilyIcons.cloudSnow`.
   const Icon.cloudSnow({
     super.key,
     this.size,
@@ -2266,11 +2266,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudSnow;
+  }) : _icon = FamilyIcons.cloudSnow;
 
   /// android `ac_unit`, ios `cloud_snow_fill`.
   ///
-  /// The icon `FiberIcons.cloudSnowFill`.
+  /// The icon `FamilyIcons.cloudSnowFill`.
   const Icon.cloudSnowFill({
     super.key,
     this.size,
@@ -2279,11 +2279,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudSnowFill;
+  }) : _icon = FamilyIcons.cloudSnowFill;
 
   /// android `partly_cloudy_day`, ios `cloud_sun`.
   ///
-  /// The icon `FiberIcons.cloudSun`.
+  /// The icon `FamilyIcons.cloudSun`.
   const Icon.cloudSun({
     super.key,
     this.size,
@@ -2292,11 +2292,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudSun;
+  }) : _icon = FamilyIcons.cloudSun;
 
   /// android `partly_cloudy_day`, ios `cloud_sun_fill`.
   ///
-  /// The icon `FiberIcons.cloudSunFill`.
+  /// The icon `FamilyIcons.cloudSunFill`.
   const Icon.cloudSunFill({
     super.key,
     this.size,
@@ -2305,11 +2305,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudSunFill;
+  }) : _icon = FamilyIcons.cloudSunFill;
 
   /// android `cloud_upload_outlined`, ios `cloud_upload`.
   ///
-  /// The icon `FiberIcons.cloudUpload`.
+  /// The icon `FamilyIcons.cloudUpload`.
   const Icon.cloudUpload({
     super.key,
     this.size,
@@ -2318,11 +2318,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudUpload;
+  }) : _icon = FamilyIcons.cloudUpload;
 
   /// android `cloud_upload`, ios `cloud_upload_fill`.
   ///
-  /// The icon `FiberIcons.cloudUploadFill`.
+  /// The icon `FamilyIcons.cloudUploadFill`.
   const Icon.cloudUploadFill({
     super.key,
     this.size,
@@ -2331,11 +2331,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cloudUploadFill;
+  }) : _icon = FamilyIcons.cloudUploadFill;
 
   /// android `web_stories_outlined`, ios `collections`.
   ///
-  /// The icon `FiberIcons.collections`.
+  /// The icon `FamilyIcons.collections`.
   const Icon.collections({
     super.key,
     this.size,
@@ -2344,11 +2344,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.collections;
+  }) : _icon = FamilyIcons.collections;
 
   /// android `web_stories`, ios `collections_solid`.
   ///
-  /// The icon `FiberIcons.collectionsSolid`.
+  /// The icon `FamilyIcons.collectionsSolid`.
   const Icon.collectionsSolid({
     super.key,
     this.size,
@@ -2357,11 +2357,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.collectionsSolid;
+  }) : _icon = FamilyIcons.collectionsSolid;
 
   /// android `filter_vintage_outlined`, ios `color_filter`.
   ///
-  /// The icon `FiberIcons.colorFilter`.
+  /// The icon `FamilyIcons.colorFilter`.
   const Icon.colorFilter({
     super.key,
     this.size,
@@ -2370,11 +2370,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.colorFilter;
+  }) : _icon = FamilyIcons.colorFilter;
 
   /// android `filter_vintage`, ios `color_filter_fill`.
   ///
-  /// The icon `FiberIcons.colorFilterFill`.
+  /// The icon `FamilyIcons.colorFilterFill`.
   const Icon.colorFilterFill({
     super.key,
     this.size,
@@ -2383,11 +2383,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.colorFilterFill;
+  }) : _icon = FamilyIcons.colorFilterFill;
 
   /// android `keyboard_command_key_rounded`, ios `command`.
   ///
-  /// The icon `FiberIcons.command`.
+  /// The icon `FamilyIcons.command`.
   const Icon.command({
     super.key,
     this.size,
@@ -2396,11 +2396,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.command;
+  }) : _icon = FamilyIcons.command;
 
   /// android `explore_outlined`, ios `compass`.
   ///
-  /// The icon `FiberIcons.compass`.
+  /// The icon `FamilyIcons.compass`.
   const Icon.compass({
     super.key,
     this.size,
@@ -2409,11 +2409,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.compass;
+  }) : _icon = FamilyIcons.compass;
 
   /// android `explore`, ios `compass_fill`.
   ///
-  /// The icon `FiberIcons.compassFill`.
+  /// The icon `FamilyIcons.compassFill`.
   const Icon.compassFill({
     super.key,
     this.size,
@@ -2422,11 +2422,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.compassFill;
+  }) : _icon = FamilyIcons.compassFill;
 
   /// android `keyboard_control_key`, ios `control`.
   ///
-  /// The icon `FiberIcons.control`.
+  /// The icon `FamilyIcons.control`.
   const Icon.control({
     super.key,
     this.size,
@@ -2435,11 +2435,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.control;
+  }) : _icon = FamilyIcons.control;
 
   /// android `chat_bubble_outline`, ios `conversation_bubble`.
   ///
-  /// The icon `FiberIcons.conversationBubble`.
+  /// The icon `FamilyIcons.conversationBubble`.
   const Icon.conversationBubble({
     super.key,
     this.size,
@@ -2448,11 +2448,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.conversationBubble;
+  }) : _icon = FamilyIcons.conversationBubble;
 
   /// android `credit_card_outlined`, ios `creditcard`.
   ///
-  /// The icon `FiberIcons.creditcard`.
+  /// The icon `FamilyIcons.creditcard`.
   const Icon.creditcard({
     super.key,
     this.size,
@@ -2461,11 +2461,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.creditcard;
+  }) : _icon = FamilyIcons.creditcard;
 
   /// android `credit_card`, ios `creditcard_fill`.
   ///
-  /// The icon `FiberIcons.creditcardFill`.
+  /// The icon `FamilyIcons.creditcardFill`.
   const Icon.creditcardFill({
     super.key,
     this.size,
@@ -2474,11 +2474,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.creditcardFill;
+  }) : _icon = FamilyIcons.creditcardFill;
 
   /// android `crop`, ios `crop`.
   ///
-  /// The icon `FiberIcons.crop`.
+  /// The icon `FamilyIcons.crop`.
   const Icon.crop({
     super.key,
     this.size,
@@ -2487,11 +2487,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.crop;
+  }) : _icon = FamilyIcons.crop;
 
   /// android `crop_rotate`, ios `crop_rotate`.
   ///
-  /// The icon `FiberIcons.cropRotate`.
+  /// The icon `FamilyIcons.cropRotate`.
   const Icon.cropRotate({
     super.key,
     this.size,
@@ -2500,11 +2500,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.cropRotate;
+  }) : _icon = FamilyIcons.cropRotate;
 
   /// android `format_indent_decrease`, ios `decrease_indent`.
   ///
-  /// The icon `FiberIcons.decreaseIndent`.
+  /// The icon `FamilyIcons.decreaseIndent`.
   const Icon.decreaseIndent({
     super.key,
     this.size,
@@ -2513,11 +2513,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.decreaseIndent;
+  }) : _icon = FamilyIcons.decreaseIndent;
 
   /// android `delete_outline`, ios `delete`.
   ///
-  /// The icon `FiberIcons.delete`.
+  /// The icon `FamilyIcons.delete`.
   const Icon.delete({
     super.key,
     this.size,
@@ -2526,11 +2526,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.delete;
+  }) : _icon = FamilyIcons.delete;
 
   /// android `backspace_outlined`, ios `delete_left`.
   ///
-  /// The icon `FiberIcons.deleteLeft`.
+  /// The icon `FamilyIcons.deleteLeft`.
   const Icon.deleteLeft({
     super.key,
     this.size,
@@ -2539,11 +2539,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.deleteLeft;
+  }) : _icon = FamilyIcons.deleteLeft;
 
   /// android `backspace`, ios `delete_left_fill`.
   ///
-  /// The icon `FiberIcons.deleteLeftFill`.
+  /// The icon `FamilyIcons.deleteLeftFill`.
   const Icon.deleteLeftFill({
     super.key,
     this.size,
@@ -2552,11 +2552,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.deleteLeftFill;
+  }) : _icon = FamilyIcons.deleteLeftFill;
 
   /// android `delete_outline`, ios `delete_simple`.
   ///
-  /// The icon `FiberIcons.deleteSimple`.
+  /// The icon `FamilyIcons.deleteSimple`.
   const Icon.deleteSimple({
     super.key,
     this.size,
@@ -2565,11 +2565,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.deleteSimple;
+  }) : _icon = FamilyIcons.deleteSimple;
 
   /// android `delete`, ios `delete_solid`.
   ///
-  /// The icon `FiberIcons.deleteSolid`.
+  /// The icon `FamilyIcons.deleteSolid`.
   const Icon.deleteSolid({
     super.key,
     this.size,
@@ -2578,11 +2578,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.deleteSolid;
+  }) : _icon = FamilyIcons.deleteSolid;
 
   /// android `desktop_windows_outlined`, ios `desktopcomputer`.
   ///
-  /// The icon `FiberIcons.desktopcomputer`.
+  /// The icon `FamilyIcons.desktopcomputer`.
   const Icon.desktopcomputer({
     super.key,
     this.size,
@@ -2591,11 +2591,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.desktopcomputer;
+  }) : _icon = FamilyIcons.desktopcomputer;
 
   /// android `desktop_windows_outlined`, ios `device_desktop`.
   ///
-  /// The icon `FiberIcons.deviceDesktop`.
+  /// The icon `FamilyIcons.deviceDesktop`.
   const Icon.deviceDesktop({
     super.key,
     this.size,
@@ -2604,11 +2604,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.deviceDesktop;
+  }) : _icon = FamilyIcons.deviceDesktop;
 
   /// android `laptop_outlined`, ios `device_laptop`.
   ///
-  /// The icon `FiberIcons.deviceLaptop`.
+  /// The icon `FamilyIcons.deviceLaptop`.
   const Icon.deviceLaptop({
     super.key,
     this.size,
@@ -2617,11 +2617,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.deviceLaptop;
+  }) : _icon = FamilyIcons.deviceLaptop;
 
   /// android `stay_current_landscape`, ios `device_phone_landscape`.
   ///
-  /// The icon `FiberIcons.devicePhoneLandscape`.
+  /// The icon `FamilyIcons.devicePhoneLandscape`.
   const Icon.devicePhoneLandscape({
     super.key,
     this.size,
@@ -2630,11 +2630,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.devicePhoneLandscape;
+  }) : _icon = FamilyIcons.devicePhoneLandscape;
 
   /// android `stay_current_portrait`, ios `device_phone_portrait`.
   ///
-  /// The icon `FiberIcons.devicePhonePortrait`.
+  /// The icon `FamilyIcons.devicePhonePortrait`.
   const Icon.devicePhonePortrait({
     super.key,
     this.size,
@@ -2643,11 +2643,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.devicePhonePortrait;
+  }) : _icon = FamilyIcons.devicePhonePortrait;
 
   /// android `insert_drive_file_outlined`, ios `doc`.
   ///
-  /// The icon `FiberIcons.doc`.
+  /// The icon `FamilyIcons.doc`.
   const Icon.doc({
     super.key,
     this.size,
@@ -2656,11 +2656,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.doc;
+  }) : _icon = FamilyIcons.doc;
 
   /// android `task_outlined`, ios `doc_checkmark`.
   ///
-  /// The icon `FiberIcons.docCheckmark`.
+  /// The icon `FamilyIcons.docCheckmark`.
   const Icon.docCheckmark({
     super.key,
     this.size,
@@ -2669,11 +2669,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docCheckmark;
+  }) : _icon = FamilyIcons.docCheckmark;
 
   /// android `task`, ios `doc_checkmark_fill`.
   ///
-  /// The icon `FiberIcons.docCheckmarkFill`.
+  /// The icon `FamilyIcons.docCheckmarkFill`.
   const Icon.docCheckmarkFill({
     super.key,
     this.size,
@@ -2682,11 +2682,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docCheckmarkFill;
+  }) : _icon = FamilyIcons.docCheckmarkFill;
 
   /// android `insert_drive_file`, ios `doc_fill`.
   ///
-  /// The icon `FiberIcons.docFill`.
+  /// The icon `FamilyIcons.docFill`.
   const Icon.docFill({
     super.key,
     this.size,
@@ -2695,11 +2695,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docFill;
+  }) : _icon = FamilyIcons.docFill;
 
   /// android `copy_all_outlined`, ios `doc_on_clipboard`.
   ///
-  /// The icon `FiberIcons.docOnClipboard`.
+  /// The icon `FamilyIcons.docOnClipboard`.
   const Icon.docOnClipboard({
     super.key,
     this.size,
@@ -2708,11 +2708,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docOnClipboard;
+  }) : _icon = FamilyIcons.docOnClipboard;
 
   /// android `copy_all`, ios `doc_on_clipboard_fill`.
   ///
-  /// The icon `FiberIcons.docOnClipboardFill`.
+  /// The icon `FamilyIcons.docOnClipboardFill`.
   const Icon.docOnClipboardFill({
     super.key,
     this.size,
@@ -2721,11 +2721,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docOnClipboardFill;
+  }) : _icon = FamilyIcons.docOnClipboardFill;
 
   /// android `contact_page_outlined`, ios `doc_person`.
   ///
-  /// The icon `FiberIcons.docPerson`.
+  /// The icon `FamilyIcons.docPerson`.
   const Icon.docPerson({
     super.key,
     this.size,
@@ -2734,11 +2734,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docPerson;
+  }) : _icon = FamilyIcons.docPerson;
 
   /// android `contact_page`, ios `doc_person_fill`.
   ///
-  /// The icon `FiberIcons.docPersonFill`.
+  /// The icon `FamilyIcons.docPersonFill`.
   const Icon.docPersonFill({
     super.key,
     this.size,
@@ -2747,11 +2747,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docPersonFill;
+  }) : _icon = FamilyIcons.docPersonFill;
 
   /// android `article_outlined`, ios `doc_plaintext`.
   ///
-  /// The icon `FiberIcons.docPlaintext`.
+  /// The icon `FamilyIcons.docPlaintext`.
   const Icon.docPlaintext({
     super.key,
     this.size,
@@ -2760,11 +2760,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docPlaintext;
+  }) : _icon = FamilyIcons.docPlaintext;
 
   /// android `description_outlined`, ios `doc_text`.
   ///
-  /// The icon `FiberIcons.docText`.
+  /// The icon `FamilyIcons.docText`.
   const Icon.docText({
     super.key,
     this.size,
@@ -2773,11 +2773,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docText;
+  }) : _icon = FamilyIcons.docText;
 
   /// android `description`, ios `doc_text_fill`.
   ///
-  /// The icon `FiberIcons.docTextFill`.
+  /// The icon `FamilyIcons.docTextFill`.
   const Icon.docTextFill({
     super.key,
     this.size,
@@ -2786,11 +2786,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docTextFill;
+  }) : _icon = FamilyIcons.docTextFill;
 
   /// android `find_in_page`, ios `doc_text_search`.
   ///
-  /// The icon `FiberIcons.docTextSearch`.
+  /// The icon `FamilyIcons.docTextSearch`.
   const Icon.docTextSearch({
     super.key,
     this.size,
@@ -2799,11 +2799,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docTextSearch;
+  }) : _icon = FamilyIcons.docTextSearch;
 
   /// android `document_scanner_outlined`, ios `doc_text_viewfinder`.
   ///
-  /// The icon `FiberIcons.docTextViewfinder`.
+  /// The icon `FamilyIcons.docTextViewfinder`.
   const Icon.docTextViewfinder({
     super.key,
     this.size,
@@ -2812,11 +2812,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.docTextViewfinder;
+  }) : _icon = FamilyIcons.docTextViewfinder;
 
   /// android `water_drop_outlined`, ios `drop`.
   ///
-  /// The icon `FiberIcons.drop`.
+  /// The icon `FamilyIcons.drop`.
   const Icon.drop({
     super.key,
     this.size,
@@ -2825,11 +2825,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.drop;
+  }) : _icon = FamilyIcons.drop;
 
   /// android `water_drop`, ios `drop_fill`.
   ///
-  /// The icon `FiberIcons.dropFill`.
+  /// The icon `FamilyIcons.dropFill`.
   const Icon.dropFill({
     super.key,
     this.size,
@@ -2838,11 +2838,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.dropFill;
+  }) : _icon = FamilyIcons.dropFill;
 
   /// android `hearing`, ios `ear`.
   ///
-  /// The icon `FiberIcons.ear`.
+  /// The icon `FamilyIcons.ear`.
   const Icon.ear({
     super.key,
     this.size,
@@ -2851,11 +2851,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.ear;
+  }) : _icon = FamilyIcons.ear;
 
   /// android `eject_outlined`, ios `eject`.
   ///
-  /// The icon `FiberIcons.eject`.
+  /// The icon `FamilyIcons.eject`.
   const Icon.eject({
     super.key,
     this.size,
@@ -2864,11 +2864,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.eject;
+  }) : _icon = FamilyIcons.eject;
 
   /// android `eject`, ios `eject_fill`.
   ///
-  /// The icon `FiberIcons.ejectFill`.
+  /// The icon `FamilyIcons.ejectFill`.
   const Icon.ejectFill({
     super.key,
     this.size,
@@ -2877,11 +2877,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.ejectFill;
+  }) : _icon = FamilyIcons.ejectFill;
 
   /// android `sms_outlined`, ios `ellipses_bubble`.
   ///
-  /// The icon `FiberIcons.ellipsesBubble`.
+  /// The icon `FamilyIcons.ellipsesBubble`.
   const Icon.ellipsesBubble({
     super.key,
     this.size,
@@ -2890,11 +2890,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.ellipsesBubble;
+  }) : _icon = FamilyIcons.ellipsesBubble;
 
   /// android `sms`, ios `ellipses_bubble_fill`.
   ///
-  /// The icon `FiberIcons.ellipsesBubbleFill`.
+  /// The icon `FamilyIcons.ellipsesBubbleFill`.
   const Icon.ellipsesBubbleFill({
     super.key,
     this.size,
@@ -2903,11 +2903,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.ellipsesBubbleFill;
+  }) : _icon = FamilyIcons.ellipsesBubbleFill;
 
   /// android `more_horiz_outlined`, ios `ellipsis`.
   ///
-  /// The icon `FiberIcons.ellipsis`.
+  /// The icon `FamilyIcons.ellipsis`.
   const Icon.ellipsis({
     super.key,
     this.size,
@@ -2916,11 +2916,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.ellipsis;
+  }) : _icon = FamilyIcons.ellipsis;
 
   /// android `pending_outlined`, ios `ellipsis_circle`.
   ///
-  /// The icon `FiberIcons.ellipsisCircle`.
+  /// The icon `FamilyIcons.ellipsisCircle`.
   const Icon.ellipsisCircle({
     super.key,
     this.size,
@@ -2929,11 +2929,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.ellipsisCircle;
+  }) : _icon = FamilyIcons.ellipsisCircle;
 
   /// android `pending`, ios `ellipsis_circle_fill`.
   ///
-  /// The icon `FiberIcons.ellipsisCircleFill`.
+  /// The icon `FamilyIcons.ellipsisCircleFill`.
   const Icon.ellipsisCircleFill({
     super.key,
     this.size,
@@ -2942,11 +2942,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.ellipsisCircleFill;
+  }) : _icon = FamilyIcons.ellipsisCircleFill;
 
   /// android `more_vert`, ios `ellipsis_vertical`.
   ///
-  /// The icon `FiberIcons.ellipsisVertical`.
+  /// The icon `FamilyIcons.ellipsisVertical`.
   const Icon.ellipsisVertical({
     super.key,
     this.size,
@@ -2955,11 +2955,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.ellipsisVertical;
+  }) : _icon = FamilyIcons.ellipsisVertical;
 
   /// android `mail_outline`, ios `envelope`.
   ///
-  /// The icon `FiberIcons.envelope`.
+  /// The icon `FamilyIcons.envelope`.
   const Icon.envelope({
     super.key,
     this.size,
@@ -2968,11 +2968,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.envelope;
+  }) : _icon = FamilyIcons.envelope;
 
   /// android `mark_email_unread_outlined`, ios `envelope_badge`.
   ///
-  /// The icon `FiberIcons.envelopeBadge`.
+  /// The icon `FamilyIcons.envelopeBadge`.
   const Icon.envelopeBadge({
     super.key,
     this.size,
@@ -2981,11 +2981,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.envelopeBadge;
+  }) : _icon = FamilyIcons.envelopeBadge;
 
   /// android `mark_email_unread`, ios `envelope_badge_fill`.
   ///
-  /// The icon `FiberIcons.envelopeBadgeFill`.
+  /// The icon `FamilyIcons.envelopeBadgeFill`.
   const Icon.envelopeBadgeFill({
     super.key,
     this.size,
@@ -2994,11 +2994,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.envelopeBadgeFill;
+  }) : _icon = FamilyIcons.envelopeBadgeFill;
 
   /// android `mail`, ios `envelope_fill`.
   ///
-  /// The icon `FiberIcons.envelopeFill`.
+  /// The icon `FamilyIcons.envelopeFill`.
   const Icon.envelopeFill({
     super.key,
     this.size,
@@ -3007,11 +3007,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.envelopeFill;
+  }) : _icon = FamilyIcons.envelopeFill;
 
   /// android `drafts_outlined`, ios `envelope_open`.
   ///
-  /// The icon `FiberIcons.envelopeOpen`.
+  /// The icon `FamilyIcons.envelopeOpen`.
   const Icon.envelopeOpen({
     super.key,
     this.size,
@@ -3020,11 +3020,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.envelopeOpen;
+  }) : _icon = FamilyIcons.envelopeOpen;
 
   /// android `drafts`, ios `envelope_open_fill`.
   ///
-  /// The icon `FiberIcons.envelopeOpenFill`.
+  /// The icon `FamilyIcons.envelopeOpenFill`.
   const Icon.envelopeOpenFill({
     super.key,
     this.size,
@@ -3033,11 +3033,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.envelopeOpenFill;
+  }) : _icon = FamilyIcons.envelopeOpenFill;
 
   /// android `logout`, ios `escape`.
   ///
-  /// The icon `FiberIcons.escape`.
+  /// The icon `FamilyIcons.escape`.
   const Icon.escape({
     super.key,
     this.size,
@@ -3046,11 +3046,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.escape;
+  }) : _icon = FamilyIcons.escape;
 
   /// android `priority_high`, ios `exclamationmark`.
   ///
-  /// The icon `FiberIcons.exclamationmark`.
+  /// The icon `FamilyIcons.exclamationmark`.
   const Icon.exclamationmark({
     super.key,
     this.size,
@@ -3059,11 +3059,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.exclamationmark;
+  }) : _icon = FamilyIcons.exclamationmark;
 
   /// android `sms_failed_outlined`, ios `exclamationmark_bubble`.
   ///
-  /// The icon `FiberIcons.exclamationmarkBubble`.
+  /// The icon `FamilyIcons.exclamationmarkBubble`.
   const Icon.exclamationmarkBubble({
     super.key,
     this.size,
@@ -3072,11 +3072,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.exclamationmarkBubble;
+  }) : _icon = FamilyIcons.exclamationmarkBubble;
 
   /// android `sms_failed`, ios `exclamationmark_bubble_fill`.
   ///
-  /// The icon `FiberIcons.exclamationmarkBubbleFill`.
+  /// The icon `FamilyIcons.exclamationmarkBubbleFill`.
   const Icon.exclamationmarkBubbleFill({
     super.key,
     this.size,
@@ -3085,11 +3085,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.exclamationmarkBubbleFill;
+  }) : _icon = FamilyIcons.exclamationmarkBubbleFill;
 
   /// android `error_outline`, ios `exclamationmark_circle`.
   ///
-  /// The icon `FiberIcons.exclamationmarkCircle`.
+  /// The icon `FamilyIcons.exclamationmarkCircle`.
   const Icon.exclamationmarkCircle({
     super.key,
     this.size,
@@ -3098,11 +3098,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.exclamationmarkCircle;
+  }) : _icon = FamilyIcons.exclamationmarkCircle;
 
   /// android `error`, ios `exclamationmark_circle_fill`.
   ///
-  /// The icon `FiberIcons.exclamationmarkCircleFill`.
+  /// The icon `FamilyIcons.exclamationmarkCircleFill`.
   const Icon.exclamationmarkCircleFill({
     super.key,
     this.size,
@@ -3111,11 +3111,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.exclamationmarkCircleFill;
+  }) : _icon = FamilyIcons.exclamationmarkCircleFill;
 
   /// android `report_gmailerrorred_outlined`, ios `exclamationmark_octagon`.
   ///
-  /// The icon `FiberIcons.exclamationmarkOctagon`.
+  /// The icon `FamilyIcons.exclamationmarkOctagon`.
   const Icon.exclamationmarkOctagon({
     super.key,
     this.size,
@@ -3124,11 +3124,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.exclamationmarkOctagon;
+  }) : _icon = FamilyIcons.exclamationmarkOctagon;
 
   /// android `report_gmailerrorred`, ios `exclamationmark_octagon_fill`.
   ///
-  /// The icon `FiberIcons.exclamationmarkOctagonFill`.
+  /// The icon `FamilyIcons.exclamationmarkOctagonFill`.
   const Icon.exclamationmarkOctagonFill({
     super.key,
     this.size,
@@ -3137,11 +3137,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.exclamationmarkOctagonFill;
+  }) : _icon = FamilyIcons.exclamationmarkOctagonFill;
 
   /// android `warning_amber_outlined`, ios `exclamationmark_triangle`.
   ///
-  /// The icon `FiberIcons.exclamationmarkTriangle`.
+  /// The icon `FamilyIcons.exclamationmarkTriangle`.
   const Icon.exclamationmarkTriangle({
     super.key,
     this.size,
@@ -3150,11 +3150,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.exclamationmarkTriangle;
+  }) : _icon = FamilyIcons.exclamationmarkTriangle;
 
   /// android `warning_amber`, ios `exclamationmark_triangle_fill`.
   ///
-  /// The icon `FiberIcons.exclamationmarkTriangleFill`.
+  /// The icon `FamilyIcons.exclamationmarkTriangleFill`.
   const Icon.exclamationmarkTriangleFill({
     super.key,
     this.size,
@@ -3163,11 +3163,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.exclamationmarkTriangleFill;
+  }) : _icon = FamilyIcons.exclamationmarkTriangleFill;
 
   /// android `visibility_outlined`, ios `eye`.
   ///
-  /// The icon `FiberIcons.eye`.
+  /// The icon `FamilyIcons.eye`.
   const Icon.eye({
     super.key,
     this.size,
@@ -3176,11 +3176,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.eye;
+  }) : _icon = FamilyIcons.eye;
 
   /// android `visibility`, ios `eye_fill`.
   ///
-  /// The icon `FiberIcons.eyeFill`.
+  /// The icon `FamilyIcons.eyeFill`.
   const Icon.eyeFill({
     super.key,
     this.size,
@@ -3189,11 +3189,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.eyeFill;
+  }) : _icon = FamilyIcons.eyeFill;
 
   /// android `visibility_off_outlined`, ios `eye_slash`.
   ///
-  /// The icon `FiberIcons.eyeSlash`.
+  /// The icon `FamilyIcons.eyeSlash`.
   const Icon.eyeSlash({
     super.key,
     this.size,
@@ -3202,11 +3202,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.eyeSlash;
+  }) : _icon = FamilyIcons.eyeSlash;
 
   /// android `visibility_off`, ios `eye_slash_fill`.
   ///
-  /// The icon `FiberIcons.eyeSlashFill`.
+  /// The icon `FamilyIcons.eyeSlashFill`.
   const Icon.eyeSlashFill({
     super.key,
     this.size,
@@ -3215,11 +3215,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.eyeSlashFill;
+  }) : _icon = FamilyIcons.eyeSlashFill;
 
   /// android `visibility`, ios `eye_solid`.
   ///
-  /// The icon `FiberIcons.eyeSolid`.
+  /// The icon `FamilyIcons.eyeSolid`.
   const Icon.eyeSolid({
     super.key,
     this.size,
@@ -3228,11 +3228,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.eyeSolid;
+  }) : _icon = FamilyIcons.eyeSolid;
 
   /// android `colorize_outlined`, ios `eyedropper`.
   ///
-  /// The icon `FiberIcons.eyedropper`.
+  /// The icon `FamilyIcons.eyedropper`.
   const Icon.eyedropper({
     super.key,
     this.size,
@@ -3241,11 +3241,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.eyedropper;
+  }) : _icon = FamilyIcons.eyedropper;
 
   /// android `colorize`, ios `eyedropper_full`.
   ///
-  /// The icon `FiberIcons.eyedropperFull`.
+  /// The icon `FamilyIcons.eyedropperFull`.
   const Icon.eyedropperFull({
     super.key,
     this.size,
@@ -3254,11 +3254,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.eyedropperFull;
+  }) : _icon = FamilyIcons.eyedropperFull;
 
   /// android `movie_outlined`, ios `film`.
   ///
-  /// The icon `FiberIcons.film`.
+  /// The icon `FamilyIcons.film`.
   const Icon.film({
     super.key,
     this.size,
@@ -3267,11 +3267,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.film;
+  }) : _icon = FamilyIcons.film;
 
   /// android `movie`, ios `film_fill`.
   ///
-  /// The icon `FiberIcons.filmFill`.
+  /// The icon `FamilyIcons.filmFill`.
   const Icon.filmFill({
     super.key,
     this.size,
@@ -3280,11 +3280,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.filmFill;
+  }) : _icon = FamilyIcons.filmFill;
 
   /// android `outlined_flag`, ios `flag`.
   ///
-  /// The icon `FiberIcons.flag`.
+  /// The icon `FamilyIcons.flag`.
   const Icon.flag({
     super.key,
     this.size,
@@ -3293,11 +3293,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.flag;
+  }) : _icon = FamilyIcons.flag;
 
   /// android `flag`, ios `flag_fill`.
   ///
-  /// The icon `FiberIcons.flagFill`.
+  /// The icon `FamilyIcons.flagFill`.
   const Icon.flagFill({
     super.key,
     this.size,
@@ -3306,11 +3306,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.flagFill;
+  }) : _icon = FamilyIcons.flagFill;
 
   /// android `local_fire_department_outlined`, ios `flame`.
   ///
-  /// The icon `FiberIcons.flame`.
+  /// The icon `FamilyIcons.flame`.
   const Icon.flame({
     super.key,
     this.size,
@@ -3319,11 +3319,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.flame;
+  }) : _icon = FamilyIcons.flame;
 
   /// android `local_fire_department`, ios `flame_fill`.
   ///
-  /// The icon `FiberIcons.flameFill`.
+  /// The icon `FamilyIcons.flameFill`.
   const Icon.flameFill({
     super.key,
     this.size,
@@ -3332,11 +3332,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.flameFill;
+  }) : _icon = FamilyIcons.flameFill;
 
   /// android `save_outlined`, ios `floppy_disk`.
   ///
-  /// The icon `FiberIcons.floppyDisk`.
+  /// The icon `FamilyIcons.floppyDisk`.
   const Icon.floppyDisk({
     super.key,
     this.size,
@@ -3345,11 +3345,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.floppyDisk;
+  }) : _icon = FamilyIcons.floppyDisk;
 
   /// android `schema_outlined`, ios `flowchart`.
   ///
-  /// The icon `FiberIcons.flowchart`.
+  /// The icon `FamilyIcons.flowchart`.
   const Icon.flowchart({
     super.key,
     this.size,
@@ -3358,11 +3358,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.flowchart;
+  }) : _icon = FamilyIcons.flowchart;
 
   /// android `schema`, ios `flowchart_fill`.
   ///
-  /// The icon `FiberIcons.flowchartFill`.
+  /// The icon `FamilyIcons.flowchartFill`.
   const Icon.flowchartFill({
     super.key,
     this.size,
@@ -3371,11 +3371,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.flowchartFill;
+  }) : _icon = FamilyIcons.flowchartFill;
 
   /// android `folder_open`, ios `folder`.
   ///
-  /// The icon `FiberIcons.folder`.
+  /// The icon `FamilyIcons.folder`.
   const Icon.folder({
     super.key,
     this.size,
@@ -3384,11 +3384,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.folder;
+  }) : _icon = FamilyIcons.folder;
 
   /// android `folder_delete_outlined`, ios `folder_badge_minus`.
   ///
-  /// The icon `FiberIcons.folderBadgeMinus`.
+  /// The icon `FamilyIcons.folderBadgeMinus`.
   const Icon.folderBadgeMinus({
     super.key,
     this.size,
@@ -3397,11 +3397,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.folderBadgeMinus;
+  }) : _icon = FamilyIcons.folderBadgeMinus;
 
   /// android `folder_shared_outlined`, ios `folder_badge_person_crop`.
   ///
-  /// The icon `FiberIcons.folderBadgePersonCrop`.
+  /// The icon `FamilyIcons.folderBadgePersonCrop`.
   const Icon.folderBadgePersonCrop({
     super.key,
     this.size,
@@ -3410,11 +3410,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.folderBadgePersonCrop;
+  }) : _icon = FamilyIcons.folderBadgePersonCrop;
 
   /// android `create_new_folder_outlined`, ios `folder_badge_plus`.
   ///
-  /// The icon `FiberIcons.folderBadgePlus`.
+  /// The icon `FamilyIcons.folderBadgePlus`.
   const Icon.folderBadgePlus({
     super.key,
     this.size,
@@ -3423,11 +3423,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.folderBadgePlus;
+  }) : _icon = FamilyIcons.folderBadgePlus;
 
   /// android `folder_open`, ios `folder_fill`.
   ///
-  /// The icon `FiberIcons.folderFill`.
+  /// The icon `FamilyIcons.folderFill`.
   const Icon.folderFill({
     super.key,
     this.size,
@@ -3436,11 +3436,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.folderFill;
+  }) : _icon = FamilyIcons.folderFill;
 
   /// android `folder_delete`, ios `folder_fill_badge_minus`.
   ///
-  /// The icon `FiberIcons.folderFillBadgeMinus`.
+  /// The icon `FamilyIcons.folderFillBadgeMinus`.
   const Icon.folderFillBadgeMinus({
     super.key,
     this.size,
@@ -3449,11 +3449,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.folderFillBadgeMinus;
+  }) : _icon = FamilyIcons.folderFillBadgeMinus;
 
   /// android `folder_shared`, ios `folder_fill_badge_person_crop`.
   ///
-  /// The icon `FiberIcons.folderFillBadgePersonCrop`.
+  /// The icon `FamilyIcons.folderFillBadgePersonCrop`.
   const Icon.folderFillBadgePersonCrop({
     super.key,
     this.size,
@@ -3462,11 +3462,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.folderFillBadgePersonCrop;
+  }) : _icon = FamilyIcons.folderFillBadgePersonCrop;
 
   /// android `create_new_folder`, ios `folder_fill_badge_plus`.
   ///
-  /// The icon `FiberIcons.folderFillBadgePlus`.
+  /// The icon `FamilyIcons.folderFillBadgePlus`.
   const Icon.folderFillBadgePlus({
     super.key,
     this.size,
@@ -3475,11 +3475,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.folderFillBadgePlus;
+  }) : _icon = FamilyIcons.folderFillBadgePlus;
 
   /// android `fast_forward`, ios `forward_fill`.
   ///
-  /// The icon `FiberIcons.forwardFill`.
+  /// The icon `FamilyIcons.forwardFill`.
   const Icon.forwardFill({
     super.key,
     this.size,
@@ -3488,11 +3488,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.forwardFill;
+  }) : _icon = FamilyIcons.forwardFill;
 
   /// android `sports_esports_outlined`, ios `gamecontroller`.
   ///
-  /// The icon `FiberIcons.gamecontroller`.
+  /// The icon `FamilyIcons.gamecontroller`.
   const Icon.gamecontroller({
     super.key,
     this.size,
@@ -3501,11 +3501,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gamecontroller;
+  }) : _icon = FamilyIcons.gamecontroller;
 
   /// android `sports_esports`, ios `gamecontroller_alt_fill`.
   ///
-  /// The icon `FiberIcons.gamecontrollerAltFill`.
+  /// The icon `FamilyIcons.gamecontrollerAltFill`.
   const Icon.gamecontrollerAltFill({
     super.key,
     this.size,
@@ -3514,11 +3514,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gamecontrollerAltFill;
+  }) : _icon = FamilyIcons.gamecontrollerAltFill;
 
   /// android `sports_esports`, ios `gamecontroller_fill`.
   ///
-  /// The icon `FiberIcons.gamecontrollerFill`.
+  /// The icon `FamilyIcons.gamecontrollerFill`.
   const Icon.gamecontrollerFill({
     super.key,
     this.size,
@@ -3527,11 +3527,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gamecontrollerFill;
+  }) : _icon = FamilyIcons.gamecontrollerFill;
 
   /// android `speed_outlined`, ios `gauge`.
   ///
-  /// The icon `FiberIcons.gauge`.
+  /// The icon `FamilyIcons.gauge`.
   const Icon.gauge({
     super.key,
     this.size,
@@ -3540,11 +3540,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gauge;
+  }) : _icon = FamilyIcons.gauge;
 
   /// android `settings_outlined`, ios `gear`.
   ///
-  /// The icon `FiberIcons.gear`.
+  /// The icon `FamilyIcons.gear`.
   const Icon.gear({
     super.key,
     this.size,
@@ -3553,11 +3553,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gear;
+  }) : _icon = FamilyIcons.gear;
 
   /// android `settings_outlined`, ios `gear_alt`.
   ///
-  /// The icon `FiberIcons.gearAlt`.
+  /// The icon `FamilyIcons.gearAlt`.
   const Icon.gearAlt({
     super.key,
     this.size,
@@ -3566,11 +3566,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gearAlt;
+  }) : _icon = FamilyIcons.gearAlt;
 
   /// android `settings`, ios `gear_alt_fill`.
   ///
-  /// The icon `FiberIcons.gearAltFill`.
+  /// The icon `FamilyIcons.gearAltFill`.
   const Icon.gearAltFill({
     super.key,
     this.size,
@@ -3579,11 +3579,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gearAltFill;
+  }) : _icon = FamilyIcons.gearAltFill;
 
   /// android `card_giftcard_outlined`, ios `gift`.
   ///
-  /// The icon `FiberIcons.gift`.
+  /// The icon `FamilyIcons.gift`.
   const Icon.gift({
     super.key,
     this.size,
@@ -3592,11 +3592,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gift;
+  }) : _icon = FamilyIcons.gift;
 
   /// android `card_giftcard_outlined`, ios `gift_alt`.
   ///
-  /// The icon `FiberIcons.giftAlt`.
+  /// The icon `FamilyIcons.giftAlt`.
   const Icon.giftAlt({
     super.key,
     this.size,
@@ -3605,11 +3605,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.giftAlt;
+  }) : _icon = FamilyIcons.giftAlt;
 
   /// android `card_giftcard`, ios `gift_alt_fill`.
   ///
-  /// The icon `FiberIcons.giftAltFill`.
+  /// The icon `FamilyIcons.giftAltFill`.
   const Icon.giftAltFill({
     super.key,
     this.size,
@@ -3618,11 +3618,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.giftAltFill;
+  }) : _icon = FamilyIcons.giftAltFill;
 
   /// android `card_giftcard`, ios `gift_fill`.
   ///
-  /// The icon `FiberIcons.giftFill`.
+  /// The icon `FamilyIcons.giftFill`.
   const Icon.giftFill({
     super.key,
     this.size,
@@ -3631,11 +3631,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.giftFill;
+  }) : _icon = FamilyIcons.giftFill;
 
   /// android `public`, ios `globe`.
   ///
-  /// The icon `FiberIcons.globe`.
+  /// The icon `FamilyIcons.globe`.
   const Icon.globe({
     super.key,
     this.size,
@@ -3644,11 +3644,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.globe;
+  }) : _icon = FamilyIcons.globe;
 
   /// android `rotate_left`, ios `gobackward`.
   ///
-  /// The icon `FiberIcons.gobackward`.
+  /// The icon `FamilyIcons.gobackward`.
   const Icon.gobackward({
     super.key,
     this.size,
@@ -3657,11 +3657,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gobackward;
+  }) : _icon = FamilyIcons.gobackward;
 
   /// android `replay_10`, ios `gobackward_10`.
   ///
-  /// The icon `FiberIcons.gobackward10`.
+  /// The icon `FamilyIcons.gobackward10`.
   const Icon.gobackward10({
     super.key,
     this.size,
@@ -3670,11 +3670,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gobackward10;
+  }) : _icon = FamilyIcons.gobackward10;
 
   /// android `replay_30`, ios `gobackward_30`.
   ///
-  /// The icon `FiberIcons.gobackward30`.
+  /// The icon `FamilyIcons.gobackward30`.
   const Icon.gobackward30({
     super.key,
     this.size,
@@ -3683,11 +3683,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.gobackward30;
+  }) : _icon = FamilyIcons.gobackward30;
 
   /// android `rotate_right`, ios `goforward`.
   ///
-  /// The icon `FiberIcons.goforward`.
+  /// The icon `FamilyIcons.goforward`.
   const Icon.goforward({
     super.key,
     this.size,
@@ -3696,11 +3696,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.goforward;
+  }) : _icon = FamilyIcons.goforward;
 
   /// android `forward_10`, ios `goforward_10`.
   ///
-  /// The icon `FiberIcons.goforward10`.
+  /// The icon `FamilyIcons.goforward10`.
   const Icon.goforward10({
     super.key,
     this.size,
@@ -3709,11 +3709,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.goforward10;
+  }) : _icon = FamilyIcons.goforward10;
 
   /// android `forward_30`, ios `goforward_30`.
   ///
-  /// The icon `FiberIcons.goforward30`.
+  /// The icon `FamilyIcons.goforward30`.
   const Icon.goforward30({
     super.key,
     this.size,
@@ -3722,11 +3722,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.goforward30;
+  }) : _icon = FamilyIcons.goforward30;
 
   /// android `donut_small_outlined`, ios `graph_circle`.
   ///
-  /// The icon `FiberIcons.graphCircle`.
+  /// The icon `FamilyIcons.graphCircle`.
   const Icon.graphCircle({
     super.key,
     this.size,
@@ -3735,11 +3735,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.graphCircle;
+  }) : _icon = FamilyIcons.graphCircle;
 
   /// android `donut_small`, ios `graph_circle_fill`.
   ///
-  /// The icon `FiberIcons.graphCircleFill`.
+  /// The icon `FamilyIcons.graphCircleFill`.
   const Icon.graphCircleFill({
     super.key,
     this.size,
@@ -3748,11 +3748,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.graphCircleFill;
+  }) : _icon = FamilyIcons.graphCircleFill;
 
   /// android `grid_3x3`, ios `grid`.
   ///
-  /// The icon `FiberIcons.grid`.
+  /// The icon `FamilyIcons.grid`.
   const Icon.grid({
     super.key,
     this.size,
@@ -3761,11 +3761,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.grid;
+  }) : _icon = FamilyIcons.grid;
 
   /// android `construction_outlined`, ios `hammer`.
   ///
-  /// The icon `FiberIcons.hammer`.
+  /// The icon `FamilyIcons.hammer`.
   const Icon.hammer({
     super.key,
     this.size,
@@ -3774,11 +3774,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.hammer;
+  }) : _icon = FamilyIcons.hammer;
 
   /// android `construction`, ios `hammer_fill`.
   ///
-  /// The icon `FiberIcons.hammerFill`.
+  /// The icon `FamilyIcons.hammerFill`.
   const Icon.hammerFill({
     super.key,
     this.size,
@@ -3787,11 +3787,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.hammerFill;
+  }) : _icon = FamilyIcons.hammerFill;
 
   /// android `draw_outlined`, ios `hand_draw`.
   ///
-  /// The icon `FiberIcons.handDraw`.
+  /// The icon `FamilyIcons.handDraw`.
   const Icon.handDraw({
     super.key,
     this.size,
@@ -3800,11 +3800,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.handDraw;
+  }) : _icon = FamilyIcons.handDraw;
 
   /// android `draw`, ios `hand_draw_fill`.
   ///
-  /// The icon `FiberIcons.handDrawFill`.
+  /// The icon `FamilyIcons.handDrawFill`.
   const Icon.handDrawFill({
     super.key,
     this.size,
@@ -3813,11 +3813,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.handDrawFill;
+  }) : _icon = FamilyIcons.handDrawFill;
 
   /// android `back_hand`, ios `hand_point_left`.
   ///
-  /// The icon `FiberIcons.handPointLeft`.
+  /// The icon `FamilyIcons.handPointLeft`.
   const Icon.handPointLeft({
     super.key,
     this.size,
@@ -3826,11 +3826,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.handPointLeft;
+  }) : _icon = FamilyIcons.handPointLeft;
 
   /// android `back_hand`, ios `hand_point_left_fill`.
   ///
-  /// The icon `FiberIcons.handPointLeftFill`.
+  /// The icon `FamilyIcons.handPointLeftFill`.
   const Icon.handPointLeftFill({
     super.key,
     this.size,
@@ -3839,11 +3839,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.handPointLeftFill;
+  }) : _icon = FamilyIcons.handPointLeftFill;
 
   /// android `front_hand`, ios `hand_point_right`.
   ///
-  /// The icon `FiberIcons.handPointRight`.
+  /// The icon `FamilyIcons.handPointRight`.
   const Icon.handPointRight({
     super.key,
     this.size,
@@ -3852,11 +3852,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.handPointRight;
+  }) : _icon = FamilyIcons.handPointRight;
 
   /// android `front_hand`, ios `hand_point_right_fill`.
   ///
-  /// The icon `FiberIcons.handPointRightFill`.
+  /// The icon `FamilyIcons.handPointRightFill`.
   const Icon.handPointRightFill({
     super.key,
     this.size,
@@ -3865,11 +3865,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.handPointRightFill;
+  }) : _icon = FamilyIcons.handPointRightFill;
 
   /// android `pan_tool_outlined`, ios `hand_raised`.
   ///
-  /// The icon `FiberIcons.handRaised`.
+  /// The icon `FamilyIcons.handRaised`.
   const Icon.handRaised({
     super.key,
     this.size,
@@ -3878,11 +3878,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.handRaised;
+  }) : _icon = FamilyIcons.handRaised;
 
   /// android `pan_tool`, ios `hand_raised_fill`.
   ///
-  /// The icon `FiberIcons.handRaisedFill`.
+  /// The icon `FamilyIcons.handRaisedFill`.
   const Icon.handRaisedFill({
     super.key,
     this.size,
@@ -3891,11 +3891,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.handRaisedFill;
+  }) : _icon = FamilyIcons.handRaisedFill;
 
   /// android `thumb_down_off_alt`, ios `hand_thumbsdown`.
   ///
-  /// The icon `FiberIcons.handThumbsdown`.
+  /// The icon `FamilyIcons.handThumbsdown`.
   const Icon.handThumbsdown({
     super.key,
     this.size,
@@ -3904,11 +3904,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.handThumbsdown;
+  }) : _icon = FamilyIcons.handThumbsdown;
 
   /// android `thumb_down`, ios `hand_thumbsdown_fill`.
   ///
-  /// The icon `FiberIcons.handThumbsdownFill`.
+  /// The icon `FamilyIcons.handThumbsdownFill`.
   const Icon.handThumbsdownFill({
     super.key,
     this.size,
@@ -3917,11 +3917,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.handThumbsdownFill;
+  }) : _icon = FamilyIcons.handThumbsdownFill;
 
   /// android `thumb_up_off_alt`, ios `hand_thumbsup`.
   ///
-  /// The icon `FiberIcons.handThumbsup`.
+  /// The icon `FamilyIcons.handThumbsup`.
   const Icon.handThumbsup({
     super.key,
     this.size,
@@ -3930,11 +3930,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.handThumbsup;
+  }) : _icon = FamilyIcons.handThumbsup;
 
   /// android `thumb_up`, ios `hand_thumbsup_fill`.
   ///
-  /// The icon `FiberIcons.handThumbsupFill`.
+  /// The icon `FamilyIcons.handThumbsupFill`.
   const Icon.handThumbsupFill({
     super.key,
     this.size,
@@ -3943,11 +3943,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.handThumbsupFill;
+  }) : _icon = FamilyIcons.handThumbsupFill;
 
   /// android `headphones_outlined`, ios `headphones`.
   ///
-  /// The icon `FiberIcons.headphones`.
+  /// The icon `FamilyIcons.headphones`.
   const Icon.headphones({
     super.key,
     this.size,
@@ -3956,11 +3956,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.headphones;
+  }) : _icon = FamilyIcons.headphones;
 
   /// android `favorite_border`, ios `heart`.
   ///
-  /// The icon `FiberIcons.heart`.
+  /// The icon `FamilyIcons.heart`.
   const Icon.heart({
     super.key,
     this.size,
@@ -3969,11 +3969,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.heart;
+  }) : _icon = FamilyIcons.heart;
 
   /// android `favorite`, ios `heart_fill`.
   ///
-  /// The icon `FiberIcons.heartFill`.
+  /// The icon `FamilyIcons.heartFill`.
   const Icon.heartFill({
     super.key,
     this.size,
@@ -3982,11 +3982,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.heartFill;
+  }) : _icon = FamilyIcons.heartFill;
 
   /// android `hexagon_outlined`, ios `hexagon`.
   ///
-  /// The icon `FiberIcons.hexagon`.
+  /// The icon `FamilyIcons.hexagon`.
   const Icon.hexagon({
     super.key,
     this.size,
@@ -3995,11 +3995,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.hexagon;
+  }) : _icon = FamilyIcons.hexagon;
 
   /// android `hexagon`, ios `hexagon_fill`.
   ///
-  /// The icon `FiberIcons.hexagonFill`.
+  /// The icon `FamilyIcons.hexagonFill`.
   const Icon.hexagonFill({
     super.key,
     this.size,
@@ -4008,11 +4008,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.hexagonFill;
+  }) : _icon = FamilyIcons.hexagonFill;
 
   /// android `speaker_outlined`, ios `hifispeaker`.
   ///
-  /// The icon `FiberIcons.hifispeaker`.
+  /// The icon `FamilyIcons.hifispeaker`.
   const Icon.hifispeaker({
     super.key,
     this.size,
@@ -4021,11 +4021,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.hifispeaker;
+  }) : _icon = FamilyIcons.hifispeaker;
 
   /// android `speaker`, ios `hifispeaker_fill`.
   ///
-  /// The icon `FiberIcons.hifispeakerFill`.
+  /// The icon `FamilyIcons.hifispeakerFill`.
   const Icon.hifispeakerFill({
     super.key,
     this.size,
@@ -4034,11 +4034,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.hifispeakerFill;
+  }) : _icon = FamilyIcons.hifispeakerFill;
 
   /// android `hourglass_empty`, ios `hourglass`.
   ///
-  /// The icon `FiberIcons.hourglass`.
+  /// The icon `FamilyIcons.hourglass`.
   const Icon.hourglass({
     super.key,
     this.size,
@@ -4047,11 +4047,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.hourglass;
+  }) : _icon = FamilyIcons.hourglass;
 
   /// android `hourglass_bottom`, ios `hourglass_bottomhalf_fill`.
   ///
-  /// The icon `FiberIcons.hourglassBottomhalfFill`.
+  /// The icon `FamilyIcons.hourglassBottomhalfFill`.
   const Icon.hourglassBottomhalfFill({
     super.key,
     this.size,
@@ -4060,11 +4060,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.hourglassBottomhalfFill;
+  }) : _icon = FamilyIcons.hourglassBottomhalfFill;
 
   /// android `hourglass_top`, ios `hourglass_tophalf_fill`.
   ///
-  /// The icon `FiberIcons.hourglassTophalfFill`.
+  /// The icon `FamilyIcons.hourglassTophalfFill`.
   const Icon.hourglassTophalfFill({
     super.key,
     this.size,
@@ -4073,11 +4073,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.hourglassTophalfFill;
+  }) : _icon = FamilyIcons.hourglassTophalfFill;
 
   /// android `home_outlined`, ios `house`.
   ///
-  /// The icon `FiberIcons.house`.
+  /// The icon `FamilyIcons.house`.
   const Icon.house({
     super.key,
     this.size,
@@ -4086,11 +4086,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.house;
+  }) : _icon = FamilyIcons.house;
 
   /// android `house_outlined`, ios `house_alt`.
   ///
-  /// The icon `FiberIcons.houseAlt`.
+  /// The icon `FamilyIcons.houseAlt`.
   const Icon.houseAlt({
     super.key,
     this.size,
@@ -4099,11 +4099,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.houseAlt;
+  }) : _icon = FamilyIcons.houseAlt;
 
   /// android `house`, ios `house_alt_fill`.
   ///
-  /// The icon `FiberIcons.houseAltFill`.
+  /// The icon `FamilyIcons.houseAltFill`.
   const Icon.houseAltFill({
     super.key,
     this.size,
@@ -4112,11 +4112,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.houseAltFill;
+  }) : _icon = FamilyIcons.houseAltFill;
 
   /// android `home`, ios `house_fill`.
   ///
-  /// The icon `FiberIcons.houseFill`.
+  /// The icon `FamilyIcons.houseFill`.
   const Icon.houseFill({
     super.key,
     this.size,
@@ -4125,11 +4125,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.houseFill;
+  }) : _icon = FamilyIcons.houseFill;
 
   /// android `cyclone`, ios `hurricane`.
   ///
-  /// The icon `FiberIcons.hurricane`.
+  /// The icon `FamilyIcons.hurricane`.
   const Icon.hurricane({
     super.key,
     this.size,
@@ -4138,11 +4138,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.hurricane;
+  }) : _icon = FamilyIcons.hurricane;
 
   /// android `format_indent_increase`, ios `increase_indent`.
   ///
-  /// The icon `FiberIcons.increaseIndent`.
+  /// The icon `FamilyIcons.increaseIndent`.
   const Icon.increaseIndent({
     super.key,
     this.size,
@@ -4151,11 +4151,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.increaseIndent;
+  }) : _icon = FamilyIcons.increaseIndent;
 
   /// android `all_inclusive`, ios `infinite`.
   ///
-  /// The icon `FiberIcons.infinite`.
+  /// The icon `FamilyIcons.infinite`.
   const Icon.infinite({
     super.key,
     this.size,
@@ -4164,11 +4164,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.infinite;
+  }) : _icon = FamilyIcons.infinite;
 
   /// android `info_outline`, ios `info`.
   ///
-  /// The icon `FiberIcons.info`.
+  /// The icon `FamilyIcons.info`.
   const Icon.info({
     super.key,
     this.size,
@@ -4177,11 +4177,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.info;
+  }) : _icon = FamilyIcons.info;
 
   /// android `info_outline`, ios `info_circle`.
   ///
-  /// The icon `FiberIcons.infoCircle`.
+  /// The icon `FamilyIcons.infoCircle`.
   const Icon.infoCircle({
     super.key,
     this.size,
@@ -4190,11 +4190,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.infoCircle;
+  }) : _icon = FamilyIcons.infoCircle;
 
   /// android `info`, ios `info_circle_fill`.
   ///
-  /// The icon `FiberIcons.infoCircleFill`.
+  /// The icon `FamilyIcons.infoCircleFill`.
   const Icon.infoCircleFill({
     super.key,
     this.size,
@@ -4203,11 +4203,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.infoCircleFill;
+  }) : _icon = FamilyIcons.infoCircleFill;
 
   /// android `format_italic`, ios `italic`.
   ///
-  /// The icon `FiberIcons.italic`.
+  /// The icon `FamilyIcons.italic`.
   const Icon.italic({
     super.key,
     this.size,
@@ -4216,11 +4216,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.italic;
+  }) : _icon = FamilyIcons.italic;
 
   /// android `keyboard_outlined`, ios `keyboard`.
   ///
-  /// The icon `FiberIcons.keyboard`.
+  /// The icon `FamilyIcons.keyboard`.
   const Icon.keyboard({
     super.key,
     this.size,
@@ -4229,11 +4229,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.keyboard;
+  }) : _icon = FamilyIcons.keyboard;
 
   /// android `keyboard_hide`, ios `keyboard_chevron_compact_down`.
   ///
-  /// The icon `FiberIcons.keyboardChevronCompactDown`.
+  /// The icon `FamilyIcons.keyboardChevronCompactDown`.
   const Icon.keyboardChevronCompactDown({
     super.key,
     this.size,
@@ -4242,11 +4242,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.keyboardChevronCompactDown;
+  }) : _icon = FamilyIcons.keyboardChevronCompactDown;
 
   /// android `science_outlined`, ios `lab_flask`.
   ///
-  /// The icon `FiberIcons.labFlask`.
+  /// The icon `FamilyIcons.labFlask`.
   const Icon.labFlask({
     super.key,
     this.size,
@@ -4255,11 +4255,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.labFlask;
+  }) : _icon = FamilyIcons.labFlask;
 
   /// android `science`, ios `lab_flask_solid`.
   ///
-  /// The icon `FiberIcons.labFlaskSolid`.
+  /// The icon `FamilyIcons.labFlaskSolid`.
   const Icon.labFlaskSolid({
     super.key,
     this.size,
@@ -4268,11 +4268,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.labFlaskSolid;
+  }) : _icon = FamilyIcons.labFlaskSolid;
 
   /// android `layers_outlined`, ios `layers`.
   ///
-  /// The icon `FiberIcons.layers`.
+  /// The icon `FamilyIcons.layers`.
   const Icon.layers({
     super.key,
     this.size,
@@ -4281,11 +4281,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.layers;
+  }) : _icon = FamilyIcons.layers;
 
   /// android `layers_outlined`, ios `layers_alt`.
   ///
-  /// The icon `FiberIcons.layersAlt`.
+  /// The icon `FamilyIcons.layersAlt`.
   const Icon.layersAlt({
     super.key,
     this.size,
@@ -4294,11 +4294,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.layersAlt;
+  }) : _icon = FamilyIcons.layersAlt;
 
   /// android `layers`, ios `layers_alt_fill`.
   ///
-  /// The icon `FiberIcons.layersAltFill`.
+  /// The icon `FamilyIcons.layersAltFill`.
   const Icon.layersAltFill({
     super.key,
     this.size,
@@ -4307,11 +4307,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.layersAltFill;
+  }) : _icon = FamilyIcons.layersAltFill;
 
   /// android `layers`, ios `layers_fill`.
   ///
-  /// The icon `FiberIcons.layersFill`.
+  /// The icon `FamilyIcons.layersFill`.
   const Icon.layersFill({
     super.key,
     this.size,
@@ -4320,11 +4320,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.layersFill;
+  }) : _icon = FamilyIcons.layersFill;
 
   /// android `brightness_high`, ios `light_max`.
   ///
-  /// The icon `FiberIcons.lightMax`.
+  /// The icon `FamilyIcons.lightMax`.
   const Icon.lightMax({
     super.key,
     this.size,
@@ -4333,11 +4333,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lightMax;
+  }) : _icon = FamilyIcons.lightMax;
 
   /// android `brightness_low`, ios `light_min`.
   ///
-  /// The icon `FiberIcons.lightMin`.
+  /// The icon `FamilyIcons.lightMin`.
   const Icon.lightMin({
     super.key,
     this.size,
@@ -4346,11 +4346,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lightMin;
+  }) : _icon = FamilyIcons.lightMin;
 
   /// android `lightbulb_outline`, ios `lightbulb`.
   ///
-  /// The icon `FiberIcons.lightbulb`.
+  /// The icon `FamilyIcons.lightbulb`.
   const Icon.lightbulb({
     super.key,
     this.size,
@@ -4359,11 +4359,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lightbulb;
+  }) : _icon = FamilyIcons.lightbulb;
 
   /// android `lightbulb`, ios `lightbulb_fill`.
   ///
-  /// The icon `FiberIcons.lightbulbFill`.
+  /// The icon `FamilyIcons.lightbulbFill`.
   const Icon.lightbulbFill({
     super.key,
     this.size,
@@ -4372,11 +4372,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lightbulbFill;
+  }) : _icon = FamilyIcons.lightbulbFill;
 
   /// android `dehaze`, ios `line_horizontal_3`.
   ///
-  /// The icon `FiberIcons.lineHorizontal3`.
+  /// The icon `FamilyIcons.lineHorizontal3`.
   const Icon.lineHorizontal3({
     super.key,
     this.size,
@@ -4385,11 +4385,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lineHorizontal3;
+  }) : _icon = FamilyIcons.lineHorizontal3;
 
   /// android `filter_list`, ios `line_horizontal_3_decrease`.
   ///
-  /// The icon `FiberIcons.lineHorizontal3Decrease`.
+  /// The icon `FamilyIcons.lineHorizontal3Decrease`.
   const Icon.lineHorizontal3Decrease({
     super.key,
     this.size,
@@ -4398,11 +4398,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lineHorizontal3Decrease;
+  }) : _icon = FamilyIcons.lineHorizontal3Decrease;
 
   /// android `link`, ios `link`.
   ///
-  /// The icon `FiberIcons.link`.
+  /// The icon `FamilyIcons.link`.
   const Icon.link({
     super.key,
     this.size,
@@ -4411,11 +4411,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.link;
+  }) : _icon = FamilyIcons.link;
 
   /// android `format_list_bulleted`, ios `list_bullet`.
   ///
-  /// The icon `FiberIcons.listBullet`.
+  /// The icon `FamilyIcons.listBullet`.
   const Icon.listBullet({
     super.key,
     this.size,
@@ -4424,11 +4424,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.listBullet;
+  }) : _icon = FamilyIcons.listBullet;
 
   /// android `format_list_numbered`, ios `list_number`.
   ///
-  /// The icon `FiberIcons.listNumber`.
+  /// The icon `FamilyIcons.listNumber`.
   const Icon.listNumber({
     super.key,
     this.size,
@@ -4437,11 +4437,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.listNumber;
+  }) : _icon = FamilyIcons.listNumber;
 
   /// android `format_list_numbered_rtl`, ios `list_number_rtl`.
   ///
-  /// The icon `FiberIcons.listNumberRtl`.
+  /// The icon `FamilyIcons.listNumberRtl`.
   const Icon.listNumberRtl({
     super.key,
     this.size,
@@ -4450,11 +4450,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.listNumberRtl;
+  }) : _icon = FamilyIcons.listNumberRtl;
 
   /// android `near_me_outlined`, ios `location`.
   ///
-  /// The icon `FiberIcons.location`.
+  /// The icon `FamilyIcons.location`.
   const Icon.location({
     super.key,
     this.size,
@@ -4463,11 +4463,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.location;
+  }) : _icon = FamilyIcons.location;
 
   /// android `near_me`, ios `location_fill`.
   ///
-  /// The icon `FiberIcons.locationFill`.
+  /// The icon `FamilyIcons.locationFill`.
   const Icon.locationFill({
     super.key,
     this.size,
@@ -4476,11 +4476,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.locationFill;
+  }) : _icon = FamilyIcons.locationFill;
 
   /// android `navigation_outlined`, ios `location_north`.
   ///
-  /// The icon `FiberIcons.locationNorth`.
+  /// The icon `FamilyIcons.locationNorth`.
   const Icon.locationNorth({
     super.key,
     this.size,
@@ -4489,11 +4489,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.locationNorth;
+  }) : _icon = FamilyIcons.locationNorth;
 
   /// android `navigation`, ios `location_north_fill`.
   ///
-  /// The icon `FiberIcons.locationNorthFill`.
+  /// The icon `FamilyIcons.locationNorthFill`.
   const Icon.locationNorthFill({
     super.key,
     this.size,
@@ -4502,11 +4502,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.locationNorthFill;
+  }) : _icon = FamilyIcons.locationNorthFill;
 
   /// android `location_on`, ios `location_solid`.
   ///
-  /// The icon `FiberIcons.locationSolid`.
+  /// The icon `FamilyIcons.locationSolid`.
   const Icon.locationSolid({
     super.key,
     this.size,
@@ -4515,11 +4515,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.locationSolid;
+  }) : _icon = FamilyIcons.locationSolid;
 
   /// android `lock_outline`, ios `lock`.
   ///
-  /// The icon `FiberIcons.lock`.
+  /// The icon `FamilyIcons.lock`.
   const Icon.lock({
     super.key,
     this.size,
@@ -4528,11 +4528,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lock;
+  }) : _icon = FamilyIcons.lock;
 
   /// android `lock`, ios `lock_fill`.
   ///
-  /// The icon `FiberIcons.lockFill`.
+  /// The icon `FamilyIcons.lockFill`.
   const Icon.lockFill({
     super.key,
     this.size,
@@ -4541,11 +4541,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lockFill;
+  }) : _icon = FamilyIcons.lockFill;
 
   /// android `lock_open_outlined`, ios `lock_open`.
   ///
-  /// The icon `FiberIcons.lockOpen`.
+  /// The icon `FamilyIcons.lockOpen`.
   const Icon.lockOpen({
     super.key,
     this.size,
@@ -4554,11 +4554,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lockOpen;
+  }) : _icon = FamilyIcons.lockOpen;
 
   /// android `lock_open`, ios `lock_open_fill`.
   ///
-  /// The icon `FiberIcons.lockOpenFill`.
+  /// The icon `FamilyIcons.lockOpenFill`.
   const Icon.lockOpenFill({
     super.key,
     this.size,
@@ -4567,11 +4567,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lockOpenFill;
+  }) : _icon = FamilyIcons.lockOpenFill;
 
   /// android `sync_lock`, ios `lock_rotation`.
   ///
-  /// The icon `FiberIcons.lockRotation`.
+  /// The icon `FamilyIcons.lockRotation`.
   const Icon.lockRotation({
     super.key,
     this.size,
@@ -4580,11 +4580,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lockRotation;
+  }) : _icon = FamilyIcons.lockRotation;
 
   /// android `no_encryption_outlined`, ios `lock_slash`.
   ///
-  /// The icon `FiberIcons.lockSlash`.
+  /// The icon `FamilyIcons.lockSlash`.
   const Icon.lockSlash({
     super.key,
     this.size,
@@ -4593,11 +4593,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lockSlash;
+  }) : _icon = FamilyIcons.lockSlash;
 
   /// android `no_encryption`, ios `lock_slash_fill`.
   ///
-  /// The icon `FiberIcons.lockSlashFill`.
+  /// The icon `FamilyIcons.lockSlashFill`.
   const Icon.lockSlashFill({
     super.key,
     this.size,
@@ -4606,11 +4606,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.lockSlashFill;
+  }) : _icon = FamilyIcons.lockSlashFill;
 
   /// android `all_inclusive`, ios `loop`.
   ///
-  /// The icon `FiberIcons.loop`.
+  /// The icon `FamilyIcons.loop`.
   const Icon.loop({
     super.key,
     this.size,
@@ -4619,11 +4619,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.loop;
+  }) : _icon = FamilyIcons.loop;
 
   /// android `desktop_windows_outlined`, ios `macwindow`.
   ///
-  /// The icon `FiberIcons.macwindow`.
+  /// The icon `FamilyIcons.macwindow`.
   const Icon.macwindow({
     super.key,
     this.size,
@@ -4632,11 +4632,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.macwindow;
+  }) : _icon = FamilyIcons.macwindow;
 
   /// android `mail_outline`, ios `mail`.
   ///
-  /// The icon `FiberIcons.mail`.
+  /// The icon `FamilyIcons.mail`.
   const Icon.mail({
     super.key,
     this.size,
@@ -4645,11 +4645,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.mail;
+  }) : _icon = FamilyIcons.mail;
 
   /// android `mail`, ios `mail_solid`.
   ///
-  /// The icon `FiberIcons.mailSolid`.
+  /// The icon `FamilyIcons.mailSolid`.
   const Icon.mailSolid({
     super.key,
     this.size,
@@ -4658,11 +4658,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.mailSolid;
+  }) : _icon = FamilyIcons.mailSolid;
 
   /// android `map_outlined`, ios `map`.
   ///
-  /// The icon `FiberIcons.map`.
+  /// The icon `FamilyIcons.map`.
   const Icon.map({
     super.key,
     this.size,
@@ -4671,11 +4671,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.map;
+  }) : _icon = FamilyIcons.map;
 
   /// android `map`, ios `map_fill`.
   ///
-  /// The icon `FiberIcons.mapFill`.
+  /// The icon `FamilyIcons.mapFill`.
   const Icon.mapFill({
     super.key,
     this.size,
@@ -4684,11 +4684,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.mapFill;
+  }) : _icon = FamilyIcons.mapFill;
 
   /// android `location_pin`, ios `map_pin`.
   ///
-  /// The icon `FiberIcons.mapPin`.
+  /// The icon `FamilyIcons.mapPin`.
   const Icon.mapPin({
     super.key,
     this.size,
@@ -4697,11 +4697,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.mapPin;
+  }) : _icon = FamilyIcons.mapPin;
 
   /// android `pin_drop`, ios `map_pin_ellipse`.
   ///
-  /// The icon `FiberIcons.mapPinEllipse`.
+  /// The icon `FamilyIcons.mapPinEllipse`.
   const Icon.mapPinEllipse({
     super.key,
     this.size,
@@ -4710,11 +4710,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.mapPinEllipse;
+  }) : _icon = FamilyIcons.mapPinEllipse;
 
   /// android `location_off`, ios `map_pin_slash`.
   ///
-  /// The icon `FiberIcons.mapPinSlash`.
+  /// The icon `FamilyIcons.mapPinSlash`.
   const Icon.mapPinSlash({
     super.key,
     this.size,
@@ -4723,11 +4723,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.mapPinSlash;
+  }) : _icon = FamilyIcons.mapPinSlash;
 
   /// android `mic_none`, ios `mic`.
   ///
-  /// The icon `FiberIcons.mic`.
+  /// The icon `FamilyIcons.mic`.
   const Icon.mic({
     super.key,
     this.size,
@@ -4736,11 +4736,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.mic;
+  }) : _icon = FamilyIcons.mic;
 
   /// android `mic`, ios `mic_fill`.
   ///
-  /// The icon `FiberIcons.micFill`.
+  /// The icon `FamilyIcons.micFill`.
   const Icon.micFill({
     super.key,
     this.size,
@@ -4749,11 +4749,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.micFill;
+  }) : _icon = FamilyIcons.micFill;
 
   /// android `mic_off_outlined`, ios `mic_slash`.
   ///
-  /// The icon `FiberIcons.micSlash`.
+  /// The icon `FamilyIcons.micSlash`.
   const Icon.micSlash({
     super.key,
     this.size,
@@ -4762,11 +4762,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.micSlash;
+  }) : _icon = FamilyIcons.micSlash;
 
   /// android `mic_off`, ios `mic_slash_fill`.
   ///
-  /// The icon `FiberIcons.micSlashFill`.
+  /// The icon `FamilyIcons.micSlashFill`.
   const Icon.micSlashFill({
     super.key,
     this.size,
@@ -4775,11 +4775,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.micSlashFill;
+  }) : _icon = FamilyIcons.micSlashFill;
 
   /// android `mic`, ios `mic_solid`.
   ///
-  /// The icon `FiberIcons.micSolid`.
+  /// The icon `FamilyIcons.micSolid`.
   const Icon.micSolid({
     super.key,
     this.size,
@@ -4788,11 +4788,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.micSolid;
+  }) : _icon = FamilyIcons.micSolid;
 
   /// android `remove`, ios `minus`.
   ///
-  /// The icon `FiberIcons.minus`.
+  /// The icon `FamilyIcons.minus`.
   const Icon.minus({
     super.key,
     this.size,
@@ -4801,11 +4801,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.minus;
+  }) : _icon = FamilyIcons.minus;
 
   /// android `attach_money`, ios `money_dollar`.
   ///
-  /// The icon `FiberIcons.moneyDollar`.
+  /// The icon `FamilyIcons.moneyDollar`.
   const Icon.moneyDollar({
     super.key,
     this.size,
@@ -4814,11 +4814,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.moneyDollar;
+  }) : _icon = FamilyIcons.moneyDollar;
 
   /// android `euro_symbol`, ios `money_euro`.
   ///
-  /// The icon `FiberIcons.moneyEuro`.
+  /// The icon `FamilyIcons.moneyEuro`.
   const Icon.moneyEuro({
     super.key,
     this.size,
@@ -4827,11 +4827,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.moneyEuro;
+  }) : _icon = FamilyIcons.moneyEuro;
 
   /// android `currency_pound`, ios `money_pound`.
   ///
-  /// The icon `FiberIcons.moneyPound`.
+  /// The icon `FamilyIcons.moneyPound`.
   const Icon.moneyPound({
     super.key,
     this.size,
@@ -4840,11 +4840,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.moneyPound;
+  }) : _icon = FamilyIcons.moneyPound;
 
   /// android `currency_ruble`, ios `money_rubl`.
   ///
-  /// The icon `FiberIcons.moneyRubl`.
+  /// The icon `FamilyIcons.moneyRubl`.
   const Icon.moneyRubl({
     super.key,
     this.size,
@@ -4853,11 +4853,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.moneyRubl;
+  }) : _icon = FamilyIcons.moneyRubl;
 
   /// android `currency_yen`, ios `money_yen`.
   ///
-  /// The icon `FiberIcons.moneyYen`.
+  /// The icon `FamilyIcons.moneyYen`.
   const Icon.moneyYen({
     super.key,
     this.size,
@@ -4866,11 +4866,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.moneyYen;
+  }) : _icon = FamilyIcons.moneyYen;
 
   /// android `dark_mode_outlined`, ios `moon`.
   ///
-  /// The icon `FiberIcons.moon`.
+  /// The icon `FamilyIcons.moon`.
   const Icon.moon({
     super.key,
     this.size,
@@ -4879,11 +4879,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.moon;
+  }) : _icon = FamilyIcons.moon;
 
   /// android `dark_mode`, ios `moon_fill`.
   ///
-  /// The icon `FiberIcons.moonFill`.
+  /// The icon `FamilyIcons.moonFill`.
   const Icon.moonFill({
     super.key,
     this.size,
@@ -4892,11 +4892,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.moonFill;
+  }) : _icon = FamilyIcons.moonFill;
 
   /// android `open_with`, ios `move`.
   ///
-  /// The icon `FiberIcons.move`.
+  /// The icon `FamilyIcons.move`.
   const Icon.move({
     super.key,
     this.size,
@@ -4905,11 +4905,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.move;
+  }) : _icon = FamilyIcons.move;
 
   /// android `close`, ios `multiply`.
   ///
-  /// The icon `FiberIcons.multiply`.
+  /// The icon `FamilyIcons.multiply`.
   const Icon.multiply({
     super.key,
     this.size,
@@ -4918,11 +4918,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.multiply;
+  }) : _icon = FamilyIcons.multiply;
 
   /// android `library_music_outlined`, ios `music_albums`.
   ///
-  /// The icon `FiberIcons.musicAlbums`.
+  /// The icon `FamilyIcons.musicAlbums`.
   const Icon.musicAlbums({
     super.key,
     this.size,
@@ -4931,11 +4931,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.musicAlbums;
+  }) : _icon = FamilyIcons.musicAlbums;
 
   /// android `library_music`, ios `music_albums_fill`.
   ///
-  /// The icon `FiberIcons.musicAlbumsFill`.
+  /// The icon `FamilyIcons.musicAlbumsFill`.
   const Icon.musicAlbumsFill({
     super.key,
     this.size,
@@ -4944,11 +4944,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.musicAlbumsFill;
+  }) : _icon = FamilyIcons.musicAlbumsFill;
 
   /// android `music_note`, ios `music_note`.
   ///
-  /// The icon `FiberIcons.musicNote`.
+  /// The icon `FamilyIcons.musicNote`.
   const Icon.musicNote({
     super.key,
     this.size,
@@ -4957,11 +4957,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.musicNote;
+  }) : _icon = FamilyIcons.musicNote;
 
   /// android `music_note`, ios `music_note_2`.
   ///
-  /// The icon `FiberIcons.musicNote2`.
+  /// The icon `FamilyIcons.musicNote2`.
   const Icon.musicNote2({
     super.key,
     this.size,
@@ -4970,11 +4970,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.musicNote2;
+  }) : _icon = FamilyIcons.musicNote2;
 
   /// android `queue_music`, ios `music_note_list`.
   ///
-  /// The icon `FiberIcons.musicNoteList`.
+  /// The icon `FamilyIcons.musicNoteList`.
   const Icon.musicNoteList({
     super.key,
     this.size,
@@ -4983,11 +4983,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.musicNoteList;
+  }) : _icon = FamilyIcons.musicNoteList;
 
   /// android `article_outlined`, ios `news`.
   ///
-  /// The icon `FiberIcons.news`.
+  /// The icon `FamilyIcons.news`.
   const Icon.news({
     super.key,
     this.size,
@@ -4996,11 +4996,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.news;
+  }) : _icon = FamilyIcons.news;
 
   /// android `article`, ios `news_solid`.
   ///
-  /// The icon `FiberIcons.newsSolid`.
+  /// The icon `FamilyIcons.newsSolid`.
   const Icon.newsSolid({
     super.key,
     this.size,
@@ -5009,11 +5009,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.newsSolid;
+  }) : _icon = FamilyIcons.newsSolid;
 
   /// android `block`, ios `nosign`.
   ///
-  /// The icon `FiberIcons.nosign`.
+  /// The icon `FamilyIcons.nosign`.
   const Icon.nosign({
     super.key,
     this.size,
@@ -5022,11 +5022,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.nosign;
+  }) : _icon = FamilyIcons.nosign;
 
   /// android `tag`, ios `number`.
   ///
-  /// The icon `FiberIcons.number`.
+  /// The icon `FamilyIcons.number`.
   const Icon.number({
     super.key,
     this.size,
@@ -5035,11 +5035,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.number;
+  }) : _icon = FamilyIcons.number;
 
   /// android `keyboard_option_key`, ios `option`.
   ///
-  /// The icon `FiberIcons.option`.
+  /// The icon `FamilyIcons.option`.
   const Icon.option({
     super.key,
     this.size,
@@ -5048,11 +5048,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.option;
+  }) : _icon = FamilyIcons.option;
 
   /// android `lock_outline`, ios `padlock`.
   ///
-  /// The icon `FiberIcons.padlock`.
+  /// The icon `FamilyIcons.padlock`.
   const Icon.padlock({
     super.key,
     this.size,
@@ -5061,11 +5061,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.padlock;
+  }) : _icon = FamilyIcons.padlock;
 
   /// android `lock`, ios `padlock_solid`.
   ///
-  /// The icon `FiberIcons.padlockSolid`.
+  /// The icon `FamilyIcons.padlockSolid`.
   const Icon.padlockSolid({
     super.key,
     this.size,
@@ -5074,11 +5074,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.padlockSolid;
+  }) : _icon = FamilyIcons.padlockSolid;
 
   /// android `brush_outlined`, ios `paintbrush`.
   ///
-  /// The icon `FiberIcons.paintbrush`.
+  /// The icon `FamilyIcons.paintbrush`.
   const Icon.paintbrush({
     super.key,
     this.size,
@@ -5087,11 +5087,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.paintbrush;
+  }) : _icon = FamilyIcons.paintbrush;
 
   /// android `brush`, ios `paintbrush_fill`.
   ///
-  /// The icon `FiberIcons.paintbrushFill`.
+  /// The icon `FamilyIcons.paintbrushFill`.
   const Icon.paintbrushFill({
     super.key,
     this.size,
@@ -5100,11 +5100,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.paintbrushFill;
+  }) : _icon = FamilyIcons.paintbrushFill;
 
   /// android `panorama_horizontal`, ios `pano`.
   ///
-  /// The icon `FiberIcons.pano`.
+  /// The icon `FamilyIcons.pano`.
   const Icon.pano({
     super.key,
     this.size,
@@ -5113,11 +5113,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.pano;
+  }) : _icon = FamilyIcons.pano;
 
   /// android `panorama_horizontal`, ios `pano_fill`.
   ///
-  /// The icon `FiberIcons.panoFill`.
+  /// The icon `FamilyIcons.panoFill`.
   const Icon.panoFill({
     super.key,
     this.size,
@@ -5126,11 +5126,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.panoFill;
+  }) : _icon = FamilyIcons.panoFill;
 
   /// android `attach_file`, ios `paperclip`.
   ///
-  /// The icon `FiberIcons.paperclip`.
+  /// The icon `FamilyIcons.paperclip`.
   const Icon.paperclip({
     super.key,
     this.size,
@@ -5139,11 +5139,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.paperclip;
+  }) : _icon = FamilyIcons.paperclip;
 
   /// android `send_outlined`, ios `paperplane`.
   ///
-  /// The icon `FiberIcons.paperplane`.
+  /// The icon `FamilyIcons.paperplane`.
   const Icon.paperplane({
     super.key,
     this.size,
@@ -5152,11 +5152,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.paperplane;
+  }) : _icon = FamilyIcons.paperplane;
 
   /// android `send`, ios `paperplane_fill`.
   ///
-  /// The icon `FiberIcons.paperplaneFill`.
+  /// The icon `FamilyIcons.paperplaneFill`.
   const Icon.paperplaneFill({
     super.key,
     this.size,
@@ -5165,11 +5165,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.paperplaneFill;
+  }) : _icon = FamilyIcons.paperplaneFill;
 
   /// android `format_textdirection_l_to_r`, ios `paragraph`.
   ///
-  /// The icon `FiberIcons.paragraph`.
+  /// The icon `FamilyIcons.paragraph`.
   const Icon.paragraph({
     super.key,
     this.size,
@@ -5178,11 +5178,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.paragraph;
+  }) : _icon = FamilyIcons.paragraph;
 
   /// android `pause_outlined`, ios `pause`.
   ///
-  /// The icon `FiberIcons.pause`.
+  /// The icon `FamilyIcons.pause`.
   const Icon.pause({
     super.key,
     this.size,
@@ -5191,11 +5191,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.pause;
+  }) : _icon = FamilyIcons.pause;
 
   /// android `pause`, ios `pause_fill`.
   ///
-  /// The icon `FiberIcons.pauseFill`.
+  /// The icon `FamilyIcons.pauseFill`.
   const Icon.pauseFill({
     super.key,
     this.size,
@@ -5204,11 +5204,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.pauseFill;
+  }) : _icon = FamilyIcons.pauseFill;
 
   /// android `pets_outlined`, ios `paw`.
   ///
-  /// The icon `FiberIcons.paw`.
+  /// The icon `FamilyIcons.paw`.
   const Icon.paw({
     super.key,
     this.size,
@@ -5217,11 +5217,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.paw;
+  }) : _icon = FamilyIcons.paw;
 
   /// android `pets`, ios `paw_solid`.
   ///
-  /// The icon `FiberIcons.pawSolid`.
+  /// The icon `FamilyIcons.pawSolid`.
   const Icon.pawSolid({
     super.key,
     this.size,
@@ -5230,11 +5230,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.pawSolid;
+  }) : _icon = FamilyIcons.pawSolid;
 
   /// android `edit_outlined`, ios `pen`.
   ///
-  /// The icon `FiberIcons.pen`.
+  /// The icon `FamilyIcons.pen`.
   const Icon.pen({
     super.key,
     this.size,
@@ -5243,11 +5243,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.pen;
+  }) : _icon = FamilyIcons.pen;
 
   /// android `create_outlined`, ios `pencil`.
   ///
-  /// The icon `FiberIcons.pencil`.
+  /// The icon `FamilyIcons.pencil`.
   const Icon.pencil({
     super.key,
     this.size,
@@ -5256,11 +5256,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.pencil;
+  }) : _icon = FamilyIcons.pencil;
 
   /// android `percent`, ios `percent`.
   ///
-  /// The icon `FiberIcons.percent`.
+  /// The icon `FamilyIcons.percent`.
   const Icon.percent({
     super.key,
     this.size,
@@ -5269,11 +5269,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.percent;
+  }) : _icon = FamilyIcons.percent;
 
   /// android `person_outline`, ios `person`.
   ///
-  /// The icon `FiberIcons.person`.
+  /// The icon `FamilyIcons.person`.
   const Icon.person({
     super.key,
     this.size,
@@ -5282,11 +5282,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.person;
+  }) : _icon = FamilyIcons.person;
 
   /// android `people_alt_outlined`, ios `person_2`.
   ///
-  /// The icon `FiberIcons.person2`.
+  /// The icon `FamilyIcons.person2`.
   const Icon.person2({
     super.key,
     this.size,
@@ -5295,11 +5295,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.person2;
+  }) : _icon = FamilyIcons.person2;
 
   /// android `group_outlined`, ios `person_2_alt`.
   ///
-  /// The icon `FiberIcons.person2Alt`.
+  /// The icon `FamilyIcons.person2Alt`.
   const Icon.person2Alt({
     super.key,
     this.size,
@@ -5308,11 +5308,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.person2Alt;
+  }) : _icon = FamilyIcons.person2Alt;
 
   /// android `people`, ios `person_2_fill`.
   ///
-  /// The icon `FiberIcons.person2Fill`.
+  /// The icon `FamilyIcons.person2Fill`.
   const Icon.person2Fill({
     super.key,
     this.size,
@@ -5321,11 +5321,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.person2Fill;
+  }) : _icon = FamilyIcons.person2Fill;
 
   /// android `groups_outlined`, ios `person_3`.
   ///
-  /// The icon `FiberIcons.person3`.
+  /// The icon `FamilyIcons.person3`.
   const Icon.person3({
     super.key,
     this.size,
@@ -5334,11 +5334,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.person3;
+  }) : _icon = FamilyIcons.person3;
 
   /// android `groups`, ios `person_3_fill`.
   ///
-  /// The icon `FiberIcons.person3Fill`.
+  /// The icon `FamilyIcons.person3Fill`.
   const Icon.person3Fill({
     super.key,
     this.size,
@@ -5347,11 +5347,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.person3Fill;
+  }) : _icon = FamilyIcons.person3Fill;
 
   /// android `person_add_outlined`, ios `person_add`.
   ///
-  /// The icon `FiberIcons.personAdd`.
+  /// The icon `FamilyIcons.personAdd`.
   const Icon.personAdd({
     super.key,
     this.size,
@@ -5360,11 +5360,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personAdd;
+  }) : _icon = FamilyIcons.personAdd;
 
   /// android `person_add`, ios `person_add_solid`.
   ///
-  /// The icon `FiberIcons.personAddSolid`.
+  /// The icon `FamilyIcons.personAddSolid`.
   const Icon.personAddSolid({
     super.key,
     this.size,
@@ -5373,11 +5373,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personAddSolid;
+  }) : _icon = FamilyIcons.personAddSolid;
 
   /// android `person`, ios `person_alt`.
   ///
-  /// The icon `FiberIcons.personAlt`.
+  /// The icon `FamilyIcons.personAlt`.
   const Icon.personAlt({
     super.key,
     this.size,
@@ -5386,11 +5386,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personAlt;
+  }) : _icon = FamilyIcons.personAlt;
 
   /// android `account_circle_outlined`, ios `person_alt_circle`.
   ///
-  /// The icon `FiberIcons.personAltCircle`.
+  /// The icon `FamilyIcons.personAltCircle`.
   const Icon.personAltCircle({
     super.key,
     this.size,
@@ -5399,11 +5399,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personAltCircle;
+  }) : _icon = FamilyIcons.personAltCircle;
 
   /// android `account_circle`, ios `person_alt_circle_fill`.
   ///
-  /// The icon `FiberIcons.personAltCircleFill`.
+  /// The icon `FamilyIcons.personAltCircleFill`.
   const Icon.personAltCircleFill({
     super.key,
     this.size,
@@ -5412,11 +5412,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personAltCircleFill;
+  }) : _icon = FamilyIcons.personAltCircleFill;
 
   /// android `person_remove_outlined`, ios `person_badge_minus`.
   ///
-  /// The icon `FiberIcons.personBadgeMinus`.
+  /// The icon `FamilyIcons.personBadgeMinus`.
   const Icon.personBadgeMinus({
     super.key,
     this.size,
@@ -5425,11 +5425,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personBadgeMinus;
+  }) : _icon = FamilyIcons.personBadgeMinus;
 
   /// android `person_remove`, ios `person_badge_minus_fill`.
   ///
-  /// The icon `FiberIcons.personBadgeMinusFill`.
+  /// The icon `FamilyIcons.personBadgeMinusFill`.
   const Icon.personBadgeMinusFill({
     super.key,
     this.size,
@@ -5438,11 +5438,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personBadgeMinusFill;
+  }) : _icon = FamilyIcons.personBadgeMinusFill;
 
   /// android `person_add_outlined`, ios `person_badge_plus`.
   ///
-  /// The icon `FiberIcons.personBadgePlus`.
+  /// The icon `FamilyIcons.personBadgePlus`.
   const Icon.personBadgePlus({
     super.key,
     this.size,
@@ -5451,11 +5451,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personBadgePlus;
+  }) : _icon = FamilyIcons.personBadgePlus;
 
   /// android `person_add`, ios `person_badge_plus_fill`.
   ///
-  /// The icon `FiberIcons.personBadgePlusFill`.
+  /// The icon `FamilyIcons.personBadgePlusFill`.
   const Icon.personBadgePlusFill({
     super.key,
     this.size,
@@ -5464,11 +5464,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personBadgePlusFill;
+  }) : _icon = FamilyIcons.personBadgePlusFill;
 
   /// android `account_circle_outlined`, ios `person_circle`.
   ///
-  /// The icon `FiberIcons.personCircle`.
+  /// The icon `FamilyIcons.personCircle`.
   const Icon.personCircle({
     super.key,
     this.size,
@@ -5477,11 +5477,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personCircle;
+  }) : _icon = FamilyIcons.personCircle;
 
   /// android `account_circle`, ios `person_circle_fill`.
   ///
-  /// The icon `FiberIcons.personCircleFill`.
+  /// The icon `FamilyIcons.personCircleFill`.
   const Icon.personCircleFill({
     super.key,
     this.size,
@@ -5490,11 +5490,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personCircleFill;
+  }) : _icon = FamilyIcons.personCircleFill;
 
   /// android `account_circle_outlined`, ios `person_crop_circle`.
   ///
-  /// The icon `FiberIcons.personCropCircle`.
+  /// The icon `FamilyIcons.personCropCircle`.
   const Icon.personCropCircle({
     super.key,
     this.size,
@@ -5503,11 +5503,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personCropCircle;
+  }) : _icon = FamilyIcons.personCropCircle;
 
   /// android `verified_user`, ios `person_crop_circle_badge_checkmark`.
   ///
-  /// The icon `FiberIcons.personCropCircleBadgeCheckmark`.
+  /// The icon `FamilyIcons.personCropCircleBadgeCheckmark`.
   const Icon.personCropCircleBadgeCheckmark({
     super.key,
     this.size,
@@ -5516,11 +5516,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personCropCircleBadgeCheckmark;
+  }) : _icon = FamilyIcons.personCropCircleBadgeCheckmark;
 
   /// android `person_add_outlined`, ios `person_crop_circle_badge_plus`.
   ///
-  /// The icon `FiberIcons.personCropCircleBadgePlus`.
+  /// The icon `FamilyIcons.personCropCircleBadgePlus`.
   const Icon.personCropCircleBadgePlus({
     super.key,
     this.size,
@@ -5529,11 +5529,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personCropCircleBadgePlus;
+  }) : _icon = FamilyIcons.personCropCircleBadgePlus;
 
   /// android `person_off_outlined`, ios `person_crop_circle_badge_xmark`.
   ///
-  /// The icon `FiberIcons.personCropCircleBadgeXmark`.
+  /// The icon `FamilyIcons.personCropCircleBadgeXmark`.
   const Icon.personCropCircleBadgeXmark({
     super.key,
     this.size,
@@ -5542,11 +5542,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personCropCircleBadgeXmark;
+  }) : _icon = FamilyIcons.personCropCircleBadgeXmark;
 
   /// android `account_circle`, ios `person_crop_circle_fill`.
   ///
-  /// The icon `FiberIcons.personCropCircleFill`.
+  /// The icon `FamilyIcons.personCropCircleFill`.
   const Icon.personCropCircleFill({
     super.key,
     this.size,
@@ -5555,11 +5555,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personCropCircleFill;
+  }) : _icon = FamilyIcons.personCropCircleFill;
 
   /// android `verified_user_outlined`, ios `person_crop_circle_fill_badge_checkmark`.
   ///
-  /// The icon `FiberIcons.personCropCircleFillBadgeCheckmark`.
+  /// The icon `FamilyIcons.personCropCircleFillBadgeCheckmark`.
   const Icon.personCropCircleFillBadgeCheckmark({
     super.key,
     this.size,
@@ -5568,11 +5568,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personCropCircleFillBadgeCheckmark;
+  }) : _icon = FamilyIcons.personCropCircleFillBadgeCheckmark;
 
   /// android `person`, ios `person_fill`.
   ///
-  /// The icon `FiberIcons.personFill`.
+  /// The icon `FamilyIcons.personFill`.
   const Icon.personFill({
     super.key,
     this.size,
@@ -5581,11 +5581,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personFill;
+  }) : _icon = FamilyIcons.personFill;
 
   /// android `wifi_tethering`, ios `personalhotspot`.
   ///
-  /// The icon `FiberIcons.personalhotspot`.
+  /// The icon `FamilyIcons.personalhotspot`.
   const Icon.personalhotspot({
     super.key,
     this.size,
@@ -5594,11 +5594,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.personalhotspot;
+  }) : _icon = FamilyIcons.personalhotspot;
 
   /// android `phone_outlined`, ios `phone`.
   ///
-  /// The icon `FiberIcons.phone`.
+  /// The icon `FamilyIcons.phone`.
   const Icon.phone({
     super.key,
     this.size,
@@ -5607,11 +5607,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phone;
+  }) : _icon = FamilyIcons.phone;
 
   /// android `call_received`, ios `phone_arrow_down_left`.
   ///
-  /// The icon `FiberIcons.phoneArrowDownLeft`.
+  /// The icon `FamilyIcons.phoneArrowDownLeft`.
   const Icon.phoneArrowDownLeft({
     super.key,
     this.size,
@@ -5620,11 +5620,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phoneArrowDownLeft;
+  }) : _icon = FamilyIcons.phoneArrowDownLeft;
 
   /// android `phone_forwarded_outlined`, ios `phone_arrow_right`.
   ///
-  /// The icon `FiberIcons.phoneArrowRight`.
+  /// The icon `FamilyIcons.phoneArrowRight`.
   const Icon.phoneArrowRight({
     super.key,
     this.size,
@@ -5633,11 +5633,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phoneArrowRight;
+  }) : _icon = FamilyIcons.phoneArrowRight;
 
   /// android `call_made`, ios `phone_arrow_up_right`.
   ///
-  /// The icon `FiberIcons.phoneArrowUpRight`.
+  /// The icon `FamilyIcons.phoneArrowUpRight`.
   const Icon.phoneArrowUpRight({
     super.key,
     this.size,
@@ -5646,11 +5646,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phoneArrowUpRight;
+  }) : _icon = FamilyIcons.phoneArrowUpRight;
 
   /// android `add_ic_call_outlined`, ios `phone_badge_plus`.
   ///
-  /// The icon `FiberIcons.phoneBadgePlus`.
+  /// The icon `FamilyIcons.phoneBadgePlus`.
   const Icon.phoneBadgePlus({
     super.key,
     this.size,
@@ -5659,11 +5659,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phoneBadgePlus;
+  }) : _icon = FamilyIcons.phoneBadgePlus;
 
   /// android `call_end_outlined`, ios `phone_down`.
   ///
-  /// The icon `FiberIcons.phoneDown`.
+  /// The icon `FamilyIcons.phoneDown`.
   const Icon.phoneDown({
     super.key,
     this.size,
@@ -5672,11 +5672,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phoneDown;
+  }) : _icon = FamilyIcons.phoneDown;
 
   /// android `call_end`, ios `phone_down_fill`.
   ///
-  /// The icon `FiberIcons.phoneDownFill`.
+  /// The icon `FamilyIcons.phoneDownFill`.
   const Icon.phoneDownFill({
     super.key,
     this.size,
@@ -5685,11 +5685,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phoneDownFill;
+  }) : _icon = FamilyIcons.phoneDownFill;
 
   /// android `phone`, ios `phone_fill`.
   ///
-  /// The icon `FiberIcons.phoneFill`.
+  /// The icon `FamilyIcons.phoneFill`.
   const Icon.phoneFill({
     super.key,
     this.size,
@@ -5698,11 +5698,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phoneFill;
+  }) : _icon = FamilyIcons.phoneFill;
 
   /// android `call_received`, ios `phone_fill_arrow_down_left`.
   ///
-  /// The icon `FiberIcons.phoneFillArrowDownLeft`.
+  /// The icon `FamilyIcons.phoneFillArrowDownLeft`.
   const Icon.phoneFillArrowDownLeft({
     super.key,
     this.size,
@@ -5711,11 +5711,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phoneFillArrowDownLeft;
+  }) : _icon = FamilyIcons.phoneFillArrowDownLeft;
 
   /// android `phone_forwarded`, ios `phone_fill_arrow_right`.
   ///
-  /// The icon `FiberIcons.phoneFillArrowRight`.
+  /// The icon `FamilyIcons.phoneFillArrowRight`.
   const Icon.phoneFillArrowRight({
     super.key,
     this.size,
@@ -5724,11 +5724,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phoneFillArrowRight;
+  }) : _icon = FamilyIcons.phoneFillArrowRight;
 
   /// android `call_made`, ios `phone_fill_arrow_up_right`.
   ///
-  /// The icon `FiberIcons.phoneFillArrowUpRight`.
+  /// The icon `FamilyIcons.phoneFillArrowUpRight`.
   const Icon.phoneFillArrowUpRight({
     super.key,
     this.size,
@@ -5737,11 +5737,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phoneFillArrowUpRight;
+  }) : _icon = FamilyIcons.phoneFillArrowUpRight;
 
   /// android `add_ic_call`, ios `phone_fill_badge_plus`.
   ///
-  /// The icon `FiberIcons.phoneFillBadgePlus`.
+  /// The icon `FamilyIcons.phoneFillBadgePlus`.
   const Icon.phoneFillBadgePlus({
     super.key,
     this.size,
@@ -5750,11 +5750,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phoneFillBadgePlus;
+  }) : _icon = FamilyIcons.phoneFillBadgePlus;
 
   /// android `phone`, ios `phone_solid`.
   ///
-  /// The icon `FiberIcons.phoneSolid`.
+  /// The icon `FamilyIcons.phoneSolid`.
   const Icon.phoneSolid({
     super.key,
     this.size,
@@ -5763,11 +5763,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.phoneSolid;
+  }) : _icon = FamilyIcons.phoneSolid;
 
   /// android `photo_outlined`, ios `photo`.
   ///
-  /// The icon `FiberIcons.photo`.
+  /// The icon `FamilyIcons.photo`.
   const Icon.photo({
     super.key,
     this.size,
@@ -5776,11 +5776,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.photo;
+  }) : _icon = FamilyIcons.photo;
 
   /// android `photo_camera_outlined`, ios `photo_camera`.
   ///
-  /// The icon `FiberIcons.photoCamera`.
+  /// The icon `FamilyIcons.photoCamera`.
   const Icon.photoCamera({
     super.key,
     this.size,
@@ -5789,11 +5789,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.photoCamera;
+  }) : _icon = FamilyIcons.photoCamera;
 
   /// android `photo_camera`, ios `photo_camera_solid`.
   ///
-  /// The icon `FiberIcons.photoCameraSolid`.
+  /// The icon `FamilyIcons.photoCameraSolid`.
   const Icon.photoCameraSolid({
     super.key,
     this.size,
@@ -5802,11 +5802,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.photoCameraSolid;
+  }) : _icon = FamilyIcons.photoCameraSolid;
 
   /// android `photo`, ios `photo_fill`.
   ///
-  /// The icon `FiberIcons.photoFill`.
+  /// The icon `FamilyIcons.photoFill`.
   const Icon.photoFill({
     super.key,
     this.size,
@@ -5815,11 +5815,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.photoFill;
+  }) : _icon = FamilyIcons.photoFill;
 
   /// android `photo_library`, ios `photo_fill_on_rectangle_fill`.
   ///
-  /// The icon `FiberIcons.photoFillOnRectangleFill`.
+  /// The icon `FamilyIcons.photoFillOnRectangleFill`.
   const Icon.photoFillOnRectangleFill({
     super.key,
     this.size,
@@ -5828,11 +5828,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.photoFillOnRectangleFill;
+  }) : _icon = FamilyIcons.photoFillOnRectangleFill;
 
   /// android `photo_library`, ios `photo_on_rectangle`.
   ///
-  /// The icon `FiberIcons.photoOnRectangle`.
+  /// The icon `FamilyIcons.photoOnRectangle`.
   const Icon.photoOnRectangle({
     super.key,
     this.size,
@@ -5841,11 +5841,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.photoOnRectangle;
+  }) : _icon = FamilyIcons.photoOnRectangle;
 
   /// android `piano`, ios `piano`.
   ///
-  /// The icon `FiberIcons.piano`.
+  /// The icon `FamilyIcons.piano`.
   const Icon.piano({
     super.key,
     this.size,
@@ -5854,11 +5854,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.piano;
+  }) : _icon = FamilyIcons.piano;
 
   /// android `push_pin_outlined`, ios `pin`.
   ///
-  /// The icon `FiberIcons.pin`.
+  /// The icon `FamilyIcons.pin`.
   const Icon.pin({
     super.key,
     this.size,
@@ -5867,11 +5867,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.pin;
+  }) : _icon = FamilyIcons.pin;
 
   /// android `push_pin`, ios `pin_fill`.
   ///
-  /// The icon `FiberIcons.pinFill`.
+  /// The icon `FamilyIcons.pinFill`.
   const Icon.pinFill({
     super.key,
     this.size,
@@ -5880,11 +5880,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.pinFill;
+  }) : _icon = FamilyIcons.pinFill;
 
   /// android `location_on_outlined`, ios `placemark`.
   ///
-  /// The icon `FiberIcons.placemark`.
+  /// The icon `FamilyIcons.placemark`.
   const Icon.placemark({
     super.key,
     this.size,
@@ -5893,11 +5893,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.placemark;
+  }) : _icon = FamilyIcons.placemark;
 
   /// android `location_on`, ios `placemark_fill`.
   ///
-  /// The icon `FiberIcons.placemarkFill`.
+  /// The icon `FamilyIcons.placemarkFill`.
   const Icon.placemarkFill({
     super.key,
     this.size,
@@ -5906,11 +5906,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.placemarkFill;
+  }) : _icon = FamilyIcons.placemarkFill;
 
   /// android `play_arrow_outlined`, ios `play`.
   ///
-  /// The icon `FiberIcons.play`.
+  /// The icon `FamilyIcons.play`.
   const Icon.play({
     super.key,
     this.size,
@@ -5919,11 +5919,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.play;
+  }) : _icon = FamilyIcons.play;
 
   /// android `play_arrow`, ios `play_fill`.
   ///
-  /// The icon `FiberIcons.playFill`.
+  /// The icon `FamilyIcons.playFill`.
   const Icon.playFill({
     super.key,
     this.size,
@@ -5932,11 +5932,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.playFill;
+  }) : _icon = FamilyIcons.playFill;
 
   /// android `add`, ios `plus`.
   ///
-  /// The icon `FiberIcons.plus`.
+  /// The icon `FamilyIcons.plus`.
   const Icon.plus({
     super.key,
     this.size,
@@ -5945,11 +5945,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.plus;
+  }) : _icon = FamilyIcons.plus;
 
   /// android `add_box_outlined`, ios `plus_app`.
   ///
-  /// The icon `FiberIcons.plusApp`.
+  /// The icon `FamilyIcons.plusApp`.
   const Icon.plusApp({
     super.key,
     this.size,
@@ -5958,11 +5958,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.plusApp;
+  }) : _icon = FamilyIcons.plusApp;
 
   /// android `add_box`, ios `plus_app_fill`.
   ///
-  /// The icon `FiberIcons.plusAppFill`.
+  /// The icon `FamilyIcons.plusAppFill`.
   const Icon.plusAppFill({
     super.key,
     this.size,
@@ -5971,11 +5971,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.plusAppFill;
+  }) : _icon = FamilyIcons.plusAppFill;
 
   /// android `add_circle_outline`, ios `plus_circle`.
   ///
-  /// The icon `FiberIcons.plusCircle`.
+  /// The icon `FamilyIcons.plusCircle`.
   const Icon.plusCircle({
     super.key,
     this.size,
@@ -5984,11 +5984,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.plusCircle;
+  }) : _icon = FamilyIcons.plusCircle;
 
   /// android `add_circle`, ios `plus_circle_fill`.
   ///
-  /// The icon `FiberIcons.plusCircleFill`.
+  /// The icon `FamilyIcons.plusCircleFill`.
   const Icon.plusCircleFill({
     super.key,
     this.size,
@@ -5997,11 +5997,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.plusCircleFill;
+  }) : _icon = FamilyIcons.plusCircleFill;
 
   /// android `power`, ios `power`.
   ///
-  /// The icon `FiberIcons.power`.
+  /// The icon `FamilyIcons.power`.
   const Icon.power({
     super.key,
     this.size,
@@ -6010,11 +6010,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.power;
+  }) : _icon = FamilyIcons.power;
 
   /// android `print_outlined`, ios `printer`.
   ///
-  /// The icon `FiberIcons.printer`.
+  /// The icon `FamilyIcons.printer`.
   const Icon.printer({
     super.key,
     this.size,
@@ -6023,11 +6023,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.printer;
+  }) : _icon = FamilyIcons.printer;
 
   /// android `print`, ios `printer_fill`.
   ///
-  /// The icon `FiberIcons.printerFill`.
+  /// The icon `FamilyIcons.printerFill`.
   const Icon.printerFill({
     super.key,
     this.size,
@@ -6036,11 +6036,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.printerFill;
+  }) : _icon = FamilyIcons.printerFill;
 
   /// android `shopping_bag`, ios `purchased`.
   ///
-  /// The icon `FiberIcons.purchased`.
+  /// The icon `FamilyIcons.purchased`.
   const Icon.purchased({
     super.key,
     this.size,
@@ -6049,11 +6049,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.purchased;
+  }) : _icon = FamilyIcons.purchased;
 
   /// android `qr_code`, ios `qrcode`.
   ///
-  /// The icon `FiberIcons.qrcode`.
+  /// The icon `FamilyIcons.qrcode`.
   const Icon.qrcode({
     super.key,
     this.size,
@@ -6062,11 +6062,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.qrcode;
+  }) : _icon = FamilyIcons.qrcode;
 
   /// android `qr_code_scanner`, ios `qrcode_viewfinder`.
   ///
-  /// The icon `FiberIcons.qrcodeViewfinder`.
+  /// The icon `FamilyIcons.qrcodeViewfinder`.
   const Icon.qrcodeViewfinder({
     super.key,
     this.size,
@@ -6075,11 +6075,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.qrcodeViewfinder;
+  }) : _icon = FamilyIcons.qrcodeViewfinder;
 
   /// android `question_mark`, ios `question`.
   ///
-  /// The icon `FiberIcons.question`.
+  /// The icon `FamilyIcons.question`.
   const Icon.question({
     super.key,
     this.size,
@@ -6088,11 +6088,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.question;
+  }) : _icon = FamilyIcons.question;
 
   /// android `help_outline`, ios `question_circle`.
   ///
-  /// The icon `FiberIcons.questionCircle`.
+  /// The icon `FamilyIcons.questionCircle`.
   const Icon.questionCircle({
     super.key,
     this.size,
@@ -6101,11 +6101,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.questionCircle;
+  }) : _icon = FamilyIcons.questionCircle;
 
   /// android `help`, ios `question_circle_fill`.
   ///
-  /// The icon `FiberIcons.questionCircleFill`.
+  /// The icon `FamilyIcons.questionCircleFill`.
   const Icon.questionCircleFill({
     super.key,
     this.size,
@@ -6114,11 +6114,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.questionCircleFill;
+  }) : _icon = FamilyIcons.questionCircleFill;
 
   /// android `wb_sunny_outlined`, ios `rays`.
   ///
-  /// The icon `FiberIcons.rays`.
+  /// The icon `FamilyIcons.rays`.
   const Icon.rays({
     super.key,
     this.size,
@@ -6127,11 +6127,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rays;
+  }) : _icon = FamilyIcons.rays;
 
   /// android `voicemail`, ios `recordingtape`.
   ///
-  /// The icon `FiberIcons.recordingtape`.
+  /// The icon `FamilyIcons.recordingtape`.
   const Icon.recordingtape({
     super.key,
     this.size,
@@ -6140,11 +6140,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.recordingtape;
+  }) : _icon = FamilyIcons.recordingtape;
 
   /// android `crop_7_5`, ios `rectangle`.
   ///
-  /// The icon `FiberIcons.rectangle`.
+  /// The icon `FamilyIcons.rectangle`.
   const Icon.rectangle({
     super.key,
     this.size,
@@ -6153,11 +6153,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangle;
+  }) : _icon = FamilyIcons.rectangle;
 
   /// android `dashboard_outlined`, ios `rectangle_3_offgrid`.
   ///
-  /// The icon `FiberIcons.rectangle3Offgrid`.
+  /// The icon `FamilyIcons.rectangle3Offgrid`.
   const Icon.rectangle3Offgrid({
     super.key,
     this.size,
@@ -6166,11 +6166,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangle3Offgrid;
+  }) : _icon = FamilyIcons.rectangle3Offgrid;
 
   /// android `open_in_full`, ios `rectangle_arrow_up_right_arrow_down_left`.
   ///
-  /// The icon `FiberIcons.rectangleArrowUpRightArrowDownLeft`.
+  /// The icon `FamilyIcons.rectangleArrowUpRightArrowDownLeft`.
   const Icon.rectangleArrowUpRightArrowDownLeft({
     super.key,
     this.size,
@@ -6179,11 +6179,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleArrowUpRightArrowDownLeft;
+  }) : _icon = FamilyIcons.rectangleArrowUpRightArrowDownLeft;
 
   /// android `vertical_align_center`, ios `rectangle_compress_vertical`.
   ///
-  /// The icon `FiberIcons.rectangleCompressVertical`.
+  /// The icon `FamilyIcons.rectangleCompressVertical`.
   const Icon.rectangleCompressVertical({
     super.key,
     this.size,
@@ -6192,11 +6192,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleCompressVertical;
+  }) : _icon = FamilyIcons.rectangleCompressVertical;
 
   /// android `dock`, ios `rectangle_dock`.
   ///
-  /// The icon `FiberIcons.rectangleDock`.
+  /// The icon `FamilyIcons.rectangleDock`.
   const Icon.rectangleDock({
     super.key,
     this.size,
@@ -6205,11 +6205,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleDock;
+  }) : _icon = FamilyIcons.rectangleDock;
 
   /// android `vertical_distribute`, ios `rectangle_expand_vertical`.
   ///
-  /// The icon `FiberIcons.rectangleExpandVertical`.
+  /// The icon `FamilyIcons.rectangleExpandVertical`.
   const Icon.rectangleExpandVertical({
     super.key,
     this.size,
@@ -6218,11 +6218,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleExpandVertical;
+  }) : _icon = FamilyIcons.rectangleExpandVertical;
 
   /// android `view_agenda_outlined`, ios `rectangle_grid_1x2`.
   ///
-  /// The icon `FiberIcons.rectangleGrid1x2`.
+  /// The icon `FamilyIcons.rectangleGrid1x2`.
   const Icon.rectangleGrid1x2({
     super.key,
     this.size,
@@ -6231,11 +6231,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleGrid1x2;
+  }) : _icon = FamilyIcons.rectangleGrid1x2;
 
   /// android `view_agenda`, ios `rectangle_grid_1x2_fill`.
   ///
-  /// The icon `FiberIcons.rectangleGrid1x2Fill`.
+  /// The icon `FamilyIcons.rectangleGrid1x2Fill`.
   const Icon.rectangleGrid1x2Fill({
     super.key,
     this.size,
@@ -6244,11 +6244,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleGrid1x2Fill;
+  }) : _icon = FamilyIcons.rectangleGrid1x2Fill;
 
   /// android `grid_view_outlined`, ios `rectangle_grid_2x2`.
   ///
-  /// The icon `FiberIcons.rectangleGrid2x2`.
+  /// The icon `FamilyIcons.rectangleGrid2x2`.
   const Icon.rectangleGrid2x2({
     super.key,
     this.size,
@@ -6257,11 +6257,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleGrid2x2;
+  }) : _icon = FamilyIcons.rectangleGrid2x2;
 
   /// android `grid_view`, ios `rectangle_grid_2x2_fill`.
   ///
-  /// The icon `FiberIcons.rectangleGrid2x2Fill`.
+  /// The icon `FamilyIcons.rectangleGrid2x2Fill`.
   const Icon.rectangleGrid2x2Fill({
     super.key,
     this.size,
@@ -6270,11 +6270,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleGrid2x2Fill;
+  }) : _icon = FamilyIcons.rectangleGrid2x2Fill;
 
   /// android `view_module_outlined`, ios `rectangle_grid_3x2`.
   ///
-  /// The icon `FiberIcons.rectangleGrid3x2`.
+  /// The icon `FamilyIcons.rectangleGrid3x2`.
   const Icon.rectangleGrid3x2({
     super.key,
     this.size,
@@ -6283,11 +6283,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleGrid3x2;
+  }) : _icon = FamilyIcons.rectangleGrid3x2;
 
   /// android `view_module`, ios `rectangle_grid_3x2_fill`.
   ///
-  /// The icon `FiberIcons.rectangleGrid3x2Fill`.
+  /// The icon `FamilyIcons.rectangleGrid3x2Fill`.
   const Icon.rectangleGrid3x2Fill({
     super.key,
     this.size,
@@ -6296,11 +6296,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleGrid3x2Fill;
+  }) : _icon = FamilyIcons.rectangleGrid3x2Fill;
 
   /// android `view_column_outlined`, ios `rectangle_split_3x1`.
   ///
-  /// The icon `FiberIcons.rectangleSplit3x1`.
+  /// The icon `FamilyIcons.rectangleSplit3x1`.
   const Icon.rectangleSplit3x1({
     super.key,
     this.size,
@@ -6309,11 +6309,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleSplit3x1;
+  }) : _icon = FamilyIcons.rectangleSplit3x1;
 
   /// android `view_column`, ios `rectangle_split_3x1_fill`.
   ///
-  /// The icon `FiberIcons.rectangleSplit3x1Fill`.
+  /// The icon `FamilyIcons.rectangleSplit3x1Fill`.
   const Icon.rectangleSplit3x1Fill({
     super.key,
     this.size,
@@ -6322,11 +6322,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleSplit3x1Fill;
+  }) : _icon = FamilyIcons.rectangleSplit3x1Fill;
 
   /// android `grid_on_outlined`, ios `rectangle_split_3x3`.
   ///
-  /// The icon `FiberIcons.rectangleSplit3x3`.
+  /// The icon `FamilyIcons.rectangleSplit3x3`.
   const Icon.rectangleSplit3x3({
     super.key,
     this.size,
@@ -6335,11 +6335,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleSplit3x3;
+  }) : _icon = FamilyIcons.rectangleSplit3x3;
 
   /// android `grid_on`, ios `rectangle_split_3x3_fill`.
   ///
-  /// The icon `FiberIcons.rectangleSplit3x3Fill`.
+  /// The icon `FamilyIcons.rectangleSplit3x3Fill`.
   const Icon.rectangleSplit3x3Fill({
     super.key,
     this.size,
@@ -6348,11 +6348,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleSplit3x3Fill;
+  }) : _icon = FamilyIcons.rectangleSplit3x3Fill;
 
   /// android `web_stories_outlined`, ios `rectangle_stack`.
   ///
-  /// The icon `FiberIcons.rectangleStack`.
+  /// The icon `FamilyIcons.rectangleStack`.
   const Icon.rectangleStack({
     super.key,
     this.size,
@@ -6361,11 +6361,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleStack;
+  }) : _icon = FamilyIcons.rectangleStack;
 
   /// android `web_stories`, ios `rectangle_stack_fill`.
   ///
-  /// The icon `FiberIcons.rectangleStackFill`.
+  /// The icon `FamilyIcons.rectangleStackFill`.
   const Icon.rectangleStackFill({
     super.key,
     this.size,
@@ -6374,11 +6374,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rectangleStackFill;
+  }) : _icon = FamilyIcons.rectangleStackFill;
 
   /// android `repeat`, ios `repeat`.
   ///
-  /// The icon `FiberIcons.repeat`.
+  /// The icon `FamilyIcons.repeat`.
   const Icon.repeat({
     super.key,
     this.size,
@@ -6387,11 +6387,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.repeat;
+  }) : _icon = FamilyIcons.repeat;
 
   /// android `repeat_one`, ios `repeat_1`.
   ///
-  /// The icon `FiberIcons.repeat1`.
+  /// The icon `FamilyIcons.repeat1`.
   const Icon.repeat1({
     super.key,
     this.size,
@@ -6400,11 +6400,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.repeat1;
+  }) : _icon = FamilyIcons.repeat1;
 
   /// android `open_in_full`, ios `resize`.
   ///
-  /// The icon `FiberIcons.resize`.
+  /// The icon `FamilyIcons.resize`.
   const Icon.resize({
     super.key,
     this.size,
@@ -6413,11 +6413,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.resize;
+  }) : _icon = FamilyIcons.resize;
 
   /// android `swap_horiz`, ios `resize_h`.
   ///
-  /// The icon `FiberIcons.resizeH`.
+  /// The icon `FamilyIcons.resizeH`.
   const Icon.resizeH({
     super.key,
     this.size,
@@ -6426,11 +6426,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.resizeH;
+  }) : _icon = FamilyIcons.resizeH;
 
   /// android `height`, ios `resize_v`.
   ///
-  /// The icon `FiberIcons.resizeV`.
+  /// The icon `FamilyIcons.resizeV`.
   const Icon.resizeV({
     super.key,
     this.size,
@@ -6439,11 +6439,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.resizeV;
+  }) : _icon = FamilyIcons.resizeV;
 
   /// android `keyboard_return`, ios `return_icon`.
   ///
-  /// The icon `FiberIcons.returnIcon`.
+  /// The icon `FamilyIcons.returnIcon`.
   const Icon.returnIcon({
     super.key,
     this.size,
@@ -6452,11 +6452,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.returnIcon;
+  }) : _icon = FamilyIcons.returnIcon;
 
   /// android `rocket_launch_outlined`, ios `rocket`.
   ///
-  /// The icon `FiberIcons.rocket`.
+  /// The icon `FamilyIcons.rocket`.
   const Icon.rocket({
     super.key,
     this.size,
@@ -6465,11 +6465,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rocket;
+  }) : _icon = FamilyIcons.rocket;
 
   /// android `rocket_launch`, ios `rocket_fill`.
   ///
-  /// The icon `FiberIcons.rocketFill`.
+  /// The icon `FamilyIcons.rocketFill`.
   const Icon.rocketFill({
     super.key,
     this.size,
@@ -6478,11 +6478,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rocketFill;
+  }) : _icon = FamilyIcons.rocketFill;
 
   /// android `rotate_left_outlined`, ios `rotate_left`.
   ///
-  /// The icon `FiberIcons.rotateLeft`.
+  /// The icon `FamilyIcons.rotateLeft`.
   const Icon.rotateLeft({
     super.key,
     this.size,
@@ -6491,11 +6491,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rotateLeft;
+  }) : _icon = FamilyIcons.rotateLeft;
 
   /// android `rotate_left`, ios `rotate_left_fill`.
   ///
-  /// The icon `FiberIcons.rotateLeftFill`.
+  /// The icon `FamilyIcons.rotateLeftFill`.
   const Icon.rotateLeftFill({
     super.key,
     this.size,
@@ -6504,11 +6504,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rotateLeftFill;
+  }) : _icon = FamilyIcons.rotateLeftFill;
 
   /// android `rotate_right_outlined`, ios `rotate_right`.
   ///
-  /// The icon `FiberIcons.rotateRight`.
+  /// The icon `FamilyIcons.rotateRight`.
   const Icon.rotateRight({
     super.key,
     this.size,
@@ -6517,11 +6517,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rotateRight;
+  }) : _icon = FamilyIcons.rotateRight;
 
   /// android `rotate_right`, ios `rotate_right_fill`.
   ///
-  /// The icon `FiberIcons.rotateRightFill`.
+  /// The icon `FamilyIcons.rotateRightFill`.
   const Icon.rotateRightFill({
     super.key,
     this.size,
@@ -6530,11 +6530,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.rotateRightFill;
+  }) : _icon = FamilyIcons.rotateRightFill;
 
   /// android `content_cut`, ios `scissors`.
   ///
-  /// The icon `FiberIcons.scissors`.
+  /// The icon `FamilyIcons.scissors`.
   const Icon.scissors({
     super.key,
     this.size,
@@ -6543,11 +6543,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.scissors;
+  }) : _icon = FamilyIcons.scissors;
 
   /// android `cut_outlined`, ios `scissors_alt`.
   ///
-  /// The icon `FiberIcons.scissorsAlt`.
+  /// The icon `FamilyIcons.scissorsAlt`.
   const Icon.scissorsAlt({
     super.key,
     this.size,
@@ -6556,11 +6556,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.scissorsAlt;
+  }) : _icon = FamilyIcons.scissorsAlt;
 
   /// android `filter_center_focus`, ios `scope`.
   ///
-  /// The icon `FiberIcons.scope`.
+  /// The icon `FamilyIcons.scope`.
   const Icon.scope({
     super.key,
     this.size,
@@ -6569,11 +6569,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.scope;
+  }) : _icon = FamilyIcons.scope;
 
   /// android `gesture`, ios `scribble`.
   ///
-  /// The icon `FiberIcons.scribble`.
+  /// The icon `FamilyIcons.scribble`.
   const Icon.scribble({
     super.key,
     this.size,
@@ -6582,11 +6582,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.scribble;
+  }) : _icon = FamilyIcons.scribble;
 
   /// android `search`, ios `search`.
   ///
-  /// The icon `FiberIcons.search`.
+  /// The icon `FamilyIcons.search`.
   const Icon.search({
     super.key,
     this.size,
@@ -6595,11 +6595,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.search;
+  }) : _icon = FamilyIcons.search;
 
   /// android `settings_outlined`, ios `settings`.
   ///
-  /// The icon `FiberIcons.settings`.
+  /// The icon `FamilyIcons.settings`.
   const Icon.settings({
     super.key,
     this.size,
@@ -6608,11 +6608,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.settings;
+  }) : _icon = FamilyIcons.settings;
 
   /// android `settings`, ios `settings_solid`.
   ///
-  /// The icon `FiberIcons.settingsSolid`.
+  /// The icon `FamilyIcons.settingsSolid`.
   const Icon.settingsSolid({
     super.key,
     this.size,
@@ -6621,11 +6621,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.settingsSolid;
+  }) : _icon = FamilyIcons.settingsSolid;
 
   /// android `shield_outlined`, ios `shield`.
   ///
-  /// The icon `FiberIcons.shield`.
+  /// The icon `FamilyIcons.shield`.
   const Icon.shield({
     super.key,
     this.size,
@@ -6634,11 +6634,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.shield;
+  }) : _icon = FamilyIcons.shield;
 
   /// android `shield`, ios `shield_fill`.
   ///
-  /// The icon `FiberIcons.shieldFill`.
+  /// The icon `FamilyIcons.shieldFill`.
   const Icon.shieldFill({
     super.key,
     this.size,
@@ -6647,11 +6647,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.shieldFill;
+  }) : _icon = FamilyIcons.shieldFill;
 
   /// android `arrow_upward`, ios `shift`.
   ///
-  /// The icon `FiberIcons.shift`.
+  /// The icon `FamilyIcons.shift`.
   const Icon.shift({
     super.key,
     this.size,
@@ -6660,11 +6660,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.shift;
+  }) : _icon = FamilyIcons.shift;
 
   /// android `arrow_upward`, ios `shift_fill`.
   ///
-  /// The icon `FiberIcons.shiftFill`.
+  /// The icon `FamilyIcons.shiftFill`.
   const Icon.shiftFill({
     super.key,
     this.size,
@@ -6673,11 +6673,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.shiftFill;
+  }) : _icon = FamilyIcons.shiftFill;
 
   /// android `shuffle`, ios `shuffle_medium`.
   ///
-  /// The icon `FiberIcons.shuffleMedium`.
+  /// The icon `FamilyIcons.shuffleMedium`.
   const Icon.shuffleMedium({
     super.key,
     this.size,
@@ -6686,11 +6686,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.shuffleMedium;
+  }) : _icon = FamilyIcons.shuffleMedium;
 
   /// android `view_sidebar_outlined`, ios `sidebar_left`.
   ///
-  /// The icon `FiberIcons.sidebarLeft`.
+  /// The icon `FamilyIcons.sidebarLeft`.
   const Icon.sidebarLeft({
     super.key,
     this.size,
@@ -6699,11 +6699,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sidebarLeft;
+  }) : _icon = FamilyIcons.sidebarLeft;
 
   /// android `view_sidebar`, ios `sidebar_right`.
   ///
-  /// The icon `FiberIcons.sidebarRight`.
+  /// The icon `FamilyIcons.sidebarRight`.
   const Icon.sidebarRight({
     super.key,
     this.size,
@@ -6712,11 +6712,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sidebarRight;
+  }) : _icon = FamilyIcons.sidebarRight;
 
   /// android `gesture`, ios `signature`.
   ///
-  /// The icon `FiberIcons.signature`.
+  /// The icon `FamilyIcons.signature`.
   const Icon.signature({
     super.key,
     this.size,
@@ -6725,11 +6725,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.signature;
+  }) : _icon = FamilyIcons.signature;
 
   /// android `transform`, ios `skew`.
   ///
-  /// The icon `FiberIcons.skew`.
+  /// The icon `FamilyIcons.skew`.
   const Icon.skew({
     super.key,
     this.size,
@@ -6738,11 +6738,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.skew;
+  }) : _icon = FamilyIcons.skew;
 
   /// android `tune`, ios `slider_horizontal_3`.
   ///
-  /// The icon `FiberIcons.sliderHorizontal3`.
+  /// The icon `FamilyIcons.sliderHorizontal3`.
   const Icon.sliderHorizontal3({
     super.key,
     this.size,
@@ -6751,11 +6751,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sliderHorizontal3;
+  }) : _icon = FamilyIcons.sliderHorizontal3;
 
   /// android `slow_motion_video`, ios `slowmo`.
   ///
-  /// The icon `FiberIcons.slowmo`.
+  /// The icon `FamilyIcons.slowmo`.
   const Icon.slowmo({
     super.key,
     this.size,
@@ -6764,11 +6764,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.slowmo;
+  }) : _icon = FamilyIcons.slowmo;
 
   /// android `adjust_outlined`, ios `smallcircle_circle`.
   ///
-  /// The icon `FiberIcons.smallcircleCircle`.
+  /// The icon `FamilyIcons.smallcircleCircle`.
   const Icon.smallcircleCircle({
     super.key,
     this.size,
@@ -6777,11 +6777,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.smallcircleCircle;
+  }) : _icon = FamilyIcons.smallcircleCircle;
 
   /// android `adjust`, ios `smallcircle_circle_fill`.
   ///
-  /// The icon `FiberIcons.smallcircleCircleFill`.
+  /// The icon `FamilyIcons.smallcircleCircleFill`.
   const Icon.smallcircleCircleFill({
     super.key,
     this.size,
@@ -6790,11 +6790,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.smallcircleCircleFill;
+  }) : _icon = FamilyIcons.smallcircleCircleFill;
 
   /// android `sentiment_satisfied_outlined`, ios `smiley`.
   ///
-  /// The icon `FiberIcons.smiley`.
+  /// The icon `FamilyIcons.smiley`.
   const Icon.smiley({
     super.key,
     this.size,
@@ -6803,11 +6803,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.smiley;
+  }) : _icon = FamilyIcons.smiley;
 
   /// android `sentiment_satisfied`, ios `smiley_fill`.
   ///
-  /// The icon `FiberIcons.smileyFill`.
+  /// The icon `FamilyIcons.smileyFill`.
   const Icon.smileyFill({
     super.key,
     this.size,
@@ -6816,11 +6816,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.smileyFill;
+  }) : _icon = FamilyIcons.smileyFill;
 
   /// android `cloud_outlined`, ios `smoke`.
   ///
-  /// The icon `FiberIcons.smoke`.
+  /// The icon `FamilyIcons.smoke`.
   const Icon.smoke({
     super.key,
     this.size,
@@ -6829,11 +6829,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.smoke;
+  }) : _icon = FamilyIcons.smoke;
 
   /// android `cloud`, ios `smoke_fill`.
   ///
-  /// The icon `FiberIcons.smokeFill`.
+  /// The icon `FamilyIcons.smokeFill`.
   const Icon.smokeFill({
     super.key,
     this.size,
@@ -6842,11 +6842,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.smokeFill;
+  }) : _icon = FamilyIcons.smokeFill;
 
   /// android `ac_unit_outlined`, ios `snow`.
   ///
-  /// The icon `FiberIcons.snow`.
+  /// The icon `FamilyIcons.snow`.
   const Icon.snow({
     super.key,
     this.size,
@@ -6855,11 +6855,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.snow;
+  }) : _icon = FamilyIcons.snow;
 
   /// android `move_down`, ios `sort_down`.
   ///
-  /// The icon `FiberIcons.sortDown`.
+  /// The icon `FamilyIcons.sortDown`.
   const Icon.sortDown({
     super.key,
     this.size,
@@ -6868,11 +6868,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sortDown;
+  }) : _icon = FamilyIcons.sortDown;
 
   /// android `move_up`, ios `sort_up`.
   ///
-  /// The icon `FiberIcons.sortUp`.
+  /// The icon `FamilyIcons.sortUp`.
   const Icon.sortUp({
     super.key,
     this.size,
@@ -6881,11 +6881,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sortUp;
+  }) : _icon = FamilyIcons.sortUp;
 
   /// android `auto_awesome_outlined`, ios `sparkles`.
   ///
-  /// The icon `FiberIcons.sparkles`.
+  /// The icon `FamilyIcons.sparkles`.
   const Icon.sparkles({
     super.key,
     this.size,
@@ -6894,11 +6894,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sparkles;
+  }) : _icon = FamilyIcons.sparkles;
 
   /// android `volume_mute_outlined`, ios `speaker`.
   ///
-  /// The icon `FiberIcons.speaker`.
+  /// The icon `FamilyIcons.speaker`.
   const Icon.speaker({
     super.key,
     this.size,
@@ -6907,11 +6907,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speaker;
+  }) : _icon = FamilyIcons.speaker;
 
   /// android `volume_down_outlined`, ios `speaker_1`.
   ///
-  /// The icon `FiberIcons.speaker1`.
+  /// The icon `FamilyIcons.speaker1`.
   const Icon.speaker1({
     super.key,
     this.size,
@@ -6920,11 +6920,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speaker1;
+  }) : _icon = FamilyIcons.speaker1;
 
   /// android `volume_down`, ios `speaker_1_fill`.
   ///
-  /// The icon `FiberIcons.speaker1Fill`.
+  /// The icon `FamilyIcons.speaker1Fill`.
   const Icon.speaker1Fill({
     super.key,
     this.size,
@@ -6933,11 +6933,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speaker1Fill;
+  }) : _icon = FamilyIcons.speaker1Fill;
 
   /// android `volume_up_outlined`, ios `speaker_2`.
   ///
-  /// The icon `FiberIcons.speaker2`.
+  /// The icon `FamilyIcons.speaker2`.
   const Icon.speaker2({
     super.key,
     this.size,
@@ -6946,11 +6946,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speaker2;
+  }) : _icon = FamilyIcons.speaker2;
 
   /// android `volume_up`, ios `speaker_2_fill`.
   ///
-  /// The icon `FiberIcons.speaker2Fill`.
+  /// The icon `FamilyIcons.speaker2Fill`.
   const Icon.speaker2Fill({
     super.key,
     this.size,
@@ -6959,11 +6959,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speaker2Fill;
+  }) : _icon = FamilyIcons.speaker2Fill;
 
   /// android `volume_up_outlined`, ios `speaker_3`.
   ///
-  /// The icon `FiberIcons.speaker3`.
+  /// The icon `FamilyIcons.speaker3`.
   const Icon.speaker3({
     super.key,
     this.size,
@@ -6972,11 +6972,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speaker3;
+  }) : _icon = FamilyIcons.speaker3;
 
   /// android `volume_up`, ios `speaker_3_fill`.
   ///
-  /// The icon `FiberIcons.speaker3Fill`.
+  /// The icon `FamilyIcons.speaker3Fill`.
   const Icon.speaker3Fill({
     super.key,
     this.size,
@@ -6985,11 +6985,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speaker3Fill;
+  }) : _icon = FamilyIcons.speaker3Fill;
 
   /// android `volume_mute`, ios `speaker_fill`.
   ///
-  /// The icon `FiberIcons.speakerFill`.
+  /// The icon `FamilyIcons.speakerFill`.
   const Icon.speakerFill({
     super.key,
     this.size,
@@ -6998,11 +6998,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speakerFill;
+  }) : _icon = FamilyIcons.speakerFill;
 
   /// android `volume_off_outlined`, ios `speaker_slash`.
   ///
-  /// The icon `FiberIcons.speakerSlash`.
+  /// The icon `FamilyIcons.speakerSlash`.
   const Icon.speakerSlash({
     super.key,
     this.size,
@@ -7011,11 +7011,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speakerSlash;
+  }) : _icon = FamilyIcons.speakerSlash;
 
   /// android `volume_off`, ios `speaker_slash_fill`.
   ///
-  /// The icon `FiberIcons.speakerSlashFill`.
+  /// The icon `FamilyIcons.speakerSlashFill`.
   const Icon.speakerSlashFill({
     super.key,
     this.size,
@@ -7024,11 +7024,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speakerSlashFill;
+  }) : _icon = FamilyIcons.speakerSlashFill;
 
   /// android `volume_off`, ios `speaker_slash_fill_rtl`.
   ///
-  /// The icon `FiberIcons.speakerSlashFillRtl`.
+  /// The icon `FamilyIcons.speakerSlashFillRtl`.
   const Icon.speakerSlashFillRtl({
     super.key,
     this.size,
@@ -7037,11 +7037,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speakerSlashFillRtl;
+  }) : _icon = FamilyIcons.speakerSlashFillRtl;
 
   /// android `volume_off_outlined`, ios `speaker_slash_rtl`.
   ///
-  /// The icon `FiberIcons.speakerSlashRtl`.
+  /// The icon `FamilyIcons.speakerSlashRtl`.
   const Icon.speakerSlashRtl({
     super.key,
     this.size,
@@ -7050,11 +7050,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speakerSlashRtl;
+  }) : _icon = FamilyIcons.speakerSlashRtl;
 
   /// android `speed`, ios `speedometer`.
   ///
-  /// The icon `FiberIcons.speedometer`.
+  /// The icon `FamilyIcons.speedometer`.
   const Icon.speedometer({
     super.key,
     this.size,
@@ -7063,11 +7063,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.speedometer;
+  }) : _icon = FamilyIcons.speedometer;
 
   /// android `stadium_outlined`, ios `sportscourt`.
   ///
-  /// The icon `FiberIcons.sportscourt`.
+  /// The icon `FamilyIcons.sportscourt`.
   const Icon.sportscourt({
     super.key,
     this.size,
@@ -7076,11 +7076,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sportscourt;
+  }) : _icon = FamilyIcons.sportscourt;
 
   /// android `stadium`, ios `sportscourt_fill`.
   ///
-  /// The icon `FiberIcons.sportscourtFill`.
+  /// The icon `FamilyIcons.sportscourtFill`.
   const Icon.sportscourtFill({
     super.key,
     this.size,
@@ -7089,11 +7089,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sportscourtFill;
+  }) : _icon = FamilyIcons.sportscourtFill;
 
   /// android `crop_square_outlined`, ios `square`.
   ///
-  /// The icon `FiberIcons.square`.
+  /// The icon `FamilyIcons.square`.
   const Icon.square({
     super.key,
     this.size,
@@ -7102,11 +7102,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.square;
+  }) : _icon = FamilyIcons.square;
 
   /// android `save_alt_outlined`, ios `square_arrow_down`.
   ///
-  /// The icon `FiberIcons.squareArrowDown`.
+  /// The icon `FamilyIcons.squareArrowDown`.
   const Icon.squareArrowDown({
     super.key,
     this.size,
@@ -7115,11 +7115,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareArrowDown;
+  }) : _icon = FamilyIcons.squareArrowDown;
 
   /// android `save_alt`, ios `square_arrow_down_fill`.
   ///
-  /// The icon `FiberIcons.squareArrowDownFill`.
+  /// The icon `FamilyIcons.squareArrowDownFill`.
   const Icon.squareArrowDownFill({
     super.key,
     this.size,
@@ -7128,11 +7128,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareArrowDownFill;
+  }) : _icon = FamilyIcons.squareArrowDownFill;
 
   /// android `share_outlined`, ios `square_arrow_up`.
   ///
-  /// The icon `FiberIcons.squareArrowUp`.
+  /// The icon `FamilyIcons.squareArrowUp`.
   const Icon.squareArrowUp({
     super.key,
     this.size,
@@ -7141,11 +7141,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareArrowUp;
+  }) : _icon = FamilyIcons.squareArrowUp;
 
   /// android `share`, ios `square_arrow_up_fill`.
   ///
-  /// The icon `FiberIcons.squareArrowUpFill`.
+  /// The icon `FamilyIcons.squareArrowUpFill`.
   const Icon.squareArrowUpFill({
     super.key,
     this.size,
@@ -7154,11 +7154,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareArrowUpFill;
+  }) : _icon = FamilyIcons.squareArrowUpFill;
 
   /// android `crop_square`, ios `square_fill`.
   ///
-  /// The icon `FiberIcons.squareFill`.
+  /// The icon `FamilyIcons.squareFill`.
   const Icon.squareFill({
     super.key,
     this.size,
@@ -7167,11 +7167,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareFill;
+  }) : _icon = FamilyIcons.squareFill;
 
   /// android `grid_view_outlined`, ios `square_grid_2x2`.
   ///
-  /// The icon `FiberIcons.squareGrid2x2`.
+  /// The icon `FamilyIcons.squareGrid2x2`.
   const Icon.squareGrid2x2({
     super.key,
     this.size,
@@ -7180,11 +7180,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareGrid2x2;
+  }) : _icon = FamilyIcons.squareGrid2x2;
 
   /// android `grid_view`, ios `square_grid_2x2_fill`.
   ///
-  /// The icon `FiberIcons.squareGrid2x2Fill`.
+  /// The icon `FamilyIcons.squareGrid2x2Fill`.
   const Icon.squareGrid2x2Fill({
     super.key,
     this.size,
@@ -7193,11 +7193,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareGrid2x2Fill;
+  }) : _icon = FamilyIcons.squareGrid2x2Fill;
 
   /// android `view_module_outlined`, ios `square_grid_3x2`.
   ///
-  /// The icon `FiberIcons.squareGrid3x2`.
+  /// The icon `FamilyIcons.squareGrid3x2`.
   const Icon.squareGrid3x2({
     super.key,
     this.size,
@@ -7206,11 +7206,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareGrid3x2;
+  }) : _icon = FamilyIcons.squareGrid3x2;
 
   /// android `view_module`, ios `square_grid_3x2_fill`.
   ///
-  /// The icon `FiberIcons.squareGrid3x2Fill`.
+  /// The icon `FamilyIcons.squareGrid3x2Fill`.
   const Icon.squareGrid3x2Fill({
     super.key,
     this.size,
@@ -7219,11 +7219,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareGrid3x2Fill;
+  }) : _icon = FamilyIcons.squareGrid3x2Fill;
 
   /// android `create_outlined`, ios `square_pencil`.
   ///
-  /// The icon `FiberIcons.squarePencil`.
+  /// The icon `FamilyIcons.squarePencil`.
   const Icon.squarePencil({
     super.key,
     this.size,
@@ -7232,11 +7232,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squarePencil;
+  }) : _icon = FamilyIcons.squarePencil;
 
   /// android `create`, ios `square_pencil_fill`.
   ///
-  /// The icon `FiberIcons.squarePencilFill`.
+  /// The icon `FamilyIcons.squarePencilFill`.
   const Icon.squarePencilFill({
     super.key,
     this.size,
@@ -7245,11 +7245,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squarePencilFill;
+  }) : _icon = FamilyIcons.squarePencilFill;
 
   /// android `view_agenda_outlined`, ios `square_split_1x2`.
   ///
-  /// The icon `FiberIcons.squareSplit1x2`.
+  /// The icon `FamilyIcons.squareSplit1x2`.
   const Icon.squareSplit1x2({
     super.key,
     this.size,
@@ -7258,11 +7258,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareSplit1x2;
+  }) : _icon = FamilyIcons.squareSplit1x2;
 
   /// android `view_agenda`, ios `square_split_1x2_fill`.
   ///
-  /// The icon `FiberIcons.squareSplit1x2Fill`.
+  /// The icon `FamilyIcons.squareSplit1x2Fill`.
   const Icon.squareSplit1x2Fill({
     super.key,
     this.size,
@@ -7271,11 +7271,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareSplit1x2Fill;
+  }) : _icon = FamilyIcons.squareSplit1x2Fill;
 
   /// android `window_outlined`, ios `square_split_2x2`.
   ///
-  /// The icon `FiberIcons.squareSplit2x2`.
+  /// The icon `FamilyIcons.squareSplit2x2`.
   const Icon.squareSplit2x2({
     super.key,
     this.size,
@@ -7284,11 +7284,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareSplit2x2;
+  }) : _icon = FamilyIcons.squareSplit2x2;
 
   /// android `window`, ios `square_split_2x2_fill`.
   ///
-  /// The icon `FiberIcons.squareSplit2x2Fill`.
+  /// The icon `FamilyIcons.squareSplit2x2Fill`.
   const Icon.squareSplit2x2Fill({
     super.key,
     this.size,
@@ -7297,11 +7297,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.squareSplit2x2Fill;
+  }) : _icon = FamilyIcons.squareSplit2x2Fill;
 
   /// android `star_outline`, ios `star`.
   ///
-  /// The icon `FiberIcons.star`.
+  /// The icon `FamilyIcons.star`.
   const Icon.star({
     super.key,
     this.size,
@@ -7310,11 +7310,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.star;
+  }) : _icon = FamilyIcons.star;
 
   /// android `star`, ios `star_fill`.
   ///
-  /// The icon `FiberIcons.starFill`.
+  /// The icon `FamilyIcons.starFill`.
   const Icon.starFill({
     super.key,
     this.size,
@@ -7323,11 +7323,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.starFill;
+  }) : _icon = FamilyIcons.starFill;
 
   /// android `star_half`, ios `star_lefthalf_fill`.
   ///
-  /// The icon `FiberIcons.starLefthalfFill`.
+  /// The icon `FamilyIcons.starLefthalfFill`.
   const Icon.starLefthalfFill({
     super.key,
     this.size,
@@ -7336,11 +7336,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.starLefthalfFill;
+  }) : _icon = FamilyIcons.starLefthalfFill;
 
   /// android `stop_outlined`, ios `stop`.
   ///
-  /// The icon `FiberIcons.stop`.
+  /// The icon `FamilyIcons.stop`.
   const Icon.stop({
     super.key,
     this.size,
@@ -7349,11 +7349,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.stop;
+  }) : _icon = FamilyIcons.stop;
 
   /// android `stop_circle_outlined`, ios `stop_circle`.
   ///
-  /// The icon `FiberIcons.stopCircle`.
+  /// The icon `FamilyIcons.stopCircle`.
   const Icon.stopCircle({
     super.key,
     this.size,
@@ -7362,11 +7362,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.stopCircle;
+  }) : _icon = FamilyIcons.stopCircle;
 
   /// android `stop_circle`, ios `stop_circle_fill`.
   ///
-  /// The icon `FiberIcons.stopCircleFill`.
+  /// The icon `FamilyIcons.stopCircleFill`.
   const Icon.stopCircleFill({
     super.key,
     this.size,
@@ -7375,11 +7375,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.stopCircleFill;
+  }) : _icon = FamilyIcons.stopCircleFill;
 
   /// android `stop`, ios `stop_fill`.
   ///
-  /// The icon `FiberIcons.stopFill`.
+  /// The icon `FamilyIcons.stopFill`.
   const Icon.stopFill({
     super.key,
     this.size,
@@ -7388,11 +7388,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.stopFill;
+  }) : _icon = FamilyIcons.stopFill;
 
   /// android `timer_outlined`, ios `stopwatch`.
   ///
-  /// The icon `FiberIcons.stopwatch`.
+  /// The icon `FamilyIcons.stopwatch`.
   const Icon.stopwatch({
     super.key,
     this.size,
@@ -7401,11 +7401,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.stopwatch;
+  }) : _icon = FamilyIcons.stopwatch;
 
   /// android `timer`, ios `stopwatch_fill`.
   ///
-  /// The icon `FiberIcons.stopwatchFill`.
+  /// The icon `FamilyIcons.stopwatchFill`.
   const Icon.stopwatchFill({
     super.key,
     this.size,
@@ -7414,11 +7414,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.stopwatchFill;
+  }) : _icon = FamilyIcons.stopwatchFill;
 
   /// android `light_mode_outlined`, ios `sun_max`.
   ///
-  /// The icon `FiberIcons.sunMax`.
+  /// The icon `FamilyIcons.sunMax`.
   const Icon.sunMax({
     super.key,
     this.size,
@@ -7427,11 +7427,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sunMax;
+  }) : _icon = FamilyIcons.sunMax;
 
   /// android `light_mode`, ios `sun_max_fill`.
   ///
-  /// The icon `FiberIcons.sunMaxFill`.
+  /// The icon `FamilyIcons.sunMaxFill`.
   const Icon.sunMaxFill({
     super.key,
     this.size,
@@ -7440,11 +7440,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sunMaxFill;
+  }) : _icon = FamilyIcons.sunMaxFill;
 
   /// android `brightness_low_outlined`, ios `sun_min`.
   ///
-  /// The icon `FiberIcons.sunMin`.
+  /// The icon `FamilyIcons.sunMin`.
   const Icon.sunMin({
     super.key,
     this.size,
@@ -7453,11 +7453,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sunMin;
+  }) : _icon = FamilyIcons.sunMin;
 
   /// android `brightness_low`, ios `sun_min_fill`.
   ///
-  /// The icon `FiberIcons.sunMinFill`.
+  /// The icon `FamilyIcons.sunMinFill`.
   const Icon.sunMinFill({
     super.key,
     this.size,
@@ -7466,11 +7466,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.sunMinFill;
+  }) : _icon = FamilyIcons.sunMinFill;
 
   /// android `view_week_outlined`, ios `table`.
   ///
-  /// The icon `FiberIcons.table`.
+  /// The icon `FamilyIcons.table`.
   const Icon.table({
     super.key,
     this.size,
@@ -7479,11 +7479,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.table;
+  }) : _icon = FamilyIcons.table;
 
   /// android `view_week`, ios `table_fill`.
   ///
-  /// The icon `FiberIcons.tableFill`.
+  /// The icon `FamilyIcons.tableFill`.
   const Icon.tableFill({
     super.key,
     this.size,
@@ -7492,11 +7492,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tableFill;
+  }) : _icon = FamilyIcons.tableFill;
 
   /// android `label_outline`, ios `tag`.
   ///
-  /// The icon `FiberIcons.tag`.
+  /// The icon `FamilyIcons.tag`.
   const Icon.tag({
     super.key,
     this.size,
@@ -7505,11 +7505,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tag;
+  }) : _icon = FamilyIcons.tag;
 
   /// android `label`, ios `tag_fill`.
   ///
-  /// The icon `FiberIcons.tagFill`.
+  /// The icon `FamilyIcons.tagFill`.
   const Icon.tagFill({
     super.key,
     this.size,
@@ -7518,11 +7518,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tagFill;
+  }) : _icon = FamilyIcons.tagFill;
 
   /// android `label_outline`, ios `tags`.
   ///
-  /// The icon `FiberIcons.tags`.
+  /// The icon `FamilyIcons.tags`.
   const Icon.tags({
     super.key,
     this.size,
@@ -7531,11 +7531,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tags;
+  }) : _icon = FamilyIcons.tags;
 
   /// android `format_align_center`, ios `text_aligncenter`.
   ///
-  /// The icon `FiberIcons.textAligncenter`.
+  /// The icon `FamilyIcons.textAligncenter`.
   const Icon.textAligncenter({
     super.key,
     this.size,
@@ -7544,11 +7544,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textAligncenter;
+  }) : _icon = FamilyIcons.textAligncenter;
 
   /// android `format_align_left`, ios `text_alignleft`.
   ///
-  /// The icon `FiberIcons.textAlignleft`.
+  /// The icon `FamilyIcons.textAlignleft`.
   const Icon.textAlignleft({
     super.key,
     this.size,
@@ -7557,11 +7557,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textAlignleft;
+  }) : _icon = FamilyIcons.textAlignleft;
 
   /// android `format_align_right`, ios `text_alignright`.
   ///
-  /// The icon `FiberIcons.textAlignright`.
+  /// The icon `FamilyIcons.textAlignright`.
   const Icon.textAlignright({
     super.key,
     this.size,
@@ -7570,11 +7570,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textAlignright;
+  }) : _icon = FamilyIcons.textAlignright;
 
   /// android `edit_note_outlined`, ios `text_append`.
   ///
-  /// The icon `FiberIcons.textAppend`.
+  /// The icon `FamilyIcons.textAppend`.
   const Icon.textAppend({
     super.key,
     this.size,
@@ -7583,11 +7583,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textAppend;
+  }) : _icon = FamilyIcons.textAppend;
 
   /// android `text_fields`, ios `text_cursor`.
   ///
-  /// The icon `FiberIcons.textCursor`.
+  /// The icon `FamilyIcons.textCursor`.
   const Icon.textCursor({
     super.key,
     this.size,
@@ -7596,11 +7596,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textCursor;
+  }) : _icon = FamilyIcons.textCursor;
 
   /// android `input`, ios `text_insert`.
   ///
-  /// The icon `FiberIcons.textInsert`.
+  /// The icon `FamilyIcons.textInsert`.
   const Icon.textInsert({
     super.key,
     this.size,
@@ -7609,11 +7609,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textInsert;
+  }) : _icon = FamilyIcons.textInsert;
 
   /// android `format_align_justify`, ios `text_justify`.
   ///
-  /// The icon `FiberIcons.textJustify`.
+  /// The icon `FamilyIcons.textJustify`.
   const Icon.textJustify({
     super.key,
     this.size,
@@ -7622,11 +7622,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textJustify;
+  }) : _icon = FamilyIcons.textJustify;
 
   /// android `format_align_left`, ios `text_justifyleft`.
   ///
-  /// The icon `FiberIcons.textJustifyleft`.
+  /// The icon `FamilyIcons.textJustifyleft`.
   const Icon.textJustifyleft({
     super.key,
     this.size,
@@ -7635,11 +7635,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textJustifyleft;
+  }) : _icon = FamilyIcons.textJustifyleft;
 
   /// android `format_align_right`, ios `text_justifyright`.
   ///
-  /// The icon `FiberIcons.textJustifyright`.
+  /// The icon `FamilyIcons.textJustifyright`.
   const Icon.textJustifyright({
     super.key,
     this.size,
@@ -7648,11 +7648,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textJustifyright;
+  }) : _icon = FamilyIcons.textJustifyright;
 
   /// android `format_quote`, ios `text_quote`.
   ///
-  /// The icon `FiberIcons.textQuote`.
+  /// The icon `FamilyIcons.textQuote`.
   const Icon.textQuote({
     super.key,
     this.size,
@@ -7661,11 +7661,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textQuote;
+  }) : _icon = FamilyIcons.textQuote;
 
   /// android `text_format`, ios `textformat`.
   ///
-  /// The icon `FiberIcons.textformat`.
+  /// The icon `FamilyIcons.textformat`.
   const Icon.textformat({
     super.key,
     this.size,
@@ -7674,11 +7674,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textformat;
+  }) : _icon = FamilyIcons.textformat;
 
   /// android `pin`, ios `textformat_123`.
   ///
-  /// The icon `FiberIcons.textformat123`.
+  /// The icon `FamilyIcons.textformat123`.
   const Icon.textformat123({
     super.key,
     this.size,
@@ -7687,11 +7687,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textformat123;
+  }) : _icon = FamilyIcons.textformat123;
 
   /// android `abc`, ios `textformat_abc`.
   ///
-  /// The icon `FiberIcons.textformatAbc`.
+  /// The icon `FamilyIcons.textformatAbc`.
   const Icon.textformatAbc({
     super.key,
     this.size,
@@ -7700,11 +7700,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textformatAbc;
+  }) : _icon = FamilyIcons.textformatAbc;
 
   /// android `format_underline`, ios `textformat_abc_dottedunderline`.
   ///
-  /// The icon `FiberIcons.textformatAbcDottedunderline`.
+  /// The icon `FamilyIcons.textformatAbcDottedunderline`.
   const Icon.textformatAbcDottedunderline({
     super.key,
     this.size,
@@ -7713,11 +7713,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textformatAbcDottedunderline;
+  }) : _icon = FamilyIcons.textformatAbcDottedunderline;
 
   /// android `text_format`, ios `textformat_alt`.
   ///
-  /// The icon `FiberIcons.textformatAlt`.
+  /// The icon `FamilyIcons.textformatAlt`.
   const Icon.textformatAlt({
     super.key,
     this.size,
@@ -7726,11 +7726,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textformatAlt;
+  }) : _icon = FamilyIcons.textformatAlt;
 
   /// android `format_size`, ios `textformat_size`.
   ///
-  /// The icon `FiberIcons.textformatSize`.
+  /// The icon `FamilyIcons.textformatSize`.
   const Icon.textformatSize({
     super.key,
     this.size,
@@ -7739,11 +7739,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textformatSize;
+  }) : _icon = FamilyIcons.textformatSize;
 
   /// android `subscript`, ios `textformat_subscript`.
   ///
-  /// The icon `FiberIcons.textformatSubscript`.
+  /// The icon `FamilyIcons.textformatSubscript`.
   const Icon.textformatSubscript({
     super.key,
     this.size,
@@ -7752,11 +7752,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textformatSubscript;
+  }) : _icon = FamilyIcons.textformatSubscript;
 
   /// android `superscript`, ios `textformat_superscript`.
   ///
-  /// The icon `FiberIcons.textformatSuperscript`.
+  /// The icon `FamilyIcons.textformatSuperscript`.
   const Icon.textformatSuperscript({
     super.key,
     this.size,
@@ -7765,11 +7765,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.textformatSuperscript;
+  }) : _icon = FamilyIcons.textformatSuperscript;
 
   /// android `thermostat_outlined`, ios `thermometer`.
   ///
-  /// The icon `FiberIcons.thermometer`.
+  /// The icon `FamilyIcons.thermometer`.
   const Icon.thermometer({
     super.key,
     this.size,
@@ -7778,11 +7778,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.thermometer;
+  }) : _icon = FamilyIcons.thermometer;
 
   /// android `confirmation_num_outlined`, ios `ticket`.
   ///
-  /// The icon `FiberIcons.ticket`.
+  /// The icon `FamilyIcons.ticket`.
   const Icon.ticket({
     super.key,
     this.size,
@@ -7791,11 +7791,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.ticket;
+  }) : _icon = FamilyIcons.ticket;
 
   /// android `confirmation_num`, ios `ticket_fill`.
   ///
-  /// The icon `FiberIcons.ticketFill`.
+  /// The icon `FamilyIcons.ticketFill`.
   const Icon.ticketFill({
     super.key,
     this.size,
@@ -7804,11 +7804,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.ticketFill;
+  }) : _icon = FamilyIcons.ticketFill;
 
   /// android `local_activity_outlined`, ios `tickets`.
   ///
-  /// The icon `FiberIcons.tickets`.
+  /// The icon `FamilyIcons.tickets`.
   const Icon.tickets({
     super.key,
     this.size,
@@ -7817,11 +7817,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tickets;
+  }) : _icon = FamilyIcons.tickets;
 
   /// android `local_activity`, ios `tickets_fill`.
   ///
-  /// The icon `FiberIcons.ticketsFill`.
+  /// The icon `FamilyIcons.ticketsFill`.
   const Icon.ticketsFill({
     super.key,
     this.size,
@@ -7830,11 +7830,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.ticketsFill;
+  }) : _icon = FamilyIcons.ticketsFill;
 
   /// android `timelapse`, ios `timelapse`.
   ///
-  /// The icon `FiberIcons.timelapse`.
+  /// The icon `FamilyIcons.timelapse`.
   const Icon.timelapse({
     super.key,
     this.size,
@@ -7843,11 +7843,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.timelapse;
+  }) : _icon = FamilyIcons.timelapse;
 
   /// android `timer_outlined`, ios `timer`.
   ///
-  /// The icon `FiberIcons.timer`.
+  /// The icon `FamilyIcons.timer`.
   const Icon.timer({
     super.key,
     this.size,
@@ -7856,11 +7856,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.timer;
+  }) : _icon = FamilyIcons.timer;
 
   /// android `timer`, ios `timer_fill`.
   ///
-  /// The icon `FiberIcons.timerFill`.
+  /// The icon `FamilyIcons.timerFill`.
   const Icon.timerFill({
     super.key,
     this.size,
@@ -7869,11 +7869,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.timerFill;
+  }) : _icon = FamilyIcons.timerFill;
 
   /// android `calendar_today_outlined`, ios `today`.
   ///
-  /// The icon `FiberIcons.today`.
+  /// The icon `FamilyIcons.today`.
   const Icon.today({
     super.key,
     this.size,
@@ -7882,11 +7882,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.today;
+  }) : _icon = FamilyIcons.today;
 
   /// android `calendar_today`, ios `today_fill`.
   ///
-  /// The icon `FiberIcons.todayFill`.
+  /// The icon `FamilyIcons.todayFill`.
   const Icon.todayFill({
     super.key,
     this.size,
@@ -7895,11 +7895,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.todayFill;
+  }) : _icon = FamilyIcons.todayFill;
 
   /// android `storm`, ios `tornado`.
   ///
-  /// The icon `FiberIcons.tornado`.
+  /// The icon `FamilyIcons.tornado`.
   const Icon.tornado({
     super.key,
     this.size,
@@ -7908,11 +7908,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tornado;
+  }) : _icon = FamilyIcons.tornado;
 
   /// android `train_outlined`, ios `train_style_one`.
   ///
-  /// The icon `FiberIcons.trainStyleOne`.
+  /// The icon `FamilyIcons.trainStyleOne`.
   const Icon.trainStyleOne({
     super.key,
     this.size,
@@ -7921,11 +7921,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trainStyleOne;
+  }) : _icon = FamilyIcons.trainStyleOne;
 
   /// android `train`, ios `train_style_two`.
   ///
-  /// The icon `FiberIcons.trainStyleTwo`.
+  /// The icon `FamilyIcons.trainStyleTwo`.
   const Icon.trainStyleTwo({
     super.key,
     this.size,
@@ -7934,11 +7934,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trainStyleTwo;
+  }) : _icon = FamilyIcons.trainStyleTwo;
 
   /// android `tram`, ios `tram_fill`.
   ///
-  /// The icon `FiberIcons.tramFill`.
+  /// The icon `FamilyIcons.tramFill`.
   const Icon.tramFill({
     super.key,
     this.size,
@@ -7947,11 +7947,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tramFill;
+  }) : _icon = FamilyIcons.tramFill;
 
   /// android `delete_outline`, ios `trash`.
   ///
-  /// The icon `FiberIcons.trash`.
+  /// The icon `FamilyIcons.trash`.
   const Icon.trash({
     super.key,
     this.size,
@@ -7960,11 +7960,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trash;
+  }) : _icon = FamilyIcons.trash;
 
   /// android `delete`, ios `trash_fill`.
   ///
-  /// The icon `FiberIcons.trashFill`.
+  /// The icon `FamilyIcons.trashFill`.
   const Icon.trashFill({
     super.key,
     this.size,
@@ -7973,11 +7973,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trashFill;
+  }) : _icon = FamilyIcons.trashFill;
 
   /// android `delete_forever_outlined`, ios `trash_slash`.
   ///
-  /// The icon `FiberIcons.trashSlash`.
+  /// The icon `FamilyIcons.trashSlash`.
   const Icon.trashSlash({
     super.key,
     this.size,
@@ -7986,11 +7986,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trashSlash;
+  }) : _icon = FamilyIcons.trashSlash;
 
   /// android `delete_forever`, ios `trash_slash_fill`.
   ///
-  /// The icon `FiberIcons.trashSlashFill`.
+  /// The icon `FamilyIcons.trashSlashFill`.
   const Icon.trashSlashFill({
     super.key,
     this.size,
@@ -7999,11 +7999,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trashSlashFill;
+  }) : _icon = FamilyIcons.trashSlashFill;
 
   /// android `inbox_outlined`, ios `tray`.
   ///
-  /// The icon `FiberIcons.tray`.
+  /// The icon `FamilyIcons.tray`.
   const Icon.tray({
     super.key,
     this.size,
@@ -8012,11 +8012,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tray;
+  }) : _icon = FamilyIcons.tray;
 
   /// android `all_inbox_outlined`, ios `tray_2`.
   ///
-  /// The icon `FiberIcons.tray2`.
+  /// The icon `FamilyIcons.tray2`.
   const Icon.tray2({
     super.key,
     this.size,
@@ -8025,11 +8025,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tray2;
+  }) : _icon = FamilyIcons.tray2;
 
   /// android `all_inbox`, ios `tray_2_fill`.
   ///
-  /// The icon `FiberIcons.tray2Fill`.
+  /// The icon `FamilyIcons.tray2Fill`.
   const Icon.tray2Fill({
     super.key,
     this.size,
@@ -8038,11 +8038,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tray2Fill;
+  }) : _icon = FamilyIcons.tray2Fill;
 
   /// android `outbox_outlined`, ios `tray_arrow_up`.
   ///
-  /// The icon `FiberIcons.trayArrowUp`.
+  /// The icon `FamilyIcons.trayArrowUp`.
   const Icon.trayArrowUp({
     super.key,
     this.size,
@@ -8051,11 +8051,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trayArrowUp;
+  }) : _icon = FamilyIcons.trayArrowUp;
 
   /// android `outbox`, ios `tray_arrow_up_fill`.
   ///
-  /// The icon `FiberIcons.trayArrowUpFill`.
+  /// The icon `FamilyIcons.trayArrowUpFill`.
   const Icon.trayArrowUpFill({
     super.key,
     this.size,
@@ -8064,11 +8064,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trayArrowUpFill;
+  }) : _icon = FamilyIcons.trayArrowUpFill;
 
   /// android `inbox`, ios `tray_fill`.
   ///
-  /// The icon `FiberIcons.trayFill`.
+  /// The icon `FamilyIcons.trayFill`.
   const Icon.trayFill({
     super.key,
     this.size,
@@ -8077,11 +8077,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trayFill;
+  }) : _icon = FamilyIcons.trayFill;
 
   /// android `move_to_inbox_outlined`, ios `tray_full`.
   ///
-  /// The icon `FiberIcons.trayFull`.
+  /// The icon `FamilyIcons.trayFull`.
   const Icon.trayFull({
     super.key,
     this.size,
@@ -8090,11 +8090,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trayFull;
+  }) : _icon = FamilyIcons.trayFull;
 
   /// android `move_to_inbox`, ios `tray_full_fill`.
   ///
-  /// The icon `FiberIcons.trayFullFill`.
+  /// The icon `FamilyIcons.trayFullFill`.
   const Icon.trayFullFill({
     super.key,
     this.size,
@@ -8103,11 +8103,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.trayFullFill;
+  }) : _icon = FamilyIcons.trayFullFill;
 
   /// android `nature_outlined`, ios `tree`.
   ///
-  /// The icon `FiberIcons.tree`.
+  /// The icon `FamilyIcons.tree`.
   const Icon.tree({
     super.key,
     this.size,
@@ -8116,11 +8116,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tree;
+  }) : _icon = FamilyIcons.tree;
 
   /// android `change_history_outlined`, ios `triangle`.
   ///
-  /// The icon `FiberIcons.triangle`.
+  /// The icon `FamilyIcons.triangle`.
   const Icon.triangle({
     super.key,
     this.size,
@@ -8129,11 +8129,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.triangle;
+  }) : _icon = FamilyIcons.triangle;
 
   /// android `change_history`, ios `triangle_fill`.
   ///
-  /// The icon `FiberIcons.triangleFill`.
+  /// The icon `FamilyIcons.triangleFill`.
   const Icon.triangleFill({
     super.key,
     this.size,
@@ -8142,11 +8142,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.triangleFill;
+  }) : _icon = FamilyIcons.triangleFill;
 
   /// android `tv_outlined`, ios `tv`.
   ///
-  /// The icon `FiberIcons.tv`.
+  /// The icon `FamilyIcons.tv`.
   const Icon.tv({
     super.key,
     this.size,
@@ -8155,11 +8155,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tv;
+  }) : _icon = FamilyIcons.tv;
 
   /// android `tv`, ios `tv_fill`.
   ///
-  /// The icon `FiberIcons.tvFill`.
+  /// The icon `FamilyIcons.tvFill`.
   const Icon.tvFill({
     super.key,
     this.size,
@@ -8168,11 +8168,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.tvFill;
+  }) : _icon = FamilyIcons.tvFill;
 
   /// android `view_week_outlined`, ios `uiwindow_split_2x1`.
   ///
-  /// The icon `FiberIcons.uiwindowSplit2x1`.
+  /// The icon `FamilyIcons.uiwindowSplit2x1`.
   const Icon.uiwindowSplit2x1({
     super.key,
     this.size,
@@ -8181,11 +8181,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.uiwindowSplit2x1;
+  }) : _icon = FamilyIcons.uiwindowSplit2x1;
 
   /// android `umbrella_outlined`, ios `umbrella`.
   ///
-  /// The icon `FiberIcons.umbrella`.
+  /// The icon `FamilyIcons.umbrella`.
   const Icon.umbrella({
     super.key,
     this.size,
@@ -8194,11 +8194,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.umbrella;
+  }) : _icon = FamilyIcons.umbrella;
 
   /// android `umbrella`, ios `umbrella_fill`.
   ///
-  /// The icon `FiberIcons.umbrellaFill`.
+  /// The icon `FamilyIcons.umbrellaFill`.
   const Icon.umbrellaFill({
     super.key,
     this.size,
@@ -8207,11 +8207,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.umbrellaFill;
+  }) : _icon = FamilyIcons.umbrellaFill;
 
   /// android `format_underlined`, ios `underline`.
   ///
-  /// The icon `FiberIcons.underline`.
+  /// The icon `FamilyIcons.underline`.
   const Icon.underline({
     super.key,
     this.size,
@@ -8220,11 +8220,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.underline;
+  }) : _icon = FamilyIcons.underline;
 
   /// android `videocam_outlined`, ios `videocam`.
   ///
-  /// The icon `FiberIcons.videocam`.
+  /// The icon `FamilyIcons.videocam`.
   const Icon.videocam({
     super.key,
     this.size,
@@ -8233,11 +8233,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.videocam;
+  }) : _icon = FamilyIcons.videocam;
 
   /// android `videocam`, ios `videocam_fill`.
   ///
-  /// The icon `FiberIcons.videocamFill`.
+  /// The icon `FamilyIcons.videocamFill`.
   const Icon.videocamFill({
     super.key,
     this.size,
@@ -8246,11 +8246,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.videocamFill;
+  }) : _icon = FamilyIcons.videocamFill;
 
   /// android `auto_fix_high`, ios `wand_stars`.
   ///
-  /// The icon `FiberIcons.wandStars`.
+  /// The icon `FamilyIcons.wandStars`.
   const Icon.wandStars({
     super.key,
     this.size,
@@ -8259,11 +8259,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.wandStars;
+  }) : _icon = FamilyIcons.wandStars;
 
   /// android `graphic_eq`, ios `waveform`.
   ///
-  /// The icon `FiberIcons.waveform`.
+  /// The icon `FamilyIcons.waveform`.
   const Icon.waveform({
     super.key,
     this.size,
@@ -8272,11 +8272,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.waveform;
+  }) : _icon = FamilyIcons.waveform;
 
   /// android `wifi`, ios `wifi`.
   ///
-  /// The icon `FiberIcons.wifi`.
+  /// The icon `FamilyIcons.wifi`.
   const Icon.wifi({
     super.key,
     this.size,
@@ -8285,11 +8285,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.wifi;
+  }) : _icon = FamilyIcons.wifi;
 
   /// android `wifi_tethering_error_rounded`, ios `wifi_exclamationmark`.
   ///
-  /// The icon `FiberIcons.wifiExclamationmark`.
+  /// The icon `FamilyIcons.wifiExclamationmark`.
   const Icon.wifiExclamationmark({
     super.key,
     this.size,
@@ -8298,11 +8298,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.wifiExclamationmark;
+  }) : _icon = FamilyIcons.wifiExclamationmark;
 
   /// android `wifi_off`, ios `wifi_slash`.
   ///
-  /// The icon `FiberIcons.wifiSlash`.
+  /// The icon `FamilyIcons.wifiSlash`.
   const Icon.wifiSlash({
     super.key,
     this.size,
@@ -8311,11 +8311,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.wifiSlash;
+  }) : _icon = FamilyIcons.wifiSlash;
 
   /// android `air_outlined`, ios `wind`.
   ///
-  /// The icon `FiberIcons.wind`.
+  /// The icon `FamilyIcons.wind`.
   const Icon.wind({
     super.key,
     this.size,
@@ -8324,11 +8324,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.wind;
+  }) : _icon = FamilyIcons.wind;
 
   /// android `build_outlined`, ios `wrench`.
   ///
-  /// The icon `FiberIcons.wrench`.
+  /// The icon `FamilyIcons.wrench`.
   const Icon.wrench({
     super.key,
     this.size,
@@ -8337,11 +8337,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.wrench;
+  }) : _icon = FamilyIcons.wrench;
 
   /// android `build`, ios `wrench_fill`.
   ///
-  /// The icon `FiberIcons.wrenchFill`.
+  /// The icon `FamilyIcons.wrenchFill`.
   const Icon.wrenchFill({
     super.key,
     this.size,
@@ -8350,11 +8350,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.wrenchFill;
+  }) : _icon = FamilyIcons.wrenchFill;
 
   /// android `clear`, ios `xmark`.
   ///
-  /// The icon `FiberIcons.xmark`.
+  /// The icon `FamilyIcons.xmark`.
   const Icon.xmark({
     super.key,
     this.size,
@@ -8363,11 +8363,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.xmark;
+  }) : _icon = FamilyIcons.xmark;
 
   /// android `zoom_in`, ios `zoom_in`.
   ///
-  /// The icon `FiberIcons.zoomIn`.
+  /// The icon `FamilyIcons.zoomIn`.
   const Icon.zoomIn({
     super.key,
     this.size,
@@ -8376,11 +8376,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.zoomIn;
+  }) : _icon = FamilyIcons.zoomIn;
 
   /// android `zoom_out`, ios `zoom_out`.
   ///
-  /// The icon `FiberIcons.zoomOut`.
+  /// The icon `FamilyIcons.zoomOut`.
   const Icon.zoomOut({
     super.key,
     this.size,
@@ -8389,11 +8389,11 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.zoomOut;
+  }) : _icon = FamilyIcons.zoomOut;
 
   /// android `bedtime`, ios `zzz`.
   ///
-  /// The icon `FiberIcons.zzz`.
+  /// The icon `FamilyIcons.zzz`.
   const Icon.zzz({
     super.key,
     this.size,
@@ -8402,10 +8402,10 @@ final class Icon extends StatelessWidget {
     this.isScaleUsed = true,
     this.animation,
     this.animateOn,
-  }) : _icon = FiberIcons.zzz;
+  }) : _icon = FamilyIcons.zzz;
 
   @override
-  Widget build(BuildContext context) => FiberIcon(
+  Widget build(BuildContext context) => RawIcon(
     _icon,
     size: size ?? Theme.sizes.icon.standard,
     color: color ?? Theme.colors.text.primary,

@@ -4,7 +4,7 @@
 
 // ignore_for_file: type=lint
 
-import 'package:fiber_app/fiber_app.dart' show FiberSeparator;
+import 'package:fiber_app/fiber_app.dart' show RawSeparator;
 import 'package:flutter/widgets.dart' show Axis, BuildContext, Color, StatelessWidget, Widget;
 
 import 'package:app/src/common/theme/theme.dart' show Theme;
@@ -72,7 +72,7 @@ final class Separator extends StatelessWidget {
     : _space = _spaceMassive;
 
   @override
-  Widget build(BuildContext context) => FiberSeparator(
+  Widget build(BuildContext context) => RawSeparator(
     space: _space(),
     color: color ?? Theme.colors.outline.separator,
     thickness: thickness ?? Theme.borders.thin,

@@ -5,7 +5,7 @@
 
 import 'package:fiber_app/theme/web.dart';
 
-final class Spacing extends FiberSpacing {
+final class Spacing extends BaseSpacing {
   const Spacing();
 
   double get none => 0;

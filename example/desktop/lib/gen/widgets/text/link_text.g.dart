@@ -4,9 +4,9 @@
 
 // ignore_for_file: type=lint
 
-import 'package:fiber_app/fiber_app.dart' show FiberLinkText;
+import 'package:fiber_app/fiber_app.dart' show RawLinkText, TextStyle;
 import 'package:flutter/widgets.dart'
-    show BuildContext, Color, StatelessWidget, TextAlign, TextDecoration, TextStyle, VoidCallback, Widget;
+    show BuildContext, Color, StatelessWidget, TextAlign, TextDecoration, VoidCallback, Widget;
 
 import 'package:desktop_app/src/common/theme/theme.dart' show Theme;
 
@@ -211,7 +211,7 @@ final class LinkText extends StatelessWidget {
   }) : _style = _fontCaption1Strong;
 
   @override
-  Widget build(BuildContext context) => FiberLinkText(
+  Widget build(BuildContext context) => RawLinkText(
     data,
     style: _style(),
     onTap: onTap,
