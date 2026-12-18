@@ -40,7 +40,7 @@ import 'package:services/testing.dart'
         DeviceNetwork,
         DeviceState,
         FiberServicesTestBed,
-        Log,
+        Logan,
         NetworkKind;
 import 'package:web_app/gen/app/routes.g.dart';
 import 'package:web_app/gen/app/strings.g.dart';
@@ -85,7 +85,7 @@ const DeviceNetwork wifi = DeviceNetwork(kind: NetworkKind.wifi, isOnline: true,
 
 const DeviceNetwork offline = DeviceNetwork(kind: NetworkKind.wifi, isOnline: false, isMetered: false);
 
-List<String> loggedMessages() => Log.logs.ofCurrentRun.value.reversed.map((entry) => entry.message).toList();
+List<String> loggedMessages() => Logan.logs.ofCurrentRun.value.reversed.map((entry) => entry.message).toList();
 
 List<AnalytikaInteraction> currentInteractions() =>
     Analytika.interactions.ofSession(Analytika.sessions.currentId!).value;

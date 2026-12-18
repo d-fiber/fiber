@@ -41,7 +41,7 @@ part '../../gen/log/cloud/sync_service.g.dart';
 final PreferenceBoolean _isMeteredSyncAllowed = PreferenceBoolean(key: 'sync_on_metered_network');
 final PreferenceDateTimeOrNull _lastSyncedAt = PreferenceDateTimeOrNull(key: 'last_synced_at');
 
-@LogMessages(tag: 'sync')
+@Log(tag: 'sync')
 abstract final class SyncLogs {
   @InfoLog('Sync skipped: offline.')
   void skippedOffline();
@@ -81,13 +81,13 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   final ObservableBoolean _isSyncing = ObservableBoolean();
 
   @override
-  Observable<DateTime?> get lastSyncedAt => _lastSyncedAt.toObservable();
+  Observable<DateTime?> get lastSyncedAt => _lastSyncedAt.observable();
 
   @override
-  Observable<bool> get isSyncing => _isSyncing.toObservable();
+  Observable<bool> get isSyncing => _isSyncing.observable();
 
   @override
-  Observable<bool> get isMeteredSyncAllowed => _isMeteredSyncAllowed.toObservable();
+  Observable<bool> get isMeteredSyncAllowed => _isMeteredSyncAllowed.observable();
 
   @override
   Future<SyncResult> sync() async {

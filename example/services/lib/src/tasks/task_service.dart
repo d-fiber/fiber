@@ -52,7 +52,7 @@ final PreferenceObject<Cost> _budget = PreferenceObject(
   fromJson: _costFromJson,
 );
 
-@LogMessages(tag: 'task')
+@Log(tag: 'task')
 abstract final class TaskLogs {
   @InfoLog('{count} tasks loaded.')
   void loaded({required int count});
@@ -113,13 +113,13 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   late final ServicesTables _database;
 
   @override
-  Observable<List<Task>> get tasks => _tasks.toObservable();
+  Observable<List<Task>> get tasks => _tasks.observable();
 
   @override
-  Observable<bool> get isDoneShown => _isDoneShown.toObservable();
+  Observable<bool> get isDoneShown => _isDoneShown.observable();
 
   @override
-  Observable<Cost> get budget => _budget.toObservable();
+  Observable<Cost> get budget => _budget.observable();
 
   @override
   Observable<Cost> get openTotal => _openTotal.toObservable();

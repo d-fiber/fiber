@@ -32,7 +32,7 @@ import 'package:fiber_app/testing.dart';
 import 'package:fiber_app/theme/web.dart' show FamilyIcons;
 import 'package:material_ui/material_ui.dart' show Brightness, Locale, Switch, TextInputAction, Title;
 import 'package:services/services.dart';
-import 'package:services/testing.dart' show Analytika, Log, ScreenArrival, TapInteraction;
+import 'package:services/testing.dart' show Analytika, Logan, ScreenArrival, TapInteraction;
 import 'package:web_app/gen/app/strings.g.dart';
 import 'package:web_app/gen/widgets/widgets.g.dart' show Bounceable, Pressable;
 import 'package:web_app/src/common/theme/theme.dart';
@@ -265,7 +265,7 @@ void main() {
 
     expect(FiberServices.isInitialized.value, isFalse);
     expect(() => Services.tasks.task, throwsA(isA<Error>()));
-    expect(Log.isInitialized.value, isFalse);
+    expect(Logan.isInitialized.value, isFalse);
     expect(Analytika.isInitialized.value, isFalse);
   });
 
