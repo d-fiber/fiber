@@ -521,14 +521,14 @@ what their files are:
 lib/src/values/format/
   format.dart        the facade Format
   format_in.dart     FormatIn, the helpers of Format.languageOf
-  format_style.dart  FormatStyle, which every helper takes
   language/          the language the helpers write in, read by LocaleTag of kit_common
   time/              DurationHelper, DateHelper, DateStyle, TimeStyle, MomentStyle,
-                     RelativeTimeHelper, TimeUnit and RelativeNumeric
+                     RelativeTimeHelper and RelativeNumeric
   numbers/           NumberHelper, CurrencyHelper, the reader of typed numbers
                      and the writing of digits
-  units/             UnitHelper, MeasureUnit, UnitSystem, UnitQuantity, TemperatureScale
-  cldr/              the generated language data
+  units/             UnitHelper, UnitSystem, UnitQuantity, TemperatureScale
+  cldr/              the generated language data, and FormatStyle, TimeUnit and MeasureUnit,
+                     the keys of that data, which every helper takes
   errors/            the sealed FormatError and its cases
 ```
 

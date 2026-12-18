@@ -459,19 +459,20 @@ An app imports the navigator from `lib/fiber_app.dart`, and the build runs `lib/
 
 ```
 lib/src/navigation/
-  router/               AppRouter, its errors and its default observers
+  router/               AppRouter, and the observer of the routes that are not screens
+  errors/               AppRouterError, a mistake in how the app sets up or uses its router
   routes/               the NavigatorView annotation, a route, and the screen of an unknown location
-  locations/            RouteState, and the values written in and read from a URL
+  locations/            RouteState, RoutePattern, and the values written in and read from a URL
   matching/             finding the route of a location
   intents/              the sealed NavigationIntent: go, push, replace, restore
   opening/              how a route opens
   resolution/           the redirect and the resolution of a location
   stack/                the stack of entries
-  pages/                one page per screen of the stack
-  transitions/          NavigatorTransition and its animations
+  pages/                one page per entry of the stack
+  transitions/          NavigatorTransition, its animations, and the page each of them reads
   platform/             the link with deep links and the browser, the navigator and its observers
 lib/src/tooling/navigator/
-  builders/             read each library, then write the routes
+  builders/             read each library, check it, then write the routes
   model/                a view, its parameters, its path
   naming/               the spellings of a name
   reading/              the views, their parameters and transitions
