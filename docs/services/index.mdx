@@ -212,12 +212,12 @@ Future<void> initializeAnalytika() => Analytika.initialize();
 The `daemon` getter of `ServiceImpl` is the one way to the device in a Fiber app: network, battery, memory, window, storage, thermal state and more. Each part is an `Observable`, which reads the device only while someone follows it:
 
 ```dart
-void listenToNetwork() => _networkSub = daemon.network.stream.listen((network) {
+void listenToNetwork() => daemon.network.stream.listen((network) {
   if (network.isOnline) unawaited(sync());
 });
 ```
 
-The service calls that helper from its `init()` and keeps the subscription in a nullable field at the bottom of its class. A screen that shows the network gets it from a service. See [Daemon](/services/service-core#daemon) for every part, what each platform reports, and the network check.
+The service calls that helper once, from its `init()`. It lives as long as the app, so that subscription is never cancelled and needs no field; a field `StreamSubscription<T>? _<what>Sub` is only kept by a helper that cancels and subscribes again. A screen that shows the network gets it from a service. See [Daemon](/services/service-core#daemon) for every part, what each platform reports, and the network check.
 
 ## Keeping preferences
 

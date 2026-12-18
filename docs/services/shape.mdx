@@ -102,8 +102,6 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 
   @override
   void init() => listenToNetwork();
-
-  StreamSubscription<DeviceNetwork>? _networkSub;
 }
 
 extension on SyncServiceImpl {
@@ -124,7 +122,7 @@ extension on SyncServiceImpl {
 
   Future<bool> saveIsMeteredSyncAllowed(bool isAllowed) => _isMeteredSyncAllowed.set(isAllowed);
 
-  void listenToNetwork() => _networkSub = daemon.network.stream.listen((network) {
+  void listenToNetwork() => daemon.network.stream.listen((network) {
     if (network.isOnline) unawaited(sync());
   });
 }
@@ -313,7 +311,7 @@ The class only turns its contract into `@override` members. Its members come in 
 3. **The other fields**: the observables the service keeps, such as `_isSyncing`, and the `late final` values its `init()` sets (`service_mutable_state_observable`, `late_field_set_in_init`).
 4. **The members of the contract**, in the order of the contract. A getter returns the read-only view of its observable or preference, `_isSyncing.observable()`, and does no work (`read_only_observable_from_service`, `service_getter_no_work`).
 5. **`init()`**, when the service has something to start: `void init() => listenToNetwork();` when nothing is awaited, `Future<void> init() => loadVersion();` for one step that is, `Future<void> init() async { ... }` for several (`service_hook_signature`, `prefer_arrow_body`, `service_no_empty_init`). There is no `dispose()`: a service lives as long as the app.
-6. **The timers, then the subscriptions**, last: `Timer? _<what>Timer` and `StreamSubscription<T>? _<what>Sub`, private and nullable (`service_timer_field`, `service_stream_subscription_field`).
+6. **The timers, then the subscriptions**, last: `Timer? _<what>Timer` and `StreamSubscription<T>? _<what>Sub`, private and nullable (`service_timer_field`, `service_stream_subscription_field`). A subscription has a field only when its `listenTo` can run again (see [the extension](#the-extension)).
 
 Each override only calls the methods of the extension, with its parameters, its local variables, `if`, `return`, `throw` and literals, and holds at most one guard (`service_overrides_call_extension`, `service_override_single_guard`). It then reads as the steps of the service. A service never reads `Services`: it asks for what it needs in its constructor (`service_no_services_facade`).
 
@@ -340,7 +338,13 @@ A helper of several statements, such as the guard `canSync()` or `sendChangedTas
 
 A helper that subscribes to a stream is named `listenTo<What>` and holds only its subscription, with the cancel of the one it replaces when it can be called again. Its handler is a function written in the `listen` when it is short, and a method `on<What>` otherwise (`service_stream_listener_name`, `service_stream_listener_alone`, `service_stream_listener_handler`). A closure never types its parameters: `(network) { ... }` (`avoid_types_on_closure_parameters`).
 
-A `listenTo` helper called once, from `init()`, is an arrow that keeps its subscription, as `listenToNetwork` above. One that can be called again, such as from the handler of another stream, cancels the subscription it replaces first, in the helper itself and never in its caller:
+A service is a singleton that lives as long as the app. A subscription it starts once never has to be cancelled, so it keeps no field: a `listenTo` helper called once, such as from `init()`, is an arrow that only subscribes, as `listenToNetwork` above:
+
+```dart
+void listenToNetwork() => daemon.network.stream.listen(onNetwork);
+```
+
+A field is only there to cancel a subscription before starting it again. A `listenTo` that can be called again, such as from the handler of another stream, keeps its subscription in `StreamSubscription<T>? _<what>Sub`, at the bottom of the class. Its body is a block: it cancels the previous subscription and resets the field, then, after a blank line, subscribes again. The cancel is in the helper itself, never in its caller:
 
 ```dart
 void listenToMessages() {
@@ -351,7 +355,7 @@ void listenToMessages() {
 }
 ```
 
-`service_stream_resubscribe` reports a subscription written again without that pair.
+`service_stream_resubscribe` reports a subscription started again without that pair, and `unused_field` a field that is only written, kept by a `listenTo` that runs once.
 
 ## Jobs
 

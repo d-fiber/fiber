@@ -160,7 +160,7 @@ extension on VersionServiceImpl {
 
 Write `void init() => listenToNetwork();` when nothing is awaited, `Future<void> init() => loadVersion();` for one step that is, and `Future<void> init() async { ... }` for several steps that await. A service with nothing to start has no `init()`. The builder does not call an `init()` that a service does not override.
 
-A service has no `dispose()`. Its subscriptions, timers and observables live as long as the app, which is as long as the service. A test that must not keep them replaces the service with a fake (see [Testing](#testing)).
+A service has no `dispose()`. It is a singleton: its subscriptions, timers and observables live as long as the app, which is as long as the service. A subscription started once is therefore never cancelled and kept in no field; a field `StreamSubscription<T>? _<what>Sub` only exists to cancel a subscription before starting it again (see [The shape of a service](/services/shape#the-extension)). A test that must not keep them replaces the service with a fake (see [Testing](#testing)).
 
 ### Depending on another service
 
@@ -215,10 +215,10 @@ The constructor takes nothing else: a parameter that is not a service, or one th
 | `analytika` | Records to the analytics: `analytika.track(const CartPaid(items: 3, method: PaymentMethod.card))`. Nothing is recorded until `Analytika.initialize()` runs, in an `@Initialize()` function of `lib/init.dart`. |
 | `daemon` | The device: network, battery, memory, window and the other parts of `Daemon`. |
 
-A service follows a part of the device in a helper of its extension, which `init()` calls, and keeps the subscription in a nullable field at the bottom of the class:
+A service follows a part of the device in a helper of its extension, which `init()` calls. The service lives as long as the app, so a subscription started once is never cancelled and needs no field:
 
 ```dart
-void listenToNetwork() => _networkSub = daemon.network.stream.listen((network) {
+void listenToNetwork() => daemon.network.stream.listen((network) {
   if (network.isOnline) unawaited(sync());
 });
 ```
@@ -1023,8 +1023,8 @@ stopped before the new run starts its own. Cancelling a subscription twice does 
 second time, topics set after a cancel are ignored, and removing an
 override that is not there is harmless. Two `read()` calls at the same
 time each ask the device. The parts do not sleep on their own when the
-app goes to the background: cancel your subscriptions when a screen or a
-service goes away.
+app goes to the background: cancel your subscriptions when a screen goes
+away. A service lives as long as the app and keeps the ones it needs.
 
 **On the web.** The battery is never reported, even in a browser that has
 the Battery Status API. The Network Information API is read as a hint
@@ -1139,8 +1139,8 @@ answer. Its stream never emits either.
 #### Does following a part drain the battery?
 
 Only while you follow it. The native observers start with the first listener
-and stop with the last one. Cancel your subscriptions when a screen or a
-service goes away, and the part goes back to sleep.
+and stop with the last one. Cancel your subscriptions when a screen goes
+away, and the part goes back to sleep.
 
 #### What is the difference between a part and an event?
 
