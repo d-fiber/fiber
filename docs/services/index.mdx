@@ -195,29 +195,17 @@ void trackSynced(int tasks) => analytika.track(TasksSynced(tasks));
 
 `log.sync` writes the messages of the `@Log(tag: 'sync')` group of the file, which `dart run fiber_services:build` generates; a service never logs a free text. `TasksSynced` is an `AnalytikaEvent`: a class with a constant name and typed fields.
 
-The app only records the analytics of its screens. A custom event, an error shown or a retry is recorded by a service. Nothing is recorded until one of your services starts the analytics in its `init()`:
+The app only records the analytics of its screens. A custom event, an error shown or a retry is recorded by a service. Nothing is recorded until an `@Initialize()` function of `lib/init.dart` starts the analytics:
 
 ```dart
-// file: lib/src/analytics/analytics_service.dart
+// file: lib/init.dart
 import 'package:fiber_services/fiber_services.dart';
 
-/// Starts the analytics with the services, so every launch, session and screen is recorded on the device.
-abstract interface class AnalyticsService {}
-
-@Service(isInternal: true)
-final class AnalyticsServiceImpl extends ServiceImpl implements AnalyticsService {
-  @override
-  Future<void> init() async {
-    await initializeAnalytika();
-  }
-}
-
-extension on AnalyticsServiceImpl {
-  Future<void> initializeAnalytika() => Analytika.initialize();
-}
+@Initialize()
+Future<void> initializeAnalytika() => Analytika.initialize();
 ```
 
-`FiberServices.initialize()` gives the analytics the device, so the call needs no argument; it takes `retentionDays`, `sessionTimeout` and the `sender` of `Analytika.share.send()`. To turn the analytics off, for the GDPR or any other reason, remove that service: nothing is recorded, and the app runs the same. See [log](https://pub.dev/packages/fiber_log) and [fiber_services_analytika](https://pub.dev/packages/fiber_services_analytika).
+`FiberServices.initialize()` gives the analytics the device, so the call needs no argument; it takes `retentionDays`, `sessionTimeout` and the `sender` of `Analytika.share.send()`. To turn the analytics off, for the GDPR or any other reason, remove that function: nothing is recorded, and the app runs the same. See [log](https://pub.dev/packages/fiber_log) and [fiber_services_analytika](https://pub.dev/packages/fiber_services_analytika).
 
 ## Reading the device
 
@@ -225,7 +213,7 @@ The `daemon` getter of `ServiceImpl` is the one way to the device in a Fiber app
 
 ```dart
 void listenToNetwork() => _networkSub = daemon.network.stream.listen((network) {
-  if (network?.isOnline ?? false) unawaited(sync());
+  if (network.isOnline) unawaited(sync());
 });
 ```
 
@@ -269,7 +257,7 @@ The re-exported [database](https://pub.dev/packages/fiber_database) gives typed 
 
 ## Starting the services
 
-`FiberServices.initialize()` opens the database, starts the logs, the preferences and the job queue (paused), creates your services in order and awaits each `init()`, the one that starts the analytics included, then lets the jobs run. Its options are those of each part:
+`FiberServices.initialize()` opens the database, starts the logs, the preferences and the job queue (paused), runs the `@Initialize()` functions of `lib/init.dart`, the one that starts the analytics included, creates your services in order and awaits each `init()`, then lets the jobs run. Its options are those of each part:
 
 ```dart
 await FiberServices.initialize(

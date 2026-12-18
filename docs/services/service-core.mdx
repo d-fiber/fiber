@@ -108,35 +108,23 @@ Future<void> main() async {
 }
 ```
 
-`FiberServices.initialize()` makes sure the Flutter binding exists, opens the shared database, starts `Logan` and the preferences together, gives `Analytika` the device, starts the queue of the jobs paused, and then creates your services. So every service can log, read its preferences and enqueue jobs already in its `init()`. The analytics start in the `init()` of the service that calls `Analytika.initialize()`; an event recorded before waits in memory and is written once they start. Once every service is created, the jobs start to run, so that no task reads a service that does not exist yet.
+`FiberServices.initialize()` makes sure the Flutter binding exists, opens the shared database, starts `Logan` and the preferences together, gives `Analytika` the device, starts the queue of the jobs paused, and then creates your services. So every service can log, read its preferences and enqueue jobs already in its `init()`. The analytics start in the `@Initialize()` function of `lib/init.dart` that calls `Analytika.initialize()`, before the first service; an event recorded before waits in memory and is written once they start. Once every service is created, the jobs start to run, so that no task reads a service that does not exist yet.
 
 Calling it a second time gives you the future of the first call. If it throws, what it started is reset and a later call tries again. `FiberServices.isInitialized` is an `Observable<bool>`: `false` before the start, `true` once it completes, and `false` again after a failed start.
 
 The services live as long as the app: there is nothing to stop and nothing to release. The process ends with them. A test starts the services again from scratch with `FiberServices.reset()`, which forgets every service and stops the jobs, the preferences, the analytics and the logs (see [Testing](#testing)).
 
-`FiberServices.initialize()` also takes `log` (`LogOptions`) and `jobs` (`JobsOptions`: how many jobs run at once, the default retry policy, the timeout of an attempt, how long finished jobs are kept, how many worker isolates run the `@Job.background` tasks and what each runs first). The options of the analytics, the retention, the session timeout and the `AnalytikaSender` that sends them to a server you choose, are given to `Analytika.initialize()` in the internal service that starts them:
+`FiberServices.initialize()` also takes `log` (`LogOptions`) and `jobs` (`JobsOptions`: how many jobs run at once, the default retry policy, the timeout of an attempt, how long finished jobs are kept, how many worker isolates run the `@Job.background` tasks and what each runs first). The options of the analytics, the retention, the session timeout and the `AnalytikaSender` that sends them to a server you choose, are given to `Analytika.initialize()` in the `@Initialize()` function that starts them:
 
 ```dart
-// file: lib/src/analytics/analytics_service.dart
+// file: lib/init.dart
 import 'package:fiber_services/fiber_services.dart';
 
-/// Starts the analytics with the services, so every launch, session and screen is recorded on the device.
-abstract interface class AnalyticsService {}
-
-@Service(isInternal: true)
-final class AnalyticsServiceImpl extends ServiceImpl implements AnalyticsService {
-  @override
-  Future<void> init() async {
-    await initializeAnalytika();
-  }
-}
-
-extension on AnalyticsServiceImpl {
-  Future<void> initializeAnalytika() => Analytika.initialize(retentionDays: 30);
-}
+@Initialize()
+Future<void> initializeAnalytika() => Analytika.initialize(retentionDays: 30);
 ```
 
-Remove that service and the analytics record nothing.
+Remove that function and the analytics record nothing. A service whose contract is empty and that only runs `init()` is such a function, and `service_init_only` reports it.
 
 ### init()
 
@@ -160,9 +148,7 @@ final class VersionServiceImpl extends ServiceImpl implements VersionService {
   String version() => readVersion();
 
   @override
-  Future<void> init() async {
-    await loadVersion();
-  }
+  Future<void> init() => loadVersion();
 }
 
 extension on VersionServiceImpl {
@@ -172,7 +158,7 @@ extension on VersionServiceImpl {
 }
 ```
 
-Write `void init() => listenToNetwork();` when nothing is awaited, and `Future<void> init() async { ... }` when something is. A service with nothing to start has no `init()`. The builder does not call an `init()` that a service does not override.
+Write `void init() => listenToNetwork();` when nothing is awaited, `Future<void> init() => loadVersion();` for one step that is, and `Future<void> init() async { ... }` for several steps that await. A service with nothing to start has no `init()`. The builder does not call an `init()` that a service does not override.
 
 A service has no `dispose()`. Its subscriptions, timers and observables live as long as the app, which is as long as the service. A test that must not keep them replaces the service with a fake (see [Testing](#testing)).
 
@@ -226,14 +212,14 @@ The constructor takes nothing else: a parameter that is not a service, or one th
 | Getter | What it is |
 |---|---|
 | `log` | Writes the typed messages of the `@Log` group of the file to the logs of the app, `log.cart.synced(items: 3)`, never a free text, which `dart run fiber_services:build` writes in `lib/gen/log/`, in the tree of `lib/src/` (`lib/src/cart/cart_service.dart`, which declares the group above its contract, gets `lib/gen/log/cart/cart_service.g.dart`; see [log messages](https://pub.dev/packages/fiber_log)). |
-| `analytika` | Records to the analytics: `analytika.track(const CartPaid(items: 3, method: PaymentMethod.card))`. Nothing is recorded until a service calls `Analytika.initialize()`. |
+| `analytika` | Records to the analytics: `analytika.track(const CartPaid(items: 3, method: PaymentMethod.card))`. Nothing is recorded until `Analytika.initialize()` runs, in an `@Initialize()` function of `lib/init.dart`. |
 | `daemon` | The device: network, battery, memory, window and the other parts of `Daemon`. |
 
 A service follows a part of the device in a helper of its extension, which `init()` calls, and keeps the subscription in a nullable field at the bottom of the class:
 
 ```dart
 void listenToNetwork() => _networkSub = daemon.network.stream.listen((network) {
-  if (network?.isOnline ?? false) unawaited(sync());
+  if (network.isOnline) unawaited(sync());
 });
 ```
 
@@ -334,7 +320,7 @@ final class LocalizationServiceImpl extends ServiceImpl implements LocalizationS
 
 `order` never creates a service before one it needs: the build stops if a service has a smaller order than a service it needs.
 
-**`isInternal: true`** keeps the service out of `Services`. It is still created once, in the right order, and given to the services that ask for it, but no screen can read it. Use it for plumbing such as an HTTP client, the start of the analytics, or the `ClockService` of [Writing a service](#writing-a-service). A service whose contract has no member is internal.
+**`isInternal: true`** keeps the service out of `Services`. It is still created once, in the right order, and given to the services that ask for it, but no screen can read it. Use it for plumbing such as an HTTP client or the `ClockService` of [Writing a service](#writing-a-service). A service whose contract has no member is internal.
 
 ### Folders and the generated facades
 
