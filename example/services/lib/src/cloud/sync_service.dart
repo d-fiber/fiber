@@ -91,7 +91,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 
   @override
   Future<SyncResult> sync() async {
-    if (readSyncing()) return skip(SyncSkipReason.alreadyRunning);
+    if (readIsSyncing()) return skip(SyncSkipReason.alreadyRunning);
     startSyncing();
     try {
       return await syncWhenAllowed();
@@ -104,7 +104,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   Future<void> setMeteredSyncAllowed(bool isAllowed) => setIsMeteredSyncAllowed(isAllowed);
 
   @override
-  Future<void> dispose() => closeSyncing();
+  Future<void> dispose() => closeIsSyncing();
 }
 
 extension on SyncServiceImpl {
@@ -131,7 +131,7 @@ extension on SyncServiceImpl {
     return SyncSkipped(reason);
   }
 
-  bool readSyncing() => _isSyncing.value;
+  bool readIsSyncing() => _isSyncing.value;
 
   void startSyncing() => _isSyncing.setTrue();
 
@@ -139,5 +139,5 @@ extension on SyncServiceImpl {
 
   Future<bool> setIsMeteredSyncAllowed(bool isAllowed) => _isMeteredSyncAllowed.set(isAllowed);
 
-  Future<void> closeSyncing() => _isSyncing.close();
+  Future<void> closeIsSyncing() => _isSyncing.close();
 }
