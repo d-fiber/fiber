@@ -32,13 +32,30 @@ example project and the checks between the packages:
 | `d-fiber/fiber_app_lints` | `fiber_app_lints`, the analyzer plugin of the app | public |
 | `d-fiber/fiber_services` | `fiber_services` and its example | public |
 | `d-fiber/fiber_services_lints` | `fiber_services_lints`, the analyzer plugin of the services | public |
+| `d-fiber/fiber_app_spec` | `fiber_app_spec`, the one description of the widgets, facets and theme parts that `fiber_app`, fiber forge and the command read | public |
 | `d-fiber/fiber_cli` | the `fiber` command | private |
 | `d-fiber/fiber_forge` | fiber forge: its sdk, its server, its services and its site | private |
 | `d-fiber/fiber` | the docs, `example/`, `tool/ci`, `install` and `tool/dev` | private |
 
-`tool/dev/clone.sh` clones the six others beside this one, then writes an uncommitted
-`pubspec_overrides.yaml` in each package that depends on another one, so a change is
-seen everywhere at once:
+Each repository is cloned once, in a short folder named after what it holds, with the
+two analyzer plugins under `lints/`. This one is `hub`:
+
+```
+fiber/
+  hub/              d-fiber/fiber
+  app/              d-fiber/fiber_app
+  services/         d-fiber/fiber_services
+  spec/             d-fiber/fiber_app_spec
+  forge/            d-fiber/fiber_forge
+  cli/              d-fiber/fiber_cli
+  lints/
+    app/            d-fiber/fiber_app_lints
+    services/       d-fiber/fiber_services_lints
+```
+
+`tool/dev/clone.sh` clones the seven others beside this one, in those folders, then writes
+an uncommitted `pubspec_overrides.yaml` in each package that depends on another one, so a
+change is seen everywhere at once:
 
 ```sh
 bash tool/dev/clone.sh
@@ -79,7 +96,7 @@ clone the packages beside this repository with `bash tool/dev/clone.sh`, then ru
 
 ```sh
 (cd tool/ci && dart run bin/check_all.dart)
-(cd ../fiber_services_lints && dart analyze --fatal-infos . && dart test)
+(cd ../lints/services && dart analyze --fatal-infos . && dart test)
 ```
 
 `tool/ci/bin/analyze_packages.dart` analyzes every package and every example as the CI

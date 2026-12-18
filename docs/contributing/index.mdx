@@ -13,11 +13,11 @@ Every change reaches `main` through a pull request, on a short branch named afte
 
 ## Checking a change
 
-Each package lives in a repository of its own ([The repositories](/architecture#the-repositories)). `bash tool/dev/clone.sh` clones them beside this one and writes the `pubspec_overrides.yaml` that make them use each other, so a change is seen everywhere at once. Fetch the dependencies in the package you work on, with `flutter pub get` or `dart pub get`; the packages of fiber forge share one workspace, fetched once at the root of fiber_forge ([One workspace](/forge/extending-forge#one-workspace)). Then run its checks and the checks between the packages from the root of this repository:
+Each package lives in a repository of its own ([The repositories](/architecture#the-repositories)). `bash tool/dev/clone.sh` clones them beside this one, each in a short folder such as `app`, `forge` or `lints/services` ([The clones](/architecture#the-clones)), and writes the `pubspec_overrides.yaml` that make them use each other, so a change is seen everywhere at once. Fetch the dependencies in the package you work on, with `flutter pub get` or `dart pub get`; the packages of fiber forge share one workspace, fetched once at the root of fiber_forge ([One workspace](/forge/extending-forge#one-workspace)). Then run its checks and the checks between the packages from the root of this repository:
 
 ```sh
 dart run tool/ci/bin/check_all.dart
-(cd ../fiber_services_lints && dart analyze --fatal-infos . && dart test)
+(cd ../lints/services && dart analyze --fatal-infos . && dart test)
 ```
 
 `check_all.dart` runs every `tool/ci/bin/check_*.dart` script: the license header, no comments in YAML and JSON files nor in the native files of the plugins and of the example apps (their platform folders and `.gitignore`; the files that Xcode and the Flutter tool write again, such as `project.pbxproj`, `GeneratedPluginRegistrant` and the `ephemeral` folders, are left out), no records, versions that match their CHANGELOG, the rules of [Architecture](/architecture) and this site.

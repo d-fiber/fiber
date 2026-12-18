@@ -74,7 +74,7 @@ A pubspec that does not read is reported once, by `LayoutCheck`; the other check
 
 From the root of fiber_cli, `dart run bin/fiber.dart <command>` runs a command without installing it. `dart test` runs the unit tests with fake processes, from `test/src/_harness/`.
 
-The end-to-end test creates a project in a temporary folder against this checkout, with the hidden option `fiber create --local-packages`, on the clones of `fiber_app` and `fiber_services` beside `fiber_cli`, then fetches, generates, analyzes and tests both packages. It takes a few minutes, so `dart test` skips it:
+The end-to-end test creates a project in a temporary folder against this checkout, with the hidden option `fiber create --local-packages`, on the clones of `fiber_app` and `fiber_services` beside the clone of `fiber_cli`, in `../app` and `../services` ([The clones](/architecture#the-clones)), or in `../fiber_app` and `../fiber_services` on a machine that kept the former layout, then fetches, generates, analyzes and tests both packages. It takes a few minutes, so `dart test` skips it:
 
 ```sh
 dart test --run-skipped --tags e2e
