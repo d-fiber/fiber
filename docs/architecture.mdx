@@ -15,6 +15,7 @@ d-fiber/fiber_app             fiber_app, the app side
 d-fiber/fiber_app_lints       fiber_app_lints, the analyzer plugin of the app side, on pub.dev
 d-fiber/fiber_services        fiber_services, the services side and its native code
 d-fiber/fiber_services_lints  fiber_services_lints, the analyzer plugin of the services side, on pub.dev
+d-fiber/fiber_app_spec        fiber_app_spec, the description of the widgets, facets and theme parts, on pub.dev
 d-fiber/fiber_cli             fiber_cli, the fiber command
 d-fiber/fiber_forge           fiber forge: its sdk, its server, its services and its site
 d-fiber/fiber
@@ -29,6 +30,25 @@ d-fiber/fiber
 The names say nothing of the side that uses a package: the umbrellas do, by what they export. A DevTools extension is a package nested in the package that ships it. An analyzer plugin is a repository of its own, published on pub.dev, because the analysis server cannot compile the umbrella that turns it on.
 
 A package takes another one from pub.dev once it is published there, and by git at a commit until then: the example takes `fiber_app` and `fiber_services` at the commits `fiber create` writes, and `fiber_cli` takes the sdk and the server of `fiber_forge` the same way. Both umbrellas will move to pub.dev. `bash tool/dev/clone.sh` clones every repository beside this one and writes the `pubspec_overrides.yaml` that make them use each other, so a change is seen everywhere at once on your machine. The scripts of `tool/ci` read those clones. The packages `fiber_app` and `fiber_services` are made of are published on their own and come from pub.dev: [fiber_database](https://pub.dev/packages/fiber_database), [fiber_log](https://pub.dev/packages/fiber_log), [fiber_env](https://pub.dev/packages/fiber_env), [fiber_json](https://pub.dev/packages/fiber_json), [fiber_observable](https://pub.dev/packages/fiber_observable), [fiber_parity](https://pub.dev/packages/fiber_parity), [fiber_lint](https://pub.dev/packages/fiber_lint), and the shared features below.
+
+## The clones
+
+Each repository is cloned once, in a short folder named after what it holds, beside `hub`, the clone of this repository. The two analyzer plugins go under `lints/`:
+
+```
+fiber/
+  hub/              d-fiber/fiber
+  app/              d-fiber/fiber_app
+  services/         d-fiber/fiber_services
+  spec/             d-fiber/fiber_app_spec
+  forge/            d-fiber/fiber_forge
+  cli/              d-fiber/fiber_cli
+  lints/
+    app/            d-fiber/fiber_app_lints
+    services/       d-fiber/fiber_services_lints
+```
+
+`bash tool/dev/clone.sh` makes this layout and points each package at the clones it depends on, such as `fiber_app` at `../lints/app`. The scripts of `tool/ci` read the clones at these folders, and still at a folder named like the repository, such as `../fiber_app`, for a machine that kept the former layout.
 
 ## Only the umbrellas are declared
 

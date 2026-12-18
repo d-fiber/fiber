@@ -36,8 +36,8 @@ jobs:
           cache: true
       - name: Clone the repositories of the packages beside this one
         run: |
-          for name in fiber_app fiber_app_lints fiber_services fiber_services_lints fiber_cli fiber_forge; do
-            git clone --depth 1 "https://github.com/d-fiber/$name.git" "../$name"
+          for entry in fiber_app:app fiber_app_lints:lints/app fiber_services:services fiber_services_lints:lints/services fiber_cli:cli fiber_forge:forge; do
+            git clone --depth 1 "https://github.com/d-fiber/${entry%%:*}.git" "../${entry#*:}"
           done
       - working-directory: tool/ci
         run: |

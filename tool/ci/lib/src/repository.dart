@@ -35,9 +35,11 @@ import 'package:path/path.dart' as p;
 /// the packages of Fiber mounted in it.
 ///
 /// Each package of Fiber lives in a repository of its own, cloned beside
-/// this one by `tool/dev/clone.sh`. [mounts] puts each clone back at the
-/// folder the rules know it by, such as `fiber_app` at `fiber/app`, so that
-/// one rule reads every package at once.
+/// this one by `tool/dev/clone.sh` under a short folder, such as `app` for
+/// `fiber_app` and `lints/app` for `fiber_app_lints`. [mounts] puts each
+/// clone back at the folder the rules know it by, such as `fiber_app` at
+/// `fiber/app`, so that one rule reads every package at once. A clone still
+/// at the folder named like its repository, such as `fiber_app`, is read too.
 ///
 /// Every path this class takes or returns is relative to [root] and uses
 /// forward slashes, on Windows too, so that it can be compared with the paths
@@ -59,6 +61,17 @@ final class Repository {
     'fiber/services/lints': 'fiber_services_lints',
     'fiber/cli': 'fiber_cli',
     'fiber/forge': 'fiber_forge',
+  };
+
+  /// The folder each repository of [packageClones] is cloned at, from the
+  /// folder that holds this repository.
+  static const Map<String, String> cloneFolders = <String, String>{
+    'fiber_app': 'app',
+    'fiber_app_lints': 'lints/app',
+    'fiber_services': 'services',
+    'fiber_services_lints': 'lints/services',
+    'fiber_cli': 'cli',
+    'fiber_forge': 'forge',
   };
 
   /// The absolute directory of the working tree.
@@ -85,13 +98,25 @@ final class Repository {
       throw StateError('Not inside a git working tree: ${result.stderr}');
     }
     final root = p.normalize((result.stdout as String).trim());
-    return Repository(
-      root,
-      mounts: <String, String>{
-        for (final MapEntry(key: folder, value: name) in packageClones.entries)
-          if (Directory(p.join(p.dirname(root), name, '.git')).existsSync()) folder: p.join(p.dirname(root), name),
-      },
-    );
+    final mounts = <String, String>{};
+    for (final MapEntry(key: folder, value: name) in packageClones.entries) {
+      final clone = _cloneOf(parent: p.dirname(root), name: name);
+      if (clone != null) mounts[folder] = clone;
+    }
+    return Repository(root, mounts: mounts);
+  }
+
+  /// The clone of the repository [name] in [parent]: at its short folder of
+  /// [cloneFolders], else at the folder named like the repository, else null.
+  static String? _cloneOf({required String parent, required String name}) {
+    final candidates = <String>[
+      p.joinAll(<String>[parent, ...cloneFolders[name]!.split('/')]),
+      p.join(parent, name),
+    ];
+    for (final candidate in candidates) {
+      if (Directory(p.join(candidate, '.git')).existsSync()) return candidate;
+    }
+    return null;
   }
 
   /// The files of the working tree that git tracks or would track.
