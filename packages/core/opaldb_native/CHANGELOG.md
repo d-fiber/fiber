@@ -1,3 +1,7 @@
+## 1.0.5
+
+* Takes `fiber_opaldb_dart` 1.1.2, at `^1.1.2`, whose builder writes closures without a type on their parameters (`holderOf: (model) => model.title`): the generated code analyzes without a warning under `avoid_types_on_closure_parameters`, which this package now reports as a warning.
+
 ## 1.0.4
 
 * A source build of the engine without `core_path` reads the engine repository from `../core`, the folder the team now clones it in, and still from `../engine` when there is no `../core`. `tool/prebuilt_check.dart` compares the libraries with the same clone.
