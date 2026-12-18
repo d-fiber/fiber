@@ -42,72 +42,17 @@ abstract interface class ClockService {
 @Service(isInternal: true)
 final class ClockServiceImpl extends ServiceImpl implements ClockService {
   @override
-  DateTime now() => readNow();
+  DateTime now() => toUtcNow();
 }
 
 extension on ClockServiceImpl {
-  DateTime readNow() => DateTime.now().toUtc();
+  DateTime toUtcNow() => DateTime.now().toUtc();
 }
 ```
 
-Both live in one file, named after the contract. The file declares, from the top, its constants, its group of log messages, the contract, the implementation, then the unnamed extension that holds the helpers of the implementation:
+Both live in one file, named after the contract. The file declares, from the top, its constants, its preferences, its group of log messages, the contract, the implementation, the unnamed extension that holds the helpers of the implementation, then its jobs. [The shape of a service](/services/shape) gives that file complete, with the rule behind each block.
 
-```dart
-// lib/src/cloud/sync_service.dart
-part '../../gen/log/cloud/sync_service.g.dart';
-
-const Duration _timeout = Duration(seconds: 10);
-
-@Log(tag: 'sync')
-abstract final class SyncLogs {
-  @InfoLog('Tasks synced.')
-  void synced({required int tasks});
-}
-
-/// Sends the tasks changed since the last sync.
-abstract interface class SyncService {
-  /// Whether a sync is running now.
-  Observable<bool> get isSyncing;
-
-  /// Sends the changed tasks.
-  Future<void> sync();
-}
-
-@Service()
-final class SyncServiceImpl extends ServiceImpl implements SyncService {
-  final TaskService _tasks;
-  final ClockService _clock;
-
-  SyncServiceImpl(this._tasks, this._clock);
-
-  final ObservableBoolean _isSyncing = ObservableBoolean();
-
-  @override
-  Observable<bool> get isSyncing => _isSyncing.observable();
-
-  @override
-  Future<void> sync() async {
-    startSyncing();
-    await send(readChangedTasks());
-    stopSyncing();
-  }
-}
-
-extension on SyncServiceImpl {
-  void startSyncing() => _isSyncing.setTrue();
-
-  List<Task> readChangedTasks() => _tasks.changedSince(_clock.now());
-
-  void stopSyncing() => _isSyncing.setFalse();
-
-  Future<void> send(List<Task> tasks) async {
-    await Future<void>.delayed(_timeout);
-    log.sync.synced(tasks: tasks.length);
-  }
-}
-```
-
-The implementation declares, from the top, the fields its constructor sets, its constructors, its other fields, the members of its contract in the order the contract declares them, then `init()`, the hook of `ServiceImpl`. It only turns its contract into `@override` members: its helpers live in one unnamed extension right below it, which is seen only in its file, reads the private fields of the class, and names its members without `_`.
+The implementation declares, from the top, the fields its constructor sets, its constructor, its other fields, the members of its contract in the order the contract declares them, `init()`, then its subscriptions and timers. It only turns its contract into `@override` members: its helpers live in one unnamed extension right below it, which is seen only in its file, reads the private fields of the class, and names its members without `_`. A service has no `dispose()`: it lives as long as the app.
 
 A preference stays at the top of the file of the service that reads it. Everything else the services exchange, the models, enums, ids, errors, events and tables, lives in `lib/models/`, in the folders of the features, and the library of the package exports what the app reads:
 
