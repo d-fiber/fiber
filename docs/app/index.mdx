@@ -205,12 +205,12 @@ To write one text in another language than the app's, use `Format.languageOf(Lan
 
 ## Writing logs
 
-A provider writes logs with its `log` getter, and nothing else in the app can. It writes only typed messages: each event is declared once in a `@LogMessages` group of the provider file, with its severity, its text, its values and its tag, `fiber build` writes its part, and `log.` offers the groups alone, `log.cart`, with no `info`, `error` or free text. See [log messages](https://pub.dev/packages/fiber_log).
+A provider writes logs with its `log` getter, and nothing else in the app can. It writes only typed messages: each event is declared once in a `@Log` group of the provider file, with its severity, its text, its values and its tag, `fiber build` writes its part, and `log.` offers the groups alone, `log.cart`, with no `info`, `error` or free text. See [log messages](https://pub.dev/packages/fiber_log).
 
 ```dart
 part '../../../gen/log/cart/cart_provider.g.dart';
 
-@LogMessages(tag: 'cart')
+@Log(tag: 'cart')
 abstract final class CartLogs {
   @InfoLog('Cart paid: {items} items.')
   void paid({required int items});
@@ -311,7 +311,7 @@ Future<void> startApp(WidgetTester tester) async {
   await tester.runAsync(
     () => FiberServicesTestBed.start(
       initialize: FiberServices.initialize,
-      dispose: () async => tester.runAsync(FiberServices.dispose),
+      reset: () async => tester.runAsync(FiberServices.reset),
     ),
   );
   await tester.pumpAppRoot(buildApp());
