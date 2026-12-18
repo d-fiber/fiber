@@ -21,7 +21,7 @@ import 'package:fiber_services/src/service/scope/service_scope.dart'
     show CreatedService, ServiceDispose, ServiceScope, ServiceSlot;
 import 'package:fiber_services/src/service/startup/services_startup.dart' show ServicesStartup;
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:services/src/analytics/analytics_service.dart';
+import 'package:services/init.dart' as $init;
 import 'package:services/src/clock/clock_service.dart';
 import 'package:services/src/cloud/sync_service.dart';
 import 'package:services/src/tasks/task_service.dart';
@@ -35,7 +35,6 @@ import 'package:services/src/tasks/task_service.dart';
 abstract final class Services {
   static final ServiceScope _scope = ServiceScope();
 
-  static final ServiceSlot<AnalyticsService> _analyticsAnalytics = _scope.slot();
   static final ServiceSlot<ClockService> _clockClock = _scope.slot();
   static final ServiceSlot<TaskService> _tasksTask = _scope.slot();
   static final ServiceSlot<SyncService> _cloudSync = _scope.slot();
@@ -67,10 +66,9 @@ abstract final class Services {
   static Future<void> initialize() => _scope.initialize(_create);
 
   static Future<void> _create() async {
-    final $analyticsAnalytics = AnalyticsServiceImpl();
+    await $init.initializeAnalytika();
     final $clockClock = ClockServiceImpl();
     _clockClock.set(service: $clockClock);
-    await _analyticsAnalytics.start(service: $analyticsAnalytics, init: $analyticsAnalytics.init);
     final $tasksTask = TaskServiceImpl(_clockClock.service);
     await _tasksTask.start(service: $tasksTask, init: $tasksTask.init, dispose: $tasksTask.dispose);
     final $cloudSync = SyncServiceImpl(task: _tasksTask.service, clock: _clockClock.service);
@@ -116,10 +114,6 @@ abstract final class Services {
   /// and a [ServiceAlreadyRegisteredError] when the service read as [T] is
   /// already there.
   static void register<T extends Object>({required T service, ServiceDispose? dispose}) {
-    if (T == AnalyticsService) {
-      _analyticsAnalytics.set(service: service as AnalyticsService, dispose: dispose);
-      return;
-    }
     if (T == ClockService) {
       _clockClock.set(service: service as ClockService, dispose: dispose);
       return;
