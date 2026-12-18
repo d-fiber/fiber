@@ -73,10 +73,10 @@ abstract interface class SyncService {
 
 @Service()
 final class SyncServiceImpl extends ServiceImpl implements SyncService {
-  final TaskService _tasks;
+  final TaskService _task;
   final ClockService _clock;
 
-  SyncServiceImpl({required this._tasks, required this._clock});
+  SyncServiceImpl({required this._task, required this._clock});
 
   final ObservableBoolean _isSyncing = ObservableBoolean();
 
@@ -101,7 +101,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   }
 
   @override
-  Future<void> setMeteredSyncAllowed(bool isAllowed) => setIsMeteredSyncAllowed(isAllowed);
+  Future<void> setMeteredSyncAllowed(bool isAllowed) => saveIsMeteredSyncAllowed(isAllowed);
 
   @override
   Future<void> dispose() => closeIsSyncing();
@@ -118,7 +118,7 @@ extension on SyncServiceImpl {
       log.sync.skippedMetered();
       return skip(SyncSkipReason.meteredNetwork);
     }
-    final changed = _tasks.changedSince(_lastSyncedAt.value);
+    final changed = _task.changedSince(_lastSyncedAt.value);
     final completedAt = _clock.now();
     await _lastSyncedAt.set(completedAt);
     log.sync.synced(tasks: changed.length);
@@ -137,7 +137,7 @@ extension on SyncServiceImpl {
 
   void endSyncing() => _isSyncing.setFalse();
 
-  Future<bool> setIsMeteredSyncAllowed(bool isAllowed) => _isMeteredSyncAllowed.set(isAllowed);
+  Future<bool> saveIsMeteredSyncAllowed(bool isAllowed) => _isMeteredSyncAllowed.set(isAllowed);
 
   Future<void> closeIsSyncing() => _isSyncing.close();
 }

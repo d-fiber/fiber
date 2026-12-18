@@ -73,7 +73,7 @@ abstract final class Services {
     await _analyticsAnalytics.start(service: $analyticsAnalytics, init: $analyticsAnalytics.init);
     final $tasksTask = TaskServiceImpl(_clockClock.service);
     await _tasksTask.start(service: $tasksTask, init: $tasksTask.init, dispose: $tasksTask.dispose);
-    final $cloudSync = SyncServiceImpl(tasks: _tasksTask.service, clock: _clockClock.service);
+    final $cloudSync = SyncServiceImpl(task: _tasksTask.service, clock: _clockClock.service);
     _cloudSync.set(service: $cloudSync, dispose: $cloudSync.dispose);
   }
 

@@ -167,7 +167,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   }
 
   @override
-  Future<void> setDoneShown(bool isShown) => setIsDoneShown(isShown);
+  Future<void> setDoneShown(bool isShown) => saveIsDoneShown(isShown);
 
   @override
   Future<void> init() async {
@@ -249,7 +249,7 @@ extension on TaskServiceImpl {
 
   void logRemoved(TaskId id) => log.task.removed(id: id);
 
-  Future<bool> setIsDoneShown(bool isShown) => _isDoneShown.set(isShown);
+  Future<bool> saveIsDoneShown(bool isShown) => _isDoneShown.set(isShown);
 
   Future<void> openDatabase() async => _database = await ServicesTables.open();
 
