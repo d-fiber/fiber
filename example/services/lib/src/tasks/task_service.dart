@@ -178,6 +178,33 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
 }
 
 extension on TaskServiceImpl {
+  List<TaskRow> readRows(DateTime? since) => since == null
+      ? _database.items.order(column: (o) => o.id).get()
+      : _database.items.where((o) => o.updatedAt.gt(since)).order(column: (o) => o.id).get();
+
+  Task taskOf(TaskRow row) => Task(
+    id: row.id,
+    title: row.title,
+    cost: Cost(minorUnits: row.costMinorUnits, currencyCode: row.costCurrency),
+    isDone: row.isDone,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
+
+  DateTime readNow() => _clock.now();
+
+  TaskRow insertRow({required String trimmed, required Cost cost, required DateTime now}) => _database.items
+      .insert(
+        TaskRowDraft(
+          title: trimmed,
+          costMinorUnits: cost.minorUnits,
+          costCurrency: cost.currencyCode,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      )
+      .orThrow();
+
   void reload() {
     final rows = _database.items.order(column: (o) => o.id).get();
     _tasks.value = List<Task>.unmodifiable(rows.map(taskOf).toList());
@@ -194,33 +221,6 @@ extension on TaskServiceImpl {
     }
     return Cost(minorUnits: minorUnits, currencyCode: currencyCode);
   }
-
-  Task taskOf(TaskRow row) => Task(
-    id: row.id,
-    title: row.title,
-    cost: Cost(minorUnits: row.costMinorUnits, currencyCode: row.costCurrency),
-    isDone: row.isDone,
-    createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
-  );
-
-  List<TaskRow> readRows(DateTime? since) => since == null
-      ? _database.items.order(column: (o) => o.id).get()
-      : _database.items.where((o) => o.updatedAt.gt(since)).order(column: (o) => o.id).get();
-
-  DateTime readNow() => _clock.now();
-
-  TaskRow insertRow({required String trimmed, required Cost cost, required DateTime now}) => _database.items
-      .insert(
-        TaskRowDraft(
-          title: trimmed,
-          costMinorUnits: cost.minorUnits,
-          costCurrency: cost.currencyCode,
-          createdAt: now,
-          updatedAt: now,
-        ),
-      )
-      .orThrow();
 
   void logAdded() => log.task.added(tasks: _tasks.value.length);
 
