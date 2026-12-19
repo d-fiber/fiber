@@ -36,7 +36,8 @@ import 'package:fiber_app/testing.dart';
 import 'package:fiber_app/theme/desktop.dart' show FamilyIcons;
 import 'package:material_ui/material_ui.dart' show Brightness, Locale, Switch, TextInputAction, Title;
 import 'package:services/services.dart';
-import 'package:services/testing.dart' show Analytika, Log, ScreenArrival, TapInteraction;
+import 'package:services/testing.dart'
+    show Analytika, Daemon, DeviceNetwork, LogBookTesting, Logan, ScreenArrival, TapInteraction;
 
 import 'support/app_harness.dart';
 import 'support/fake_sync_service.dart';
@@ -103,7 +104,7 @@ void main() {
     expect(find.text('${S.tasks.openTotal}: €12.50'), findsOneWidget);
     final rows = bed.database.select('SELECT title FROM services_items');
     expect(rows.single['title'], 'Buy flowers');
-    expect(loggedMessages(), contains('Task added.'));
+    expect(Logan.logs.messagesOfCurrentRun, contains('Task added.'));
   });
 
   testWidgets('a task over the budget flips the mark of the total to a warning', (tester) async {
@@ -171,7 +172,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(S.add.emptyTitle), findsOneWidget);
-    expect(loggedMessages(), contains('Task form refused.'));
+    expect(Logan.logs.messagesOfCurrentRun, contains('Task form refused.'));
   });
 
   testWidgets('a tracked tap is captured and the router follows the screens', (tester) async {
@@ -218,7 +219,7 @@ void main() {
 
   testWidgets('an online sync from the settings tells what it sent', (tester) async {
     await startApp(tester);
-    reportNetwork(wifi);
+    Daemon.instance.debugNetwork(DeviceNetwork.testWifi);
     await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
     await tester.tap(iconButtonWith(S.common.settings));
     await tester.pumpAndSettle();
@@ -229,12 +230,12 @@ void main() {
 
     expect(find.text('${S.settings.sent}: 1'), findsOneWidget);
     expect(find.textContaining(S.settings.lastSynced), findsOneWidget);
-    expect(loggedMessages(), contains('Tasks synced.'));
+    expect(Logan.logs.messagesOfCurrentRun, contains('Tasks synced.'));
   });
 
   testWidgets('an offline sync from the settings asks to try again later', (tester) async {
     await startApp(tester);
-    reportNetwork(offline);
+    Daemon.instance.debugNetwork(offline);
     await tester.tap(iconButtonWith(S.common.settings));
     await tester.pumpAndSettle();
 
@@ -249,7 +250,7 @@ void main() {
   testWidgets('the app shows fake services put behind the real getters', (tester) async {
     Services.register<TaskService>(service: FakeTaskService(<Task>[taskNamed(title: 'Water the plants', id: 1)]));
     Services.register<SyncService>(service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)));
-    addTearDown(Services.dispose);
+    addTearDown(Services.reset);
 
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
@@ -257,22 +258,22 @@ void main() {
     expect(find.text('Water the plants'), findsOneWidget);
   });
 
-  testWidgets('dispose releases the services, the logs and the analytics', (tester) async {
+  testWidgets('reset forgets the services and stops the logs and the analytics', (tester) async {
     await startApp(tester);
     await tester.pumpWidget(const SizedBox());
 
-    await tester.runAsync(FiberServices.dispose);
+    await tester.runAsync(FiberServices.reset);
 
     expect(FiberServices.isInitialized.value, isFalse);
     expect(() => Services.tasks.task, throwsA(isA<Error>()));
-    expect(Log.isInitialized.value, isFalse);
+    expect(Logan.isInitialized.value, isFalse);
     expect(Analytika.isInitialized.value, isFalse);
   });
 
   testWidgets('the app starts on fakes without the services', (tester) async {
     Services.register<TaskService>(service: FakeTaskService());
     Services.register<SyncService>(service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)));
-    addTearDown(Services.dispose);
+    addTearDown(Services.reset);
 
     await tester.pumpAppRoot(buildApp());
     await tester.pumpAndSettle();

@@ -384,7 +384,9 @@ A job lives in the file of the service that enqueues or schedules it, above its 
 
 ## Checking a service
 
-From the services package, after each change:
+Start a service with `fiber service add <feature>/<name>`, which writes it in this shape with its test and its export, and check each change with `fiber check` at the root of the project: it builds, applies the fixes until nothing changes, analyzes and runs the tests of the services and of the apps. [The fiber CLI](/tooling/cli) gives the details.
+
+Without the CLI, from the services package, after each change:
 
 ```sh
 dart run fiber_services:fix

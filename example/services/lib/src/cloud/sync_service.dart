@@ -41,7 +41,7 @@ part '../../gen/log/cloud/sync_service.g.dart';
 final PreferenceBoolean _isMeteredSyncAllowed = PreferenceBoolean(key: 'sync_on_metered_network');
 final PreferenceDateTimeOrNull _lastSyncedAt = PreferenceDateTimeOrNull(key: 'last_synced_at');
 
-@LogMessages(tag: 'sync')
+@Log(tag: 'sync')
 abstract final class SyncLogs {
   @InfoLog('Sync skipped: offline.')
   void skippedOffline();
@@ -73,21 +73,21 @@ abstract interface class SyncService {
 
 @Service()
 final class SyncServiceImpl extends ServiceImpl implements SyncService {
-  final TaskService _task;
   final ClockService _clock;
+  final TaskService _task;
 
-  SyncServiceImpl({required this._task, required this._clock});
+  SyncServiceImpl({required this._clock, required this._task});
 
   final ObservableBoolean _isSyncing = ObservableBoolean();
 
   @override
-  Observable<DateTime?> get lastSyncedAt => _lastSyncedAt.toObservable();
+  Observable<DateTime?> get lastSyncedAt => _lastSyncedAt.observable();
 
   @override
-  Observable<bool> get isSyncing => _isSyncing.toObservable();
+  Observable<bool> get isSyncing => _isSyncing.observable();
 
   @override
-  Observable<bool> get isMeteredSyncAllowed => _isMeteredSyncAllowed.toObservable();
+  Observable<bool> get isMeteredSyncAllowed => _isMeteredSyncAllowed.observable();
 
   @override
   Future<SyncResult> sync() async {
@@ -102,12 +102,18 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 
   @override
   Future<void> setMeteredSyncAllowed(bool isAllowed) => saveIsMeteredSyncAllowed(isAllowed);
-
-  @override
-  Future<void> dispose() => closeIsSyncing();
 }
 
 extension on SyncServiceImpl {
+  bool readIsSyncing() => _isSyncing.value;
+
+  SyncSkipped skip(SyncSkipReason reason) {
+    analytika.track(TasksSyncSkipped(reason));
+    return SyncSkipped(reason);
+  }
+
+  void startSyncing() => _isSyncing.setTrue();
+
   Future<SyncResult> syncWhenAllowed() async {
     final network = await daemon.network.read();
     if (network == null || !network.isOnline) {
@@ -126,18 +132,7 @@ extension on SyncServiceImpl {
     return SyncDone(sentTasks: changed.length, completedAt: completedAt);
   }
 
-  SyncSkipped skip(SyncSkipReason reason) {
-    analytika.track(TasksSyncSkipped(reason));
-    return SyncSkipped(reason);
-  }
-
-  bool readIsSyncing() => _isSyncing.value;
-
-  void startSyncing() => _isSyncing.setTrue();
-
   void endSyncing() => _isSyncing.setFalse();
 
   Future<bool> saveIsMeteredSyncAllowed(bool isAllowed) => _isMeteredSyncAllowed.set(isAllowed);
-
-  Future<void> closeIsSyncing() => _isSyncing.close();
 }

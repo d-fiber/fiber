@@ -34,7 +34,7 @@ import '../../../gen/app/strings.g.dart';
 
 part '../../../gen/log/settings/settings_provider.g.dart';
 
-@LogMessages(tag: 'settings')
+@Log(tag: 'settings')
 abstract final class SettingsLogs {
   @InfoLog('Sync asked from the settings.')
   void syncAsked({required int sent});

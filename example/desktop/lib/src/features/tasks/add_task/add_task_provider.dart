@@ -38,7 +38,7 @@ part '../../../../gen/log/tasks/add_task/add_task_provider.g.dart';
 
 enum AddTaskError { emptyTitle, invalidCost }
 
-@LogMessages(tag: 'add_task')
+@Log(tag: 'add_task')
 abstract final class AddTaskLogs {
   @InfoLog('Task form saved.')
   void saved();

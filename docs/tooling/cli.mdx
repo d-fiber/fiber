@@ -29,6 +29,7 @@ Then add the `bin` folder it names to your `PATH`; on Windows the script adds it
 fiber create my_app
 cd my_app
 fiber doctor
+fiber check
 cd app && flutter run
 ```
 
@@ -173,6 +174,21 @@ The commands that work on the apps, `fiber build`, `fiber watch`, `fiber test`, 
 
 `fiber feature` works on one app: the one `--app` names, or the one it runs inside, or the only app of the project. In a project of several apps, it asks for the app in a menu in a terminal, and stops asking for `--app` otherwise.
 
+## Checking a change with fiber check
+
+```sh
+fiber check                       # services, then every app
+fiber check --ci                  # rewrites nothing, fails on what fix would change
+fiber check --services
+fiber check --app desktop
+```
+
+The one command to run after a change. For the services, then each app, it runs `fiber build`, then `fiber fix` and the build again until a fix changes nothing, since a fix that adds a typed log message needs the build before the next one, then `dart analyze --fatal-infos` and `flutter test` when the package has a `test/` folder. Every package is checked, and the list of what failed comes at the end.
+
+With `--ci` it rewrites no source: when a fix would change a file, it prints the diff, puts the files back as they were, and the check fails. Run it in your CI, after `flutter pub get`.
+
+It exits with 0 when every step passed, with 1 when a step found something (a diagnostic, a failed test, a change a fix wanted with `--ci`), and with the code of a build or a fix that could not run, which stops it at once.
+
 ## Applying fixes with fiber fix
 
 ```sh
@@ -258,6 +274,20 @@ fiber feature add tasks/add_task --app desktop
 
 `remove` lists what it deletes and asks first: the folder of the feature, its tests and the rows of its group in the CSV file. It writes the strings and the routes again, then names the files that still open the screen, for you to change.
 
+## Adding a service with fiber service
+
+```sh
+fiber service add tasks/task_sync
+fiber service add cloud/cache --lazy
+fiber service add clock/clock --internal --order -1
+```
+
+`add tasks/task_sync` writes `services/lib/src/tasks/task_sync_service.dart` in [the shape of a service](/services/shape): the documented contract `TaskSyncService`, its implementation `TaskSyncServiceImpl` with `@Service()` and no constructor, and the unnamed extension of its helpers. The first sentence of each comment is there for you to replace. It writes the test in `services/test/tasks/task_sync_service_test.dart`, exports the contract from the library of the package with `show`, formats both files and runs the build, so the app reads the service as `Services.tasks.taskSync` right away.
+
+A service the app reads gets one member, `void run()`, to rename after what the app asks: a contract with no member is internal. `--internal` writes an empty contract, with no getter in `Services` and no export. `--lazy` creates the service at its first read, and `--order <n>` places its `init()` among the services that do not need one another. A lazy service takes no `--order` and cannot be internal, since the builder would refuse both. The command refuses a path without the folder of a feature, a file or test that exists, and a contract already declared in `lib/`.
+
+The files it writes pass every rule, and `fiber fix` changes nothing in them.
+
 ## Versions and upgrades
 
 ```sh
@@ -286,7 +316,7 @@ $ fiber upgrade --ref fiber_cli-v2.0.0
 | Code | Meaning |
 | --- | --- |
 | 0 | Done |
-| 1 | No Fiber project here, a check of `fiber doctor` failed, or `fiber test` reported something |
+| 1 | No Fiber project here, a check of `fiber doctor` failed, `fiber test` reported something, or a step of `fiber check` found something |
 | 64 | Wrong call: unknown option, missing name, invalid project name |
 | 69 | A tool could not be started: `flutter`, `dart` or `git` missing from the `PATH` |
 | 70 | A step failed while running, such as `flutter create` |
