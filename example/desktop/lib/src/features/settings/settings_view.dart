@@ -77,10 +77,13 @@ final class SettingsView extends StatelessWidget {
                 ProviderBuilder<SettingsProvider>(
                   select: (provider) => provider.state.isMeteredSyncAllowed,
                   builder: (provider) {
-                    return SwitchListTile(
+                    return ListTile(
                       title: Text.body1(S.settings.syncOnMetered),
-                      value: provider.state.isMeteredSyncAllowed,
-                      onChanged: provider.setMeteredSyncAllowed,
+                      trailing: Switch.standard(
+                        isOn: provider.state.isMeteredSyncAllowed,
+                        onChanged: provider.setMeteredSyncAllowed,
+                        semanticLabel: S.settings.syncOnMetered,
+                      ),
                     );
                   },
                 ),

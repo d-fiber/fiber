@@ -28,12 +28,12 @@
 // in legal action.
 
 import 'package:app/gen/app/strings.g.dart';
-import 'package:app/gen/widgets/widgets.g.dart' show Bounceable, Pressable;
+import 'package:app/gen/widgets/widgets.g.dart' show Bounceable, Pressable, Switch;
 import 'package:app/src/common/theme/theme.dart';
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:fiber_app/theme/mobile.dart' show FamilyIcons;
-import 'package:material_ui/material_ui.dart' show Brightness, Locale, Switch, Title;
+import 'package:material_ui/material_ui.dart' show Brightness, Locale, Title;
 import 'package:services/services.dart';
 import 'package:services/testing.dart'
     show Analytika, Daemon, DeviceNetwork, LogBookTesting, Logan, ScreenArrival, TapInteraction;

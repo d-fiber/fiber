@@ -378,6 +378,52 @@ IconButton.filled(icon: const Icon.add(), tooltip: S.tasks.add, onTap: () => pro
 
 The label of a `Button` is its first argument; `leading` and `trailing` sit on each side of it. An `IconButton` has no text, so its `tooltip` is what a screen reader reads, and it shows next to the button while the mouse rests on it, on a computer and in a browser. When `onTap` returns a future, the button ignores the next taps and shows a spinner until the future ends, as the `activation` of its style says, and keeps its size; an error of the action is not caught. With no action, or with `isEnabled: false`, it is drawn as its style says once disabled and does not answer. Like a `Pressable`, each facet is a parameter merged over the style, and `RawButton` and `RawIconButton` take a style the theme has no name for.
 
+## Controls
+
+`Switch`, `Checkbox`, `Radio` and `SegmentedControl` take their look from the controls of the theme, in `lib/src/common/theme/`: `switches.dart`, `checkboxes.dart`, `radios.dart` and `segmented_controls.dart`. Each getter gives a constructor of the same name, and `fiber create` writes `standard` for each, with every value written out for the family of the app: haptics on mobile, the click cursor on desktop and in a browser.
+
+```dart
+// lib/src/common/theme/switches.dart
+final class Switches extends BaseSwitches {
+  const Switches();
+
+  SwitchStyle get standard => SwitchStyle(
+    indicator: const IndicatorFacet(trackSize: Size(51, 31), thumbSize: States(normal: Size(27, 27)), thumbInset: 2),
+    track: ControlPartStyle(
+      shape: const ShapeFacet(shape: States(normal: PillShape())),
+      background: BackgroundFacet(
+        fill: States(
+          normal: Fill.color(const Colors().surface.inactive),
+          checked: StateValues(normal: Fill.color(const Colors().action.primary)),
+        ),
+      ),
+    ),
+  );
+}
+```
+
+A style of a control is made of its own facets and of parts: the `track`, the `thumb` and the `mark` of a switch, a checkbox or a radio button, and the `segment`, the `thumb` and the `divider` of a segmented control.
+
+```dart
+ListTile(
+  title: Text.body1(S.settings.syncOnMetered),
+  trailing: Switch.standard(
+    isOn: provider.state.isMeteredSyncAllowed,
+    onChanged: provider.setMeteredSyncAllowed,
+    semanticLabel: S.settings.syncOnMetered,
+  ),
+);
+Checkbox.standard(isChecked: task.isDone, onChanged: (isDone) => provider.setDone(task, isDone));
+Radio.standard(isSelected: state.sort == Sort.date, onSelected: () => provider.sortBy(Sort.date));
+SegmentedControl.standard(
+  segments: <Segment>[Segment(label: S.tasks.all), Segment(label: S.tasks.done)],
+  selectedIndex: state.filter.index,
+  onSelected: provider.filterAt,
+);
+```
+
+A control has no label of its own: the screen writes the text next to it, and `semanticLabel` is what a screen reader says. With no `onChanged` or `onSelected`, or with `isEnabled: false`, it is drawn as its style says once disabled and does not answer. A tap, the keyboard or, for a switch, a drag of the thumb changes it; the arrow keys move along the segments of a segmented control. Like a `Pressable`, each facet is a parameter merged over the style, and `RawSwitch`, `RawCheckbox`, `RawRadioButton` and `RawSegmentedControl` take a style the theme has no name for. `fiber_app` 5.0.0 no longer exports `SwitchListTile`, `CheckboxListTile` and `ListTileControlAffinity`: a `ListTile` with the control as its `leading` or `trailing` replaces them.
+
 ## Styles
 
 A style is made of **facets**, one per thing a widget draws or answers with: `sizing`, `spacing`, `shape`, `background`, `border`, `focusRing`, `shadow`, `foreground`, `typography`, `effects`, `feedback`, `haptics`, `motion`, `pointer`, `keyboard`, `activation`, `accessibility` for a surface, and more for the widgets to come. A value that changes with the state of the widget is a `States`, whose `resolve` picks the value of a context first, then the first active state:

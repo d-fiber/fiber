@@ -16,7 +16,6 @@ import 'package:fiber_app/fiber_app.dart'
         FeedbackFacet,
         FocusRingFacet,
         ForegroundFacet,
-        HapticsFacet,
         IconButtonStyle,
         IndicatorFacet,
         KeyboardFacet,
@@ -101,9 +100,6 @@ final class IconButton extends StatelessWidget {
   /// Changes the feedback of the style of the theme on this screen, merged over it.
   final FeedbackFacet? feedback;
 
-  /// Changes the haptics of the style of the theme on this screen, merged over it.
-  final HapticsFacet? haptics;
-
   /// Changes the motion of the style of the theme on this screen, merged over it.
   final MotionFacet? motion;
 
@@ -146,7 +142,6 @@ final class IconButton extends StatelessWidget {
     this.foreground,
     this.effects,
     this.feedback,
-    this.haptics,
     this.motion,
     this.pointer,
     this.keyboard,
@@ -177,7 +172,6 @@ final class IconButton extends StatelessWidget {
     this.foreground,
     this.effects,
     this.feedback,
-    this.haptics,
     this.motion,
     this.pointer,
     this.keyboard,
@@ -200,7 +194,6 @@ final class IconButton extends StatelessWidget {
         foreground: foreground,
         effects: effects,
         feedback: feedback,
-        haptics: haptics,
         motion: motion,
         pointer: pointer,
         keyboard: keyboard,

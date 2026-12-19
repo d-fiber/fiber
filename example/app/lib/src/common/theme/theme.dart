@@ -7,6 +7,7 @@ import 'package:fiber_app/theme/mobile.dart';
 
 import 'borders.dart';
 import 'buttons.dart';
+import 'checkboxes.dart';
 import 'colors.dart';
 import 'durations.dart';
 import 'easings.dart';
@@ -15,10 +16,13 @@ import 'interaction.dart';
 import 'layout.dart';
 import 'opacities.dart';
 import 'radii.dart';
+import 'radios.dart';
+import 'segmented_controls.dart';
 import 'shadows.dart';
 import 'sizes.dart';
 import 'spacing.dart';
 import 'surfaces.dart';
+import 'switches.dart';
 import 'transitions.dart';
 
 final class Theme extends BaseTheme {
@@ -37,6 +41,10 @@ final class Theme extends BaseTheme {
   static const Transitions transitions = Transitions();
   static const Surfaces surfaces = Surfaces();
   static const Buttons buttons = Buttons();
+  static const Switches switches = Switches();
+  static const Checkboxes checkboxes = Checkboxes();
+  static const Radios radios = Radios();
+  static const SegmentedControls segmentedControls = SegmentedControls();
 
   const Theme()
     : super(
