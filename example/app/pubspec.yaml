@@ -6,7 +6,7 @@ environment:
   sdk: ">=3.13.0 <4.0.0"
 
 dependencies:
-  fiber_app: ^5.0.1
+  fiber_app: ^5.1.0
   flutter:
     sdk: flutter
   services:
