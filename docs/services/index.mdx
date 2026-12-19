@@ -308,12 +308,14 @@ final bed = await tester.runAsync(
 await tester.pumpAppRoot(buildApp());
 ```
 
-To replace a service with a fake, register it under its contract:
+To replace a service with a fake, register under its contract the fake the build writes in `lib/gen/fakes.g.dart`, given only the members the test uses:
 
 ```dart
-Services.register<TaskService>(service: FakeTaskService());
+Services.register<TaskService>(service: FakeTaskService(tasks: const Observable.constant([])));
 addTearDown(Services.reset);
 ```
+
+A member the test did not give throws a `FakeMemberMissingError` that names it.
 
 `testing.dart` also exports `openInMemoryDatabase()`, `MemoryKeyStore`, `LogDeviceSource.none()` and `AnalytikaDeviceSource.none()` for a test that calls `FiberServices.initialize` itself, and `startJobsForTest`, `JobsTestClock` and `FakeJobRequirements` for a test of the queue. See [Testing](/services/service-core#testing) and the [example app tests](https://github.com/d-fiber/fiber/tree/main/example/app/test).
 
