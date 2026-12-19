@@ -73,10 +73,10 @@ abstract interface class SyncService {
 
 @Service()
 final class SyncServiceImpl extends ServiceImpl implements SyncService {
-  final TaskService _task;
   final ClockService _clock;
+  final TaskService _task;
 
-  SyncServiceImpl({required this._task, required this._clock});
+  SyncServiceImpl({required this._clock, required this._task});
 
   final ObservableBoolean _isSyncing = ObservableBoolean();
 
@@ -105,6 +105,15 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 }
 
 extension on SyncServiceImpl {
+  bool readIsSyncing() => _isSyncing.value;
+
+  SyncSkipped skip(SyncSkipReason reason) {
+    analytika.track(TasksSyncSkipped(reason));
+    return SyncSkipped(reason);
+  }
+
+  void startSyncing() => _isSyncing.setTrue();
+
   Future<SyncResult> syncWhenAllowed() async {
     final network = await daemon.network.read();
     if (network == null || !network.isOnline) {
@@ -122,15 +131,6 @@ extension on SyncServiceImpl {
     analytika.track(TasksSynced(changed.length));
     return SyncDone(sentTasks: changed.length, completedAt: completedAt);
   }
-
-  SyncSkipped skip(SyncSkipReason reason) {
-    analytika.track(TasksSyncSkipped(reason));
-    return SyncSkipped(reason);
-  }
-
-  bool readIsSyncing() => _isSyncing.value;
-
-  void startSyncing() => _isSyncing.setTrue();
 
   void endSyncing() => _isSyncing.setFalse();
 
