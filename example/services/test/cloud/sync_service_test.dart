@@ -36,8 +36,8 @@ import '../support/services_bed.dart';
 
 void main() {
   test('a sync with no network reported is skipped as offline', () async {
-    await startServices();
-    reportNetwork(null);
+    await FiberServices.startForTest();
+    reportNoNetwork();
 
     final result = await Services.cloud.sync.sync();
 
@@ -47,18 +47,18 @@ void main() {
   });
 
   test('a sync behind a login page is skipped as offline', () async {
-    await startServices();
-    reportNetwork(captiveWifi);
+    await FiberServices.startForTest();
+    Daemon.instance.debugNetwork(DeviceNetwork.testCaptive);
 
     final result = await Services.cloud.sync.sync();
 
     expect((result as SyncSkipped).reason, SyncSkipReason.offline);
-    expect(loggedMessages(), contains('Sync skipped: offline.'));
+    expect(Logan.logs.messagesOfCurrentRun, contains('Sync skipped: offline.'));
   });
 
   test('a sync on a metered network waits for the permission', () async {
-    await startServices();
-    reportNetwork(cellular);
+    await FiberServices.startForTest();
+    Daemon.instance.debugNetwork(DeviceNetwork.testCellular);
 
     final result = await Services.cloud.sync.sync();
 
@@ -66,8 +66,8 @@ void main() {
   });
 
   test('a skipped sync is recorded with its reason', () async {
-    await startServices();
-    reportNetwork(null);
+    await FiberServices.startForTest();
+    reportNoNetwork();
 
     await Services.cloud.sync.sync();
 
@@ -77,8 +77,8 @@ void main() {
   });
 
   test('a sync on a metered network runs once it is allowed', () async {
-    await startServices();
-    reportNetwork(cellular);
+    await FiberServices.startForTest();
+    Daemon.instance.debugNetwork(DeviceNetwork.testCellular);
     await Services.cloud.sync.setMeteredSyncAllowed(true);
 
     final result = await Services.cloud.sync.sync();
@@ -88,8 +88,8 @@ void main() {
   });
 
   test('an online sync sends the changed tasks and keeps its time', () async {
-    await startServices();
-    reportNetwork(wifi);
+    await FiberServices.startForTest();
+    Daemon.instance.debugNetwork(DeviceNetwork.testWifi);
     Services.tasks.task.add(title: 'Buy bread', cost: bread);
     Services.tasks.task.add(title: 'Buy flowers', cost: flowers);
 
@@ -99,13 +99,13 @@ void main() {
     expect(done.sentTasks, 2);
     expect(Services.cloud.sync.lastSyncedAt.value, done.completedAt);
     expect(Services.cloud.sync.isSyncing.value, isFalse);
-    expect(trackedEvents().last, TasksSynced.eventName);
-    expect(loggedMessages(), contains('Tasks synced.'));
+    expect(Analytika.events.namesOfCurrentSession.last, TasksSynced.eventName);
+    expect(Logan.logs.messagesOfCurrentRun, contains('Tasks synced.'));
   });
 
   test('a second sync sends only what changed after the first', () async {
-    await startServices();
-    reportNetwork(wifi);
+    await FiberServices.startForTest();
+    Daemon.instance.debugNetwork(DeviceNetwork.testWifi);
     Services.tasks.task.add(title: 'Buy bread', cost: bread);
     await Services.cloud.sync.sync();
 
@@ -115,8 +115,8 @@ void main() {
   });
 
   test('a sync asked while one runs is skipped', () async {
-    await startServices();
-    reportNetwork(wifi);
+    await FiberServices.startForTest();
+    Daemon.instance.debugNetwork(DeviceNetwork.testWifi);
     final first = Services.cloud.sync.sync();
 
     final second = await Services.cloud.sync.sync();

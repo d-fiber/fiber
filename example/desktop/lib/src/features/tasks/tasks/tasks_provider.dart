@@ -35,7 +35,7 @@ import '../../../common/extensions/cost_money.dart';
 
 part '../../../../gen/log/tasks/tasks/tasks_provider.g.dart';
 
-@LogMessages(tag: 'task_list')
+@Log(tag: 'task_list')
 abstract final class TaskListLogs {
   @InfoLog('Done tasks shown.')
   void doneShown();

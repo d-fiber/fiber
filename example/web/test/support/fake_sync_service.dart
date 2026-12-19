@@ -40,13 +40,13 @@ final class FakeSyncService implements SyncService {
   FakeSyncService(this.nextResult);
 
   @override
-  Observable<DateTime?> get lastSyncedAt => _lastSyncedAt.toObservable();
+  Observable<DateTime?> get lastSyncedAt => _lastSyncedAt.observable();
 
   @override
-  Observable<bool> get isSyncing => _isSyncing.toObservable();
+  Observable<bool> get isSyncing => _isSyncing.observable();
 
   @override
-  Observable<bool> get isMeteredSyncAllowed => _isMeteredSyncAllowed.toObservable();
+  Observable<bool> get isMeteredSyncAllowed => _isMeteredSyncAllowed.observable();
 
   @override
   Future<SyncResult> sync() async {

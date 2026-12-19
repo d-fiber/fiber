@@ -52,7 +52,7 @@ final PreferenceObject<Cost> _budget = PreferenceObject(
   fromJson: _costFromJson,
 );
 
-@LogMessages(tag: 'task')
+@Log(tag: 'task')
 abstract final class TaskLogs {
   @InfoLog('{count} tasks loaded.')
   void loaded({required int count});
@@ -113,16 +113,16 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   late final ServicesTables _database;
 
   @override
-  Observable<List<Task>> get tasks => _tasks.toObservable();
+  Observable<List<Task>> get tasks => _tasks.observable();
 
   @override
-  Observable<bool> get isDoneShown => _isDoneShown.toObservable();
+  Observable<bool> get isDoneShown => _isDoneShown.observable();
 
   @override
-  Observable<Cost> get budget => _budget.toObservable();
+  Observable<Cost> get budget => _budget.observable();
 
   @override
-  Observable<Cost> get openTotal => _openTotal.toObservable();
+  Observable<Cost> get openTotal => _openTotal.observable();
 
   @override
   List<Task> changedSince(DateTime? since) {
@@ -174,13 +174,6 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
     await openDatabase();
     reload();
     logLoaded();
-  }
-
-  @override
-  Future<void> dispose() async {
-    closeDatabase();
-    await closeTasks();
-    await closeOpenTotal();
   }
 }
 
@@ -254,12 +247,6 @@ extension on TaskServiceImpl {
   Future<void> openDatabase() async => _database = await ServicesTables.open();
 
   void logLoaded() => log.task.loaded(count: _tasks.value.length);
-
-  void closeDatabase() => _database.close();
-
-  Future<void> closeTasks() => _tasks.close();
-
-  Future<void> closeOpenTotal() => _openTotal.close();
 }
 
 Object? _costToJson(Cost cost) => <String, Object>{_minorUnitsKey: cost.minorUnits, _currencyKey: cost.currencyCode};
