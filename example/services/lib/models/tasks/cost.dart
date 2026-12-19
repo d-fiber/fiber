@@ -29,11 +29,19 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
+part '../../gen/json/models/tasks/cost.g.dart';
+
+@Json(rename: JsonRename.snake)
 final class Cost with Parity {
   final int minorUnits;
+  @JsonName('currency')
   final String currencyCode;
 
   const Cost({required this.minorUnits, required this.currencyCode});
+
+  factory Cost.fromJson(Object? json) => _$CostFromJson(json);
+
+  Map<String, Object?> toJson() => _$CostToJson(this);
 
   @override
   void props(ParityProps props) => props

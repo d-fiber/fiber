@@ -41,15 +41,10 @@ import '../clock/clock_service.dart';
 
 part '../../gen/log/tasks/task_service.g.dart';
 
-const String _minorUnitsKey = 'minor_units';
-const String _currencyKey = 'currency';
-
 final PreferenceBoolean _isDoneShown = PreferenceBoolean(key: 'show_done', isOnByDefault: true);
 final PreferenceObject<Cost> _budget = PreferenceObject(
   key: 'budget',
   defaultValue: const Cost(minorUnits: 5000, currencyCode: 'EUR'),
-  toJson: _costToJson,
-  fromJson: _costFromJson,
 );
 
 @Log(tag: 'task')
@@ -247,18 +242,4 @@ extension on TaskServiceImpl {
   Future<void> openDatabase() async => _database = await ServicesTables.open();
 
   void logLoaded() => log.task.loaded(count: _tasks.value.length);
-}
-
-Object? _costToJson(Cost cost) => <String, Object>{_minorUnitsKey: cost.minorUnits, _currencyKey: cost.currencyCode};
-
-Cost _costFromJson(Object json) {
-  if (json is! Map<String, Object?>) {
-    throw const FormatException('A budget is a JSON object.');
-  }
-  final minorUnits = json[_minorUnitsKey];
-  final code = json[_currencyKey];
-  if (minorUnits is! int || code is! String) {
-    throw FormatException('No budget in $json.');
-  }
-  return Cost(minorUnits: minorUnits, currencyCode: code);
 }
