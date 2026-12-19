@@ -55,6 +55,20 @@ abstract final class SyncLogs {
   void synced({required int tasks});
 }
 
+@Job('sync_tasks', every: _syncPeriod)
+final class SyncTasks extends JobTask {
+  const SyncTasks();
+
+  @override
+  List<JobRequirement> get requires => const <JobRequirement>[JobRequirement.network];
+
+  @override
+  Future<JobOutcome> run(JobContext context) async {
+    await Services.cloud.sync.sync();
+    return const JobOutcome.done();
+  }
+}
+
 /// Sends the tasks changed since the last sync: when the device comes online, every six hours, and when asked.
 abstract interface class SyncService {
   /// When the last sync completed, in UTC, or null before the first one.
@@ -125,20 +139,6 @@ extension on SyncServiceImpl {
   void listenToNetwork() => daemon.network.stream.listen((network) {
     if (network.isOnline) unawaited(sync());
   });
-}
-
-@Job('sync_tasks', every: _syncPeriod)
-final class SyncTasks extends JobTask {
-  const SyncTasks();
-
-  @override
-  List<JobRequirement> get requires => const <JobRequirement>[JobRequirement.network];
-
-  @override
-  Future<JobOutcome> run(JobContext context) async {
-    await Services.cloud.sync.sync();
-    return const JobOutcome.done();
-  }
 }
 ```
 {/* agents:service:end */}
@@ -295,10 +295,10 @@ The file of a service holds these blocks, in this order, and nothing else. `serv
 | 3 | Constants | Private top-level `const`, such as `_syncPeriod`. A constant belongs to the service that reads it. | `service_private_constants` |
 | 4 | Preferences | Private top-level `final`, typed, with a literal key in snake_case, unique in the package. A `PreferenceBoolean` is named `_is<What>`. | `preference_in_service_file`, `preference_from_another_service`, `preference_key`, `boolean_name_is` |
 | 5 | Log messages | One `@Log(tag: '<name>')` group named `<Name>Logs`, where `<Name>` is the contract without `Service` and the tag its snake case. Each message is named after what just happened, with its values as named parameters. | `log_messages_in_service`, `log_group_name`, `typed_log_messages_only` |
-| 6 | Contract | `abstract interface class <Name>Service`, every member documented by a sentence, no body. Observables first, then the other getters, then the methods that return a value, then the methods that change something. | `service_class_shape`, `documented_contract`, `service_doc_sentence`, `contract_member_order`, `contract_observable_state`, `read_only_observable_in_contract`, `service_contract_types` |
-| 7 | Implementation | `@Service() final class <Name>ServiceImpl extends ServiceImpl implements <Name>Service`: one contract, nothing else implemented. | `service_class_shape`, `service_impl_name`, `service_impl_contract`, `service_annotation`, the builder |
-| 8 | Extension | One unnamed `extension on <Name>ServiceImpl`, right below the class, with every helper of the service. | `service_helpers_in_extension`, `service_extension_layout` |
-| 9 | Jobs | The `@Job` tasks the service enqueues or schedules. | `job_in_service_file`, `job_annotation` |
+| 6 | Jobs | The `@Job` tasks the service enqueues or schedules, in the order they are written. | `job_in_service_file`, `job_annotation` |
+| 7 | Contract | `abstract interface class <Name>Service`, every member documented by a sentence, no body. Observables first, then the other getters, then the methods that return a value, then the methods that change something. | `service_class_shape`, `documented_contract`, `service_doc_sentence`, `contract_member_order`, `contract_observable_state`, `read_only_observable_in_contract`, `service_contract_types` |
+| 8 | Implementation | `@Service() final class <Name>ServiceImpl extends ServiceImpl implements <Name>Service`: one contract, nothing else implemented. | `service_class_shape`, `service_impl_name`, `service_impl_contract`, `service_annotation`, the builder |
+| 9 | Extension | One unnamed `extension on <Name>ServiceImpl`, right below the class, with every helper of the service. | `service_helpers_in_extension`, `service_extension_layout` |
 
 A file of `lib/src/` declares one service, named after its contract (`one_service_per_file`, `service_file_name`). Its models go to `lib/models/` (`model_in_models_folder`), and a file without a service has no place in `lib/src/` (`only_service_files_in_src`).
 
@@ -359,7 +359,7 @@ void listenToMessages() {
 
 ## Jobs
 
-A job lives in the file of the service that enqueues or schedules it, below the extension, marked `@Job('<its name in snake_case>')` (`job_in_service_file`, `job_annotation`). It holds values, never a service, since it may run at the next launch: it reads what it needs in `run`, the one place outside the tests that reads `Services`. Its constructor is `const`, and from two parameters on they are named (`named_parameters_from_two`). A periodic job, `every:`, takes no parameter. See [Jobs](/services/service-core#jobs) for the options.
+A job lives in the file of the service that enqueues or schedules it, above its contract, marked `@Job('<its name in snake_case>')` (`job_in_service_file`, `job_annotation`). It holds values, never a service, since it may run at the next launch: it reads what it needs in `run`, the one place outside the tests that reads `Services`. Its constructor is `const`, and from two parameters on they are named (`named_parameters_from_two`). A periodic job, `every:`, takes no parameter. See [Jobs](/services/service-core#jobs) for the options.
 
 ## When to use what
 

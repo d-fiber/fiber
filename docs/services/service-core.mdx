@@ -1329,7 +1329,7 @@ pubspec of the app needs the `hooks` block described in the
 #### 1. Write a task
 
 A task is a `final class` that extends `JobTask`, marked `@Job` with the name it is
-saved under. Its constructor is `const` and unnamed, and each parameter sets
+saved under. It lives in the file of the service that enqueues it, above its contract. Its constructor is `const` and unnamed, and each parameter sets
 the field of its name (`this.photoId`):
 
 ```dart

@@ -233,7 +233,7 @@ There are preferences for booleans, numbers, strings, string lists, dates, durat
 
 ## Running jobs
 
-A job is a task that survives a restart of the app: the queue keeps it in the database, retries it, and runs it once its requirements, such as the network, are met. Write the task at the end of the file of the service that enqueues it, run `dart run fiber_services:build`, then enqueue it:
+A job is a task that survives a restart of the app: the queue keeps it in the database, retries it, and runs it once its requirements, such as the network, are met. Write the task in the file of the service that enqueues it, above its contract, run `dart run fiber_services:build`, then enqueue it:
 
 ```dart
 @Job('upload_photo')
