@@ -397,17 +397,16 @@ void main() {
 
 `preferences: MemoryPreferencesStorage({'launches': '4'})` starts with stored preferences; without it, the preferences go to the database in memory, which the bed hands back as `bed.database`. A test that calls `FiberServices.initialize()` itself finds every double in `testing.dart`: `openInMemoryDatabase()`, `MemoryKeyStore()`, `MemoryPreferencesStorage()`, `LogDeviceSource.none()` and `AnalytikaDeviceSource.none()`.
 
-**Replace one service with a fake.** `Services.register<T>(service: fake)` puts your fake in place of the service read as `T`, so the code under test reads it through the very same getter as the app. A service that keeps a timer or a subscription for the life of the app is replaced this way in the tests that must not keep them:
+**Replace one service with a fake.** `Services.register<T>(service: fake)` puts your fake in place of the service read as `T`, so the code under test reads it through the very same getter as the app. A service that keeps a timer or a subscription for the life of the app is replaced this way in the tests that must not keep them.
+
+You don't write the fake. The build writes `lib/gen/fakes.g.dart` next to `services.g.dart`, with one fake per contract: `FakeNetworkService` for `NetworkService`. Its constructor takes each member of the contract by name, and you give only the members the test uses:
 
 ```dart
-final class _OfflineNetwork implements NetworkService {
-  @override
-  Observable<bool> get isOnline => const Observable(value: false, stream: Stream.empty());
-}
+import 'package:services/gen/fakes.g.dart';
 
 test('a test reads its fake through the same getter', () {
   // Arrange
-  Services.register<NetworkService>(service: _OfflineNetwork());
+  Services.register<NetworkService>(service: FakeNetworkService(isOnline: const Observable.constant(false)));
   addTearDown(Services.reset);
 
   // Act
@@ -419,6 +418,16 @@ test('a test reads its fake through the same getter', () {
 ```
 
 `T` is the contract (`NetworkService`, not `NetworkServiceImpl`). Registering a type no service is read as throws a `ServiceNotRegistrableError`. Internal services can be replaced the same way.
+
+How a generated fake behaves:
+
+- **A getter** takes its value, such as `count: const Observable.constant(3)`.
+- **A method** takes a function with the same parameters, such as `increment: () async {}` or `taskOf: (id) async => task`. Named parameters and default values are kept.
+- **A setter** `limit` is given as `setLimit: (value) {}`.
+- **A member the test did not give** throws a `FakeMemberMissingError` that names it, such as `FakeCounterService.increment was used, but the test did not give it`, so a test never reads a value it did not choose.
+- **A getter whose type allows `null`** reads `null` when it is not given.
+
+A contract with a private member or an operator gets no fake: write that one by hand.
 
 **Create the services alone.** A test that needs the services but not the logs or the analytics loads the preferences first, then calls `Services.initialize()`:
 
