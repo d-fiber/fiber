@@ -59,7 +59,7 @@ lib/gen/
 
 `services` reads each `@Service` class into a `.service.json`, and `locator` reads them all, checks the graph and writes `Services` and `FiberServices`. Both live in `lib/src/tooling/services/` (`reading/`, `graph/`, `models/`, `writing/`); the jobs builder in `lib/src/tooling/jobs/`, with the same folders. `dart run fiber_services:build` and `watch` run build_runner from inside `fiber_services` (`lib/src/tooling/build/`), so a services package does not list it.
 
-For `fiber_services` itself, `fiber_json:json`, `fiber_log:log` and `fiber_env:env` are off, since the package has no `@Json` model, `@LogMessages` group or `@Env` class, and `fiber_database:tables` gets the modules `jobs` (`lib/src/jobs/`) and `preferences` (`lib/src/preferences/`), which write the four files of `lib/gen/database/`. The schema files are the history of the tables of a device: never edit them by hand.
+For `fiber_services` itself, `fiber_json:json`, `fiber_log:log` and `fiber_env:env` are off, since the package has no `@Json` model, `@Log` group or `@Env` class, and `fiber_database:tables` gets the modules `jobs` (`lib/src/jobs/`) and `preferences` (`lib/src/preferences/`), which write the four files of `lib/gen/database/`. The schema files are the history of the tables of a device: never edit them by hand.
 
 ## Native code
 
