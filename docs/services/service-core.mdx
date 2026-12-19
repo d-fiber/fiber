@@ -2134,7 +2134,7 @@ Each type comes in two classes. The first one always has a value, its default va
 | an enum | `PreferenceEnumeration<T>` | `PreferenceEnumerationOrNull<T>` | `values` |
 | `DateTime`, kept in UTC | `PreferenceDateTime` | `PreferenceDateTimeOrNull` | |
 | `Duration` | `PreferenceDuration` | `PreferenceDurationOrNull` | |
-| your own class | `PreferenceObject<T>` | `PreferenceObjectOrNull<T>` | `toJson`, `fromJson` |
+| your own `@Json()` model | `PreferenceObject<T>` | `PreferenceObjectOrNull<T>` | |
 
 Every class takes `key` and `isEncrypted` (`false` unless you say so), and the non-null ones take a `defaultValue`. All of them are named parameters:
 
@@ -2184,16 +2184,45 @@ The values your users already have stay where they are: the keys, the JSON and t
 
 Every write returns a `Future<bool>`, `false` when the storage refused the value.
 
-Your own class is kept through its JSON:
+Your own class is kept through its JSON, which the model writes itself with `@Json()` of [json](https://pub.dev/packages/fiber_json). The model lives in `lib/models/`, so the preference and every other reader share one JSON, and the declaration only gives the key and the default value:
 
 ```dart
-final PreferenceObject<Filters> _filters = PreferenceObject(
-  key: 'filters',
-  defaultValue: Filters.none,
-  toJson: (value) => value.toJson(),
-  fromJson: Filters.fromJson,
-);
+// lib/models/tasks/filters.dart
+import 'package:fiber_services/fiber_services.dart';
+
+part '../../gen/json/models/tasks/filters.g.dart';
+
+@Json()
+final class Filters {
+  static const Filters none = Filters(isDoneShown: true);
+
+  final bool isDoneShown;
+
+  const Filters({required this.isDoneShown});
+
+  factory Filters.fromJson(Object? json) => _$FiltersFromJson(json);
+
+  Map<String, Object?> toJson() => _$FiltersToJson(this);
+}
 ```
+
+```dart
+// lib/src/tasks/task_service.dart
+final PreferenceObject<Filters> _filters = PreferenceObject(key: 'filters', defaultValue: Filters.none);
+```
+
+`dart run fiber_services:build` registers the `fromJson(Object? json)` and the `toJson()` of each model kept in a preference in `FiberServices.initialize()` and `FiberServices.startForTest()`, before the preferences load. A model without them, or a private one, stops the build with the declaration to write. The preference is a top-level variable or a field, never a local variable, so that the build finds it.
+
+#### From toJson and fromJson of 2.x
+
+Up to 2.x, the declaration took the codec, and a service could write it as private functions of its file. Move the JSON into the model, then remove the two parameters:
+
+| Before | Now |
+|---|---|
+| `PreferenceObject(key: 'budget', defaultValue: ..., toJson: (cost) => cost.toJson(), fromJson: (json) => Cost.fromJson(json as Map<String, Object?>))` | `PreferenceObject(key: 'budget', defaultValue: ...)`, with `@Json()` on `Cost`, its `factory Cost.fromJson(Object? json)` and its `toJson()` |
+| `_costToJson` and `_costFromJson`, private functions of the file of the service | nothing: the model writes its own JSON |
+
+A test that loads the preferences alone, without `FiberServices.initialize()`, starts the services with `FiberServices.startForTest()` instead.
 
 ### Encrypted values
 
@@ -2209,13 +2238,7 @@ final PreferenceString _refreshToken =
 final PreferenceInt _failedUnlocks =
     PreferenceInt(key: 'failed_unlocks', min: 0, isEncrypted: true);
 
-final PreferenceObject<Session> _session = PreferenceObject(
-  key: 'session',
-  defaultValue: Session.none,
-  toJson: (value) => value.toJson(),
-  fromJson: Session.fromJson,
-  isEncrypted: true,
-);
+final PreferenceObject<Session> _session = PreferenceObject(key: 'session', defaultValue: Session.none, isEncrypted: true);
 ```
 
 Everything else stays the same: the value is read without `await`, its `stream` emits each change, and `set`, `update` and `reset` work as for any preference. `isEncrypted` tells which preferences are.
@@ -2298,9 +2321,10 @@ The mistakes of declaration are caught for you, each with a `PreferenceSetupErro
 - one key used by two preferences of different types throws a `PreferenceKeyConflictError`;
 - a `min` greater than its `max`, a bound that is not a number, or a default value out of the bounds throws a `PreferenceInvalidBoundsError` when the preference is declared;
 - a `PreferenceEnumeration` without values, or whose default value is not among them, throws a `PreferenceInvalidValuesError`;
-- a value whose codec does not give JSON, such as a `toJson` that returns `null` or a `DateTime`, makes `set` throw a `PreferenceNotEncodableError`. Its message shows the value of a plain preference, to help you find the mistake, but only the key and the type of the value of an encrypted one, so the error never carries a secret into a log or a crash report;
+- a value whose `toJson()` does not give JSON, such as one that returns `null` or a `DateTime`, makes `set` throw a `PreferenceNotEncodableError`. Its message shows the value of a plain preference, to help you find the mistake, but only the key and the type of the value of an encrypted one, so the error never carries a secret into a log or a crash report;
 - one key used by an encrypted preference and by a plain one throws a `PreferenceEncryptionConflictError`;
 - on the web, an `int` beyond `±9007199254740991` (2^53 - 1) makes `set` and `update` throw a `PreferenceIntPrecisionError`, since a browser would keep it rounded. Like `PreferenceNotEncodableError`, it never shows the value of an encrypted preference;
+- reading or writing a `PreferenceObject` whose model is not registered, such as in a test that loads the preferences without `FiberServices.startForTest()`, throws a `PreferenceCodecMissingError` that names the key and the type;
 - reading the `value` of a preference before it is loaded throws a `PreferencesNotInitializedError`, and its `stream`, listened then, sends that error and ends. `Preferences.isInitialized`, an `Observable<bool>`, tells whether the preferences are loaded.
 
 `Preferences.initialize()` throws the `DatabaseSetupError`s of database as they are, such as a `DatabaseNotEncryptedError` when the `hooks` block is missing.
