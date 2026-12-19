@@ -292,13 +292,13 @@ The files it writes pass every rule, and `fiber fix` changes nothing in them.
 
 ```sh
 $ fiber version
-fiber_cli 4.0.0
+fiber_cli 5.0.0
 Dart 3.14.3
-fiber_app: hosted ^5.0.0
-fiber_services: hosted ^2.1.1
+fiber_app: hosted ^5.1.0
+fiber_services: hosted ^3.2.2
 
 $ fiber upgrade                   # the newest release
-$ fiber upgrade --ref fiber_cli-v4.0.0
+$ fiber upgrade --ref fiber_cli-v5.0.0
 ```
 
 `fiber --version` prints the version alone. A new project takes `fiber_app` and `fiber_services` from pub.dev, at the versions of `FiberPackage.version` in the `fiber` that creates it. To move a project to newer versions, raise the constraints of the pubspecs or run `flutter pub upgrade` in each package, then `fiber build --all`. A package taken from its repository by git, such as while working on it, is a warning of `fiber doctor` and `fiber version`. Until you do, the commands keep running the version the project pins.

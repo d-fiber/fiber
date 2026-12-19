@@ -102,7 +102,7 @@ To add a group, `camera` here:
 
 ## The lints package
 
-The analyzer plugin is the package [fiber_services_lints](/tooling/services-lints), in its own repository, [d-fiber/fiber_services_lints](https://github.com/d-fiber/fiber_services_lints), and on pub.dev. It is a package of its own because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks, and `fiber_services` needs both. `lib/lints.yaml` turns it on from pub.dev, `fiber_services_lints: ^1.0.0`, and `bin/fix.dart` applies its fixes. Its own [internals](/contributing/tooling/services-lints) say where a rule goes.
+The analyzer plugin is the package [fiber_services_lints](/tooling/services-lints), in its own repository, [d-fiber/fiber_services_lints](https://github.com/d-fiber/fiber_services_lints), and on pub.dev. It is a package of its own because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks, and `fiber_services` needs both. `lib/lints.yaml` turns it on from pub.dev, `fiber_services_lints: ^3.1.4`, and `bin/fix.dart` applies its fixes. Its own [internals](/contributing/tooling/services-lints) say where a rule goes.
 
 ## What the CI checks
 
