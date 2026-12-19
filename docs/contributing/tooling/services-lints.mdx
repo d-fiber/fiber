@@ -9,7 +9,7 @@ For the people who change fiber_services_lints: why it is a package of its own, 
 
 The analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks. `fiber_services` needs both, so its plugin lives in a repository of its own, [d-fiber/fiber_services_lints](https://github.com/d-fiber/fiber_services_lints), in pure Dart, published on pub.dev, and `fiber_services` depends on it. `dart run bin/check_analyzer_plugins.dart`, from `tool/ci` of the repository fiber, with fiber_services_lints cloned beside it, fails as soon as this package reaches Flutter or a package with build hooks, even through another package.
 
-`lib/lints.yaml` of `fiber_services` loads the plugin from pub.dev, `fiber_services_lints: ^1.0.0`, which is why a project never declares it.
+`lib/lints.yaml` of `fiber_services` loads the plugin from pub.dev, `fiber_services_lints: ^2.0.0`, which is why a project never declares it.
 
 | Library | What it holds |
 | --- | --- |
