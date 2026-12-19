@@ -134,7 +134,11 @@
       "tab": "services",
       "pages": [
         {
-          "title": "service_core",
+          "title": "The shape of a service",
+          "href": "/services/shape"
+        },
+        {
+          "title": "Guide",
           "href": "/services/service-core"
         }
       ]
