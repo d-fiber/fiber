@@ -30,12 +30,12 @@
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:fiber_app/theme/web.dart' show FamilyIcons;
-import 'package:material_ui/material_ui.dart' show Brightness, Locale, Switch, TextInputAction, Title;
+import 'package:material_ui/material_ui.dart' show Brightness, Locale, TextInputAction, Title;
 import 'package:services/services.dart';
 import 'package:services/testing.dart'
     show Analytika, Daemon, DeviceNetwork, LogBookTesting, Logan, ScreenArrival, TapInteraction;
 import 'package:web_app/gen/app/strings.g.dart';
-import 'package:web_app/gen/widgets/widgets.g.dart' show Bounceable, Pressable;
+import 'package:web_app/gen/widgets/widgets.g.dart' show Bounceable, Pressable, Switch;
 import 'package:web_app/src/common/theme/theme.dart';
 import 'package:web_app/src/features/tasks/tasks/widgets/total_tile.dart';
 
