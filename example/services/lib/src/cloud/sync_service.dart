@@ -102,9 +102,6 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 
   @override
   Future<void> setMeteredSyncAllowed(bool isAllowed) => saveIsMeteredSyncAllowed(isAllowed);
-
-  @override
-  Future<void> dispose() => closeIsSyncing();
 }
 
 extension on SyncServiceImpl {
@@ -138,6 +135,4 @@ extension on SyncServiceImpl {
   void endSyncing() => _isSyncing.setFalse();
 
   Future<bool> saveIsMeteredSyncAllowed(bool isAllowed) => _isMeteredSyncAllowed.set(isAllowed);
-
-  Future<void> closeIsSyncing() => _isSyncing.close();
 }

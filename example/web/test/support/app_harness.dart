@@ -31,17 +31,7 @@ import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:services/services.dart';
 import 'package:services/testing.dart'
-    show
-        Analytika,
-        AnalytikaInteraction,
-        AppInfo,
-        Daemon,
-        DeviceHardware,
-        DeviceNetwork,
-        DeviceState,
-        FiberServicesTestBed,
-        Logan,
-        NetworkKind;
+    show Analytika, AnalytikaInteraction, DeviceNetwork, FiberServicesTestBed, NetworkKind;
 import 'package:web_app/gen/app/routes.g.dart';
 import 'package:web_app/gen/app/strings.g.dart';
 import 'package:web_app/gen/widgets/widgets.g.dart' show IconButton;
@@ -55,15 +45,10 @@ AppRoot buildApp() {
 }
 
 Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
-  final bed = await tester.runAsync(
-    () => FiberServicesTestBed.start(
-      initialize: FiberServices.initialize,
-      dispose: () async => tester.runAsync(FiberServices.dispose),
-    ),
-  );
+  final bed = await FiberServices.startForTest(tester: tester);
   await tester.pumpAppRoot(buildApp());
   await tester.pumpAndSettle();
-  return bed!;
+  return bed;
 }
 
 Future<void> addTaskThroughForm({required WidgetTester tester, required String title, required String cost}) async {
@@ -76,20 +61,7 @@ Future<void> addTaskThroughForm({required WidgetTester tester, required String t
   await tester.pumpAndSettle();
 }
 
-void reportNetwork(DeviceNetwork network) {
-  Daemon.instance.debugOverride(DeviceState(app: _app, hardware: _hardware, network: network));
-  addTearDown(() => Daemon.instance.debugOverride(null));
-}
-
-const DeviceNetwork wifi = DeviceNetwork(kind: NetworkKind.wifi, isOnline: true, isMetered: false);
-
 const DeviceNetwork offline = DeviceNetwork(kind: NetworkKind.wifi, isOnline: false, isMetered: false);
-
-List<String> loggedMessages() => Logan.logs.ofCurrentRun.value.reversed.map((entry) => entry.message).toList();
 
 List<AnalytikaInteraction> currentInteractions() =>
     Analytika.interactions.ofSession(Analytika.sessions.currentId!).value;
-
-const AppInfo _app = AppInfo(name: 'Tasks', packageName: 'dev.fiber.tasks', version: '1.0.0', buildNumber: '1');
-
-const DeviceHardware _hardware = DeviceHardware.unknown;

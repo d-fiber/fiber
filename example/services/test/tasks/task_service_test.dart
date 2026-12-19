@@ -36,18 +36,18 @@ import '../support/services_bed.dart';
 
 void main() {
   test('the tasks start empty with the default budget', () async {
-    await startServices();
+    await FiberServices.startForTest();
 
     final service = Services.tasks.task;
 
     expect(service.tasks.value, isEmpty);
     expect(service.budget.value, const Cost(minorUnits: 5000, currencyCode: 'EUR'));
     expect(service.openTotal.value, const Cost(minorUnits: 0, currencyCode: 'EUR'));
-    expect(loggedMessages(), contains('0 tasks loaded.'));
+    expect(Logan.logs.messagesOfCurrentRun, contains('0 tasks loaded.'));
   });
 
   test('an added task is kept in the database and logged', () async {
-    final bed = await startServices();
+    final bed = await FiberServices.startForTest();
 
     final task = Services.tasks.task.add(title: '  Buy bread ', cost: bread);
 
@@ -58,19 +58,19 @@ void main() {
     expect(rows.single['title'], 'Buy bread');
     expect(rows.single['cost_minor_units'], 250);
     expect(rows.single['cost_currency'], 'EUR');
-    expect(loggedMessages(), contains('Task added.'));
+    expect(Logan.logs.messagesOfCurrentRun, contains('Task added.'));
   });
 
   test('an added task is recorded', () async {
-    await startServices();
+    await FiberServices.startForTest();
 
     Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
-    expect(trackedEvents(), <AnalytikaEventName>[TaskAdded.eventName]);
+    expect(Analytika.events.namesOfCurrentSession, <AnalytikaEventName>[TaskAdded.eventName]);
   });
 
   test('a blank title throws a TaskTitleEmptyError', () async {
-    await startServices();
+    await FiberServices.startForTest();
 
     Task add() => Services.tasks.task.add(title: '   ', cost: bread);
 
@@ -79,29 +79,29 @@ void main() {
   });
 
   test('toggling a task marks it done and records it', () async {
-    await startServices();
+    await FiberServices.startForTest();
     final task = Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
     Services.tasks.task.toggle(task.id);
 
     expect(Services.tasks.task.tasks.value.single.isDone, isTrue);
-    expect(trackedEvents().last, TaskCompleted.eventName);
-    expect(loggedMessages(), contains('Task done.'));
+    expect(Analytika.events.namesOfCurrentSession.last, TaskCompleted.eventName);
+    expect(Logan.logs.messagesOfCurrentRun, contains('Task done.'));
   });
 
   test('toggling a done task opens it again', () async {
-    await startServices();
+    await FiberServices.startForTest();
     final task = Services.tasks.task.add(title: 'Buy bread', cost: bread);
     Services.tasks.task.toggle(task.id);
 
     Services.tasks.task.toggle(task.id);
 
     expect(Services.tasks.task.tasks.value.single.isDone, isFalse);
-    expect(loggedMessages(), contains('Task opened again.'));
+    expect(Logan.logs.messagesOfCurrentRun, contains('Task opened again.'));
   });
 
   test('the open total sums the open tasks only', () async {
-    await startServices();
+    await FiberServices.startForTest();
     final service = Services.tasks.task;
     final done = service.add(title: 'Buy flowers', cost: flowers);
     service.add(title: 'Buy bread', cost: bread);
@@ -113,7 +113,7 @@ void main() {
   });
 
   test('the open total leaves out a task in another currency', () async {
-    await startServices();
+    await FiberServices.startForTest();
     final service = Services.tasks.task;
     service.add(title: 'Buy bread', cost: bread);
 
@@ -126,7 +126,7 @@ void main() {
   });
 
   test('removing a task deletes its row', () async {
-    final bed = await startServices();
+    final bed = await FiberServices.startForTest();
     final task = Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
     Services.tasks.task.remove(task.id);
@@ -136,7 +136,7 @@ void main() {
   });
 
   test('a missing task is neither toggled nor removed', () async {
-    await startServices();
+    await FiberServices.startForTest();
     final task = Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
     Services.tasks.task.toggle(const TaskId(404));
@@ -148,14 +148,14 @@ void main() {
   test('the budget is read from the stored preferences', () async {
     final preferences = MemoryPreferencesStorage(<String, String>{'budget': '{"minor_units":9900,"currency":"CHF"}'});
 
-    await startServices(preferences);
+    await FiberServices.startForTest(preferences: preferences);
 
     expect(Services.tasks.task.budget.value, const Cost(minorUnits: 9900, currencyCode: 'CHF'));
   });
 
   test('hiding the done tasks is kept in the preferences', () async {
     final preferences = MemoryPreferencesStorage();
-    await startServices(preferences);
+    await FiberServices.startForTest(preferences: preferences);
 
     await Services.tasks.task.setDoneShown(false);
 
@@ -164,7 +164,7 @@ void main() {
   });
 
   test('the tasks changed since a time are the ones updated after it', () async {
-    await startServices();
+    await FiberServices.startForTest();
     final service = Services.tasks.task;
     final first = service.add(title: 'Buy bread', cost: bread);
 

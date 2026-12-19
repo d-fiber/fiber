@@ -57,7 +57,7 @@ final class FakeTaskService implements TaskService {
           .fold(0, (total, task) => total + task.cost.minorUnits),
       currencyCode: storedBudget.value.currencyCode,
     ),
-  ).toObservable();
+  ).observable();
 
   @override
   List<Task> changedSince(DateTime? since) => storedTasks.value;

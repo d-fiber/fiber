@@ -37,6 +37,6 @@ T withFakes<T>({required T Function() build, TaskService? tasks, SyncService? sy
   if (sync != null) {
     Services.register<SyncService>(service: sync);
   }
-  addTearDown(Services.dispose);
+  addTearDown(Services.reset);
   return build();
 }
