@@ -31,6 +31,7 @@ import 'package:fiber_app/fiber_app.dart';
 
 import '../../../../gen/app/strings.g.dart';
 import '../../../../gen/widgets/widgets.g.dart';
+import '../../../common/theme/theme.dart';
 import '../../../common/widgets/page_body.dart';
 import 'tasks_provider.dart';
 import 'widgets/task_list.dart';
@@ -75,12 +76,17 @@ final class TasksView extends StatelessWidget {
                 ProviderBuilder<TasksProvider>(
                   select: (provider) => provider.state.isDoneShown,
                   builder: (provider) {
-                    return ListTile(
-                      title: Text.body1(S.tasks.showDone),
-                      trailing: Switch.standard(
-                        isOn: provider.state.isDoneShown,
-                        onChanged: provider.setDoneShown,
-                        semanticLabel: S.tasks.showDone,
+                    return Padding(
+                      padding: EdgeInsets.symmetric(horizontal: Theme.spacing.medium),
+                      child: Row(
+                        children: [
+                          Expanded(child: Text.body1(S.tasks.showDone)),
+                          Switch.standard(
+                            isOn: provider.state.isDoneShown,
+                            onChanged: provider.setDoneShown,
+                            semanticLabel: S.tasks.showDone,
+                          ),
+                        ],
                       ),
                     );
                   },
