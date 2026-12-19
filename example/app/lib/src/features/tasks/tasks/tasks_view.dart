@@ -73,10 +73,13 @@ final class TasksView extends StatelessWidget {
               ProviderBuilder<TasksProvider>(
                 select: (provider) => provider.state.isDoneShown,
                 builder: (provider) {
-                  return SwitchListTile(
+                  return ListTile(
                     title: Text.body1(S.tasks.showDone),
-                    value: provider.state.isDoneShown,
-                    onChanged: provider.setDoneShown,
+                    trailing: Switch.standard(
+                      isOn: provider.state.isDoneShown,
+                      onChanged: provider.setDoneShown,
+                      semanticLabel: S.tasks.showDone,
+                    ),
                   );
                 },
               ),

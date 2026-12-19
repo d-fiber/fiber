@@ -6,6 +6,10 @@
 
 export 'button/button.g.dart';
 export 'button/icon_button.g.dart';
+export 'control/checkbox.g.dart';
+export 'control/radio.g.dart';
+export 'control/segmented_control.g.dart';
+export 'control/switch.g.dart';
 export 'icon/icon.g.dart';
 export 'interaction/bounceable.g.dart';
 export 'interaction/pressable.g.dart';
