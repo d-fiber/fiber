@@ -338,7 +338,7 @@ A helper of several statements, such as the guard `canSync()` or `sendChangedTas
 
 A helper that subscribes to a stream is named `listenTo<What>` and holds only its subscription, with the cancel of the one it replaces when it can be called again. Its handler is a function written in the `listen` when it is short, and a method `on<What>` otherwise (`service_stream_listener_name`, `service_stream_listener_alone`, `service_stream_listener_handler`). A closure never types its parameters: `(network) { ... }` (`avoid_types_on_closure_parameters`).
 
-A service is a singleton that lives as long as the app. A subscription it starts once never has to be cancelled, so it keeps no field: a `listenTo` helper called once, such as from `init()`, is an arrow that only subscribes, as `listenToNetwork` above:
+A service is a singleton that lives as long as the app. A subscription it starts once never has to be cancelled, so it keeps no field: a `listenTo` helper called once, from `init()` or `start()` or from a helper that runs once, is an arrow that only subscribes, as `listenToNetwork` above:
 
 ```dart
 void listenToNetwork() => daemon.network.stream.listen(onNetwork);
