@@ -92,11 +92,11 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   @override
   Future<SyncResult> sync() async {
     if (readIsSyncing()) return skip(SyncSkipReason.alreadyRunning);
-    startSyncing();
+    _isSyncing.setTrue();
     try {
       return await syncWhenAllowed();
     } finally {
-      endSyncing();
+      _isSyncing.setFalse();
     }
   }
 
@@ -111,8 +111,6 @@ extension on SyncServiceImpl {
     analytika.track(TasksSyncSkipped(reason));
     return SyncSkipped(reason);
   }
-
-  void startSyncing() => _isSyncing.setTrue();
 
   Future<SyncResult> syncWhenAllowed() async {
     final network = await daemon.network.read();
@@ -131,8 +129,6 @@ extension on SyncServiceImpl {
     analytika.track(TasksSynced(changed.length));
     return SyncDone(sentTasks: changed.length, completedAt: completedAt);
   }
-
-  void endSyncing() => _isSyncing.setFalse();
 
   Future<bool> saveIsMeteredSyncAllowed(bool isAllowed) => _isMeteredSyncAllowed.set(isAllowed);
 }

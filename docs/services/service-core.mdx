@@ -31,7 +31,7 @@ environment:
   sdk: ">=3.13.0 <4.0.0"
 
 dependencies:
-  fiber_services: ^3.2.2
+  fiber_services: ^5.0.0
 
 hooks:
   user_defines:
@@ -84,7 +84,7 @@ dart run fiber_services:build
 
 It writes `lib/gen/services.g.dart`, and the app reads a service that is not internal with its getter, such as `Services.cloud.sync.isSyncing.value`.
 
-When the package declares `@Job` tasks, the builder of [jobs](#jobs), which `fiber_services` applies before this one, writes `lib/gen/jobs.g.dart`, and the generated `FiberServices.initialize()` hands its registry to the queue. Without `@Job`, the queue starts with no kind of job.
+When the package declares `@Job` tasks, the builder of [jobs](#jobs), which `fiber_services` applies before this one, writes the part of each file of jobs under `lib/gen/jobs/`, and `lib/gen/services.g.dart` gathers them in `FiberServices.jobRegistry`, which the generated `FiberServices.initialize()` hands to the queue. Without `@Job`, the queue starts with no kind of job.
 
 From the class, the builder takes:
 
@@ -114,7 +114,7 @@ Calling it a second time gives you the future of the first call. If it throws, w
 
 The services live as long as the app: there is nothing to stop and nothing to release. The process ends with them. A test starts the services again from scratch with `FiberServices.reset()`, which forgets every service and stops the jobs, the preferences, the analytics and the logs (see [Testing](#testing)).
 
-`FiberServices.initialize()` also takes `log` (`LogOptions`) and `jobs` (`JobsOptions`: how many jobs run at once, the default retry policy, the timeout of an attempt, how long finished jobs are kept, how many worker isolates run the `@Job.background` tasks and what each runs first). The options of the analytics, the retention, the session timeout and the `AnalytikaSender` that sends them to a server you choose, are given to `Analytika.initialize()` in the `@Initialize()` function that starts them:
+`FiberServices.initialize()` also takes `log` (`LogOptions`) and `jobs` (`JobsOptions`: how many jobs run at once, the default retry policy, the timeout of an attempt, how long finished jobs are kept, how many worker isolates run the `isBackground: true` tasks and what each runs first). The options of the analytics, the retention, the session timeout and the `AnalytikaSender` that sends them to a server you choose, are given to `Analytika.initialize()` in the `@Initialize()` function that starts them:
 
 ```dart
 // file: lib/init.dart
@@ -1242,7 +1242,8 @@ example, whose `integration_test/` reads the real device on each platform.
 ## Jobs
 
 A queue of work that outlives the screen that asked for it. You write each kind of
-job as a small immutable class, enqueue it with its typed parameters, and the queue
+job as a small immutable class next to the service whose work it does, the service adds
+it with its typed parameters, and the queue
 saves it on the device until it is done: by priority, with retries that wait longer
 after each failure, when the network is there, after the jobs it depends on, and again
 at the next launch if the app was killed on the way.
@@ -1259,12 +1260,13 @@ final class UploadPhoto extends JobTask {
 
   @override
   Future<JobOutcome> run(JobContext context) async {
-    await Services.photos.upload.send(photoId);
+    await context.service<PhotoService>().send(photoId);
     return const JobOutcome.done();
   }
 }
 
-await Jobs.enqueue(task: UploadPhoto(photo.id));
+// In PhotoServiceImpl, the service of the same file:
+await jobs.photos.uploadPhoto.add(UploadPhoto(photo.id));
 ```
 
 ### Words
@@ -1276,14 +1278,14 @@ The package and this page use a few words in one sense each:
 | task | An instance of a class marked `@Job`, such as `UploadPhoto(42)`: its fields and its `run`. |
 | kind | What every task of one class shares: its `@Job` name, how its fields are saved, where it runs (`JobType`). |
 | job | One task kept in the queue, with its id, its state, its priority and its attempts. |
-| registry | Every kind of an app, generated in `lib/gen/jobs.g.dart` (`JobRegistry`). |
+| registry | Every kind of an app, `FiberServices.jobRegistry` of `lib/gen/services.g.dart` (`JobRegistry`). |
 | attempt | One call of `run` for a job, from its start to its end. |
 | outcome | What `run` answers: done, retry or fail (`JobOutcome`). |
 | setback | An end of an attempt after which the job is tried again while it has attempts left: an answer of retry, an error thrown, a background task that crashed, a timeout. |
 | requirement | What the device must offer before an attempt starts: the network, an unmetered network, a charger. |
 | dependency | A job another job waits for, given with `after`. |
 | key | A `JobKey` that keeps one job of its kind queued or running at a time. |
-| periodic job | The job of a kind marked `@Job('name', every: ...)`, which the queue schedules at each start and runs again after each run. |
+| periodic job | The job of a kind whose class overrides `every`, which the queue schedules at each start and runs again after each run. |
 | row | One job, one attempt or one dependency as the database keeps it (`JobRow`, `AttemptRow`, `DependencyRow`). |
 | pick | The read of the next jobs to run: queued, due, their requirements met and their dependencies done. |
 | mask | The requirements of a job kept as one integer, one bit per `JobRequirement`. |
@@ -1307,7 +1309,7 @@ The queue does it once:
   that a hundred jobs that failed together do not all retry in the same second.
 - **Light.** The network and the battery are watched only while a queued job needs them,
   and a widget test is never left with a pending timer.
-- **Smooth.** A task that computes runs in the background with `@Job.background`, so the
+- **Smooth.** A task that computes runs in the background with `isBackground: true`, so the
   screens keep drawing. See [Where tasks run](#where-tasks-run).
 
 The jobs run while the app is open: a job due while the app is closed runs at the next
@@ -1318,11 +1320,11 @@ launch.
 The queue is part of fiber_services: its code is in `lib/src/jobs/`, its tables in
 `lib/gen/database/jobs.tables.g.dart` and `lib/gen/database/jobs.schema.g.dart`, and its code generator in
 `lib/builder.dart`, next to the one of the services. It comes with `fiber_services`, which
-also generates the registry and starts the queue in `FiberServices.initialize()`:
+also generates the code of the jobs and starts the queue in `FiberServices.initialize()`:
 
 ```yaml
 dependencies:
-  fiber_services: ^3.2.2
+  fiber_services: ^5.0.0
 ```
 
 ```dart
@@ -1338,10 +1340,17 @@ pubspec of the app needs the `hooks` block described in the
 #### 1. Write a task
 
 A task is a `final class` that extends `JobTask`, marked `@Job` with the name it is
-saved under. It lives in the file of the service that enqueues it, above its contract. Its constructor is `const` and unnamed, and each parameter sets
-the field of its name (`this.photoId`):
+saved under. It lives in the file of the service that adds it, above its contract, and
+that file declares the `part` the build writes for its jobs, under `lib/gen/jobs/` in the
+folders of the file. Its constructor is `const` and unnamed, and each parameter sets the
+field of its name (`this.photoId`):
 
 ```dart
+// lib/src/photos/photo_service.dart
+import 'package:fiber_services/fiber_services.dart';
+
+part '../../gen/jobs/photos/photo_service.g.dart';
+
 @Job('upload_photo')
 final class UploadPhoto extends JobTask {
   final PhotoId photoId;
@@ -1350,7 +1359,7 @@ final class UploadPhoto extends JobTask {
 
   @override
   Future<JobOutcome> run(JobContext context) async {
-    final response = await Services.photos.upload.send(photoId);
+    final response = await context.service<PhotoService>().send(photoId);
     return switch (response.statusCode) {
       200 => const JobOutcome.done(),
       429 || 503 => JobOutcome.retry(response.retryAfter),
@@ -1360,37 +1369,50 @@ final class UploadPhoto extends JobTask {
 }
 ```
 
-A task lives in the file of the service that enqueues it, below its extension ([The shape of a service](/services/shape#jobs)). From two parameters on, they are named, as `named_parameters_from_two` asks. A task holds values, never a service or a callback: it may run at the next launch, long
-after the object that enqueued it is gone. It reads what it needs in `run`.
+A task lives in the file of the service that adds it ([The shape of a service](/services/shape#jobs)). From two parameters on, they are named, as `named_parameters_from_two` asks. A task holds values, never a service or a callback: it may run at the next launch, long
+after the object that added it is gone. It reads the service of its file in `run`, with
+`context.service<T>()`, where `T` is the contract of that service.
 
-#### 2. Generate the registry
+#### 2. Build
 
 ```sh
 dart run fiber_services:build
 ```
 
-This writes `lib/gen/jobs.g.dart`, with `ServicesJobs.registry` for a package named
-`services`. `FiberServices.initialize()` picks it up on its own.
+This writes the part of each file of jobs, `lib/gen/jobs/photos/photo_service.g.dart` for
+the file above: how each task is saved and read back, its `JobType`
+(`uploadPhotoJobType`), and the member the service adds it with. The registry of every job
+of the package is `FiberServices.jobRegistry` of `lib/gen/services.g.dart`, and
+`FiberServices.initialize()` hands it to the queue on its own.
 
-#### 3. Enqueue
+#### 3. Add a job
+
+A service adds the jobs of its file through its `jobs`, under the folders of the file,
+as for `Services`, then the name of the class in lowerCamelCase:
 
 ```dart
-final id = await Jobs.enqueue(task: UploadPhoto(photo.id));
+@override
+Future<void> upload(PhotoId id) => enqueueUploadPhoto(id);
+
+// in the extension of PhotoServiceImpl
+Future<JobId> enqueueUploadPhoto(PhotoId id) => jobs.photos.uploadPhoto.add(UploadPhoto(id));
 ```
 
 That is all. The job runs as soon as there is room, and runs again at the next launch if
-the app dies first.
+the app dies first. The members of `jobs` are seen in their file alone, so a service adds
+only the jobs of its own file. The screens never add a job: they call a method of the
+service, and read the jobs through `Jobs` (see [Reading the jobs](#reading-the-jobs)).
 
 #### Without Fiber
 
 Add `build_runner` to the dev dependencies, run `dart run build_runner build`, and start
-the queue yourself:
+the queue yourself, with the `JobType` of each job:
 
 ```dart
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Jobs.initialize(
-    registry: MyAppJobs.registry,
+    registry: const JobRegistry([uploadPhotoJobType]),
     requirements: const JobRequirements.none(),
   );
   runApp(const App());
@@ -1398,18 +1420,21 @@ Future<void> main() async {
 ```
 
 `requirements` is where the queue reads the network and the battery of the device; see
-[Requirements](#requirements) to give a real one when a job requires them.
+[Requirements](#requirements) to give a real one when a job requires them. Without the
+services, `context.service` has nothing to give, and throws a `JobsException` of code
+`serviceUnavailable`.
 
-The Jobs page of the [example](https://github.com/d-fiber/fiber_services/tree/main/example/lib/src/jobs) enqueues the tasks of this section; the
-example starts the queue through `FiberServices.initialize()`.
+The Jobs page of the [example](https://github.com/d-fiber/fiber_services/tree/main/example/lib/src/jobs) adds the jobs of its
+`WorkService`; the example starts the queue through `FiberServices.initialize()`.
 
 ### Annotations at a glance
 
 | Annotation or member | What it does |
 | --- | --- |
 | `@Job('upload_photo')` | Makes a `JobTask` class a kind of job, saved under that name, run next to the screens. |
-| `@Job.background('resize_photo')` | The same, run in the background: for a task that keeps the processor busy. |
-| `@Job('sync_tasks', every: Duration(hours: 6))` | A periodic kind, scheduled by the queue at each start. `@Job.background` takes `every:` too. |
+| `@Job('resize_photo', isBackground: true)` | The same, run in the background: for a task that keeps the processor busy. |
+| `@Job('upload_photo', previousNames: ['send_photo'])` | Also reads the jobs saved under the names the job had before. See [Changing a job](#changing-a-job). |
+| `Duration? get every` | Overridden on a task: makes it periodic, scheduled by the queue at each start and run again `every` after each run. `null` by default. |
 | `@Convert(UriConverter())` | On a field: saves a type the queue does not know through a `ColumnConverter` of `database`, such as a converter the project writes. |
 | `JobPriority get priority` | Overridden on a task: which ready job starts first. `normal` by default. |
 | `List<JobRequirement> get requires` | Overridden on a task: what the device must offer before an attempt starts. None by default. |
@@ -1458,12 +1483,12 @@ final class UploadPhoto extends JobTask {
 | `unique` | none | A key that only one queued or running job holds at a time. |
 | `timeout` | `JobsOptions.timeout` | How long one attempt may run. |
 
-`Jobs.enqueue` then takes the task, and only what depends on the call:
+`add` then takes the task, and only what depends on the call:
 
 ```dart
-final id = await Jobs.enqueue(task: UploadPhoto(photo.id));
-await Jobs.enqueue(task: NotifyFriends(photo.id), after: [id]);
-await Jobs.enqueue(task: const CleanCache(), runAt: _clock.now().add(const Duration(minutes: 1)));
+final id = await jobs.photos.uploadPhoto.add(UploadPhoto(photo.id));
+await jobs.photos.notifyFriends.add(NotifyFriends(photo.id), after: [id]);
+await jobs.photos.cleanCache.add(const CleanCache(), runAt: _clock.now().add(const Duration(minutes: 1)));
 ```
 
 | Parameter | Default | What it does |
@@ -1518,8 +1543,10 @@ system of a family:
 | `network` | the internet really answers | yes | yes | yes |
 | `unmeteredNetwork` | the internet answers on a network not billed by the amount used | yes | yes | no |
 | `charging` | the device is charging, full, or has no battery | yes | yes | no |
+| `batteryNotLow` | above 20 percent or plugged in, and the power saving mode off; always met without a battery | yes | yes | no |
+| `storageNotLow` | at least 1 GiB free for the app | yes | yes | no |
 
-On the web, `Jobs.enqueue` refuses `unmeteredNetwork` and `charging` with a
+On the web, `add` refuses every requirement but `network` with a
 `JobsException` of code `unsupportedRequirement`, rather than keeping a job that would
 never run. A requirement listed twice counts once, and the order of the list does not
 matter. A requirement is checked before each attempt starts: a running upload is not
@@ -1527,13 +1554,13 @@ stopped when the network drops, it sees the error of its request and asks to ret
 
 An app without `fiber_services` gives `Jobs.initialize` its own `JobRequirements`: say which
 requirements it `supports`, and `watch` whether each one is met. With
-`const JobRequirements.none()`, every requirement is refused at `Jobs.enqueue`.
+`const JobRequirements.none()`, every requirement is refused when a job is added.
 
 #### Dependencies
 
 ```dart
-final upload = await Jobs.enqueue(task: UploadPhoto(photo.id));
-await Jobs.enqueue(task: NotifyFriends(photo.id), after: [upload]);
+final upload = await jobs.photos.uploadPhoto.add(UploadPhoto(photo.id));
+await jobs.photos.notifyFriends.add(NotifyFriends(photo.id), after: [upload]);
 ```
 
 A job waits until every job of `after` is done, whatever its priority. When one of them
@@ -1552,49 +1579,85 @@ which is never done.
 JobKey get unique => JobKey('upload:$photoId');
 ```
 
-While a job holding a key is queued or running, enqueueing another job with the same key
+While a job holding a key is queued or running, adding another job with the same key
 gives back the id of the first one, and keeps it as it is: its task, its priority and its
 time. The policy is "keep", not "replace", so that a tap repeated on a slow screen never
 uploads the same photo twice, and never pushes back a job that was about to run. If the
 call gives `after`, the kept job waits for those jobs too while it is still queued; a
 dependency that would make it wait for itself is refused with `JobsErrorCode.cycle`.
 
-The key is free again once its job is done, failed or cancelled. `Jobs.byKey(key)` gives
-the job holding it, or else the last one enqueued with it.
+The key is free again once its job is done, failed or cancelled. `jobs.byKey(key)` gives
+the job holding it, or else the last one added with it.
 
 #### Periodic jobs
 
+A task that repeats, such as a sync every few hours, overrides `every`:
+
 ```dart
-@Job('sync_tasks', every: Duration(hours: 6))
+@Job('sync_tasks')
 final class SyncTasks extends JobTask {
   const SyncTasks();
+
+  @override
+  Duration? get every => const Duration(hours: 6);
 
   @override
   List<JobRequirement> get requires => const [JobRequirement.network];
 
   @override
-  Future<JobOutcome> run(JobContext context) async { ... }
+  Future<JobOutcome> run(JobContext context) async {
+    await context.service<SyncService>().sync();
+    return const JobOutcome.done();
+  }
 }
 ```
 
-Nothing calls it. The generated registry lists it as periodic, and `Jobs.initialize`
-(so `FiberServices.initialize()`) schedules it at each start, under its `@Job` name as its
+Nothing adds it. The registry lists it as periodic, and `Jobs.initialize` (so
+`FiberServices.initialize()`) schedules it at each start, under its `@Job` name as its
 key. It runs at the first start, then again six hours after each run ends. It never
 ends: once it is done, or failed for good, it is queued again for its next run with its
 attempts counted from zero, and its last error stays readable. Its priority,
-requirements and retry policy come from its getters, like any task.
+requirements and retry policy come from its getters, like any task; `unique` counts for
+nothing on it.
 
 At the next start, the job that holds the name is kept with its next run where it was,
-and takes the interval and the getters of now. Remove `every:`, or the class, and the
-job is cancelled at the next start. `Jobs.cancel` stops it until the next start, which
-schedules it again.
+and takes the interval and the getters of now. Remove the override of `every` and the
+job is cancelled at the next start. `jobs.cancel` stops it until the next start, which
+schedules it again. `every` returns a constant, positive `Duration`: an interval that is
+not positive stops the start with a `JobsException` of code `invalidOptions`.
 
 A periodic class has a const constructor without parameters, since the queue builds the
-task on its own: it reads what it needs in `run`. It can still be enqueued by hand, say
-for a "Sync now" button: `Jobs.enqueue(task: const SyncTasks())` adds a job that runs
-once, next to the periodic one.
+task on its own: it reads what it needs in `run`. Its member under `jobs` is a
+`PeriodicJob`, which only reads it, for a screen that shows the last sync:
+
+```dart
+@override
+Observable<JobInfo?> get lastSync => jobs.cloud.syncTasks.info;
+```
 
 ### Inside a running task
+
+`JobTask` gives a task the same `log`, `analytika` and `daemon` as a service, and
+`context.service<T>()` the service of its file, the one the app started or the fake a
+test registered; a lazy service is created on demand:
+
+```dart
+@override
+Future<JobOutcome> run(JobContext context) async {
+  final network = await daemon.network.read();
+  final quality = network?.isMetered == true ? Quality.low : Quality.high;
+  final report = await context.service<PhotoService>().send(photoId, quality: quality);
+  log.photo.uploaded(id: photoId, bytes: report.bytes);
+  analytika.track(PhotoUploaded(bytes: report.bytes));
+  return const JobOutcome.done();
+}
+```
+
+`T` is the contract of the `@Service` of the file of the task: the build refuses another
+type, a file without a service, and a background task, which runs away from the
+services. At run time, another type throws a `JobsException` of code
+`serviceUnavailable`. The queue already logs each attempt, without the fields of the
+task: `log` writes what only the task knows.
 
 `JobContext` tells the task which job and which attempt it runs, and how to report back:
 
@@ -1624,10 +1687,10 @@ nothing. But a task that computes, such as one that resizes an image, hashes a f
 parses a large document or compresses data, freezes the screens until it returns: 200 ms
 of work is a dozen frames the user never sees.
 
-Mark such a task `@Job.background` and it runs in the background:
+Mark such a task `isBackground: true` and it runs in the background:
 
 ```dart
-@Job.background('resize_photo')
+@Job('resize_photo', isBackground: true)
 final class ResizePhoto extends JobTask {
   final String path;
   final int width;
@@ -1643,14 +1706,15 @@ final class ResizePhoto extends JobTask {
 }
 ```
 
-Nothing else changes: it is enqueued, retried, cancelled and read like any other job.
+Nothing else changes: it is added, retried, cancelled and read like any other job.
 
-| | `@Job` | `@Job.background` |
+| | `@Job('x')` | `@Job('x', isBackground: true)` |
 | --- | --- | --- |
 | Right for | a task that mostly waits: requests, files, the database | a task that computes: images, hashing, parsing, compression |
 | Its fields, `JobContext` (`progress`, `isCancelled`, `cancelled`) | yes | yes |
 | `dart:io`, `http`, pure Dart packages, plugins | yes | yes |
-| `Services`, `Jobs`, `Logan`, `Analytika`, other singletons of the app | yes | no, and the generator refuses the first four |
+| `context.service`, `log`, `analytika`, `daemon` | yes | no, and the generator refuses them |
+| `Services`, `Jobs`, `Logan`, `Analytika`, other singletons of the app | no need: the task reads the service of its file | no, and the generator refuses the first four |
 | Widgets, `BuildContext` | no, a task has no screen | no, and the generator refuses them |
 | A timeout | cancels the context; the task runs on until it returns | stops the task: the job can run again at once |
 | On the web | next to the screens | next to the screens too |
@@ -1665,7 +1729,9 @@ Nothing else changes: it is enqueued, retried, cancelled and read like any other
 
 The generator reads the code of the class of a background task, not the functions it
 calls: a singleton reached deeper down is not refused, and fails at run time with its
-own error (`Jobs` throws `notInitialized`). On the web, keep the work of a background
+own error (`Jobs` throws `notInitialized`). A background task returns what is worth
+logging in its result, `JobOutcome.fail(reason)` or the error it throws: the queue logs
+each attempt with it. On the web, keep the work of a background
 task small, or split it into steps with `await`.
 
 The queue itself stays light next to the screens: it lets the screen draw after every
@@ -1675,11 +1741,18 @@ millisecond.
 
 ### Reading the jobs
 
-Every read is a `JobsObservable<T>`, an `Observable<T>` of [observable](https://pub.dev/packages/fiber_observable):
-`value` gives the result now, and `stream` gives it, then again each time it changes:
+A service reads the jobs through its `jobs`, and the screens through `Jobs`, which they
+only read: adding, cancelling or retrying a job is the work of the service that owns it,
+as `jobs_write_in_app` of [app_lints](/app/lints) asks. Every read is a `JobsObservable<T>`,
+an `Observable<T>` of [observable](https://pub.dev/packages/fiber_observable): `value`
+gives the result now, and `stream` gives it, then again each time it changes:
 
 ```dart
-Jobs.pending.count.stream.listen(showBadge);
+// in a service
+@override
+Observable<int> get pendingUploads => jobs.pending.count;
+
+// in a screen
 Jobs.byId(id).stream.listen(showUpload);
 final failed = Jobs.failed.value;
 ```
@@ -1697,10 +1770,13 @@ completes and `false` again from `dispose()`.
 
 | Read | Gives |
 | --- | --- |
-| `Jobs.pending`, `running`, `done`, `failed`, `cancelled`, `ofState(state)` | the jobs in that state, each with its `count` |
-| `Jobs.byId(id)` | one job, `null` when there is none |
-| `Jobs.byKey(key)` | the job holding the key, else the last one with it |
-| `Jobs.attempts(id)` | every attempt of a job: when it ran, how it ended, its error |
+| `pending`, `running`, `done`, `failed`, `cancelled`, `ofState(state)` | the jobs in that state, each with its `count` |
+| `byId(id)` | one job, `null` when there is none |
+| `byKey(key)` | the job holding the key, else the last one with it |
+| `attempts(id)` | every attempt of a job: when it ran, how it ended, its error |
+| `jobs.<folders>.<job>.info` | the periodic job of the file, read by its service |
+
+Each read is on `jobs` in a service and on `Jobs` in a screen.
 
 A `JobInfo` holds the state, the priority, the attempts, the next run, the requirements
 (each once, in the order of `JobRequirement.values`), the key, the interval, the last
@@ -1710,9 +1786,14 @@ change is equal to itself.
 
 ### Cancel and retry
 
+A service cancels and retries through its `jobs`, for a screen that calls its methods:
+
 ```dart
-await Jobs.cancel(id);
-await Jobs.retry(id);
+@override
+Future<void> cancelUpload(JobId id) => jobs.cancel(id);
+
+@override
+Future<void> retryUpload(JobId id) => jobs.retry(id);
 ```
 
 `cancel` stops a queued job at once, with the jobs that wait for it. A running job sees
@@ -1723,8 +1804,8 @@ answers. A finished job stays as it is, and `cancel` answers `false`.
 due now. It refuses a job that waits for a job that failed (retry that one first), and a
 job whose key another job holds now. The jobs cancelled because of it stay cancelled.
 
-`Jobs.pause()` and `Jobs.resume()` stop and restart the start of new attempts; jobs can
-still be enqueued while the queue is paused.
+`jobs.pause()` and `jobs.resume()` stop and restart the start of new attempts, and
+`jobs.isPaused` tells which; jobs can still be added while the queue is paused.
 
 ### Options
 
@@ -1779,22 +1860,64 @@ Every call throws one type, `JobsException`, with a `code` of `JobsErrorCode`:
 | --- | --- |
 | `notInitialized` | a call before the queue started, or after it stopped |
 | `invalidOptions` | options, a retry policy or an interval out of bounds, or a dependency on a periodic job |
-| `unknownJob` | a task without `@Job` in the registry, or two jobs of one name |
+| `unknownJob` | a task without `@Job` in the registry, or a name, or a previous name, taken twice in the registry |
 | `jobNotFound` | an id that names no job |
 | `cycle` | a dependency that would make a job wait for itself |
 | `keyInUse` | a retry whose key another job holds |
 | `notRetryable` | a retry of a job that is not failed or cancelled, or that waits for one |
 | `unsupportedRequirement` | a requirement this system does not report |
 | `unavailable` | the saved jobs could not be opened, read or written, with the cause |
+| `serviceUnavailable` | `context.service` of another type than the service of the file, in a background task, or in a queue started without the services |
 
 A periodic task is checked when the queue starts: a retry policy it cannot follow or a
-requirement this system does not report makes `Jobs.initialize` throw, as `Jobs.enqueue`
-would for a task enqueued by hand.
+requirement this system does not report makes `Jobs.initialize` throw, as `add` would
+for a task added by a service.
 
-A saved job whose `@Job` was removed or renamed fails with `JobErrorKind.unknownJob`, and
-one whose fields can no longer be read back, after a field changed its type, with
-`JobErrorKind.undecodable`. Keep the name of a job and the types of its fields once a
-version of the app has shipped it.
+A saved job whose fields can no longer be read back, after a field changed its type,
+fails with `JobErrorKind.undecodable`. A saved job whose name no `@Job` carries waits:
+see [Changing a job](#changing-a-job).
+
+### Changing a job
+
+A job may wait on a device for days, through updates of the app. The queue reads it back
+with the code of the version that runs it, so a job can change once it shipped:
+
+| Change | What happens to the jobs already saved |
+| --- | --- |
+| A field added, with a default value or a nullable type | They read the default value of the constructor, or `null`, and run. |
+| A field removed | They run; the saved value is ignored. |
+| The class renamed | Nothing: only the name of `@Job` is saved. |
+| The `@Job` name changed, the old one in `previousNames` | They are read under the new name and run. |
+| The `@Job` name changed without `previousNames`, or the class removed | They wait, untouched, and run once a version of the app knows the name again. |
+| The type of a field changed | They fail with `JobErrorKind.undecodable`. |
+
+A field added needs a default value or a nullable type, since the jobs saved before do
+not have it; `job_param_needs_default` of [services_lints](/tooling/services-lints)
+reports one that has neither:
+
+```dart
+@Job('upload_photo', previousNames: ['send_photo'])
+final class UploadPhoto extends JobTask {
+  final PhotoId photoId;
+  final Quality quality;
+
+  const UploadPhoto(this.photoId, {this.quality = Quality.high});
+
+  @override
+  Future<JobOutcome> run(JobContext context) async { ... }
+}
+```
+
+`previousNames` lists the names the job was saved under before, newest first. A previous
+name that another job takes, or the job's own name among its previous names, stops the
+build. A periodic job saved under a previous name is cancelled, and scheduled again under
+its name.
+
+A job whose name no `@Job` carries, after a rename without `previousNames`, or once a
+user went back to an older version, stays queued without running; the queue reads past
+it, so the other jobs still run. A periodic job whose class is gone waits too: to stop a
+periodic job for good, remove its `every` first, ship that version, which cancels the job
+at the next start, then remove the class.
 
 ### What the generator refuses
 
@@ -1804,16 +1927,21 @@ Each refusal names the class and what to change:
 - a name that is not lowercase letters, digits and underscores starting with a letter,
   or longer than 64 characters;
 - a class without a `const` unnamed constructor, or a parameter that is not `this.field`;
-- an `every:` on a class whose constructor takes parameters, since the queue builds a
-  periodic task on its own, or an `every:` that is not a positive `Duration`;
+- an `every` on a class whose constructor takes parameters, since the queue builds a
+  periodic task on its own;
+- a name taken by another job, or among the `previousNames` of another job, and a job
+  whose own name is among its `previousNames`;
+- `context.service` of another type than the contract of the service of the file, in a
+  file without a service, or in a background task;
 - a field of a type it cannot keep, or an extension type over a nullable value;
 - a `@Convert` whose converter converts another type, stores a `bool`, an enum or a
   date, or has no `const` constructor without argument;
 - two jobs of one name, and two types of one name that the registry would import from
   two libraries;
-- a `@Job.background` class whose code names a widget or another class of the widgets,
-  material, cupertino, rendering or scheduler layers of Flutter, or `Services`, `Jobs`,
-  `Logan` or `Analytika`: a background task has none of them.
+- a class of `isBackground: true` whose code reads `context.service`, `log`, `analytika`
+  or `daemon`, or names a widget or another class of the widgets, material, cupertino,
+  rendering or scheduler layers of Flutter, or `Services`, `Jobs`, `Logan` or
+  `Analytika`: a background task has none of them.
 
 ### Storage
 
@@ -1883,7 +2011,8 @@ final clock = JobsTestClock();
 final requirements = FakeJobRequirements(met: []);
 
 setUp(() => startJobsForTest(
-  registry: TestJobs.registry,
+  registry: FiberServices.jobRegistry,
+  services: FiberServices.jobService,
   clock: clock,
   requirements: requirements,
 ));
@@ -1901,8 +2030,12 @@ test('an upload waits for the network, then retries after its wait', () async {
 });
 ```
 
-`Jobs.idle` completes once no attempt runs and nothing more is ready. A periodic kind of
-the registry is scheduled by `startJobsForTest` too, as by `Jobs.initialize`.
+A test adds a job with `Jobs.enqueue`, since it is no service. `services:` gives each task
+the service of its file, the one the test started or the fake it registered with
+`Services.register<T>(service: fake)`; without it, `context.service` throws
+`serviceUnavailable`. `Jobs.idle` completes once no attempt runs and nothing more is
+ready. A periodic kind of the registry is scheduled by `startJobsForTest` too, as by
+`Jobs.initialize`.
 
 A background task runs in real time, outside the fake time of a widget test. In a `test`,
 `await Jobs.idle` waits for it as for any task. In a `testWidgets`, let real time pass
@@ -1923,14 +2056,23 @@ launch.
 
 #### Why does a task read its services in `run` rather than in its constructor?
 
-Because the constructor runs when the job is enqueued and again at the next launch,
-from the stored parameters. Only values survive that trip.
+Because the constructor runs when the job is added and again at the next launch,
+from the stored parameters. Only values survive that trip. `context.service<T>()` gives
+the service of the file when the task runs.
 
 #### Can I change a task once it shipped?
 
-Rename the class freely: only the name of `@Job` is saved. Adding a nullable field is
-fine. Removing a field, changing its type or renaming the job leaves the saved jobs
-unreadable, and they fail with `undecodable` or `unknownJob`.
+Yes. Rename the class freely, add a field with a default value or a nullable type,
+remove a field, and keep the old `@Job` name in `previousNames` when you rename the job.
+Only a field whose type changes leaves the saved jobs unreadable. See
+[Changing a job](#changing-a-job).
+
+#### Why can a service not add the job of another file?
+
+A job is the work of one service: it reads that service with `context.service`, and only
+that service adds it. The members of `jobs` are seen in their file alone, so the editor
+does not even offer the job of another file. A service that needs it calls a method of
+the service that owns it.
 
 #### Does the queue keep personal data?
 
@@ -1942,11 +2084,12 @@ last attempt is saved with the job.
 
 | Class | Role |
 | --- | --- |
-| `Jobs` | Starts and stops the queue, enqueues, cancels, retries, reads |
-| `JobTask`, `@Job`, `@Job.background` | A kind of job, the name it is saved under, where it runs, how often, and how its jobs run |
-| `JobRunner`, `JobWorkers` | Next to the screens or in the background, and how many background tasks run at once |
+| `Jobs` | Starts and stops the queue, and reads it for the screens and the tests |
+| `JobsWriter`, `JobQueue`, `PeriodicJob` | The `jobs` of a service: adds the jobs of its file, cancels, retries, reads |
+| `JobTask`, `@Job` | A kind of job, the name it is saved under and its previous ones, where it runs, how often, and how its jobs run |
+| `JobWorkers` | How many background tasks run at once |
 | `JobOutcome` | `done()`, `retry([after])` or `fail(reason)` |
-| `JobContext` | The id, the attempt, `isCancelled` and `progress` of a running attempt |
+| `JobContext` | The id, the attempt, `isCancelled`, `progress` and `service<T>()` of a running attempt |
 | `RetryPolicy` | The attempts and the waits between them |
 | `JobsOptions` | Concurrency, default policy, timeout, how long finished jobs are kept, workers |
 | `JobInfo`, `JobAttempt`, `JobError` | What the reads give |
@@ -1963,7 +2106,8 @@ tests use, and `lib/builder.dart` the code generator. Everything else is under
 ```
 lib/src/jobs/
   jobs.dart       Jobs, the one entry of the queue
-  annotations/    @Job, @Job.background and JobRunner
+  annotations/    @Job
+  writer/         JobsWriter, JobQueue and PeriodicJob: the jobs of a service
   task/           JobTask, JobContext and JobOutcome: what a task writes
   models/         what the reads give: JobInfo and JobAttempt, and the values the rows
                   keep: JobId, JobKey, JobName, JobPriority, JobRequirement, JobState,
@@ -2079,6 +2223,8 @@ final PreferenceBoolean _isLegalAccepted = PreferenceBoolean(
   key: 'legal_conditions_accepted',
 );
 
+final PreferenceBoolean _isDoneShown = PreferenceBoolean(key: 'show_done', defaultValue: true);
+
 final PreferenceStringOrNull _originalUrl =
     PreferenceStringOrNull(key: 'original_url');
 
@@ -2145,11 +2291,14 @@ Each type comes in two classes. The first one always has a value, its default va
 | `Duration` | `PreferenceDuration` | `PreferenceDurationOrNull` | |
 | your own `@Json()` model | `PreferenceObject<T>` | `PreferenceObjectOrNull<T>` | |
 
-Every class takes `key` and `isEncrypted` (`false` unless you say so), and the non-null ones take a `defaultValue`. All of them are named parameters:
+Every class takes `key` and `isEncrypted` (`false` unless you say so), and the non-null ones take a `defaultValue`, `PreferenceBoolean` included, whose default value is `false` when it is not given. All of them are named parameters:
 
 ```dart
 final PreferenceBoolean _isOnboardingDone =
     PreferenceBoolean(key: 'onboarding_done');
+
+final PreferenceBoolean _isDoneShown =
+    PreferenceBoolean(key: 'show_done', defaultValue: true);
 
 final PreferenceString _refreshToken =
     PreferenceString(key: 'refresh_token', isEncrypted: true);
@@ -2221,6 +2370,16 @@ final PreferenceObject<Filters> _filters = PreferenceObject(key: 'filters', defa
 ```
 
 `dart run fiber_services:build` registers the `fromJson(Object? json)` and the `toJson()` of each model kept in a preference in `FiberServices.initialize()` and `FiberServices.startForTest()`, before the preferences load. A model without them, or a private one, stops the build with the declaration to write. The preference is a top-level variable or a field, never a local variable, so that the build finds it.
+
+#### From isOnByDefault of 4.x
+
+Since fiber_services 5.0.0, `PreferenceBoolean` names its default value `defaultValue`, like every other preference. `dart run fiber_services:fix` writes it:
+
+| Before | Now |
+|---|---|
+| `PreferenceBoolean(key: 'show_done', isOnByDefault: true)` | `PreferenceBoolean(key: 'show_done', defaultValue: true)` |
+
+The key and the value kept on each device do not change.
 
 #### From toJson and fromJson of 2.x
 

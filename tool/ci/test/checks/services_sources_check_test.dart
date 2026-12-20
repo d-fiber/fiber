@@ -124,7 +124,7 @@ void main() {
       ...layout,
       'fiber/services/lib/gen/database/jobs.tables.g.dart': 'class A {}\n',
       'fiber/services/lib/gen/bridge/daemon/battery.g.dart': 'class B {}\n',
-      'fiber/services/test/support/jobs/tasks/jobs.g.dart': 'class C {}\n',
+      'fiber/services/test/gen/jobs/support/jobs/tasks/scripted_task.g.dart': 'class C {}\n',
     };
 
     // Act
