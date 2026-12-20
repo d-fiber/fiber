@@ -202,6 +202,22 @@ The provider reads the service itself, so the view creates it without arguments:
 
 Code of a view file or of a `widgets/` file outside a widget, such as a top-level function or an extension of `BuildContext`, is reported too, with the name of its file.
 
+### jobs_write_in_app
+
+An app only reads the jobs of fiber_services. Adding, cancelling or retrying a job is the work of the service that owns it, which writes through its `jobs`, so `Jobs.enqueue`, `Jobs.cancel`, `Jobs.retry`, `Jobs.pause`, `Jobs.resume`, the `initialize` calls and `Jobs.dispose` are reported outside the tests.
+
+```dart
+// Reported
+await Jobs.enqueue(task: UploadPhoto(photo.id));
+await Jobs.cancel(id);
+
+// Expected
+await Services.photos.photo.upload(photo.id);
+await Services.photos.photo.cancelUpload(id);
+```
+
+`Jobs.byId`, `Jobs.pending` and the other reads are left alone: a screen follows the progress of a job there. From fiber_app_lints 2.6.0.
+
 ### use_format
 
 A price, a date, a duration or a decimal number is written with `Format`, which puts the symbol, the separators and the order of the day and the month where the language of the user expects them.

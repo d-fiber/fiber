@@ -53,7 +53,7 @@ lib/gen/
 | `fiber_services|json` | `lib/gen/json/<path>.g.dart` for each file of `@Json` models, from `package:fiber_json/builder.dart` | `services` |
 | `fiber_services|log` | `lib/gen/log/<path>.g.dart` for each file of `@Log` groups, from `package:fiber_log/builder.dart` | `services` |
 | `fiber_services|env` | `lib/gen/env/<path>.g.dart` for each file of `@Env` classes, with the values of their `.env` file, from `package:fiber_env/builder.dart` | `services` |
-| `fiber_services|jobs` | `lib/gen/jobs.g.dart`, only when the package has a `@Job` | `locator` |
+| `fiber_services|jobs` | `lib/gen/jobs/<path>.g.dart` for each file of `@Job` classes, the part with the `JobType` of each job and its member under `jobs`; `locator` gathers them in `FiberServices.jobRegistry` | `services`, `locator` |
 | `fiber_services|services` | one `.service.json` per file, in the build cache | `locator` |
 | `fiber_services|locator` | `lib/gen/services.g.dart`, from every `.service.json` | |
 

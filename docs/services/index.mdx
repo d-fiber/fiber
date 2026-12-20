@@ -87,7 +87,7 @@ environment:
   sdk: ">=3.13.0 <4.0.0"
 
 dependencies:
-  fiber_services: ^3.2.2
+  fiber_services: ^5.0.0
 
 hooks:
   user_defines:
@@ -99,7 +99,7 @@ hooks:
 
 ```yaml
 dependencies:
-  fiber_app: ^5.1.1
+  fiber_app: ^5.1.2
   flutter:
     sdk: flutter
   services:
@@ -126,8 +126,8 @@ dart run fiber_services:watch
 
 Extra arguments, such as `--verbose`, are passed on to build_runner. The services package lists neither `build_runner` nor `flutter_test`. The command writes, in the services package:
 
-- `lib/gen/services.g.dart`, with `FiberServices` and `Services`;
-- `lib/gen/jobs.g.dart`, the registry of your `@Job` tasks, when there is one;
+- `lib/gen/services.g.dart`, with `FiberServices` and `Services`, and `FiberServices.jobRegistry`, the registry of your `@Job` tasks;
+- the part of each file of `@Job` tasks, under `lib/gen/jobs/` in the tree of `lib/src/`: `lib/src/photos/photo_service.dart` declares `part '../../gen/jobs/photos/photo_service.g.dart';`;
 - `lib/gen/database/tables.g.dart` and `lib/gen/database/schema.g.dart` for your `@Table` models. Commit the schema file: it is the history of your tables;
 - the part of each file of `@Json` models, under `lib/gen/json/` in the same tree as `lib/`: `lib/models/task.dart` declares `part '../gen/json/models/task.g.dart';`;
 - the part of each file of `@Env` classes, under `lib/gen/env/`, with the values of their `.env` file as typed constants. See [env](https://pub.dev/packages/fiber_env).
@@ -226,6 +226,7 @@ A preference is declared once, typed, with its key, at the top of the file of th
 ```dart
 // services/lib/src/settings/settings_service.dart
 final PreferenceBoolean _isExcited = PreferenceBoolean(key: 'excited');
+final PreferenceBoolean _isSoundOn = PreferenceBoolean(key: 'sound_on', defaultValue: true);
 final PreferenceStringOrNull _token = PreferenceStringOrNull(key: 'token', isEncrypted: true);
 ```
 
@@ -233,9 +234,12 @@ There are preferences for booleans, numbers, strings, string lists, dates, durat
 
 ## Running jobs
 
-A job is a task that survives a restart of the app: the queue keeps it in the database, retries it, and runs it once its requirements, such as the network, are met. Write the task in the file of the service that enqueues it, above its contract, run `dart run fiber_services:build`, then enqueue it:
+A job is a task that survives a restart of the app: the queue keeps it in the database, retries it, and runs it once its requirements, such as the network, are met. Write the task in the file of the service that adds it, above its contract, with the `part` of its jobs, run `dart run fiber_services:build`, then add it through the `jobs` of the service:
 
 ```dart
+// services/lib/src/photos/photo_service.dart
+part '../../gen/jobs/photos/photo_service.g.dart';
+
 @Job('upload_photo')
 final class UploadPhoto extends JobTask {
   final String photoId;
@@ -243,13 +247,17 @@ final class UploadPhoto extends JobTask {
   const UploadPhoto(this.photoId);
 
   @override
-  Future<JobOutcome> run(JobContext context) async => const JobOutcome.done();
+  Future<JobOutcome> run(JobContext context) async {
+    await context.service<PhotoService>().send(photoId);
+    return const JobOutcome.done();
+  }
 }
 
-final id = await Jobs.enqueue(task: const UploadPhoto('42'));
+// in the extension of PhotoServiceImpl
+Future<JobId> enqueueUploadPhoto(String photoId) => jobs.photos.uploadPhoto.add(UploadPhoto(photoId));
 ```
 
-`@Job('name', every: ...)` schedules a task at each start, and `@Job.background` runs one in a worker isolate. See [Jobs](/services/service-core#jobs).
+A task reads the service of its file with `context.service<T>()`, and has the same `log`, `analytika` and `daemon` as a service. A task that overrides `Duration? get every` is scheduled by the queue at each start, and `@Job('name', isBackground: true)` runs one in a worker isolate. The screens only read the jobs, through `Jobs`. See [Jobs](/services/service-core#jobs).
 
 ## Storing data
 

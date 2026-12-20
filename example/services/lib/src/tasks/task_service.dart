@@ -41,7 +41,7 @@ import '../clock/clock_service.dart';
 
 part '../../gen/log/tasks/task_service.g.dart';
 
-final PreferenceBoolean _isDoneShown = PreferenceBoolean(key: 'show_done', isOnByDefault: true);
+final PreferenceBoolean _isDoneShown = PreferenceBoolean(key: 'show_done', defaultValue: true);
 final PreferenceObject<Cost> _budget = PreferenceObject(
   key: 'budget',
   defaultValue: const Cost(minorUnits: 5000, currencyCode: 'EUR'),
@@ -147,10 +147,10 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
     toggleRow(id: id, task: task, now: now);
     reload();
     if (task.isDone) {
-      logReopened(id);
+      log.task.reopened(id: id);
       return;
     }
-    logDone(id);
+    log.task.done(id: id);
     trackTaskCompleted(now: now, task: task);
   }
 
@@ -158,7 +158,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   void remove(TaskId id) {
     if (deleteRow(id) == 0) return;
     reload();
-    logRemoved(id);
+    log.task.removed(id: id);
   }
 
   @override
@@ -226,16 +226,10 @@ extension on TaskServiceImpl {
   void toggleRow({required TaskId id, required TaskRow task, required DateTime now}) =>
       _database.items.where((o) => o.id.eq(id)).update((o) => o.isDone(!task.isDone)..updatedAt(now));
 
-  void logReopened(TaskId id) => log.task.reopened(id: id);
-
-  void logDone(TaskId id) => log.task.done(id: id);
-
   void trackTaskCompleted({required DateTime now, required TaskRow task}) =>
       analytika.track(TaskCompleted(now.difference(task.createdAt)));
 
   int deleteRow(TaskId id) => _database.items.deleteEach([id]).orThrow();
-
-  void logRemoved(TaskId id) => log.task.removed(id: id);
 
   Future<bool> saveIsDoneShown(bool isShown) => _isDoneShown.set(isShown);
 
