@@ -87,6 +87,19 @@ context.navigator.shop.product(id: const ProductId('42'), tab: 2);
 
 The folder of the file gives its place in `context.navigator` and the start of its path. Here `lib/shop/product_view.dart` gives `context.navigator.shop.product(...)` at `/shop/product/:id`.
 
+The `name` is written in snake_case, like the name of a job: lowercase letters and digits, in words joined by one underscore, starting with a letter. The build writes it in lowerCamelCase wherever it becomes code, and in kebab-case in the path:
+
+```dart
+// lib/shop/cart_review_view.dart
+@NavigatorView(name: 'cart_review')
+final class CartReviewView extends StatelessWidget { ... }
+
+context.navigator.shop.cartReview(); // at /shop/cart-review
+AppLocations.shop.cartReview();      // the location /shop/cart-review
+```
+
+The build stops on any other name, and says which one to write: `@NavigatorView(name: 'cartReview') must be a snake_case name: write @NavigatorView(name: 'cart_review'), which becomes the method context.navigator.cartReview().` The `navigator_view_name_format` lint says it as you type, and `dart run fiber_app:fix` rewrites every name written in camelCase. The words stay the same, so the method, the path, the deep links and the screens Analytika has recorded do not change.
+
 ### Folders and main views
 
 | File | `name` | Method | Path |
@@ -96,6 +109,7 @@ The folder of the file gives its place in `context.navigator` and the start of i
 | `lib/shop/cart/summary_view.dart` | `summary` | `context.navigator.shop.cart.summary()` | `/shop/cart/summary` |
 | `lib/store/store_view.dart` | `store` | `context.navigator.store(storeId: ...)` | `/store/:storeId` |
 | `lib/store/map_view.dart` | `map` | `context.navigator.store.map()` | `/store/map` |
+| `lib/shop/cart_review_view.dart` | `cart_review` | `context.navigator.shop.cartReview()` | `/shop/cart-review` |
 
 A view named like its folder is the **main view** of that folder. `StoreView` with `name: 'store'` in `lib/store/` opens with `context.navigator.store(...)` at `/store`, while the other views of the folder hang below it, `context.navigator.store.map(...)` at `/store/map`.
 
@@ -342,7 +356,7 @@ Every one of these goes through your `redirect`, so a deep link to a protected s
 The builder stops with a message that names the class when:
 
 - `@NavigatorView` is on a private or abstract class, on something other than a class (a mixin, an enum, an extension type, a function), or twice on the same class;
-- the `name` is not lowerCamelCase, made of ASCII letters and digits;
+- the `name` is not in snake_case starting with a letter, or gives a reserved word of Dart once in lowerCamelCase (`switch`); the message gives the name to write;
 - `@NavigatorView` is on a class that is not a `Widget`, is generic, abstract or sealed;
 - the view has no public unnamed constructor, or a parameter is not named;
 - a parameter has a type a URL cannot hold: anything but `String`, `int`, `double`, `num`, `bool`, `DateTime`, `Duration`, `Uri`, an enum or an extension type over one of them. The message lists the allowed types and tells you to pass an id instead;
