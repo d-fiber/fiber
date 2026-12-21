@@ -205,7 +205,7 @@ import 'package:fiber_services/fiber_services.dart';
 Future<void> initializeAnalytika() => Analytika.initialize();
 ```
 
-`FiberServices.initialize()` gives the analytics the device, so the call needs no argument; it takes `retentionDays`, `sessionTimeout` and the `sender` of `Analytika.share.send()`. To turn the analytics off, for the GDPR or any other reason, remove that function: nothing is recorded, and the app runs the same. See [log](https://pub.dev/packages/fiber_log) and [fiber_services_analytika](https://pub.dev/packages/fiber_services_analytika).
+`FiberServices.initialize()` gives the analytics the device, so the call needs no argument; it takes `retentionDays` (30 days at most, the default), `sessionTimeout` and the `sender` of `Analytika.share.send()`. To turn the analytics off, for the GDPR or any other reason, remove that function: nothing is recorded, and the app runs the same. See [log](https://pub.dev/packages/fiber_log) and [fiber_services_analytika](https://pub.dev/packages/fiber_services_analytika).
 
 ## Reading the device
 
@@ -275,6 +275,16 @@ await FiberServices.initialize(
 ```
 
 Before the first service, it calls the `@Initialize()` functions of `lib/init.dart`, in the order of the file: the place for work that belongs to no service, such as setting the default locale. They can log, read and write preferences, and read the constants of a `.env` file. See [Running code before the services](/services/service-core#running-code-before-the-services-initialize).
+
+### Keeping the logs and the analytics
+
+The logs, the analytics, the measures of Chrono and the crashes of Blackbox are diagnostic data kept on the device, encrypted. Each is kept 30 days at most, then deleted on its own: when the app starts, then about once a day while it runs. 30 days is the default and the maximum, so an option may shorten it, never lengthen it:
+
+```dart
+await FiberServices.initialize(log: const LogOptions(keepFor: Duration(days: 7)));
+```
+
+A longer time, such as `keepFor: Duration(days: 90)` or `Analytika.initialize(retentionDays: 90)`, does not stop the app: it is cut down to 30 days when the app runs, with a warning. `retention_at_most_thirty_days` reports it while you write it, and its quick fix removes the argument so the default of 30 days applies. The user can read and delete this data at any time, through `Logan.logs` and `Analytika.sessions`.
 
 Calling `initialize` again returns the future of the first call. When it throws, what it started is reset and a later call tries again. It throws the `DatabaseSetupError` of the database, the `LogException` or `JobsException` of an invalid option, or what the `init()` of a service threw, such as an `AnalytikaException`.
 
