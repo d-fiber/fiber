@@ -121,8 +121,10 @@ The services live as long as the app: there is nothing to stop and nothing to re
 import 'package:fiber_services/fiber_services.dart';
 
 @Initialize()
-Future<void> initializeAnalytika() => Analytika.initialize(retentionDays: 30);
+Future<void> initializeAnalytika() => Analytika.initialize(retentionDays: 14);
 ```
+
+`retentionDays` keeps the sessions 30 days when left out, and never more: a higher number is cut down to 30 with a warning, and `retention_at_most_thirty_days` reports it. `LogOptions.keepFor` follows the same rule for the logs (see [Keeping the logs and the analytics](/services#keeping-the-logs-and-the-analytics)).
 
 Remove that function and the analytics record nothing. A service whose contract is empty and that only runs `init()` is such a function, and `service_init_only` reports it.
 
