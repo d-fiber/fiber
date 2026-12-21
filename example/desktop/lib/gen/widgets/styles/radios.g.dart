@@ -3,12 +3,14 @@
 // fiber forge
 // to change the theme; a change made here by hand is overwritten.
 
+// ignore_for_file: type=lint
+
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/theme/desktop.dart';
 
-import 'borders.dart';
-import 'colors.dart';
-import 'opacities.dart';
+import '../../../src/common/theme/borders.dart';
+import '../../../src/common/theme/colors.dart';
+import '../../../src/common/theme/opacities.dart';
 
 final class Radios extends BaseRadios {
   const Radios();

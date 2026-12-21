@@ -3,34 +3,31 @@
 // fiber forge
 // to change the theme; a change made here by hand is overwritten.
 
-import 'package:fiber_app/fiber_app.dart';
-import 'package:fiber_app/theme/mobile.dart';
+// ignore_for_file: type=lint
 
-import 'borders.dart';
-import 'colors.dart';
-import 'opacities.dart';
+import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/theme/web.dart';
+
+import '../../../src/common/theme/borders.dart';
+import '../../../src/common/theme/colors.dart';
+import '../../../src/common/theme/opacities.dart';
 
 final class Switches extends BaseSwitches {
   const Switches();
 
   SwitchStyle get standard => SwitchStyle(
     indicator: const IndicatorFacet(
-      trackSize: Size(51, 31),
-      thumbSize: States(normal: Size(27, 27)),
+      trackSize: Size(40, 24),
+      thumbSize: States(normal: Size(20, 20)),
       thumbInset: 2,
     ),
     focusRing: FocusRingFacet(color: const Colors().action.primary, width: const Borders().focus, offset: 2),
     effects: EffectsFacet(opacity: States(normal: 1, disabled: const Opacities().disabled)),
-    haptics: const HapticsFacet(
-      rules: <HapticRule>[
-        HapticRule(trigger: HapticTrigger.toggleOn, kind: HapticKind.toggleOn),
-        HapticRule(trigger: HapticTrigger.toggleOff, kind: HapticKind.toggleOff),
-      ],
-    ),
     motion: const MotionFacet(
       spatial: MotionSpec.themed(SpringToken.fastSpatial),
       effects: MotionSpec.themed(SpringToken.fastEffects),
     ),
+    pointer: const PointerFacet(cursor: States(normal: SystemMouseCursors.click)),
     track: ControlPartStyle(
       shape: const ShapeFacet(shape: States(normal: PillShape())),
       background: BackgroundFacet(

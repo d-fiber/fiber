@@ -3,16 +3,18 @@
 // fiber forge
 // to change the theme; a change made here by hand is overwritten.
 
+// ignore_for_file: type=lint
+
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/theme/web.dart';
 
-import 'borders.dart';
-import 'colors.dart';
-import 'fonts.dart';
-import 'opacities.dart';
-import 'radii.dart';
-import 'sizes.dart';
-import 'spacing.dart';
+import '../../../src/common/theme/borders.dart';
+import '../../../src/common/theme/colors.dart';
+import '../../../src/common/theme/fonts.dart';
+import '../../../src/common/theme/opacities.dart';
+import '../../../src/common/theme/radii.dart';
+import '../../../src/common/theme/sizes.dart';
+import '../../../src/common/theme/spacing.dart';
 
 final class SegmentedControls extends BaseSegmentedControls {
   const SegmentedControls();

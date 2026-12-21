@@ -3,17 +3,19 @@
 // fiber forge
 // to change the theme; a change made here by hand is overwritten.
 
-import 'package:fiber_app/fiber_app.dart';
-import 'package:fiber_app/theme/web.dart';
+// ignore_for_file: type=lint
 
-import 'borders.dart';
-import 'colors.dart';
-import 'durations.dart';
-import 'fonts.dart';
-import 'opacities.dart';
-import 'radii.dart';
-import 'sizes.dart';
-import 'spacing.dart';
+import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/theme/mobile.dart';
+
+import '../../../src/common/theme/borders.dart';
+import '../../../src/common/theme/colors.dart';
+import '../../../src/common/theme/durations.dart';
+import '../../../src/common/theme/fonts.dart';
+import '../../../src/common/theme/opacities.dart';
+import '../../../src/common/theme/radii.dart';
+import '../../../src/common/theme/sizes.dart';
+import '../../../src/common/theme/spacing.dart';
 
 final class Buttons extends BaseButtons {
   const Buttons();
@@ -36,7 +38,9 @@ final class Buttons extends BaseButtons {
     ),
     activation: ActivationFacet(asyncPolicy: AsyncPolicy.blockWhileRunning, loadingDelay: const Durations().fastest),
     indicator: IndicatorFacet(size: const Sizes().icon.small, strokeWidth: const Borders().thick),
-    pointer: const PointerFacet(cursor: States(normal: SystemMouseCursors.click)),
+    haptics: const HapticsFacet(
+      rules: <HapticRule>[HapticRule(trigger: HapticTrigger.tap, kind: HapticKind.light)],
+    ),
   );
 
   ButtonStyle get secondary => ButtonStyle(
@@ -57,7 +61,9 @@ final class Buttons extends BaseButtons {
     ),
     activation: ActivationFacet(asyncPolicy: AsyncPolicy.blockWhileRunning, loadingDelay: const Durations().fastest),
     indicator: IndicatorFacet(size: const Sizes().icon.small, strokeWidth: const Borders().thick),
-    pointer: const PointerFacet(cursor: States(normal: SystemMouseCursors.click)),
+    haptics: const HapticsFacet(
+      rules: <HapticRule>[HapticRule(trigger: HapticTrigger.tap, kind: HapticKind.light)],
+    ),
   );
 
   ButtonStyle get text => ButtonStyle(
@@ -78,7 +84,9 @@ final class Buttons extends BaseButtons {
     ),
     activation: ActivationFacet(asyncPolicy: AsyncPolicy.blockWhileRunning, loadingDelay: const Durations().fastest),
     indicator: IndicatorFacet(size: const Sizes().icon.small, strokeWidth: const Borders().thick),
-    pointer: const PointerFacet(cursor: States(normal: SystemMouseCursors.click)),
+    haptics: const HapticsFacet(
+      rules: <HapticRule>[HapticRule(trigger: HapticTrigger.tap, kind: HapticKind.light)],
+    ),
   );
 
   IconButtonStyle get plain => IconButtonStyle(
@@ -99,7 +107,9 @@ final class Buttons extends BaseButtons {
     ),
     activation: ActivationFacet(asyncPolicy: AsyncPolicy.blockWhileRunning, loadingDelay: const Durations().fastest),
     indicator: IndicatorFacet(size: const Sizes().icon.small, strokeWidth: const Borders().thick),
-    pointer: const PointerFacet(cursor: States(normal: SystemMouseCursors.click)),
+    haptics: const HapticsFacet(
+      rules: <HapticRule>[HapticRule(trigger: HapticTrigger.tap, kind: HapticKind.light)],
+    ),
   );
 
   IconButtonStyle get filled => IconButtonStyle(
@@ -120,6 +130,8 @@ final class Buttons extends BaseButtons {
     ),
     activation: ActivationFacet(asyncPolicy: AsyncPolicy.blockWhileRunning, loadingDelay: const Durations().fastest),
     indicator: IndicatorFacet(size: const Sizes().icon.small, strokeWidth: const Borders().thick),
-    pointer: const PointerFacet(cursor: States(normal: SystemMouseCursors.click)),
+    haptics: const HapticsFacet(
+      rules: <HapticRule>[HapticRule(trigger: HapticTrigger.tap, kind: HapticKind.light)],
+    ),
   );
 }

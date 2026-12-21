@@ -3,11 +3,13 @@
 // fiber forge
 // to change the theme; a change made here by hand is overwritten.
 
+// ignore_for_file: type=lint
+
 import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/theme/mobile.dart';
 
-import 'interaction.dart';
-import 'opacities.dart';
+import '../../../src/common/theme/interaction.dart';
+import '../../../src/common/theme/opacities.dart';
 
 final class Surfaces extends BaseSurfaces {
   const Surfaces();

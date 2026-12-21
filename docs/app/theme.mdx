@@ -34,15 +34,20 @@ The app names its theme after what it is, with no prefix: `Theme`, `Colors`, `Ac
 | The easings | `Easings` | `BaseEasings` | `easings.dart` |
 | The layout | `Layout` | `BaseLayout` | `layout.dart` |
 | The transitions | `Transitions` | `BaseTransitions` | `transitions.dart` |
-| The surfaces | `Surfaces` | `BaseSurfaces` | `surfaces.dart` |
-| The buttons | `Buttons` | `BaseButtons` | `buttons.dart` |
-| The switches | `Switches` | `BaseSwitches` | `switches.dart` |
-| The checkboxes | `Checkboxes` | `BaseCheckboxes` | `checkboxes.dart` |
-| The radio buttons | `Radios` | `BaseRadios` | `radios.dart` |
-| The segmented controls | `SegmentedControls` | `BaseSegmentedControls` | `segmented_controls.dart` |
 | The springs, when the app gives its own | `Springs` | `BaseSprings` | `springs.dart` |
 
-`fiber create` writes `surfaces.dart` too, the look of the `Pressable` and the `Bounceable` the build generates (see [widgets](/app/widgets#pressable)), `buttons.dart`, the look of the `Button` and the `IconButton` it generates (see [widgets](/app/widgets#button-and-iconbutton)), and `switches.dart`, `checkboxes.dart`, `radios.dart` and `segmented_controls.dart`, the look of the `Switch`, the `Checkbox`, the `Radio` and the `SegmentedControl` it generates (see [widgets](/app/widgets#controls)): `Theme` holds them as `surfaces`, `buttons`, `switches`, `checkboxes`, `radios` and `segmentedControls`, and the build reads them, while `AppRoot` does not. A theme takes its own springs as `springs:`, the springs a `MotionSpec.themed` names; without them, Fiber uses the springs of Material 3. None of these files is required: `theme_parts_complete` asks for the fourteen others only.
+The styles of the widgets are not parts of the theme: fiber forge generates them from its values in `lib/gen/widgets/styles/`, every value written out, and writes them again at each change of the theme. `surfaces.g.dart` gives the look of the `Pressable` and the `Bounceable` the build generates (see [widgets](/app/widgets#pressable)), `buttons.g.dart` that of the `Button` and the `IconButton` (see [widgets](/app/widgets#button-and-iconbutton)), and `switches.g.dart`, `checkboxes.g.dart`, `radios.g.dart` and `segmented_controls.g.dart` that of the `Switch`, the `Checkbox`, the `Radio` and the `SegmentedControl` (see [widgets](/app/widgets#controls)). The build reads them there; `Theme` and `AppRoot` do not hold them, and a widget written by hand reads one as `const Buttons().primary`. A project whose styles still sit in `lib/src/common/theme/` gets them moved at the next `fiber forge`, and `theme_file_classes` reports them until then:
+
+```
+lib/gen/widgets/styles/
+  buttons.g.dart              Buttons, the look of Button and IconButton
+  checkboxes.g.dart           Checkboxes
+  radios.g.dart               Radios
+  segmented_controls.g.dart   SegmentedControls
+  surfaces.g.dart             Surfaces, the look of Pressable and Bounceable
+  switches.g.dart             Switches
+```
+ A theme takes its own springs as `springs:`, the springs a `MotionSpec.themed` names; without them, Fiber uses the springs of Material 3. `springs.dart` is not required: `theme_parts_complete` asks for the fourteen others only.
 
 The values the app builds keep their names: a color is a `ThemeColor`, a style of text a `ThemeFont` of one `Font` or more, and a family a `ThemeFontFamily`, such as `FontFamily.inter`.
 

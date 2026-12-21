@@ -3,25 +3,29 @@
 // fiber forge
 // to change the theme; a change made here by hand is overwritten.
 
-import 'package:fiber_app/fiber_app.dart';
-import 'package:fiber_app/theme/web.dart';
+// ignore_for_file: type=lint
 
-import 'borders.dart';
-import 'colors.dart';
-import 'opacities.dart';
+import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/theme/mobile.dart';
+
+import '../../../src/common/theme/borders.dart';
+import '../../../src/common/theme/colors.dart';
+import '../../../src/common/theme/opacities.dart';
 
 final class Radios extends BaseRadios {
   const Radios();
 
   RadioStyle get standard => RadioStyle(
-    indicator: const IndicatorFacet(trackSize: Size(18, 18), mark: Mark.dot),
+    indicator: const IndicatorFacet(trackSize: Size(22, 22), mark: Mark.dot),
     focusRing: FocusRingFacet(color: const Colors().action.primary, width: const Borders().focus, offset: 2),
     effects: EffectsFacet(opacity: States(normal: 1, disabled: const Opacities().disabled)),
+    haptics: const HapticsFacet(
+      rules: <HapticRule>[HapticRule(trigger: HapticTrigger.select, kind: HapticKind.selection)],
+    ),
     motion: const MotionFacet(
       spatial: MotionSpec.themed(SpringToken.fastSpatial),
       effects: MotionSpec.themed(SpringToken.fastEffects),
     ),
-    pointer: const PointerFacet(cursor: States(normal: SystemMouseCursors.click)),
     track: ControlPartStyle(
       shape: const ShapeFacet(shape: States(normal: CircleShape())),
       border: BorderFacet(
@@ -38,7 +42,7 @@ final class Radios extends BaseRadios {
       ),
     ),
     mark: ControlPartStyle(
-      sizing: const SizingFacet(width: 8, height: 8),
+      sizing: const SizingFacet(width: 10, height: 10),
       shape: const ShapeFacet(shape: States(normal: CircleShape())),
       background: BackgroundFacet(fill: States(normal: Fill.color(const Colors().action.primary))),
     ),
