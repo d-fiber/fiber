@@ -250,9 +250,12 @@ lib/
       extensions/             the extensions the screens share
       strings/strings.csv     the texts
       theme/                  the theme, one file for each part
+      widgets/                the widgets the screens share
     features/                 one folder for each screen
   main.dart                   the start, and the app on its router
 ```
+
+A widget two features use lives once in `lib/src/common/widgets/`, and every feature imports it from there, as it imports the theme: a feature never imports another feature (see [duplicate_widget_across_features](#duplicate_widget_across_features)).
 
 A view or a provider outside a folder of `lib/src/features/`, any other file of `lib/` outside those places (an `app.dart` next to `main.dart`, for example), a CSV file of the texts anywhere but `lib/src/common/strings/strings.csv`, or no CSV file there: each one is reported. The CSV errors show on `main.dart`. A CSV file still at `lib/src/common/strings.csv`, where apps kept it before, is reported with the command that moves it, run from the app folder:
 
@@ -690,7 +693,7 @@ These were rules once. A rule runs again only on the file that changed, so a wid
 
 ### Providers
 
-A provider and its state live in one file named after them. Twenty-four rules check it:
+A provider and its state live in one file named after them. Thirty-two rules check it:
 
 | Rule | What it reports |
 | --- | --- |
@@ -715,10 +718,16 @@ A provider and its state live in one file named after them. Twenty-four rules ch
 | `state_holds_data` | A field of a state that holds a `BuildContext`, a `Stream`, a `Future`, a subscription, a timer or a function. A state holds primitives, enums, models of the services and the controllers of its fields; what the provider follows or waits for stays in the provider. A `Completer` is not data either. Generated `*.g.dart` files are left alone. |
 | `widget_in_provider` | A field, getter, setter or method of a provider or its state that gives a widget, a `Color`, an `IconData`, a `TextStyle`, a `Decoration`, an `EdgeInsetsGeometry`, a `BorderRadiusGeometry`, a `Gradient`, an `ImageProvider` or an `InlineSpan`, even inside another type such as `List<Widget>`. The state gives the value, such as `isDone`, and a getter of `<State>Extension` turns it into the color or the icon. Private extensions and extensions without a name on the state, and the mixins of the provider, are checked too. |
 | `notify_after_write` | A field the view shows is written with no `notifyListeners()` after it, so the screen keeps the old value. A field is shown when it is public, or private but read by an extension on the state, a public member of the state or a public getter of the provider. A draft field only the provider reads can change silently. Public members, private listeners such as `stream.listen(_onTasks)`, closures and `initState` after its first `await` are checked, and a helper that notifies counts as a notify. A write inside a model of the state, such as `state.task.done = true` or `state.items[i] = 0`, counts. A closure run on the spot, such as in `forEach`, belongs to the code around it, while a closure run later, such as a `listen`, notifies itself. A controller of the state, such as a `TextEditingController`, tells its own widgets. |
-| `useless_notify` | `notifyListeners()` runs with nothing written in the state before it, so the screen rebuilds for nothing. A write, a list changed in place, a call on the state or a helper that does one counts. A closure that only notifies, like `(_) => notifyListeners()`, and a notify after an `await` are left alone. A private helper that only notifies is fine when it is called after a write, a read such as `contains` is not a change, and a notify in an `await for` is left alone. |
+| `useless_notify` | `notifyListeners()` runs with nothing written in the state before it, so the screen rebuilds for nothing. A write, a list changed in place, a call on the state or a helper that does one counts. A closure that only notifies, like `(_) => notifyListeners()`, and a notify after an `await` are left alone. A private helper that only notifies is fine when it is called after a write, a read such as `contains` is not a change, and a notify in an `await for` is left alone. A notify right after another one is left to `duplicate_notify`. |
+| `duplicate_notify` | A `notifyListeners()` that another one makes useless: nothing changed since the previous notify, or a later notify always runs after it in the same turn. The view is built once per frame with the last state, so two notifies with no `await` in between are one rebuild. Each path of the method is read, through `if`, `switch`, `try`, `return` and loops, and a helper or a setter of the file that always notifies counts as a notify. An `await` lets a frame pass, so a notify before it, such as the one that shows a loader, is kept. The quick fix removes the notify. From fiber_app_lints 2.12.0. |
+| `notify_in_loop` | A `notifyListeners()`, or a call to a helper that notifies, that a `for`, a `while`, a `do` or a `forEach` runs once per item. Notify once, after the loop. A notify followed by a `return` or a `break` runs once, and a loop that awaits shows each turn: neither is reported. The quick fix moves the notify after the loop when it is a statement of the body and the loop has no `return` or `throw`. From fiber_app_lints 2.12.0. |
+| `notify_in_dispose` | A `notifyListeners()`, or a call to a helper that notifies, in the `dispose` of a provider. No view is left to build: before `super.dispose()` it rebuilds widgets being removed, after it the call is ignored. The quick fix removes the notify. From fiber_app_lints 2.12.0. |
+| `listener_feedback_loop` | A listener added with `listen`, `addListener` or `listenTo` that writes the source it listens to on every call, or two listeners that always write each other's source, or a listener of the provider itself that notifies. Each write calls the listener again: an endless loop, or a cascade. A write behind a condition, such as `if (text != trimmed)`, ends the cascade and is not reported. What a service writes inside itself is not seen. From fiber_app_lints 2.12.0. |
 | `disposed_after_await` | A write of the state, or a `notifyListeners()`, that a provider runs after an `await` with no check of `isDisposed` in between. While the provider awaits, the user can leave the screen: what it writes is lost and `notifyListeners()` throws. `if (isDisposed) return;` after the `await`, or `if (!isDisposed)` around the write, is enough; the quick fix writes the first one. The helpers of the file that write or notify, and `super.notifyListeners()`, count too, and a `!isDisposed` after the `await` in the condition itself is a check. The quick fix keeps a comment with its line. A callback that runs later, given to `then`, `catchError`, `whenComplete` or `timeout` of a `Future`, to a `Timer` or to `Future.delayed`, is checked the same way from its first line; the callback of `listen` is left alone, since `.store(this)` cancels it with the provider. |
 | `navigation_in_init_state` | A dialog, a snackbar or a navigation started in the `initState` of a provider, outside a closure. `initState` runs during the first build, when Flutter can't open anything yet: it goes in `ready(BuildContext context)`, which runs once the screen is drawn. The quick fix moves the statement there. A call of a method of the provider that opens one counts too, and so does the `initState` of a mixin of a provider; what comes after the first statement that awaits runs once the screen is drawn and is left alone. The quick fix moves the comments above the statement with it, and makes `ready` async when the statement awaits. |
 | `load_in_constructor` | A call that gives a `Future` in the constructor of a provider, its initializers or the value of one of its fields. A provider can be made and thrown away without its screen showing, so the load starts in `initState(BuildContext context)`. The quick fix moves a statement of the constructor body there. A `late` field, which gets its value when it is first read, is left alone. |
+| `provider_depends_on_provider` | A provider created by the file of another provider, or by the view of another feature, such as `create: (_) => DashboardProvider()` in `cache_meter_view.dart`. It is a second copy, which follows the services again and holds another state. The provider that needs it receives the one its screen holds, `CacheMeterProvider(context.read<DashboardProvider>())`, and follows it with `listenTo`, or reads the observable of the service. See [Business rules, copies and lists](#business-rules-copies-and-lists). |
+| `provider_domain_logic` | A rule of the business computed in the file of a provider: a validation pattern, a formula, a checksum or a price. It moves to the service the message names. See [Business rules, copies and lists](#business-rules-copies-and-lists). |
 | `controller_disposed_by_provider` | A controller of the state, such as a `TextEditingController`, that the `dispose` of the provider never disposes of with `state.<name>.dispose()`, directly or through a helper it calls. A list or a map of controllers is disposed of one by one, such as `for (final field in state.fields) field.dispose();`. A controller kept in a field of the provider itself, such as an `AnimationController` created with `vsync: this`, is checked too. |
 
 ```dart
@@ -796,6 +805,9 @@ The widgets of `widgets/` follow the same idea with a little more room. They rec
 | `navigation_in_widget` | A widget of `widgets/` that opens a screen through `context.navigator`, also kept in a variable or read in an extension of `BuildContext`. It takes a callback from its view, which calls a method of the provider that navigates. |
 | `one_widget_per_file` | A public declaration, other than the widget named after the file, in a file of `widgets/`: `widgets/task_list.dart` shares `TaskList` and nothing else. What helps build it stays in the file as long as it is private: a small widget such as `_EmptyTasks`, an extension, with or without a name, an enum, a mixin, a function, a `typedef` or a constant. The `State` of a `StatefulWidget` stays next to its widget. A second widget that other files build gets a file of its own. |
 | `widget_in_widgets_folder` | A widget of a feature, other than its view, outside the `widgets/` folder of that feature, such as `lib/src/features/tasks/task_tile.dart` instead of `lib/src/features/tasks/widgets/task_tile.dart`. Only `lib/src/features/` is read: the app of `main.dart` and the widgets `lib/src/common/` shares belong to no feature. |
+| `duplicate_widget_across_features` | A widget of `widgets/` that another feature holds too, the same or nearly. It moves to `lib/src/common/widgets/`. See [Business rules, copies and lists](#business-rules-copies-and-lists). |
+| `displayed_enum_literal` | A value of an enum shown as it is written in the code: its `name`, its `toString()`, the enum in a `${}`, or a `String` field of the enum. Each value gets a row of `strings.csv`. See [Business rules, copies and lists](#business-rules-copies-and-lists). |
+| `lazy_list_for_dynamic_data` | A list of data built at once: the `children` of a `ListView`, or of a `Column` that is the list itself, made with `.map` or a `for`. It becomes a `ListView.builder`. See [Business rules, copies and lists](#business-rules-copies-and-lists). |
 | `constants_at_top` | A top-level constant, or any top-level variable, declared below a class, an enum, an extension, a function or a `typedef` in a view, a widget of `widgets/` or a provider, their parts included. The constants a file is built on are read first, right after the imports. The quick fix moves every constant that is too low to the top, in the order they were written, with their comments and annotations. |
 
 ```dart
@@ -846,6 +858,102 @@ final class IncrementButton extends StatelessWidget {
 ```
 
 A function that returns a widget, `build` or any `builder`, is a block with `return`: `widget_builder_block_body` reports `=>` there, and its quick fix, like `fiber fix`, writes the block. The `=>` stays for what only calls or reads, such as `select: (counter) => counter.state.count` or `onPressed: () => provider.save()`, and `prefer_arrow_body` no longer asks for `=>` on a body that returns a widget.
+
+### Business rules, copies and lists
+
+Five rules keep each thing at its place: the rules of the business in the services, one copy of each provider and of each widget, the texts in `strings.csv`, and the rows of a long list built as they are seen. From fiber_app_lints 2.13.0.
+
+#### provider_depends_on_provider
+
+Each screen creates its own provider, once. A provider created anywhere else is a second copy: it follows the services a second time, and its state is not the one the other screen shows.
+
+```dart
+// lib/src/features/lab/cache_meter/cache_meter_view.dart
+// Reported: a second DashboardProvider, beside the one of the dashboard
+Provider(create: (_) => DashboardProvider(), ...)
+
+// Expected: the one the screen above holds, followed with listenTo
+Provider(create: (context) => CacheMeterProvider(context.read<DashboardProvider>()), ...)
+```
+
+A provider created in the file of another provider, or by the view of another feature, is reported. The provider that receives another one as a parameter, a view that creates the provider of its own feature, `main.dart` and the tests are not. When no screen above holds the provider, the value comes from the observable of the service that provider reads, such as `Services.imageCache.imageCache.usedBytes`.
+
+#### provider_domain_logic
+
+The provider turns what the services know into what the screen shows. A rule of the business written there is not tested with its service, is copied by the next screen, and drifts from the copy the service already has. Each function, method or getter of the file of a provider is reported once, with what it computes and the service it moves to:
+
+| Reported | Example |
+| --- | --- |
+| A validation pattern: a `RegExp` anchored at both ends, `^...$` | `RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')`, an e-mail address |
+| A formula: two functions of `dart:math` among `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sqrt`, `pow`, `exp` and `log` | a distance between two positions |
+| A checksum: a loop with two compound assignments, such as `sum += digit`, next to a `%` by a number | the check of Luhn of a card number |
+| A price: a comparison or a computation with a constant named after money (`cents`, `fee`, `price`, `tax`, `discount`, `shipping`) | `totalCents >= _freeShippingFromCents ? 0 : _expressFeeCents` |
+
+```
+'_metersBetween' computes a formula (pow, sin, cos, asin, sqrt) in the app.
+Move it to a method of LocationService, and read the result from there.
+```
+
+The service is the one whose folder declares the types the function reads, such as `Position` for `LocationService`, or else the services the provider reads. What prepares a value for the screen is not reported: a ratio for a bar, a `Format`, a count, `math.min` and `math.max`, a `RegExp` that splits a text. There is no quick fix: the service decides how to give the result.
+
+#### duplicate_widget_across_features
+
+A widget copied from one feature to another is fixed in one place and forgotten in the other. The app keeps one, in `lib/src/common/widgets/`, with what differs as parameters, and every feature imports it from there.
+
+```dart
+// Reported, twice: the same widget, its names aside
+// lib/src/features/contacts/contact_list/widgets/filter_control.dart
+return SegmentedControl.standard(segments: labels.map((label) => Segment(label: label)).toList(), ...);
+// lib/src/features/weather/forecast/widgets/city_picker.dart
+return SegmentedControl.standard(segments: names.map((name) => Segment(label: name)).toList(), ...);
+
+// Expected: lib/src/common/widgets/choice_control.dart, used by both features
+```
+
+Two widgets of the `widgets/` folders of two features are compared:
+
+- **the same**: their code is the same once the names they declare (the class, its fields, its parameters, its variables) and the private names are set aside, and their `build` calls two constructors at least;
+- **nearly the same**: their `build` calls six constructors at least, and 80 % of the chains of constructors and named arguments, such as `DecoratedBox/child:Padding/child:Row`, are common. Two banners that differ by a color, an icon or a closing button are nearly the same.
+
+Two widgets of one feature, a view, and the widgets of `lib/src/common/widgets/` are not compared. A small part written inline in several views, such as `Center(child: Text.body2(S.chat.empty))`, is not a widget of `widgets/` and is not read. The files are read again only when one of them changes.
+
+#### displayed_enum_literal
+
+The name of a value is a word for the code, in English and in camelCase: `inProgress` reaches the screen untranslated, and renaming the value changes the screen.
+
+```dart
+// Reported
+Text(status.name)
+Text('$status')
+List<String> get cityNames => WeatherCity.values.map((city) => city.name).toList();
+
+// Expected
+Text(switch (status) {
+  TaskStatus.todo => S.tasks.todo,
+  TaskStatus.inProgress => S.tasks.inProgress,
+})
+```
+
+A value is shown when its `name`, its `toString()`, the enum in a `${}`, or a `String` field of the enum reaches a text of a widget, such as the `data` of `Text` or a `tooltip`, or a `String` getter of the public extension of a state, which the view shows. A key, an id, a log, an Analytika event, a comparison and a call to a service are not reported, nor a getter of the enum that computes its text, nor a getter of the extension named after a key, such as `cityKey`. Only the enums of the app and of its `services` package are read: an enum of another package names its API, which a tool may show as code.
+
+#### lazy_list_for_dynamic_data
+
+A list built at once builds, lays out and keeps every row, those far below the screen included, and builds them all again at each change. `ListView.builder` builds the rows that are seen:
+
+```dart
+// Reported
+ListView(children: tasks.map((task) => TaskTile(task: task)).toList())
+
+// Expected
+ListView.builder(
+  itemCount: tasks.length,
+  itemBuilder: (context, index) {
+    return TaskTile(task: tasks[index]);
+  },
+)
+```
+
+A `ListView` is reported wherever it is. A `Column` is reported when it is the list itself: what `build` or a builder returns, or the child of a `SingleChildScrollView`; a `Column` inside a card, a section or a dialog lays out a few parts of a screen. The children are read when they are made with `.map` or a `for`, spread or not. A list whose size is written in the code is not reported: the values of an enum, a list literal, a constant, or a collection cut with `take` by a number or a constant. A `Row` is not reported.
 
 ## Rules about provider
 
