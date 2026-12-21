@@ -1,0 +1,142 @@
+---
+title: "Events"
+description: "How a service tells the other services that something happened, without depending on them: @Event, send and listen."
+---
+
+An event tells the other services that something happened, without the service that sends it knowing who listens. The payments send `PaymentSucceeded`, and the orders mark the order as paid. Payments never call orders, and orders never ask payments.
+
+## Why
+
+Without events, two services that need each other call each other. Orders calls `payments.pay()`. When the payment goes through, payments would have to call orders back, which is a cycle between two folders.
+
+With an event, payments sends `PaymentSucceeded` and orders listens. The only dependency is orders on payments, the same direction as the first call. A cycle only comes back when the sender also depends on the listener. Then it can call the listener directly, and the event adds nothing.
+
+Events live in memory. Nothing is saved, nothing waits for the next launch, and the app neither sends nor listens to them. Work that must survive a restart is a [job](/services/service-core#jobs).
+
+## Declaring an event
+
+An event is a class marked `@Event('<its name in snake_case>')`. It sits in the file of the service that sends it, above the contract. Its fields are `final`, and its constructor is `const`. The file declares the part the build writes, below its imports. It also imports `gen/events/events.g.dart`, which declares the folders under `events`:
+
+```dart
+import 'package:fiber_services/fiber_services.dart';
+import 'package:services/gen/events/events.g.dart';
+
+part '../../gen/events/payments/payment_service.g.dart';
+
+@Event('payment_succeeded')
+final class PaymentSucceeded {
+  final String orderId;
+  final int amountCents;
+
+  const PaymentSucceeded({required this.orderId, required this.amountCents});
+}
+```
+
+The name is the class in snake_case and is unique in the app. It names the event in the logs and the errors. Nothing in Dart is generated from it: the member under `events` comes from the class, in lowerCamelCase. `dart run fiber_services:fix` adds the part and the import.
+
+## Sending
+
+The service of the file sends its events through `events`, under the folders of the file:
+
+```dart
+@Service()
+final class PaymentServiceImpl extends ServiceImpl implements PaymentService {
+  final GatewayService _gateway;
+
+  PaymentServiceImpl(this._gateway);
+
+  @override
+  Future<void> pay({required String orderId, required int amountCents}) async {
+    await _gateway.charge(orderId: orderId, amountCents: amountCents);
+    sendPaymentSucceeded(orderId: orderId, amountCents: amountCents);
+  }
+}
+
+extension on PaymentServiceImpl {
+  void sendPaymentSucceeded({required String orderId, required int amountCents}) =>
+      events.payments.paymentSucceeded.send(PaymentSucceeded(orderId: orderId, amountCents: amountCents));
+}
+```
+
+Only that service sends the event. The build writes `send` for its file alone, so a send from another file does not compile. A job of the file sends the events of the file too, through its own `events`. A background job cannot.
+
+`send` returns once every listener has run, in the order they listened. An event sent by a listener is delivered after the one it listens to, still before the first `send` returns.
+
+## Listening
+
+Any service listens to any event, once, from its `init()`. It imports the file of the event and the registry:
+
+```dart
+import 'package:fiber_services/fiber_services.dart';
+import 'package:services/gen/events/events.g.dart';
+import 'package:services/src/payments/payment_service.dart';
+
+@Service()
+final class OrderServiceImpl extends ServiceImpl implements OrderService {
+  final ObservableList<String> _paidOrders = ObservableList<String>();
+
+  @override
+  Observable<List<String>> get paidOrders => _paidOrders.observable();
+
+  @override
+  void init() => listenToPaymentSucceeded();
+}
+
+extension on OrderServiceImpl {
+  void listenToPaymentSucceeded() =>
+      events.payments.paymentSucceeded.listen((paymentSucceeded) => _paidOrders.add(paymentSucceeded.orderId));
+}
+```
+
+`events.payments.paymentSucceeded` is a `Stream`, so `where`, `map` and the other steps of a stream work before `listen`. The listen keeps no field. The services stop it when they stop, as between two tests. A lazy service has no `init()`, so it never listens.
+
+## The start and the stop
+
+While the services start, the events are held. One sent from an `init()` reaches every service that listens from its own `init()`, whatever order the services start in. The held events are delivered in the order they were sent, once every `init()` has run. When the services stop, every listen is closed and the events not delivered yet are dropped.
+
+## A listener that throws
+
+A listener that throws, or whose future fails, is written to the logs under the tag `events`. The other listeners still run, and the sender never learns about it. In a debug build, and so in a test, the error is also thrown where the listener listened, so a test where a listener throws fails.
+
+## Testing
+
+`FakeEvents`, generated in `lib/gen/fakes.g.dart`, leads to each event as `events` does. `send` plays the service that sends it, and `record` lists what the services sent:
+
+```dart
+test('a paid order is listed as paid', () async {
+  await FiberServices.startForTest();
+
+  FakeEvents.payments.paymentSucceeded.send(const PaymentSucceeded(orderId: 'o1', amountCents: 500));
+
+  expect(Services.orders.order.paidOrders.value, ['o1']);
+});
+
+test('a payment sends PaymentSucceeded', () async {
+  await FiberServices.startForTest();
+  final sent = FakeEvents.payments.paymentSucceeded.record();
+
+  await Services.payments.payment.pay(orderId: 'o1', amountCents: 500);
+
+  expect(sent.single.amountCents, 500);
+});
+```
+
+An event has no `==`. A test reads its fields. The first use of `FakeEvents` in a test closes every listen at the end of the test, so a service created by hand leaves no listener to the next one.
+
+## What the build refuses
+
+`dart run fiber_services:build` stops on:
+
+- a file with an event that does not declare its part, or that is in a folder and does not import the registry;
+- a class that is private, abstract or generic, a field that is not `final`, or a class without a `const` constructor;
+- a name that is not in snake_case, or two events of the app with the same name;
+- two events that give the same member in one folder, or an event that gives the member of a folder;
+- `events` in a job with `isBackground: true`.
+
+## Lints
+
+[fiber_services_lints](/tooling/services-lints) checks the rest in the editor:
+
+- `event_in_service`, `event_name_format`, `event_name_matches_class`, `event_field_type` and `event_annotation` check the declaration;
+- `event_service_scope`, `typed_events_only` and `event_listen_in_init` check the use;
+- `events_in_app` of [fiber_app_lints](/tooling/app-lints) keeps the events out of the app.
