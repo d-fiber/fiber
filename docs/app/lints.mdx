@@ -24,7 +24,7 @@ Two rules about provider, `unguarded_notify` and `unremoved_listener`, are opt-i
 ```yaml
 plugins:
   fiber_app_lints:
-    version: ^2.5.1
+    version: ^2.14.0
     diagnostics:
       unguarded_notify: true
       unremoved_listener: true
@@ -249,6 +249,39 @@ Text.body1(Format.number.decimal(value: ratio, digits: 2))
 A `toString()` or a `toStringAsPrecision` of such a value is reported as well, such as `date.toString()` or `'${date.day.toString().padLeft(2, '0')}'`.
 
 A log is for the developer, not the user, so what a `log` call writes is left alone: a message of a `@Log` group such as `log.sync.done(at: date.toIso8601String())`, or `log.info` in a service, stays as it is. A message can also take the value itself as a typed parameter, such as `log.sync.done(at: date)` with a `DateTime`: the entry keeps it in its data, in UTC.
+
+### Helpers for nullable values
+
+`fiber_app` gives helpers for a value that may be `null`, such as `orEmpty`, `orZero`, `isNullOrEmpty` and `isBlank` (see [helpers](/app/helpers)). Six warnings rewrite the forms written by hand with them, and each has a quick fix that `dart run fiber_app:fix` applies to the whole package. They only run in a file that sees the helpers, through `package:fiber_app/fiber_app.dart`.
+
+| Rule | Reported | Expected |
+|---|---|---|
+| `use_or_empty` | `text ?? ''`, `tags ?? const []` | `text.orEmpty`, `tags.orEmpty` |
+| `use_or_zero` | `count ?? 0`, `ratio ?? 0.0` | `count.orZero`, `ratio.orZero` |
+| `use_null_or_empty_check` | `text == null \|\| text.isEmpty`, `text?.isEmpty ?? true` | `text.isNullOrEmpty` |
+| `use_blank_check` | `text.trim().isEmpty`, `text == null \|\| text.trim().isEmpty` | `text.isBlank`, `text.isNullOrBlank` |
+| `null_aware_helper_chain` | `task?.title.orEmpty` | `(task?.title).orEmpty` |
+| `unnecessary_null_helper` | `title.orEmpty` on a `String` | `title` |
+
+```dart
+// Reported
+String get title => task?.title ?? '';
+bool get isNoteMissing => note == null || note.trim().isEmpty;
+
+// Expected
+String get title => (task?.title).orEmpty;
+bool get isNoteMissing => note.isNullOrBlank;
+```
+
+The opposites are reported as well: `text != null && text.isNotEmpty` becomes `text.isNotNullOrEmpty`, and `text.trim().isNotEmpty` becomes `text.isNotBlank`.
+
+`?.` skips the rest of the chain when its receiver is `null`, so `task?.title.orEmpty` gives `null`, not `''`. `null_aware_helper_chain` reports it, and after `?.` the fixes of `use_or_empty` and `use_or_zero` write the parentheses.
+
+Some forms stay as they are:
+
+- any other fallback, such as `name ?? 'Guest'`, and `?? []` without `const`, which gives a list that can be added to;
+- a check after which the code reads the value as one that cannot be `null`: `if (text == null || text.isEmpty) return; print(text.length);` relies on Dart knowing that `text` is not `null`, which a helper does not tell it;
+- a constant context, where an extension cannot be called.
 
 ### app_layout
 

@@ -1,0 +1,184 @@
+---
+title: "helpers"
+description: "Small helpers on any value, a value that may be null, a text, a list, a date, a duration and a widget, so that a getter reads in one line."
+---
+
+`fiber_app` gives small helpers on the values a screen reads every day, so a
+getter says what it shows instead of how to avoid `null`:
+
+```dart
+String get title => (task?.title).orEmpty;
+bool get isNoteMissing => task.note.isNullOrBlank;
+String get owner => task.owner.let((owner) => owner.name.capitalized).orEmpty;
+List<Task> get byDue => tasks.sortedBy((task) => task.due);
+bool get isDueToday => task.due.isToday;
+```
+
+They come with `package:fiber_app/fiber_app.dart`, so an app needs no other
+import. Each one gives a new value: a list, a text or a date is never changed
+in place, which keeps them safe in the state of a provider.
+
+The [lints](/app/lints#helpers-for-nullable-values) report the forms written
+by hand, such as `text ?? ''` or `text == null || text.trim().isEmpty`, and
+`dart run fiber_app:fix` rewrites them with these helpers.
+
+## Values that may be null
+
+| Helper | On | Gives |
+|---|---|---|
+| `orEmpty` | `String?`, `List<T>?` | the value, or `''` or `const []` |
+| `orZero` | `int?`, `double?` | the value, or `0` or `0.0` |
+| `isNullOrEmpty`, `isNotNullOrEmpty` | `String?`, `List<T>?` | whether there is nothing in it |
+| `isNullOrBlank`, `isNotNullOrBlank` | `String?` | whether there is nothing but white space |
+| `orIfBlank(fallback)` | `String?` | the text, or `fallback` when it is `null` or blank |
+| `nullIfBlank` | `String?` | the text, or `null` when it is blank |
+| `isBlank`, `isNotBlank` | `String` | whether it holds only white space |
+
+Blank means what `trim` removes, so the spaces of every script count, not only
+the space bar.
+
+```dart
+final name = contact.name.orIfBlank(S.contacts.unknown);
+service.rename(note: field.text.nullIfBlank);
+```
+
+### After `?.`
+
+`?.` skips the whole rest of the chain when its receiver is `null`. So
+`task?.title.orEmpty` gives `null` when `task` is `null`, never `''`: wrap the
+chain first.
+
+```dart
+String? get title => task?.title.orEmpty; // null when task is null
+String get title => (task?.title).orEmpty; // '' when task is null
+```
+
+### When Dart must know the value is there
+
+A helper does not tell Dart that the value is not `null`. When the code after a
+check reads the value itself, keep the check as written:
+
+```dart
+if (note == null || note.isEmpty) return;
+show(note.length);
+```
+
+## Scope
+
+| Helper | Gives |
+|---|---|
+| `let(transform)` | what `transform` makes of the value |
+| `also(action)` | the value, after `action` ran with it |
+| `takeIf(test)` | the value when `test` accepts it, else `null` |
+| `takeUnless(test)` | the value when `test` refuses it, else `null` |
+
+```dart
+final label = tasks.length.let((count) => '$count tasks');
+final query = input.trim().takeIf((text) => text.length >= 3);
+```
+
+On a value that may be `null`, `let` runs only when there is a value, and gives
+`null` otherwise. Unlike `?.let`, it keeps the rest of the chain, so a helper
+can follow it:
+
+```dart
+String get cost => task.let((task) => Format.currency.format(money: task.cost)).orEmpty;
+```
+
+## Text
+
+Text helpers count characters as a reader sees them, so an emoji or a letter
+with an accent is never cut in two.
+
+| Helper | Gives |
+|---|---|
+| `capitalized` | the first character in upper case, the rest as it is |
+| `truncated(max:)` | the text cut to at most `max` characters, the ellipsis `…` included |
+| `initials()` | the first letter of the first two words, in upper case |
+
+```dart
+'école'.capitalized;                  // École
+'Hello world'.truncated(max: 7);      // Hello…
+'Ada King Lovelace'.initials();       // AK
+'Ada King Lovelace'.initials(max: 3); // AKL
+```
+
+`truncated` takes another `ellipsis:` when needed. It throws an
+`InvalidMaxError` when `max` is negative, and `initials` when `max` is less
+than 1.
+
+## Lists
+
+Each helper gives a new list, and the list it reads stays as it is.
+
+| Helper | On | Gives |
+|---|---|---|
+| `separatedBy(separator)` | any list | the items with `separator` between each two |
+| `distinctBy(keyOf)` | any list | the first item of each key |
+| `groupedBy(keyOf)` | any list | a map of the items by key, keys in the order they first appear |
+| `chunked(size)` | any list | the items cut in lists of `size` |
+| `sumBy(valueOf)` | any list | the sum of the values, `0` when there is no item |
+| `updatedWhere(test:, change:)` | `List` | a copy where each item `test` accepts is changed |
+| `toggled(item)` | `List` | a copy without `item` when it is there, else with it at the end |
+| `sortedBy(keyOf)`, `sortedByDescending(keyOf)` | `List` | a sorted copy |
+
+```dart
+Column(children: tasks.map<Widget>((task) => TaskTile(task)).separatedBy(const RawGap(8)));
+final byDay = tasks.groupedBy((task) => task.due.startOfDay);
+final rows = photos.chunked(3);
+final minutes = tasks.sumBy((task) => task.minutes);
+state.tasks = state.tasks.updatedWhere(test: (task) => task.id == id, change: (task) => task.copyWith(isDone: true));
+selected = selected.toggled(tag);
+```
+
+Sorting keeps the order of the items with the same key. `chunked` throws an
+`InvalidChunkSizeError` when `size` is less than 1.
+
+## Dates
+
+Dates stay in the zone of the date, local or UTC, and count calendar days, so a
+change of hour in spring or autumn never shifts a day. `isToday` and
+`isYesterday` read the time through `clock` of the package `clock`, so a test
+can freeze it with `withClock`.
+
+| Helper | Gives |
+|---|---|
+| `startOfDay`, `endOfDay` | the first and the last instant of the day |
+| `isSameDay(other)` | whether both fall on the same day |
+| `isToday`, `isYesterday` | whether the date falls today or the day before |
+| `startOfWeek()` | the first instant of the week, Monday unless `firstDay:` says otherwise |
+| `daysUntil(other)` | the count of calendar days to `other`, negative when it comes first |
+
+```dart
+final week = today.startOfWeek();
+final usWeek = today.startOfWeek(firstDay: DateTime.sunday);
+final left = today.daysUntil(order.deliveryDate);
+```
+
+`startOfWeek` throws an `InvalidWeekdayError` when `firstDay` is not between
+`DateTime.monday` and `DateTime.sunday`.
+
+## Durations
+
+`clock` writes a duration as a clock shows it, the text
+`Format.duration.clock` gives too: `05:09` under an hour, `1:05:09` past it,
+and `48:03:00` past a day.
+
+```dart
+Text.body1(position.clock);
+```
+
+## Widgets
+
+`visibleIf(isShown)` gives the widget, or an empty box when `isShown` is
+`false`:
+
+```dart
+const UnreadDot().visibleIf(state.hasUnread)
+```
+
+## Errors
+
+The helpers that refuse an argument throw an `ExtensionError`:
+`InvalidChunkSizeError`, `InvalidMaxError` or `InvalidWeekdayError`. Each
+gives a `message` that names the value and the range it must fall in.
