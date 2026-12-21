@@ -24,13 +24,14 @@ lib/src/
                  adapters/ (the device handed to log, analytika and the jobs), native/, web/
   jobs/          the queue: annotations/ (@Job), task/, models/, errors/, options/, engine/, host/,
                  worker/, store/, read/, registry/, requirement/, clock/, log/
+  events/        the events between services: annotations/ (@Event), hub/, log/, EventStream and EventsWriter
   preferences/   Preferences: preference/ (numbers/, text/, time/), codecs/, store/, storage/,
                  database/, encryption/, errors/
   testing/       the test kit that lib/testing.dart exports, with jobs/ for the queue
-  tooling/       what only runs at build time: services/ and jobs/ (the builders), build/ (the commands)
+  tooling/       what only runs at build time: services/, jobs/ and events/ (the builders), build/ (the commands)
 ```
 
-`tooling` uses `dart:io` and the analyzer, so no other family imports it: an app never ships the code of a builder or of a command. The annotations an app writes, `@Service` and `@Job`, stay with the code that reads them at run time, in `service` and `jobs`.
+`tooling` uses `dart:io` and the analyzer, so no other family imports it: an app never ships the code of a builder or of a command. The annotations an app writes, `@Service`, `@Job` and `@Event`, stay with the code that reads them at run time, in `service`, `jobs` and `events`.
 
 Every generated file of the package is in `lib/gen/`, away from the code written by hand. No library exports them: `lib/src` imports them.
 
@@ -54,10 +55,11 @@ lib/gen/
 | `fiber_services|log` | `lib/gen/log/<path>.g.dart` for each file of `@Log` groups, from `package:fiber_log/builder.dart` | `services` |
 | `fiber_services|env` | `lib/gen/env/<path>.g.dart` for each file of `@Env` classes, with the values of their `.env` file, from `package:fiber_env/builder.dart` | `services` |
 | `fiber_services|jobs` | `lib/gen/jobs/<path>.g.dart` for each file of `@Job` classes, the part with the `JobType` of each job and its member under `jobs`; `locator` gathers them in `FiberServices.jobRegistry` | `services`, `locator` |
+| `fiber_services|events` | `lib/gen/events/<path>.g.dart` for each file of `@Event` classes, the part with the `send` of each event and its member under `events`; `locator` writes `lib/gen/events/events.g.dart` for the folders | `services`, `locator` |
 | `fiber_services|services` | one `.service.json` per file, in the build cache | `locator` |
 | `fiber_services|locator` | `lib/gen/services.g.dart`, from every `.service.json` | |
 
-`services` reads each `@Service` class into a `.service.json`, and `locator` reads them all, checks the graph and writes `Services` and `FiberServices`. Both live in `lib/src/tooling/services/` (`reading/`, `graph/`, `models/`, `writing/`); the jobs builder in `lib/src/tooling/jobs/`, with the same folders. `dart run fiber_services:build` and `watch` run build_runner from inside `fiber_services` (`lib/src/tooling/build/`), so a services package does not list it.
+`services` reads each `@Service` class into a `.service.json`, and `locator` reads them all, checks the graph and writes `Services` and `FiberServices`. Both live in `lib/src/tooling/services/` (`reading/`, `graph/`, `models/`, `writing/`); the jobs builder in `lib/src/tooling/jobs/` and the events builder in `lib/src/tooling/events/`, with the same folders. `dart run fiber_services:build` and `watch` run build_runner from inside `fiber_services` (`lib/src/tooling/build/`), so a services package does not list it.
 
 For `fiber_services` itself, `fiber_json:json`, `fiber_log:log` and `fiber_env:env` are off, since the package has no `@Json` model, `@Log` group or `@Env` class, and `fiber_database:tables` gets the modules `jobs` (`lib/src/jobs/`) and `preferences` (`lib/src/preferences/`), which write the four files of `lib/gen/database/`. The schema files are the history of the tables of a device: never edit them by hand.
 
