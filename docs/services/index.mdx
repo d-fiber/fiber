@@ -284,9 +284,9 @@ The logs, the analytics, the measures of Chrono and the crashes of Blackbox are 
 await FiberServices.initialize(log: const LogOptions(keepFor: Duration(days: 7)));
 ```
 
-A longer time, such as `keepFor: Duration(days: 90)` or `Analytika.initialize(retentionDays: 90)`, does not stop the app: it is cut down to 30 days when the app runs, with a warning. `retention_at_most_thirty_days` reports it while you write it, and its quick fix removes the argument so the default of 30 days applies. The user can read and delete this data at any time, through `Logan.logs` and `Analytika.sessions`.
+A longer time, such as `keepFor: Duration(days: 90)` or `Analytika.initialize(retentionDays: 90)`, does not stop the app: it is cut down to 30 days when the app runs, with a warning. `retention_at_most_thirty_days` reports it while you write it, and its quick fix removes the argument so the default of 30 days applies. The user can read and delete this data at any time, through `Logan.logs`, `Analytika.sessions`, [`Chrono.instance`](/services/chrono) and [`Blackbox.instance`](/services/blackbox).
 
-Calling `initialize` again returns the future of the first call. When it throws, what it started is reset and a later call tries again. It throws the `DatabaseSetupError` of the database, the `LogException` or `JobsException` of an invalid option, or what the `init()` of a service threw, such as an `AnalytikaException`.
+Calling `initialize` again returns the future of the first call. When it throws, what it started is reset and a later call tries again. It throws the `DatabaseSetupError` of the database, the `LogException`, `JobsException`, `ChronoException` or `BlackboxException` of an invalid option, or what the `init()` of a service threw, such as an `AnalytikaException`.
 
 The services live as long as the app: there is nothing to stop, and a service has no `dispose()`. `FiberServices.isInitialized` is an `Observable<bool>`, `true` once `initialize` completed. A test starts from scratch with `FiberServices.reset()`, which forgets every service and stops the jobs, the preferences, the analytics and the logs.
 

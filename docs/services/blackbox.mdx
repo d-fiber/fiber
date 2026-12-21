@@ -1,0 +1,65 @@
+---
+title: "Blackbox"
+description: "Every crash of the app kept on the device, with the call that failed and the state of the device at that moment: what is caught, how to read it, how to delete it."
+---
+
+From `fiber_services` 6.1.0, Blackbox keeps every crash of the app on its own. Nothing to set up: it starts with the services, and each crash is kept on the device, encrypted, with the state of the device at that moment. Nothing is sent anywhere.
+
+## What is caught
+
+| Kind | What it is | Fatal |
+| --- | --- | --- |
+| `dart` | An uncaught error of the Dart code, seen by Logan | no |
+| `flutter` | An error Flutter reports, such as a failed build | no |
+| `isolate` | A job worker isolate that died | no |
+| `nativeException` | Android: an uncaught exception of the JVM. iOS and macOS: an uncaught `NSException` | yes |
+| `signal` | iOS, macOS and Linux: SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT, SIGTRAP. Windows: an unhandled structured exception | yes |
+
+A native crash kills the process, so the plugin writes it to a file at that moment and the next start reads it into the table. On iOS, macOS and Linux the signal handler only writes what it prepared beforehand, so it stays safe inside a crashing process. Blackbox then hands the crash back to the handler that was there before it, so another crash reporter keeps working.
+
+A crash caused by a call of a service keeps that call, the one [Chrono](/services/chrono) timed, with its service and method. The same error is kept once, even when it is seen twice. At most 30 crashes a minute are kept, and 1000 in all, so a crash loop does not fill the device.
+
+## The device of each crash
+
+Each crash keeps the same state of the device as a call of Chrono: the network and whether it was online, the battery and power saving, the heat, the memory, the free storage, the foreground, the locale, the time zone, the system, the model and the version of the app. A native crash keeps the last state the plugin was given before the crash.
+
+## Reading the crashes
+
+A service reads the crashes through `Blackbox.instance`. Each read is an `Observable` that follows the table:
+
+```dart
+final latest = Blackbox.instance.latest(20);
+final fatal = Blackbox.instance.fatal;
+final signals = Blackbox.instance.ofKind(CrashKind.signal);
+final week = Blackbox.instance.after(DateTime.now().subtract(const Duration(days: 7)));
+final cart = Blackbox.instance.ofService('CartService');
+```
+
+`all`, `between` and `before` read by time; `fatal` reads the crashes that ended the app. `ofType`, `ofMethod` and `offline` narrow it down. `where(CrashQuery(...))` combines everything: a time range, kinds, types, fatal or not, services, a method, reachabilities, power saving, a maximum battery level, the foreground, an order and a limit. `byId` reads one crash. `groups` of a read gathers its crashes by kind and type, with how many are fatal and the first and the last time each happened.
+
+Each read has its delete, with the same filter. It returns how many crashes it deleted:
+
+```dart
+Blackbox.instance.before(DateTime.now().subtract(const Duration(days: 7))).delete();
+Blackbox.instance.ofKind(CrashKind.flutter).delete();
+```
+
+A service keeps an error it caught itself with `Blackbox.instance.record(error, stackTrace: stackTrace)`. The app does not read or delete the crashes: only `fiber_app` and `fiber_services` write them.
+
+## Options and retention
+
+The crashes are kept 30 days at most, then deleted on their own. `FiberServices.initialize` takes `BlackboxOptions` to keep them less, or to turn Blackbox off:
+
+```dart
+await FiberServices.initialize(blackbox: const BlackboxOptions(keepFor: Duration(days: 14)));
+```
+
+A longer `keepFor` is cut down to 30 days, with a warning, and a `keepFor` of zero or less stops the start with a `BlackboxException` of code `invalidOptions`. See [Keeping the logs and the analytics](/services#keeping-the-logs-and-the-analytics).
+
+## What Blackbox does not catch yet
+
+- The call that was running when a native crash happened: a native crash keeps the device, not the call.
+- Android: the signals of native libraries (NDK) and the ANRs.
+- An error caught by the app's own `runZonedGuarded`, or thrown in an isolate the app spawns itself.
+- JavaScript errors on the web.
+- Native stacks are kept as they are, not symbolicated.

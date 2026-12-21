@@ -148,6 +148,14 @@
         {
           "title": "Events",
           "href": "/services/events"
+        },
+        {
+          "title": "Chrono",
+          "href": "/services/chrono"
+        },
+        {
+          "title": "Blackbox",
+          "href": "/services/blackbox"
         }
       ]
     },
