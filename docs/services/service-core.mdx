@@ -288,7 +288,7 @@ const Service({String? name, bool isLazy = false, int? order, bool isInternal = 
 
 [When to use what](/services/shape#when-to-use-what) says which option fits which need.
 
-**`name`** replaces the getter name taken from the contract. It must be lowerCamelCase. Use it only when the getter would repeat its group; otherwise rename the contract.
+**`name`** replaces the getter name taken from the contract. It is written in snake_case, and its lowerCamelCase form is the getter: `@Service(name: 'user_preferences')` gives `userPreferences`. The build refuses another form, such as `'userPreferences'`, and `dart run fiber_services:fix` rewrites it. Use it only when the getter would repeat its group; otherwise rename the contract.
 
 ```dart
 @Service(name: 'all')

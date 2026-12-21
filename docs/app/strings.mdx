@@ -428,9 +428,13 @@ final exit = await const GenerateStringsCommand().execute(
   enum value is `Language.ptBr`. A tag that cannot name an enum value gets
   `language` in front (`is` gives `Language.languageIs`). The same language
   twice is refused.
-- Groups and ids are written in lowerCamelCase in the code: `sign_in`,
-  `sign-in` and `sign in` all give `signIn`. They must start with a letter, use
-  letters, digits and `_`, and not be a Dart keyword. Keys do not nest: put
+- Groups and ids are written in snake_case in the file, and in lowerCamelCase
+  in the code: `sign_in` gives `S.auth.signIn`. They start with a letter, use
+  lowercase letters, digits and `_`, and are not a Dart keyword. From
+  fiber_app 6.0.0, the commands of the strings stop on any other key, such as
+  `signIn` or `sign-in`, and the message gives the key to write;
+  `dart run fiber_app:fix` rewrites them all, and the getters stay the same.
+  Keys do not nest: put
   `home.title` in the group `home` and the id `title`, since a dot in a cell
   is refused.
 - The same id may appear in two groups (`common.next` and `welcome.next`), but
