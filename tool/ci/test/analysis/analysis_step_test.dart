@@ -143,6 +143,7 @@ void main() {
       'fiber/app/example/pubspec.yaml',
       'fiber/app/example/lib/main.dart',
       'fiber/app/example/strings/pubspec.yaml',
+      'fiber/app/example/strings/lib/main.dart',
       'fiber/app/example/assets/pubspec.yaml',
       'fiber/app/example/assets/lib/main.dart',
     };
@@ -160,6 +161,25 @@ void main() {
       <String>['flutter', 'pub', 'get', '--directory', 'assets'],
       <String>['flutter', 'pub', 'get', '--directory', 'strings'],
     ]);
+  });
+
+  test('a project nested without a Dart file is neither fetched nor keeps its package from being analyzed whole', () {
+    // Arrange
+    final package = Package(
+      pubspec: Pubspec.parse(directory: 'fiber/services/lints', source: 'name: fiber_services_lints\n'),
+    );
+    const files = <String>{
+      'fiber/services/lints/lib/lints.dart',
+      'fiber/services/lints/test/convergence/convergence_test.dart',
+      'fiber/services/lints/test/convergence/package/pubspec.yaml',
+    };
+
+    // Act
+    final steps = AnalysisStep.of(package: package, files: files);
+
+    // Assert
+    expect(steps.single.paths, <String>['.']);
+    expect(steps.single.projects, isEmpty);
   });
 
   test('every project nested in an analyzed folder of the repository is fetched first', () {

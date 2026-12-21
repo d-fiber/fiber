@@ -136,14 +136,19 @@ final class AnalysisStep {
       if (!RegExp('- ${RegExp.escape(code)}\$', multiLine: true).hasMatch(report)) code,
   ];
 
-  /// The folders below [folder] that hold a `pubspec.yaml`, relative to
-  /// [folder], sorted.
+  /// The folders below [folder] that hold a `pubspec.yaml` and a Dart file
+  /// of their own, relative to [folder], sorted.
+  ///
+  /// A project without a Dart file, such as a fixture whose code a test
+  /// writes into it, resolves nothing and gives the analysis nothing to
+  /// read, so it needs no fetch and leaves its package analyzed whole.
   static List<String> _projectsIn({required Set<String> files, required String folder}) {
     final prefix = '$folder/';
     return <String>[
       for (final file in files)
         if (file.startsWith(prefix) && p.posix.basename(file) == 'pubspec.yaml' && p.posix.dirname(file) != folder)
-          p.posix.dirname(file).substring(prefix.length),
+          if (files.any((dart) => dart.startsWith('${p.posix.dirname(file)}/') && dart.endsWith('.dart')))
+            p.posix.dirname(file).substring(prefix.length),
     ]..sort();
   }
 }
