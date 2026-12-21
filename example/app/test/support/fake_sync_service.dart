@@ -46,6 +46,9 @@ final class FakeSyncService implements SyncService {
   Observable<bool> get isSyncing => _isSyncing.observable();
 
   @override
+  Observable<int> get pendingChanges => const Observable<int>.constant(0);
+
+  @override
   Observable<bool> get isMeteredSyncAllowed => _isMeteredSyncAllowed.observable();
 
   @override

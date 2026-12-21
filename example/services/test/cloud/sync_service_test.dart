@@ -28,9 +28,11 @@
 // in legal action.
 
 import 'package:fiber_services/testing.dart';
+import 'package:services/gen/fakes.g.dart';
 import 'package:services/models/cloud/tasks_sync_skipped.dart';
 import 'package:services/models/cloud/tasks_synced.dart';
 import 'package:services/services.dart';
+import 'package:services/src/tasks/task_service.dart';
 
 import '../support/services_bed.dart';
 
@@ -123,5 +125,26 @@ void main() {
 
     expect((second as SyncSkipped).reason, SyncSkipReason.alreadyRunning);
     expect(await first, isA<SyncDone>());
+  });
+
+  test('each change of the tasks waits for the next sync', () async {
+    await FiberServices.startForTest();
+    Daemon.instance.debugNetwork(DeviceNetwork.testWifi);
+    final task = Services.tasks.task.add(title: 'Buy bread', cost: bread);
+    Services.tasks.task.toggle(task.id);
+
+    final pending = Services.cloud.sync.pendingChanges.value;
+    await Services.cloud.sync.sync();
+
+    expect(pending, 2);
+    expect(Services.cloud.sync.pendingChanges.value, 0);
+  });
+
+  test('a change sent without the tasks counts as well', () async {
+    await FiberServices.startForTest();
+
+    FakeEvents.tasks.taskChanged.send(const TaskChanged(TaskId(1)));
+
+    expect(Services.cloud.sync.pendingChanges.value, 1);
   });
 }

@@ -140,6 +140,10 @@
         {
           "title": "Guide",
           "href": "/services/service-core"
+        },
+        {
+          "title": "Events",
+          "href": "/services/events"
         }
       ]
     },

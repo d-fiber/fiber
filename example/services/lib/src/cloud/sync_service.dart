@@ -29,6 +29,7 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
+import '../../gen/events/events.g.dart';
 import '../../models/cloud/sync_result.dart';
 import '../../models/cloud/sync_skip_reason.dart';
 import '../../models/cloud/tasks_sync_skipped.dart';
@@ -61,6 +62,9 @@ abstract interface class SyncService {
   /// Whether a sync is running now.
   Observable<bool> get isSyncing;
 
+  /// How many changes of the tasks wait for the next sync.
+  Observable<int> get pendingChanges;
+
   /// Whether a sync may run on a metered network, kept between two launches.
   Observable<bool> get isMeteredSyncAllowed;
 
@@ -79,12 +83,16 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   SyncServiceImpl({required this._clock, required this._task});
 
   final ObservableBoolean _isSyncing = ObservableBoolean();
+  final ObservableInt _pendingChanges = ObservableInt(value: 0);
 
   @override
   Observable<DateTime?> get lastSyncedAt => _lastSyncedAt.observable();
 
   @override
   Observable<bool> get isSyncing => _isSyncing.observable();
+
+  @override
+  Observable<int> get pendingChanges => _pendingChanges.observable();
 
   @override
   Observable<bool> get isMeteredSyncAllowed => _isMeteredSyncAllowed.observable();
@@ -102,6 +110,9 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 
   @override
   Future<void> setMeteredSyncAllowed(bool isAllowed) => saveIsMeteredSyncAllowed(isAllowed);
+
+  @override
+  void init() => listenToTaskChanged();
 }
 
 extension on SyncServiceImpl {
@@ -125,10 +136,13 @@ extension on SyncServiceImpl {
     final changed = _task.changedSince(_lastSyncedAt.value);
     final completedAt = _clock.now();
     await _lastSyncedAt.set(completedAt);
+    _pendingChanges.value = 0;
     log.sync.synced(tasks: changed.length);
     analytika.track(TasksSynced(changed.length));
     return SyncDone(sentTasks: changed.length, completedAt: completedAt);
   }
 
   Future<bool> saveIsMeteredSyncAllowed(bool isAllowed) => _isMeteredSyncAllowed.set(isAllowed);
+
+  void listenToTaskChanged() => events.tasks.taskChanged.listen((_) => _pendingChanges.increment());
 }

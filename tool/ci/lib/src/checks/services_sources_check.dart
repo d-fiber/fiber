@@ -37,8 +37,9 @@ import 'package:caleb_ci/src/repository.dart';
 ///
 /// A family says what the code is for: `service` for `@Service`, the scopes
 /// and the startup, `device` for the daemon and its native and web sources,
-/// `jobs` for the queue, `preferences` for the stored settings, `testing`
-/// for the helpers of `lib/testing.dart`, and `tooling` for the builders and
+/// `events` for the events between services, `jobs` for the queue,
+/// `preferences` for the stored settings, `testing` for the helpers of
+/// `lib/testing.dart`, and `tooling` for the builders and
 /// the `build` command, which only run at build time. Three levels, such as
 /// `device/models/network/`, keep every file one glance away.
 ///
@@ -74,7 +75,15 @@ final class ServicesSourcesCheck extends SourcesLayoutCheck {
   String get sources => 'fiber/services/lib/src';
 
   @override
-  List<String> get families => const <String>['device', 'jobs', 'preferences', 'service', 'testing', 'tooling'];
+  List<String> get families => const <String>[
+    'device',
+    'events',
+    'jobs',
+    'preferences',
+    'service',
+    'testing',
+    'tooling',
+  ];
 
   @override
   String get deepExample => 'device/models/network/';

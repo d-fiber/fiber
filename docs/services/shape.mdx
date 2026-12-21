@@ -9,7 +9,7 @@ The rules come from three places. The builder, `dart run fiber_services:build`, 
 
 ## The files of a feature
 
-A feature is a folder: `tasks`, `cloud`. Its services live in `lib/src/<feature>/`, one file per service, named after its contract. What the services exchange, the models, enums, ids, errors and events, lives in `lib/models/<feature>/`. The library of the package exports the contracts the app reads and their models, nothing else.
+A feature is a folder: `tasks`, `cloud`. Its services live in `lib/src/<feature>/`, one file per service, named after its contract. What the services exchange, the models, enums, ids and errors, lives in `lib/models/<feature>/`. An `@Event` stays in the file of the service that sends it. The library of the package exports the contracts the app reads and their models, nothing else.
 
 ```text
 services/
@@ -292,14 +292,15 @@ The file of a service holds these blocks, in this order, and nothing else. `serv
 | # | Block | Write | Rule |
 | --- | --- | --- | --- |
 | 1 | Imports | `dart:` first, then the packages, then the files of the package by relative paths. | `directives_ordering`, `prefer_relative_imports` |
-| 2 | `part` | `part '../../gen/jobs/<feature>/<name>_service.g.dart';` when the file declares jobs, and `part '../../gen/log/<feature>/<name>_service.g.dart';` when it declares log messages. The build writes those files. | `typed_log_messages_only`, whose fix writes the second; `dart run fiber_services:fix` adds the first |
+| 2 | `part` | `part '../../gen/jobs/<feature>/<name>_service.g.dart';` when the file declares jobs, `part '../../gen/events/<feature>/<name>_service.g.dart';` when it declares events, and `part '../../gen/log/<feature>/<name>_service.g.dart';` when it declares log messages. The build writes those files. | `typed_log_messages_only`, whose fix writes the last; `dart run fiber_services:fix` adds the first two |
 | 3 | Constants | Private top-level `const`, such as `_syncPeriod`. A constant belongs to the service that reads it. | `service_private_constants` |
 | 4 | Preferences | Private top-level `final`, typed, with a literal key in snake_case, unique in the package. A `PreferenceBoolean` is named `_is<What>`. | `preference_in_service_file`, `preference_from_another_service`, `preference_key`, `boolean_name_is` |
 | 5 | Log messages | One `@Log(tag: '<name>')` group named `<Name>Logs`, where `<Name>` is the contract without `Service` and the tag its snake case. Each message is named after what just happened, with its values as named parameters. | `log_messages_in_service`, `log_group_name`, `typed_log_messages_only` |
 | 6 | Jobs | The `@Job` tasks the service adds, and the periodic ones that read it, in the order they are written. | `job_in_service_file`, `job_annotation`, `job_service_scope`, `job_name_format`, `job_field_type` |
-| 7 | Contract | `abstract interface class <Name>Service`, every member documented by a sentence, no body. Observables first, then the other getters, then the methods that return a value, then the methods that change something. | `service_class_shape`, `documented_contract`, `service_doc_sentence`, `contract_member_order`, `contract_observable_state`, `read_only_observable_in_contract`, `service_contract_types` |
-| 8 | Implementation | `@Service() final class <Name>ServiceImpl extends ServiceImpl implements <Name>Service`: one contract, nothing else implemented. | `service_class_shape`, `service_impl_name`, `service_impl_contract`, `service_annotation`, the builder |
-| 9 | Extension | One unnamed `extension on <Name>ServiceImpl`, right below the class, with every helper of the service. | `service_helpers_in_extension`, `service_extension_layout` |
+| 7 | Events | The `@Event` classes the service sends, `final` fields and a `const` constructor. | `event_in_service`, `event_name_format`, `event_name_matches_class`, `event_field_type` |
+| 8 | Contract | `abstract interface class <Name>Service`, every member documented by a sentence, no body. Observables first, then the other getters, then the methods that return a value, then the methods that change something. | `service_class_shape`, `documented_contract`, `service_doc_sentence`, `contract_member_order`, `contract_observable_state`, `read_only_observable_in_contract`, `service_contract_types` |
+| 9 | Implementation | `@Service() final class <Name>ServiceImpl extends ServiceImpl implements <Name>Service`: one contract, nothing else implemented. | `service_class_shape`, `service_impl_name`, `service_impl_contract`, `service_annotation`, the builder |
+| 10 | Extension | One unnamed `extension on <Name>ServiceImpl`, right below the class, with every helper of the service. | `service_helpers_in_extension`, `service_extension_layout` |
 
 A file of `lib/src/` declares one service, named after its contract (`one_service_per_file`, `service_file_name`). Its models go to `lib/models/` (`model_in_models_folder`), and a file without a service has no place in `lib/src/` (`only_service_files_in_src`).
 
@@ -382,6 +383,7 @@ A job may wait on a device through updates of the app: a parameter added once it
 | Work that must survive a restart, or wait for the network | a `@Job` in the file of the service, added with `jobs.<folders>.<job>.add(...)` | a `Timer`, a retry loop, or `Jobs.enqueue` |
 | Work every few hours, after a restart too | a periodic job, a `@Job` whose class overrides `every` | a `Timer.periodic` |
 | Work that keeps the processor busy, such as hashing a file | `@Job('name', isBackground: true)`, which runs in a worker | a job next to the screens |
+| Telling the other services that something happened | an `@Event` in the file of the service, sent with `events.<folders>.<event>.send(...)` and listened to from the `init()` of the others ([Events](/services/events)) | a call back into the service that asked, or a `StreamController` |
 | Work every few seconds while the app runs | a `Timer? _<what>Timer` started by a helper | a job |
 | The time now | the `now()` of the `ClockService` (`time_from_clock_service`) | `DateTime.now()` |
 | The device: network, battery, storage... | `daemon`, in the service | a plugin in the app |
