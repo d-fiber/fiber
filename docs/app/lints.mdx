@@ -220,7 +220,7 @@ await Services.photos.photo.cancelUpload(id);
 
 ### events_in_app
 
-An event goes from one service to the others, inside the services package. The app neither sends nor listens to them: it reads what the service that listens keeps in its contract. `@Event`, `events`, `EventStream`, `FakeEvents` and an import of `gen/events/` are reported outside the tests.
+From `fiber_services` 6.0.0, an event goes from one service to the others, inside the services package. The app neither sends nor listens to them: it reads what the service that listens keeps in its contract. `@Event`, `events`, `EventStream`, `FakeEvents` and an import of `gen/events/` are reported outside the tests.
 
 ```dart
 // Reported

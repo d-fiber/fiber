@@ -3,7 +3,7 @@ title: "Events"
 description: "How a service tells the other services that something happened, without depending on them: @Event, send and listen."
 ---
 
-An event tells the other services that something happened, without the service that sends it knowing who listens. The payments send `PaymentSucceeded`, and the orders mark the order as paid. Payments never call orders, and orders never ask payments.
+From `fiber_services` 6.0.0, an event tells the other services that something happened, without the service that sends it knowing who listens. The payments send `PaymentSucceeded`, and the orders mark the order as paid. Payments never call orders, and orders never ask payments.
 
 ## Why
 
