@@ -71,7 +71,7 @@ final class AddTaskProvider extends ProviderNotifier<AddTaskState> {
   }
 
   Future<void> save(BuildContext context) async {
-    if (state._title.trim().isEmpty) {
+    if (state._title.isBlank) {
       _refuse(AddTaskError.emptyTitle);
       return;
     }
