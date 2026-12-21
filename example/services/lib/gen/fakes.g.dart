@@ -5,15 +5,15 @@
 
 import 'dart:async' show Future;
 
-import 'package:fiber_services/fiber_services.dart' show Observable;
-import 'package:fiber_services/testing.dart' show FakeMemberMissingError;
+import 'package:fiber_services/fiber_services.dart' show EventName, Observable;
+import 'package:fiber_services/testing.dart' show FakeEventStream, FakeMemberMissingError;
 import 'package:services/models/cloud/sync_result.dart' show SyncResult;
 import 'package:services/models/tasks/cost.dart' show Cost;
 import 'package:services/models/tasks/task.dart' show Task;
 import 'package:services/models/tasks/task_id.dart' show TaskId;
 import 'package:services/src/clock/clock_service.dart' show ClockService;
 import 'package:services/src/cloud/sync_service.dart' show SyncService;
-import 'package:services/src/tasks/task_service.dart' show TaskService;
+import 'package:services/src/tasks/task_service.dart' show TaskChanged, TaskService;
 
 /// A fake [ClockService] for a test.
 ///
@@ -38,6 +38,7 @@ final class FakeClockService implements ClockService {
 final class FakeSyncService implements SyncService {
   final Observable<DateTime?>? _lastSyncedAt;
   final Observable<bool>? _isSyncing;
+  final Observable<int>? _pendingChanges;
   final Observable<bool>? _isMeteredSyncAllowed;
   final Future<SyncResult> Function()? _sync;
   final Future<void> Function(bool isAllowed)? _setMeteredSyncAllowed;
@@ -46,11 +47,13 @@ final class FakeSyncService implements SyncService {
   FakeSyncService({
     Observable<DateTime?>? lastSyncedAt,
     Observable<bool>? isSyncing,
+    Observable<int>? pendingChanges,
     Observable<bool>? isMeteredSyncAllowed,
     Future<SyncResult> Function()? sync,
     Future<void> Function(bool isAllowed)? setMeteredSyncAllowed,
   }) : _lastSyncedAt = lastSyncedAt,
        _isSyncing = isSyncing,
+       _pendingChanges = pendingChanges,
        _isMeteredSyncAllowed = isMeteredSyncAllowed,
        _sync = sync,
        _setMeteredSyncAllowed = setMeteredSyncAllowed;
@@ -62,6 +65,10 @@ final class FakeSyncService implements SyncService {
   @override
   Observable<bool> get isSyncing =>
       _isSyncing ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'isSyncing'));
+
+  @override
+  Observable<int> get pendingChanges =>
+      _pendingChanges ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'pendingChanges'));
 
   @override
   Observable<bool> get isMeteredSyncAllowed =>
@@ -145,4 +152,17 @@ final class FakeTaskService implements TaskService {
   @override
   Future<void> setDoneShown(bool isShown) =>
       (_setDoneShown ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'setDoneShown')))(isShown);
+}
+
+/// The events of the services, for a test: `send` plays the service that
+/// sends an event, `record` lists the events the services sent.
+abstract final class FakeEvents {
+  static FakeTasksEvents get tasks => const FakeTasksEvents._();
+}
+
+/// The events of the folder tasks, for a test.
+final class FakeTasksEvents {
+  const FakeTasksEvents._();
+
+  FakeEventStream<TaskChanged> get taskChanged => const FakeEventStream<TaskChanged>(EventName('task_changed'));
 }

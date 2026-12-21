@@ -30,6 +30,7 @@
 import 'package:fiber_services/fiber_services.dart';
 
 import '../../gen/database/tables.g.dart';
+import '../../gen/events/events.g.dart';
 import '../../models/tasks/cost.dart';
 import '../../models/tasks/task.dart';
 import '../../models/tasks/task_added.dart';
@@ -39,6 +40,7 @@ import '../../models/tasks/task_row.dart';
 import '../../models/tasks/task_title_empty_error.dart';
 import '../clock/clock_service.dart';
 
+part '../../gen/events/tasks/task_service.g.dart';
 part '../../gen/log/tasks/task_service.g.dart';
 
 final PreferenceBoolean _isDoneShown = PreferenceBoolean(key: 'show_done', defaultValue: true);
@@ -63,6 +65,16 @@ abstract final class TaskLogs {
 
   @InfoLog('Task removed.')
   void removed({required TaskId id});
+}
+
+/// A task was added, done, opened again or removed.
+@Event('task_changed')
+final class TaskChanged {
+  /// The task that changed.
+  final TaskId id;
+
+  /// The change of the task [id].
+  const TaskChanged(this.id);
 }
 
 /// The tasks of the user, kept on the device, with what they cost.
@@ -136,6 +148,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
     reload();
     logAdded();
     trackTaskAdded(cost);
+    sendTaskChanged(row.id);
     return taskOf(row);
   }
 
@@ -146,6 +159,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
     final now = readNow();
     toggleRow(id: id, task: task, now: now);
     reload();
+    sendTaskChanged(id);
     if (task.isDone) {
       log.task.reopened(id: id);
       return;
@@ -159,6 +173,7 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
     if (deleteRow(id) == 0) return;
     reload();
     log.task.removed(id: id);
+    sendTaskChanged(id);
   }
 
   @override
@@ -220,6 +235,8 @@ extension on TaskServiceImpl {
   void logAdded() => log.task.added(tasks: _tasks.value.length);
 
   void trackTaskAdded(Cost cost) => analytika.track(TaskAdded(cost));
+
+  void sendTaskChanged(TaskId id) => events.tasks.taskChanged.send(TaskChanged(id));
 
   TaskRow? findRow(TaskId id) => _database.items.find(id);
 
