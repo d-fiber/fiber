@@ -29,9 +29,9 @@ import 'package:fiber_app/fiber_app.dart'
         TypographyFacet;
 import 'package:flutter/widgets.dart' show BuildContext, FocusNode, StatelessWidget, Widget;
 
-import 'package:app/src/common/theme/theme.dart' show Theme;
+import 'package:app/gen/widgets/styles/buttons.g.dart' show Buttons;
 
-/// A button with a label in a style of `Theme.buttons`, one constructor for each:
+/// A button with a label in a style of `Buttons`, one constructor for each:
 ///
 /// ```dart
 /// Button.primary(S.task.save, onTap: provider.save);
@@ -267,8 +267,8 @@ final class Button extends StatelessWidget {
   );
 }
 
-ButtonStyle _stylePrimary() => Theme.buttons.primary;
+ButtonStyle _stylePrimary() => const Buttons().primary;
 
-ButtonStyle _styleSecondary() => Theme.buttons.secondary;
+ButtonStyle _styleSecondary() => const Buttons().secondary;
 
-ButtonStyle _styleText() => Theme.buttons.text;
+ButtonStyle _styleText() => const Buttons().text;

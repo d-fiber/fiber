@@ -27,9 +27,9 @@ import 'package:fiber_app/fiber_app.dart'
         SpacingFacet;
 import 'package:flutter/widgets.dart' show BuildContext, FocusNode, StatelessWidget, Widget;
 
-import 'package:app/src/common/theme/theme.dart' show Theme;
+import 'package:app/gen/widgets/styles/buttons.g.dart' show Buttons;
 
-/// A button that shows an icon alone, in a style of `Theme.buttons`, one constructor for each:
+/// A button that shows an icon alone, in a style of `Buttons`, one constructor for each:
 ///
 /// ```dart
 /// IconButton.plain(icon: Icon.checkmark(), tooltip: S.task.done, onTap: provider.complete);
@@ -207,6 +207,6 @@ final class IconButton extends StatelessWidget {
   );
 }
 
-IconButtonStyle _stylePlain() => Theme.buttons.plain;
+IconButtonStyle _stylePlain() => const Buttons().plain;
 
-IconButtonStyle _styleFilled() => Theme.buttons.filled;
+IconButtonStyle _styleFilled() => const Buttons().filled;

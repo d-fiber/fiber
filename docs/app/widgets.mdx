@@ -277,10 +277,10 @@ Material Icons, Material Symbols (Apache 2.0), Cupertino Icons and Fluent UI Sys
 
 ## Pressable
 
-`Pressable` turns any widget into a surface that answers a tap, a double tap and a long press, such as a row of a list or a card. Its look comes from the surfaces of the theme, `Theme.surfaces`: the getter `pressable` styles `Pressable(...)`, and every other getter, such as `card`, gives a constructor of the same name, `Pressable.card(...)`. Without surfaces, a `Pressable` lays no color and keeps the size of its child.
+`Pressable` turns any widget into a surface that answers a tap, a double tap and a long press, such as a row of a list or a card. Its look comes from the surfaces fiber forge generates from the theme, `Surfaces` in `lib/gen/widgets/styles/surfaces.g.dart`: the getter `pressable` styles `Pressable(...)`, and every other getter, such as `card`, gives a constructor of the same name, `Pressable.card(...)`. Without surfaces, a `Pressable` lays no color and keeps the size of its child.
 
 ```dart
-// lib/src/common/theme/surfaces.dart
+// lib/gen/widgets/styles/surfaces.g.dart
 final class Surfaces extends BaseSurfaces {
   const Surfaces();
 
@@ -354,10 +354,10 @@ A surface with no action leaves the cursor of the widgets under it.
 
 ## Button and IconButton
 
-`Button` is a button with a label, and `IconButton` a button that shows an icon alone. Their look comes from the buttons of the theme, `Theme.buttons`, in `lib/src/common/theme/buttons.dart`: each getter gives a constructor of the same name, a `ButtonStyle` getter one of `Button`, such as `Button.primary(...)`, and an `IconButtonStyle` getter one of `IconButton`, such as `IconButton.plain(...)`. `fiber create` writes five of them for the family of the app, `primary`, `secondary` and `text` for `Button`, `plain` and `filled` for `IconButton`, with every value written out:
+`Button` is a button with a label, and `IconButton` a button that shows an icon alone. Their look comes from the buttons fiber forge generates from the theme, `Buttons` in `lib/gen/widgets/styles/buttons.g.dart`: each getter gives a constructor of the same name, a `ButtonStyle` getter one of `Button`, such as `Button.primary(...)`, and an `IconButtonStyle` getter one of `IconButton`, such as `IconButton.plain(...)`. `fiber create` writes five of them for the family of the app, `primary`, `secondary` and `text` for `Button`, `plain` and `filled` for `IconButton`, with every value written out:
 
 ```dart
-// lib/src/common/theme/buttons.dart
+// lib/gen/widgets/styles/buttons.g.dart
 final class Buttons extends BaseButtons {
   const Buttons();
 
@@ -380,10 +380,10 @@ The label of a `Button` is its first argument; `leading` and `trailing` sit on e
 
 ## Controls
 
-`Switch`, `Checkbox`, `Radio` and `SegmentedControl` take their look from the controls of the theme, in `lib/src/common/theme/`: `switches.dart`, `checkboxes.dart`, `radios.dart` and `segmented_controls.dart`. Each getter gives a constructor of the same name, and `fiber create` writes `standard` for each, with every value written out for the family of the app: haptics on mobile, the click cursor on desktop and in a browser.
+`Switch`, `Checkbox`, `Radio` and `SegmentedControl` take their look from the controls fiber forge generates from the theme, in `lib/gen/widgets/styles/`: `switches.g.dart`, `checkboxes.g.dart`, `radios.g.dart` and `segmented_controls.g.dart`. Each getter gives a constructor of the same name, and `fiber create` writes `standard` for each, with every value written out for the family of the app: haptics on mobile, the click cursor on desktop and in a browser.
 
 ```dart
-// lib/src/common/theme/switches.dart
+// lib/gen/widgets/styles/switches.g.dart
 final class Switches extends BaseSwitches {
   const Switches();
 
@@ -444,7 +444,7 @@ BackgroundFacet(
 
 ```dart
 Surface(
-  style: Theme.surfaces.card,
+  style: const Surfaces().card,
   isSelected: provider.isPicked(store),
   onTap: () => provider.pick(store),
   tooltip: S.stores.pick,

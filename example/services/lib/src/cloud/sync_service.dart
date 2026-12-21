@@ -92,11 +92,11 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   @override
   Future<SyncResult> sync() async {
     if (readIsSyncing()) return skip(SyncSkipReason.alreadyRunning);
-    _isSyncing.setTrue();
+    _isSyncing.set(true);
     try {
       return await syncWhenAllowed();
     } finally {
-      _isSyncing.setFalse();
+      _isSyncing.set(false);
     }
   }
 

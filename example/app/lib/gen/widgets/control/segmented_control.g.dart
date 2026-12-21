@@ -26,9 +26,9 @@ import 'package:fiber_app/fiber_app.dart'
         SpacingFacet;
 import 'package:flutter/widgets.dart' show BuildContext, FocusNode, StatelessWidget, Widget;
 
-import 'package:app/src/common/theme/theme.dart' show Theme;
+import 'package:app/gen/widgets/styles/segmented_controls.g.dart' show SegmentedControls;
 
-/// A row of segments, one of them selected, in a style of `Theme.segmentedControls`, one constructor for each:
+/// A row of segments, one of them selected, in a style of `SegmentedControls`, one constructor for each:
 ///
 /// ```dart
 /// SegmentedControl.standard(
@@ -162,4 +162,4 @@ final class SegmentedControl extends StatelessWidget {
   );
 }
 
-SegmentedControlStyle _styleStandard() => Theme.segmentedControls.standard;
+SegmentedControlStyle _styleStandard() => const SegmentedControls().standard;

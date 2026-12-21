@@ -21,9 +21,9 @@ import 'package:fiber_app/fiber_app.dart'
         SwitchStyle;
 import 'package:flutter/widgets.dart' show BuildContext, FocusNode, StatelessWidget, Widget;
 
-import 'package:web_app/src/common/theme/theme.dart' show Theme;
+import 'package:web_app/gen/widgets/styles/switches.g.dart' show Switches;
 
-/// A switch that turns a setting on or off, in a style of `Theme.switches`, one constructor for each:
+/// A switch that turns a setting on or off, in a style of `Switches`, one constructor for each:
 ///
 /// ```dart
 /// Switch.standard(isOn: state.isDone, onChanged: provider.setDone, semanticLabel: S.task.done);
@@ -138,4 +138,4 @@ final class Switch extends StatelessWidget {
   );
 }
 
-SwitchStyle _styleStandard() => Theme.switches.standard;
+SwitchStyle _styleStandard() => const Switches().standard;

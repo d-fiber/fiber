@@ -27,10 +27,10 @@ import 'package:fiber_app/fiber_app.dart'
         TypographyFacet;
 import 'package:flutter/widgets.dart' show BuildContext, StatelessWidget, VoidCallback, Widget;
 
-import 'package:web_app/src/common/theme/theme.dart' show Theme;
+import 'package:web_app/gen/widgets/styles/surfaces.g.dart' show Surfaces;
 
 /// A surface that answers a tap, a double tap and a long press, such as a row of a list or a card, in a surface of
-/// `Theme.surfaces`, one constructor for each:
+/// `Surfaces`, one constructor for each:
 ///
 /// ```dart
 /// Pressable(onTap: () => provider.open(task), child: TaskRow(task: task));
@@ -182,4 +182,4 @@ final class Pressable extends StatelessWidget {
   );
 }
 
-SurfaceStyle _stylePressable() => Theme.surfaces.pressable;
+SurfaceStyle _stylePressable() => const Surfaces().pressable;

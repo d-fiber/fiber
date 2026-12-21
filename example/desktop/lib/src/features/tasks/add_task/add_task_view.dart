@@ -35,7 +35,7 @@ import '../../../common/theme/theme.dart';
 import '../../../common/widgets/page_body.dart';
 import 'add_task_provider.dart';
 
-@NavigatorView(name: 'addTask')
+@NavigatorView(name: 'add_task')
 final class AddTaskView extends StatelessWidget {
   const AddTaskView({super.key});
 
