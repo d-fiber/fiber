@@ -27,10 +27,10 @@ import 'package:fiber_app/fiber_app.dart'
         TypographyFacet;
 import 'package:flutter/widgets.dart' show BuildContext, StatelessWidget, VoidCallback, Widget;
 
-import 'package:web_app/src/common/theme/theme.dart' show Theme;
+import 'package:web_app/gen/widgets/styles/surfaces.g.dart' show Surfaces;
 
 /// A child that shrinks while it is pressed and springs back when it is released, such as a card or a button, in
-/// a surface of `Theme.surfaces`, one constructor for each:
+/// a surface of `Surfaces`, one constructor for each:
 ///
 /// ```dart
 /// Bounceable(onTap: () => provider.open(store), child: StoreCard(store: store));
@@ -177,4 +177,4 @@ final class Bounceable extends StatelessWidget {
   );
 }
 
-SurfaceStyle _styleBounceable() => Theme.surfaces.bounceable;
+SurfaceStyle _styleBounceable() => const Surfaces().bounceable;

@@ -20,9 +20,9 @@ import 'package:fiber_app/fiber_app.dart'
         SoundFacet;
 import 'package:flutter/widgets.dart' show BuildContext, FocusNode, StatelessWidget, Widget;
 
-import 'package:app/src/common/theme/theme.dart' show Theme;
+import 'package:app/gen/widgets/styles/checkboxes.g.dart' show Checkboxes;
 
-/// A checkbox that checks or unchecks an item, in a style of `Theme.checkboxes`, one constructor for each:
+/// A checkbox that checks or unchecks an item, in a style of `Checkboxes`, one constructor for each:
 ///
 /// ```dart
 /// Checkbox.standard(isChecked: task.isDone, onChanged: (isDone) => provider.setDone(task, isDone));
@@ -132,4 +132,4 @@ final class Checkbox extends StatelessWidget {
   );
 }
 
-CheckboxStyle _styleStandard() => Theme.checkboxes.standard;
+CheckboxStyle _styleStandard() => const Checkboxes().standard;

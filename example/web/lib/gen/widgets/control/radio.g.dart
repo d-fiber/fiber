@@ -21,9 +21,9 @@ import 'package:fiber_app/fiber_app.dart'
         SoundFacet;
 import 'package:flutter/widgets.dart' show BuildContext, FocusNode, StatelessWidget, Widget;
 
-import 'package:web_app/src/common/theme/theme.dart' show Theme;
+import 'package:web_app/gen/widgets/styles/radios.g.dart' show Radios;
 
-/// A radio button, one choice among several, in a style of `Theme.radios`, one constructor for each:
+/// A radio button, one choice among several, in a style of `Radios`, one constructor for each:
 ///
 /// ```dart
 /// Radio.standard(isSelected: state.sort == Sort.date, onSelected: () => provider.sortBy(Sort.date));
@@ -132,4 +132,4 @@ final class Radio extends StatelessWidget {
   );
 }
 
-RadioStyle _styleStandard() => Theme.radios.standard;
+RadioStyle _styleStandard() => const Radios().standard;
