@@ -203,6 +203,8 @@ Format.unit.distance(length: Length.meters(1250)); // 1,3 km, or 0.8 mi in Ameri
 
 To write one text in another language than the app's, use `Format.languageOf(Language.fr)` and `S.languageOf(Language.fr)`. The guides are [format](/app/format), [money](/app/money) and [measure](/app/measure); [kit_common](/app/kit-common) describes what the three share.
 
+For the small things a getter reads every day, such as a text that may be `null`, a list to sort or a date to compare with today, see [helpers](/app/helpers): `(task?.title).orEmpty`, `tasks.sortedBy((task) => task.due)`, `task.due.isToday`.
+
 ## Writing logs
 
 A provider writes logs with its `log` getter, and nothing else in the app can. It writes only typed messages: each event is declared once in a `@Log` group of the provider file, with its severity, its text, its values and its tag, `fiber build` writes its part, and `log.` offers the groups alone, `log.cart`, with no `info`, `error` or free text. See [log messages](https://pub.dev/packages/fiber_log).
