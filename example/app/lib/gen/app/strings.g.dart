@@ -7,7 +7,7 @@
 
 import 'dart:ui' show PlatformDispatcher;
 
-import 'package:fiber_app/fiber_app.dart' show Currency, BaseStringsDelegate, Format, TaggedLanguage;
+import 'package:fiber_app/strings.dart' show Currency, BaseStringsDelegate, Format, TaggedLanguage;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -48,12 +48,12 @@ final class S {
   /// fits.
   static const List<Language> languages = Language.values;
 
-  /// Gives the language of the app to the strings: `AppRoot` shows the
+  /// Gives the language of the app to the strings: `App` shows the
   /// language of the device among them, and builds every widget again when
   /// it changes, so that the strings read with no context follow it.
   ///
   /// ```dart
-  /// AppRoot(router: router(), title: () => S.app.title, strings: S.delegate);
+  /// App(router: router(), title: () => S.app.title, theme: const Theme(), strings: S.delegate);
   /// ```
   static const StringsDelegate delegate = StringsDelegate._();
 
@@ -64,7 +64,7 @@ final class S {
   /// first language of the phone the strings have, else
   /// [Language.en].
   ///
-  /// `AppRoot` follows the language of the device.
+  /// `App` follows the language of the device.
   static Language get current => _fromApp ?? _phoneLanguage();
 
   /// The strings, for a widget that must rebuild when the language of the
@@ -149,12 +149,12 @@ final class S {
   }
 }
 
-/// Gives the language of the app to [S]: give it to `AppRoot`, which
+/// Gives the language of the app to [S]: give it to `App`, which
 /// shows the language of the device among [supportedLocales] and follows
 /// it when it changes:
 ///
 /// ```dart
-/// AppRoot(router: router(), title: () => S.app.title, strings: S.delegate);
+/// App(router: router(), title: () => S.app.title, theme: const Theme(), strings: S.delegate);
 /// ```
 ///
 /// It also makes `Format` write in that language, and `Currency.current`

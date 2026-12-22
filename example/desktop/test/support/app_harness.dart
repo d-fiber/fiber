@@ -29,24 +29,23 @@
 
 import 'package:desktop_app/gen/app/routes.g.dart';
 import 'package:desktop_app/gen/app/strings.g.dart';
+import 'package:desktop_app/gen/theme/theme.g.dart';
 import 'package:desktop_app/gen/widgets/widgets.g.dart' show IconButton;
-import 'package:desktop_app/src/common/theme/theme.dart';
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/desktop.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:services/services.dart';
-import 'package:services/testing.dart'
-    show Analytika, AnalytikaInteraction, DeviceNetwork, FiberServicesTestBed, NetworkKind;
+import 'package:services/testing.dart' show Analytika, AnalytikaInteraction, DeviceNetwork, FiberServicesTestBed, NetworkKind;
 
 Finder iconButtonWith(String tooltip) =>
     find.byWidgetPredicate((widget) => widget is IconButton && widget.tooltip == tooltip);
 
-AppRoot buildApp() {
-  return AppRoot(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
+Desktop buildApp() {
+  return Desktop(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
 }
 
 Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
   final bed = await FiberServices.startForTest(tester: tester);
-  await tester.pumpAppRoot(buildApp());
+  await tester.pumpApp(buildApp());
   await tester.pumpAndSettle();
   return bed;
 }

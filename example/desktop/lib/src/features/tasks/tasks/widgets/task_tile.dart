@@ -27,13 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/desktop.dart';
 import 'package:services/services.dart';
 
 import '../../../../../gen/app/strings.g.dart';
+import '../../../../../gen/theme/theme.g.dart';
 import '../../../../../gen/widgets/widgets.g.dart';
 import '../../../../common/extensions/cost_money.dart';
-import '../../../../common/theme/theme.dart';
 
 final class TaskTile extends StatelessWidget {
   final Task task;

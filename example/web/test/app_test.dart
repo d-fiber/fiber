@@ -27,16 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
-import 'package:fiber_app/theme/web.dart' show FamilyIcons;
+import 'package:fiber_app/web.dart';
 import 'package:material_ui/material_ui.dart' show Brightness, Locale, TextInputAction, Title;
 import 'package:services/services.dart';
-import 'package:services/testing.dart'
-    show Analytika, Daemon, DeviceNetwork, LogBookTesting, Logan, ScreenArrival, TapInteraction;
+import 'package:services/testing.dart' show Analytika, Daemon, DeviceNetwork, LogBookTesting, Logan, ScreenArrival, TapInteraction;
 import 'package:web_app/gen/app/strings.g.dart';
+import 'package:web_app/gen/theme/theme.g.dart';
 import 'package:web_app/gen/widgets/widgets.g.dart' show Bounceable, Pressable, Switch;
-import 'package:web_app/src/common/theme/theme.dart';
 import 'package:web_app/src/features/tasks/tasks/widgets/total_tile.dart';
 
 import 'support/app_harness.dart';
@@ -275,7 +273,7 @@ void main() {
     Services.register<SyncService>(service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)));
     addTearDown(Services.reset);
 
-    await tester.pumpAppRoot(buildApp());
+    await tester.pumpApp(buildApp());
     await tester.pumpAndSettle();
 
     expect(FiberServices.isInitialized.value, isFalse);

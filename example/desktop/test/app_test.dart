@@ -28,16 +28,14 @@
 // in legal action.
 
 import 'package:desktop_app/gen/app/strings.g.dart';
+import 'package:desktop_app/gen/theme/theme.g.dart';
 import 'package:desktop_app/gen/widgets/widgets.g.dart' show Bounceable, Pressable, Switch;
-import 'package:desktop_app/src/common/theme/theme.dart';
 import 'package:desktop_app/src/features/tasks/tasks/widgets/total_tile.dart';
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/desktop.dart';
 import 'package:fiber_app/testing.dart';
-import 'package:fiber_app/theme/desktop.dart' show FamilyIcons;
 import 'package:material_ui/material_ui.dart' show Brightness, Locale, TextInputAction, Title;
 import 'package:services/services.dart';
-import 'package:services/testing.dart'
-    show Analytika, Daemon, DeviceNetwork, LogBookTesting, Logan, ScreenArrival, TapInteraction;
+import 'package:services/testing.dart' show Analytika, Daemon, DeviceNetwork, LogBookTesting, Logan, ScreenArrival, TapInteraction;
 
 import 'support/app_harness.dart';
 import 'support/fake_sync_service.dart';
@@ -275,7 +273,7 @@ void main() {
     Services.register<SyncService>(service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)));
     addTearDown(Services.reset);
 
-    await tester.pumpAppRoot(buildApp());
+    await tester.pumpApp(buildApp());
     await tester.pumpAndSettle();
 
     expect(FiberServices.isInitialized.value, isFalse);

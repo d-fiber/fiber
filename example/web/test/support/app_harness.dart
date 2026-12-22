@@ -27,26 +27,25 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
+import 'package:fiber_app/web.dart';
 import 'package:services/services.dart';
-import 'package:services/testing.dart'
-    show Analytika, AnalytikaInteraction, DeviceNetwork, FiberServicesTestBed, NetworkKind;
+import 'package:services/testing.dart' show Analytika, AnalytikaInteraction, DeviceNetwork, FiberServicesTestBed, NetworkKind;
 import 'package:web_app/gen/app/routes.g.dart';
 import 'package:web_app/gen/app/strings.g.dart';
+import 'package:web_app/gen/theme/theme.g.dart';
 import 'package:web_app/gen/widgets/widgets.g.dart' show IconButton;
-import 'package:web_app/src/common/theme/theme.dart';
 
 Finder iconButtonWith(String tooltip) =>
     find.byWidgetPredicate((widget) => widget is IconButton && widget.tooltip == tooltip);
 
-AppRoot buildApp() {
-  return AppRoot(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
+Web buildApp() {
+  return Web(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
 }
 
 Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
   final bed = await FiberServices.startForTest(tester: tester);
-  await tester.pumpAppRoot(buildApp());
+  await tester.pumpApp(buildApp());
   await tester.pumpAndSettle();
   return bed;
 }
