@@ -6,6 +6,11 @@
 import 'package:fiber_services/fiber_services.dart'
     show
         AnalytikaDeviceSource,
+        AnalytikaWriter,
+        BlackboxOptions,
+        Chrono,
+        ChronoMember,
+        ChronoOptions,
         CommonDatabase,
         DatabaseKeyStore,
         JobRegistry,
@@ -27,6 +32,11 @@ import 'package:services/models/tasks/cost.dart' as $model0;
 import 'package:services/src/clock/clock_service.dart';
 import 'package:services/src/cloud/sync_service.dart';
 import 'package:services/src/tasks/task_service.dart';
+
+import 'traced.g.dart' show TracedClockService, TracedSyncService, TracedTaskService;
+
+import 'package:services/src/cloud/sync_service.dart' as $analytika0;
+import 'package:services/src/tasks/task_service.dart' as $analytika1;
 
 /// Every service of the app, read through one getter each.
 ///
@@ -68,13 +78,28 @@ abstract final class Services {
   static Future<void> initialize() => _scope.initialize(_create);
 
   static Future<void> _create() async {
-    await $init.initializeAnalytika();
+    await Chrono.instance.timeFuture<void>(
+      member: const ChronoMember(service: 'Initialize', method: 'initializeAnalytika'),
+      call: () async => $init.initializeAnalytika(),
+    );
     final $clockClock = ClockServiceImpl();
-    _clockClock.set($clockClock);
+    _clockClock.set(TracedClockService($clockClock));
     final $tasksTask = TaskServiceImpl(_clockClock.service);
-    await _tasksTask.start(service: $tasksTask, init: $tasksTask.init);
+    await _tasksTask.start(
+      service: TracedTaskService($tasksTask),
+      init: () => Chrono.instance.timeFuture<void>(
+        member: const ChronoMember(service: 'TaskService', method: 'init'),
+        call: () async => $tasksTask.init(),
+      ),
+    );
     final $cloudSync = SyncServiceImpl(clock: _clockClock.service, task: _tasksTask.service);
-    await _cloudSync.start(service: $cloudSync, init: $cloudSync.init);
+    await _cloudSync.start(
+      service: TracedSyncService($cloudSync),
+      init: () => Chrono.instance.timeFuture<void>(
+        member: const ChronoMember(service: 'SyncService', method: 'init'),
+        call: () async => $cloudSync.init(),
+      ),
+    );
   }
 
   /// Forgets every service and every fake of [register], so that the next
@@ -100,6 +125,17 @@ abstract final class Services {
   /// Services.isInitialized.stream.listen(show); // true, then false
   /// ```
   static Observable<bool> get isInitialized => _scope.isInitialized;
+
+  /// The `@Analytics` groups of the services, for a test to read what a
+  /// service sent:
+  ///
+  /// ```dart
+  /// expect(Services.analytika.payment.succeeded.sent, [
+  ///   const PaymentSucceededSent(amountCents: 1200),
+  /// ]);
+  /// ```
+  @visibleForTesting
+  static const ServicesAnalytika analytika = ServicesAnalytika._();
 
   /// Puts [service] in place of the service read as [T], so that a test
   /// reads a fake through the same getters as the app.
@@ -133,6 +169,19 @@ abstract final class Services {
 
   /// The services in the folder `tasks`.
   static const TasksServices tasks = TasksServices._();
+}
+
+/// The `@Analytics` groups of the services, read by the tests through
+/// `Services.analytika`, such as
+/// `Services.analytika.payment.succeeded.sent`.
+final class ServicesAnalytika {
+  const ServicesAnalytika._();
+
+  /// The events of `SyncAnalytics`.
+  $analytika0.SyncAnalyticsTracks get sync => const AnalytikaWriter().sync;
+
+  /// The events of `TaskAnalytics`.
+  $analytika1.TaskAnalyticsTracks get task => const AnalytikaWriter().task;
 }
 
 /// The services in the folder `cloud`.
@@ -213,12 +262,15 @@ abstract final class FiberServices {
   /// the `init()` of a service, which reads the device given here: they
   /// record from then on, and removing that line turns them off.
   ///
-  /// [log] and [jobs] set how the logs and the jobs behave.
+  /// [log] and [jobs] set how the logs and the jobs behave, [chrono] how
+  /// the timings of the service calls are kept, and [blackbox] how the
+  /// crashes are kept: each 30 days at most.
   ///
   /// Calling it again gives the same future. When it throws, what it started
   /// is stopped and a later call tries again. It throws the
   /// `DatabaseSetupError` of the database, the `LogException`, the
-  /// `AnalytikaException` or the `JobsException` of the part that failed.
+  /// `AnalytikaException`, the `JobsException`, the `ChronoException` or the
+  /// `BlackboxException` of the part that failed.
   ///
   /// A test replaces the stored data and the device with [database], [keys],
   /// [preferences], [logDevice] and [analytikaDevice]:
@@ -237,6 +289,8 @@ abstract final class FiberServices {
   static Future<void> initialize({
     LogOptions log = const LogOptions(),
     JobsOptions jobs = const JobsOptions(),
+    ChronoOptions chrono = const ChronoOptions(),
+    BlackboxOptions blackbox = const BlackboxOptions(),
     @visibleForTesting CommonDatabase? database,
     @visibleForTesting DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
     @visibleForTesting LogDeviceSource? logDevice,
@@ -249,6 +303,8 @@ abstract final class FiberServices {
       resetServices: Services.reset,
       log: log,
       jobs: jobs,
+      chrono: chrono,
+      blackbox: blackbox,
       jobRegistry: jobRegistry,
       jobServices: jobService,
       database: database,
