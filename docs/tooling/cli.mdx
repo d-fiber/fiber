@@ -5,7 +5,7 @@ description: "The fiber command line, which creates a Fiber project and runs its
 
 The `fiber` command line, which creates a Fiber project and runs its commands from any folder of it.
 
-A Fiber project is a small monorepo: `services/` on `fiber_services`, and one app per family of devices on `fiber_app` and `../services`: `app/` for mobile, `desktop/` and `web/`. `fiber create` takes `fiber_app` and `fiber_services` each at the commit this `fiber` was tested with, and the other commands find the root of the project from the folder you are in, so you type `fiber strings` instead of `cd app && dart run fiber_app:strings lib/src/common/strings/strings.csv`.
+A Fiber project is a small monorepo: `services/` on `fiber_services`, and one app per family of devices on `fiber_app` and `../services`: `app/` for mobile, `desktop/` and `web/`. `fiber create` takes `fiber_app` and `fiber_services` from pub.dev, at the versions this `fiber` was made with, and the other commands find the root of the project from the folder you are in, so you type `fiber strings` instead of `cd app && dart run fiber_app:strings lib/src/common/strings/strings.csv`.
 
 The command is not on pub.dev, and its code stays in the private Fiber repository: you install it compiled, from the GitHub Releases of that repository. It needs `dart` and `flutter` on your `PATH` for the commands it runs, and it never carries its own copy of the generators: each project command runs the one of the Fiber version the project pins.
 
@@ -23,7 +23,7 @@ On Windows, in PowerShell:
 gh release download --repo d-fiber/fiber_cli --pattern install.ps1 --output - | Out-String | Invoke-Expression
 ```
 
-Then add the `bin` folder it names to your `PATH`; on Windows the script adds it, and a new terminal sees it. `FIBER_VERSION=1.1.0` installs another release than the newest, and `FIBER_HOME` another folder.
+Then add the `bin` folder it names to your `PATH`; on Windows the script adds it, and a new terminal sees it. `FIBER_VERSION=8.0.0` installs another release than the newest, and `FIBER_HOME` another folder.
 
 ```sh
 fiber create my_app
@@ -63,7 +63,25 @@ Which devices is the project made for? One app each. (arrows to move, space to p
 
 Move with the arrows, or `j` and `k`, pick or unpick with the space bar, and confirm with Enter; Enter with nothing picked takes the line under the cursor. In a terminal that shows no escape codes, the choices are numbered and you type the numbers or the names, such as `1,3` or `mobile web`; Enter alone keeps mobile. When no one can answer, in a script or a CI job, it makes a mobile app. `--family` is still read as `--families`.
 
-Each family gives the folder of its app, the platform folders `flutter create` writes there, `android/` and `ios/`, `macos/`, `windows/` and `linux/`, or `web/`, and the theme of that app, written with the theme library of the family, `package:fiber_app/theme/mobile.dart`, `desktop.dart` or `web.dart`, whose fonts and interaction follow the systems of the family. The family is recorded in the `pubspec.yaml` of each app, under `fiber: family:`, where the lints read it. See the [theme guide](/app/theme).
+Each family gives the folder of its app and the platform folders `flutter create` writes there, and only those: `android/` and `ios/`, `macos/`, `windows/` and `linux/`, or `web/`, so a web app has no `android/` nor `macos/` folder. The code of each app imports the entry library of its family, `package:fiber_app/mobile.dart`, `desktop.dart` or `web.dart`, and builds the root of its family, `App`, `Desktop` or `Web`:
+
+```dart
+import 'package:fiber_app/desktop.dart';
+import 'package:services/services.dart';
+
+import 'gen/app/routes.g.dart';
+import 'gen/app/strings.g.dart';
+import 'gen/theme/theme.g.dart';
+
+Future<void> main() async {
+  await FiberServices.initialize();
+  await runApp(Desktop(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
+}
+```
+
+The family is recorded in the `pubspec.yaml` of each app, under `fiber: family:`, where the lints read it: [family_entry_import](/app/lints#family_entry_import) refuses the entry library of another family.
+
+The theme and the widgets of each app come from the widget catalogue of its family that this `fiber` ships, `mobile.json`, `desktop.json` or `web.json`: the whole theme of the family, and every widget fiber forge writes, `Button`, `Switch`, `Text`, `Gap`, `Icon` and the others, with its variants and the facets you may change. `fiber create` seeds the design of the project, `<name>.forge`, from it, then writes `lib/gen/theme/`, one file per part of the theme and `theme.g.dart`, and `lib/gen/widgets/`, one file per widget, from that design. See the [theme guide](/app/theme) and the [widgets guide](/app/widgets).
 
 The name must be a valid Dart package name: lowercase letters, digits and underscores, starting with a letter, and not a reserved word. It names the root folder and the apps on the devices (`Shop`). The packages are always named the same way: `services`, `app` for mobile, `desktop_app` and `web_app` (a package cannot be named `web`, a package of pub.dev Flutter depends on), so imports read `package:services/services.dart` in every project.
 
@@ -81,11 +99,12 @@ What you get with `--families mobile,desktop,web`:
 ```text
 my_app/
   README.md                     lists the services and every app
+  AGENTS.md                     how to write a service, for coding agents
   my_app.forge                  the design of the apps, edited with fiber forge
   .gitattributes                /my_app.forge merge=union text eol=lf
   .gitignore                    ignores .env files but .env.example, and lib/gen/env/
   services/
-    pubspec.yaml                fiber_services at its commit, hooks block
+    pubspec.yaml                fiber_services from pub.dev, hooks block
     analysis_options.yaml       include: package:fiber_services/lints.yaml
     build.yaml                  lets the build read the .env files of the package
     lib/services.dart           exports Services, FiberServices and the interfaces
@@ -95,32 +114,30 @@ my_app/
     test/analytics/analytics_service_test.dart
     test/counter/counter_service_test.dart
   app/                          the mobile app, package app
-    pubspec.yaml                fiber_app at its commit, ../services, assets, hooks block, fiber: family: mobile
+    pubspec.yaml                fiber_app from pub.dev, ../services, assets, hooks block, fiber: family: mobile
     analysis_options.yaml       include: package:fiber_app/lints.yaml
     build.yaml                  lets the build read the .env files of the package
     devtools_options.yaml       turns on the provider tab of DevTools
-    android/ ios/ ...           from flutter create, the platforms of the family
+    android/ ios/               from flutter create, the platforms of the family
     assets/images/logo.png
-    lib/main.dart               starts the services, then runs the app with its theme and its strings
+    lib/main.dart               starts the services, then runs App with its theme and its strings
     lib/src/common/strings/     strings.csv, the name of the app, one column per language
-    lib/src/common/theme/       the theme of the family: colors, fonts, interaction, spacing, radii, durations, and Theme in theme.dart
     lib/src/features/home/      home_view.dart and home_provider.dart
     lib/gen/app/                routes.g.dart, strings.g.dart, assets.g.dart, generated
-    lib/gen/widgets/            Text, RichText, LinkText in text/, Gap, Separator in layout/, and widgets.g.dart that exports them, generated
+    lib/gen/theme/              the theme of the family, colors.g.dart to transitions.g.dart and Theme in theme.g.dart, written from the design
+    lib/gen/widgets/            Button, Switch, Text, Gap, Icon and the other widgets, one file each, and widgets.g.dart that exports them, written from the design
     test/                       a provider test, a widget test of the app, a fake service
-  desktop/                      the desktop app, package desktop_app, the same files
+  desktop/                      the desktop app, package desktop_app, the same files, on package:fiber_app/desktop.dart and Desktop
     macos/ windows/ linux/      from flutter create
-    lib/src/common/theme/       written with package:fiber_app/theme/desktop.dart
-  web/                          the web app, package web_app, the same files
+  web/                          the web app, package web_app, the same files, on package:fiber_app/web.dart and Web
     web/                        from flutter create
-    lib/src/common/theme/       written with package:fiber_app/theme/web.dart
 ```
 
 The services keep `lib/src/` for their services alone: the models they exchange, their enums, ids, errors and events, go in `lib/models/`, in the folders of the features, as `lib/models/counter/count_step.dart`. [fiber_services_lints](/tooling/services-lints#a-service) reports a model left in `lib/src/`.
 
-With one family, you get `services/` and the folder of that app alone.
+With one family, you get `services/` and the folder of that app alone, with the platform folders of its family only.
 
-The CSV holds one row, `common;name`, which `main.dart` gives `AppRoot` as the title of the app and the home screen shows in its bar. Its text is the project name in words, `My app` for `my_app`, in English and in French:
+The CSV holds one row, `common;name`, which `main.dart` gives the root of the app as its title and the home screen shows in its bar. Its text is the project name in words, `My app` for `my_app`, in English and in French:
 
 ```
 group;id;en;fr
@@ -129,7 +146,7 @@ common;name;My app;My app
 
 `fiber create` runs `flutter create` for the platform folders of each app, replaces the files the template owns, then runs `flutter pub get` in `services/` and in each app, and writes the generated files in the order they need: the services, then for each app the strings, the assets and the routes. The generated files come from the commands of the project, never from the template, so they always match the Fiber version it pins.
 
-Then it makes `<name>.forge`, the design of the theme of the apps, from the standard theme of the families you picked, the same theme it wrote in each app, and opens [fiber forge](/forge/forge-command) in the browser, where you set the colors, the fonts and every other value of the theme: each change writes `lib/src/common/theme/` of the apps again. Ctrl-C stops it, and `fiber forge` opens it again later. It opens fiber forge only when you run `fiber create` in a terminal, outside a continuous integration (`CI` or the variable of a known service is set), and once the dependencies are fetched; otherwise it makes `<name>.forge` and stops there. `--no-forge` makes neither.
+Then it makes `<name>.forge`, the design of the apps, seeded whole from the catalogue of each family you picked: every part of the theme, and every widget with its variants, its values and the facets fiber forge lets you edit. From then on the design is the only source of `lib/gen/theme/` and `lib/gen/widgets/`. It opens [fiber forge](/forge/forge-command) in the browser, where you change the theme and the widgets: each change writes `lib/gen/theme/` and `lib/gen/widgets/` of the apps again. Ctrl-C stops it, and `fiber forge` opens it again later. It opens fiber forge only when you run `fiber create` in a terminal, outside a continuous integration (`CI` or the variable of a known service is set), and once the dependencies are fetched; otherwise it makes `<name>.forge` and stops there. `--no-forge` makes neither: the apps still get their theme and widgets from the catalogue, and `fiber forge` makes the design from them the first time you open it.
 
 ## Adding an app to a project
 
@@ -139,7 +156,7 @@ fiber create --families web .
 fiber create --families desktop,web ~/code/my_app
 ```
 
-As `flutter create --platforms web .` adds a platform to a Flutter project, `fiber create` given the folder of a Fiber project adds the app of each family it does not hold yet, here `web/`, and adds its family to `<name>.forge` when the project has one, and nothing else. The new app gets the same Fiber repository and ref as the apps already there, the organization of their bundle identifier, read from their platform folders, and their description, unless `--org` or `--description` says otherwise. It depends on the `services/` already there, then is fetched and generated like a new one; the services are built first only when their generated file is missing.
+As `flutter create --platforms web .` adds a platform to a Flutter project, `fiber create` given the folder of a Fiber project adds the app of each family it does not hold yet, here `web/`, and adds its family to `<name>.forge` when the project has one, seeded from the catalogue of that family, and nothing else. The new app gets the same Fiber repository and ref as the apps already there, the organization of their bundle identifier, read from their platform folders, and their description, unless `--org` or `--description` says otherwise. It depends on the `services/` already there, then is fetched and generated like a new one; the services are built first only when their generated file is missing.
 
 It never writes over a file: it refuses a folder of the family that already holds something else, says `The project already has its mobile app, in app/.` for a family already there, and `Nothing to add.` when nothing is left, so running it twice changes nothing. The README lists the new app when it is still the one `fiber create` wrote; when you changed it, it stays as it is and `fiber create` tells you to add the app to it yourself. Without `--families`, a terminal offers the families the project lacks in the same menu, with none picked.
 
@@ -156,21 +173,23 @@ Run it first on a project you just cloned or set up by hand. It prints one line 
 | `dart`, `flutter` | `dart --version` and `flutter --version` run | fails when the tool is not on the `PATH` or fails to start |
 | `project` | a folder above you holds `services/pubspec.yaml` and the `pubspec.yaml` of at least one app, in `app/`, `desktop/` or `web/` | fails when you are outside a project |
 | `services/pubspec.yaml`, `app/pubspec.yaml`, `desktop/pubspec.yaml`, `web/pubspec.yaml` | each package depends on its own umbrella (`fiber_app` or `fiber_services`) and not on the other one, and each app depends on `services` with `path: ../services` | fails; warns on `build_runner`, which both umbrellas already apply, and on the `provider` package of pub.dev, whose name clashes with the provider of Fiber |
-| same | neither package declares a package inside Fiber, such as `fiber_log`, `fiber_json` or `fiber_database` | fails, and tells you to import `package:fiber_app/fiber_app.dart` or `package:fiber_services/fiber_services.dart` instead |
+| same | neither package declares a package inside Fiber, such as `fiber_log`, `fiber_json` or `fiber_database` | fails, and tells you to import the entry library of the family of the app, such as `package:fiber_app/mobile.dart`, or `package:fiber_services/fiber_services.dart` instead |
 | `<app>/pubspec.yaml` | each app declares only `fiber_app`, `flutter` and `services`, and `flutter_test` among its dev dependencies | fails for each other package |
-| `fiber ref` | the `fiber_app` of every app and `fiber_services` come from git at the same URL and ref, or all from a path | fails; warns when the ref differs from the release of this `fiber` |
+| `fiber ref` | the `fiber_app` of every app and `fiber_services` come from pub.dev, or all from a path | fails when the apps take `fiber_app` from different places; warns on a package taken from git, such as while working on it |
 | `services hooks`, `app hooks`, `desktop hooks`, `web hooks` | the `hooks` block that builds sqlite3mc, the encrypted database | fails for an app, warns for the services, and prints the block to add |
 | `app family`, `desktop family`, `web family` | the `pubspec.yaml` of each app names its family, `mobile`, `desktop` or `web`, under `fiber: family:`; `desktop/` holds the desktop app and `web/` the web app, and no two apps share a family | fails, and prints the block to add |
-| `<app>/lib/src/common/theme` | the theme of each app has its fourteen files: `borders.dart`, `colors.dart`, `durations.dart`, `easings.dart`, `fonts.dart`, `interaction.dart`, `layout.dart`, `opacities.dart`, `radii.dart`, `shadows.dart`, `sizes.dart`, `spacing.dart`, `theme.dart` and `transitions.dart` | fails, and names the missing files |
-| `services/lib/gen/services.g.dart`, and for each app `lib/gen/app/routes.g.dart`, `lib/gen/widgets/widgets.g.dart`, `lib/gen/app/strings.g.dart`, `lib/gen/app/assets.g.dart` | each generated file exists and is newer than what it is generated from; the barrel of the widgets counts as new as the newest file of `lib/gen/widgets/`, which the build leaves alone when it would write it the same | fails when it is missing, warns when it is older, and names the command to run |
+| `<app>/lib/src/common/strings/strings.csv` | the CSV of the texts of each app is at its place | fails when it is missing |
+| `<app>/lib/gen/theme` | the theme of each app has its fifteen files: `borders.g.dart`, `colors.g.dart`, `durations.g.dart`, `easings.g.dart`, `fonts.g.dart`, `interaction.g.dart`, `layout.g.dart`, `opacities.g.dart`, `radii.g.dart`, `shadows.g.dart`, `sizes.g.dart`, `spacing.g.dart`, `springs.g.dart`, `theme.g.dart` and `transitions.g.dart` | fails, names the missing files and tells you to run `fiber widgets`; fails with `fiber migrate` to run when the app still holds a theme in `lib/src/common/theme/` or styles in `lib/gen/widgets/styles/` |
+| `<app>/lib/gen/widgets` | in a project with a design, the design and the written widgets follow the widget catalogue this `fiber` ships, and no update of the catalogue waits | warns when the design follows an older catalogue, or the widgets were written from an older one, with `fiber widgets` to run, and when updates wait in fiber forge, with their count |
+| `services/lib/gen/services.g.dart`, and for each app `lib/gen/app/routes.g.dart`, `lib/gen/app/strings.g.dart`, `lib/gen/app/assets.g.dart` | each generated file exists and is newer than what it is generated from | fails when it is missing, warns when it is older, and names the command to run |
 | `tables`, `services/lib/gen/database/schema.g.dart` | a services package with a `@Table` model has the history of its tables and `lib/gen/database/tables.g.dart` | fails when either is missing |
 | `service tests`, `services/lib/src/<path>/<name>_service.dart` | each service of `services/lib/src/` has its test at the same path under `services/test/`, `test/<path>/<name>_service_test.dart` | warns for each service without its test, and names the file to add |
 
-Each app gets its own lines, labelled with its folder, such as `desktop family: made for desktop.` `fiber doctor` exits with 1 when a check fails, so a pipeline can run it first; warnings keep the exit code at 0. The age of a generated file is judged by its modification time, so right after a clone, take a warning on it as a hint.
+Each app gets its own lines, labelled with its folder, such as `desktop family: made for desktop.` or `app/lib/gen/widgets: 2 updates of the widget catalogue 2026.12.1 wait in fiber forge: run fiber forge to accept or refuse each.` `fiber doctor` exits with 1 when a check fails, so a pipeline can run it first; warnings keep the exit code at 0. The age of a generated file is judged by its modification time, so right after a clone, take a warning on it as a hint.
 
 ## Working on several apps
 
-The commands that work on the apps, `fiber build`, `fiber watch`, `fiber test`, `fiber fix`, `fiber strings`, `fiber assets`, `fiber theme` and `fiber code`, work on every app of the project. Run from inside an app, such as `desktop/lib`, they work on that app alone, and on the services where they have services to work on. `--app <family>` names the apps instead, once or several times, `--app desktop --app web` or `--app desktop,web`; a family the project has no app of stops with the command that adds it. `fiber build`, `fiber watch`, `fiber test` and `fiber fix` also take `--services`: with `--app`, they work on the packages named, the services included only when `--services` is given. When the project has several apps, the line of each command it runs starts with the folder it runs in, such as `[desktop] dart run fiber_app:build`.
+The commands that work on the apps, `fiber build`, `fiber watch`, `fiber test`, `fiber fix`, `fiber strings`, `fiber assets`, `fiber theme`, `fiber widgets` and `fiber code`, work on every app of the project. Run from inside an app, such as `desktop/lib`, they work on that app alone, and on the services where they have services to work on. `--app <family>` names the apps instead, once or several times, `--app desktop --app web` or `--app desktop,web`; a family the project has no app of stops with the command that adds it. `fiber build`, `fiber watch`, `fiber test` and `fiber fix` also take `--services`: with `--app`, they work on the packages named, the services included only when `--services` is given. When the project has several apps, the line of each command it runs starts with the folder it runs in, such as `[desktop] dart run fiber_app:build`.
 
 `fiber feature` works on one app: the one `--app` names, or the one it runs inside, or the only app of the project. In a project of several apps, it asks for the app in a menu in a terminal, and stops asking for `--app` otherwise.
 
@@ -220,14 +239,54 @@ fiber build                       # services, then every app
 fiber build --all                 # the strings and the assets of each app first
 fiber build --services
 fiber build --app desktop
+fiber build --widgets             # only the theme and the widgets, as fiber widgets does
 fiber build -- --verbose          # what follows -- goes to build_runner
 fiber watch
 fiber watch --app web --no-resources
 ```
 
-`fiber build` writes `Services` and `FiberServices` into `services/lib/gen/services.g.dart`, the typed tables of the `@Table` models into `services/lib/gen/database/tables.g.dart` with their history in `services/lib/gen/database/schema.g.dart`, the JSON parts of the `@Json` models under `lib/gen/json/` of their package, the routes of the `@NavigatorView` screens into `lib/gen/app/routes.g.dart` of each app, and the widgets of the theme into its `lib/gen/widgets/`, one file per widget in the tree of the widgets of `fiber_app`, `text/text.g.dart` to `layout/separator.g.dart`, with the barrel `widgets.g.dart` a screen imports. The services go first, since the screens read `Services`.
+### fiber build
+
+`fiber build` writes `Services` and `FiberServices` into `services/lib/gen/services.g.dart`, the typed tables of the `@Table` models into `services/lib/gen/database/tables.g.dart` with their history in `services/lib/gen/database/schema.g.dart`, the JSON parts of the `@Json` models under `lib/gen/json/` of their package, and the routes of the `@NavigatorView` screens into `lib/gen/app/routes.g.dart` of each app. The services go first, since the screens read `Services`.
+
+Before that, when this `fiber` ships a newer widget catalogue than the one the design of the project was last brought to, it brings the new one into `<name>.forge`, then writes `lib/gen/theme/` and `lib/gen/widgets/` of those apps again:
+
+- the new widgets, variants and facets come on their own;
+- no value of the design changes, the ones you set and the ones you kept alike;
+- each value the catalogue changed waits in fiber forge, widget by widget, old and new side by side, for you to accept or refuse it.
+
+It says what it did and how many updates wait:
+
+```text
+app/: brought the widget catalogue 2026.12.2 into shop.forge, from 2026.12.1: 4 values added, 2 updates wait in fiber forge.
+  Run fiber forge to accept or refuse each change, widget by widget.
+```
+
+### fiber watch
 
 `fiber watch` runs the builders of the services and of each app side by side, and writes the strings or the assets of an app again when its `lib/src/common/strings/strings.csv` or a file of its `assets/` changes, once per burst of changes. Ctrl-C stops everything. When one builder stops by itself, the others are stopped too and `fiber watch` exits with its code.
+
+## The widgets of each family
+
+The widgets of an app, in `lib/gen/widgets/`, and its theme, in `lib/gen/theme/`, are written by fiber forge from the design of the project, `<name>.forge`, never by hand: a change made in those files is overwritten. Each widget is one file with its own style, built on a raw widget of `fiber_app` (see [widgets](/app/widgets)). The design starts from the widget catalogue of the family of the app, which `fiber` ships, and the header of each written file names the version of the catalogue:
+
+```dart
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// Generated by fiber forge from shop.forge (widget catalogue 2026.12.1): run
+// fiber forge
+// to change the design; a change made here by hand is overwritten.
+```
+
+To change a widget or a value of the theme, open [fiber forge](/forge/forge-command). To bring the catalogue of a newer `fiber` into the design, run `fiber build` or `fiber widgets`, then answer the updates in fiber forge.
+
+### fiber widgets
+
+```sh
+fiber widgets                     # the theme and the widgets of every app
+fiber widgets --app web
+```
+
+`fiber widgets` is `fiber build --widgets`: it writes `lib/gen/theme/` and `lib/gen/widgets/` of each app again from the design, as fiber forge does at each change, after bringing a newer catalogue into the design as `fiber build` does. Run it after pulling a design changed by someone else without fiber forge open, or when `fiber doctor` asks for it. A project with no design yet is told to run `fiber forge`, which makes `<name>.forge` from the apps. A design with problems, such as a widget reading a token the theme no longer has, writes nothing, and the problems are listed, to fix in fiber forge.
 
 ## Strings and assets
 
@@ -244,21 +303,48 @@ fiber assets --root assets --output lib/gen/app/assets.g.dart
 fiber assets unused --fail
 fiber assets clean --yes          # deletes them, then writes app/lib/gen/app/assets.g.dart
 fiber theme unused --fail         # lists the values of the theme nothing reads
-fiber theme clean --yes           # removes them, then runs fiber build
 fiber code unused --fail          # lists the views, providers, members, widgets and constants nothing uses
 fiber code clean --yes            # deletes those widgets, removes those constants
 ```
 
-`fiber strings` alone is `fiber strings generate`, and `fiber assets` alone is `fiber assets generate`. Each app has its own texts: the CSV file always lives at `lib/src/common/strings/strings.csv` of the app. A CSV still at `lib/src/common/strings.csv`, where apps kept it before, is not read: `fiber strings`, `fiber build --all`, `fiber feature`, `fiber watch` and `fiber doctor` stop on it with the command to run in the folder of the app, `mkdir -p lib/src/common/strings && git mv lib/src/common/strings.csv lib/src/common/strings/strings.csv`. `--output`, `--root` and the other paths are read from the app folder. `--fail` makes `unused` exit with 1 when something is unused, and `--include-test` counts what the tests read as used. `fiber theme` alone is `fiber theme unused`; `fiber theme clean` builds the app after it, since the generated widgets have a constructor for each space and each style of the theme ([unused values of the theme](/app/lints#unused-values-of-the-theme)). `fiber code` alone is `fiber code unused`; `fiber code clean` deletes the widgets and removes the constants nothing uses, makes private a constant only its file reads, and leaves the views, providers and public members of a provider to change by hand ([unused code](/app/lints#unused-code)). The unused strings, assets, values of the theme and code are found by these commands and not by the lints, since a rule that reports on one file from what other files read would go stale in the editor ([unused strings and assets](/app/lints#unused-strings-and-assets)).
+`fiber strings` alone is `fiber strings generate`, and `fiber assets` alone is `fiber assets generate`. Each app has its own texts: the CSV file always lives at `lib/src/common/strings/strings.csv` of the app, the one place the commands read it from. `--output`, `--root` and the other paths are read from the app folder. `--fail` makes `unused` exit with 1 when something is unused, and `--include-test` counts what the tests read as used. `fiber theme` alone is `fiber theme unused`. The theme is written by fiber forge from the design, so you remove the values it lists in [fiber forge](/forge/forge-command), which writes the theme and the widgets again ([unused values of the theme](/app/lints#unused-values-of-the-theme)). `fiber code` alone is `fiber code unused`; `fiber code clean` deletes the widgets and removes the constants nothing uses, makes private a constant only its file reads, and leaves the views, providers and public members of a provider to change by hand ([unused code](/app/lints#unused-code)). The unused strings, assets, values of the theme and code are found by these commands and not by the lints, since a rule that reports on one file from what other files read would go stale in the editor ([unused strings and assets](/app/lints#unused-strings-and-assets)).
 
-## Designing the theme with fiber forge
+## Designing the apps with fiber forge
 
 ```sh
-fiber forge                       # opens the design of the theme of every app in the browser
+fiber forge                       # opens the design of the theme and the widgets of every app in the browser
 fiber forge --port 8686 --no-open
 ```
 
-`fiber forge` serves the design of the project, the file `<name>.forge` at its root, on `localhost`, one app at a time, and writes `lib/src/common/theme/` of each app, then its widgets, at each change. A project without a design gets one from the standard theme the first time. From then on the design owns those files, and `fiber theme clean` refuses the project ([fiber forge](/forge/forge-command)).
+`fiber forge` serves the design of the project, the file `<name>.forge` at its root, on `localhost`, one app at a time: the theme, and for each widget the facets its catalogue lets you change, such as its corners or its border, per platform of the family. It writes `lib/gen/theme/` of each app, then its `lib/gen/widgets/`, at each change, and shows the updates of a newer catalogue for you to accept or refuse. A project without a design gets one from its apps the first time. From then on the design owns those files ([fiber forge](/forge/forge-command)).
+
+## Moving a project to Fiber 8
+
+### fiber migrate
+
+```sh
+fiber migrate --dry-run           # lists what would change, and changes nothing
+fiber migrate
+```
+
+`fiber migrate` moves a project made by an earlier `fiber`, on Fiber 7, to Fiber 8, at its root or from any folder of it. Run `--dry-run` first: it prints one line per file it would write or delete, with why, and changes nothing. Then, in this order, it:
+
+1. rewrites the code of each app: `package:fiber_app/fiber_app.dart` and `package:fiber_app/theme/<family>.dart` become the entry library of the family the `pubspec.yaml` of the app names under `fiber: family:`, such as `package:fiber_app/web.dart`; `AppRoot` becomes `App`, `Desktop` or `Web`, `pumpAppRoot` becomes `pumpApp`, and `Surface` becomes `RawSurface`, those built with `const` too;
+2. moves the theme from `lib/src/common/theme/` to `lib/gen/theme/`, and removes `lib/gen/widgets/styles/`;
+3. moves the analytics events of the services, classes that extend `AnalytikaEvent`, to `@Track()` methods of the `@Analytics` group of the service that sends them, and `analytika.track(Event(...))` to `analytika.<group>.<event>(...)` (see [logging and recording analytics](/services#logging-and-recording-analytics));
+4. takes the versions of Fiber 8 in every `pubspec.yaml`, then the latest version of every other dependency, with `flutter pub upgrade --major-versions`;
+5. builds the services, and runs `dart fix --apply` in each app; a `Spinner` becomes `Spinner.standard`, the one fiber forge writes for the app;
+6. keeps every value of the theme of each app in the design, `<name>.forge`, made from the apps when the project has none, seeds its widgets from the catalogue of each family, which look as the widgets of Fiber 7 did, then writes `lib/gen/theme/` and `lib/gen/widgets/`, the strings and the routes.
+
+An event field Fiber 8 refuses, a `String`, a `Duration`, a name that marks personal data or any other type than a number, a bool, an enum or a `@Json` model of them, stops `fiber migrate` before it changes anything. It lists each field with its file, its line, its type and why:
+
+```text
+fiber migrate changed nothing: these fields of analytics events of Fiber 7 cannot move to a @Track() method of Fiber 8, which keeps only numbers, bools, enums and @Json models of them, and no personal data.
+  services/lib/models/polls/poll_voted.dart:34 PollVoted.pollId (String): an event keeps no text; keep its length, or an enum of its values.
+Change or remove each field, and what sends it, then run fiber migrate again: only you know which number or enum the reports need.
+```
+
+Change the field, then run it again. Run it on a migrated project and it says `The project is already on Fiber 8: nothing to migrate.`, so it is safe to run twice. Check the change with `git diff`, then run `fiber doctor` and `fiber check`.
 
 ## Adding and removing a screen with fiber feature
 
@@ -292,13 +378,13 @@ The files it writes pass every rule, and `fiber fix` changes nothing in them.
 
 ```sh
 $ fiber version
-fiber_cli 5.0.1
+fiber_cli 8.0.0
 Dart 3.14.3
-fiber_app: hosted ^5.1.1
-fiber_services: hosted ^3.2.2
+fiber_services: hosted ^8.0.0
+fiber_app in app/: hosted ^7.2.0
 
 $ fiber upgrade                   # the newest release
-$ fiber upgrade --ref fiber_cli-v5.0.1
+$ fiber upgrade --ref fiber_cli-v8.0.0
 ```
 
 `fiber --version` prints the version alone. A new project takes `fiber_app` and `fiber_services` from pub.dev, at the versions of `FiberPackage.version` in the `fiber` that creates it. To move a project to newer versions, raise the constraints of the pubspecs or run `flutter pub upgrade` in each package, then `fiber build --all`. A package taken from its repository by git, such as while working on it, is a warning of `fiber doctor` and `fiber version`. Until you do, the commands keep running the version the project pins.
@@ -340,7 +426,15 @@ A source changed after the generated file was written, or the clone gave every f
 
 ### declares fiber_log, a package inside Fiber that only fiber_app and fiber_services declare
 
-Remove the dependency and import `package:fiber_app/fiber_app.dart` in the app, or `package:fiber_services/fiber_services.dart` in the services: they export everything the inner packages offer.
+Remove the dependency and import the entry library of the family of the app, such as `package:fiber_app/mobile.dart`, or `package:fiber_services/fiber_services.dart` in the services: they export everything the inner packages offer.
+
+### still holds the theme of Fiber 7 in lib/src/common/theme or lib/gen/widgets/styles: run fiber migrate.
+
+The project was made by an earlier `fiber`. Run `fiber migrate --dry-run` to see what changes, then [fiber migrate](#fiber-migrate).
+
+### the design follows the widget catalogue 2026.12.1, fiber ships 2026.12.2: run fiber widgets, which brings it into the design.
+
+A newer `fiber` ships a newer catalogue. Run [fiber widgets](#fiber-widgets), then open `fiber forge` to accept or refuse the updates it lists.
 
 ### This fiber runs from its sources, so it cannot upgrade itself
 
