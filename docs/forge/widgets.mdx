@@ -9,7 +9,7 @@ The widgets module of fiber forge holds every widget the app draws with, such as
 
 A widget of a design system is more than a color: its corners, its border, its padding, its text, how it answers a press, how it moves. Written by hand, each app ends up with its own copy of each value, drifting from the theme. In fiber forge, a widget is a set of facets, each reading the values of the theme by name, such as `Theme.spacing.small` or `Theme.colors.action.primary`, so a change of the theme moves every widget that reads it, and a change of a widget never needs a line of code.
 
-Each family of devices starts from a look made for it: the Fiber CLI ships a widget catalogue per family, built from `catalogues/mobile/`, `catalogues/desktop/` and `catalogues/web/` in its repository. Each one has a `theme.json` and one file per widget under `widgets/`, so adding a widget to the catalogue means adding a file. A new app takes every widget of its family from it. From then on, the design of the project, `<name>.forge`, is the only source of the widgets: the catalogue only seeds it, and later proposes what changed.
+Each family of devices starts from a look made for it: the Fiber CLI ships a widget catalogue per family, built from `catalogues/mobile/`, `catalogues/desktop/` and `catalogues/web/` in its repository. Each one has a `family.json`, its theme in files under `theme/` and one file per widget under `widgets/`, so adding a token or a widget to the catalogue means adding or editing a file. A new app takes every widget of its family from it. From then on, the design of the project, `<name>.forge`, is the only source of the widgets: the catalogue only seeds it, and later proposes what changed.
 
 ## How
 
