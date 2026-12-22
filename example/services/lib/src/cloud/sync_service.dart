@@ -32,11 +32,10 @@ import 'package:fiber_services/fiber_services.dart';
 import '../../gen/events/events.g.dart';
 import '../../models/cloud/sync_result.dart';
 import '../../models/cloud/sync_skip_reason.dart';
-import '../../models/cloud/tasks_sync_skipped.dart';
-import '../../models/cloud/tasks_synced.dart';
 import '../clock/clock_service.dart';
 import '../tasks/task_service.dart';
 
+part '../../gen/analytika/cloud/sync_service.g.dart';
 part '../../gen/log/cloud/sync_service.g.dart';
 
 final PreferenceBoolean _isMeteredSyncAllowed = PreferenceBoolean(key: 'sync_on_metered_network');
@@ -52,6 +51,15 @@ abstract final class SyncLogs {
 
   @InfoLog('Tasks synced.')
   void synced({required int tasks});
+}
+
+@Analytics(tag: 'sync')
+abstract final class SyncAnalytics {
+  @Track()
+  void skipped({required SyncSkipReason reason});
+
+  @Track()
+  void done({required int sentTasks});
 }
 
 /// Sends the tasks changed since the last sync, when the network allows it.
@@ -119,7 +127,7 @@ extension on SyncServiceImpl {
   bool readIsSyncing() => _isSyncing.value;
 
   SyncSkipped skip(SyncSkipReason reason) {
-    analytika.track(TasksSyncSkipped(reason));
+    analytika.sync.skipped(reason: reason);
     return SyncSkipped(reason);
   }
 
@@ -138,7 +146,7 @@ extension on SyncServiceImpl {
     await _lastSyncedAt.set(completedAt);
     _pendingChanges.value = 0;
     log.sync.synced(tasks: changed.length);
-    analytika.track(TasksSynced(changed.length));
+    analytika.sync.done(sentTasks: changed.length);
     return SyncDone(sentTasks: changed.length, completedAt: completedAt);
   }
 

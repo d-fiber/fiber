@@ -29,9 +29,8 @@
 
 import 'package:fiber_services/testing.dart';
 import 'package:services/gen/fakes.g.dart';
-import 'package:services/models/cloud/tasks_sync_skipped.dart';
-import 'package:services/models/cloud/tasks_synced.dart';
 import 'package:services/services.dart';
+import 'package:services/src/cloud/sync_service.dart';
 import 'package:services/src/tasks/task_service.dart';
 
 import '../support/services_bed.dart';
@@ -74,7 +73,7 @@ void main() {
     await Services.cloud.sync.sync();
 
     final event = Analytika.events.ofSession(Analytika.sessions.currentId!).value.last;
-    expect(event.name, TasksSyncSkipped.eventName);
+    expect(event.name, const AnalytikaEventName('sync_skipped'));
     expect(event.fields, {'reason': 'offline'});
   });
 
@@ -101,7 +100,7 @@ void main() {
     expect(done.sentTasks, 2);
     expect(Services.cloud.sync.lastSyncedAt.value, done.completedAt);
     expect(Services.cloud.sync.isSyncing.value, isFalse);
-    expect(Analytika.events.namesOfCurrentSession.last, TasksSynced.eventName);
+    expect(Services.analytika.sync.done.sent, [const SyncDoneSent(sentTasks: 2)]);
     expect(Logan.logs.messagesOfCurrentRun, contains('Tasks synced.'));
   });
 
