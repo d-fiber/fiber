@@ -77,8 +77,10 @@ final class ServicesSourcesCheck extends SourcesLayoutCheck {
   @override
   List<String> get families => const <String>[
     'device',
+    'diagnostics',
     'events',
     'jobs',
+    'permissions',
     'preferences',
     'service',
     'testing',
