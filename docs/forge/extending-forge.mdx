@@ -3,7 +3,7 @@ title: "Extending forge"
 description: "How fiber forge is a chain of three projects, sdk, services and site, each cut into modules, and the steps a new kind of content, such as screens or flags, follows to join it: one folder per layer and one line in each list."
 ---
 
-fiber forge edits the theme, the [strings](/forge/strings) and the [settings](/forge/settings) of each app today, and keeps where the boards of its canvas stand, and will edit more tomorrow: screens, the flags of an app, assets. Each kind of content is a module. Every package of forge goes through a list of modules and knows nothing of one of them, so a new module is a new folder in each package and one line in each list, with no `switch` to complete anywhere else.
+fiber forge edits the theme, the [widgets](/forge/widgets), the [strings](/forge/strings) and the [settings](/forge/settings) of each app today, and keeps where the boards of its canvas stand, and will edit more tomorrow: screens, the flags of an app, assets. Each kind of content is a module. Every package of forge goes through a list of modules and knows nothing of one of them, so a new module is a new folder in each package and one line in each list, with no `switch` to complete anywhere else.
 
 ## Why
 
@@ -51,7 +51,7 @@ sdk/                                     the package fiber_forge_sdk, pure Dart,
   lib/src/model/
     core/  comments/  project/  wire/    what every module shares, the comments, the design of the project
     modules/forge_modules.dart           the one list of ForgeModule<C>
-    modules/theme/  strings/  settings/  canvas/  <your module>/
+    modules/theme/  widgets/  strings/  settings/  canvas/  <your module>/
   lib/src/client/
     api/  events/  document/  comments/  optimistic/
     modules/settings/                    the routes of its own a module calls, such as its pictures
@@ -95,7 +95,7 @@ web/                             the package fiber_forge, on fiber_web_app
     core/                        ForgeSite and the contracts of the modules, which name no module
     modules/
       site_modules.dart          the one list that names the modules, and site_pages.dart for the pages
-      theme/  strings/  settings/  <your module>/
+      theme/  widget_set/  strings/  settings/  <your module>/
     canvas/  comments/  tokens/  shared/  shell/  widgets/   what cuts across the modules
 ```
 
@@ -148,7 +148,7 @@ They are extension types or enums: they cost nothing at run time and change noth
 
 - A place in the JSON of a design, `{"modules": {"<id>": {...}}}`, and its standard content in a design that lacks it.
 - The edits of the site: `ValueWrite`, `EntryRemoval` and `EntryMove` work on the JSON of any content, at a path of keys and names, and give their inverse for undo.
-- The routes `GET`, `PUT /modules/<id>` and `POST /modules/<id>/edits`, with the answer 422 when a change adds a problem, and nothing written.
+- The routes `GET` and `PUT /modules/<id>`, and the edits of any module through `POST /design/edits`, with the answer 422 when a change adds a problem, and nothing written.
 - The events `module` on the socket when its content or its problems change, and `generation` as the apps are written.
 - A section of its own, `<id>`, in the design file `<name>.forge`, made with its standard content when an older project is opened.
 - Its files written into each app it touches, after the debounce, never two writes of an app at once.
@@ -238,6 +238,7 @@ Then one line in `sdk/lib/src/model/modules/forge_modules.dart`:
 ```dart
 const List<ForgeModule<Object>> forgeModules = <ForgeModule<Object>>[
   themeModule,
+  widgetsModule,
   stringsModule,
   settingsModule,
   canvasModule,

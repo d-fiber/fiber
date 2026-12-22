@@ -1,0 +1,129 @@
+---
+title: "Widgets"
+description: "The widgets of fiber forge: every generated widget of each app, seeded from the widget catalogue of its family, edited variant by variant and platform by platform, and brought to a newer catalogue without a value changed behind your back."
+---
+
+The widgets module of fiber forge holds every widget the app draws with, such as `Button`, `Switch`, `Text`, `Gap` or `Spinner`, with every variant and every value, for each app of the project. You change their look in the site, variant by variant and platform by platform, and fiber forge writes them into `lib/gen/widgets/` of the app, one file per widget, at each change.
+
+## Why
+
+A widget of a design system is more than a color: its corners, its border, its padding, its text, how it answers a press, how it moves. Written by hand, each app ends up with its own copy of each value, drifting from the theme. In fiber forge, a widget is a set of facets, each reading the values of the theme by name, such as `Theme.spacing.small` or `Theme.colors.action.primary`, so a change of the theme moves every widget that reads it, and a change of a widget never needs a line of code.
+
+Each family of devices starts from a look made for it: the Fiber CLI ships a widget catalogue per family, `mobile.json`, `desktop.json` and `web.json`, and a new app takes every widget of its family from it. From then on, the design of the project, `<name>.forge`, is the only source of the widgets: the catalogue only seeds it, and later proposes what changed.
+
+## How
+
+### Where the widgets come from
+
+`fiber create` seeds the design of each app from the catalogue of its family: the whole theme of the family and every widget, every variant and every value, with the facets the catalogue lets you edit. It then writes the theme into `lib/gen/theme/` and the widgets into `lib/gen/widgets/`:
+
+```text
+app/lib/gen/
+  theme/                 theme.g.dart, colors.g.dart, spacing.g.dart, springs.g.dart …
+  widgets/
+    button/button.g.dart          Button.primary, Button.secondary, Button.text
+    button/icon_button.g.dart
+    control/switch.g.dart         Switch.standard
+    layout/gap.g.dart             Gap.small, Gap.medium … one per space of the theme
+    text/text.g.dart              Text.body1, Text.title1 … one per text style of the theme
+    loader/spinner.g.dart
+    widgets.g.dart                exports them all
+```
+
+Each file holds the widget, with a constructor per variant, and its look in a private class of its own file, which reads every value through `Theme`. A screen builds the variant by name, and may lay a facet of its own over it:
+
+```dart
+Button.primary(S.cart.pay, onTap: provider.pay);
+Button.secondary(S.cart.later, onTap: provider.later, spacing: SpacingFacet(gap: Theme.spacing.tiny));
+```
+
+A widget whose constructors are tokens of the theme, such as `Text` with one per text style or `Gap` with one per space, follows the theme: add a space in the theme, and `Gap` gets its constructor at the next write. [widgets](/app/widgets#facets) tells how a screen uses them.
+
+### The tab Widgets
+
+The tab Widgets of the rail, after the theme, shows the widgets of the app open. The canvas has a board per widget, titled with its name and the platform shown, such as `Button · ios`, with a card per variant that draws the variant as that platform merges its values. Click a card, or type its name in the palette (`⌘ K`), such as `Button.primary`, to select it.
+
+The inspector of a variant shows, from the top:
+
+- **Variant**: the variant it extends, when it starts from another one, and the toggle of the platforms of the family, iOS and Android for a mobile app, macOS, Windows and Linux for a desktop app; a web app has one platform and no toggle.
+- **Variants**: every variant of the widget, to select, add, rename, hide or show.
+- **Notices**: a value that reads a value the theme no longer has, when there is one.
+- The facets: those the catalogue of the family lets you edit for this widget, in its order, under the heading of their group, such as `Size`, `Spacing`, `Shape`, `Outline`, `Fill`, `Content`, `Text`, `Effects`, `Feedback`, `Motion`, `Loading` and `Accessibility` for a button, and `Pointer` on a computer or in a browser. Nothing else can be edited, and every facet listed can.
+
+When the catalogue lets no facet of a widget be edited, the inspector says so.
+
+### Editing a facet
+
+Each facet gets the editors of its fields, chosen from their types in the description of `fiber_app`:
+
+| Field | Editor |
+|---|---|
+| A color, a space, a size, a radius, a width of border, a text style, a shadow, a duration or an easing | A list of the values of the theme of its kind, such as `spacing.small`, or `Number` for a number of its own |
+| A number | A field whose prefix drags the number |
+| A name of an enum | A list of its names |
+| A value that changes with the state, such as the fill of a pressed button | The states, `normal`, `pressed`, `hovered`, `disabled` and the others, each a field of its own |
+| A value of several kinds, such as a fill or a shape | A list of its kinds, then the fields of the one picked |
+| An object | Its fields; `Add a field` sets one more, and the minus of a field removes its value |
+
+A motion moves only along the theme: its time is a duration of the theme, its curve an easing of the theme, or it follows a spring of the theme, such as `fastSpatial`. No widget writes a duration or a curve of its own, so a change of [the springs](#the-springs) or of the durations moves every widget that reads them.
+
+The platform the toggle shows is the one you edit: a value changed with iOS picked is written for iOS, and Android keeps its own. The card on the canvas, and the inspector, always show the values of the platform picked, merged as the app merges them: the values of the variant it extends first, then those for every platform of the family, then those of the platform. The selection keeps the platform, so the palette or an undo brings you back to `Button.primary@ios`.
+
+A change shows at once, is checked, then written into the design and into `lib/gen/widgets/` of the app, like any change of the [site](/forge/forge-site#a-change-shows-at-once). `⌘ Z` takes it back.
+
+### Variants
+
+The `+` of Variants adds a variant: type its name, in lower camel case, such as `danger`, checked as you type it. It starts from the variant selected, with no value of its own, so it looks the same until you change it, and the widget gets its constructor, such as `Button.danger(...)`. The pencil renames a variant, with the constructor of the widget, and the variants that start from it follow the new name. The eye hides a variant: the design keeps it with its values, and the widget has no constructor for it until you show it again. A widget keeps at least one variant shown.
+
+A screen that calls a constructor you renamed or hid no longer compiles: the compiler points at each call, as it does for a value of the theme renamed.
+
+### Platform styles
+
+A variant may look different on each platform of its family, such as a switch drawn as iOS draws it on an iPhone and as Material draws it on Android. The widget written for the app holds both, and picks the one of the system it runs on at run time, through `MobileStyle` for a mobile app and `DesktopStyle` for a desktop app, so one build serves every platform of the family. A variant the same on every platform is written once. See [platform styles](/app/widgets#platform-styles).
+
+### The springs
+
+The springs are a part of the theme, in the tab Theme, section Springs: each spring is the time it takes to settle, in milliseconds, and its bounce, from -1 to 1, 0 settling with no overshoot, a positive bounce overshooting. The six springs a widget names, `fastSpatial`, `defaultSpatial`, `slowSpatial`, `fastEffects`, `defaultEffects` and `slowEffects`, are always there; add your own beside them. Each spring moves a dot on the canvas, again when it changes or with its play button. fiber forge writes them into `lib/gen/theme/springs.g.dart`, which `Theme` holds as `Theme.springs`. See [springs](/app/theme#springs).
+
+### Proposals
+
+A newer release of `fiber` may ship a newer catalogue. `fiber build` brings it into the design (see [fiber build](/tooling/cli#fiber-build)):
+
+- a widget, a variant or a facet the design does not have yet is added on its own;
+- a value the design holds is never changed on its own, whether you changed it or not: each value the newer catalogue gives otherwise waits as a proposal;
+- `fiber build` says how many proposals wait, and `fiber doctor` warns while some do.
+
+The section Proposals of the tab Widgets lists them, the theme first, under `Of the theme`, then widget by widget, each with its place, such as `primary · ios · spacing`, its value now and the value proposed, such as `spacing.medium → spacing.large`. `Accept` writes the value proposed, `Refuse` keeps yours, and `Accept all` accepts every proposal of a widget, or of the theme, as one change. A refused value is not proposed again, until a later catalogue changes it again. With nothing to answer, the section says the design follows the catalogue it was last brought to.
+
+The header of each file of `lib/gen/theme/` and `lib/gen/widgets/` names the version of the catalogue the design follows, such as `widget catalogue 2026.12.1`.
+
+### The theme and the widgets together
+
+The widgets read the theme by name, so the two stay in step:
+
+- renaming or moving a value of the theme in fiber forge, such as `spacing.medium`, renames it in every widget that reads it;
+- removing a value a widget reads leaves a notice on the variant, `Reads a token the theme no longer has`, and fiber forge writes no widget of that app until the variant reads another value; the theme is written meanwhile.
+
+`fiber widgets`, the same as `fiber build --widgets`, writes the theme and the widgets of every app again from the design, without opening fiber forge (see [fiber widgets](/tooling/cli#fiber-widgets)).
+
+## Example
+
+A mobile app wants a red button for the actions that delete. In the tab Widgets, select `Button.primary`, press the `+` of Variants and type `danger`. The new variant starts from `primary`. With iOS picked, open `Fill`, and set the color of the `normal` state of `background` to `colors.feedback.error`; pick Android and set the same. fiber forge writes `lib/gen/widgets/button/button.g.dart` again, and a screen reads it:
+
+```dart
+Button.danger(S.account.delete, onTap: provider.delete);
+```
+
+## FAQ
+
+### A widget of my app is missing from the tab Widgets
+
+The design was imported from a project that had no design file, and its widgets were not seeded yet: run `fiber build`, which brings the catalogue of each family into the design, then open fiber forge again.
+
+### The widgets of my app are not written any more
+
+A variant reads a value the theme no longer has: the variant shows a warning in Variants and a notice in the inspector. Pick another value for it, or add the value back to the theme, and fiber forge writes the widgets again.
+
+### I changed a file of lib/gen/widgets by hand, and my change is gone
+
+fiber forge writes `lib/gen/widgets/` and `lib/gen/theme/` from the design at each change, and `fiber widgets` and `fiber build` do too: a change made there by hand is overwritten. Make it in fiber forge.

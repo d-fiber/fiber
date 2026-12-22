@@ -1,37 +1,47 @@
 ---
 title: "Design model"
-description: "The model of fiber_forge_sdk, the design of a Fiber project as fiber forge edits it, cut into modules, and the generators that write the files of its apps."
+description: "The model of fiber_forge_sdk, the design of a Fiber project as fiber forge edits it, cut into modules, the widget catalogue it is seeded from, and the generators that write the files of its apps."
 ---
 
-The model of `fiber_forge_sdk`, `package:fiber_forge_sdk/model.dart`, holds the design of a Fiber project, the colors, fonts, spaces, radii, shadows, durations and every other value of the theme of each app, as data you can edit, check and save. It also writes the theme files of an app, `lib/src/common/theme/*.dart`, from that data.
+The model of `fiber_forge_sdk`, `package:fiber_forge_sdk/model.dart`, holds the design of a Fiber project, the colors, fonts, spaces, radii, shadows, durations, springs and every other value of the theme of each app, and the look of each of its widgets, as data you can edit, check and save. It also writes the theme of an app, `lib/gen/theme/*.g.dart`, and its widgets, `lib/gen/widgets/`, from that data.
 
 ## Why
 
-The theme of a Fiber app is code: one class per part, `Colors`, `Fonts`, `Spacing` and the others, each value a getter named by you. Code is the right place for the app to read it, but the wrong place to design it: a designer wants to see the colors side by side, pick a font from a list, and know at once when a name breaks a rule of the theme.
+The theme of a Fiber app is code: one class per part, `Colors`, `Fonts`, `Spacing` and the others, each value a getter named by you, and so are its widgets, one class each, such as `Button`, with a constructor per variant. Code is the right place for the app to read it, but the wrong place to design it: a designer wants to see the colors side by side, pick a font from a list, and know at once when a name breaks a rule of the theme.
 
-The model is the same theme as data. A tool edits the data, checks it with the rules the lints of the app apply, and writes the code. The files it writes are formatted, carry no comment, and pass `dart analyze` with the lints of the app, so you never edit them by hand.
+The model is the same theme as data. A tool edits the data, checks it with the rules the lints of the app apply, and writes the code. The files it writes are formatted, carry only the notice of a generated file, and pass `dart analyze` with the lints of the app, so you never edit them by hand.
 
 It is pure Dart, with no file, no process and no Flutter, so the same package runs in the browser that shows the design and on the server that writes the files.
 
 ## How
 
-A `ProjectDesign` holds the name of the project, the families of devices it makes an app for (mobile, desktop and web), and the content of each module of fiber forge. A module is one kind of content, with its own checks and its own files; the theme is the first, and the list of modules is `forgeModules`. [Extending forge](/forge/extending-forge) shows how a module is made.
+A `ProjectDesign` holds the name of the project, the families of devices it makes an app for (mobile, desktop and web), and the content of each module of fiber forge. A module is one kind of content, with its own checks and its own files; the theme is the first, the widgets the second, and the list of modules is `forgeModules`. [Extending forge](/forge/extending-forge) shows how a module is made.
 
 The content of the theme module is a `ThemeSet`, one `ThemeDesign` per family. A `ThemeDesign` holds every part of the theme:
 
 | Part | Holds | Written to |
 |---|---|---|
-| `colors` | groups of colors, each a light and a dark value, another color, or another color faded | `colors.dart` |
-| `fonts` | the family of the app and the text styles, one font for every system or one per system | `fonts.dart` |
-| `interaction` | the colors of a pressed, hovered or focused widget, and other numbers | `interaction.dart` |
+| `colors` | groups of colors, each a light and a dark value, another color, or another color faded | `colors.g.dart` |
+| `fonts` | the family of the app and the text styles, one font for every system or one per system | `fonts.g.dart` |
+| `interaction` | the colors of a pressed, hovered or focused widget, and other numbers | `interaction.g.dart` |
 | `spacing`, `radii`, `borders`, `opacities` | named numbers | one file each |
-| `shadows` | named shadows of one layer or more | `shadows.dart` |
-| `sizes` | groups of sizes, such as `icon`, and sizes of no group | `sizes.dart` |
+| `shadows` | named shadows of one layer or more | `shadows.g.dart` |
+| `sizes` | groups of sizes, such as `icon`, and sizes of no group | `sizes.g.dart` |
 | `durations`, `easings` | named durations, and named cubic curves or curves of Flutter | one file each |
-| `layout` | named paddings | `layout.dart` |
-| `transitions` | the change of mode, a circle or a fade, and other named changes | `transitions.dart` |
+| `springs` | the springs a themed motion follows, each the time it takes to settle and its bounce, from -1 to 1 | `springs.g.dart` |
+| `layout` | named paddings | `layout.g.dart` |
+| `transitions` | the change of mode, a circle or a fade, and other named changes | `transitions.g.dart` |
 
-Every value has a name you give it, which becomes the name of its getter: `Theme.spacing.medium` reads the space named `medium`.
+Every value has a name you give it, which becomes the name of its getter: `Theme.spacing.medium` reads the space named `medium`. `theme.g.dart` holds `Theme`, which gathers the parts.
+
+The content of the widgets module is a `WidgetSet`, one `WidgetsDesign` per family: the version of the catalogue it was last brought to, `catalogueVersion`, its `widgets`, and the `proposals` and `refusals` of a newer catalogue. Each `WidgetDesign`, such as `Button`, holds its `variants`, each a `VariantDesign` with its values for every platform of the family and for each platform apart, the variant it `extendsVariant` and whether it `isHidden`, and its `editableFacets`, the facets the catalogue lets you edit, in their order, each with its `group`. A hidden variant stays in the design, and its widget has no constructor for it. The widgets write one file each, `lib/gen/widgets/<kind>/<name>.g.dart`, and `widgets.g.dart`, which exports them. `widgetsEdits` gives the edits the site sends, such as `setValue`, `addVariant`, `renameVariant`, `hideVariant`, `accept`, `refuse` and `acceptAll`:
+
+```dart
+final mobile = design.widgetsOf(DesignFamily.mobile)!;
+final edits = widgetsEdits.addVariant(widgets: mobile, widget: 'Button', name: 'danger', extendsVariant: 'primary');
+final changed = design.edited(edits);
+design.editableFacetsOf('Button', family: DesignFamily.mobile).map((facet) => facet.name); // (sizing, spacing, ...)
+```
 
 The content of the settings module is a `SettingsSet`, one `AppSettings` per family: `MobileSettings`, `DesktopSettings` and `WebSettings`, each with the `name` of the app and its `icon`, an `ImageReference` to a picture of the design file, or null to leave the icons of the app as they are, and the web with the `description` of the page. The settings write no Dart file: fiber forge writes them into the files of the platforms of each app, as [Settings](/forge/settings) shows. `settingsEdits` gives the edits the site sends:
 
@@ -80,6 +90,19 @@ final design = ProjectDesign.standard(
 );
 ```
 
+### Seed it from the widget catalogue
+
+The widgets of an app come from the widget catalogue of its family, the file `mobile.json`, `desktop.json` or `web.json` the Fiber CLI ships and `FamilyCatalogue` of `fiber_app_spec` reads. `seededFrom` takes the theme and the widgets of the app of that family whole from it, as `fiber create` does; `reconciledWith` brings an app to a newer file, as `fiber build` does: what the design lacks is added, a value the design holds is never changed, and each value the file changes becomes a `ValueProposal`, kept until it is accepted or refused. A value refused is not proposed again until a later file changes it again. Both give a `FamilyCatalogueOutcome`:
+
+```dart
+final mobile = FamilyCatalogue.parse(File('mobile.json').readAsStringSync());
+final seeded = design.seededFrom(mobile).design;
+
+final newer = FamilyCatalogue.parse(File('mobile_2027.json').readAsStringSync());
+final outcome = seeded.reconciledWith(newer, previous: mobile);
+print('${outcome.added.length} added, ${outcome.proposals.length} to review');
+```
+
 ### Change a value
 
 Every class is immutable, compares by value and has a `copyWith`. `themeOf` and `withTheme` read and change the theme of a family without naming the module:
@@ -114,7 +137,10 @@ For the theme, it reports:
 * a negative size, an opacity outside 0 to 1, a number that is not finite, a font size of 0, a font weight other than 100 to 900, a font family Fiber does not know;
 * a step of a scale, such as `small` then `tiny`, smaller than the one before it;
 * a color that reads an unknown color or opacity, or reads itself through others;
-* a font per system of another family, such as an Android font in a web app.
+* a font per system of another family, such as an Android font in a web app;
+* the bounce of a spring outside -1 to 1.
+
+For the widgets, it reports a name of a variant that is not in lower camel case, such as `primary` or `largeIcon`, or that two variants share, a variant that starts from one the widget lacks or comes back to itself, a widget with no variant shown, a value that does not fit the description of `fiber_app`, and a value set on a facet the catalogue does not list. A widget that reads a value the theme no longer has, such as `spacing.medium` once renamed, is a notice rather than a problem, so that a value can be renamed and the widgets fixed next: the widgets of its app are not written until it reads another one.
 
 ### Write the files
 
@@ -122,10 +148,10 @@ For the theme, it reports:
 
 ```dart
 final files = designFilesOf(changed, family: DesignFamily.mobile);
-// lib/src/common/theme/spacing.dart: ... double get gutter => 20; ...
+// lib/gen/theme/spacing.g.dart: ... double get gutter => 20; ...
 ```
 
-The files of the theme come from `ThemeGenerator`, which writes the theme of one family alone. `modules` keeps the files of some modules only, as fiber forge writes the modules a change touched: `designFilesOf(design, family: DesignFamily.mobile, modules: <String>['strings'])` gives the `strings.csv` alone.
+The files of the theme come from `ThemeGenerator`, which writes the theme of one family alone, and those of the widgets from `WidgetsGenerator`, which writes each widget with a constructor per variant, per token or per icon, and the facets of its variants in a private class of its file that reads every value of the theme through `Theme`, such as `Theme.spacing.small`; a variant that differs between the systems of the family picks the values of the system the app runs on through `MobileStyle` or `DesktopStyle`, at run time (see [widgets](/app/widgets#platform-styles)). `modules` keeps the files of some modules only, as fiber forge writes the modules a change touched: `designFilesOf(design, family: DesignFamily.mobile, modules: <String>['strings'])` gives the `strings.csv` alone.
 
 Each file starts with a notice that it is generated, which the lints of the app accept in place of the license header. A design with a problem throws an `InvalidDesignException` that holds the problems.
 
@@ -192,7 +218,7 @@ final theme = web.copyWith(
   ],
 );
 final design = themedProject(name: 'shop', themes: <ThemeDesign>[theme]);
-final colors = designFilesOf(design, family: DesignFamily.web)['lib/src/common/theme/colors.dart'];
+final colors = designFilesOf(design, family: DesignFamily.web)['lib/gen/theme/colors.g.dart'];
 // final class SelectionColors {
 //   const SelectionColors();
 //   Color get row => const ActionColors().primary.withValues(alpha: const Opacities().highlight);
