@@ -214,7 +214,7 @@ The constructor takes nothing else: a parameter that is not a service, or one th
 | Getter | What it is |
 |---|---|
 | `log` | Writes the typed messages of the `@Log` group of the file to the logs of the app, `log.cart.synced(items: 3)`, never a free text, which `dart run fiber_services:build` writes in `lib/gen/log/`, in the tree of `lib/src/` (`lib/src/cart/cart_service.dart`, which declares the group above its contract, gets `lib/gen/log/cart/cart_service.g.dart`; see [log messages](https://pub.dev/packages/fiber_log)). |
-| `analytika` | Records to the analytics: `analytika.track(const CartPaid(items: 3, method: PaymentMethod.card))`. Nothing is recorded until `Analytika.initialize()` runs, in an `@Initialize()` function of `lib/init.dart`. |
+| `analytika` | Sends the events of the `@Analytics` group of the file and reads their counts: `analytika.cart.paid(items: 3, method: PaymentMethod.card)`, `analytika.cart.paid.count`. Nothing is recorded until `Analytika.initialize()` runs, in an `@Initialize()` function of `lib/init.dart`. |
 | `events` | Sends the `@Event` classes of the file and listens to those of any service: `events.payments.paymentSucceeded.send(...)`. See [Events](/services/events). |
 | `daemon` | The device: network, battery, memory, window and the other parts of `Daemon`. |
 
@@ -1651,7 +1651,7 @@ Future<JobOutcome> run(JobContext context) async {
   final quality = network?.isMetered == true ? Quality.low : Quality.high;
   final report = await context.service<PhotoService>().send(photoId, quality: quality);
   log.photo.uploaded(id: photoId, bytes: report.bytes);
-  analytika.track(PhotoUploaded(bytes: report.bytes));
+  analytika.photo.uploaded(bytes: report.bytes);
   return const JobOutcome.done();
 }
 ```
