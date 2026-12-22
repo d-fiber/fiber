@@ -189,14 +189,14 @@ the file.
 
 ### Following the language of the app
 
-In a Fiber app, give `S.delegate` to `AppRoot`, which is all `main.dart`
-needs:
+In a Fiber app, give `S.delegate` to the root of its family, `App`, `Desktop`
+or `Web`, which is all `main.dart` needs:
 
 ```dart
-AppRoot(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
+App(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
 ```
 
-`AppRoot` shows the first language of the device that the CSV has, else
+The root shows the first language of the device that the CSV has, else
 its first column, and changes language when the device does: it listens to
 the system, and checks again each time the app comes back to the screen.
 It then builds every widget again, each keeping its state, so a getter read
@@ -205,7 +205,7 @@ in a `build`, such as `S.common.next`, answers in the new language with no
 When the package of the CSV depends on `fiber_app`, the generated
 `StringsDelegate` is the `BaseStringsDelegate` that `strings` takes.
 
-In an app without `AppRoot`, let Flutter resolve the language and rebuild
+In an app without a Fiber root, let Flutter resolve the language and rebuild
 the widgets when it changes by adding `S.delegate` to your root widget:
 
 ```dart
@@ -220,7 +220,7 @@ MaterialApp(
 ```
 
 `GlobalMaterialLocalizations` comes from `package:material_ui/material_ui.dart`,
-which `package:fiber_app/fiber_app.dart` exports, and translates the Material
+which the library of each family, such as `package:fiber_app/mobile.dart`, exports, and translates the Material
 widgets (the back button, the text fields), with those of `cupertino_ui`.
 `S` itself does not need it.
 
@@ -243,7 +243,7 @@ The generated enum `Language` has one value per column, each with its
 BCP 47 `tag` and its `locale`. `S.languages` lists them, first column first.
 
 The strings always follow the language of the app: there is no second
-setting to keep in sync with it. `AppRoot` follows the language of the
+setting to keep in sync with it. The root of a Fiber app follows the language of the
 device. In an app built on `MaterialApp`, let the user pick one by giving
 its locale to `MaterialApp.locale`, and `null` to follow the phone again. Flutter
 resolves it, `S.delegate` hands it to `S`, and the widgets rebuild:
@@ -520,7 +520,8 @@ This works because `Language` implements `TaggedLanguage`, an interface of
 `format` with one getter, `tag`. The command adds `implements TaggedLanguage`
 only when the app can see `format`: it reads the `dependencies` of the
 `pubspec.yaml` above the generated file, and imports `TaggedLanguage` from
-`package:fiber_app/fiber_app.dart` when `fiber_app` is there. A package
+`package:fiber_app/strings.dart`, the same for every family of devices, when
+`fiber_app` is there. A package
 without it gets a `Language` that implements nothing, and its file compiles
 as before.
 

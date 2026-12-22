@@ -14,8 +14,8 @@ List<Task> get byDue => tasks.sortedBy((task) => task.due);
 bool get isDueToday => task.due.isToday;
 ```
 
-They come with `package:fiber_app/fiber_app.dart`, so an app needs no other
-import. Each one gives a new value: a list, a text or a date is never changed
+They come with the library of the family of the app, `package:fiber_app/mobile.dart`,
+`desktop.dart` or `web.dart`, so an app needs no other import. Each one gives a new value: a list, a text or a date is never changed
 in place, which keeps them safe in the state of a provider.
 
 The [lints](/app/lints#helpers-for-nullable-values) report the forms written

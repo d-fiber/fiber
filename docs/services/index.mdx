@@ -60,16 +60,16 @@ The overrides read as the steps of the service, each a method of the unnamed ext
 
 ```dart
 // app/lib/main.dart
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:services/services.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();
-  await runApp(AppRoot(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
+  await runApp(App(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
 }
 ```
 
-`AppRoot` is the root of your app, described in [fiber_app](/app), with its `router()`, its strings `S` and its `Theme`. See the [example services package](https://github.com/d-fiber/fiber/tree/main/example/services/lib) and the [example app](https://github.com/d-fiber/fiber/blob/main/example/app/lib/main.dart) for a complete project, and the [plugin example](https://github.com/d-fiber/fiber_services/blob/main/example/lib/main.dart) for the device, the jobs and the preferences on their own. The plugin example shows what each part does, not how to write a service: [The shape of a service](/services/shape) does.
+`App` is the root of a mobile app, `Desktop` and `Web` those of a computer and a browser, described in [fiber_app](/app), with its `router()`, its strings `S` and its `Theme`. See the [example services package](https://github.com/d-fiber/fiber/tree/main/example/services/lib) and the [example app](https://github.com/d-fiber/fiber/blob/main/example/app/lib/main.dart) for a complete project, and the [plugin example](https://github.com/d-fiber/fiber_services/blob/main/example/lib/main.dart) for the device, the jobs and the preferences on their own. The plugin example shows what each part does, not how to write a service: [The shape of a service](/services/shape) does.
 
 ## Setup
 
@@ -87,7 +87,7 @@ environment:
   sdk: ">=3.13.0 <4.0.0"
 
 dependencies:
-  fiber_services: ^5.0.0
+  fiber_services: ^8.0.0
 
 hooks:
   user_defines:
@@ -99,7 +99,7 @@ hooks:
 
 ```yaml
 dependencies:
-  fiber_app: ^5.1.2
+  fiber_app: ^7.2.0
   flutter:
     sdk: flutter
   services:
@@ -336,7 +336,7 @@ final bed = await tester.runAsync(
     reset: () async => tester.runAsync(FiberServices.reset),
   ),
 );
-await tester.pumpAppRoot(buildApp());
+await tester.pumpApp(buildApp());
 ```
 
 To replace a service with a fake, register under its contract the fake the build writes in `lib/gen/fakes.g.dart`, given only the members the test uses:
@@ -365,7 +365,7 @@ A member the test did not give throws a `FakeMemberMissingError` that names it.
 | [observable](https://pub.dev/packages/fiber_observable) | `Observable`, `ObservableBoolean`, `ObservableInt`, `ObservableObject` and their `OrNull` variants, `ObservableDerived`, `ObservableList`, `ObservableMap`, `ObservableSet` |
 | [parity](https://pub.dev/packages/fiber_parity) | `Parity`, `ParityProps`, `ParityIgnore`, `DeepEquality` |
 
-A file can import it together with `package:fiber_app/fiber_app.dart`: the types both export, such as `Observable`, are the same. The `Row` type of `sqlite3` is left out, since it would clash with the `Row` widget; read the rows of a `ResultSet` as `for (final row in result)`. Money and measures are app packages: a service keeps an amount in plain values, such as minor units and a currency code.
+A file can import it together with the library of the family of the app, such as `package:fiber_app/mobile.dart`: the types both export, such as `Observable`, are the same. The `Row` type of `sqlite3` is left out, since it would clash with the `Row` widget; read the rows of a `ResultSet` as `for (final row in result)`. Money and measures are app packages: a service keeps an amount in plain values, such as minor units and a currency code.
 
 ## FAQ
 

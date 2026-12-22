@@ -26,7 +26,7 @@ The reference language is the first column of the CSV: the app shows its text, o
 
 ### In the site
 
-The tab Strings of [the site](/forge/forge-site#the-strings), after the theme, edits the strings of each app: the groups in the panel beside the rail, with a search and a `+`, the strings of the group open in a table with a column per language, typed in place as in a spreadsheet, and the languages in `Languages`, with how many strings each translates. Each name and each language is checked as it is typed, by the rules below, so a change the command would refuse is fixed before it is sent; a cell not translated is tinted, and each change is undone by `⌘ Z`.
+The tab Strings of [the site](/forge/forge-site#the-strings), after the widgets, edits the strings of each app: the groups in the panel beside the rail, with a search and a `+`, the strings of the group open in a table with a column per language, typed in place as in a spreadsheet, and the languages in `Languages`, with how many strings each translates. Each name and each language is checked as it is typed, by the rules below, so a change the command would refuse is fixed before it is sent; a cell not translated is tinted, and each change is undone by `⌘ Z`.
 
 | Key | Does |
 |---|---|
@@ -41,7 +41,7 @@ The tab Strings of [the site](/forge/forge-site#the-strings), after the theme, e
 
 fiber forge owns `lib/src/common/strings/strings.csv` of each app: it writes the whole file from the design, so a change made in it by hand is overwritten at the next change of the strings. Once it wrote the file, it runs `dart run fiber_app:strings lib/src/common/strings/strings.csv` in the app, which writes the getters again.
 
-The files are only written for what changed. An edit of the strings of the mobile app writes the `strings.csv` of the mobile app alone and generates its getters; an edit of the theme or of the settings writes no `strings.csv` and generates no getter, and an edit of the strings never writes the theme nor builds the widgets of the theme. The button of the site that writes every app writes everything.
+The files are only written for what changed. An edit of the strings of the mobile app writes the `strings.csv` of the mobile app alone and generates its getters; an edit of the theme or of the settings writes no `strings.csv` and generates no getter, and an edit of the strings never writes the theme nor the widgets. The button of the site that writes every app writes everything.
 
 A `strings.csv` written by fiber forge holds a header, `group;id;` then the languages, then one row per string, in the order of the groups and of their strings, with `\n` at the end of each line. A text is written between double quotes when it holds a `;`, a line break or starts with a quote, a quote in it written twice: `"Hello; ""you"""`.
 
