@@ -45,7 +45,7 @@ The [fiber_app overview](/app) shows the whole setup.
 
 The commands only run on your machine or in CI. Your app compiles the
 generated file and the typed assets it imports from
-`package:fiber_app/fiber_app.dart`, never the code of the commands.
+the library of its family, such as `package:fiber_app/mobile.dart`, never the code of the commands.
 
 The commands are also classes of `fiber_app`, in `lib/src/tooling/assets/command`
 (`GenerateAssetsCommand`, `UnusedAssetsCommand`, `CleanAssetsCommand`),
@@ -86,7 +86,7 @@ dart run fiber_app:assets
 It writes `lib/gen/app/assets.g.dart`:
 
 ```dart
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 abstract final class Assets {
   static const _Data data = _Data._();
@@ -137,7 +137,8 @@ generated file with the rest of your code.
 ### The typed assets
 
 The extension of a file decides what its getter gives. The types live in
-`lib/src/media/assets`, and `package:fiber_app/fiber_app.dart` exports them:
+`lib/src/media/assets`, and the library of each family, `package:fiber_app/mobile.dart`,
+`desktop.dart` or `web.dart`, exports them:
 
 | Files | Getter | What it does |
 | --- | --- | --- |
@@ -498,15 +499,17 @@ Every command takes the same options:
 | --- | --- | --- |
 | `--root <folder>` | `assets` | all |
 | `--output <file.dart>` | `lib/gen/app/assets.g.dart` | all |
-| `--import <library>` | `package:fiber_app/fiber_app.dart` | `assets`, `clean` |
+| `--import <library>` | the library of the family of the app | `assets`, `clean` |
 | `--include-test` | off | `unused`, `clean` |
 | `--fail` | off | `unused` |
 | `--dry-run` | off | `clean` |
 | `--yes` | off | `clean` |
 
 `--import` names the library the generated file imports the typed assets
-from. Without it, the generated file imports `package:fiber_app/fiber_app.dart`,
-the one import a Fiber app has. A project that re-exports the typed assets
+from. Without it, the generated file imports the library of the family the
+`pubspec.yaml` of the app names under `fiber: family:`, such as
+`package:fiber_app/mobile.dart`, and `mobile.dart` when it names none: the one
+import a Fiber app has. A project that re-exports the typed assets
 from a library of its own passes that one:
 
 ```sh

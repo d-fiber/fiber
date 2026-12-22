@@ -44,13 +44,13 @@ The navigator is part of [fiber_app](/app), which exports it and declares its bu
 
 ```yaml
 dependencies:
-  fiber_app: ^5.1.2
+  fiber_app: ^7.2.0
 ```
 
 Your views import one library:
 
 ```dart
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 ```
 
 Since fiber_app applies the builders to the packages that depend on it, `dart run fiber_app:build` writes `lib/gen/app/routes.g.dart` with nothing else to set up, and `dart run fiber_app:watch` writes it again on each change:
@@ -469,7 +469,7 @@ The navigator works with [provider](/app/provider), whose views and ViewModels i
 
 ## How the code is organized
 
-An app imports the navigator from `lib/fiber_app.dart`, and the build runs `lib/builder.dart` of `fiber_app`, which reaches neither Flutter nor `dart:ui`, as a test checks. What runs in the app is under `lib/src/navigation/`, and the builder, which runs at build time and never in the app, under `lib/src/tooling/navigator/`:
+An app imports the navigator from the library of its family, `lib/mobile.dart`, `lib/desktop.dart` or `lib/web.dart`, and the build runs `lib/builder.dart` of `fiber_app`, which reaches neither Flutter nor `dart:ui`, as a test checks. What runs in the app is under `lib/src/navigation/`, and the builder, which runs at build time and never in the app, under `lib/src/tooling/navigator/`:
 
 ```
 lib/src/navigation/

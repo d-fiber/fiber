@@ -47,18 +47,19 @@ pub.dev:
 
 ```yaml
 dependencies:
-  fiber_app: ^5.1.2
+  fiber_app: ^7.2.0
 ```
 
 Then import it:
 
 ```dart
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 ```
 
 provider lives in `fiber_app` itself, under `lib/src/state`, and
-`package:fiber_app/fiber_app.dart` exports its public classes, so every
-class below is available from that one import.
+the library of each family, `package:fiber_app/mobile.dart`, `desktop.dart`
+or `web.dart`, exports its public classes, so every class below is available
+from that one import.
 
 provider is not the `provider` package of pub.dev, though it does what the
 other did. An app of Fiber must not depend on pub.dev's `provider`: the two
@@ -599,7 +600,7 @@ has `fiber_app` and no `dev_dependencies` at all (see the
 [fiber_app overview](/app)).
 
 The kit is built on `flutter_test`, so it stays in `test/`:
-`package:fiber_app/fiber_app.dart` does not export it, and the code of an app
+the library of the family does not export it, and the code of an app
 never imports it.
 
 Most checks read the debug tracking of provider. Start each test from zero
@@ -1130,7 +1131,7 @@ meaning:
 
 ## How the code is organized
 
-provider is part of `fiber_app`. `lib/fiber_app.dart` exports its classes
+provider is part of `fiber_app`. `lib/mobile.dart`, `lib/desktop.dart` and `lib/web.dart` export its classes
 and `lib/testing.dart` its test kit. Everything else is under
 `lib/src/state`, one public concept per file, and the test kit under
 `lib/src/testing`:
@@ -1152,7 +1153,7 @@ lib/src/testing/  the test kit, exported by lib/testing.dart
   model_test/    notifierModelTest, its spec, its steps, its runs and their shrinking
   monkey/        monkeyTest, its settings, its actions and its targets
   lifecycle/     what a run listens to, and the leaks it finds
-  tester/        pumpAppRoot
+  tester/        pumpApp
   common/        the failure messages, seeds, weighted choices and frame pumps the checks share
 ```
 

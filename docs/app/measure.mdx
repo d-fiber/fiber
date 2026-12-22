@@ -63,11 +63,11 @@ units of the user, belongs to [format](/app/format).
 
 ```yaml
 dependencies:
-  fiber_app: ^5.1.2
+  fiber_app: ^7.2.0
 ```
 
 ```dart
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 ```
 
 It builds on [kit_common](/app/kit-common), not on money: it rounds and
@@ -376,7 +376,8 @@ million conversions take a few milliseconds.
 
 ## How the code is organized
 
-`package:fiber_app/fiber_app.dart` exports what an app uses. The code is
+The library of each family, `package:fiber_app/mobile.dart`, `desktop.dart`
+or `web.dart`, exports what an app uses. The code is
 under `lib/src/values/measure/`, one public concept per file, in folders named by
 what their files are:
 

@@ -31,7 +31,7 @@ environment:
   sdk: ">=3.13.0 <4.0.0"
 
 dependencies:
-  fiber_services: ^5.0.0
+  fiber_services: ^8.0.0
 
 hooks:
   user_defines:
@@ -104,7 +104,7 @@ import 'package:services/services.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();
-  await runApp(AppRoot(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
+  await runApp(App(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
 }
 ```
 
@@ -1327,7 +1327,7 @@ also generates the code of the jobs and starts the queue in `FiberServices.initi
 
 ```yaml
 dependencies:
-  fiber_services: ^5.0.0
+  fiber_services: ^8.0.0
 ```
 
 ```dart

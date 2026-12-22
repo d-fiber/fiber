@@ -56,11 +56,11 @@ cent disappears.
 
 ```yaml
 dependencies:
-  fiber_app: ^5.1.2
+  fiber_app: ^7.2.0
 ```
 
 ```dart
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 ```
 
 It gives you `Money`, `Currency` and `RoundingMode`. It belongs to the
@@ -368,7 +368,8 @@ makes sure two currencies are never mixed silently.
 
 ## How the code is organized
 
-`package:fiber_app/fiber_app.dart` exports what an app uses, with
+The library of each family, `package:fiber_app/mobile.dart`, `desktop.dart`
+or `web.dart`, exports what an app uses, with
 `RoundingMode` and `TaggedLanguage` from [kit_common](/app/kit-common),
 which holds what money shares with format and measure. The code is under
 `lib/src/values/money/`, one public concept per file, in folders named by what
