@@ -27,9 +27,9 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/desktop.dart';
 
-import '../theme/theme.dart';
+import '../../../gen/theme/theme.g.dart';
 
 final class PageBody extends StatelessWidget {
   final Widget child;

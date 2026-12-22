@@ -28,11 +28,10 @@
 // in legal action.
 
 import 'package:app/gen/app/strings.g.dart';
+import 'package:app/gen/theme/theme.g.dart';
 import 'package:app/gen/widgets/widgets.g.dart' show Bounceable, Pressable, Switch;
-import 'package:app/src/common/theme/theme.dart';
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:fiber_app/testing.dart';
-import 'package:fiber_app/theme/mobile.dart' show FamilyIcons;
 import 'package:material_ui/material_ui.dart' show Brightness, Locale, Title;
 import 'package:services/services.dart';
 import 'package:services/testing.dart'
@@ -247,7 +246,7 @@ void main() {
     Services.register<SyncService>(service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)));
     addTearDown(Services.reset);
 
-    await tester.pumpAppRoot(buildApp());
+    await tester.pumpApp(buildApp());
     await tester.pumpAndSettle();
 
     expect(FiberServices.isInitialized.value, isFalse);

@@ -4,7 +4,7 @@
 // ignore_for_file: type=lint
 
 import 'package:flutter/widgets.dart';
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/web.dart';
 
 import 'package:web_app/src/features/settings/settings_view.dart' as _i0;
 import 'package:web_app/src/features/tasks/add_task/add_task_view.dart' as _i1;

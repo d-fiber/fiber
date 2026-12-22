@@ -27,11 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/web.dart';
 
 import '../../../../gen/app/strings.g.dart';
+import '../../../../gen/theme/theme.g.dart';
 import '../../../../gen/widgets/widgets.g.dart';
-import '../../../common/theme/theme.dart';
 import '../../../common/widgets/page_body.dart';
 import 'add_task_provider.dart';
 

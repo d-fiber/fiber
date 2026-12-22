@@ -27,14 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/web.dart';
 import 'package:services/services.dart';
 
 import 'gen/app/routes.g.dart';
 import 'gen/app/strings.g.dart';
-import 'src/common/theme/theme.dart';
+import 'gen/theme/theme.g.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();
-  await runApp(AppRoot(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
+  await runApp(Web(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
 }

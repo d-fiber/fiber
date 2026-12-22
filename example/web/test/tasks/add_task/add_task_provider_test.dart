@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/fiber_app.dart';
 import 'package:fiber_app/testing.dart';
+import 'package:fiber_app/web.dart';
 import 'package:web_app/gen/app/strings.g.dart';
 import 'package:web_app/src/features/tasks/add_task/add_task_provider.dart';
 

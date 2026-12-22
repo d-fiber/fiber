@@ -29,7 +29,7 @@
 
 import 'package:desktop_app/gen/app/strings.g.dart';
 import 'package:desktop_app/src/features/tasks/add_task/add_task_provider.dart';
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/desktop.dart';
 import 'package:fiber_app/testing.dart';
 
 import '../../support/fake_services.dart';

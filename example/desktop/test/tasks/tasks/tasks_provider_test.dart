@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:desktop_app/src/features/tasks/tasks/tasks_provider.dart';
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/desktop.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:services/services.dart';
 
