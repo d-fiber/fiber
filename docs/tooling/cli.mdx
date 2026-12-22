@@ -164,6 +164,7 @@ Run it first on a project you just cloned or set up by hand. It prints one line 
 | `<app>/lib/src/common/theme` | the theme of each app has its fourteen files: `borders.dart`, `colors.dart`, `durations.dart`, `easings.dart`, `fonts.dart`, `interaction.dart`, `layout.dart`, `opacities.dart`, `radii.dart`, `shadows.dart`, `sizes.dart`, `spacing.dart`, `theme.dart` and `transitions.dart` | fails, and names the missing files |
 | `services/lib/gen/services.g.dart`, and for each app `lib/gen/app/routes.g.dart`, `lib/gen/widgets/widgets.g.dart`, `lib/gen/app/strings.g.dart`, `lib/gen/app/assets.g.dart` | each generated file exists and is newer than what it is generated from; the barrel of the widgets counts as new as the newest file of `lib/gen/widgets/`, which the build leaves alone when it would write it the same | fails when it is missing, warns when it is older, and names the command to run |
 | `tables`, `services/lib/gen/database/schema.g.dart` | a services package with a `@Table` model has the history of its tables and `lib/gen/database/tables.g.dart` | fails when either is missing |
+| `<app> native permissions` | the native files of each app hold what the permissions of the services need, with a text in every language of the strings | fails when a file lacks something, and names `fiber build`; fails on a missing text, a permission removed with `tools:node="remove"` or an entitlement set to false; warns on a missing translation |
 | `service tests`, `services/lib/src/<path>/<name>_service.dart` | each service of `services/lib/src/` has its test at the same path under `services/test/`, `test/<path>/<name>_service_test.dart` | warns for each service without its test, and names the file to add |
 
 Each app gets its own lines, labelled with its folder, such as `desktop family: made for desktop.` `fiber doctor` exits with 1 when a check fails, so a pipeline can run it first; warnings keep the exit code at 0. The age of a generated file is judged by its modification time, so right after a clone, take a warning on it as a hint.
@@ -195,10 +196,11 @@ It exits with 0 when every step passed, with 1 when a step found something (a di
 fiber fix --all                   # services, then every app
 fiber fix --app desktop
 fiber fix --services
+fiber fix --all --dry-run         # only prints the changes to the native permissions
 fiber fix app/lib/src/features/tasks services/lib/src/tasks/task_service.dart
 ```
 
-It applies at once every quick fix the Fiber lint rules offer, such as `prefer_arrow_body`, which rewrites with `=>` a body that does only one thing, and adds every `const` the code can take. Your editor offers them one diagnostic at a time. Give `--all`, or `--services` and `--app`, or the files and folders to fix; paths are read from the current folder, and each is fixed by the package that holds it. The changed files are formatted.
+It applies at once every quick fix the Fiber lint rules offer, such as `prefer_arrow_body`, which rewrites with `=>` a body that does only one thing, and adds every `const` the code can take. Your editor offers them one diagnostic at a time. Give `--all`, or `--services` and `--app`, or the files and folders to fix; paths are read from the current folder, and each is fixed by the package that holds it. The changed files are formatted. With `--all`, `--services` or `--app`, it also writes the native permissions of the apps, as `fiber build` does; `--dry-run` prints those changes, and fixes and writes nothing.
 
 Each run analyzes the package once, and once more after each pass that fixed something, since a fix can make another one possible: a callback inside a callback, or a `const` declaration that lets a constructor call become `const`.
 
@@ -221,11 +223,14 @@ fiber build --all                 # the strings and the assets of each app first
 fiber build --services
 fiber build --app desktop
 fiber build -- --verbose          # what follows -- goes to build_runner
+fiber build --dry-run             # prints the changes to the native files of the permissions
 fiber watch
 fiber watch --app web --no-resources
 ```
 
 `fiber build` writes `Services` and `FiberServices` into `services/lib/gen/services.g.dart`, the typed tables of the `@Table` models into `services/lib/gen/database/tables.g.dart` with their history in `services/lib/gen/database/schema.g.dart`, the JSON parts of the `@Json` models under `lib/gen/json/` of their package, the routes of the `@NavigatorView` screens into `lib/gen/app/routes.g.dart` of each app, and the widgets of the theme into its `lib/gen/widgets/`, one file per widget in the tree of the widgets of `fiber_app`, `text/text.g.dart` to `layout/separator.g.dart`, with the barrel `widgets.g.dart` a screen imports. The services go first, since the screens read `Services`.
+
+Between the services and the apps, `fiber build` writes the permissions the services use, read from `services/lib/gen/permissions.json`, into the native files of each app: the usage keys of `Info.plist` with their translations from the strings, the macOS entitlements, and the `<uses-permission>` entries of `AndroidManifest.xml`. It adds only what is missing, never changes what you wrote, and removes only what it wrote itself. `--dry-run` prints those changes as a diff instead of writing them. A missing text makes it exit with 1 after the build. See [Permissions](/services/permissions).
 
 `fiber watch` runs the builders of the services and of each app side by side, and writes the strings or the assets of an app again when its `lib/src/common/strings/strings.csv` or a file of its `assets/` changes, once per burst of changes. Ctrl-C stops everything. When one builder stops by itself, the others are stopped too and `fiber watch` exits with its code.
 

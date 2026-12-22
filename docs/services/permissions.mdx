@@ -62,14 +62,14 @@ Never ask from `init()`: the dialog would show as the app starts. The screen cal
 
 `dart run fiber_services:build` writes `lib/gen/permissions.json`: each permission the services use, where, and what the native files need. The build stops when `permissions` is kept in a variable or an option of `request` is not a constant, since it could not know what to write. `FiberServices.initialize` reads the status of each of these permissions before the first `init()`.
 
-`fiber build` reads the `permissions.json` of every package and writes:
+`fiber build` (fiber_cli 8.1.0 or later) reads `services/lib/gen/permissions.json` and writes, in each app:
 
 - the usage keys of `ios/Runner/Info.plist` and `macos/Runner/Info.plist`, such as `NSCameraUsageDescription`,
 - their translations, in `<language>.lproj/InfoPlist.strings`, or in `InfoPlist.xcstrings` when the app has one,
 - the `<uses-permission>` of `android/app/src/main/AndroidManifest.xml`, with `maxSdkVersion` where an old version of Android needs another permission,
 - the entitlements of the macOS sandbox.
 
-The texts come from the strings of the app, in the group `permissions`, one row per permission named `<permission>_reason` in snake case: `permissions;camera_reason`, `permissions;location_precise_reason`, `permissions;location_always_reason`, `permissions;save_photos_reason`. A missing row is an error of `fiber build`; a missing translation is a warning of `fiber doctor`, and the system then shows the text of the first language.
+The texts come from the strings of the app, in the group `permissions`, one row per permission named `<permission>_reason` in snake case: `permissions;camera_reason`, `permissions;location_precise_reason`, `permissions;location_always_reason`, `permissions;save_photos_reason`. A missing row is an error of `fiber build`; a missing translation is a warning of `fiber build` and `fiber doctor`, and the system then shows the text of the first language.
 
 `fiber build` never writes over what you wrote. A key, a permission or an entitlement already there is kept as it is, and a value you change by hand stops being managed by Fiber. It keeps what it wrote in `lib/gen/native/permissions.json`, to commit, and removes only that when a permission is no longer used. A permission removed with `tools:node="remove"`, or an entitlement set to false, is reported as an error, never changed. Running it twice changes nothing, and `fiber build --dry-run` shows the changes without writing them.
 
