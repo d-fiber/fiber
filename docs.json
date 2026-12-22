@@ -156,6 +156,10 @@
         {
           "title": "Blackbox",
           "href": "/services/blackbox"
+        },
+        {
+          "title": "Permissions",
+          "href": "/services/permissions"
         }
       ]
     },
