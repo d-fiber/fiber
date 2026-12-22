@@ -13,7 +13,7 @@ A slow screen is rarely slow everywhere. It is slow on a phone in power saving, 
 
 - Each sync and `Future` method of a service that has a contract. `dart run fiber_services:build` writes `lib/gen/traced.g.dart`, with a `Traced` class around each service, and the generated `Services` hands out the traced one. Getters, setters, `Stream` and `Observable` members are passed through: they are not one call with an end.
 - The start of the services, as `Services.initialize`, each `init()` and each initializer.
-- Each run of a job, as `Job.<name>`.
+- Each run of a job, as `Job.<name>`, with the origin `job`: next to the screens, in a worker isolate, and in a wake of the system while the app is in the background or closed.
 
 A call made while another one runs is kept as its child, so `tree` gives the whole path of a slow start. A call that throws is kept with its error type, and the error goes on as before.
 
