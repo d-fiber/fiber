@@ -28,9 +28,8 @@
 // in legal action.
 
 import 'package:fiber_services/testing.dart';
-import 'package:services/models/tasks/task_added.dart';
-import 'package:services/models/tasks/task_completed.dart';
 import 'package:services/services.dart';
+import 'package:services/src/tasks/task_service.dart';
 
 import '../support/services_bed.dart';
 
@@ -66,7 +65,7 @@ void main() {
 
     Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
-    expect(Analytika.events.namesOfCurrentSession, <AnalytikaEventName>[TaskAdded.eventName]);
+    expect(Services.analytika.task.added.sent, [const TaskAddedSent(costMinorUnits: 250)]);
   });
 
   test('a blank title throws a TaskTitleEmptyError', () async {
@@ -85,7 +84,7 @@ void main() {
     Services.tasks.task.toggle(task.id);
 
     expect(Services.tasks.task.tasks.value.single.isDone, isTrue);
-    expect(Analytika.events.namesOfCurrentSession.last, TaskCompleted.eventName);
+    expect(Services.analytika.task.completed.sent, [const TaskCompletedSent(openForMinutes: 0)]);
     expect(Logan.logs.messagesOfCurrentRun, contains('Task done.'));
   });
 

@@ -28,8 +28,8 @@
 // in legal action.
 
 import 'package:fiber_services/testing.dart';
-import 'package:services/models/tasks/task_added.dart';
 import 'package:services/services.dart';
+import 'package:services/src/tasks/task_service.dart';
 
 import 'support/services_bed.dart';
 
@@ -39,5 +39,5 @@ void main() => test('the analytics record from the start of the services', () as
   Services.tasks.task.add(title: 'Buy bread', cost: bread);
 
   expect(Analytika.isInitialized.value, isTrue);
-  expect(Analytika.events.namesOfCurrentSession, <AnalytikaEventName>[TaskAdded.eventName]);
+  expect(Services.analytika.task.added.sent, [const TaskAddedSent(costMinorUnits: 250)]);
 });

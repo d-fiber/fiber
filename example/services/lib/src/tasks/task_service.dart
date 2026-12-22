@@ -33,13 +33,12 @@ import '../../gen/database/tables.g.dart';
 import '../../gen/events/events.g.dart';
 import '../../models/tasks/cost.dart';
 import '../../models/tasks/task.dart';
-import '../../models/tasks/task_added.dart';
-import '../../models/tasks/task_completed.dart';
 import '../../models/tasks/task_id.dart';
 import '../../models/tasks/task_row.dart';
 import '../../models/tasks/task_title_empty_error.dart';
 import '../clock/clock_service.dart';
 
+part '../../gen/analytika/tasks/task_service.g.dart';
 part '../../gen/events/tasks/task_service.g.dart';
 part '../../gen/log/tasks/task_service.g.dart';
 
@@ -65,6 +64,15 @@ abstract final class TaskLogs {
 
   @InfoLog('Task removed.')
   void removed({required TaskId id});
+}
+
+@Analytics(tag: 'task')
+abstract final class TaskAnalytics {
+  @Track()
+  void added({required int costMinorUnits});
+
+  @Track()
+  void completed({required int openForMinutes});
 }
 
 /// A task was added, done, opened again or removed.
@@ -234,7 +242,7 @@ extension on TaskServiceImpl {
 
   void logAdded() => log.task.added(tasks: _tasks.value.length);
 
-  void trackTaskAdded(Cost cost) => analytika.track(TaskAdded(cost));
+  void trackTaskAdded(Cost cost) => analytika.task.added(costMinorUnits: cost.minorUnits);
 
   void sendTaskChanged(TaskId id) => events.tasks.taskChanged.send(TaskChanged(id));
 
@@ -244,7 +252,7 @@ extension on TaskServiceImpl {
       _database.items.where((o) => o.id.eq(id)).update((o) => o.isDone(!task.isDone)..updatedAt(now));
 
   void trackTaskCompleted({required DateTime now, required TaskRow task}) =>
-      analytika.track(TaskCompleted(now.difference(task.createdAt)));
+      analytika.task.completed(openForMinutes: now.difference(task.createdAt).inMinutes);
 
   int deleteRow(TaskId id) => _database.items.deleteEach([id]).orThrow();
 
