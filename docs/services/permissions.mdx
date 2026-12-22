@@ -1,0 +1,96 @@
+---
+title: "Permissions"
+description: "Read and ask the permissions of the device from a service, with nothing to declare: the build finds them, and fiber build writes Info.plist, AndroidManifest.xml and the entitlements."
+---
+
+From `fiber_services` 8.0.0, a service reads and asks the permissions of the device through its `permissions` getter. There is nothing to declare: the use is the declaration. The build finds each `permissions.<permission>` of the services with its options, and `fiber build` writes what the native files of the app need.
+
+## In a service
+
+```dart
+abstract interface class ScanService {
+  /// Whether the camera can be used, now and as it changes.
+  Observable<PermissionStatus> get camera;
+
+  /// Whether the screen should explain why it needs the camera before it asks.
+  Observable<bool> get isCameraRationaleNeeded;
+
+  /// Asks for the camera.
+  Future<PermissionStatus> allowCamera();
+}
+
+@Service()
+final class ScanServiceImpl extends ServiceImpl implements ScanService {
+  @override
+  Observable<PermissionStatus> get camera => readCamera();
+
+  @override
+  Observable<bool> get isCameraRationaleNeeded => readCameraRationale();
+
+  @override
+  Future<PermissionStatus> allowCamera() => requestCamera();
+}
+
+extension on ScanServiceImpl {
+  Observable<PermissionStatus> readCamera() => permissions.camera.status;
+
+  Observable<bool> readCameraRationale() => permissions.camera.isRationaleNeeded;
+
+  Future<PermissionStatus> requestCamera() => permissions.camera.request();
+}
+```
+
+Each permission has a `status`, an `Observable` that follows the settings: when the user changes a permission in the settings and comes back, the value changes. `request()` shows the dialog of the system when it can, and gives the new status. A permission the user refused for good is not asked again: open its settings with `openSettings()`. Two requests of the same permission at once show one dialog, and `requestAll` asks one permission after the other.
+
+The permissions are `camera`, `microphone`, `location`, `photos`, `savePhotos`, `audioFiles`, `notifications`, `contacts`, `calendar`, `reminders`, `bluetooth`, `motion`, `speech`, `tracking`, `biometrics` and `exactAlarm`. A permission a platform does not have, such as `tracking` on Android, is `PermissionStatus.unavailable`, and its request asks nothing.
+
+Some requests take options, written as constants so that the build reads them:
+
+```dart
+permissions.location.request(precision: .approximate);
+permissions.location.request(isAlways: true);
+permissions.calendar.request(isWriteOnly: true);
+permissions.notifications.request(isProvisional: true);
+permissions.bluetooth.request(uses: const [BluetoothUse.advertise]);
+```
+
+`photos` can be `PermissionStatus.limited`: `permissions.photos.selectMore()` shows the picker of the system so that the user adds photos.
+
+Never ask from `init()`: the dialog would show as the app starts. The screen calls the method of the service when the user reaches the feature, and shows the reason first when `isRationaleNeeded` is true.
+
+## What the build writes
+
+`dart run fiber_services:build` writes `lib/gen/permissions.json`: each permission the services use, where, and what the native files need. The build stops when `permissions` is kept in a variable or an option of `request` is not a constant, since it could not know what to write. `FiberServices.initialize` reads the status of each of these permissions before the first `init()`.
+
+`fiber build` (fiber_cli 8.1.0 or later) reads `services/lib/gen/permissions.json` and writes, in each app:
+
+- the usage keys of `ios/Runner/Info.plist` and `macos/Runner/Info.plist`, such as `NSCameraUsageDescription`,
+- their translations, in `<language>.lproj/InfoPlist.strings`, or in `InfoPlist.xcstrings` when the app has one,
+- the `<uses-permission>` of `android/app/src/main/AndroidManifest.xml`, with `maxSdkVersion` where an old version of Android needs another permission,
+- the entitlements of the macOS sandbox.
+
+The texts come from the strings of the app, in the group `permissions`, one row per permission named `<permission>_reason` in snake case: `permissions;camera_reason`, `permissions;location_precise_reason`, `permissions;location_always_reason`, `permissions;save_photos_reason`. A missing row is an error of `fiber build`; a missing translation is a warning of `fiber build` and `fiber doctor`, and the system then shows the text of the first language.
+
+`fiber build` never writes over what you wrote. A key, a permission or an entitlement already there is kept as it is, and a value you change by hand stops being managed by Fiber. It keeps what it wrote in `lib/gen/native/permissions.json`, to commit, and removes only that when a permission is no longer used. A permission removed with `tools:node="remove"`, or an entitlement set to false, is reported as an error, never changed. Running it twice changes nothing, and `fiber build --dry-run` shows the changes without writing them.
+
+## In a test
+
+The test bed gives the permissions as `bed.permissions`, every one `PermissionStatus.notDetermined` until the test sets it:
+
+```dart
+final bed = await FiberServices.startForTest();
+bed.permissions.camera.answers = [PermissionStatus.granted];
+
+final status = await Services.scan.allowCamera();
+
+expect(status, PermissionStatus.granted);
+expect(bed.permissions.camera.requests, hasLength(1));
+```
+
+Setting `status` acts as a change in the settings; `isSetUp: false` makes the next request throw the `PermissionSetupError` an app without the native keys would throw.
+
+## On each platform
+
+On iOS and macOS, `fiber_services` links none of the frameworks that need a usage key: it loads each one when a permission of it is first read, so an app that does not use the camera carries no reference to it. On Android, the background location is asked after the location while in use, as Android asks. On the web, the camera, the microphone, the location and the notifications go through the Permissions API of the browser. On Windows and Linux, a desktop app asks nothing, and every supported permission is granted.
+
+The lints of [services_lints](/tooling/services-lints) report `Permissions.instance` in a services package (`service_no_permissions_facade`), which the build does not see, and a request from `init()` (`permission_request_in_init`).
