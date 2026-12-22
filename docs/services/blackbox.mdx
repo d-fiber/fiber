@@ -11,7 +11,7 @@ From `fiber_services` 6.1.0, Blackbox keeps every crash of the app on its own. N
 | --- | --- | --- |
 | `dart` | An uncaught error of the Dart code, seen by Logan | no |
 | `flutter` | An error Flutter reports, such as a failed build | no |
-| `isolate` | A job worker isolate that died | no |
+| `isolate` | A job worker isolate that died, while the app is open or in a wake of the system | no |
 | `nativeException` | Android: an uncaught exception of the JVM. iOS and macOS: an uncaught `NSException` | yes |
 | `signal` | iOS, macOS and Linux: SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT, SIGTRAP. Windows: an unhandled structured exception | yes |
 

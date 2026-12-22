@@ -1683,6 +1683,26 @@ queue stops. A long task checks it between its steps; `context.cancelled` is a f
 for one that waits on something it can drop.
 `progress` takes a value from 0 to 1, shown in `JobInfo.progress` while the attempt runs.
 
+`context.idempotencyKey` is the same for every attempt of a job, and new for each run of
+a periodic job. A job can run more than once, after a crash or a wake the system ended,
+so send it to a server that remembers it:
+
+```dart
+@override
+Future<JobOutcome> run(JobContext context) async {
+  await http.post(
+    Uri.parse('https://api.example.com/orders'),
+    headers: {'Idempotency-Key': context.idempotencyKey},
+    body: order,
+  );
+  return const JobOutcome.done();
+}
+```
+
+`context.remaining` is the time left before the system ends the wake that runs the
+attempt, and `null` while the app runs: a task that works in steps stops before it is
+cut off.
+
 ### Where tasks run
 
 A task runs next to the screens. While it waits on the network or on a file, that costs
@@ -1736,6 +1756,53 @@ own error (`Jobs` throws `notInitialized`). A background task returns what is wo
 logging in its result, `JobOutcome.fail(reason)` or the error it throws: the queue logs
 each attempt with it. On the web, keep the work of a background
 task small, or split it into steps with `await`.
+
+#### With the app in the background or closed
+
+On Android and iOS a background task also runs when the app is not open: the system
+wakes the app for it. Nothing changes in the task; the queue hands its next due jobs and
+their requirements to the system, and the system starts them when the device meets
+them. A wake runs them in the queue of the app when its process still lives, or in an
+engine of its own, through the `fiberBackgroundJobs` function the build writes in
+`lib/gen/services.g.dart`.
+
+A wake keeps what the app keeps: the queue writes its logs, each run is timed by
+[Chrono](/services/chrono), and a task whose worker dies is kept by
+[Blackbox](/services/blackbox), each with the device of the moment. The wake follows the
+`log`, `chrono` and `blackbox` options of `FiberServices.initialize()`, so nothing is
+kept more than 30 days.
+
+On Android this needs nothing. On iOS, `dart run fiber_services:fix` adds the two pieces
+the system asks for, or add them by hand. In
+`AppDelegate.application(_:didFinishLaunchingWithOptions:)`, before it returns:
+
+```swift
+import fiber_services
+
+FiberServicesPlugin.registerBackgroundJobs { engine in
+  GeneratedPluginRegistrant.register(with: engine)
+}
+```
+
+and, in `Info.plist`, `UIBackgroundModes` with `fetch` and `processing`, and
+`BGTaskSchedulerPermittedIdentifiers` with
+`$(PRODUCT_BUNDLE_IDENTIFIER).fiber.jobs.refresh` and
+`$(PRODUCT_BUNDLE_IDENTIFIER).fiber.jobs.processing`. Without them, a debug build stops
+at `FiberServices.initialize()` with a `JobsException` of code `backgroundNotConfigured`
+that lists what is missing; a release build logs it and runs the background tasks only
+while the app is open.
+
+The system decides when a wake comes:
+
+- `runAt` and `every` are the earliest times, not appointments. On iOS a job may wait
+  hours, or until the next launch.
+- On iOS, an app the user closed from the app switcher is not woken until the user opens
+  it again. On Android, neither is a force-stopped app, and an app not opened for days is
+  woken about once a day.
+- On the web and on desktop, the jobs run only while the app is open.
+- A wake the system ends puts the attempt back without counting it. After three such
+  stops in a row, the next one counts as a failed attempt of kind `interrupted`, so a
+  job too long for the system does not loop.
 
 The queue itself stays light next to the screens: it lets the screen draw after every
 4 ms of work, its own and that of the short tasks it runs. Ten thousand ready jobs that
@@ -1871,6 +1938,7 @@ Every call throws one type, `JobsException`, with a `code` of `JobsErrorCode`:
 | `unsupportedRequirement` | a requirement this system does not report |
 | `unavailable` | the saved jobs could not be opened, read or written, with the cause |
 | `serviceUnavailable` | `context.service` of another type than the service of the file, in a background task, or in a queue started without the services |
+| `backgroundNotConfigured` | in a debug build on iOS, the setup of the background tasks is missing: the message lists what to add |
 
 A periodic task is checked when the queue starts: a retry policy it cannot follow or a
 requirement this system does not report makes `Jobs.initialize` throw, as `add` would
@@ -2054,8 +2122,10 @@ a job requires it.
 
 #### Do the jobs run while the app is closed?
 
-No. They run while the app is open, and a job due while it is closed runs at the next
-launch.
+The background tasks do, on Android and iOS, when the system wakes the app for them: see
+[With the app in the background or closed](#with-the-app-in-the-background-or-closed).
+The other jobs run while the app is open, and a job due while it is closed runs at the
+next launch.
 
 #### Why does a task read its services in `run` rather than in its constructor?
 
