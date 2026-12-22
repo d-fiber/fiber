@@ -5,7 +5,7 @@ description: "The analyzer plugin of fiber_app: the rules of the app side of a F
 
 The analyzer plugin of [fiber_app](/app): the rules of the app side of a Fiber project and those of provider, with their quick fixes.
 
-You never declare this package. `fiber_app` depends on it, and `include: package:fiber_app/lints.yaml` turns it on, so `dart analyze` and your editor point at a broken rule while you type. The rules of a Fiber app only run in a package that lists `fiber_app` under `dependencies`; they never look at the tests or the generated files. The rules about provider run wherever the plugin does.
+You never declare this package. `fiber_app` depends on it, and `include: package:fiber_app/lints.yaml` turns it on, so `dart analyze` and your editor point at a broken rule while you type. The rules of a Fiber app only run in a package that lists `fiber_app` under `dependencies`; they never look at the tests or the generated files, but for `gen_imports_src`, which keeps `lib/gen/` from importing `lib/src/`. The rules about provider run wherever the plugin does.
 
 It runs inside the analysis server, on your machine or in CI, and never in your app.
 
@@ -20,7 +20,7 @@ include: package:fiber_app/lints.yaml
 Then restart the analysis server once after the first `flutter pub get`, so it loads the plugin. From then on, a screen that reads its provider where it is built only once is reported:
 
 ```dart
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 
 import 'counter_provider.dart';
 
@@ -70,7 +70,7 @@ fiber theme unused --fail
 fiber code unused --fail
 ```
 
-Each has a `clean` that removes what it lists, after asking, then writes the generated file again; `fiber code clean` removes the widgets and the constants, and leaves the views, providers and members to you. `--include-test` counts the tests as users (see [Unused strings and assets](/app/lints#unused-strings-and-assets) and [Unused code](/app/lints#unused-code)). A private member of a provider no code of its file reads stays a rule, `unused_provider_member`, and so does a parameter of a view no code of its file reads, `unused_view_parameter`: what they read is in the file itself, so the editor always sees it.
+`fiber strings`, `fiber assets` and `fiber code` each have a `clean` that removes what it lists, after asking, then writes the generated file again; `fiber code clean` removes the widgets and the constants, and leaves the views, providers and members to you. The theme is written by fiber forge from the design of the project, so the values `fiber theme unused` lists are removed in [fiber forge](/forge/forge-command). `--include-test` counts the tests as users (see [Unused strings and assets](/app/lints#unused-strings-and-assets) and [Unused code](/app/lints#unused-code)). A private member of a provider no code of its file reads stays a rule, `unused_provider_member`, and so does a parameter of a view no code of its file reads, `unused_view_parameter`: what they read is in the file itself, so the editor always sees it.
 
 ## Turning on the opt-in rules
 
@@ -81,15 +81,15 @@ include: package:fiber_app/lints.yaml
 
 plugins:
   fiber_app_lints:
-    version: ^2.5.1
+    version: ^4.0.0
     diagnostics:
       unguarded_notify: true
       unremoved_listener: true
 ```
 
-The plugin comes from [pub.dev](https://pub.dev/packages/fiber_app_lints): give it the version range `package:fiber_app/lints.yaml` uses, `^2.5.1`. This is the only case where your app names the plugin.
+The plugin comes from [pub.dev](https://pub.dev/packages/fiber_app_lints): give it the version range `package:fiber_app/lints.yaml` uses, `^4.0.0`. This is the only case where your app names the plugin.
 
-Under `diagnostics:`, `false` turns a rule off and `error`, `warning` or `info` changes its severity, such as `theme_scale_order: warning`. The `errors:` of `analyzer:` only reach the codes of Dart itself: it calls a rule of the plugin an unknown code.
+Under `diagnostics:`, `false` turns a rule off and `error`, `warning` or `info` changes its severity, such as `raw_widget_in_app: error`. The `errors:` of `analyzer:` only reach the codes of Dart itself: it calls a rule of the plugin an unknown code.
 
 ## Silencing a rule
 
