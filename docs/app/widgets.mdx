@@ -1,9 +1,9 @@
 ---
 title: "widgets"
-description: "fiber_app ships unstyled widgets, and the build writes the styled ones of the app from the names of its theme: Text.title1, RichText.body1, LinkText.body2, Gap.medium, Separator.small, Icon.add from the icons of its family, and Pressable and Bounceable from its surfaces."
+description: "fiber_app ships raw widgets with no look, and fiber forge writes the widgets of the app on them from the design of the project: Text.title1, Gap.medium, Icon.add, Button.primary, Switch.standard and the others, each with its variants, its facets and its own style per platform."
 ---
 
-`fiber_app` gives no styled widget of its own. It ships **primitives** with no look, `RawText`, `RawRichText`, `RawLinkText`, `RawGap`, `RawSeparator`, `RawIcon`, `RawPressable` and `RawBounceable`, which take their style from outside, and the build writes the styled widgets of the app from the names of its own theme, into `lib/gen/widgets/`, one file per widget, that a screen imports with one line:
+`fiber_app` gives no styled widget of its own. It ships **raw widgets** with no look, such as `RawText`, `RawButton` or `RawSurface`, which take their style from outside, and [fiber forge](/forge/widgets) writes the widgets of the app on them, into `lib/gen/widgets/`, one file per widget, from the design of the project, `<name>.forge`. A screen imports them with one line:
 
 ```dart
 import '../../../gen/widgets/widgets.g.dart';
@@ -20,92 +20,238 @@ Column(
     const Icon.heartFill(),
     Pressable(onTap: () => provider.open(task), child: TaskRow(task: task)),
     Bounceable(onTap: () => provider.open(store), child: StoreCard(store: store)),
+    Button.primary(S.add.save, onTap: provider.save),
+    Switch.standard(isOn: provider.state.isSyncOn, onChanged: provider.setSyncOn, semanticLabel: S.settings.sync),
   ],
 );
 ```
 
-The primitives a user taps follow the family of the app for the mouse cursor: on desktop and the web, the pointer becomes a hand over a link and over a text that opens, and stays the arrow of the system over a disabled link, as a computer and a browser show over a disabled button; on mobile, where a finger hovers nothing, they add no cursor at all.
+The widgets a user taps follow the family of the app for the mouse cursor: on desktop and the web, the pointer becomes a hand over a link and over a text that opens, and stays the arrow of the system over a disabled link, as a computer and a browser show over a disabled button; on mobile, where a finger hovers nothing, they add no cursor at all.
+
+## Raw widgets
+
+A raw widget takes every look as a parameter and decides none. A generated widget is a raw widget with the looks of your design: `Button` is `RawButton` with the variants of the project, `Text` is `RawText` with its fonts. `fiber create` seeds the design with every widget of the catalogue of the family, so a new app has all of them:
+
+| Generated widget | Raw widget | Constructors |
+| --- | --- | --- |
+| `Text`, `RichText`, `LinkText` | `RawText`, `RawRichText`, `RawLinkText` | one per style of the fonts, such as `Text.title1` |
+| `Gap`, `Separator` | `RawGap`, `RawSeparator` | one per space of the spacing, such as `Gap.medium` |
+| `Icon` | `RawIcon` | one per icon of the family, such as `Icon.heartFill` |
+| `Pressable`, `Bounceable` | `RawPressable`, `RawBounceable` | one per variant, `Pressable(...)` for the variant named like the widget |
+| `Button`, `IconButton` | `RawButton`, `RawIconButton` | one per variant: `primary`, `secondary` and `text`; `plain` and `filled` |
+| `Spinner` | `RawSpinner` | `Spinner.standard` |
+| `Switch`, `Checkbox`, `Radio`, `SegmentedControl` | `RawSwitch`, `RawCheckbox`, `RawRadioButton`, `RawSegmentedControl` | `standard` |
+
+A screen builds the generated widget. A raw widget built in a screen gets none of the looks of the design and keeps its own when the design changes, so the lint `raw_widget_in_app` warns on one the app has a widget for, such as `RawButton` next to the `Button` of `lib/gen/widgets/` (see [lints](/app/lints)). When a screen needs a look the design does not have, add a [variant](#variants) in fiber forge rather than styling a raw widget by hand.
+
+The raw widgets with no generated widget are there to be built: `RawSurface`, a surface drawn from any style, and `RawPresence` and `RawPresenceList`, which play the coming and the going of a widget (see [motion](#motion)).
 
 ## Why the widgets are generated
 
-A design system written by hand lists its styles twice: once in the theme, once as the constructors of its text, and the two drift apart. Here the theme is the only list. Each style of `Fonts` becomes a constructor of `Text`, of `RichText` and of `LinkText`, each space of `Spacing` a constructor of `Gap` and of `Separator`, with the same name:
+A design system written by hand lists its styles twice: once in the theme, once as the constructors of its widgets, and the two drift apart. Here the design is the only list. Each style of the fonts becomes a constructor of `Text`, of `RichText` and of `LinkText`, each space of the spacing a constructor of `Gap` and of `Separator`, with the same name, and each variant of a button a constructor of `Button`:
 
-| The theme of the app | The widget the build writes |
+| The design | The widget fiber forge writes |
 | --- | --- |
-| `TextStyle get title1` in `Fonts` | `Text.title1('…')`, `RichText.title1(items: […])` and `LinkText.title1('…', onTap: …)` |
-| `TextStyle get price` in `Fonts` | `Text.price('…')`, `RichText.price(items: […])` and `LinkText.price('…', onTap: …)` |
-| `double get medium` in `Spacing` | `Gap.medium()` and `Separator.medium()` |
-| `double get card` in `Spacing` | `Gap.card()` and `Separator.card()` |
+| the style `title1` of the fonts | `Text.title1('…')`, `RichText.title1(items: […])` and `LinkText.title1('…', onTap: …)` |
+| the style `price`, added to the fonts | `Text.price('…')`, `RichText.price(items: […])` and `LinkText.price('…', onTap: …)` |
+| the space `medium` of the spacing | `Gap.medium()` and `Separator.medium()` |
+| the variant `danger`, added to `Button` | `Button.danger('…', onTap: …)` |
 
-A screen never writes a size or a font: it names a step of the theme. Change `title1` in `fonts.dart` and every `Text.title1` follows; rename it and the compiler points at every screen that still says `title1`.
+A screen never writes a size, a color or a font: it names a step of the theme or a variant of the design. Change `title1` in fiber forge and every `Text.title1` follows; rename it and the compiler points at every screen that still says `title1`.
 
 ## Where the files go
 
-The files follow the tree of the primitives in `fiber_app`, each named after the widget it holds:
+The files follow the tree of the raw widgets in `fiber_app`, each named after the widget it holds:
 
 ```
 lib/gen/widgets/
-  widgets.g.dart        exports every file below
+  widgets.g.dart            exports every file below
+  button/
+    button.g.dart           Button, on RawButton
+    icon_button.g.dart      IconButton, on RawIconButton
+  control/
+    checkbox.g.dart         Checkbox, on RawCheckbox
+    radio.g.dart            Radio, on RawRadioButton
+    segmented_control.g.dart  SegmentedControl, on RawSegmentedControl
+    switch.g.dart           Switch, on RawSwitch
   icon/
-    icon.g.dart         Icon, on RawIcon
+    icon.g.dart             Icon, on RawIcon
   interaction/
-    bounceable.g.dart   Bounceable, on RawBounceable
-    pressable.g.dart    Pressable, on RawPressable
+    bounceable.g.dart       Bounceable, on RawBounceable
+    pressable.g.dart        Pressable, on RawPressable
   layout/
-    gap.g.dart          Gap, on RawGap
-    separator.g.dart    Separator, on RawSeparator
+    gap.g.dart              Gap, on RawGap
+    separator.g.dart        Separator, on RawSeparator
+  loader/
+    spinner.g.dart          Spinner, on RawSpinner
   text/
-    link_text.g.dart    LinkText, on RawLinkText
-    rich_text.g.dart    RichText, on RawRichText
-    text.g.dart         Text, on RawText
+    link_text.g.dart        LinkText, on RawLinkText
+    rich_text.g.dart        RichText, on RawRichText
+    text.g.dart             Text, on RawText
 ```
 
-A screen imports the barrel, `widgets.g.dart`, never a file of the tree, so a widget that moves or comes in changes no import. Each file reads the theme through functions of its own, private to it: the app sees `Text`, `RichText`, `LinkText`, `Gap`, `Separator`, `Icon`, `Pressable` and `Bounceable`, and no other name. The texts are written when the fonts have a style, the layout when the spacing has a value, `Pressable` and `Bounceable` always, and the barrel exports the files written. Add a space and build: only `gap.g.dart` and `separator.g.dart` change.
+A screen imports the barrel, `widgets.g.dart`, never a file of the tree, so a widget that moves or comes in changes no import. The files import the theme of `lib/gen/theme/` and nothing of `lib/src/`. fiber forge writes them again at each change of the design, and `fiber widgets` does the same from the command line: a file changed by hand is written again.
 
-## How a font becomes `Text.title1`
+## Facets
 
-`fiber build`, `dart run fiber_app:build` in the app, reads `lib/src/common/theme/theme.dart` with the analyzer, finds the `Theme` that extends `BaseTheme`, and the class of each of its parts. It writes one constructor for each public getter that gives a `TextStyle` in the fonts, `body1` included, and one for each `double` of the spacing. The paddings of the layout, such as `Theme.layout.page`, are `EdgeInsets` a `Padding` takes as they are, and give no `Gap` and no `Separator`:
-
-```dart
-// lib/src/common/theme/fonts.dart
-final class Fonts extends BaseFonts {
-  const Fonts();
-
-  @override
-  ThemeFontFamily get family => FontFamily.inter;
-
-  TextStyle get body1 =>
-      const ThemeFont.all(Font(size: 18, weight: FontWeight.w500, height: 24 / 18, letterSpacing: 0)).style;
-
-  TextStyle get title1 =>
-      const ThemeFont.all(Font(size: 28, weight: FontWeight.w700, height: 33 / 28, letterSpacing: 0)).style;
-}
-```
+A look is made of **facets**, one per thing a widget draws or answers with: `sizing`, `spacing`, `layout`, `shape`, `background`, `border`, `focusRing`, `shadow`, `foreground`, `typography`, `effects`, `feedback`, `haptics`, `motion`, `pointer`, `keyboard`, `activation`, `indicator` and `accessibility`. Each generated widget holds the facets of its variants in a private class of its own file, which reads every value through `Theme`, so the widget follows the light and the dark mode and a change of the theme at once:
 
 ```dart
-// lib/gen/widgets/text/text.g.dart, written by the build
-final class Text extends StatelessWidget {
-  // data, color, textAlign, overflow, maxLines, decoration, maxLength, readMore, readMoreColor.
-
-  /// A text in `Theme.fonts.title1`.
-  const Text.title1(this.data, {super.key, this.color, this.textAlign, this.overflow, /* … */}) : _style = _fontTitle1;
-
-  @override
-  Widget build(BuildContext context) => RawText(
-    data,
-    style: _style(),
-    color: color ?? Theme.colors.text.primary,
-    // …
-    readMoreColor: readMoreColor ?? Theme.colors.action.link,
+// lib/gen/widgets/button/button.g.dart, shortened
+abstract final class _ButtonFacets {
+  static ButtonStyle primary() => ButtonStyle(
+    sizing: SizingFacet(height: Theme.sizes.control.medium, isMinTargetKept: true, isShrinkWrapped: true),
+    spacing: SpacingFacet(padding: EdgeInsets.symmetric(horizontal: Theme.spacing.large), gap: Theme.spacing.small),
+    shape: ShapeFacet(shape: States(normal: RoundedShape(radius: BorderRadius.circular(Theme.radii.medium)))),
+    background: BackgroundFacet(fill: States(normal: Fill.color(Theme.colors.action.primary))),
+    foreground: ForegroundFacet(color: States(normal: Theme.colors.action.onPrimary)),
+    typography: TypographyFacet(style: States(normal: Theme.fonts.body1Strong), maxLines: 1),
+    feedback: const FeedbackFacet(
+      effects: <FeedbackEffect>[ScaleFeedback(scale: 0.96, motion: MotionSpec.themed(SpringToken.fastSpatial))],
+    ),
+    activation: ActivationFacet(asyncPolicy: AsyncPolicy.blockWhileRunning, loadingDelay: Theme.durations.fastest),
   );
 }
-
-TextStyle _fontTitle1() => Theme.fonts.title1;
 ```
 
-Every constructor is `const`. The widget reads the theme as it builds, so a text follows the light and the dark mode, and a value changed under a hot reload shows at once. The doc comment of a getter, in the app or in Fiber, becomes the doc comment of its constructor.
+The app sees `Button` and its constructors, never the style: it is private, so the only way to another look is the design. In fiber forge, the inspector of a widget lists the facets you may change, in order and by group, such as `shape` and `border` under Outline, and only those: the catalogue of the family says which facets each widget lets you edit (see [fiber forge](/forge/widgets)).
 
-In `fiber watch`, `dart run fiber_app:watch`, the build writes the files again each time a file of the theme changes: add a style to `fonts.dart`, save, and `Text.price` exists.
+A screen still changes one facet of one widget without a new variant: each facet is a parameter, merged field by field over the style of the variant, so `Button.primary(S.add.save, shape: ...)` keeps every other facet of `primary`.
+
+A value that changes with the state of the widget is a `States`, whose `resolve` picks the value of a context first, then the first active state:
+
+```dart
+BackgroundFacet(
+  fill: States(
+    normal: Fill.color(Theme.colors.background.secondary),
+    pressed: Fill.color(Theme.colors.surface.fill),
+    disabled: Fill.color(Theme.colors.surface.inactive),
+  ),
+);
+```
+
+`RawSurface` draws every facet of a `SurfaceStyle`: `RawPressable`, `RawBounceable`, `RawButton` and the controls are built on it. Each value follows the states of the surface and moves to a new state along the springs or timings of its `motion`. A surface no widget of the design draws, such as a card that can be selected, takes its style, its actions and its states as parameters:
+
+```dart
+RawSurface(
+  style: SurfaceStyle(
+    shape: ShapeFacet(shape: States(normal: RoundedShape(radius: BorderRadius.circular(Theme.radii.large)))),
+    background: BackgroundFacet(fill: States(normal: Fill.color(Theme.colors.surface.section))),
+    motion: const MotionFacet(effects: MotionSpec.themed(SpringToken.defaultEffects)),
+  ),
+  isSelected: provider.isPicked(store),
+  onTap: () => provider.pick(store),
+  tooltip: S.stores.pick,
+  child: StoreCard(store: store),
+);
+```
+
+The cursor and the tooltip only show on desktop and the web, and haptics only play on mobile.
+
+`StyleScope` gives a `ControlSize` and a `Density` to a part of a screen, which a value matches with a `ContextCondition`; `BrightnessScope` shows a subtree in the light or the dark mode, whatever the mode of the app. A `ThemeColor` takes a color for each contrast and for the elevated level, which the app shows when the system asks for more contrast.
+
+## Variants
+
+Each variant of a widget in the design gives it one constructor of the same name: `primary`, `secondary` and `text` give `Button.primary`, `Button.secondary` and `Button.text`. A variant named like the widget, such as `pressable` for `Pressable`, gives the constructor with no name, `Pressable(...)`. The doc of each variant in the design becomes the doc comment of its constructor.
+
+In fiber forge, you add a variant, which starts from the one you pick and changes only the values you give it; you rename one, and the compiler points at the screens that still call the old name; and you hide one, which stays in the design with its values but has no constructor until you show it again. A `danger` variant added to `Button` with a red background:
+
+```dart
+Button.danger(S.account.delete, onTap: provider.deleteAccount);
+```
+
+`Text`, `RichText`, `LinkText`, `Gap` and `Separator` take their constructors from the tokens of the theme rather than from variants, and `Icon` from the icons of the family: add a style to the fonts or a space to the spacing to get one more.
+
+## Platform styles
+
+A mobile app runs on Android and on iOS, a desktop app on macOS, Windows and Linux, from one build. In the design, a variant has its values for every system of the family, and each system may change some of them, such as a switch drawn the size of the switches of iOS on an iPhone and of Material on Android. fiber forge shows a toggle per system, iOS and Android, or macOS, Windows and Linux, and an edit applies to the system picked; the web has one look.
+
+When the systems agree, the generated file writes the value once. When they differ, it writes one function per system and picks the one of the system the app runs on, at run time, with `MobileStyle` or `DesktopStyle`:
+
+```dart
+static SwitchStyle standard() => MobileStyle<SwitchStyle>(ios: _iosStandard, android: _androidStandard).current;
+```
+
+`MobileStyle` comes with `package:fiber_app/mobile.dart` and `DesktopStyle` with `package:fiber_app/desktop.dart`, so a mobile app never holds the look of a computer. `.current` is read as the widget builds, so the widget follows the system shown, such as the iOS of a test run with `debugDefaultTargetPlatformOverride`.
+
+Each family also has its own facets. The catalogue of each family gives its widgets only the facets it draws:
+
+| Family | Facets of `Pressable`, `Bounceable` and the buttons |
+| --- | --- |
+| mobile | `haptics:` vibrates on the triggers its rules name; no `pointer:` or `keyboard:`, since a phone has no cursor to show |
+| desktop | `pointer:` for the cursor over a surface that answers and over a disabled one, `keyboard:`; no `haptics:` |
+| web | `pointer:` and `keyboard:`; no `haptics:` |
+
+```dart
+Pressable(
+  onTap: provider.save,
+  isEnabled: provider.state.isValid,
+  pointer: const PointerFacet(cursor: States(normal: SystemMouseCursors.click, disabled: SystemMouseCursors.forbidden)),
+  child: saveLabel,
+);
+```
+
+A surface with no action leaves the cursor of the widgets under it.
+
+## Motion
+
+A widget moves in the time and along the springs of the theme, never along numbers of its own, so that a change of the theme in fiber forge moves every animation of the app. A style names a spring with `MotionSpec.themed`, such as `SpringToken.fastSpatial` for the thumb of a switch, and a duration with `Theme.durations`, such as the `loadingDelay` of a button (see [springs](/app/theme#springs)):
+
+```dart
+const MotionFacet(
+  spatial: MotionSpec.themed(SpringToken.fastSpatial),
+  effects: MotionSpec.themed(SpringToken.fastEffects),
+);
+```
+
+The `motion` facet says how a widget moves: `spatial` moves its size, place and outline from one state to the next, `effects` its colors and opacity, `properties` lets one look, such as the background, move on its own time, `sizeChange` moves it to a new size, and `appear` and `disappear` play its coming and its going, from `appearFrom` and to `disappearTo`, such as smaller and see-through. A widget of the design whose style sets `appear` or `disappear` plays them by itself.
+
+### RawPresence
+
+A widget added to a screen shows at once, and one taken away is gone at once. Wrapped in a `RawPresence`, it comes in along `appear` as soon as it is built, and when `isShown` turns false it goes along `disappear` before it leaves, then `onHidden` is called:
+
+```dart
+RawPresence(
+  isShown: provider.state.isBannerShown,
+  motion: const MotionFacet(
+    appear: MotionSpec.themed(SpringToken.defaultSpatial),
+    appearFrom: TransitionValues(opacity: 0, scale: 0.95),
+    disappear: MotionSpec.themed(SpringToken.fastEffects),
+  ),
+  child: const OfflineBanner(),
+);
+```
+
+An `appear` with no `appearFrom` fades in, and a `disappear` with no `disappearTo` fades out; `TransitionValues` takes an `opacity`, a `scale`, an `offset`, a `blur` and `rotationTurns`. A `RawPresence` with no motion lets the widgets inside it play their own, and waits for their going before it lets them leave.
+
+`RawPresenceList` does the same for the rows of a list: on the first build they come in one after the other, each waiting its place times the `stagger`; a row added later comes in on its own, and a row taken away stays in its place while it plays its going. Give each row a key, so that the list knows which one came or went:
+
+```dart
+RawPresenceList(
+  motion: MotionFacet(
+    appear: const MotionSpec.themed(SpringToken.defaultSpatial),
+    appearFrom: const TransitionValues(opacity: 0, offset: AdaptiveOffset(dx: 0, dy: 16)),
+    disappear: const MotionSpec.themed(SpringToken.fastEffects),
+    stagger: Theme.durations.instant,
+  ),
+  builder: (context, rows) => Column(children: rows),
+  children: <Widget>[for (final task in provider.state.tasks) TaskRow(key: ValueKey(task.id), task: task)],
+);
+```
+
+### Reduced motion
+
+When the system asks for less motion, Fiber always listens. `reducedMotion` of the motion facet says what takes the place of the motion: `ReducedMotion.jump` shows every change at once, `ReducedMotion.fade` fades a change softly and moves, grows or shrinks nothing. A motion with `isEssential: true`, such as a loader that must turn, keeps moving.
+
+| Widget | With less motion |
+| --- | --- |
+| A surface, a button, a control | jumps to its new state, or fades with `ReducedMotion.fade` |
+| `RawPresence`, `RawPresenceList` | shows and hides at once, or only fades with `ReducedMotion.fade` |
+| `Bounceable` | keeps its size; its actions still run |
+| `Spinner` | turns twice slower, or stops when `isEssential` is `false` |
+| `Icon` | skips its animation and shows its final state |
+| `Text` with `readMore` | opens and closes at once |
+| The change of mode | is instant (see [theme](/app/theme#the-light-and-the-dark-mode)) |
 
 ## Text
 
@@ -117,7 +263,7 @@ In `fiber watch`, `dart run fiber_app:watch`, the build writes the files again e
 | `textAlign`, `overflow`, `maxLines`, `decoration` | As in Flutter. |
 | `maxLength` | The most characters shown, counted as the user sees them, so an emoji is never cut in half. |
 | `readMore` | How a long text opens on a tap instead of being cut. |
-| `readMoreColor` | The color of the button of `readMore`, `Theme.colors.action.link` by default, or `Theme.colors.action.primary` when the action colors have no `link`. |
+| `readMoreColor` | The color of the button of `readMore`, `Theme.colors.action.link` by default. |
 
 A long text opens with a `ReadMore`, whose words come from the strings of the app:
 
@@ -150,7 +296,7 @@ RichText.caption1(
 | --- | --- |
 | `items` | The pieces of the line, in order. |
 | `color` | The color of a piece with no action, `Theme.colors.text.primary` by default. |
-| `linkColor` | The color of a piece with an action, `Theme.colors.action.link` by default, or `Theme.colors.action.primary` when the action colors have no `link`. |
+| `linkColor` | The color of a piece with an action, `Theme.colors.action.link` by default. |
 | `textAlign` | As in Flutter. |
 | `iconSpacing` | The space between the icon of a piece and its text, 12 by default. |
 
@@ -177,7 +323,7 @@ RichText.body1(
 
 ## LinkText
 
-`LinkText` is a text that runs `onTap` on a tap, after a brief vibration, in `Theme.colors.action.link` unless `color` says otherwise, with the same fallback on `Theme.colors.action.primary` as `RichText`. On desktop and the web, the pointer becomes a hand over it:
+`LinkText` is a text that runs `onTap` on a tap, after a brief vibration, in `Theme.colors.action.link` unless `color` says otherwise. On desktop and the web, the pointer becomes a hand over it:
 
 ```dart
 LinkText.body2(S.login.forgotPassword, onTap: () => context.navigator.forgotPassword());
@@ -197,7 +343,7 @@ Row(children: [icon, const Gap.tiny(axis: Axis.horizontal), label]);
 
 ## Separator
 
-`Separator` is a thin line with a space of the spacing on each side, so `Separator.large()` sits `large` away from what is above and under it, like the separators named by their size in a design system. Its color is `Theme.colors.outline.separator`; a theme without it makes `color` required. Its line is as thick as the first width of the borders of the theme, `Theme.borders.thin`, unless `thickness` says otherwise, and 1 in a theme without borders. It takes `indent` and `endIndent`, and `axis: Axis.horizontal` for a line down a row:
+`Separator` is a thin line with a space of the spacing on each side, so `Separator.large()` sits `large` away from what is above and under it, like the separators named by their size in a design system. Its color is `Theme.colors.outline.separator`, and its line is as thick as `Theme.borders.thin`, unless `color` and `thickness` say otherwise. It takes `indent` and `endIndent`, and `axis: Axis.horizontal` for a line down a row:
 
 ```dart
 Column(children: [identityFields, const Separator.large(), passwordFields]);
@@ -215,7 +361,7 @@ Pressable(onTap: onRemove, accessibility: AccessibilityFacet(label: S.tasks.remo
 Icon.heartFill(size: 32, color: Theme.colors.action.primary, semanticLabel: S.post.like);
 ```
 
-The icons are named after the Cupertino glyphs, in lowerCamelCase: `add_circled` is `Icon.addCircled()`, `heart_fill` is `Icon.heartFill()`. The build reads them in `FamilyIcons`, which the theme library of the family gives, so the constructors follow the family the theme imports:
+The icons are named after the Cupertino glyphs, in lowerCamelCase: `add_circled` is `Icon.addCircled()`, `heart_fill` is `Icon.heartFill()`. fiber forge reads them in `FamilyIcons`, which the library of the family gives, so the constructors follow the family of the app:
 
 | Family | Systems and their glyphs | Icons |
 | --- | --- | --- |
@@ -274,101 +420,36 @@ When the system asks for less motion, `MediaQuery.disableAnimations`, the icon s
 
 Material Icons, Material Symbols (Apache 2.0), Cupertino Icons and Fluent UI System Icons (MIT) come from their packages. The Yaru icons are the font of the Ubuntu theme, under CC-BY-SA 4.0, shipped unmodified in `fiber_app` with their licence; the Lucide icons, under ISC, come from `flutter_lucide`. The app adds both licences to its licence page when it starts. A release build keeps only the glyphs the app draws; a debug build carries the fonts whole.
 
-
 ## Pressable
 
-`Pressable` turns any widget into a surface that answers a tap, a double tap and a long press, such as a row of a list or a card. Its look comes from the surfaces fiber forge generates from the theme, `Surfaces` in `lib/gen/widgets/styles/surfaces.g.dart`: the getter `pressable` styles `Pressable(...)`, and every other getter, such as `card`, gives a constructor of the same name, `Pressable.card(...)`. Without surfaces, a `Pressable` lays no color and keeps the size of its child.
-
-```dart
-// lib/gen/widgets/styles/surfaces.g.dart
-final class Surfaces extends BaseSurfaces {
-  const Surfaces();
-
-  SurfaceStyle get pressable => SurfaceStyle(
-    feedback: FeedbackFacet(
-      effects: <FeedbackEffect>[
-        OverlayFeedback(
-          color: StateValues(
-            normal: Theme.colors.background.primary.withValues(alpha: 0),
-            pressed: Theme.interaction.pressed,
-            hovered: Theme.interaction.hovered,
-            focused: Theme.interaction.focused,
-          ),
-        ),
-      ],
-    ),
-    sizing: const SizingFacet(isMinTargetKept: true),
-  );
-
-  SurfaceStyle get card => pressable.merge(
-    SurfaceStyle(shape: ShapeFacet(shape: States.all(RoundedShape(radius: BorderRadius.circular(Theme.radii.medium))))),
-  );
-}
-```
+`Pressable` turns any widget into a surface that answers a tap, a double tap and a long press, such as a row of a list or a card. Its look is the `pressable` variant of the design, which `fiber create` seeds with the colors of the interaction laid over the child as it is pressed, hovered or focused, the smallest target of the system, and the `disabled` opacity. Every other variant you add in fiber forge, such as `card`, gives a constructor of the same name, `Pressable.card(...)`:
 
 ```dart
 Pressable(onTap: () => provider.toggle(task), onLongPress: () => provider.edit(context, task), child: TaskRow(task: task));
 Pressable.card(onTap: () => provider.open(store), child: StoreCard(store: store));
 ```
 
-A screen changes one facet without writing a new surface: each facet of the surface is a parameter, merged field by field over the surface, so `Pressable.card(shape: ..., child: ...)` keeps the overlay and the size of the card. With `isEnabled: false` it answers nothing, the keyboard skips it, a screen reader says it is disabled, and it fades to the `disabled` opacity of its `effects`, or to half without one.
+A screen changes one facet without a new variant: each facet is a parameter, merged field by field over the variant, so `Pressable.card(shape: ..., child: ...)` keeps the overlay and the size of the card. With `isEnabled: false` it answers nothing, the keyboard skips it, a screen reader says it is disabled, and it fades to the `disabled` opacity of its `effects`.
 
 The keyboard reaches it with Tab and runs `onTap` with Enter or Space, and a screen reader reads it as a button. With `onDoubleTap` set, a tap waits the time of a second one before it runs.
 
 ## Bounceable
 
-`Bounceable` makes a child shrink while it is pressed and spring back when it is released, which gives a card or a button the feel of a key without moving anything around it. It reads the same surfaces: the getter `bounceable` styles `Bounceable(...)`, every other getter gives `Bounceable.card(...)`. The first `ScaleFeedback` of the feedback gives the scale and the motion:
+`Bounceable` makes a child shrink while it is pressed and spring back when it is released, which gives a card or a button the feel of a key without moving anything around it. Its look is the `bounceable` variant of the design, and every other variant gives a constructor, such as `Bounceable.card(...)`. The first `ScaleFeedback` of the feedback gives the scale and the motion, which `fiber create` seeds with 96 % along the `fastSpatial` spring of the theme:
 
 ```dart
-SurfaceStyle get bounceable => const SurfaceStyle(
-  feedback: FeedbackFacet(
-    effects: <FeedbackEffect>[ScaleFeedback(scale: 0.96, motion: MotionSpec.themed(SpringToken.fastSpatial))],
-  ),
+const FeedbackFacet(
+  effects: <FeedbackEffect>[ScaleFeedback(scale: 0.96, motion: MotionSpec.themed(SpringToken.fastSpatial))],
 );
 ```
 
-Without a scale feedback it shrinks to 96 % in 100 milliseconds along a decelerating curve. `MotionSpec.themed` names a spring of the theme, `Theme.springs`, the springs of Material 3 unless the theme gives its own. A tap too short for the press to show still bounces once, a long press bounces when it fires, and a drag that starts on the child, such as the scroll of a list, cancels the press without running anything. `onTapDown`, `onTapUp` and `onTapCancel` follow the press itself.
+A tap too short for the press to show still bounces once, a long press bounces when it fires, and a drag that starts on the child, such as the scroll of a list, cancels the press without running anything. `onTapDown`, `onTapUp` and `onTapCancel` follow the press itself.
 
-`Bounceable` answers like a `Pressable`: the same keyboard, screen reader, haptics, cursors and disabled state. When the system asks for less motion, `MediaQuery.disableAnimations`, the child keeps its size and the actions still run.
-
-### Each family answers in its own way
-
-The build writes, for each family, only the facets it draws:
-
-| Family | Facets of `Pressable` and `Bounceable` |
-| --- | --- |
-| mobile | `haptics:` vibrates on the triggers its rules name; no `pointer:` or `keyboard:`, since a phone has no cursor to show |
-| desktop | `haptics:` (the trackpad of a Mac), `pointer:` for the cursor over a surface that answers and over a disabled one, `keyboard:` |
-| web | `pointer:` and `keyboard:`; no `haptics:` |
-
-```dart
-Pressable(
-  onTap: provider.save,
-  isEnabled: provider.state.isValid,
-  pointer: const PointerFacet(cursor: States(normal: SystemMouseCursors.click, disabled: SystemMouseCursors.forbidden)),
-  child: saveLabel,
-);
-```
-
-A surface with no action leaves the cursor of the widgets under it.
+`Bounceable` answers like a `Pressable`: the same keyboard, screen reader, haptics, cursors and disabled state. When the system asks for less motion, the child keeps its size and the actions still run.
 
 ## Button and IconButton
 
-`Button` is a button with a label, and `IconButton` a button that shows an icon alone. Their look comes from the buttons fiber forge generates from the theme, `Buttons` in `lib/gen/widgets/styles/buttons.g.dart`: each getter gives a constructor of the same name, a `ButtonStyle` getter one of `Button`, such as `Button.primary(...)`, and an `IconButtonStyle` getter one of `IconButton`, such as `IconButton.plain(...)`. `fiber create` writes five of them for the family of the app, `primary`, `secondary` and `text` for `Button`, `plain` and `filled` for `IconButton`, with every value written out:
-
-```dart
-// lib/gen/widgets/styles/buttons.g.dart
-final class Buttons extends BaseButtons {
-  const Buttons();
-
-  ButtonStyle get primary => ButtonStyle(
-    sizing: SizingFacet(height: const Sizes().control.medium, isMinTargetKept: true, isShrinkWrapped: true),
-    background: BackgroundFacet(fill: States(normal: Fill.color(const Colors().action.primary))),
-    foreground: ForegroundFacet(color: States(normal: const Colors().action.onPrimary)),
-    activation: ActivationFacet(asyncPolicy: AsyncPolicy.blockWhileRunning, loadingDelay: const Durations().fastest),
-  );
-}
-```
+`Button` is a button with a label, and `IconButton` a button that shows an icon alone. `fiber create` seeds five variants for the family of the app, `primary`, `secondary` and `text` for `Button`, `plain` and `filled` for `IconButton`, each a constructor:
 
 ```dart
 Button.primary(S.add.save, onTap: () => provider.save(context));
@@ -376,33 +457,44 @@ Button.text(S.common.cancel, onTap: () => provider.close(context), leading: cons
 IconButton.filled(icon: const Icon.add(), tooltip: S.tasks.add, onTap: () => provider.openAddTask(context));
 ```
 
-The label of a `Button` is its first argument; `leading` and `trailing` sit on each side of it. An `IconButton` has no text, so its `tooltip` is what a screen reader reads, and it shows next to the button while the mouse rests on it, on a computer and in a browser. When `onTap` returns a future, the button ignores the next taps and shows a spinner until the future ends, as the `activation` of its style says, and keeps its size; an error of the action is not caught. With no action, or with `isEnabled: false`, it is drawn as its style says once disabled and does not answer. Like a `Pressable`, each facet is a parameter merged over the style, and `RawButton` and `RawIconButton` take a style the theme has no name for.
+The label of a `Button` is its first argument; `leading` and `trailing` sit on each side of it. An `IconButton` has no text, so its `tooltip` is what a screen reader reads, and it shows next to the button while the mouse rests on it, on a computer and in a browser. When `onTap` returns a future, the button ignores the next taps and shows its loader until the future ends, as the `activation` of its style says, and keeps its size; an error of the action is not caught. The loader is a `Spinner` drawn from the `indicator` facet, in the color of the foreground, unless `loader` gives another widget, and `isLoading: true` shows it whatever the action does, such as while a form sends. With no action, or with `isEnabled: false`, it is drawn as its style says once disabled and does not answer. Like a `Pressable`, each facet is a parameter merged over the variant.
+
+## Spinner
+
+`Spinner` is the loader of the app, on `RawSpinner`. Its `standard` variant holds the kind, the size, the stroke, the colors and the period the design gives it, and a screen gives its own where it needs to:
+
+```dart
+const Spinner.standard();
+Spinner.standard(size: Theme.sizes.icon.large, semanticLabel: S.tasks.loading);
+```
+
+It turns as long as it shows. When the system asks for less motion it turns twice slower, or stops with `isEssential: false`, for a spinner whose turning tells nothing the screen does not already say.
 
 ## Controls
 
-`Switch`, `Checkbox`, `Radio` and `SegmentedControl` take their look from the controls fiber forge generates from the theme, in `lib/gen/widgets/styles/`: `switches.g.dart`, `checkboxes.g.dart`, `radios.g.dart` and `segmented_controls.g.dart`. Each getter gives a constructor of the same name, and `fiber create` writes `standard` for each, with every value written out for the family of the app: haptics on mobile, the click cursor on desktop and in a browser.
+`Switch`, `Checkbox`, `Radio` and `SegmentedControl` take their look from their `standard` variant in the design, with every value written out for the family of the app: haptics on mobile, the click cursor on desktop and in a browser. A style of a control is made of its own facets and of parts: the `track`, the `thumb` and the `mark` of a switch, a checkbox or a radio button, and the `segment`, the `thumb` and the `divider` of a segmented control. fiber forge shows the facets of each part under the part, such as `track.shape`:
 
 ```dart
-// lib/gen/widgets/styles/switches.g.dart
-final class Switches extends BaseSwitches {
-  const Switches();
-
-  SwitchStyle get standard => SwitchStyle(
+// lib/gen/widgets/control/switch.g.dart, shortened
+abstract final class _SwitchFacets {
+  static SwitchStyle standard() => SwitchStyle(
     indicator: const IndicatorFacet(trackSize: Size(51, 31), thumbSize: States(normal: Size(27, 27)), thumbInset: 2),
+    motion: const MotionFacet(
+      spatial: MotionSpec.themed(SpringToken.fastSpatial),
+      effects: MotionSpec.themed(SpringToken.fastEffects),
+    ),
     track: ControlPartStyle(
       shape: const ShapeFacet(shape: States(normal: PillShape())),
       background: BackgroundFacet(
         fill: States(
-          normal: Fill.color(const Colors().surface.inactive),
-          checked: StateValues(normal: Fill.color(const Colors().action.primary)),
+          normal: Fill.color(Theme.colors.surface.inactive),
+          checked: StateValues(normal: Fill.color(Theme.colors.action.primary)),
         ),
       ),
     ),
   );
 }
 ```
-
-A style of a control is made of its own facets and of parts: the `track`, the `thumb` and the `mark` of a switch, a checkbox or a radio button, and the `segment`, the `thumb` and the `divider` of a segmented control.
 
 ```dart
 Row(
@@ -424,82 +516,28 @@ SegmentedControl.standard(
 );
 ```
 
-A control has no label of its own: the screen writes the text next to it, and `semanticLabel` is what a screen reader says. With no `onChanged` or `onSelected`, or with `isEnabled: false`, it is drawn as its style says once disabled and does not answer. A tap, the keyboard or, for a switch, a drag of the thumb changes it; the arrow keys move along the segments of a segmented control. Like a `Pressable`, each facet is a parameter merged over the style, and `RawSwitch`, `RawCheckbox`, `RawRadioButton` and `RawSegmentedControl` take a style the theme has no name for. `fiber_app` 5.0.0 no longer exports `SwitchListTile`, `CheckboxListTile` and `ListTileControlAffinity`: a `Row` of the control and a `Text` replaces them.
+A control has no label of its own: the screen writes the text next to it, and `semanticLabel` is what a screen reader says. With no `onChanged` or `onSelected`, or with `isEnabled: false`, it is drawn as its style says once disabled and does not answer. A tap, the keyboard or, for a switch, a drag of the thumb changes it; the arrow keys move along the segments of a segmented control. Like a `Pressable`, each facet is a parameter merged over the variant. `SwitchListTile`, `CheckboxListTile` and `ListTileControlAffinity` are not exported: a `Row` of the control and a `Text` replaces them.
 
-## Styles
-
-A style is made of **facets**, one per thing a widget draws or answers with: `sizing`, `spacing`, `shape`, `background`, `border`, `focusRing`, `shadow`, `foreground`, `typography`, `effects`, `feedback`, `haptics`, `motion`, `pointer`, `keyboard`, `activation`, `accessibility` for a surface, and more for the widgets to come. A value that changes with the state of the widget is a `States`, whose `resolve` picks the value of a context first, then the first active state:
-
-```dart
-BackgroundFacet(
-  fill: States(
-    normal: Fill.color(Theme.colors.background.secondary),
-    pressed: Fill.color(Theme.colors.background.tertiary),
-    disabled: Fill.color(Theme.colors.background.secondary.withValues(alpha: 0.5)),
-  ),
-);
-```
-
-`Surface` draws every facet of a `SurfaceStyle`: `Pressable`, `Bounceable`, `RawPressable` and `RawBounceable` are shortcuts on it. Each value follows the states of the surface and moves to a new state along the springs or timings of its `motion`. When the system asks for less motion, it jumps to the new state, or fades if `reducedMotion` says so. A surface written by hand takes its actions and states as parameters:
-
-```dart
-Surface(
-  style: const Surfaces().card,
-  isSelected: provider.isPicked(store),
-  onTap: () => provider.pick(store),
-  tooltip: S.stores.pick,
-  child: StoreCard(store: store),
-);
-```
-
-The cursor and the tooltip only show on desktop and the web, and haptics only play on mobile.
-
-`StyleScope` gives a `ControlSize` and a `Density` to a part of a screen, which a value matches with a `ContextCondition`; `BrightnessScope` shows a subtree in the light or the dark mode, whatever the mode of the app. A `ThemeColor` takes a color for each contrast and for the elevated level, which the app shows when the system asks for more contrast.
-
-### Stability
+## Stability
 
 The lists styles are written with are closed: the states, the kinds of facet, the kinds of haptic, the fills, the shapes, the effects of feedback. A new value of one of these enums, or a new variant of one of these sealed classes, comes only with a new major version of `fiber_app`, so that a `switch` of an app over them never stops compiling on a minor update.
 
-### What Fiber does not do
+## What Fiber does not do
 
 - It does not read the forced colors of Windows or of a browser yet, and draws its own colors under them ([fiber_app#36](https://github.com/d-fiber/fiber_app/issues/36)).
 - `ThemeColor.dynamicAccent` shows its own colors until Fiber reads the accent of each system ([fiber_app#37](https://github.com/d-fiber/fiber_app/issues/37)).
 - A widget below a `BrightnessScope` that builds again on its own reads the mode of the app unless it calls `BrightnessScope.maybeOf` ([fiber_app#38](https://github.com/d-fiber/fiber_app/issues/38)).
 - Some facets of a surface are drawn as an approximation until Fiber draws them in full. A sparkle shows as a ripple ([fiber_app#53](https://github.com/d-fiber/fiber_app/issues/53)). A mesh is drawn as flat triangles ([fiber_app#59](https://github.com/d-fiber/fiber_app/issues/59)). A shader fill draws its fallback ([fiber_app#60](https://github.com/d-fiber/fiber_app/issues/60)). The glass of a backdrop has its blur, tint, saturation and brightness, but no refraction yet ([fiber_app#61](https://github.com/d-fiber/fiber_app/issues/61)). A sound of the app's assets plays nothing ([fiber_app#55](https://github.com/d-fiber/fiber_app/issues/55)). The haptics of each system play the closest of the five kinds Flutter plays ([fiber_app#68](https://github.com/d-fiber/fiber_app/issues/68)).
 
-## Adding a value
+## Using the raw widgets
 
-Add a getter to the part, then build:
+The family library of the app, `package:fiber_app/mobile.dart`, `desktop.dart` or `web.dart`, exports neither the `Text`, the `RichText`, the `Icon` nor the `Icons` of Flutter: a screen writes the `Text`, the `RichText` and the `Icon` of the app, so that the two never meet in one file. Widgets of your own that compose the generated ones, such as a card with a title and a separator, live in the `widgets/` folder of their feature.
 
-```dart
-final class Spacing extends BaseSpacing {
-  const Spacing();
-
-  // none to massive.
-
-  double get card => 20;
-}
-```
-
-```sh
-fiber build
-```
-
-`Gap.card()` and `Separator.card()` now exist. A getter removed takes its constructors with it, and the compiler lists the screens that used them. A value of the app is a plain getter, with no `@override`; only the values Fiber requires are `@override` (see [theme](/app/theme#fiber-asks-for-few-values-the-rest-is-the-apps)).
-
-## The primitives
-
-The primitives are there for what the theme has no name for. They take every value as an argument:
+A raw widget takes every value as an argument. Inside the app, reach for one only where the design has no widget for it, such as a `RawSurface` drawn from a style of its own or a `RawPresence`; a widget of your own built on `RawText` or `RawButton` is reported by `raw_widget_in_app` and would not follow the design. The raw widgets are what fiber forge writes the widgets of the app on, and what a package without a design builds on:
 
 ```dart
-RawText(S.cart.total, style: Theme.fonts.body1.copyWith(fontSize: 40), color: Theme.colors.action.primary);
-RawRichText(items: items, style: Theme.fonts.body1.copyWith(fontSize: 40), linkColor: Theme.colors.action.primary);
-RawLinkText(S.login.help, style: Theme.fonts.body1.copyWith(fontSize: 40), onTap: openHelp);
-RawGap(Theme.spacing.card * 2);
-RawSeparator(color: Theme.colors.feedback.error, thickness: 2, space: Theme.spacing.small);
-RawIcon(FamilyIcons.heartFill, size: 64, color: Theme.colors.action.primary);
-RawPressable(onTap: openCart, pressedColor: Theme.colors.action.primary.withValues(alpha: 0.2), child: cart);
-RawBounceable(onTap: play, duration: Theme.durations.slow, curve: Curves.elasticOut, scale: 0.8, child: cover);
+RawText(S.cart.total, style: Theme.fonts.body1, color: Theme.colors.action.primary);
+RawGap(Theme.spacing.large);
+RawSeparator(color: Theme.colors.feedback.error, thickness: Theme.borders.thick, space: Theme.spacing.small);
+RawIcon(FamilyIcons.heartFill, size: Theme.sizes.icon.large, color: Theme.colors.action.primary);
 ```
-
-`fiber_app.dart` exports neither the `Text`, the `RichText`, the `Icon` nor the `Icons` of Flutter: a screen writes the `Text`, the `RichText` and the `Icon` of the app, so that the two never meet in one file. Widgets of your own that compose these, such as a card with a title and a separator, live in the `widgets/` folder of their feature.

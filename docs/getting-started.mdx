@@ -34,32 +34,36 @@ The project depends on `fiber_app` and `fiber_services` from pub.dev, at the ver
 ```text
 my_app/
   README.md
-  services/   the services every app reads
-  app/        the mobile app, with android/ and ios/
-  desktop/    the desktop app, with macos/, windows/ and linux/
-  web/        the web app, with web/
+  my_app.forge  the design of the apps: their theme and their widgets
+  services/     the services every app reads
+  app/          the mobile app, with android/ and ios/
+  desktop/      the desktop app, with macos/, windows/ and linux/
+  web/          the web app, with web/
 ```
 
-Each package gets its pubspec on the commits the command was tested with, the lints, `main.dart`, the theme of its family in `lib/src/common/theme/`, on its theme library such as `package:fiber_app/theme/mobile.dart`, with the family recorded under `fiber: family:` in its `pubspec.yaml`, one screen and its tests; the services get one service. Then it runs `flutter create` for the platforms of each family, fetches the dependencies and runs the generators. Last, it makes `my_app.forge`, the design of the theme, and opens [fiber forge](/forge/forge-command) in the browser, where you set the colors, the fonts and the other values of the theme of each app; Ctrl-C stops it, `fiber forge` opens it again, and `--no-forge` skips both. To add an app later, run `fiber create --families web .` in the project, as `flutter create --platforms web .` adds a platform: it writes `web/` and changes nothing else. The commands of the project work on every app, or on the one you run them in, or on the one `--app web` names. See [fiber_cli](/tooling/cli) for its options and for `fiber build`, `fiber test`, `fiber fix` and `fiber doctor`.
+Each app gets its pubspec on the versions of `fiber_app` and `fiber_services` the command was tested with, the lints, `main.dart` on the library of its family, such as `package:fiber_app/mobile.dart`, with the family recorded under `fiber: family:` in its `pubspec.yaml`, one screen and its tests; the services get one service. Each app keeps only the platform folders of its family. `fiber create` seeds `my_app.forge`, the design of the apps, from the widget catalogue of each family: the whole theme, and every widget, `Text`, `Gap`, `Icon`, `Button`, `Switch` and the others, with their variants. From it, it writes the theme of each app in `lib/gen/theme/` and its widgets in `lib/gen/widgets/`. Then it fetches the dependencies, runs the generators, and opens [fiber forge](/forge/forge-command) in the browser, where you change the colors, the fonts, the springs and the other values of the theme, and the look of each widget, per app and per system; Ctrl-C stops it, `fiber forge` opens it again, and `--no-forge` skips both. To add an app later, run `fiber create --families web .` in the project, as `flutter create --platforms web .` adds a platform: it writes `web/` and changes nothing else. The commands of the project work on every app, or on the one you run them in, or on the one `--app web` names. See [fiber_cli](/tooling/cli) for its options and for `fiber build`, `fiber test`, `fiber fix` and `fiber doctor`.
 
 ## Start the app
 
 `main` is the same in every Fiber app. It awaits the services first, then runs the app side:
 
 ```dart
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:services/services.dart';
 
 import 'gen/app/routes.g.dart';
 import 'gen/app/strings.g.dart';
+import 'gen/theme/theme.g.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();
-  await runApp(AppRoot(router: router(), title: () => S.common.name, strings: S.delegate));
+  await runApp(App(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
 }
 ```
 
-`FiberServices.initialize()` opens the encrypted database, starts the logs, the preferences and the jobs, then creates your services in the order their constructors need; the one that calls `Analytika.initialize()` in its `init()` starts the analytics. `runApp` of `fiber_app` then starts `AnalytikaApp`, which records the screens, and shows the app. `router()` is generated from the screens marked `@NavigatorView`, and `S` from the texts of `app/lib/src/common/strings/strings.csv`. `strings: S.delegate` gives the app its languages: it shows the language of the device when the CSV has it, and follows it when it changes. The `main.dart` that `fiber create` writes also gives `AppRoot` the `theme` of the app, `const Theme()`; the app then follows the light and dark mode of the system by itself, with an animation, and the screens read the theme and the strings with no `BuildContext`, such as `Theme.colors.accent` and `S.common.name`. The CSV that `fiber create` writes holds one row, the name of the app in each language, `common;name;My app;My app` for `fiber create my_app`; add the texts of your screens below it. On a phone, the screens stay upright unless `AppRoot` gets another `orientation`. See the [theme guide](/app/theme).
+A desktop app imports `package:fiber_app/desktop.dart` and starts a `Desktop`, a web app imports `package:fiber_app/web.dart` and starts a `Web`, with the same parameters. Each library gives the root and the theme of its family only, so a mobile app cannot start a `Desktop`, and the lint `family_entry_import` reports an import of the library of another family.
+
+`FiberServices.initialize()` opens the encrypted database, starts the logs, the preferences and the jobs, then creates your services in the order their constructors need; the one that calls `Analytika.initialize()` in its `init()` starts the analytics. `runApp` of `fiber_app` then starts `AnalytikaApp`, which records the screens, and shows the app. `router()` is generated from the screens marked `@NavigatorView`, and `S` from the texts of `app/lib/src/common/strings/strings.csv`. `strings: S.delegate` gives the app its languages: it shows the language of the device when the CSV has it, and follows it when it changes. `theme: const Theme()` gives the app the theme fiber forge writes in `lib/gen/theme/`; the app then follows the light and dark mode of the system by itself, with an animation, and the screens read the theme and the strings with no `BuildContext`, such as `Theme.colors.accent` and `S.common.name`. The CSV that `fiber create` writes holds one row, the name of the app in each language, `common;name;My app;My app` for `fiber create my_app`; add the texts of your screens below it. On a phone, the screens stay upright unless `App` gets another `orientation`. See the [theme guide](/app/theme) and the [widgets guide](/app/widgets).
 
 ## Write a service
 

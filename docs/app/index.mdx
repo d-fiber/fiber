@@ -5,7 +5,7 @@ description: "The widget side of a Fiber app in one dependency: screens and thei
 
 The widget side of a Fiber app in one dependency: screens and their state, routes, texts, assets, dates and prices, the analytics of the screens, and the tools that generate, check and test them.
 
-Your app imports `package:fiber_app/fiber_app.dart` and nothing else, not even `package:flutter`: the lints report any other import in `lib/`. `fiber_app` never starts your services. It always comes with its sibling, [fiber_services](/services), and `main` starts the services before the app. It draws nothing either: the root widget behaves like the system it runs on and leaves the look to your screens.
+Your app imports the library of its family of devices, `package:fiber_app/mobile.dart`, `package:fiber_app/desktop.dart` or `package:fiber_app/web.dart`, and nothing else, not even `package:flutter`: the lints report any other import in `lib/`, and the library of another family. `fiber_app` never starts your services. It always comes with its sibling, [fiber_services](/services), and `main` starts the services before the app. It draws nothing either: the root widget behaves like the system it runs on and leaves the look to your screens.
 
 |             | Android | iOS   | Linux | macOS  | Web | Windows |
 |-------------|---------|-------|-------|--------|-----|---------|
@@ -16,22 +16,41 @@ These are the platforms and minimum versions of `fiber_services`, whose native c
 ## Usage
 
 ```dart
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:services/services.dart';
 
 import 'gen/app/routes.g.dart';
 import 'gen/app/strings.g.dart';
-import 'src/common/theme/theme.dart';
+import 'gen/theme/theme.g.dart';
 
 Future<void> main() async {
   await FiberServices.initialize();
-  await runApp(AppRoot(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
+  await runApp(App(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
 }
 ```
 
-`FiberServices` comes from your services package, which generates it. `router()` and `S` are generated in `lib/gen/app/` of the app, from your screens and from your texts. `runApp` is the one of Fiber: it starts the app side, then shows the `AppRoot`.
+`FiberServices` comes from your services package, which generates it. `router()` and `S` are generated in `lib/gen/app/` of the app, from your screens and from your texts, and `Theme` in `lib/gen/theme/`, from the design of the project. `runApp` is the one of Fiber: it starts the app side, then shows the root.
 
-See the [example app](https://github.com/d-fiber/fiber/blob/main/example/app/lib/main.dart) of the repository for a complete app with its [services](https://github.com/d-fiber/fiber/blob/main/example/services/lib/services.dart), and [example/lib/main.dart](https://github.com/d-fiber/fiber_app/blob/main/example/lib/main.dart) for a `AppRoot` alone.
+Each family has its root, with the same parameters, in its own library:
+
+| Family | Import | Root |
+| --- | --- | --- |
+| mobile | `package:fiber_app/mobile.dart` | `App`, which also takes the `orientation` of the screens on a phone |
+| desktop | `package:fiber_app/desktop.dart` | `Desktop` |
+| web | `package:fiber_app/web.dart` | `Web` |
+
+```dart
+import 'package:fiber_app/desktop.dart';
+
+Future<void> main() async {
+  await FiberServices.initialize();
+  await runApp(Desktop(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
+}
+```
+
+The `theme` of each root takes only a theme of its family. A mobile app sees neither `Desktop` nor `Web`: its library does not give them, and the lint `family_entry_import` reports an import of the library of another family (see [lints](/app/lints)). The strings the app generates import `package:fiber_app/strings.dart`, the same in every family.
+
+See the [example app](https://github.com/d-fiber/fiber/blob/main/example/app/lib/main.dart) of the repository for a complete app with its [services](https://github.com/d-fiber/fiber/blob/main/example/services/lib/services.dart), and [example/lib/main.dart](https://github.com/d-fiber/fiber_app/blob/main/example/lib/main.dart) for an `App` alone.
 
 ## Setup
 
@@ -47,7 +66,7 @@ The [fiber](/tooling/cli) command writes all of this for you with `fiber create 
      sdk: ">=3.13.0 <4.0.0"
 
    dependencies:
-     fiber_app: ^5.1.2
+     fiber_app: ^7.2.0
      flutter:
        sdk: flutter
      services:
@@ -93,7 +112,7 @@ The [fiber](/tooling/cli) command writes all of this for you with `fiber create 
 2. Adds the observers of the logs and the analytics to `AppRouter.defaultObservers`, so every router reports its screens, the one created before `runApp` included.
 3. Starts `AnalytikaApp`, which records everything it can on every screen, with nothing to configure.
 4. Starts `NetworkImageCache`, which opens nothing until the first image is asked.
-5. Shows the `AppRoot`.
+5. Shows the root.
 
 Every option has a default. To change one, call `configure` after the services and before `runApp`:
 
@@ -102,15 +121,15 @@ Future<void> main() async {
   await FiberServices.initialize();
   NetworkImageCache.configure(ttl: const Duration(days: 7));
   ProviderDebug.enable();
-  await runApp(AppRoot(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
+  await runApp(App(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate));
 }
 ```
 
-`ProviderDebug.enable()` follows the providers for the DevTools tab; it does nothing in a release build, and `runApp` does not call it. `main` returns the future of `runApp`: when a step fails, the error reaches the error handlers of the platform, the app is not shown, and what the start had done is undone, the last part first: `AnalytikaApp` stops, the observers leave `AppRouter.defaultObservers` and the cache of the images is disposed, keeping the options of `configure`. An error while undoing goes to `FlutterError.reportError`, so the future still fails with the error of the start, and a later `runApp` starts over from a clean state. A second `runApp` after one that succeeded shows its `AppRoot` and starts nothing again.
+`ProviderDebug.enable()` follows the providers for the DevTools tab; it does nothing in a release build, and `runApp` does not call it. `main` returns the future of `runApp`: when a step fails, the error reaches the error handlers of the platform, the app is not shown, and what the start had done is undone, the last part first: `AnalytikaApp` stops, the observers leave `AppRouter.defaultObservers` and the cache of the images is disposed, keeping the options of `configure`. An error while undoing goes to `FlutterError.reportError`, so the future still fails with the error of the start, and a later `runApp` starts over from a clean state. A second `runApp` after one that succeeded shows its root and starts nothing again.
 
-`AppRoot` takes the `router`, the `title`, called again when the language changes, the `strings`, the `S.delegate` of the app, the `theme`, the `orientation` of the screens on a phone, upright unless given, and a `builder` that wraps every page, for a banner for example. The app owns its router: create it once, as `main` does when it builds the `AppRoot`, and nothing disposes it.
+The root takes the `router`, the `title`, called again when the language changes, the `strings`, the `S.delegate` of the app, the `theme`, and a `builder` that wraps every page, for a banner for example; `App` also takes the `orientation` of the screens on a phone, upright unless given. The app owns its router: create it once, as `main` does when it builds the root, and nothing disposes it.
 
-`AppRoot` follows the device by itself, with nothing to wire in `main`: the light or dark mode of the system, with an animation, and the language of the device when the strings have it, else their first language. It listens to the system, and checks both again each time the app comes back to the screen. Since the screens read the theme and the strings with no `BuildContext`, `AppRoot` then builds every widget again, each keeping its state, so that each reads the new values.
+The root follows the device by itself, with nothing to wire in `main`: the light or dark mode of the system, with an animation, and the language of the device when the strings have it, else their first language. It listens to the system, and checks both again each time the app comes back to the screen. Since the screens read the theme and the strings with no `BuildContext`, the root then builds every widget again, each keeping its state, so that each reads the new values.
 
 ## Writing a screen
 
@@ -178,7 +197,7 @@ You write the texts in a CSV file, one column per language, and `dart run fiber_
 Text.body1(S.common.next); // Next, or Suivant on a phone in French
 ```
 
-Give `S.delegate` to the `strings` of `AppRoot`, as in [Usage](#usage): the app shows the language of the device among those of the CSV file, follows it when it changes, and `Format` and `Currency.current` follow the language the app shows. The [strings guide](/app/strings) covers the CSV file, how the user picks a language, and the commands that find unused and repeated texts. [example/strings](https://github.com/d-fiber/fiber_app/blob/main/example/strings/lib/main.dart) has no platform folders: run `flutter create --empty .` there before `flutter run`.
+Give `S.delegate` to the `strings` of the root, as in [Usage](#usage): the app shows the language of the device among those of the CSV file, follows it when it changes, and `Format` and `Currency.current` follow the language the app shows. The [strings guide](/app/strings) covers the CSV file, how the user picks a language, and the commands that find unused and repeated texts. [example/strings](https://github.com/d-fiber/fiber_app/blob/main/example/strings/lib/main.dart) has no platform folders: run `flutter create --empty .` there before `flutter run`.
 
 ## Using assets
 
@@ -237,7 +256,7 @@ final class CartProvider extends ProviderNotifier<CartState> {
 }
 ```
 
-The part of `lib/src/features/cart/cart_provider.dart` is `lib/gen/log/cart/cart_provider.g.dart`: the tree of `lib/src/features/`, without `src/features/`. The getter is protected, and `fiber_app.dart` exports of the logs only `LogGroups`, the type of `log`, `LogGroupWriter`, which the generated code extends, and the annotations of the messages: an app cannot build a `LogWriter` of its own. A view with something worth a log entry calls a method of its provider. Reading, exporting and clearing the logs belong to your services package, which gets them from `fiber_services`: the `services_only_import` lint rule reports an app that imports a library of the logs, of the services or of the analytics. Each entry names the screen it came from, since `runApp` adds the observer of the logs to every `AppRouter`.
+The part of `lib/src/features/cart/cart_provider.dart` is `lib/gen/log/cart/cart_provider.g.dart`: the tree of `lib/src/features/`, without `src/features/`. The getter is protected, and the library of the family exports of the logs only `LogGroups`, the type of `log`, `LogGroupWriter`, which the generated code extends, and the annotations of the messages: an app cannot build a `LogWriter` of its own. A view with something worth a log entry calls a method of its provider. Reading, exporting and clearing the logs belong to your services package, which gets them from `fiber_services`: the `services_only_import` lint rule reports an app that imports a library of the logs, of the services or of the analytics. Each entry names the screen it came from, since `runApp` adds the observer of the logs to every `AppRouter`.
 
 ## Reading a .env file
 
@@ -265,26 +284,26 @@ NetworkImageView(url: Uri.parse('https://example.com/cover.jpg'), height: 200);
 
 ## Giving the app its look
 
-The `theme` of `AppRoot` holds the colors in the light and the dark mode, the fonts, the interaction, the spaces, the radii and the durations of the app, for its family of devices: its files import `package:fiber_app/theme/mobile.dart`, `desktop.dart` or `web.dart`, which give the same names, `BaseTheme` and its parts, with the values of their devices only. `fiber create` writes it in `app/lib/src/common/theme/`, where every value is a getter the app writes out, so that nothing stays hidden in Fiber: Fiber asks only for the few it reads itself, and the app changes, renames, removes or adds the others in place. The build turns the styles of its fonts and its spaces into its own `Text`, `Gap` and `Separator`, such as `Text.title1` and `Gap.medium()` (see [widgets](/app/widgets)). The app follows the light or dark setting of the system by itself, and plays the change as the theme says, a circle that grows from the last touch by default, and any code reads the values of the current system and mode through the constants of `Theme`, with no `BuildContext`:
+The `theme` of the root holds the colors in the light and the dark mode, the fonts, the interaction, the spaces, the radii, the durations and the springs of the app, for its family of devices. It is generated: the design of the project, `<name>.forge`, holds every value, and [fiber forge](/forge/forge-command) writes them into `lib/gen/theme/` of each app, then the widgets of the app into `lib/gen/widgets/`, such as `Text.title1`, `Gap.medium()`, `Button.primary` and `Switch.standard` (see [widgets](/app/widgets)). `fiber create` seeds the design with a complete theme and every widget of the family, so a new app has them all; you change them in fiber forge, never by hand. The app follows the light or dark setting of the system by itself, and plays the change as the theme says, a circle that grows from the last touch by default, and any code reads the values of the current system and mode through the static constants of `Theme`, with no `BuildContext`:
 
 ```dart
 Text.title1(S.home.title, color: Theme.colors.action.primary);
 ```
 
-`Theme` is declared by the app, in `app/lib/src/common/theme/theme.dart`, so it gives the classes of the app and the values it adds. When the mode changes, `AppRoot` builds every widget again, each keeping its state, so that each reads the new values. See the [theme guide](/app/theme) for the names, the families and the values of each part.
+`Theme` is the class of the app, in `lib/gen/theme/theme.g.dart`, so it gives the classes of the app and the values it adds. When the mode changes, the root builds every widget again, each keeping its state, so that each reads the new values. See the [theme guide](/app/theme) for the names, the families and the values of each part, and the [widgets guide](/app/widgets) for the raw widgets of `fiber_app` and the widgets fiber forge writes on them.
 
 ## Following the system
 
-`AppRoot` builds a `RootWidgetsApp`, built like `MaterialApp` and `CupertinoApp` on Flutter's `WidgetsApp`, with no design: it scrolls, goes back and closes like the system it runs on, `DevicePlatform.current`, in a browser too. A widget reads that system with `PlatformScope.of(context)`.
+The root builds a `RootWidgetsApp`, built like `MaterialApp` and `CupertinoApp` on Flutter's `WidgetsApp`, with no design: it scrolls, goes back and closes like the system it runs on, `DevicePlatform.current`, in a browser too. A widget reads that system with `PlatformScope.of(context)`.
 
-Material and Cupertino widgets run under it with nothing to add: `AppRoot` gives them their texts in every language Flutter knows, and a Material theme made from the colors of the `theme`, which follows the mode. The [widgets app guide](/app/widgets-app) shows how each system is matched.
+Material and Cupertino widgets run under it with nothing to add: the root gives them their texts in every language Flutter knows, and a Material theme made from the colors of the `theme`, which follows the mode. The [widgets app guide](/app/widgets-app) shows how each system is matched.
 
 ## Testing
 
 Your tests import two libraries and nothing else:
 
 ```dart
-import 'package:fiber_app/fiber_app.dart';
+import 'package:fiber_app/mobile.dart';
 import 'package:fiber_app/testing.dart';
 
 void main() {
@@ -300,28 +319,24 @@ void main() {
 }
 ```
 
-`package:fiber_app/testing.dart` exports `flutter_test`, `tester.pumpAppRoot`, `startNetworkImageCacheForTest` and the test kit of provider: `notifierTest`, `expectRebuilds`, `expectNoUselessNotifies`, `expectRebuildProfile`, `expectBudget`, `notifierModelTest` and `monkeyTest`, described in the [provider guide](/app/provider#testing). Keep it in `test/`.
+`package:fiber_app/testing.dart` exports `flutter_test`, `tester.pumpApp`, `startNetworkImageCacheForTest` and the test kit of provider: `notifierTest`, `expectRebuilds`, `expectNoUselessNotifies`, `expectRebuildProfile`, `expectBudget`, `notifierModelTest` and `monkeyTest`, described in the [provider guide](/app/provider#testing). Keep it in `test/`.
 
-To start the whole app, a test starts the services itself, then hands the `AppRoot` to `tester.pumpAppRoot`, which starts the app side as `runApp` does and undoes it at the end of the test. Your services package re-exports `package:fiber_services/testing.dart` for `FiberServicesTestBed`:
+To start the whole app, a test starts the services itself, then hands the root to `tester.pumpApp`, which starts the app side as `runApp` does and undoes it at the end of the test. It takes the root of any family, `App`, `Desktop` or `Web`. Your services package generates `FiberServices.startForTest`, and re-exports `package:fiber_services/testing.dart` for `FiberServicesTestBed`:
 
 ```dart
-AppRoot buildApp() {
-  return AppRoot(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
+App buildApp() {
+  return App(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
 }
 
-Future<void> startApp(WidgetTester tester) async {
-  await tester.runAsync(
-    () => FiberServicesTestBed.start(
-      initialize: FiberServices.initialize,
-      reset: () async => tester.runAsync(FiberServices.reset),
-    ),
-  );
-  await tester.pumpAppRoot(buildApp());
+Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
+  final bed = await FiberServices.startForTest(tester: tester);
+  await tester.pumpApp(buildApp());
   await tester.pumpAndSettle();
+  return bed;
 }
 ```
 
-Start the services before `pumpAppRoot`, so that the app side stops first at the end. A test that changes what the app side records calls `configure` before `pumpAppRoot`, which gives the defaults back at the end. A test that only needs fakes registers them with `Services.register` and uses `tester.pumpWidget(buildApp())`, which starts nothing. `main` builds its own `AppRoot`, so the test support builds one with the same arguments. The [example app](https://github.com/d-fiber/fiber/blob/main/example/app/test/support/app_harness.dart) is tested this way.
+Start the services before `pumpApp`, so that the app side stops first at the end. A test that changes what the app side records calls `configure` before `pumpApp`, which gives the defaults back at the end. A test that only needs fakes registers them with `Services.register` and uses `tester.pumpWidget(buildApp())`, which starts nothing. `main` builds its own root, so the test support builds one with the same arguments. The [example app](https://github.com/d-fiber/fiber/blob/main/example/app/test/support/app_harness.dart) is tested this way.
 
 ## Checking the code
 
@@ -379,11 +394,11 @@ targets:
 
 ### No MaterialLocalizations found.
 
-`AppBar` and `TextField` need the texts of Material, which `AppRoot` gives but `RootWidgetsApp` alone does not. They are the widgets of `material_ui`, which `fiber_app.dart` exports: a widget taken from `package:flutter/material.dart`, which Flutter deprecates, is another type and finds neither these texts nor the theme of `AppRoot`. Under a `RootWidgetsApp`, give them with `Localization(delegates: [S.delegate, ...GlobalMaterialLocalizations.delegates])`. The widgets Fiber draws itself are not exported: `MaterialApp` and `ThemeData`, which `AppRoot` and the theme replace, and `IconButton`, `FilledButton` and `FloatingActionButton`, which the generated `Button` and `IconButton` replace (see [widgets](/app/widgets#button-and-iconbutton)).
+`AppBar` and `TextField` need the texts of Material, which the root gives but `RootWidgetsApp` alone does not. They are the widgets of `material_ui`, which the library of the family exports: a widget taken from `package:flutter/material.dart`, which Flutter deprecates, is another type and finds neither these texts nor the theme of the root. Under a `RootWidgetsApp`, give them with `Localization(delegates: [S.delegate, ...GlobalMaterialLocalizations.delegates])`. The widgets Fiber draws itself are not exported: `MaterialApp` and `ThemeData`, which the root and the theme replace, and `IconButton`, `FilledButton` and `FloatingActionButton`, which the generated `Button` and `IconButton` replace (see [widgets](/app/widgets#button-and-iconbutton)).
 
 ### My screens have no name in the logs.
 
-`runApp` adds the observer of the logs to `AppRouter.defaultObservers`, which only an `AppRouter` reads. Show your screens through a `AppRoot` and its `AppRouter`, and start the app with the `runApp` of Fiber, or `tester.pumpAppRoot` in a test.
+`runApp` adds the observer of the logs to `AppRouter.defaultObservers`, which only an `AppRouter` reads. Show your screens through the root and its `AppRouter`, and start the app with the `runApp` of Fiber, or `tester.pumpApp` in a test.
 
 ### Can a test import both `fiber_app` and `fiber_services`?
 
