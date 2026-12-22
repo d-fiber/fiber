@@ -92,10 +92,10 @@ final design = ProjectDesign.standard(
 
 ### Seed it from the widget catalogue
 
-The widgets of an app come from the widget catalogue of its family, the file `mobile.json`, `desktop.json` or `web.json` the Fiber CLI ships and `FamilyCatalogue` of `fiber_app_spec` reads. `seededFrom` takes the theme and the widgets of the app of that family whole from it, as `fiber create` does; `reconciledWith` brings an app to a newer file, as `fiber build` does: what the design lacks is added, a value the design holds is never changed, and each value the file changes becomes a `ValueProposal`, kept until it is accepted or refused. A value refused is not proposed again until a later file changes it again. Both give a `FamilyCatalogueOutcome`:
+The widgets of an app come from the widget catalogue of its family, which the Fiber CLI ships as one document per family and `FamilyCatalogue` of `fiber_app_spec` reads. The CLI builds that document from the folder of the family in its repository, `catalogues/mobile/` for example: `theme.json` holds the theme, and each file under `widgets/` holds one widget, in any sub-folder. `seededFrom` takes the theme and the widgets of the app of that family whole from it, as `fiber create` does; `reconciledWith` brings an app to a newer file, as `fiber build` does: what the design lacks is added, a value the design holds is never changed, and each value the file changes becomes a `ValueProposal`, kept until it is accepted or refused. A value refused is not proposed again until a later file changes it again. Both give a `FamilyCatalogueOutcome`:
 
 ```dart
-final mobile = FamilyCatalogue.parse(File('mobile.json').readAsStringSync());
+final mobile = FamilyCatalogue.parse(mobileCatalogue);
 final seeded = design.seededFrom(mobile).design;
 
 final newer = FamilyCatalogue.parse(File('mobile_2027.json').readAsStringSync());
