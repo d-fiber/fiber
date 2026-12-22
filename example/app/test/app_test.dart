@@ -34,7 +34,8 @@ import 'package:fiber_app/mobile.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:material_ui/material_ui.dart' show Brightness, Locale, Title;
 import 'package:services/services.dart';
-import 'package:services/testing.dart' show Analytika, Daemon, DeviceNetwork, LogBookTesting, Logan, ScreenArrival, TapInteraction;
+import 'package:services/testing.dart'
+    show Analytika, Daemon, DeviceNetwork, LogBookTesting, Logan, ScreenArrival, TapInteraction;
 
 import 'support/app_harness.dart';
 import 'support/fake_sync_service.dart';

@@ -30,7 +30,8 @@
 import 'package:fiber_app/testing.dart';
 import 'package:fiber_app/web.dart';
 import 'package:services/services.dart';
-import 'package:services/testing.dart' show Analytika, AnalytikaInteraction, DeviceNetwork, FiberServicesTestBed, NetworkKind;
+import 'package:services/testing.dart'
+    show Analytika, AnalytikaInteraction, DeviceNetwork, FiberServicesTestBed, NetworkKind;
 import 'package:web_app/gen/app/routes.g.dart';
 import 'package:web_app/gen/app/strings.g.dart';
 import 'package:web_app/gen/theme/theme.g.dart';

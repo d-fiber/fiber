@@ -34,7 +34,8 @@ import 'package:app/gen/widgets/widgets.g.dart' show IconButton;
 import 'package:fiber_app/mobile.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:services/services.dart';
-import 'package:services/testing.dart' show Analytika, AnalytikaInteraction, DeviceNetwork, FiberServicesTestBed, NetworkKind;
+import 'package:services/testing.dart'
+    show Analytika, AnalytikaInteraction, DeviceNetwork, FiberServicesTestBed, NetworkKind;
 
 Finder iconButtonWith(String tooltip) =>
     find.byWidgetPredicate((widget) => widget is IconButton && widget.tooltip == tooltip);
