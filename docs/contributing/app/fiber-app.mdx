@@ -25,14 +25,12 @@ For the people who change fiber_app: where each part lives, what checks the layo
 ```
 lib/src/
   run_app.dart   runApp, which starts the app side and shows the root of the family
-  common_api.dart  what the three family libraries share
-  app/           root/ (App, Desktop, Web), AppStartup, widgets_app/, platform/, shortcuts/ (intents/, actions/), theme/
+  app/           root/ (App, Desktop, Web), AppStartup, libraries/ (common_api.dart, what the three family libraries share), widgets_app/, platform/, shortcuts/ (intents/, actions/), theme/
   state/         provider: notifier/, scope/, propagation/, consumer/, select/, navigation/, debug/
   navigation/    the router of navigator: router/, routes/, locations/, matching/, opening/, stack/, ...
   media/         the typed assets: assets/, by nature: data/, visuals/, bytes/, reading/, errors/
-  values/        format/, measure/, money/, kit_common/
+  values/        format/, measure/, money/, kit_common/, feedback/ (the haptic and sound feedback of the device, through native code on Android and iOS)
   widgets/       the raw widgets and their facets: surface/, button/, control/, text/, presence/, ...
-  platform/      the haptic and sound feedback of the device, through native code
   testing/       the test kit that lib/testing.dart exports
   tooling/       what only runs at build time: navigator/, assets/, strings/, and the CLDR generators
   flutter/       flutter_surface.dart, the part of Flutter an app sees

@@ -103,4 +103,37 @@ void main() {
     // Assert
     expect(findings, isEmpty);
   });
+
+  test('the feedback of fiber_app on android and ios passes', () {
+    // Arrange
+    final files = <String, String>{
+      ...repository,
+      'fiber/app/pubspec.yaml': plugin(name: 'fiber_app', platforms: <String>['android', 'ios']),
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(findings, isEmpty);
+  });
+
+  test('fiber_app on a platform outside its exception fails', () {
+    // Arrange
+    final files = <String, String>{
+      ...repository,
+      'fiber/app/pubspec.yaml': plugin(name: 'fiber_app', platforms: <String>['android', 'ios', 'macos']),
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(
+      findings.single,
+      'fiber/app/pubspec.yaml: flutter: plugin: declares the platforms '
+      'android, ios, macos, which only fiber_services declares: read the '
+      'device through the native code of fiber_services.',
+    );
+  });
 }

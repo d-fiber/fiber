@@ -83,7 +83,7 @@ A data feature that the app records and the services manage is three packages, p
 
 ## Native code
 
-The device is read by the native code of `fiber_services`, the one Flutter plugin of Fiber. A service reads it through the `daemon` getter of `ServiceImpl`. log, analytika and the jobs declare what they need of the device in an interface of their own, which `fiber_services` fills at `FiberServices.initialize()`, so none of them points back up to the services. `check_native_plugins.dart` fails when another package declares native code.
+The device is read by the native code of `fiber_services`, the one Flutter plugin of Fiber. A service reads it through the `daemon` getter of `ServiceImpl`. log, analytika and the jobs declare what they need of the device in an interface of their own, which `fiber_services` fills at `FiberServices.initialize()`, so none of them points back up to the services. `check_native_plugins.dart` fails when another package declares native code, with one exception: `fiber_app` declares the haptic and sound feedback of the device on Android and iOS. The feedback of a tap or a switch is part of the UI, so it ships with the widgets that give it, and no service reads it.
 
 ## Sources kept by family
 
