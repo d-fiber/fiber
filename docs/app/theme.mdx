@@ -69,8 +69,8 @@ An app is made for one family of devices, and imports the library of that family
 
 | Family | Library | Systems | What it adapts |
 | --- | --- | --- | --- |
-| mobile | `package:fiber_app/mobile.dart` | Android, iOS | A scale of text made for a phone, a `ThemeFont` with a `Font` for `android` and one for `ios`, the smallest touch target of Android and of iOS, and `MobileStyle`. |
-| desktop | `package:fiber_app/desktop.dart` | macOS, Windows, Linux | A denser scale of text, a `ThemeFont` with a `Font` for `macos`, `windows` and `linux`, the smallest target of macOS and the one of Windows and Linux, hover colors, and `DesktopStyle`. |
+| mobile | `package:fiber_app/mobile.dart` | Android, iOS | A scale of text made for a phone, a `ThemeFont` with a `Font` for `android` and one for `ios`, the smallest touch target of Android and of iOS, and `MobileValue`. |
+| desktop | `package:fiber_app/desktop.dart` | macOS, Windows, Linux | A denser scale of text, a `ThemeFont` with a `Font` for `macos`, `windows` and `linux`, the smallest target of macOS and the one of Windows and Linux, hover colors, and `DesktopValue`. |
 | web | `package:fiber_app/web.dart` | Every browser | A scale of text for a page, a `ThemeFont` of one `Font`, one target and hover colors. |
 
 The three libraries give the same names, `BaseTheme`, `BaseFonts`, `ThemeFont`, `BaseInteraction` and `BaseIconSizes`, with the parts every family shares, `BaseColors`, `BaseSpacing`, `BaseRadii`, `BaseBorders`, `BaseShadows`, `BaseOpacities`, `BaseSizes`, `BaseDurations`, `BaseEasings`, `BaseSprings`, `BaseLayout` and `BaseTransitions`. Only what they hold changes: a mobile app gets the root, the scale, the `ThemeFont` and the targets of a phone, and never sees the ones of a computer: no `windows:` in a mobile theme, and no `Desktop` in a mobile app.

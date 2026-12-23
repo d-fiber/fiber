@@ -73,7 +73,7 @@ A change that gives the design a problem, such as a space named `size16` or a co
 
 ### Removing the values the app never reads
 
-The theme of an app is removed value by value in fiber forge, which writes it: `fiber theme unused` lists the values the app never reads, then remove them in fiber forge. `dart run fiber_app:theme_clean` refuses an app whose theme fiber forge writes, since forge would write the removed values again at the next change.
+The theme of an app is removed value by value in fiber forge, which writes it: `fiber theme unused` lists the values the app never reads, then remove them in fiber forge.
 
 ### fiber strings clean
 
