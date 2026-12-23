@@ -166,13 +166,16 @@ Button.danger(S.account.delete, onTap: provider.deleteAccount);
 
 A mobile app runs on Android and on iOS, a desktop app on macOS, Windows and Linux, from one build. In the design, a variant has its values for every system of the family, and each system may change some of them, such as a switch drawn the size of the switches of iOS on an iPhone and of Material on Android. fiber forge shows a toggle per system, iOS and Android, or macOS, Windows and Linux, and an edit applies to the system picked; the web has one look.
 
-When the systems agree, the generated file writes the value once. When they differ, it writes one function per system and picks the one of the system the app runs on, at run time, with `MobileStyle` or `DesktopStyle`:
+When the systems agree, the generated file writes the value once. When they differ, it gives one value per system and picks the one of the system the app runs on, at run time, with `MobileValue` or `DesktopValue`. A value that differs pays for the pick; the others stay plain constants:
 
 ```dart
-static SwitchStyle standard() => MobileStyle<SwitchStyle>(ios: _iosStandard, android: _androidStandard).current;
+double get medium => const MobileValue<double>(android: 16, ios: 20).current;
+
+static SwitchStyle standard() =>
+    const MobileValue<SwitchStyle Function()>(android: _androidStandard, ios: _iosStandard).current();
 ```
 
-`MobileStyle` comes with `package:fiber_app/mobile.dart` and `DesktopStyle` with `package:fiber_app/desktop.dart`, so a mobile app never holds the look of a computer. `.current` is read as the widget builds, so the widget follows the system shown, such as the iOS of a test run with `debugDefaultTargetPlatformOverride`.
+`MobileValue` comes with `package:fiber_app/mobile.dart` and `DesktopValue` (`macos`, `windows`, `linux`) with `package:fiber_app/desktop.dart`, so a mobile app never holds the look of a computer. `.current` is read as the widget builds, so the widget follows the system shown, such as the iOS of a test run with `debugDefaultTargetPlatformOverride`.
 
 Each family also has its own facets. The catalogue of each family gives its widgets only the facets it draws:
 

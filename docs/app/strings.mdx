@@ -547,16 +547,6 @@ the reason, exit code 65 for a CSV with a mistake:
 | One name with two types (`{i_count}` and `{s_count}`) | One parameter has one type. |
 | A language that lacks a variable, writes one more, or gives it another type | Every language of a string takes the same arguments. The error names the language and the variable. |
 
-A CSV at `lib/src/common/strings.csv`, where apps kept it before, is not read
-either, whether the command names it or names
-`lib/src/common/strings/strings.csv` while the file is still at the former
-place. The command stops with exit code 66 and the move to run from the app
-folder:
-
-```sh
-mkdir -p lib/src/common/strings && git mv lib/src/common/strings.csv lib/src/common/strings/strings.csv
-```
-
 Two groups spelled differently but equal in lowerCamelCase (`sign_in` and
 `signIn`) are one group, since the code writes them the same way.
 

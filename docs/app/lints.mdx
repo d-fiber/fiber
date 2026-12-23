@@ -307,11 +307,7 @@ lib/
 
 A widget two features use lives once in `lib/src/common/widgets/`, and every feature imports it from there, as it imports the theme: a feature never imports another feature (see [duplicate_widget_across_features](#duplicate_widget_across_features)).
 
-A view or a provider outside a folder of `lib/src/features/`, any other file of `lib/` outside those places (an `app.dart` next to `main.dart`, for example), a CSV file of the texts anywhere but `lib/src/common/strings/strings.csv`, or no CSV file there: each one is reported. The CSV errors show on `main.dart`. A CSV file still at `lib/src/common/strings.csv`, where apps kept it before, is reported with the command that moves it, run from the app folder:
-
-```sh
-mkdir -p lib/src/common/strings && git mv lib/src/common/strings.csv lib/src/common/strings/strings.csv
-```
+A view or a provider outside a folder of `lib/src/features/`, any other file of `lib/` outside those places (an `app.dart` next to `main.dart`, for example), a CSV file of the texts anywhere but `lib/src/common/strings/strings.csv`, or no CSV file there: each one is reported. The CSV errors show on `main.dart`.
 
 A package without `lib/main.dart` is not an app, and is not read. Every app is then read the same way, and the commands of Fiber always find the CSV they generate from.
 
