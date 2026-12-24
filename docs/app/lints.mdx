@@ -369,12 +369,12 @@ const FeedbackColors().error    // Theme.colors.feedback.error
 
 #### no_hardcoded_theme_value
 
-A view or a widget reads its look from the theme, so a change of the design is one value in fiber forge, the dark mode follows, and two screens never drift apart by a pixel. A `Color`, a color of Flutter, a `TextStyle`, a `ThemeFont`, a `Duration` given to a `duration`, a `BorderRadius.circular`, `BorderRadius.all(Radius.circular(...))` or `Radius.circular` of a number, an `EdgeInsets` or `EdgeInsetsDirectional` of numbers, a `ThemeChangeAnimation`, a `SizedBox` with a number as its height or its width and no child, a `BoxShadow`, a `Cubic` of numbers, a curve of `Curves` given to a `curve:`, the `width:` of a `BorderSide` or a `Border.all`, an opacity between 0 and 1 given to an `Opacity`, to `withValues(alpha:)` or to `withOpacity`, and the `size:` of the generated `Icon` or of a `RawIcon`, are reported as warnings:
+A view or a widget reads its look from the theme, so a change of the design is one value in fiber forge, the dark mode follows, and two screens never drift apart by a pixel. A `Color`, a color of Flutter, a `TextStyle`, a `Font`, a `Duration` given to a `duration`, a `BorderRadius.circular`, `BorderRadius.all(Radius.circular(...))` or `Radius.circular` of a number, an `EdgeInsets` or `EdgeInsetsDirectional` of numbers, a `ThemeChangeAnimation`, a `SizedBox` with a number as its height or its width and no child, a `BoxShadow`, a `Cubic` of numbers, a curve of `Curves` given to a `curve:`, the `width:` of a `BorderSide` or a `Border.all`, an opacity between 0 and 1 given to an `Opacity`, to `withValues(alpha:)` or to `withOpacity`, and the `size:` of the generated `Icon` or of a `RawIcon`, are reported as warnings:
 
 ```dart
 Color(0xFFE34F45)                                // Theme.colors.feedback.error
 TextStyle(fontSize: 13)                          // Text.caption1(...), or Theme.fonts.caption1
-ThemeFont.all(Font(size: 13, ...))               // Text.caption1(...), or Theme.fonts.caption1
+Font(size: 13, ...)                              // Text.caption1(...), or Theme.fonts.caption1
 AnimatedOpacity(duration: Duration(milliseconds: 300), ...) // duration: Theme.durations.normal
 BorderRadius.circular(8)                         // BorderRadius.circular(Theme.radii.medium)
 EdgeInsets.all(16)                               // Theme.layout.page

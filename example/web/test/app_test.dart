@@ -42,7 +42,7 @@ import 'support/app_harness.dart';
 import 'support/fake_sync_service.dart';
 import 'support/fake_task_service.dart';
 
-Finder _markOf(FamilyIcon icon) => find.byWidgetPredicate((widget) => widget is RawIcon && widget.icon == icon);
+Finder _markOf(IconGlyph icon) => find.byWidgetPredicate((widget) => widget is RawIcon && widget.icon == icon);
 
 void main() {
   testWidgets('the app opens on an empty list with its services ready', (tester) async {

@@ -309,7 +309,7 @@ A piece takes:
 | --- | --- |
 | `style` | Another style of the theme for this piece, such as `Theme.fonts.body1Strong`, the style of the line by default. |
 | `color` | Its own color, over the one of the line. |
-| `icon` and `iconPosition` | An icon of `FamilyIcons` such as `FamilyIcons.arrowRight`, drawn with the glyph of the system, at 0.7 of the size of its font, `RichTextIconPosition.left` of the text by default, or `.right`. |
+| `icon` and `iconPosition` | An `IconGlyph`, such as `FamilyIcons.arrowRight.current` on mobile and desktop or `FamilyIcons.arrowRight` on the web, drawn at 0.7 of the size of its font, `RichTextIconPosition.left` of the text by default, or `.right`. |
 | `onTap` | Makes the piece a link: a tap runs it, after a brief vibration, and on desktop and the web the pointer becomes a hand over it. |
 | `isEnabled` | `false` keeps a tap from running `onTap`, draws a link with no color of its own at half opacity, and on desktop and the web keeps the arrow of the system over it. |
 | `isHapticFeedbackOn` | `false` taps with no vibration. |
@@ -319,7 +319,7 @@ RichText.body1(
   items: [
     RichTextItem(S.cart.total),
     RichTextItem(Format.currency.format(money: total), style: Theme.fonts.body1Strong),
-    RichTextItem(S.common.next, icon: FamilyIcons.arrowRight, iconPosition: RichTextIconPosition.right, onTap: next),
+    RichTextItem(S.common.next, icon: FamilyIcons.arrowRight.current, iconPosition: RichTextIconPosition.right, onTap: next),
   ],
 );
 ```
@@ -364,7 +364,7 @@ Pressable(onTap: onRemove, accessibility: AccessibilityFacet(label: S.tasks.remo
 Icon.heartFill(size: 32, color: Theme.colors.action.primary, semanticLabel: S.post.like);
 ```
 
-The icons are named after the Cupertino glyphs, in lowerCamelCase: `add_circled` is `Icon.addCircled()`, `heart_fill` is `Icon.heartFill()`. fiber forge reads them in `FamilyIcons`, which the library of the family gives, so the constructors follow the family of the app:
+The icons are named after the Cupertino glyphs, in lowerCamelCase: `add_circled` is `Icon.addCircled()`, `heart_fill` is `Icon.heartFill()`. fiber forge reads them in `FamilyIcons`, which the library of the family gives, so the constructors follow the family of the app. Each icon of `FamilyIcons` is a `MobileValue<IconGlyph>` on mobile and a `DesktopValue<IconGlyph>` on desktop, the glyph of each system, and an `IconGlyph` on the web; `current` gives the glyph of the system the app runs on:
 
 | Family | Systems and their glyphs | Icons |
 | --- | --- | --- |
@@ -542,5 +542,5 @@ A raw widget takes every value as an argument. Inside the app, reach for one onl
 RawText(S.cart.total, style: Theme.fonts.body1, color: Theme.colors.action.primary);
 RawGap(Theme.spacing.large);
 RawSeparator(color: Theme.colors.feedback.error, thickness: Theme.borders.thick, space: Theme.spacing.small);
-RawIcon(FamilyIcons.heartFill, size: Theme.sizes.icon.large, color: Theme.colors.action.primary);
+RawIcon(FamilyIcons.heartFill.current, size: Theme.sizes.icon.large, color: Theme.colors.action.primary);
 ```
