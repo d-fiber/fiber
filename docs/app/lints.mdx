@@ -24,7 +24,7 @@ Two rules about provider, `unguarded_notify` and `unremoved_listener`, are opt-i
 ```yaml
 plugins:
   fiber_app_lints:
-    version: ^4.0.0
+    version: ^5.2.1
     diagnostics:
       unguarded_notify: true
       unremoved_listener: true
@@ -1109,6 +1109,6 @@ The [example](https://github.com/d-fiber/fiber_app_lints/tree/main/example) hold
 
 ## Add a rule
 
-A rule of the app side lives in the repository [d-fiber/fiber_app_lints](https://github.com/d-fiber/fiber_app_lints) and follows the layout of fiber_lint: the rule in `lib/src/rules/<category>/`, its fix in `lib/src/fixes/<category>/`, its tests in `test/src/rules/<category>/`, then one line in the list of `lib/src/app_lints.dart`: `appLints` for a rule of a Fiber app, checked only in a package that depends on `fiber_app`, or `providerLints` for a rule about provider, checked everywhere.
+A rule of the app side lives in the repository [d-fiber/fiber_app_lints](https://github.com/d-fiber/fiber_app_lints) and follows the layout of fiber_lint: the rule in `lib/src/rules/<category>/`, its fix in `lib/src/fixes/<category>/`, its tests in `test/src/rules/<category>/`, then one line in the list of `lib/src/app_lints.dart`: `appLints` for a rule of a Fiber app, checked only in a package that depends on `fiber_app`, or `providerLints` for a rule about provider, checked everywhere. The rule extends `CodeRule` of `package:fiber_lint/rule_kit.dart`, or `ScopedRule` when it checks only some files, and its quick fix one of the kinds of fix of the same library: [Writing a rule and its quick fix](/contributing/tooling/app-lints#writing-a-rule-and-its-quick-fix) shows each of them with an example.
 
 The tests of the rules about provider analyze code against `test/support/provider/provider_api_stub.dart`, a copy of the public API of provider, because the plugin cannot depend on Flutter. `provider_api_stub_test.dart` fails as soon as the copy and the real API differ. `test/integration/` checks whole screens with every rule about provider at once.
