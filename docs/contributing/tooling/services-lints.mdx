@@ -9,7 +9,7 @@ For the people who change fiber_services_lints: why it is a package of its own, 
 
 The analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks. `fiber_services` needs both, so its plugin lives in a repository of its own, [d-fiber/fiber_services_lints](https://github.com/d-fiber/fiber_services_lints), in pure Dart, published on pub.dev, and `fiber_services` depends on it. `dart run bin/check_analyzer_plugins.dart`, from `tool/ci` of the repository fiber, with fiber_services_lints cloned beside it, fails as soon as this package reaches Flutter or a package with build hooks, even through another package.
 
-`lib/lints.yaml` of `fiber_services` loads the plugin from pub.dev, `fiber_services_lints: ^5.1.1`, which is why a project never declares it.
+`lib/lints.yaml` of `fiber_services` loads the plugin from pub.dev, `fiber_services_lints: ^5.2.1`, which is why a project never declares it.
 
 | Library | What it holds |
 | --- | --- |
@@ -27,7 +27,54 @@ lib/src/analysis/<topic>/                        code that a rule and its fix bo
 test/src/rules/<category>/<rule_name>_test.dart  its tests
 ```
 
-Then it is one `Lint` in the list of `lib/src/services_lints.dart`. A rule about how Dart is written, whatever the side, goes in `commonLints` of `fiber_lint` instead. Document the rule in `docs/tooling/services-lints.mdx`, the page [fiber_services_lints](/tooling/services-lints#rules) of the docs site.
+It is written on the base types of `package:fiber_lint/rule_kit.dart`: the rule extends `CodeRule`, which takes its name from the `LintCode` it reports, its visitor extends `RuleVisitor`, and its quick fix extends `AutomaticFix`, `SingleLocationFix` or `AcrossFilesFix`, by how far it may be applied, with `FileEdits` when it only changes the file of its diagnostic. [Writing a rule and its quick fix](/contributing/tooling/app-lints#writing-a-rule-and-its-quick-fix) describes each of them. `job_annotation` and its fix, from `lib/src/rules/jobs/` and `lib/src/fixes/jobs/`:
+
+```dart
+final class JobAnnotation extends CodeRule {
+  static const LintCode code = LintCode(
+    'job_annotation',
+    "'{0}' extends 'JobTask' without '@Job', so the builder never registers it and no service can add it.",
+    correctionMessage: "Annotate it with '@Job('{1}')'.",
+    severity: DiagnosticSeverity.WARNING,
+  );
+
+  JobAnnotation() : super(code: code, description: "A job is annotated with '@Job'.");
+
+  @override
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) =>
+      registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
+}
+
+final class _Visitor extends RuleVisitor<JobAnnotation> {
+  _Visitor({required super.rule, required super.context});
+
+  @override
+  void visitCompilationUnit(CompilationUnit node) {
+    if (ServiceSource.of(node) == null) return;
+    for (final job in JobDeclaration.inUnit(node)) {
+      if (job.annotation != null) continue;
+      rule.reportAtToken(job.node.namePart.typeName, arguments: <Object>[job.name, LetterCase.snakeCaseOf(job.name)]);
+    }
+  }
+}
+
+final class AddJobAnnotation extends AutomaticFix with FileEdits {
+  static const kind = FixKind('fiber.fix.addJobAnnotation', DartFixKindPriority.standard, "Add '@Job'");
+
+  AddJobAnnotation({required super.context}) : super(fixKind: kind);
+
+  @override
+  List<TextEdit> get edits {
+    final declaration = node.thisOrAncestorOfType<ClassDeclaration>();
+    final job = declaration == null ? null : JobDeclaration.of(declaration);
+    if (declaration == null || job == null || job.annotation != null) return const <TextEdit>[];
+    final offset = declaration.firstTokenAfterCommentAndMetadata.offset;
+    return <TextEdit>[Insertion(offset: offset, text: "@Job('${LetterCase.snakeCaseOf(job.name)}')\n")];
+  }
+}
+```
+
+Then it is one `Lint` in the list of `lib/src/services_lints.dart`, with its fixes: `Lint(rule: JobAnnotation(), fixes: <FixFactory>[AddJobAnnotation.new])`. A rule about how Dart is written, whatever the side, goes in `commonLints` of `fiber_lint` instead. Document the rule in `docs/tooling/services-lints.mdx`, the page [fiber_services_lints](/tooling/services-lints#rules) of the docs site.
 
 ## Testing
 

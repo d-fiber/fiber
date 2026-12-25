@@ -41,6 +41,99 @@ lib/src/
 
 `AppOnlyRule` wraps every rule of `appLints` and `commonLints` once, where the plugin registers them, so that they only run in a package that lists `fiber_app` under `dependencies`. It keeps the name, the codes and the messages of the wrapped rule, so `// ignore:` comments and `diagnostics:` settings stay the same. The rules of `providerLints` are not wrapped: they hold in any code that uses provider.
 
+## Writing a rule and its quick fix
+
+A rule and its fixes are written on the base types of [fiber_lint](https://pub.dev/packages/fiber_lint), in `package:fiber_lint/rule_kit.dart`, the library every plugin of Fiber imports to write its rules:
+
+| Type | What it is |
+| --- | --- |
+| `CodeRule` | A rule that reports one `LintCode` and takes its name from it, so the name written under `diagnostics:` is always the code reported. |
+| `RuleVisitor<R>` | The visitor a rule registers for the nodes it checks. It holds the rule, the `RuleContext` of the file, its `path`, and `isGenerated`, true for a file a generator wrote. |
+| `AutomaticFix` | A quick fix safe to apply to every diagnostic at once: the editor offers it for the whole file, and `dart run fiber_app:fix` applies it. |
+| `SingleLocationFix` | A fix that asks for a choice of the developer, applied to one diagnostic at a time, never in bulk. |
+| `AcrossFilesFix` | A fix whose edits reach other files than the one of its diagnostic. |
+| `FileEdits` | A mixin for a fix that only changes the file of its diagnostic: it lists its `edits`, and an empty list means the fix does not apply there. |
+| `TextEdit` | One change to the text of a file: an `Insertion`, a `Deletion` or a `Replacement`. |
+
+The kind of fix is a sealed choice, `QuickFix`: a fix extends exactly one of the three, and its `FixKind` is given once, to the constructor.
+
+In fiber_app_lints, most rules check only some files: they extend `ScopedRule` of `lib/src/rules/base/scoped_rule.dart`, a `CodeRule` with a `FileScope`, `FileScope.lib` or `FileScope.outsideTests`, and override `registerIn`, which runs only for a file of that scope. A family of rules that share a visitor gets a base class of its own, such as `NullHelperRule`, which reports one kind of code a helper for values that may be `null` writes shorter.
+
+`annotate_overrides_outside_theme` and its fix, from `lib/src/rules/style/` and `lib/src/fixes/style/`:
+
+```dart
+final class AnnotateOverridesOutsideTheme extends CodeRule {
+  static const LintCode code = LintCode(
+    'annotate_overrides_outside_theme',
+    "The member '{0}' overrides an inherited member but isn't annotated with '@override'.",
+    correctionMessage: "Try adding the '@override' annotation.",
+    severity: DiagnosticSeverity.INFO,
+  );
+
+  AnnotateOverridesOutsideTheme()
+    : super(
+        code: code,
+        description: 'An override is annotated, but for the values of the theme Fiber gives a default for.',
+      );
+
+  @override
+  void registerNodeProcessors(RuleVisitorRegistry registry, RuleContext context) {
+    final visitor = _Visitor(rule: this, context: context);
+    registry
+      ..addMethodDeclaration(this, visitor)
+      ..addFieldDeclaration(this, visitor);
+  }
+}
+
+final class _Visitor extends RuleVisitor<AnnotateOverridesOutsideTheme> {
+  _Visitor({required super.rule, required super.context});
+
+  @override
+  void visitMethodDeclaration(MethodDeclaration node) => _check(member: node, name: node.name);
+
+  @override
+  void visitFieldDeclaration(FieldDeclaration node) => _check(member: node, name: node.fields.variables.first.name);
+
+  void _check({required ClassMember member, required Token name}) {
+    if (member.metadata.any((annotation) => annotation.name.name == 'override')) return;
+    final overridden = FiberOverrides.overriddenBy(member);
+    if (overridden.isEmpty) return;
+    if (overridden.every(FiberOverrides.isOptional) && ThemePart.of(context) != null) return;
+    rule.reportAtToken(name, arguments: <Object>[name.lexeme]);
+  }
+}
+
+final class AddOverride extends AutomaticFix with FileEdits {
+  static const kind = FixKind('fiber.fix.addOverride', DartFixKindPriority.standard, "Add '@override'");
+
+  AddOverride({required super.context}) : super(fixKind: kind);
+
+  @override
+  List<TextEdit> get edits {
+    final member = node.thisOrAncestorOfType<ClassMember>();
+    if (member == null) return const <TextEdit>[];
+    final offset = member.firstTokenAfterCommentAndMetadata.offset;
+    final content = unitResult.content;
+    final lineStart = offset == 0 ? 0 : content.lastIndexOf('\n', offset - 1) + 1;
+    final indent = content.substring(lineStart, offset);
+    if (indent.trim().isNotEmpty) return const <TextEdit>[];
+    return <TextEdit>[Insertion(offset: offset, text: '@override\n$indent')];
+  }
+}
+```
+
+A rule that checks only the files of a scope extends `ScopedRule` instead, and registers its visitor in `registerIn`:
+
+```dart
+ProviderNaming() : super(code: code, scope: FileScope.lib, description: '...');
+
+@override
+void registerIn(RuleVisitorRegistry registry, RuleContext context) =>
+    registry.addClassDeclaration(this, _Visitor(rule: this, context: context));
+```
+
+Then the rule is one `Lint` of `lib/src/app_lints.dart`, with its fixes: `Lint(rule: AnnotateOverridesOutsideTheme(), fixes: <FixFactory>[AddOverride.new])`, in `appLints` for a rule of a Fiber app, or in `providerLints` for a rule about provider. `isOptIn: true` keeps it off until `analysis_options.yaml` turns it on. A rule about how Dart is written, whatever the side, goes in `commonLints` of fiber_lint instead. Document the rule in `docs/app/lints.mdx`, the page [Lints](/app/lints) of the docs site.
+
 ## The tests
 
 ```shell
@@ -49,5 +142,3 @@ dart test
 ```
 
 `test/src` mirrors `lib/src`. The tests of the rules about provider analyze code against `test/support/provider/provider_api_stub.dart`, a copy of the public API of provider, because the plugin cannot depend on Flutter; `provider_api_stub_test.dart` fails as soon as the copy and the real API differ. `test/integration` checks whole screens with every rule about provider at once. The [example](https://github.com/d-fiber/fiber_app/blob/main/example/lints/lib/stale_provider_read.dart) loads the plugin for real, by path, with the opt-in rules turned on.
-
-To add a rule, follow [Add a rule](/app/lints#add-a-rule) in the lints guide.
