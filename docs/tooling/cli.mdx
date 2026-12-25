@@ -323,7 +323,7 @@ fiber forge --port 8686 --no-open
 
 `fiber forge` serves the design of the project, the file `<name>.forge` at its root, on `localhost`, one app at a time: the theme, and for each widget the facets its catalogue lets you change, such as its corners or its border, per platform of the family. It writes `lib/gen/theme/` of each app, then its `lib/gen/widgets/`, at each change, and shows the updates of a newer catalogue for you to accept or refuse. A project without a design gets one from its apps the first time. From then on the design owns those files ([fiber forge](/forge/forge-command)).
 
-## Moving a project to Fiber 8
+## Moving a project to Fiber 10
 
 ### fiber migrate
 
@@ -332,12 +332,12 @@ fiber migrate --dry-run           # lists what would change, and changes nothing
 fiber migrate
 ```
 
-`fiber migrate` moves a project made by an earlier `fiber`, on Fiber 7, to Fiber 8, at its root or from any folder of it. Run `--dry-run` first: it prints one line per file it would write or delete, with why, and changes nothing. Then, in this order, it:
+`fiber migrate` moves a project made by an earlier `fiber`, on Fiber 7, 8 or 9, to Fiber 10, at its root or from any folder of it. Run `--dry-run` first: it prints one line per file it would write or delete, with why, and changes nothing. Then, in this order, it:
 
-1. rewrites the code of each app: `package:fiber_app/fiber_app.dart` and `package:fiber_app/theme/<family>.dart` become the entry library of the family the `pubspec.yaml` of the app names under `fiber: family:`, such as `package:fiber_app/web.dart`; `AppRoot` becomes `App`, `Desktop` or `Web`, `pumpAppRoot` becomes `pumpApp`, and `Surface` becomes `RawSurface`, those built with `const` too;
+1. rewrites the code of each app: `package:fiber_app/fiber_app.dart` and `package:fiber_app/theme/<family>.dart` become the entry library of the family the `pubspec.yaml` of the app names under `fiber: family:`, such as `package:fiber_app/web.dart`; `AppRoot` becomes `App`, `Desktop` or `Web`, `pumpAppRoot` becomes `pumpApp`, and `Surface` becomes `RawSurface`, those built with `const` too; a `ThemeFont` becomes a `Font`, a `MobileValue<Font>` or a `DesktopValue<Font>`, and a `ThemeIcon` or a `FamilyIcon` an `IconGlyph`, a `MobileValue<IconGlyph>` or a `DesktopValue<IconGlyph>`;
 2. moves the theme from `lib/src/common/theme/` to `lib/gen/theme/`, and removes `lib/gen/widgets/styles/`;
 3. moves the analytics events of the services, classes that extend `AnalytikaEvent`, to `@Track()` methods of the `@Analytics` group of the service that sends them, and `analytika.track(Event(...))` to `analytika.<group>.<event>(...)` (see [logging and recording analytics](/services#logging-and-recording-analytics));
-4. takes the versions of Fiber 8 in every `pubspec.yaml`, then the latest version of every other dependency, with `flutter pub upgrade --major-versions`;
+4. takes the versions of Fiber 10 in every `pubspec.yaml`, then the latest version of every other dependency, with `flutter pub upgrade --major-versions`;
 5. builds the services, and runs `dart fix --apply` in each app; a `Spinner` becomes `Spinner.standard`, the one fiber forge writes for the app;
 6. keeps every value of the theme of each app in the design, `<name>.forge`, made from the apps when the project has none, seeds its widgets from the catalogue of each family, which look as the widgets of Fiber 7 did, then writes `lib/gen/theme/` and `lib/gen/widgets/`, the strings and the routes.
 
@@ -349,7 +349,17 @@ fiber migrate changed nothing: these fields of analytics events of Fiber 7 canno
 Change or remove each field, and what sends it, then run fiber migrate again: only you know which number or enum the reports need.
 ```
 
-Change the field, then run it again. Run it on a migrated project and it says `The project is already on Fiber 8: nothing to migrate.`, so it is safe to run twice. Check the change with `git diff`, then run `fiber doctor` and `fiber check`.
+Change the field, then run it again.
+
+Fiber 10 adds `NetworkImageErrorCode.tooLarge` and `AnalytikaErrorCode.eventTooLarge`. A `switch` that names the values of one of them one by one, with no `default` or `_`, no longer compiles: the analyzer reports it as `non_exhaustive_switch_statement` or `non_exhaustive_switch_expression`. `fiber migrate`, and its `--dry-run`, list each one with its file and its line:
+
+```text
+add a case NetworkImageErrorCode.tooLarge to the switch at app/lib/src/features/home/image_label.dart:4: fiber_app of Fiber 10 adds it, and the analyzer reports the switch as non_exhaustive_switch_expression until it handles it
+```
+
+Add the case by hand: only you know what the app shows or does then.
+
+Run it on a migrated project and it says `The project is already on Fiber 10: nothing to migrate.`, after the switches still to complete, so it is safe to run twice. Check the change with `git diff`, then run `fiber doctor` and `fiber check`.
 
 ## Adding and removing a screen with fiber feature
 
@@ -383,13 +393,13 @@ The files it writes pass every rule, and `fiber fix` changes nothing in them.
 
 ```sh
 $ fiber version
-fiber_cli 8.0.0
+fiber_cli 9.0.0
 Dart 3.14.3
-fiber_services: hosted ^9.0.0
-fiber_app in app/: hosted ^7.2.1
+fiber_services: hosted ^10.0.0
+fiber_app in app/: hosted ^10.0.0
 
 $ fiber upgrade                   # the newest release
-$ fiber upgrade --ref fiber_cli-v8.0.0
+$ fiber upgrade --ref fiber_cli-v9.0.0
 ```
 
 `fiber --version` prints the version alone. A new project takes `fiber_app` and `fiber_services` from pub.dev, at the versions of `FiberPackage.version` in the `fiber` that creates it. To move a project to newer versions, raise the constraints of the pubspecs or run `flutter pub upgrade` in each package, then `fiber build --all`. A package taken from its repository by git, such as while working on it, is a warning of `fiber doctor` and `fiber version`. Until you do, the commands keep running the version the project pins.
