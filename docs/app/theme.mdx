@@ -59,7 +59,7 @@ The app names its theme after what it is, with no prefix: `Theme`, `Colors`, `Ac
 
 The looks of the widgets are not parts of the theme: each generated widget holds its own, in a private style of its file, which reads the theme (see [widgets](/app/widgets#facets)).
 
-The values the app builds keep their names: a color is a `ThemeColor`, a style of text a `ThemeFont` of one `Font` or more, a family a `ThemeFontFamily`, such as `FontFamily.inter`, and a spring a `SpringMotion`.
+The values the app builds keep their names: a color is a `ThemeColor`, a style of text the `style` of a `Font`, a family a `ThemeFontFamily`, such as `FontFamily.inter`, and a spring a `SpringMotion`.
 
 The curves of the app are called `Easings`, not `Curves`: `Curves` is the class of Flutter that holds `Curves.easeIn` and the others, which a file of the app could no longer name if its theme took the same name.
 
@@ -69,11 +69,11 @@ An app is made for one family of devices, and imports the library of that family
 
 | Family | Library | Systems | What it adapts |
 | --- | --- | --- | --- |
-| mobile | `package:fiber_app/mobile.dart` | Android, iOS | A scale of text made for a phone, a `ThemeFont` with a `Font` for `android` and one for `ios`, the smallest touch target of Android and of iOS, and `MobileValue`. |
-| desktop | `package:fiber_app/desktop.dart` | macOS, Windows, Linux | A denser scale of text, a `ThemeFont` with a `Font` for `macos`, `windows` and `linux`, the smallest target of macOS and the one of Windows and Linux, hover colors, and `DesktopValue`. |
-| web | `package:fiber_app/web.dart` | Every browser | A scale of text for a page, a `ThemeFont` of one `Font`, one target and hover colors. |
+| mobile | `package:fiber_app/mobile.dart` | Android, iOS | A scale of text made for a phone, the smallest touch target of Android and of iOS, and `MobileValue`. |
+| desktop | `package:fiber_app/desktop.dart` | macOS, Windows, Linux | A denser scale of text, the smallest target of macOS and the one of Windows and Linux, hover colors, and `DesktopValue`. |
+| web | `package:fiber_app/web.dart` | Every browser | A scale of text for a page, one target and hover colors. |
 
-The three libraries give the same names, `BaseTheme`, `BaseFonts`, `ThemeFont`, `BaseInteraction` and `BaseIconSizes`, with the parts every family shares, `BaseColors`, `BaseSpacing`, `BaseRadii`, `BaseBorders`, `BaseShadows`, `BaseOpacities`, `BaseSizes`, `BaseDurations`, `BaseEasings`, `BaseSprings`, `BaseLayout` and `BaseTransitions`. Only what they hold changes: a mobile app gets the root, the scale, the `ThemeFont` and the targets of a phone, and never sees the ones of a computer: no `windows:` in a mobile theme, and no `Desktop` in a mobile app.
+The three libraries give the same names, `BaseTheme`, `BaseFonts`, `BaseInteraction` and `BaseIconSizes`, with the parts every family shares, `BaseColors`, `BaseSpacing`, `BaseRadii`, `BaseBorders`, `BaseShadows`, `BaseOpacities`, `BaseSizes`, `BaseDurations`, `BaseEasings`, `BaseSprings`, `BaseLayout` and `BaseTransitions`. Only what they hold changes: a mobile app gets the root, the scale, `MobileValue` and the targets of a phone, and never sees the ones of a computer: no `windows:` in a mobile theme, and no `Desktop` in a mobile app.
 
 `fiber create` asks for the families, or takes them from `--families mobile`, `--families desktop,web` or any other mix, writes in each app the import of the library of its family, and records the family in the `pubspec.yaml` of the app:
 
@@ -267,7 +267,7 @@ The screens read plain `Color`s, never a `ThemeColor`: `Theme.colors.accent` goe
 
 ### Fonts
 
-The fonts give `family`, which Fiber asks for, and each style of text of the scale of the family, the app's own, `body1` included. The family is typed: no font is named by a text, where a typo would show the font of the system with no error. A style is the `style` of a constant `ThemeFont`, the way a color is the `color` of a `ThemeColor`. A `Font` describes the letters: a size, a weight, a line height and a letter spacing, all four written, the regular `FontWeight.w400` and a `letterSpacing` of 0 included, so that no value of the theme is left to a default (a `height` of `null` keeps the line height of the font), and, for one style only, another `family`. The `ThemeFont` says on which system each `Font` shows, and its `style` gives the `TextStyle` of the system the app runs on, in the family of the theme unless the `Font` names its own:
+The fonts give `family`, which Fiber asks for, and each style of text of the scale of the family, the app's own, `body1` included. The family is typed: no font is named by a text, where a typo would show the font of the system with no error. A style is the `style` of a constant `Font`, the way a color is the `color` of a `ThemeColor`. A `Font` describes the letters: a size, a weight, a line height and a letter spacing, all four written, the regular `FontWeight.w400` and a `letterSpacing` of 0 included, so that no value of the theme is left to a default (a `height` of `null` keeps the line height of the font), and, for one style only, another `family`. Its `style` gives the `TextStyle` of the font, in the family of the theme unless the `Font` names its own. A style that differs between the systems of the family is a `MobileValue<Font>` or a `DesktopValue<Font>`, whose `current` is the `Font` of the system the app runs on:
 
 ```dart
 // lib/gen/theme/fonts.g.dart
@@ -279,40 +279,37 @@ final class Fonts extends BaseFonts {
   @override
   ThemeFontFamily get family => FontFamily.inter;
 
-  TextStyle get body1 =>
-      const ThemeFont.all(Font(size: 18, weight: FontWeight.w500, height: 24 / 18, letterSpacing: -0.5)).style;
+  TextStyle get body1 => const Font(size: 18, weight: FontWeight.w500, height: 24 / 18, letterSpacing: -0.5).style;
 
-  TextStyle get display =>
-      const ThemeFont.all(Font(size: 48, weight: FontWeight.w800, height: 56 / 48, letterSpacing: -0.48)).style;
+  TextStyle get display => const Font(size: 48, weight: FontWeight.w800, height: 56 / 48, letterSpacing: -0.48).style;
 
-  TextStyle get title1 => const ThemeFont(
+  TextStyle get title1 => const MobileValue<Font>(
     android: Font(size: 28, weight: FontWeight.w700, height: 33 / 28, letterSpacing: -1.75),
     ios: Font(size: 28, weight: FontWeight.w700, height: 34 / 28, letterSpacing: 0.36),
-  ).style;
+  ).current.style;
 
   // largeTitle to caption2, the same way.
 
   // A style added in fiber forge.
-  TextStyle get price =>
-      const ThemeFont.all(Font(size: 20, weight: FontWeight.w700, height: 24 / 20, letterSpacing: 0)).style;
+  TextStyle get price => const Font(size: 20, weight: FontWeight.w700, height: 24 / 20, letterSpacing: 0).style;
 }
 ```
 
-`ThemeFont.all` gives the same `Font` to every system of the family. The other constructor takes a `Font` for each system, and only the systems of the family of the app, so a mobile theme never names a computer. In fiber forge, a style is the same on every system, or takes a font for each system:
+A `Font` alone is the same on every system of the family. A `MobileValue<Font>` or a `DesktopValue<Font>` takes a `Font` for each system, and only the systems of the family of the app, so a mobile theme never names a computer. In fiber forge, each platform of the project has its own theme, and fiber forge writes a value per system only for a style whose fonts differ:
 
 | Family | One `Font` for every system | A `Font` per system |
 | --- | --- | --- |
-| mobile | `ThemeFont.all(font)` | `ThemeFont(android: ..., ios: ...)` |
-| desktop | `ThemeFont.all(font)` | `ThemeFont(macos: ..., windows: ..., linux: ...)` |
-| web | `ThemeFont.all(font)` | |
+| mobile | `const Font(...).style` | `const MobileValue<Font>(android: ..., ios: ...).current.style` |
+| desktop | `const Font(...).style` | `const DesktopValue<Font>(macos: ..., windows: ..., linux: ...).current.style` |
+| web | `const Font(...).style` | |
 
 ```dart
 // lib/gen/theme/fonts.g.dart of a desktop app
-TextStyle get body1 => const ThemeFont(
+TextStyle get body1 => const DesktopValue<Font>(
   macos: Font(size: 13, weight: FontWeight.w400, height: 16 / 13, letterSpacing: 0),
   windows: Font(size: 14, weight: FontWeight.w400, height: 20 / 14, letterSpacing: 0),
   linux: Font(size: 14, weight: FontWeight.w400, height: 20 / 14, letterSpacing: 0),
-).style;
+).current.style;
 ```
 
 A mobile app run on a computer, in a test for instance, takes the `Font` of the closest system of its family: `ios` on macOS, `android` on Windows and Linux; a desktop app takes `macos` on iOS and `windows` on Android. When the system or the theme changes, the root builds the screens again, and each style gives the new `TextStyle`.
@@ -343,7 +340,7 @@ Each family has its own scale, which `fiber create` seeds, size over line height
 | `caption2` | Medium 11/16 | | Regular 10/14 |
 | `caption2Strong` | Semibold 11/16 | | Semibold 10/14 |
 
-`fiber create` seeds every style with `ThemeFont.all`, the same on every system of the family, and Fiber changes none: the app splits a style per system in fiber forge where its design asks for it.
+`fiber create` seeds every style with one `Font`, the same on every system of the family, and Fiber changes none: the app splits a style per system in fiber forge where its design asks for it.
 
 The family is a `FontFamily` or a font of the app, and every kind works for every family of devices:
 
@@ -589,7 +586,7 @@ fiber forge draws each spring as a curve and plays it, so you see the time it ta
 
 ## What Fiber works out per system
 
-No value the app writes names a system, but the `Font`s of a `ThemeFont`: there is no `android`, `ios`, `macos`, `windows` or `linux` elsewhere in its theme. What has to differ from one system to another is a fact of the system, not a choice of the app, so Fiber works it out from the system the app runs on, and the app reads it but never writes it:
+Only the values the design of the app gives per system, in a `MobileValue` or a `DesktopValue`, name a system. What has to differ from one system to another is a fact of the system, not a choice of the app, so Fiber works it out from the system the app runs on, and the app reads it but never writes it:
 
 | Value | Read as | Android | iOS | macOS | Windows and Linux | Browser |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -603,7 +600,7 @@ The size of the icons follows the same guidelines: 24 for the icons of Material,
 
 Fiber works out the mode on screen the same way, `isDark` and `brightness`.
 
-The fonts are a choice of the app: a style is the same everywhere with `ThemeFont.all`, and the app gives a `Font` per system with the other constructor of `ThemeFont` when its design differs. A font of Google Fonts or of the app draws the same letters on every system, and `FontFamily.system` already takes the font each system draws its own texts with.
+The fonts are a choice of the app: a style is the same everywhere with one `Font`, and the app gives a `Font` per system, a `MobileValue<Font>` or a `DesktopValue<Font>`, when its design differs. A font of Google Fonts or of the app draws the same letters on every system, and `FontFamily.system` already takes the font each system draws its own texts with.
 
 ## Editing the theme
 

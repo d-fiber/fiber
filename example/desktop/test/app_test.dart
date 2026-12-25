@@ -42,7 +42,7 @@ import 'support/app_harness.dart';
 import 'support/fake_sync_service.dart';
 import 'support/fake_task_service.dart';
 
-Finder _markOf(FamilyIcon icon) => find.byWidgetPredicate((widget) => widget is RawIcon && widget.icon == icon);
+Finder _markOf(IconGlyph icon) => find.byWidgetPredicate((widget) => widget is RawIcon && widget.icon == icon);
 
 void main() {
   testWidgets('the app opens on an empty list with its services ready', (tester) async {
@@ -108,12 +108,12 @@ void main() {
 
   testWidgets('a task over the budget flips the mark of the total to a warning', (tester) async {
     await startApp(tester);
-    expect(_markOf(FamilyIcons.checkmarkCircle), findsOneWidget);
+    expect(_markOf(FamilyIcons.checkmarkCircle.current), findsOneWidget);
 
     await addTaskThroughForm(tester: tester, title: 'Buy a bike', cost: '60');
 
-    expect(_markOf(FamilyIcons.exclamationmarkCircle), findsOneWidget);
-    expect(_markOf(FamilyIcons.checkmarkCircle), findsNothing);
+    expect(_markOf(FamilyIcons.exclamationmarkCircle.current), findsOneWidget);
+    expect(_markOf(FamilyIcons.checkmarkCircle.current), findsNothing);
     expect(tester.hasRunningAnimations, isFalse);
   });
 
