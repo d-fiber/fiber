@@ -43,8 +43,8 @@ final class SyncDone extends SyncResult {
 
   @override
   void props(ParityProps props) => props
-    ..value('sentTasks', sentTasks)
-    ..value('completedAt', completedAt);
+    ..value(name: 'sentTasks', value: sentTasks)
+    ..value(name: 'completedAt', value: completedAt);
 }
 
 final class SyncSkipped extends SyncResult {
@@ -53,5 +53,5 @@ final class SyncSkipped extends SyncResult {
   const SyncSkipped(this.reason);
 
   @override
-  void props(ParityProps props) => props.value('reason', reason);
+  void props(ParityProps props) => props.value(name: 'reason', value: reason);
 }

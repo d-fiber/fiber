@@ -42,7 +42,7 @@ part '../../gen/analytika/tasks/task_service.g.dart';
 part '../../gen/events/tasks/task_service.g.dart';
 part '../../gen/log/tasks/task_service.g.dart';
 
-final PreferenceBoolean _isDoneShown = PreferenceBoolean(key: 'show_done', defaultValue: true);
+final PreferenceBoolean _isDoneShown = PreferenceBoolean(key: 'show_done', isOnByDefault: true);
 final PreferenceObject<Cost> _budget = PreferenceObject(
   key: 'budget',
   defaultValue: const Cost(minorUnits: 5000, currencyCode: 'EUR'),
@@ -188,8 +188,8 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
   Future<void> setDoneShown(bool isShown) => saveIsDoneShown(isShown);
 
   @override
-  Future<void> init() async {
-    await openDatabase();
+  Future<void> initialize() async {
+    await initializeDatabase();
     reload();
     logLoaded();
   }
@@ -246,19 +246,22 @@ extension on TaskServiceImpl {
 
   void sendTaskChanged(TaskId id) => events.tasks.taskChanged.send(TaskChanged(id));
 
-  TaskRow? findRow(TaskId id) => _database.items.find(id);
+  TaskRow? findRow(TaskId id) => _database.items.key(id).get();
 
   void toggleRow({required TaskId id, required TaskRow task, required DateTime now}) =>
-      _database.items.where((o) => o.id.eq(id)).update((o) => o.isDone(!task.isDone)..updatedAt(now));
+      _database.items.key(id).update((o) => o.isDone(!task.isDone)..updatedAt(now));
 
   void trackTaskCompleted({required DateTime now, required TaskRow task}) =>
       analytika.task.completed(openForMinutes: now.difference(task.createdAt).inMinutes);
 
-  int deleteRow(TaskId id) => _database.items.deleteEach([id]).orThrow();
+  int deleteRow(TaskId id) => _database.items.key(id).delete().orThrow();
 
   Future<bool> saveIsDoneShown(bool isShown) => _isDoneShown.set(isShown);
 
-  Future<void> openDatabase() async => _database = await ServicesTables.open();
+  Future<void> initializeDatabase() async {
+    _database = ServicesTables();
+    await _database.initialize();
+  }
 
   void logLoaded() => log.task.loaded(count: _tasks.value.length);
 }
