@@ -32,7 +32,7 @@ import 'package:fiber_app/web.dart';
 import 'package:material_ui/material_ui.dart' show Brightness, Locale, TextInputAction, Title;
 import 'package:services/services.dart';
 import 'package:services/testing.dart'
-    show Analytika, Daemon, DeviceNetwork, LogBookTesting, Logan, ScreenArrival, TapInteraction;
+    show Analytika, Daemon, DeviceNetwork, LogBookTestingExtension, Logan, ScreenArrival, TapInteraction;
 import 'package:web_app/gen/app/strings.g.dart';
 import 'package:web_app/gen/theme/theme.g.dart';
 import 'package:web_app/gen/widgets/widgets.g.dart' show Bounceable, Pressable, Switch;
