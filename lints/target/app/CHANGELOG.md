@@ -1,3 +1,7 @@
+## 6.0.2
+
+* Requires `fiber_lint` 1.6.9 or later, its latest version.
+
 ## 6.0.1
 
 6.0.0 targeted fiber_app 11 but its generated strings still wrote 10's forms; they now write 11's.
