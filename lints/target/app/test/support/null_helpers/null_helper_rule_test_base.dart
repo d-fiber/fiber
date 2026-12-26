@@ -45,22 +45,18 @@ extension on String {
 extension NullableStringExtension on String? {
   String get orEmpty => this ?? '';
   bool get isNullOrEmpty => this == null || this!.isEmpty;
-  bool get isNotNullOrEmpty => !isNullOrEmpty;
   bool get isNullOrBlank => this == null || this!.trim().isEmpty;
-  bool get isNotNullOrBlank => !isNullOrBlank;
   String orIfBlank(String fallback) => isNullOrBlank ? fallback : this!;
   String? get nullIfBlank => isNullOrBlank ? null : this;
 }
 
 extension StringBlankExtension on String {
   bool get isBlank => trim().isEmpty;
-  bool get isNotBlank => trim().isNotEmpty;
 }
 
 extension NullableListExtension<T> on List<T>? {
   List<T> get orEmpty => this ?? const [];
   bool get isNullOrEmpty => this == null || this!.isEmpty;
-  bool get isNotNullOrEmpty => !isNullOrEmpty;
 }
 
 extension NullableIntExtension on int? {

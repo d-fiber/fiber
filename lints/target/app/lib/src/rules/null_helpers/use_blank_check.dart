@@ -31,9 +31,9 @@ import 'package:analyzer/error/error.dart';
 import 'package:fiber_app_lints/src/analysis/null_helpers/null_helper_kind.dart';
 import 'package:fiber_app_lints/src/rules/null_helpers/null_helper_rule.dart';
 
-/// A warning on a text checked for white space with `trim()`: `isBlank`,
-/// `isNotBlank`, `isNullOrBlank` and `isNotNullOrBlank` say it at once,
-/// without making a trimmed copy.
+/// A warning on a text checked for white space with `trim()`: `isBlank`
+/// and `isNullOrBlank`, or their negation, say it at once, without making
+/// a trimmed copy.
 ///
 /// Bad, then good:
 ///
@@ -42,7 +42,7 @@ import 'package:fiber_app_lints/src/rules/null_helpers/null_helper_rule.dart';
 /// final hasName = name != null && name.trim().isNotEmpty;
 ///
 /// if (title.isBlank) return;
-/// final hasName = name.isNotNullOrBlank;
+/// final hasName = !name.isNullOrBlank;
 /// ```
 ///
 /// The check stays when the code after it reads the value as one that

@@ -32,8 +32,7 @@ import 'package:fiber_app_lints/src/analysis/null_helpers/null_helper_kind.dart'
 import 'package:fiber_app_lints/src/rules/null_helpers/null_helper_rule.dart';
 
 /// A warning on a text or a list that may be `null` checked for `null` and
-/// then for emptiness: `isNullOrEmpty` and `isNotNullOrEmpty` say it at
-/// once.
+/// then for emptiness: `isNullOrEmpty`, or its negation, says it at once.
 ///
 /// Bad, then good:
 ///
@@ -43,7 +42,7 @@ import 'package:fiber_app_lints/src/rules/null_helpers/null_helper_rule.dart';
 /// final isMissing = task?.note?.isEmpty ?? true;
 ///
 /// if (note.isNullOrEmpty) return;
-/// final hasTags = tags.isNotNullOrEmpty;
+/// final hasTags = !tags.isNullOrEmpty;
 /// ```
 ///
 /// The check stays when the code after it reads the value as one that

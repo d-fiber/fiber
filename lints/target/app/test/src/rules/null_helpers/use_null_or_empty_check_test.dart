@@ -64,7 +64,7 @@ final class UseNullOrEmptyCheckTest extends NullHelperRuleTest {
     final fixed = await applyFix();
 
     // Assert
-    expect(fixed, source('bool hasTags(Task task) => task.tags.isNotNullOrEmpty;\n'));
+    expect(fixed, source('bool hasTags(Task task) => !task.tags.isNullOrEmpty;\n'));
   }
 
   Future<void> test_nullFirst() async {

@@ -127,16 +127,16 @@ final class NullHelperCollector extends RecursiveAstVisitor<void> {
       final type = target.staticType;
       if (type == null || _chainIsNullAware(target)) return null;
       if (!_hasEmptyHelper(type)) return null;
-      final helper = isEmptyName ? 'isNullOrEmpty' : 'isNotNullOrEmpty';
-      return _replace(node: node, kind: NullHelperKind.emptyCheck, text: '${_receiver(target)}.$helper');
+      final text = '${_receiver(target)}.isNullOrEmpty';
+      return _replace(node: node, kind: NullHelperKind.emptyCheck, text: isEmptyName ? text : '!$text');
     }
     if (target is MethodInvocation && target.isNullAware && target.methodName.name == 'trim') {
       final value = target.target;
       if (value == null || target.argumentList.arguments.isNotEmpty || _chainIsNullAware(value)) return null;
       final type = value.staticType;
       if (type == null || !type.isDartCoreString || !helpers.seesString()) return null;
-      final helper = isEmptyName ? 'isNullOrBlank' : 'isNotNullOrBlank';
-      return _replace(node: node, kind: NullHelperKind.blankCheck, text: '${_receiver(value)}.$helper');
+      final text = '${_receiver(value)}.isNullOrBlank';
+      return _replace(node: node, kind: NullHelperKind.blankCheck, text: isEmptyName ? text : '!$text');
     }
     return null;
   }
@@ -157,11 +157,11 @@ final class NullHelperCollector extends RecursiveAstVisitor<void> {
     final NullHelperKind kind;
     if (test.isTrimmed) {
       if (!type.isDartCoreString || !helpers.seesString()) return null;
-      helper = isOr ? 'isNullOrBlank' : 'isNotNullOrBlank';
+      helper = 'isNullOrBlank';
       kind = NullHelperKind.blankCheck;
     } else {
       if (!_hasEmptyHelper(type)) return null;
-      helper = isOr ? 'isNullOrEmpty' : 'isNotNullOrEmpty';
+      helper = 'isNullOrEmpty';
       kind = NullHelperKind.emptyCheck;
     }
     if (PromotedReads.isAfter(value: value, end: node.end)) return null;
@@ -170,7 +170,7 @@ final class NullHelperCollector extends RecursiveAstVisitor<void> {
       kind: kind,
       offset: offset,
       length: node.end - offset,
-      replacement: '${_receiver(value)}.$helper',
+      replacement: '${isOr ? '' : '!'}${_receiver(value)}.$helper',
       written: node.toSource().substring(offset - node.offset),
     );
   }
@@ -185,8 +185,8 @@ final class NullHelperCollector extends RecursiveAstVisitor<void> {
     if (type == null || !type.isDartCoreString || type.nullabilitySuffix != NullabilitySuffix.none) return null;
     if (_chainIsNullAware(value) || !helpers.seesBlank()) return null;
     if (_followsNullCheck(node: node, value: value)) return null;
-    final helper = test.isEmpty ? 'isBlank' : 'isNotBlank';
-    return _replace(node: node, kind: NullHelperKind.blankCheck, text: '${_receiver(value)}.$helper');
+    final text = '${_receiver(value)}.isBlank';
+    return _replace(node: node, kind: NullHelperKind.blankCheck, text: test.isEmpty ? text : '!$text');
   }
 
   /// Whether [node] is the second half of `value == null || …` or

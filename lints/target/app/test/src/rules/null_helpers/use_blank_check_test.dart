@@ -64,7 +64,7 @@ final class UseBlankCheckTest extends NullHelperRuleTest {
     final fixed = await applyFix();
 
     // Assert
-    expect(fixed, source('bool hasTitle(String title) => title.isNotBlank;\n'));
+    expect(fixed, source('bool hasTitle(String title) => !title.isBlank;\n'));
   }
 
   Future<void> test_nullOrBlank() async {
@@ -88,7 +88,7 @@ final class UseBlankCheckTest extends NullHelperRuleTest {
     final fixed = await applyFix();
 
     // Assert
-    expect(fixed, source('bool hasNote(String? note) => note.isNotNullOrBlank;\n'));
+    expect(fixed, source('bool hasNote(String? note) => !note.isNullOrBlank;\n'));
   }
 
   Future<void> test_nullAwareTrim() async {

@@ -108,7 +108,7 @@ final class StringsDelegate extends ${_isFollowingFormat ? 'BaseStringsDelegate<
 
   /// The calls that tie `Format` and `Currency` to the language of the app.
   String _formatCalls() => _isFollowingFormat
-      ? '\n    Format.set(_currentTag);'
+      ? '\n    Format.language = _currentTag;'
             '\n    Currency.useLocale(region: _phoneRegion, language: _currentTag);'
       : '';
 

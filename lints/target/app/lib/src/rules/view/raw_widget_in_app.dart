@@ -50,7 +50,7 @@ import 'package:fiber_lint/rule_kit.dart';
 /// and keeps its own look when the design changes:
 ///
 /// ```dart
-/// RawButton(style: ..., onPressed: save, child: ...) // reported
+/// RawButton(label: S.tasks.save, style: ..., onTap: save) // reported
 ///
 /// Button.primary(onPressed: save, label: S.tasks.save) // fine
 /// ```

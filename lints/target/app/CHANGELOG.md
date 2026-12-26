@@ -1,3 +1,12 @@
+## 6.0.1
+
+6.0.0 targeted fiber_app 11 but its generated strings still wrote 10's forms; they now write 11's.
+
+* `strings.g.dart` sets the language of `Format` with `Format.language = _currentTag;`, the setter of fiber_app 11, in place of `Format.set(_currentTag);`.
+* `use_null_or_empty_check` and `use_blank_check` write `!value.isNullOrEmpty`, `!value.isNullOrBlank` and `!value.isBlank`: fiber_app 11 removed `isNotNullOrEmpty`, `isNotNullOrBlank` and `isNotBlank`.
+* `strings.g.dart` no longer imports `dart:ui`: `PlatformDispatcher` comes from `package:flutter/foundation.dart`, which the file already imports. The extra import was an `unnecessary_import` that the `type=lint` header does not cover.
+* Requires `fiber_lint` 1.6.8 or later.
+
 ## 6.0.0
 
 ### Breaking changes

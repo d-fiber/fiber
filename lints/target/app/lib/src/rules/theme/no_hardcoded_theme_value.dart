@@ -59,7 +59,7 @@ import 'package:fiber_lint/rule_kit.dart';
 /// SizedBox(width: 16)                    // Gap.medium(axis: Axis.horizontal)
 /// EdgeInsets.all(16)                     // Theme.layout.page, the padding of the layout that is the same
 /// EdgeInsets.symmetric(horizontal: 12)   // EdgeInsets.symmetric(horizontal: Theme.spacing.small)
-/// ThemeChangeAnimation.fade(duration: ...) // Theme.transitions.themeChange
+/// ThemeChangeAnimation.fade(...)       // Theme.transitions.themeChange
 /// BoxShadow(color: ..., blurRadius: 8)   // Theme.shadows.raised
 /// curve: Cubic(0.2, 0, 0, 1)             // curve: Theme.easings.standard
 /// curve: Curves.easeIn                   // curve: Theme.easings.enter, or the easing added for it

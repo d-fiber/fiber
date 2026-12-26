@@ -184,6 +184,19 @@ void main() {
     expect(sources, hasLength(1));
   });
 
+  test('imports nothing of dart:ui, which package:flutter/foundation.dart gives', () {
+    // Arrange
+    const csv = 'group;id;en;fr\ncommon;next;Next;Suivant\n';
+
+    // Act
+    final code = write(csv);
+
+    // Assert
+    expect(code, contains('PlatformDispatcher.instance'));
+    expect(code, contains("import 'package:flutter/foundation.dart';"));
+    expect(code, isNot(contains("import 'dart:ui'")));
+  });
+
   test('without format, Language implements nothing and imports nothing', () {
     // Arrange
     const csv = 'group;id;en;fr\ncommon;next;Next;Suivant\n';
@@ -255,7 +268,7 @@ void main() {
 
     // Assert
     expect(code, contains('S._fromApp = S._closestTo(locale);'));
-    expect(code, isNot(contains('Format.set(')));
+    expect(code, isNot(contains('Format.language =')));
     expect(code, isNot(contains('Currency.useLocale')));
     expect(code, isNot(contains('_phoneRegion')));
   });
@@ -272,7 +285,7 @@ void main() {
       code,
       contains(
         '    S._fromApp = S._closestTo(locale);\n'
-        '    Format.set(_currentTag);\n'
+        '    Format.language = _currentTag;\n'
         '    Currency.useLocale(region: _phoneRegion, language: _currentTag);\n'
         '    return SynchronousFuture(const S._());',
       ),

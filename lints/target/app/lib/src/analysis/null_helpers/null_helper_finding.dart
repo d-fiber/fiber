@@ -44,9 +44,7 @@ final class NullHelperFinding {
     'orEmpty': '',
     'orZero': '',
     'isNullOrEmpty': '.isEmpty',
-    'isNotNullOrEmpty': '.isNotEmpty',
     'isNullOrBlank': '.isBlank',
-    'isNotNullOrBlank': '.isNotBlank',
   };
 
   /// The helpers of fiber_app for values that may be `null`.
@@ -54,9 +52,7 @@ final class NullHelperFinding {
     'orEmpty',
     'orZero',
     'isNullOrEmpty',
-    'isNotNullOrEmpty',
     'isNullOrBlank',
-    'isNotNullOrBlank',
     'orIfBlank',
     'nullIfBlank',
   ];
