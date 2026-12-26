@@ -1,3 +1,8 @@
+## 2.1.0
+
+* Takes `fiber_opaldb_dart` 2.1.0, at `^2.1.0`: a tree can declare a folder per key by a getter, `FoldersOdb<Member> get members`, as well as by a method, `Member member(String key)`. Both keep the folders at `members/<key>/`, with the same files and layout, and read what the other wrote, so a tree moves from one form to the other with no migration.
+* The guide shows both forms of a folder per key.
+
 ## 2.0.0
 
 * Takes `fiber_opaldb_dart` 2.0.0, at `^2.0.0`, which renames the members named after a watch or a close: the teardown of a tree is `dispose`, and a disposed tree cannot be initialized again. The code the builder writes changes with it: a tree keeps its live value in `_live`, and its extension gives `dispose()` and `isDisposed`.

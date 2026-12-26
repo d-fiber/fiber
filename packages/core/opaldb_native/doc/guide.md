@@ -25,6 +25,23 @@ abstract interface class Shop {
 
 `dart run build_runner build` writes `shop.g.dart`. `books` then holds one file per book, `books/<key>.xml` in the tree, read with `get`, followed with `stream` and written with `save` or `update`; `exportXml` writes them as XML files under a folder of your choice.
 
+A folder per key, each with a tree of its own, is a getter of the folders or a method that takes the key:
+
+```dart
+abstract interface class Member {
+  FileOdb<Card> get card;
+}
+
+@OpalDB()
+abstract interface class Club {
+  factory Club() = $Club;
+
+  FoldersOdb<Member> get members; // or: Member member(String key);
+}
+```
+
+`club.members['ana'].card` reaches the card of a member and `club.members.keys` lists them. Both forms keep the folders at `members/<key>/`, with the same files, so a tree moves from one to the other with no migration. The name of the getter ends with `s`; each folder is named by the name without it, `members/{member}/card.xml` in the layout.
+
 XML parsers read every `\r\n` and lone `\r` of a document as `\n`, as `package:xml` does from its version 7.2: opaldb writes a carriage return of a text as `&#xD;`, so that it reads back as itself. Pass `odbEntityMapping` when you write the `toXml()` of a model yourself:
 
 ```dart
