@@ -1,3 +1,7 @@
+## 6.1.1
+
+* Requires `fiber_analytika` 3.0.1, `fiber_database` 3.2.1 and `fiber_observable` 4.0.1 or later, their latest versions.
+
 ## 6.1.0
 
 * `Analytika.defaultDevice` is public: the code that starts the analytics, such as `fiber_services`, sets the device that `Analytika.initialize()` reads when it is given none.
