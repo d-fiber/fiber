@@ -28,11 +28,11 @@ by hand, such as `text ?? ''` or `text == null || text.trim().isEmpty`, and
 |---|---|---|
 | `orEmpty` | `String?`, `List<T>?` | the value, or `''` or `const []` |
 | `orZero` | `int?`, `double?` | the value, or `0` or `0.0` |
-| `isNullOrEmpty`, `isNotNullOrEmpty` | `String?`, `List<T>?` | whether there is nothing in it |
-| `isNullOrBlank`, `isNotNullOrBlank` | `String?` | whether there is nothing but white space |
+| `isNullOrEmpty` | `String?`, `List<T>?` | whether there is nothing in it |
+| `isNullOrBlank` | `String?` | whether there is nothing but white space |
 | `orIfBlank(fallback)` | `String?` | the text, or `fallback` when it is `null` or blank |
 | `nullIfBlank` | `String?` | the text, or `null` when it is blank |
-| `isBlank`, `isNotBlank` | `String` | whether it holds only white space |
+| `isBlank` | `String` | whether it holds only white space |
 
 Blank means what `trim` removes, so the spaces of every script count, not only
 the space bar.
@@ -123,7 +123,7 @@ Each helper gives a new list, and the list it reads stays as it is.
 | `sortedBy(keyOf)`, `sortedByDescending(keyOf)` | `List` | a sorted copy |
 
 ```dart
-Column(children: tasks.map<Widget>((task) => TaskTile(task)).separatedBy(const RawGap(8)));
+Column(children: tasks.map<Widget>((task) => TaskTile(task)).separatedBy(const RawGap(extent: 8)));
 final byDay = tasks.groupedBy((task) => task.due.startOfDay);
 final rows = photos.chunked(3);
 final minutes = tasks.sumBy((task) => task.minutes);

@@ -47,7 +47,7 @@ pub.dev:
 
 ```yaml
 dependencies:
-  fiber_app: ^10.0.0
+  fiber_app: ^11.0.0
 ```
 
 Then import it:
@@ -929,7 +929,7 @@ Steer it with:
 - `exclude` and `only`: finders for the targets to avoid or to stick to,
   for example `exclude: [find.byKey(const Key('clear'))]`.
 - `texts`: the texts typed in fields.
-- `isLogPrinted: true` to see the actions of a passing run.
+- `isLogWritten: true` to write the actions of a passing run in the logs, tagged `monkey`.
 
 The returned `MonkeyReport` holds the seed and the log.
 

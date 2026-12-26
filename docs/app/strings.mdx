@@ -499,7 +499,7 @@ its name.
 
 On their own. When your package depends on `fiber_app`,
 the generated `S.delegate` also gives the language to `format` each time
-Flutter resolves it: it calls `Format.set(() => S.current.tag)`, and
+Flutter resolves it: it sets `Format.language = () => S.current.tag`, and
 ties `Currency.current` to the region of the phone and to `S.current`. There
 is nothing to write in `main`, as long as `S.delegate` is in the
 `localizationsDelegates` of the app.

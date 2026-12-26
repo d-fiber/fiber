@@ -44,7 +44,7 @@ final class TaskTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final flip = IconAnimation.flip(duration: Theme.durations.normal);
+    final flip = IconAnimation.flip(Theme.durations.normal);
     return Pressable(
       onTap: onToggle,
       child: ListTile(

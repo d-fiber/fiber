@@ -14,7 +14,7 @@ For the people who change fiber_app: where each part lives, what checks the layo
 | `lib/strings.dart` | What the generated strings of an app read, the same for every family: `BaseStringsDelegate`, `Format`, `TaggedLanguage` and `Currency`. |
 | `lib/testing.dart` | `flutter_test`, `tester.pumpApp`, the test kit of provider and `startNetworkImageCacheForTest`. |
 | `lib/builder.dart` | The builders of the routes, named by `build.yaml`. An app never imports it. |
-| `lib/lints.yaml` | Includes `lib/core_lints.yaml`, the lint rules of the package, and declares the plugin `fiber_app_lints` from pub.dev, `^5.2.1`. |
+| `lib/lints.yaml` | Includes `lib/core_lints.yaml`, the lint rules of the package, and declares the plugin `fiber_app_lints` from pub.dev, `^6.0.1`. |
 
 `test/exports_test.dart` holds what each library exports. `test/surface/witness_app.dart` is an app written with `mobile.dart` alone that names every widget of the Flutter surface: it stops compiling when the surface loses a name an app relies on, or gains a widget without the types it asks for. A widget an app needs is added to `flutter_surface.dart`, in its group, rather than imported from Flutter by the app.
 

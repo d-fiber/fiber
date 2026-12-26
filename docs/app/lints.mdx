@@ -24,7 +24,7 @@ Two rules about provider, `unguarded_notify` and `unremoved_listener`, are opt-i
 ```yaml
 plugins:
   fiber_app_lints:
-    version: ^5.2.1
+    version: ^6.0.1
     diagnostics:
       unguarded_notify: true
       unremoved_listener: true
@@ -277,7 +277,7 @@ String get title => (task?.title).orEmpty;
 bool get isNoteMissing => note.isNullOrBlank;
 ```
 
-The opposites are reported as well: `text != null && text.isNotEmpty` becomes `text.isNotNullOrEmpty`, and `text.trim().isNotEmpty` becomes `text.isNotBlank`.
+The opposites are reported as well: `text != null && text.isNotEmpty` becomes `!text.isNullOrEmpty`, and `text.trim().isNotEmpty` becomes `!text.isBlank`.
 
 `?.` skips the rest of the chain when its receiver is `null`, so `task?.title.orEmpty` gives `null`, not `''`. `null_aware_helper_chain` reports it, and after `?.` the fixes of `use_or_empty` and `use_or_zero` write the parentheses.
 
@@ -379,7 +379,7 @@ AnimatedOpacity(duration: Duration(milliseconds: 300), ...) // duration: Theme.d
 BorderRadius.circular(8)                         // BorderRadius.circular(Theme.radii.medium)
 EdgeInsets.all(16)                               // Theme.layout.page
 EdgeInsets.symmetric(horizontal: 12)             // EdgeInsets.symmetric(horizontal: Theme.spacing.small)
-ThemeChangeAnimation.fade(duration: ...)         // Theme.transitions.themeChange
+ThemeChangeAnimation.fade(...)                   // Theme.transitions.themeChange
 SizedBox(height: 16)                             // Gap.medium()
 SizedBox(width: 16)                              // Gap.medium(axis: Axis.horizontal)
 BoxShadow(color: ..., blurRadius: 8)             // Theme.shadows.raised
@@ -398,7 +398,7 @@ A padding is first compared whole with the paddings of `Layout`, whatever its co
 `fiber_app` gives [raw widgets](/app/widgets#raw-widgets), such as `RawButton` or `RawText`, which take every look as a parameter. fiber forge builds the widgets of the app on them in `lib/gen/widgets/`, with the looks of the design: `Button` is `RawButton` with the variants of the project. A screen that builds `RawButton` by hand gets none of them, and keeps its own look when the design changes, so it is reported as a warning when `lib/gen/widgets/` declares the widget of the same name without `Raw`:
 
 ```dart
-RawButton(S.tasks.save, style: style, onTap: save)  // reported
+RawButton(label: S.tasks.save, style: style, onTap: save)  // reported
 Button.primary(S.tasks.save, onTap: save)            // expected
 ```
 

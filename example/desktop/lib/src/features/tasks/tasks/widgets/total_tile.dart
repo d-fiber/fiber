@@ -42,7 +42,7 @@ final class TotalTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final flip = IconAnimation.flip(duration: Theme.durations.normal);
+    final flip = IconAnimation.flip(Theme.durations.normal);
     return ListTile(
       leading: isOverBudget
           ? Icon.exclamationmarkCircle(color: Theme.colors.feedback.error, animation: flip, animateOn: isOverBudget)
