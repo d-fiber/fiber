@@ -171,4 +171,58 @@ $props;
     // Assert
     expect(fixed, _task("    ..value(name: 'tags', value: tags)\n    ..value(name: 'id', value: id)"));
   }
+
+  Future<void> test_abstractGetter() async {
+    // Arrange
+    final source = code('''
+abstract base class ComposedStyle with Parity {
+  const ComposedStyle();
+
+  List<String> get parts;
+
+  @override
+  void props(ParityProps props) => props.value(name: 'parts', value: parts);
+}
+''');
+
+    // Assert
+    await assertNoDiagnostics(source);
+  }
+
+  Future<void> test_abstractGetterOfASuperclass() async {
+    // Arrange
+    final source = code('''
+abstract base class Named {
+  String get name;
+}
+
+abstract base class Tag extends Named with Parity {
+  @override
+  void props(ParityProps props) => props.value(name: 'name', value: name);
+}
+''');
+
+    // Assert
+    await assertNoDiagnostics(source);
+  }
+
+  Future<void> test_abstractGetterUnderAnotherName() async {
+    // Arrange
+    final source = code('''
+abstract base class ComposedStyle with Parity {
+  const ComposedStyle();
+
+  List<String> get parts;
+
+  @override
+  void props(ParityProps props) => props.value(name: 'pieces', value: parts);
+}
+''');
+    const call = "props.value(name: 'pieces', value: parts)";
+
+    // Assert
+    await assertDiagnostics(source, [
+      lint(source.indexOf(call), call.length, messageContainsAll: <String>['under another name']),
+    ]);
+  }
 }

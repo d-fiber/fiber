@@ -209,6 +209,42 @@ int twice(int value) {
     expect(report.fixes, hasLength(2));
   });
 
+  test('a finding of a package held inside is fixed from the root', () async {
+    // Arrange
+    directory = _package(<String, String>{
+      'analysis_options.yaml': _finalLocals,
+      'lib/main.dart': 'int one() => 1;\n',
+      'example/pubspec.yaml': _pubspec.replaceFirst('name: sample', 'name: sample_example'),
+      'example/analysis_options.yaml': _finalLocals,
+      'example/lib/main.dart': '''
+int twice(int value) {
+  var result = value * 2;
+  return result;
+}
+''',
+    });
+    Process.runSync(Platform.resolvedExecutable, <String>[
+      'pub',
+      'get',
+      '--offline',
+    ], workingDirectory: p.join(directory.path, 'example'));
+    final lints = <Lint>[
+      Lint(rule: FinalLocals(), fixes: <FixFactory>[MakeFinal.new]),
+    ];
+
+    // Act
+    final report = await LintFixer(directory: directory, lints: lints).fix();
+
+    // Assert
+    expect(_read(directory: directory, path: 'example/lib/main.dart'), '''
+int twice(int value) {
+  final result = value * 2;
+  return result;
+}
+''');
+    expect(report.files, <String>[p.join(directory.path, 'example/lib/main.dart')]);
+  });
+
   test('fixes that each add a member at the end of the same class are all applied at once', () async {
     // Arrange
     final names = <String>[for (var index = 0; index < 12; index++) 'value$index'];

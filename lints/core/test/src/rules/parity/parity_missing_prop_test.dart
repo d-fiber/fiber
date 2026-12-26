@@ -369,9 +369,281 @@ final class Task with Parity {
     // Assert
     await assertNoDiagnostics(source);
   }
+
+  Future<void> test_fieldThatAMixinPropsGives() async {
+    // Arrange
+    final source = code('''
+abstract base class Style with Parity {
+  const Style();
+
+  @override
+  void props(ParityProps props) {}
 }
 
-/// `parity_missing_prop` and its fix in a package still on fiber_parity 2.
+base mixin HasSpacing on Style {
+  int? get spacing;
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value(name: 'spacing', value: spacing);
+  }
+}
+
+base mixin HasColor on Style {
+  String? get color;
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value(name: 'color', value: color);
+  }
+}
+final class ButtonStyle extends Style with HasSpacing, HasColor {
+  @override
+  final int? spacing;
+  @override
+  final String? color;
+
+  const ButtonStyle({this.spacing, this.color});
+}
+''');
+
+    // Assert
+    await assertNoDiagnostics(source);
+  }
+
+  Future<void> test_fieldThatAMixinPropsGivesBeforeOwnProps() async {
+    // Arrange
+    final source = code('''
+abstract base class Style with Parity {
+  const Style();
+
+  @override
+  void props(ParityProps props) {}
+}
+
+base mixin HasSpacing on Style {
+  int? get spacing;
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value(name: 'spacing', value: spacing);
+  }
+}
+
+base mixin HasColor on Style {
+  String? get color;
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value(name: 'color', value: color);
+  }
+}
+final class ButtonStyle extends Style with HasSpacing {
+  @override
+  final int? spacing;
+  final int size;
+
+  const ButtonStyle({this.spacing, this.size = 0});
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value(name: 'size', value: size);
+  }
+}
+''');
+
+    // Assert
+    await assertNoDiagnostics(source);
+  }
+
+  Future<void> test_fieldThatASuperclassMixinGives() async {
+    // Arrange
+    final source = code('''
+abstract base class Style with Parity {
+  const Style();
+
+  @override
+  void props(ParityProps props) {}
+}
+
+base mixin HasSpacing on Style {
+  int? get spacing;
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value(name: 'spacing', value: spacing);
+  }
+}
+
+base mixin HasColor on Style {
+  String? get color;
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value(name: 'color', value: color);
+  }
+}
+abstract base class BoxStyle extends Style with HasSpacing {
+  const BoxStyle();
+}
+
+final class CardStyle extends BoxStyle {
+  @override
+  final int? spacing;
+
+  const CardStyle({this.spacing});
+}
+''');
+
+    // Assert
+    await assertNoDiagnostics(source);
+  }
+
+  Future<void> test_fieldNoMixinGivesIsStillReported() async {
+    // Arrange
+    final source = code('''
+abstract base class Style with Parity {
+  const Style();
+
+  @override
+  void props(ParityProps props) {}
+}
+
+base mixin HasSpacing on Style {
+  int? get spacing;
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value(name: 'spacing', value: spacing);
+  }
+}
+
+base mixin HasColor on Style {
+  String? get color;
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value(name: 'color', value: color);
+  }
+}
+final class ButtonStyle extends Style with HasSpacing {
+  @override
+  final int? spacing;
+  final int size;
+
+  const ButtonStyle({this.spacing, this.size = 0});
+}
+''');
+
+    // Assert
+    await assertDiagnostics(source, [lint(source.indexOf('size;'), 4)]);
+  }
+
+  Future<void> test_ownPropsWithoutSuperOwesTheMixinFields() async {
+    // Arrange
+    final source = code('''
+abstract base class Style with Parity {
+  const Style();
+
+  @override
+  void props(ParityProps props) {}
+}
+
+base mixin HasSpacing on Style {
+  int? get spacing;
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value(name: 'spacing', value: spacing);
+  }
+}
+
+base mixin HasColor on Style {
+  String? get color;
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value(name: 'color', value: color);
+  }
+}
+final class ButtonStyle extends Style with HasSpacing {
+  @override
+  final int? spacing;
+  final int size;
+
+  const ButtonStyle({this.spacing, this.size = 0});
+
+  @override
+  void props(ParityProps props) => props.value(name: 'size', value: size);
+}
+''');
+
+    // Assert
+    await assertDiagnostics(source, [lint(source.lastIndexOf('spacing;'), 7)]);
+  }
+
+  Future<void> test_mixinPropsWithoutSuperEndsTheChain() async {
+    // Arrange
+    final source = code('''
+abstract base class Style with Parity {
+  const Style();
+
+  @override
+  void props(ParityProps props) {}
+}
+
+base mixin HasSpacing on Style {
+  int? get spacing;
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value(name: 'spacing', value: spacing);
+  }
+}
+
+base mixin HasColor on Style {
+  String? get color;
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value(name: 'color', value: color);
+  }
+}
+base mixin HasSize on Style {
+  int get size;
+
+  @override
+  void props(ParityProps props) => props.value(name: 'size', value: size);
+}
+
+final class ButtonStyle extends Style with HasSpacing, HasSize {
+  @override
+  final int? spacing;
+  @override
+  final int size;
+
+  const ButtonStyle({this.spacing, this.size = 0});
+}
+''');
+
+    // Assert
+    await assertDiagnostics(source, [lint(source.lastIndexOf('spacing;'), 7)]);
+  }
+}
+
 @reflectiveTest
 final class ParityMissingPropOnParity2Test extends ParityRuleTest {
   @override

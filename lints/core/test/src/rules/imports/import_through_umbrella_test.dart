@@ -41,6 +41,7 @@ void main() {
     defineReflectiveTests(ImportFromChronoTest);
     defineReflectiveTests(ImportFromUmbrellaTest);
     defineReflectiveTests(ImportFromSpecTest);
+    defineReflectiveTests(ImportFromWebKitTest);
   });
 }
 
@@ -559,6 +560,104 @@ import 'package:fiber_parity/fiber_parity.dart';
 const int value = parity;
 ''';
     const uri = "'package:fiber_parity/fiber_parity.dart'";
+
+    // Assert
+    await assertDiagnostics(code, [lint(code.indexOf(uri), uri.length)]);
+  }
+}
+
+/// `import_through_umbrella` in the web kits, fiber_web_app and
+/// fiber_web_services, which bring the packages inside Fiber like the
+/// umbrella packages, in their analyzer plugin fiber_web_app_lints, and in a
+/// project that imports them.
+@reflectiveTest
+final class ImportFromWebKitTest extends AnalysisRuleTest {
+  String get _webAppRoot => '$testPackageRootPath/web_app';
+
+  String get _webServicesRoot => '$testPackageRootPath/web_services';
+
+  String get _webAppLintsRoot => '$testPackageRootPath/web_app_lints';
+
+  @override
+  void setUp() {
+    rule = ImportThroughUmbrella();
+    newPackage('fiber_log').addFile('lib/fiber_log.dart', 'const int log = 1;\n');
+    newPackage('fiber_lint').addFile('lib/fiber_lint.dart', 'const int lint = 1;\n');
+    super.setUp();
+    newFile('$_webAppRoot/pubspec.yaml', 'name: fiber_web_app\n');
+    newFile('$_webAppRoot/lib/fiber_web_app.dart', 'const int webApp = 1;\n');
+    newFile('$_webServicesRoot/pubspec.yaml', 'name: fiber_web_services\n');
+    newFile('$_webServicesRoot/lib/fiber_web_services.dart', 'const int webServices = 1;\n');
+    newFile('$_webAppLintsRoot/pubspec.yaml', 'name: fiber_web_app_lints\n');
+    newFile('$_webAppLintsRoot/lib/fiber_web_app_lints.dart', 'const int webAppLints = 1;\n');
+  }
+
+  @override
+  void writeTestPackageConfig2({PackageConfigFileBuilder? config, String? languageVersion}) {
+    final builder = (config ?? PackageConfigFileBuilder()).copy()
+      ..add(name: 'fiber_web_app', rootFolder: getFolder(_webAppRoot))
+      ..add(name: 'fiber_web_services', rootFolder: getFolder(_webServicesRoot))
+      ..add(name: 'fiber_web_app_lints', rootFolder: getFolder(_webAppLintsRoot));
+    super.writeTestPackageConfig2(config: builder, languageVersion: languageVersion);
+  }
+
+  Future<void> test_webAppImportsLog() async {
+    // Arrange
+    final file = newFile('$_webAppRoot/lib/src/logs.dart', '''
+import 'package:fiber_log/fiber_log.dart';
+
+const int value = log;
+''');
+
+    // Assert
+    await assertNoDiagnosticsInFile(file.path);
+  }
+
+  Future<void> test_webServicesImportsLog() async {
+    // Arrange
+    final file = newFile('$_webServicesRoot/lib/src/logs.dart', '''
+import 'package:fiber_log/fiber_log.dart';
+
+const int value = log;
+''');
+
+    // Assert
+    await assertNoDiagnosticsInFile(file.path);
+  }
+
+  Future<void> test_projectImportsTheWebKits() async {
+    // Arrange
+    const code = '''
+import 'package:fiber_web_app/fiber_web_app.dart';
+import 'package:fiber_web_services/fiber_web_services.dart';
+
+const int value = webApp + webServices;
+''';
+
+    // Assert
+    await assertNoDiagnostics(code);
+  }
+
+  Future<void> test_webAppLintsImportsFiberLint() async {
+    // Arrange
+    final file = newFile('$_webAppLintsRoot/lib/src/rule.dart', '''
+import 'package:fiber_lint/fiber_lint.dart';
+
+const int value = lint;
+''');
+
+    // Assert
+    await assertNoDiagnosticsInFile(file.path);
+  }
+
+  Future<void> test_projectImportingWebAppLintsIsReported() async {
+    // Arrange
+    const code = '''
+import 'package:fiber_web_app_lints/fiber_web_app_lints.dart';
+
+const int value = webAppLints;
+''';
+    const uri = "'package:fiber_web_app_lints/fiber_web_app_lints.dart'";
 
     // Assert
     await assertDiagnostics(code, [lint(code.indexOf(uri), uri.length)]);

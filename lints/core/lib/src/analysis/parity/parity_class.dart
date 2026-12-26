@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
@@ -70,6 +71,14 @@ final class ParityClass {
   /// Whether [props] calls `super.props`.
   final bool isCallingSuper;
 
+  /// The names that the `props` above the class give before it, when the
+  /// class inherits its `props` or calls `super.props`: those of its mixins
+  /// and superclasses, nearest first, up to the first one that does not call
+  /// `super.props`. A field that overrides the getter such a `props` reads is
+  /// already given, as `spacing` of a style that mixes in a `HasSpacing`
+  /// whose `props` writes `props.value(name: 'spacing', value: spacing)`.
+  final List<String> namesGivenAbove;
+
   /// Each `props.value(name: 'name', value: value)` of [props], in order,
   /// or `props.value('name', value)` of fiber_parity 2.
   final List<WrittenProp> written;
@@ -91,6 +100,7 @@ final class ParityClass {
     required this.inheritedFields,
     required this.isSuperclassWithProps,
     required this.isCallingSuper,
+    required this.namesGivenAbove,
     required this.written,
     required this.isValueNamed,
   });
@@ -109,6 +119,7 @@ final class ParityClass {
       if (method != null && !method.isAbstract) isSuperclassWithProps = true;
     }
     final body = props?.body;
+    final isCallingSuper = body != null && _callsSuper(body);
     return ParityClass._(
       declaration: declaration,
       element: element,
@@ -116,7 +127,8 @@ final class ParityClass {
       ownFields: _comparedFields(element),
       inheritedFields: inherited,
       isSuperclassWithProps: isSuperclassWithProps,
-      isCallingSuper: body != null && _callsSuper(body),
+      isCallingSuper: isCallingSuper,
+      namesGivenAbove: props == null || isCallingSuper ? _namesGivenAbove(element) : const <String>[],
       written: body == null ? const <WrittenProp>[] : WrittenProp.allIn(body),
       isValueNamed: _isValueNamed(element),
     );
@@ -164,7 +176,7 @@ final class ParityClass {
     };
     return <FieldElement>[
       for (final field in <FieldElement>[...ownFields, if (!isInheriting) ...inheritedFields])
-        if (!named.contains(field.baseElement)) field,
+        if (!named.contains(field.baseElement) && !(isInheriting && namesGivenAbove.contains(field.name))) field,
     ];
   }
 
@@ -187,6 +199,68 @@ final class ParityClass {
       }
     }
     return unknown;
+  }
+
+  /// The names given by the `props` that the `props` of [element] reaches
+  /// through `super.props`, nearest first: those of its mixins, the last one
+  /// first, then its superclass and its mixins, and so on, up to the first
+  /// `props` that does not call `super.props`.
+  static List<String> _namesGivenAbove(ClassElement element) {
+    final names = <String>[];
+    for (final above in _propsChainAbove(element)) {
+      final method = above.getMethod('props');
+      if (method == null || method.isAbstract) continue;
+      final declaration = _declarationOf(method);
+      if (declaration == null) break;
+      names.addAll(_namesWrittenIn(declaration.body));
+      if (!_callsSuper(declaration.body)) break;
+    }
+    return names;
+  }
+
+  /// The classes and mixins whose `props` the `props` of [element] reaches
+  /// by `super.props`, nearest first, down to `Parity`.
+  static List<InterfaceElement> _propsChainAbove(ClassElement element) {
+    final chain = <InterfaceElement>[];
+    InterfaceElement current = element;
+    while (true) {
+      for (final mixin in current.mixins.reversed) {
+        if (_isParityType(mixin)) return chain;
+        chain.add(mixin.element);
+      }
+      final supertype = current.supertype;
+      if (supertype == null || _isParityType(supertype)) return chain;
+      current = supertype.element;
+      chain.add(current);
+    }
+  }
+
+  /// The parsed declaration of [method], read from its library, or `null`
+  /// when it cannot be read.
+  static MethodDeclaration? _declarationOf(MethodElement method) {
+    final fragment = method.firstFragment;
+    final offset = fragment.nameOffset;
+    final library = method.library;
+    if (offset == null) return null;
+    final parsed = library.session.getParsedLibraryByElement(library);
+    if (parsed is! ParsedLibraryResult) return null;
+    final path = fragment.libraryFragment.source.fullName;
+    for (final unit in parsed.units) {
+      if (unit.path != path) continue;
+      final finder = _MethodAtFinder(offset);
+      unit.unit.accept(finder);
+      return finder.method;
+    }
+    return null;
+  }
+
+  /// The literal names of the `value` calls of [body], as
+  /// `props.value(name: 'spacing', value: spacing)` or, of fiber_parity 2,
+  /// `props.value('spacing', spacing)`, read without types.
+  static List<String> _namesWrittenIn(FunctionBody body) {
+    final collector = _NameCollector();
+    body.accept(collector);
+    return collector.names;
   }
 
   static bool _isParity(InterfaceElement element) => element.allSupertypes.any(_isParityType);
@@ -244,7 +318,10 @@ final class WrittenProp {
   /// The name given, or `null` when it is not a literal text.
   final String? name;
 
-  /// The field the value reads, or `null` when it reads something else.
+  /// The field the value reads, or `null` when it reads something else. An
+  /// abstract getter counts as a field: the class leaves its value to its
+  /// subclasses, which give it with a field or a getter of their own, as
+  /// `parts` of a style made of parts.
   final FieldElement? field;
 
   /// A prop of [node].
@@ -298,14 +375,15 @@ final class WrittenProp {
     if (element is! PropertyAccessorElement) return null;
     final variable = element.variable;
     if (variable is! FieldElement || variable.isStatic) return null;
-    return variable.isOriginDeclaration || variable.isOriginDeclaringFormalParameter ? variable : null;
+    final isDeclared = variable.isOriginDeclaration || variable.isOriginDeclaringFormalParameter;
+    return isDeclared || element is GetterElement && element.isAbstract ? variable : null;
   }
 }
 
 /// What is wrong with an [UnknownProp].
 enum UnknownPropProblem {
-  /// The value is not a field of the class: a getter, a computation or
-  /// anything else.
+  /// The value is not a field of the class: a getter with a body, a
+  /// computation or anything else.
   notAField,
 
   /// The field is written a second time.
@@ -351,6 +429,35 @@ final class _PropsCollector extends RecursiveAstVisitor<void> {
   void visitMethodInvocation(MethodInvocation node) {
     final prop = WrittenProp.of(node);
     if (prop != null) props.add(prop);
+    super.visitMethodInvocation(node);
+  }
+}
+
+/// Finds the method declared at an offset.
+final class _MethodAtFinder extends RecursiveAstVisitor<void> {
+  final int offset;
+  MethodDeclaration? method;
+
+  _MethodAtFinder(this.offset);
+
+  @override
+  void visitMethodDeclaration(MethodDeclaration node) {
+    if (node.name.offset == offset) method = node;
+  }
+}
+
+/// Collects the literal names given to `value` in a parsed body.
+final class _NameCollector extends RecursiveAstVisitor<void> {
+  final List<String> names = <String>[];
+
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    final arguments = node.argumentList.arguments;
+    if (node.methodName.name == 'value' && arguments.length == 2) {
+      final named = arguments.whereType<NamedArgument>().where((argument) => argument.name.lexeme == 'name');
+      final name = (named.isEmpty ? arguments.first : named.first).argumentExpression;
+      if (name is SimpleStringLiteral) names.add(name.value);
+    }
     super.visitMethodInvocation(node);
   }
 }

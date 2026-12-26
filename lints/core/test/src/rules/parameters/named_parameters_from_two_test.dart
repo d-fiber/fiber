@@ -238,6 +238,105 @@ final class TasksImpl implements Tasks {
     expect(fixed, code);
   }
 
+  Future<void> test_fixIsNotOfferedOnARedirectingFactory() async {
+    // Arrange
+    const code = '''
+class Fill {
+  const Fill();
+
+  factory Fill.linear(int from, int to) = LinearFill;
+}
+
+class LinearFill implements Fill {
+  final int from;
+  final int to;
+
+  const LinearFill(this.from, this.to);
+}
+
+Fill make() => Fill.linear(1, 2);
+''';
+    await assertDiagnostics(code, [
+      lint(code.indexOf('(int from, int to)'), '(int from, int to)'.length),
+      lint(code.indexOf('(this.from, this.to)'), '(this.from, this.to)'.length),
+    ]);
+
+    // Act
+    final fixed = await FixRunner(result).fix(WriteParametersNamed.new);
+
+    // Assert
+    expect(fixed, code);
+  }
+
+  Future<void> test_fixIsNotOfferedOnARedirectTarget() async {
+    // Arrange
+    const code = '''
+class LinearFill implements Fill {
+  final int from;
+  final int to;
+
+  const LinearFill(this.from, this.to);
+}
+
+class Fill {
+  const Fill();
+
+  factory Fill.linear(int from, int to) = LinearFill;
+}
+''';
+    await assertDiagnostics(code, [
+      lint(code.indexOf('(this.from, this.to)'), '(this.from, this.to)'.length),
+      lint(code.indexOf('(int from, int to)'), '(int from, int to)'.length),
+    ]);
+
+    // Act
+    final fixed = await FixRunner(result).fix(WriteParametersNamed.new);
+
+    // Assert
+    expect(fixed, code);
+  }
+
+  Future<void> test_fixFollowsAGenerativeRedirect() async {
+    // Arrange
+    const code = '''
+class Range {
+  final int from;
+  final int to;
+
+  const Range(this.from, this.to);
+
+  const Range.empty() : this(0, 0);
+}
+''';
+    await assertDiagnostics(code, [lint(code.indexOf('(this.from, this.to)'), '(this.from, this.to)'.length)]);
+
+    // Act
+    final fixed = await FixRunner(result).fix(WriteParametersNamed.new);
+
+    // Assert
+    expect(fixed, contains('  const Range({required this.from, required this.to});\n'));
+    expect(fixed, contains('  const Range.empty() : this(from: 0, to: 0);\n'));
+  }
+
+  Future<void> test_fixIsNotOfferedWhenAGeneratedFileNeedsAnEdit() async {
+    // Arrange
+    newFile('$testPackageLibPath/moves.g.dart', '''
+import 'test.dart';
+
+void run() => move('a', 1);
+''');
+    const code = '''
+void move(String task, int index) {}
+''';
+    await assertDiagnostics(code, [lint(code.indexOf('(String task, int index)'), '(String task, int index)'.length)]);
+
+    // Act
+    final files = await FixRunner(result).fixFiles(WriteParametersNamed.new);
+
+    // Assert
+    expect(files, isEmpty);
+  }
+
   Future<void> test_override() async {
     // Arrange
     const code = '''

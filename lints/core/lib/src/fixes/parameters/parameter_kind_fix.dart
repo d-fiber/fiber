@@ -27,12 +27,16 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:fiber_lint/src/analysis/functions/tear_off.dart';
+import 'package:fiber_lint/src/analysis/library/generated_file.dart';
 import 'package:fiber_lint/src/base/fix/package_files.dart';
 import 'package:fiber_lint/src/base/fix/quick_fix.dart';
+import 'package:fiber_lint/src/fixes/parameters/parameter_edits.dart';
 import 'package:fiber_lint/src/fixes/parameters/related_functions.dart';
 
 /// A quick fix that changes how the parameters of a function are passed,
@@ -43,6 +47,13 @@ import 'package:fiber_lint/src/fixes/parameters/related_functions.dart';
 /// reads the files that may use them, grows them with their overrides,
 /// and is not offered when a file tears one of them off, whose type would
 /// no longer match.
+///
+/// Nor is it offered on a redirecting constructor, as
+/// `factory Fill.linear(Color from, Color to) = LinearFill;`, or on a
+/// constructor another one redirects to: both take the same parameters, so
+/// rewriting one alone breaks the redirect. And it never edits a generated
+/// file, whose builder would write it again: when one needs an edit, the
+/// fix is not offered.
 abstract class ParameterKindFix extends AutomaticFix with PackageFiles {
   /// The fix of kind [fixKind] for the diagnostic of [context].
   ParameterKindFix({required super.context, required super.fixKind});
@@ -54,16 +65,23 @@ abstract class ParameterKindFix extends AutomaticFix with PackageFiles {
   @override
   Future<void> compute(ChangeBuilder builder) async {
     final function = _functionOf(node.thisOrAncestorOfType<FormalParameterList>());
+    if (function is ConstructorElement && function.isFactory && function.redirectedConstructor != null) return;
     final related = function == null ? null : relatedTo(function);
     if (related == null) return;
     final units = await resolvedFilesWhere(related.mayUse);
     if (!related.grow(units) || !related.isWritable) return;
     final tornOff = TornOffFunctions.of(<CompilationUnit>[for (final unit in units) unit.unit]);
     if (related.functions.any(tornOff.contains)) return;
+    if (units.any((unit) => _RedirectFinder.isRedirectingTo(unit: unit.unit, related: related))) return;
+    final editsByUnit = <ResolvedUnitResult, ParameterEdits>{};
     for (final unit in units) {
       final edits = related.editsIn(unit.content);
       unit.unit.accept(edits);
       if (edits.edits.isEmpty) continue;
+      if (isGeneratedFile(path: unit.path, content: unit.content)) return;
+      editsByUnit[unit] = edits;
+    }
+    for (final MapEntry(key: unit, value: edits) in editsByUnit.entries) {
       await builder.addDartFileEdit(unit.path, (builder) {
         for (final edit in edits.edits) {
           edit.writeTo(builder);
@@ -78,4 +96,24 @@ abstract class ParameterKindFix extends AutomaticFix with PackageFiles {
     final ConstructorDeclaration constructor => constructor.declaredFragment?.element,
     _ => null,
   };
+}
+
+/// Finds a constructor that redirects to one of the functions of a fix.
+final class _RedirectFinder extends RecursiveAstVisitor<void> {
+  final RelatedFunctions related;
+  bool isFound = false;
+
+  _RedirectFinder(this.related);
+
+  /// Whether a constructor of [unit] redirects to one of [related].
+  static bool isRedirectingTo({required CompilationUnit unit, required RelatedFunctions related}) {
+    final finder = _RedirectFinder(related);
+    unit.accept(finder);
+    return finder.isFound;
+  }
+
+  @override
+  void visitConstructorDeclaration(ConstructorDeclaration node) {
+    if (related.isRelated(node.redirectedConstructor?.element)) isFound = true;
+  }
 }

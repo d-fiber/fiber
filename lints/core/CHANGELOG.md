@@ -1,3 +1,12 @@
+## 1.6.7
+
+* `parity_missing_prop` counts the props that the mixins and the superclasses give through `super.props`: a field that overrides a getter a `props` above already writes, as `spacing` of a style that mixes in `HasSpacing`, is no longer reported when the class inherits its `props` or calls `super.props`. The chain stops at the first `props` that does not call `super.props`, and a class whose own `props` does not call it still owes those fields.
+* `parity_unknown_prop` accepts an abstract getter of the class or of a supertype, as `parts` of a style made of parts: the class leaves its value to its subclasses. A getter with a body or a computation is still reported, and so is an abstract getter given under another name.
+* The quick fixes of `named_parameters_from_two` and `single_parameter_positional` are no longer offered on a redirecting factory, as `factory Fill.linear(Color from, Color to) = LinearFill;`, or on a constructor such a factory redirects to: both take the same parameters, so rewriting one alone broke the redirect. A constructor that redirects with `: this(...)` is still fixed with its call.
+* Those quick fixes never edit a generated file: when one would need an edit, as a call in a `.g.dart` part, the fix is not offered.
+* `fix` reads diagnostics it can trust. `dart analyze` may stop before the analyzer plugins sent all their diagnostics when it analyzes more than one context root, as with a package that holds its `example/` package, so the fix used to see a part of them, or none. A package that holds another one is now analyzed folder by folder, one context root each, then each package it holds is analyzed the same way from its own folder, so the fix still covers the same files. The analysis of each package is made again until two in a row agree, and the fix fails with a clear message when five do not.
+* `import_through_umbrella` counts fiber_web_app and fiber_web_services among the packages a project imports directly, next to fiber_app and fiber_services, and fiber_web_app_lints among the inner packages, next to the other analyzer plugins.
+
 ## 1.6.6
 
 * `import_through_umbrella` leaves alone the files of fiber_app_spec, listed in `fiberUmbrellaPackages`, which now holds the packages a project may import directly: the umbrella packages and the spec that fiber_app, Forge and the command line share. Its files import the inner packages, such as fiber_parity, without a report, and a project that imports it is never reported.

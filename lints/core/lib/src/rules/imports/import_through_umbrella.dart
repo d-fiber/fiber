@@ -39,9 +39,9 @@ import 'package:fiber_lint/src/base/rule/rule_visitor.dart';
 /// The packages inside Fiber, which a project reaches through its umbrella
 /// packages only: every package fiber_app and fiber_services depend on,
 /// directly or through each other, and the parts that pair with them. The
-/// analyzer plugins of the umbrella packages, fiber_app_lints and
-/// fiber_services_lints, are among them: they build on fiber_lint, and a
-/// project turns them on in its `analysis_options.yaml`.
+/// analyzer plugins of the umbrella packages, fiber_app_lints,
+/// fiber_services_lints and fiber_web_app_lints, are among them: they build
+/// on fiber_lint, and a project turns them on in its `analysis_options.yaml`.
 const List<String> fiberInnerPackages = <String>[
   'fiber_analytika',
   'fiber_app_analytika',
@@ -65,14 +65,22 @@ const List<String> fiberInnerPackages = <String>[
   'fiber_services_chrono',
   'fiber_services_lints',
   'fiber_services_network_media',
+  'fiber_web_app_lints',
 ];
 
-/// The packages a project may import directly: the umbrella packages, which
-/// bring the packages of [fiberInnerPackages], set them up and export what a
-/// project may use of them, and fiber_app_spec, the spec that fiber_app,
-/// Forge and the command line share. Their own files, and those of their
+/// The packages a project may import directly: the umbrella packages,
+/// fiber_app and fiber_services and their web kits fiber_web_app and
+/// fiber_web_services, which bring the packages of [fiberInnerPackages], set
+/// them up and export what a project may use of them, and fiber_app_spec,
+/// the spec that fiber_app, Forge and the command line share. Their own files, and those of their
 /// `example/` package, import the inner packages.
-const List<String> fiberUmbrellaPackages = <String>['fiber_app', 'fiber_app_spec', 'fiber_services'];
+const List<String> fiberUmbrellaPackages = <String>[
+  'fiber_app',
+  'fiber_app_spec',
+  'fiber_services',
+  'fiber_web_app',
+  'fiber_web_services',
+];
 
 /// A warning on an import or an export of a package inside Fiber, such as
 /// `package:fiber_log/fiber_log.dart`: a project imports its umbrella

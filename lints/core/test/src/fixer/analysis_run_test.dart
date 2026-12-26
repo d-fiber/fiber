@@ -27,7 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:io';
+
 import 'package:fiber_lint/src/fixer/analysis_run.dart';
+import 'package:fiber_lint/src/fixer/reported_diagnostic.dart';
+import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 void main() {
@@ -48,5 +52,113 @@ void main() {
 
     // Assert
     expect(report, isNull);
+  });
+
+  group('targetsOf', () {
+    late Directory root;
+
+    setUp(() => root = Directory.systemTemp.createTempSync('analysis_run_'));
+    tearDown(() => root.deleteSync(recursive: true));
+
+    void write(String path) => File(p.join(root.path, path))
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync('');
+
+    test('the packages the package holds are left out', () {
+      // Arrange
+      <String>[
+        'pubspec.yaml',
+        'README.md',
+        'main.dart',
+        'lib/tasks.dart',
+        'test/tasks_test.dart',
+        'example/pubspec.yaml',
+        'example/lib/main.dart',
+        'tool/run.dart',
+        'tool/devtools/pubspec.yaml',
+        'tool/devtools/lib/panel.dart',
+        '.dart_tool/package_config.json',
+        'build/out.dart',
+        'fonts/icons.ttf',
+      ].forEach(write);
+
+      // Act
+      final targets = AnalysisRun.targetsOf(root);
+
+      // Assert
+      expect(targets, <String>['lib', 'main.dart', 'test', p.join('tool', 'run.dart')]);
+    });
+
+    test('a package without another inside is named by its folders', () {
+      // Arrange
+      write('pubspec.yaml');
+      write('lib/tasks.dart');
+      write('bin/fix.dart');
+
+      // Act
+      final targets = AnalysisRun.targetsOf(root);
+
+      // Assert
+      expect(targets, <String>['bin', 'lib']);
+    });
+  });
+
+  group('isSame', () {
+    const first = ReportedDiagnostic(code: 'prefer_arrow_body', path: '/a.dart', offset: 1, length: 2);
+    const second = ReportedDiagnostic(code: 'guard_on_one_line', path: '/b.dart', offset: 3, length: 4);
+
+    test('the same diagnostics in another order agree', () {
+      // Act
+      final isSame = AnalysisRun.isSame(
+        first: <ReportedDiagnostic>[first, second],
+        second: <ReportedDiagnostic>[second, first],
+      );
+
+      // Assert
+      expect(isSame, isTrue);
+    });
+
+    test('a run that lost a diagnostic does not agree', () {
+      // Act
+      final isSame = AnalysisRun.isSame(
+        first: <ReportedDiagnostic>[first, second],
+        second: <ReportedDiagnostic>[first],
+      );
+
+      // Assert
+      expect(isSame, isFalse);
+    });
+  });
+
+  group('nestedPackagesOf', () {
+    late Directory root;
+
+    setUp(() => root = Directory.systemTemp.createTempSync('analysis_run_'));
+    tearDown(() => root.deleteSync(recursive: true));
+
+    test('the nearest packages held are found, out of hidden and build folders', () {
+      // Arrange
+      for (final path in <String>[
+        'pubspec.yaml',
+        'example/pubspec.yaml',
+        'example/services/pubspec.yaml',
+        'tool/devtools/pubspec.yaml',
+        '.dart_tool/cache/pubspec.yaml',
+        'build/ios/app/pubspec.yaml',
+      ]) {
+        File(p.join(root.path, path))
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync('');
+      }
+
+      // Act
+      final packages = AnalysisRun.nestedPackagesOf(root);
+
+      // Assert
+      expect(
+        <String>[for (final package in packages) p.relative(package.path, from: root.path)],
+        <String>['example', p.join('tool', 'devtools')],
+      );
+    });
   });
 }
