@@ -1,3 +1,7 @@
+## 3.2.1
+
+* Requires `fiber_observable` 4.0.1 or later, its latest version.
+
 ## 3.2.0
 
 ### Features
