@@ -1,3 +1,7 @@
+## 2.0.1
+
+* Requires `fiber_blackbox` 3.0.1 or later, its latest version.
+
 ## 2.0.0
 
 ### Breaking changes
