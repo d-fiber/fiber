@@ -642,6 +642,132 @@ final class ButtonStyle extends Style with HasSpacing, HasSize {
     // Assert
     await assertDiagnostics(source, [lint(source.lastIndexOf('spacing;'), 7)]);
   }
+
+  Future<void> test_fieldsTheOverriddenGetterReads() async {
+    // Arrange
+    final source = code('''
+abstract base class Style with Parity {
+  const Style();
+
+  @override
+  void props(ParityProps props) {}
+}
+
+abstract base class ComposedStyle extends Style {
+  const ComposedStyle();
+
+  List<Style> get parts;
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value(name: 'parts', value: parts);
+  }
+}
+
+final class PartStyle extends Style {
+  const PartStyle();
+}
+final class SwitchStyle extends ComposedStyle {
+  final PartStyle? track;
+  final PartStyle? thumb;
+
+  const SwitchStyle({this.track, this.thumb});
+
+  @override
+  List<Style> get parts => <Style>[
+    if (track case final track?) track,
+    if (thumb case final thumb?) thumb,
+  ];
+}
+''');
+
+    // Assert
+    await assertNoDiagnostics(source);
+  }
+
+  Future<void> test_fieldTheOverriddenGetterDoesNotReadIsStillReported() async {
+    // Arrange
+    final source = code('''
+abstract base class Style with Parity {
+  const Style();
+
+  @override
+  void props(ParityProps props) {}
+}
+
+abstract base class ComposedStyle extends Style {
+  const ComposedStyle();
+
+  List<Style> get parts;
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value(name: 'parts', value: parts);
+  }
+}
+
+final class PartStyle extends Style {
+  const PartStyle();
+}
+final class SwitchStyle extends ComposedStyle {
+  final PartStyle? track;
+  final PartStyle? mark;
+
+  const SwitchStyle({this.track, this.mark});
+
+  @override
+  List<Style> get parts => <Style>[if (track case final track?) track];
+}
+''');
+
+    // Assert
+    await assertDiagnostics(source, [lint(source.indexOf('mark;'), 4)]);
+  }
+
+  Future<void> test_getterReadFieldsAreOwedWhenOwnPropsSkipsSuper() async {
+    // Arrange
+    final source = code('''
+abstract base class Style with Parity {
+  const Style();
+
+  @override
+  void props(ParityProps props) {}
+}
+
+abstract base class ComposedStyle extends Style {
+  const ComposedStyle();
+
+  List<Style> get parts;
+
+  @override
+  void props(ParityProps props) {
+    super.props(props);
+    props.value(name: 'parts', value: parts);
+  }
+}
+
+final class PartStyle extends Style {
+  const PartStyle();
+}
+final class SwitchStyle extends ComposedStyle {
+  final PartStyle? track;
+  final int size;
+
+  const SwitchStyle({this.track, this.size = 0});
+
+  @override
+  List<Style> get parts => <Style>[if (track case final track?) track];
+
+  @override
+  void props(ParityProps props) => props.value(name: 'size', value: size);
+}
+''');
+
+    // Assert
+    await assertDiagnostics(source, [lint(source.indexOf('track;'), 5)]);
+  }
 }
 
 @reflectiveTest

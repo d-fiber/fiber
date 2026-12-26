@@ -79,6 +79,13 @@ final class ParityClass {
   /// whose `props` writes `props.value(name: 'spacing', value: spacing)`.
   final List<String> namesGivenAbove;
 
+  /// The fields of the class that its getters read when a `props` above
+  /// gives the value of that getter, as `track` read by `parts` of a style
+  /// whose `ComposedStyle.props` writes `props.value(name: 'parts', value:
+  /// parts)`: the field reaches `props` through the getter. Empty unless
+  /// [namesGivenAbove] applies.
+  final List<FieldElement> fieldsReadThroughGetters;
+
   /// Each `props.value(name: 'name', value: value)` of [props], in order,
   /// or `props.value('name', value)` of fiber_parity 2.
   final List<WrittenProp> written;
@@ -101,6 +108,7 @@ final class ParityClass {
     required this.isSuperclassWithProps,
     required this.isCallingSuper,
     required this.namesGivenAbove,
+    required this.fieldsReadThroughGetters,
     required this.written,
     required this.isValueNamed,
   });
@@ -120,6 +128,7 @@ final class ParityClass {
     }
     final body = props?.body;
     final isCallingSuper = body != null && _callsSuper(body);
+    final above = props == null || isCallingSuper ? _readAbove(element) : _NameCollector();
     return ParityClass._(
       declaration: declaration,
       element: element,
@@ -128,7 +137,8 @@ final class ParityClass {
       inheritedFields: inherited,
       isSuperclassWithProps: isSuperclassWithProps,
       isCallingSuper: isCallingSuper,
-      namesGivenAbove: props == null || isCallingSuper ? _namesGivenAbove(element) : const <String>[],
+      namesGivenAbove: above.names,
+      fieldsReadThroughGetters: _fieldsReadByGetters(declaration: declaration, getters: above.reads),
       written: body == null ? const <WrittenProp>[] : WrittenProp.allIn(body),
       isValueNamed: _isValueNamed(element),
     );
@@ -176,9 +186,15 @@ final class ParityClass {
     };
     return <FieldElement>[
       for (final field in <FieldElement>[...ownFields, if (!isInheriting) ...inheritedFields])
-        if (!named.contains(field.baseElement) && !(isInheriting && namesGivenAbove.contains(field.name))) field,
+        if (!named.contains(field.baseElement) && !(isInheriting && _isGivenAbove(field))) field,
     ];
   }
+
+  /// Whether a `props` above gives [field], by its name or through a getter
+  /// of the class that reads it.
+  bool _isGivenAbove(FieldElement field) =>
+      namesGivenAbove.contains(field.name) ||
+      fieldsReadThroughGetters.any((read) => read.baseElement == field.baseElement);
 
   /// The props of [props] that do not name a field as they should, with
   /// what is wrong with each.
@@ -201,21 +217,39 @@ final class ParityClass {
     return unknown;
   }
 
-  /// The names given by the `props` that the `props` of [element] reaches
-  /// through `super.props`, nearest first: those of its mixins, the last one
+  /// What the `props` that the `props` of [element] reaches through
+  /// `super.props` write, nearest first: those of its mixins, the last one
   /// first, then its superclass and its mixins, and so on, up to the first
-  /// `props` that does not call `super.props`.
-  static List<String> _namesGivenAbove(ClassElement element) {
-    final names = <String>[];
+  /// `props` that does not call `super.props`. The collector holds the names
+  /// given and the names the values read.
+  static _NameCollector _readAbove(ClassElement element) {
+    final collector = _NameCollector();
     for (final above in _propsChainAbove(element)) {
       final method = above.getMethod('props');
       if (method == null || method.isAbstract) continue;
       final declaration = _declarationOf(method);
       if (declaration == null) break;
-      names.addAll(_namesWrittenIn(declaration.body));
+      declaration.body.accept(collector);
       if (!_callsSuper(declaration.body)) break;
     }
-    return names;
+    return collector;
+  }
+
+  /// The fields of the class of [declaration] that its getters named in
+  /// [getters] read, as `track` in
+  /// `List<Part<SwitchPart>> get parts => [if (track case final track?) ...]`.
+  static List<FieldElement> _fieldsReadByGetters({
+    required ClassDeclaration declaration,
+    required List<String> getters,
+  }) {
+    if (getters.isEmpty) return const <FieldElement>[];
+    final finder = _FieldReadFinder();
+    for (final member in declaration.body.members) {
+      if (member is MethodDeclaration && member.isGetter && !member.isStatic && getters.contains(member.name.lexeme)) {
+        member.body.accept(finder);
+      }
+    }
+    return finder.fields;
   }
 
   /// The classes and mixins whose `props` the `props` of [element] reaches
@@ -252,15 +286,6 @@ final class ParityClass {
       return finder.method;
     }
     return null;
-  }
-
-  /// The literal names of the `value` calls of [body], as
-  /// `props.value(name: 'spacing', value: spacing)` or, of fiber_parity 2,
-  /// `props.value('spacing', spacing)`, read without types.
-  static List<String> _namesWrittenIn(FunctionBody body) {
-    final collector = _NameCollector();
-    body.accept(collector);
-    return collector.names;
   }
 
   static bool _isParity(InterfaceElement element) => element.allSupertypes.any(_isParityType);
@@ -446,18 +471,50 @@ final class _MethodAtFinder extends RecursiveAstVisitor<void> {
   }
 }
 
-/// Collects the literal names given to `value` in a parsed body.
+/// Collects the literal names given to `value` in parsed bodies, as
+/// `props.value(name: 'spacing', value: spacing)` or, of fiber_parity 2,
+/// `props.value('spacing', spacing)`, and the names their values read, as
+/// `spacing`, read without types.
 final class _NameCollector extends RecursiveAstVisitor<void> {
   final List<String> names = <String>[];
+  final List<String> reads = <String>[];
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
     final arguments = node.argumentList.arguments;
     if (node.methodName.name == 'value' && arguments.length == 2) {
-      final named = arguments.whereType<NamedArgument>().where((argument) => argument.name.lexeme == 'name');
-      final name = (named.isEmpty ? arguments.first : named.first).argumentExpression;
+      final named = arguments.whereType<NamedArgument>().toList();
+      final name =
+          (named.isEmpty ? arguments.first : named.where((argument) => argument.name.lexeme == 'name').firstOrNull)
+              ?.argumentExpression;
+      final value =
+          (named.isEmpty ? arguments.last : named.where((argument) => argument.name.lexeme == 'value').firstOrNull)
+              ?.argumentExpression;
       if (name is SimpleStringLiteral) names.add(name.value);
+      final read = switch (value) {
+        SimpleIdentifier() => value.name,
+        PropertyAccess(target: ThisExpression()) => value.propertyName.name,
+        _ => null,
+      };
+      if (read != null) reads.add(read);
     }
     super.visitMethodInvocation(node);
+  }
+}
+
+/// Collects the instance fields a resolved body reads.
+final class _FieldReadFinder extends RecursiveAstVisitor<void> {
+  final List<FieldElement> fields = <FieldElement>[];
+
+  @override
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    final element = node.element;
+    if (element is PropertyAccessorElement) {
+      final variable = element.variable;
+      if (variable is FieldElement && !variable.isStatic && !fields.contains(variable.baseElement)) {
+        fields.add(variable.baseElement);
+      }
+    }
+    super.visitSimpleIdentifier(node);
   }
 }

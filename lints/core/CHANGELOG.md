@@ -1,3 +1,7 @@
+## 1.6.8
+
+* `parity_missing_prop` counts a field as given when a `props` above gives the value of a getter that the class overrides, and the override reads the field: `track` and `thumb` of a style whose `parts` reads them, while `ComposedStyle.props` writes `props.value(name: 'parts', value: parts)`. A field the getter does not read is still reported, and so are those it reads when the class's own `props` does not call `super.props`.
+
 ## 1.6.7
 
 * `parity_missing_prop` counts the props that the mixins and the superclasses give through `super.props`: a field that overrides a getter a `props` above already writes, as `spacing` of a style that mixes in `HasSpacing`, is no longer reported when the class inherits its `props` or calls `super.props`. The chain stops at the first `props` that does not call `super.props`, and a class whose own `props` does not call it still owes those fields.
