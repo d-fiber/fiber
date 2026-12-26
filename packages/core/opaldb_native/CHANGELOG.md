@@ -1,3 +1,18 @@
+## 2.0.0
+
+* Takes `fiber_opaldb_dart` 2.0.0, at `^2.0.0`, which renames the members named after a watch or a close: the teardown of a tree is `dispose`, and a disposed tree cannot be initialized again. The code the builder writes changes with it: a tree keeps its live value in `_live`, and its extension gives `dispose()` and `isDisposed`.
+* The generated library starts with the license of `build.yaml`, `// GENERATED CODE - DO NOT MODIFY BY HAND` and `// ignore_for_file: type=lint`, and holds no other `ignore`; a test checks the example against the naming rules and that header.
+* The guide calls the section on the end of a tree "Disposing of a tree".
+
+| Removed | Replacement |
+| --- | --- |
+| `<Tree>.close()`, `<Tree>.isClosed` (generated) | `<Tree>.dispose()`, `<Tree>.isDisposed` |
+| `OdbClosedError` | `OdbDisposedError` |
+| `FileWatch` | `LiveFiles` |
+| `OdbTreeRoot.watchOf`, `close`, `isClosed`, `onClose`, `requireOpen` | `OdbTreeRoot.liveOf`, `dispose`, `isDisposed`, `onDispose`, `requireNotDisposed` |
+| `OdbTreeSlot.close`, `OdbTreeSlot.isClosed` | `OdbTreeSlot.dispose`, `OdbTreeSlot.isDisposed` |
+| `OdbFlag.close`, `OdbExists.close`, `OdbAutosave.close` | `OdbFlag.dispose`, `OdbExists.dispose`, `OdbAutosave.dispose` |
+
 ## 1.0.5
 
 * Takes `fiber_opaldb_dart` 1.1.2, at `^1.1.2`, whose builder writes closures without a type on their parameters (`holderOf: (model) => model.title`): the generated code analyzes without a warning under `avoid_types_on_closure_parameters`, which this package now reports as a warning.

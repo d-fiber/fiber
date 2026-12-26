@@ -145,10 +145,10 @@ git commit
 
 The same repair resolves the conflict of a clone that merged the file without its line of `.gitattributes`, keeping the lines of both sides, and takes out the lines that no longer read.
 
-## Closing a tree
+## Disposing of a tree
 
-A tree holds what it read, the watch of its journals and the streams it handed out until you close it. `close` saves what waits, as `flush` does, then lets go of all of it: every stream of the tree, of its files and of its folders ends, and any later use throws an `OdbClosedError`. Build a new tree to use the folder again.
+A tree holds what it read, the following of its journals and the streams it handed out until you dispose of it. `dispose` saves what waits, as `flush` does, then lets go of all of it: every stream of the tree, of its files and of its folders ends, and any later use throws an `OdbDisposedError`. A disposed tree cannot be initialized again: build a new tree to use the folder again.
 
 ```dart
-await library.close();
+await library.dispose();
 ```

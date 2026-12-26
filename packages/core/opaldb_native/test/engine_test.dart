@@ -63,7 +63,7 @@ void main() {
     await library.flush();
     final content = await library.get();
     final name = content.bookstore.value.name.value;
-    await library.close();
+    await library.dispose();
 
     // Assert
     expect(isInitialized, isTrue);
