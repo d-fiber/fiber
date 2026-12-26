@@ -34,7 +34,7 @@ final class JobAnnotation extends CodeRule {
   static const LintCode code = LintCode(
     'job_annotation',
     "'{0}' extends 'JobTask' without '@Job', so the builder never registers it and no service can add it.",
-    correctionMessage: "Annotate it with '@Job('{1}')'.",
+    correctionMessage: "Annotate it with '@Job(name: '{1}')'.",
     severity: DiagnosticSeverity.WARNING,
   );
 
@@ -69,7 +69,7 @@ final class AddJobAnnotation extends AutomaticFix with FileEdits {
     final job = declaration == null ? null : JobDeclaration.of(declaration);
     if (declaration == null || job == null || job.annotation != null) return const <TextEdit>[];
     final offset = declaration.firstTokenAfterCommentAndMetadata.offset;
-    return <TextEdit>[Insertion(offset: offset, text: "@Job('${LetterCase.snakeCaseOf(job.name)}')\n")];
+    return <TextEdit>[Insertion(offset: offset, text: "@Job(name: '${LetterCase.snakeCaseOf(job.name)}')\n")];
   }
 }
 ```
