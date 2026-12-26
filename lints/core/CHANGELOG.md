@@ -1,3 +1,8 @@
+## 1.6.9
+
+* `import_through_umbrella` reports an import of a package inside Fiber only when the package depends directly, in its `pubspec.yaml`, on an umbrella package that exports it, read from the exports of the umbrella's library and of the files it exports. A package that depends on fiber_parity alone, with no umbrella to import through, imports it by its name without a report, and so does a package importing an analyzer plugin such as fiber_services_lints, which no umbrella exports.
+* The quick fixes of `named_parameters_from_two` and `single_parameter_positional` rewrite the calls of a generic method made through a generic type, as `shape.transaction(tree, body: body)` of a `TreeShape<T>`: the arguments of such a call resolve to the parameters of the instantiated method, which the fixes did not recognize, so they rewrote the declaration and its overrides but not the call, and the fix command put the pass back.
+
 ## 1.6.8
 
 * `parity_missing_prop` counts a field as given when a `props` above gives the value of a getter that the class overrides, and the override reads the field: `track` and `thumb` of a style whose `parts` reads them, while `ComposedStyle.props` writes `props.value(name: 'parts', value: parts)`. A field the getter does not read is still reported, and so are those it reads when the class's own `props` does not call `super.props`.

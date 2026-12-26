@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:analyzer/file_system/file_system.dart';
+import 'package:yaml/yaml.dart';
 
 /// The file that names a package.
 const String _pubspec = 'pubspec.yaml';
@@ -56,5 +57,34 @@ List<String> enclosingPackageNames(File file) {
       if (names.length > 1 || folder.shortName != _example) return names;
     }
     if (folder.isRoot) return names;
+  }
+}
+
+/// The packages the nearest `pubspec.yaml` above [file] depends on
+/// directly, in `dependencies` and `dev_dependencies`, in their order.
+/// Empty when no `pubspec.yaml` is found or it cannot be read.
+///
+/// ```dart
+/// directDependenciesOf(file); // <String>['fiber_app', 'test']
+/// ```
+List<String> directDependenciesOf(File file) {
+  for (var folder = file.parent; ; folder = folder.parent) {
+    final pubspec = folder.getFile(_pubspec);
+    if (pubspec.exists) {
+      final Object? yaml;
+      try {
+        yaml = loadYaml(pubspec.readAsStringSync());
+      } on Exception {
+        return const <String>[];
+      }
+      if (yaml is! Map) return const <String>[];
+      return <String>[
+        for (final section in <Object?>[yaml['dependencies'], yaml['dev_dependencies']])
+          if (section is Map)
+            for (final name in section.keys)
+              if (name is String) name,
+      ];
+    }
+    if (folder.isRoot) return const <String>[];
   }
 }

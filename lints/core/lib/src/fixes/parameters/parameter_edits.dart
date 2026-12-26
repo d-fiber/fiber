@@ -29,6 +29,7 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:fiber_lint/src/base/fix/text_edit.dart';
 
 /// The edits of one file when a quick fix changes how parameters are
@@ -50,6 +51,30 @@ abstract class ParameterEdits extends RecursiveAstVisitor<void> {
   /// The parameters of a list of [all], [moved] rewritten, without the
   /// parentheses.
   String listOf({required List<FormalParameter> all, required List<FormalParameter> moved});
+
+  /// The declared parameter that [argument] is passed to, or `null`.
+  ///
+  /// The parameter a call of a generic method resolves to, as
+  /// `shape.transaction(tree, body: body)` of a `TreeShape<T>`, belongs to
+  /// the instantiated type of the method and has no enclosing function: the
+  /// parameter of the same name of the method called is taken instead.
+  static FormalParameterElement? declaredParameterOf(Argument argument) {
+    final parameter = argument.correspondingParameter;
+    if (parameter == null) return null;
+    final base = parameter.baseElement;
+    if (base.enclosingElement != null) return base;
+    final called = _calledBy(argument.parent?.parent)?.baseElement;
+    return called?.formalParameters.where((declared) => declared.name == base.name).firstOrNull?.baseElement;
+  }
+
+  static ExecutableElement? _calledBy(AstNode? call) => switch (call) {
+    final MethodInvocation invocation => invocation.methodName.element as ExecutableElement?,
+    final InstanceCreationExpression creation => creation.constructorName.element,
+    final FunctionExpressionInvocation invocation => invocation.element,
+    final SuperConstructorInvocation invocation => invocation.element,
+    final RedirectingConstructorInvocation invocation => invocation.element,
+    _ => null,
+  };
 
   /// The source of [parameter].
   String textOf(FormalParameter parameter) => content.substring(parameter.offset, parameter.end);

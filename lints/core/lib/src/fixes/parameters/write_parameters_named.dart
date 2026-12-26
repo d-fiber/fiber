@@ -154,7 +154,7 @@ final class _Edits extends ParameterEdits {
   void visitArgumentList(ArgumentList node) {
     for (final argument in node.arguments) {
       if (argument is NamedArgument) continue;
-      final parameter = argument.correspondingParameter;
+      final parameter = ParameterEdits.declaredParameterOf(argument);
       final name = parameter?.name;
       if (name != null && related.isMoved(parameter)) {
         edits.add(Insertion(offset: argument.offset, text: '$name: '));

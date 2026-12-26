@@ -401,6 +401,33 @@ const Task task = Task(title: 'a', 2);
 ''');
   }
 
+  Future<void> test_fixUnlabelsTheCallOfAGenericMethodThroughAField() async {
+    // Arrange
+    final folder = newFile('$testPackageLibPath/folder.dart', '''
+import 'test.dart';
+
+abstract base class Folder<T extends Object> {
+  Shape<T> get shape;
+
+  Future<R> run<R>(Future<R> Function() body) => shape.transaction(body: body);
+}
+''');
+    const code = '''
+abstract class Shape<T extends Object> {
+  Future<R> transaction<R>({required Future<R> Function() body});
+}
+''';
+    const parameters = '({required Future<R> Function() body})';
+    await assertDiagnostics(code, [lint(code.indexOf(parameters), parameters.length)]);
+
+    // Act
+    final files = await FixRunner(result).fixFiles(WriteParameterPositional.new);
+
+    // Assert
+    expect(files[result.path], contains('Future<R> transaction<R>(Future<R> Function() body);'));
+    expect(files[folder.path], contains('=> shape.transaction(body);'));
+  }
+
   Future<void> test_fixChangesTheOtherFiles() async {
     // Arrange
     final other = newFile('$testPackageLibPath/caller.dart', '''

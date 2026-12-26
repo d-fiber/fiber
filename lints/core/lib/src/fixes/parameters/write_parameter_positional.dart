@@ -132,7 +132,7 @@ final class _Edits extends ParameterEdits {
 
   @override
   void visitNamedArgument(NamedArgument node) {
-    if (related.contains(node.correspondingParameter)) {
+    if (related.contains(ParameterEdits.declaredParameterOf(node))) {
       var end = node.colon.end;
       while (end < content.length && content[end].trim().isEmpty) {
         end++;

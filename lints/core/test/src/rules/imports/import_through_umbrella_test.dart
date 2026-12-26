@@ -55,6 +55,21 @@ const List<String> _publishedParts = <String>[
   'fiber_services_network_media',
 ];
 
+/// The library of an umbrella package that exports [packages], each with
+/// its names hidden so the stubs do not clash.
+String _exporting(List<String> packages) => <String>[
+  for (final name in packages) "export 'package:$name/$name.dart' hide log, part, observable, chrono, parity;",
+  'const int umbrella = 1;',
+  '',
+].join('\n');
+
+/// Makes the package of [test] depend on [umbrella] in its `pubspec.yaml`,
+/// or on nothing when [umbrella] is `null`.
+void _dependOn({required AnalysisRuleTest test, required String? umbrella}) => test.newFile(
+  '${test.testPackageRootPath}/pubspec.yaml',
+  umbrella == null ? 'name: test\n' : 'name: test\ndependencies:\n  $umbrella: any\n',
+);
+
 @reflectiveTest
 final class ImportThroughUmbrellaTest extends AnalysisRuleTest {
   @override
@@ -62,13 +77,44 @@ final class ImportThroughUmbrellaTest extends AnalysisRuleTest {
     rule = ImportThroughUmbrella();
     newPackage('fiber_log').addFile('lib/log.dart', 'const int log = 1;\n');
     newPackage('fiber_log_extra').addFile('lib/extra.dart', 'const int extra = 1;\n');
+    newPackage('fiber_json').addFile('lib/fiber_json.dart', 'const int json = 1;\n');
     newPackage('fiber_services')
-      ..addFile('lib/fiber_services.dart', 'const int services = 1;\n')
+      ..addFile(
+        'lib/fiber_services.dart',
+        "export 'src/logs.dart';\n${_exporting(_publishedParts)}const int services = 1;\n",
+      )
+      ..addFile('lib/src/logs.dart', "export 'package:fiber_log/log.dart' hide log;\n")
       ..addFile('lib/src/preferences/preferences.dart', 'const int preferences = 1;\n');
     for (final name in _publishedParts) {
       newPackage(name).addFile('lib/$name.dart', 'const int part = 1;\n');
     }
     super.setUp();
+    _dependOn(test: this, umbrella: 'fiber_services');
+  }
+
+  Future<void> test_noUmbrellaInTheDependenciesIsNotReported() async {
+    // Arrange
+    _dependOn(test: this, umbrella: null);
+    const code = '''
+import 'package:fiber_log/log.dart';
+
+const int value = log;
+''';
+
+    // Assert
+    await assertNoDiagnostics(code);
+  }
+
+  Future<void> test_packageTheUmbrellaDoesNotExportIsNotReported() async {
+    // Arrange
+    const code = '''
+import 'package:fiber_json/fiber_json.dart';
+
+const int value = json;
+''';
+
+    // Assert
+    await assertNoDiagnostics(code);
   }
 
   Future<void> _assertUri({required String code, required String uri}) =>
@@ -258,7 +304,9 @@ final class ImportOfItselfTest extends AnalysisRuleTest {
   void setUp() {
     rule = ImportThroughUmbrella();
     newPackage('fiber_parity').addFile('lib/fiber_parity.dart', 'const int parity = 1;\n');
+    newPackage('fiber_app').addFile('lib/fiber_app.dart', _exporting(<String>['fiber_observable']));
     super.setUp();
+    _dependOn(test: this, umbrella: 'fiber_app');
     newFile('$_observableRoot/pubspec.yaml', 'name: fiber_observable\n');
     newFile('$_observableRoot/lib/fiber_observable.dart', 'const int observable = 1;\n');
     newFile('$_observableRoot/example/pubspec.yaml', 'name: observable_example\n');
@@ -370,17 +418,17 @@ const int value = lint;
     await assertNoDiagnosticsInFile(file.path);
   }
 
-  Future<void> test_projectImportingServicesLintsIsStillReported() async {
+  Future<void> test_projectImportingServicesLintsIsNotReported() async {
     // Arrange
+    _dependOn(test: this, umbrella: 'fiber_services');
     const code = '''
 import 'package:fiber_services_lints/fiber_services_lints.dart';
 
 const int value = servicesLints;
 ''';
-    const uri = "'package:fiber_services_lints/fiber_services_lints.dart'";
 
     // Assert
-    await assertDiagnostics(code, [lint(code.indexOf(uri), uri.length)]);
+    await assertNoDiagnostics(code);
   }
 }
 
@@ -394,7 +442,9 @@ final class ImportFromChronoTest extends AnalysisRuleTest {
   void setUp() {
     rule = ImportThroughUmbrella();
     newPackage('fiber_database').addFile('lib/fiber_database.dart', 'const int database = 1;\n');
+    newPackage('fiber_services').addFile('lib/fiber_services.dart', _exporting(<String>['fiber_chrono']));
     super.setUp();
+    _dependOn(test: this, umbrella: 'fiber_services');
     newFile('$_chronoRoot/pubspec.yaml', 'name: fiber_chrono\n');
     newFile('$_chronoRoot/lib/fiber_chrono.dart', 'const int chrono = 1;\n');
   }
@@ -444,8 +494,12 @@ final class ImportFromUmbrellaTest extends AnalysisRuleTest {
     newPackage('fiber_log').addFile('lib/fiber_log.dart', 'const int log = 1;\n');
     super.setUp();
     newFile('$_servicesRoot/pubspec.yaml', 'name: fiber_services\n');
-    newFile('$_servicesRoot/lib/fiber_services.dart', 'const int services = 1;\n');
+    newFile(
+      '$_servicesRoot/lib/fiber_services.dart',
+      "export 'package:fiber_log/fiber_log.dart' hide log;\nconst int services = 1;\n",
+    );
     newFile('$_servicesRoot/example/pubspec.yaml', 'name: services_example\n');
+    _dependOn(test: this, umbrella: 'fiber_services');
   }
 
   @override
@@ -518,7 +572,11 @@ final class ImportFromSpecTest extends AnalysisRuleTest {
     newPackage('fiber_parity').addFile('lib/fiber_parity.dart', 'const int parity = 1;\n');
     super.setUp();
     newFile('$_specRoot/pubspec.yaml', 'name: fiber_app_spec\n');
-    newFile('$_specRoot/lib/fiber_app_spec.dart', 'const int spec = 1;\n');
+    newFile(
+      '$_specRoot/lib/fiber_app_spec.dart',
+      "export 'package:fiber_parity/fiber_parity.dart' hide parity;\nconst int spec = 1;\n",
+    );
+    _dependOn(test: this, umbrella: 'fiber_app_spec');
   }
 
   @override
@@ -650,16 +708,16 @@ const int value = lint;
     await assertNoDiagnosticsInFile(file.path);
   }
 
-  Future<void> test_projectImportingWebAppLintsIsReported() async {
+  Future<void> test_projectImportingWebAppLintsIsNotReported() async {
     // Arrange
+    _dependOn(test: this, umbrella: 'fiber_web_app');
     const code = '''
 import 'package:fiber_web_app_lints/fiber_web_app_lints.dart';
 
 const int value = webAppLints;
 ''';
-    const uri = "'package:fiber_web_app_lints/fiber_web_app_lints.dart'";
 
     // Assert
-    await assertDiagnostics(code, [lint(code.indexOf(uri), uri.length)]);
+    await assertNoDiagnostics(code);
   }
 }

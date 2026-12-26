@@ -337,6 +337,55 @@ void move(String task, int index) {}
     expect(files, isEmpty);
   }
 
+  Future<void> test_fixLabelsTheCallOfAGenericMethodThroughAField() async {
+    // Arrange
+    final folder = newFile('$testPackageLibPath/folder.dart', '''
+import 'test.dart';
+
+final class Opened<T extends Object> {
+  final TreeShape<T> shape;
+  final T tree;
+
+  Opened({required this.shape, required this.tree});
+}
+
+abstract base class Folder<T extends Object> {
+  Opened<T> get opened;
+
+  Future<R> transaction<R>(Future<R> Function() body) => opened.shape.transaction(opened.tree, body: body);
+}
+''');
+    final comments = newFile('$testPackageLibPath/comments.dart', '''
+import 'test.dart';
+
+final class CommentShape extends TreeShape<String> {
+  @override
+  Future<R> transaction<R>(String tree, {required Future<R> Function() body}) => body();
+}
+''');
+    const code = '''
+abstract class TreeShape<T extends Object> {
+  Future<R> transaction<R>(T tree, {required Future<R> Function() body});
+}
+''';
+    const parameters = '(T tree, {required Future<R> Function() body})';
+    await assertDiagnostics(code, [lint(code.indexOf(parameters), parameters.length)]);
+
+    // Act
+    final files = await FixRunner(result).fixFiles(WriteParametersNamed.new);
+
+    // Assert
+    expect(
+      files[result.path],
+      contains('Future<R> transaction<R>({required T tree, required Future<R> Function() body});'),
+    );
+    expect(
+      files[comments.path],
+      contains('Future<R> transaction<R>({required String tree, required Future<R> Function() body}) => body();'),
+    );
+    expect(files[folder.path], contains('opened.shape.transaction(tree: opened.tree, body: body);'));
+  }
+
   Future<void> test_override() async {
     // Arrange
     const code = '''
