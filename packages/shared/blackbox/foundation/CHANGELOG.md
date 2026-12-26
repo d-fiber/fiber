@@ -1,3 +1,7 @@
+## 3.0.1
+
+* Requires `fiber_chrono` 3.0.1, `fiber_database` 3.2.1 and `fiber_log` 5.0.1 or later, their latest versions.
+
 ## 3.0.0
 
 ### Breaking changes
