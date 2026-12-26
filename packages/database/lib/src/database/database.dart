@@ -45,7 +45,6 @@ import 'package:fiber_database/src/devtools/database_inspector.dart';
 import 'package:fiber_database/src/error/database_setup_error.dart';
 import 'package:fiber_database/src/table/change/table_changes.dart';
 import 'package:fiber_observable/fiber_observable.dart';
-import 'package:meta/meta.dart';
 import 'package:sqlite3/common.dart';
 
 /// The database of the app, encrypted on the device and shared by every
@@ -233,8 +232,7 @@ extension type const Database._(Object _) {
     }
   }
 
-  /// How many leases are held now.
-  @visibleForTesting
+  /// How many leases are held now, for a test or a diagnostic.
   static int get leaseCount => _connection?.leases ?? 0;
 
   /// Closes the database and forgets it with every lease, so that the next
@@ -250,7 +248,9 @@ extension type const Database._(Object _) {
   /// ```dart
   /// tearDown(Database.reset);
   /// ```
-  @visibleForTesting
+  ///
+  /// A package that sets the database up for an app, such as fiber_services,
+  /// calls it from its own reset, which tests call.
   static void reset() {
     final connection = _connection;
     _initializing = null;

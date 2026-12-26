@@ -1,3 +1,9 @@
+## 3.2.0
+
+### Features
+
+* `Database.reset` and `Database.leaseCount` are public, no longer `@visibleForTesting`: a package that sets the database up for an app, such as fiber_services, calls `Database.reset` from its own reset without a warning. They are still meant for tests.
+
 ## 3.1.0
 
 ### Features
