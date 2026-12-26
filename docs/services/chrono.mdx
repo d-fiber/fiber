@@ -12,10 +12,10 @@ A slow screen is rarely slow everywhere. It is slow on a phone in power saving, 
 ## What is timed
 
 - Each sync and `Future` method of a service that has a contract. `dart run fiber_services:build` writes `lib/gen/traced.g.dart`, with a `Traced` class around each service, and the generated `Services` hands out the traced one. Getters, setters, `Stream` and `Observable` members are passed through: they are not one call with an end.
-- The start of the services, as `Services.initialize`, each `init()` and each initializer.
+- The start of the services, as `Services.initialize`, each `initialize()` and each initializer.
 - Each run of a job, as `Job.<name>`, with the origin `job`: next to the screens, in a worker isolate, and in a wake of the system while the app is in the background or closed.
 
-A call made while another one runs is kept as its child, so `tree` gives the whole path of a slow start. A call that throws is kept with its error type, and the error goes on as before.
+A call made while another one runs is kept as its child, so `key(id).tree` gives the whole path of a slow start. A call that throws is kept with its error type, and the error goes on as before.
 
 A service leaves Chrono out with `isTraced: false`:
 
@@ -39,16 +39,16 @@ final slowest = Chrono.instance.slowest(20);
 final today = Chrono.instance.between(start: startOfDay, end: DateTime.now());
 final failures = Chrono.instance.failures;
 final offline = Chrono.instance.offline;
-final loads = Chrono.instance.ofMethod(service: 'CartService', method: 'load');
+final loads = Chrono.instance.method(service: 'CartService', method: 'load');
 ```
 
-`all`, `latest`, `after` and `before` read by time; `failures` and `offline` read the calls that threw, or ran without a network or behind a captive portal. `ofService` and `ofMethod` read one service or one method. `where(CallQuery(...))` combines everything: a time range, services, a method, origins, a minimum duration, failures only, reachabilities, power saving, a maximum battery level, the foreground, an order and a limit. `byId` reads one call, and `tree` reads a call with every call made inside it.
+`all`, `latest`, `after` and `before` read by time; `failures` and `offline` read the calls that threw, or ran without a network or behind a captive portal. `service` and `method` read one service or one method. `where(CallQuery(...))` combines everything: a time range, services, a method, origins, a minimum duration, failures only, reachabilities, power saving, a maximum battery level, the foreground, an order and a limit. `key(id)` reads one call, and `key(id).tree` reads a call with every call made inside it.
 
 Each read has its delete, with the same filter. It returns how many calls it deleted:
 
 ```dart
 Chrono.instance.before(DateTime.now().subtract(const Duration(days: 7))).delete();
-Chrono.instance.ofService('CartService').delete();
+Chrono.instance.service('CartService').delete();
 ```
 
 The app does not read or delete the calls: it has no access to them, and only `fiber_services` writes them.
