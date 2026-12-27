@@ -1,3 +1,9 @@
+## 4.0.1
+
+### Dependencies
+
+- Depends on `fiber_observable` ^5.0.0, so that an app on observable 5 resolves. The API of the database is unchanged.
+
 ## 4.0.0
 
 ### Breaking changes
