@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_analytika/fiber_analytika.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/dao_harness.dart';
@@ -39,12 +40,15 @@ void main() {
   late SessionId session;
 
   setUp(() async {
-    daos = AnalytikaDaos();
-    await daos.initialize(isInMemory: true);
+    await Database.initialize(isInMemory: true);
+    daos = await AnalytikaDaos.initialize();
     session = addSession(daos: daos);
   });
 
-  tearDown(() => daos.dispose());
+  tearDown(() async {
+    await daos.dispose();
+    await Database.dispose();
+  });
 
   void track({required AnalytikaEventName name, required int minutes}) => daos.events.insert(
     sessionId: session,

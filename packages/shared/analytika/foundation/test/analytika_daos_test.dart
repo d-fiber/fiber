@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:fiber_analytika/fiber_analytika.dart';
-import 'package:fiber_observable/fiber_observable.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/dao_harness.dart';
@@ -38,13 +38,15 @@ void main() {
   late AnalytikaDaos daos;
 
   setUp(() async {
-    tables = AnalytikaTables();
-    await tables.initialize(isInMemory: true);
-    daos = AnalytikaDaos(tables: tables);
-    await daos.initialize();
+    await Database.initialize(isInMemory: true);
+    tables = await AnalytikaTables.initialize();
+    daos = await AnalytikaDaos.initialize(tables: tables);
   });
 
-  tearDown(() => daos.dispose());
+  tearDown(() async {
+    await daos.dispose();
+    await Database.dispose();
+  });
 
   test('the same context gets the same row twice in a row', () {
     // Arrange
@@ -134,39 +136,76 @@ void main() {
 
   test('dispose releases the lease of the tables', () async {
     // Arrange
-    final other = AnalytikaDaos();
-    await other.initialize(isInMemory: true);
+    final other = await AnalytikaDaos.initialize();
+    final leasesBefore = Database.leaseCount;
 
     // Act
     await other.dispose();
 
     // Assert
     expect(() => other.sessions.all.count(), throwsA(isA<NotInitializedError>()));
-    expect(other.isInitialized.value, isFalse);
+    expect(other.isDisposed, isTrue);
+    expect(Database.leaseCount, leasesBefore - 1);
   });
 
-  test('isInitialized turns true once initialize completes', () async {
+  test('a transaction after dispose throws a NotInitializedError that names the fix', () async {
     // Arrange
-    final other = AnalytikaDaos();
-    final isInitializedBefore = other.isInitialized.value;
-
-    // Act
-    await other.initialize(isInMemory: true);
-
-    // Assert
-    expect(isInitializedBefore, isFalse);
-    expect(other.isInitialized.value, isTrue);
+    final other = await AnalytikaDaos.initialize();
     await other.dispose();
-  });
-
-  test('a transaction before initialize throws a NotInitializedError', () {
-    // Arrange
-    final other = AnalytikaDaos();
 
     // Act
     void act() => other.transaction(() => 0);
 
     // Assert
-    expect(act, throwsA(isA<NotInitializedError>()));
+    expect(
+      act,
+      throwsA(
+        isA<NotInitializedError>().having(
+          (error) => error.message,
+          'message',
+          'AnalytikaDaos is not initialized: it was disposed; await AnalytikaDaos.initialize() for new DAOs.',
+        ),
+      ),
+    );
+  });
+
+  test('dispose twice does nothing more', () async {
+    // Arrange
+    final other = await AnalytikaDaos.initialize();
+    final leasesBefore = Database.leaseCount;
+
+    // Act
+    await other.dispose();
+    await other.dispose();
+
+    // Assert
+    expect(Database.leaseCount, leasesBefore - 1);
+  });
+
+  test('initialize before the database is set up throws a NotInitializedError', () async {
+    // Arrange
+    await daos.dispose();
+    await Database.dispose();
+
+    // Act
+    final initializing = AnalytikaDaos.initialize();
+
+    // Assert
+    await expectLater(initializing, throwsA(isA<NotInitializedError>()));
+  });
+
+  test('two initialize calls give DAOs of their own over one database', () async {
+    // Arrange
+    final first = await AnalytikaDaos.initialize();
+    final second = await AnalytikaDaos.initialize();
+    addTearDown(second.dispose);
+
+    // Act
+    await first.dispose();
+
+    // Assert
+    expect(first.isDisposed, isTrue);
+    expect(second.isDisposed, isFalse);
+    expect(second.sessions.all.count(), 0);
   });
 }

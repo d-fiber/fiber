@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 import 'package:fiber_analytika/fiber_analytika.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/dao_harness.dart';
@@ -38,13 +39,16 @@ void main() {
   late VisitId visit;
 
   setUp(() async {
-    daos = AnalytikaDaos();
-    await daos.initialize(isInMemory: true);
+    await Database.initialize(isInMemory: true);
+    daos = await AnalytikaDaos.initialize();
     session = addSession(daos: daos);
     visit = addVisit(daos: daos, session: session, screen: const ScreenName('/a'));
   });
 
-  tearDown(() => daos.dispose());
+  tearDown(() async {
+    await daos.dispose();
+    await Database.dispose();
+  });
 
   group('EventLineSelection', () {
     setUp(() => daos.events.insert(sessionId: session, visitId: null, at: day, name: paid, fields: const {}));

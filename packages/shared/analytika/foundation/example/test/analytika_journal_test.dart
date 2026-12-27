@@ -29,6 +29,7 @@
 
 import 'package:fiber_analytika/fiber_analytika.dart';
 import 'package:fiber_analytika_example/fiber_analytika_example.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final DateTime _monday = DateTime.utc(2026, 12, 7, 9);
@@ -39,13 +40,16 @@ void main() {
   late AnalytikaJournal journal;
 
   setUp(() async {
-    daos = AnalytikaDaos();
-    await daos.initialize(isInMemory: true);
+    await Database.initialize(isInMemory: true);
+    daos = await AnalytikaDaos.initialize();
     recorder = CheckoutRecorder(daos: daos);
     journal = AnalytikaJournal(daos);
   });
 
-  tearDown(() => daos.dispose());
+  tearDown(() async {
+    await daos.dispose();
+    await Database.dispose();
+  });
 
   test('a checkout reads back as its path, its taps and its event', () {
     final session = recorder.record(number: 1, startedAt: _monday, items: 2);

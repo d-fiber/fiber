@@ -29,12 +29,13 @@
 
 import 'package:fiber_analytika/fiber_analytika.dart';
 import 'package:fiber_analytika_example/fiber_analytika_example.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final daos = AnalytikaDaos();
-  await daos.initialize();
+  await Database.initialize();
+  final daos = await AnalytikaDaos.initialize();
   final journal = AnalytikaJournal(daos)..forgetBefore(DateTime.now().toUtc().subtract(const Duration(days: 90)));
   runApp(
     MaterialApp(

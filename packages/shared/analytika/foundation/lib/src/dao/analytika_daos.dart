@@ -40,26 +40,26 @@ import 'package:fiber_analytika/src/dao/setting_dao.dart';
 import 'package:fiber_analytika/src/dao/visit_dao.dart';
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_observable/fiber_observable.dart';
-import 'package:sqlite3/common.dart';
 
 /// Every DAO of the analytics, over one lease of their tables.
 ///
-/// The analytics build it, await [initialize] once when they start, read
-/// and write through its DAOs while they run, and [dispose] it when they
+/// The analytics await [initialize] once `Database.initialize()` completed,
+/// read and write through its DAOs while they run, and [dispose] it when they
 /// stop. Each DAO prepares its hand-written statements at their first use,
 /// so the setup costs only the lease and the migrations the module is
 /// missing.
 ///
 /// ```dart
-/// final daos = AnalytikaDaos();
-/// await daos.initialize();
+/// await Database.initialize();
+/// final daos = await AnalytikaDaos.initialize();
 /// daos.transaction(() {
 ///   daos.settings.key(AnalytikaSetting.sessionCount).save('1');
 /// });
 /// await daos.dispose();
 /// ```
-final class AnalytikaDaos with Initializable {
+final class AnalytikaDaos {
   final AnalytikaTables _tables;
+  bool _isDisposed = false;
 
   /// The settings and the days of use.
   late final SettingDao settings = SettingDao(_tables);
@@ -88,46 +88,50 @@ final class AnalytikaDaos with Initializable {
   /// The purge of the retention and the clearing of the sessions.
   late final PurgeDao purge = PurgeDao(_tables, contexts: contexts, insights: insights);
 
-  /// The DAOs of [tables], or of tables of their own when it is `null`;
-  /// nothing is read until [initialize].
+  AnalytikaDaos._(this._tables);
+
+  /// The DAOs of the analytics, once their tables are up to date.
   ///
-  /// A test passes the [tables] it also writes to directly:
+  /// Call it once `Database.initialize()` completed; it throws what the
+  /// tables throw when the file cannot be read. Each call returns DAOs of
+  /// their own, over a lease of their own. A test passes the [tables] it
+  /// also writes to directly, and they are disposed with the DAOs:
   ///
   /// ```dart
-  /// final tables = AnalytikaTables();
-  /// await tables.initialize(isInMemory: true);
-  /// final daos = AnalytikaDaos(tables: tables);
-  /// await daos.initialize();
-  /// ```
-  AnalytikaDaos({AnalytikaTables? tables}) : _tables = tables ?? AnalytikaTables();
-
-  /// Sets up the tables of the analytics, bringing them up to date first.
+  /// await Database.initialize(isInMemory: true);
+  /// final daos = await AnalytikaDaos.initialize();
   ///
-  /// [isInMemory] sets them up on an empty database in memory, and
-  /// [database] and [keys] replace the file and the system key store, in a
-  /// test. Throws what the tables throw when the file cannot be read. A
-  /// second call returns at once, and its arguments are ignored, as they
-  /// are when the tables were set up before.
-  Future<void> initialize({
-    bool isInMemory = false,
-    CommonDatabase? database,
-    DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
-  }) => initializing(() => _tables.initialize(isInMemory: isInMemory, database: database, keys: keys));
+  /// final tables = await AnalytikaTables.initialize();
+  /// final sharing = await AnalytikaDaos.initialize(tables: tables);
+  /// ```
+  static Future<AnalytikaDaos> initialize({AnalytikaTables? tables}) async =>
+      AnalytikaDaos._(tables ?? await AnalytikaTables.initialize());
+
+  /// `true` once [dispose] was called: every read and write throws a
+  /// `NotInitializedError` from then on.
+  bool get isDisposed => _isDisposed;
 
   /// Runs [write] in one transaction, so that the rows it writes are one
   /// commit, and returns what it returns.
   ///
   /// A transaction a DAO starts inside it is a savepoint of this one.
   T transaction<T>(T Function() write) {
-    checkInitialized();
+    if (_isDisposed) {
+      throw NotInitializedError(
+        name: 'AnalytikaDaos',
+        remedy: 'it was disposed; await AnalytikaDaos.initialize() for new DAOs',
+      );
+    }
     return _tables.transaction(write);
   }
 
-  /// Releases the statements of every DAO, then the lease of the tables,
-  /// which closes the file when no other module holds it.
+  /// Releases the statements of every DAO, then the lease of the tables.
+  /// A second call does nothing.
   ///
-  /// [initialize] may set them up again afterwards.
-  Future<void> dispose() => disposing(() async {
+  /// Await [initialize] again for new DAOs.
+  Future<void> dispose() async {
+    if (_isDisposed) return;
+    _isDisposed = true;
     try {
       for (final dao in <AnalytikaDao>[
         settings,
@@ -145,5 +149,5 @@ final class AnalytikaDaos with Initializable {
     } finally {
       await _tables.dispose();
     }
-  });
+  }
 }

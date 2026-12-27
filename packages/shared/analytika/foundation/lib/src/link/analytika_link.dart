@@ -114,7 +114,7 @@ final class AnalytikaLink {
     _screens = screens;
     final time = _time;
     if (_records == null || time == null) return;
-    screens.opened();
+    screens.initialized();
     if (_session != null) {
       screens.sessionStarted(arrival: ScreenArrival.push, now: time.now());
     }
@@ -139,7 +139,7 @@ final class AnalytikaLink {
     _time = time;
     _isForeground = isForeground;
     _isInitialized.set(true);
-    _screens?.opened();
+    _screens?.initialized();
   }
 
   /// The services finished starting.

@@ -29,15 +29,22 @@
 
 import 'package:fiber_analytika/fiber_analytika.dart';
 import 'package:fiber_analytika_example/fiber_analytika_example.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
   late AnalytikaDaos daos;
 
-  setUp(() => (daos = AnalytikaDaos()).initialize(isInMemory: true));
+  setUp(() async {
+    await Database.initialize(isInMemory: true);
+    daos = await AnalytikaDaos.initialize();
+  });
 
-  tearDown(() => daos.dispose());
+  tearDown(() async {
+    await daos.dispose();
+    await Database.dispose();
+  });
 
   Widget page() => MaterialApp(
     home: JournalPage(

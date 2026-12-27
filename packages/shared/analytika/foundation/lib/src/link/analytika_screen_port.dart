@@ -55,9 +55,14 @@ abstract interface class AnalytikaScreenPort {
   /// The visit on top, `null` while none is recorded.
   VisitId? get visitId;
 
-  /// The services opened the database: `AnalytikaLink.records` and
+  /// The services initialized `AnalytikaLink`: `AnalytikaLink.records` and
   /// `AnalytikaLink.time` are set.
-  void opened();
+  ///
+  /// ```dart
+  /// @override
+  /// void initialized() => _flushKept();
+  /// ```
+  void initialized();
 
   /// The services finished starting: what the screens kept before can be
   /// written to the session, when one is recorded.

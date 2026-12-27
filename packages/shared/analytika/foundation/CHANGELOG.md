@@ -1,3 +1,26 @@
+## 4.0.0
+
+### Breaking changes
+
+* `AnalytikaDaos` is built by its static `initialize`, which gives the DAOs ready to use. The database is set up once by the app with `Database.initialize` of `fiber_database` 4. Migration: replace each call by the line of its row below.
+
+  | Removed | Replacement |
+  | --- | --- |
+  | `AnalytikaDaos()` then `await daos.initialize()` | `final daos = await AnalytikaDaos.initialize()` |
+  | `await daos.initialize(isInMemory: true)` | `await Database.initialize(isInMemory: true)`, then `await AnalytikaDaos.initialize()` |
+  | `await daos.initialize(database: d, keys: k)` | `await Database.initialize(database: d, keys: k)`, then `await AnalytikaDaos.initialize()` |
+  | `AnalytikaDaos(tables: tables)` then `await daos.initialize()` | `await AnalytikaDaos.initialize(tables: tables)` |
+  | `daos.isInitialized` | `daos.isDisposed` |
+  | `AnalytikaTables()` then `await tables.initialize(...)` | `await AnalytikaTables.initialize(clock: c)` |
+  | `AnalytikaScreenPort.opened()` | `AnalytikaScreenPort.initialized()` |
+
+* `AnalytikaDaos.dispose` no longer closes the database: `Database.dispose()` does. A second `dispose` does nothing, and a transaction after it throws a `NotInitializedError` naming the fix.
+
+### Dependencies
+
+* Requires `fiber_database` 4.0.1 and `fiber_observable` 5.0.0 or later, their latest versions.
+* Checked with `fiber_lint` 2.0.2 as its only plugin.
+
 ## 3.0.1
 
 * Requires `fiber_database` 3.2.1 and `fiber_observable` 4.0.1 or later, their latest versions.

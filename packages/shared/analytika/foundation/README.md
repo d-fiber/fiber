@@ -30,10 +30,11 @@ flutter pub add fiber_analytika
 
 ```dart
 import 'package:fiber_analytika/fiber_analytika.dart';
+import 'package:fiber_database/fiber_database.dart';
 
 Future<void> main() async {
-  final daos = AnalytikaDaos();
-  await daos.initialize();
+  await Database.initialize();
+  final daos = await AnalytikaDaos.initialize();
   final session = daos.sessions.insert(
     number: 1,
     startedAt: DateTime.now().toUtc(),

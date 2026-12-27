@@ -39,8 +39,8 @@
 /// for the tests of both sides, which read what was recorded.
 ///
 /// ```dart
-/// final daos = AnalytikaDaos();
-/// await daos.initialize();
+/// await Database.initialize();
+/// final daos = await AnalytikaDaos.initialize();
 /// final sessions = daos.sessions.latestFirst(limit: 5);
 /// await daos.dispose();
 /// ```

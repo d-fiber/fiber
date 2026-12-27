@@ -39,7 +39,7 @@ final class _Port implements AnalytikaScreenPort {
   VisitId? visitId;
 
   @override
-  void opened() => calls.add('opened');
+  void initialized() => calls.add('opened');
 
   @override
   void started() => calls.add('started');

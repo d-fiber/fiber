@@ -32,7 +32,6 @@ import 'package:fiber_analytika/gen/database/schema.g.dart';
 import 'package:fiber_analytika/src/migrations/delete_consent.dart';
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_database/schema_history.dart';
-import 'package:fiber_database/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/common.dart';
 
@@ -66,11 +65,9 @@ List<String> _tableNames(CommonDatabase database) => database
 void main() {
   test('a database of the version 3 drops its dated aggregates and keeps its settings, days and uses', () async {
     // Arrange
-    final lease = await Database.open(
-      module: const _ThirdVersion(),
-      database: inMemoryDatabase(),
-      keys: MemoryKeyStore(),
-    );
+    await Database.initialize(isInMemory: true);
+    addTearDown(Database.dispose);
+    final lease = Database.lease(const _ThirdVersion());
     addTearDown(lease.release);
     lease.database
       ..execute('INSERT INTO "analytika_settings" ("key", "value") VALUES (?, ?)', ['sessionCount', '4'])
@@ -78,11 +75,9 @@ void main() {
       ..execute('INSERT INTO "analytika_event_firsts" ("name", "at") VALUES (?, ?)', ['paid', 0]);
 
     // Act
-    final tables = AnalytikaTables();
-    await tables.initialize(isInMemory: true);
+    final tables = await AnalytikaTables.initialize();
     addTearDown(tables.dispose);
-    final daos = AnalytikaDaos(tables: tables);
-    await daos.initialize();
+    final daos = await AnalytikaDaos.initialize(tables: tables);
     final session = addSession(daos: daos);
     daos.insights.countFeature(kind: FeatureKind.key, name: const FeatureName('share'), at: day, sessionId: session);
 

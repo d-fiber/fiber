@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_analytika/fiber_analytika.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -35,13 +36,15 @@ void main() {
   late AnalytikaDaos daos;
 
   setUp(() async {
-    tables = AnalytikaTables();
-    await tables.initialize(isInMemory: true);
-    daos = AnalytikaDaos(tables: tables);
-    await daos.initialize();
+    await Database.initialize(isInMemory: true);
+    tables = await AnalytikaTables.initialize();
+    daos = await AnalytikaDaos.initialize(tables: tables);
   });
 
-  tearDown(() => daos.dispose());
+  tearDown(() async {
+    await daos.dispose();
+    await Database.dispose();
+  });
 
   test('the settings are read back by their key in one query', () {
     // Arrange
