@@ -1,3 +1,23 @@
+## 4.0.0
+
+### Breaking changes
+
+The engine takes its lease of the database the app sets up once with `Database.initialize`, as `fiber_database` 4.0.0 asks. Migration: replace each name as the table below says.
+
+| Removed | Replacement |
+|---|---|
+| `BlackboxEngine.instance.start(options: o, database: d, keys: k)` | `await Database.initialize(database: d, keys: k)` once, then `BlackboxEngine.instance.start(options: o)` |
+| `BlackboxEngine.instance.start(database: inMemoryDatabase(), keys: MemoryKeyStore())` in a test | `await Database.initialize(isInMemory: true)`, then `BlackboxEngine.instance.start()`; the test disposes of both |
+
+* `start` sets the database up with `Database.initialize()` only when the app did not do it first.
+* `stop` releases the lease of the crashes and leaves the database open: since `fiber_database` 4.0.0 only `Database.dispose()` closes it.
+* `sqlite3` is now only a dependency of the tests.
+* Requires `fiber_chrono` 4.0.0, `fiber_database` 4.0.2, `fiber_log` 6.0.0 and `fiber_observable` 5.0.0, their latest versions.
+
+### Dependencies
+
+* Analyzed with `fiber_lint` 2.0.2 as its only plugin, its rules on by default.
+
 ## 3.0.1
 
 * Requires `fiber_chrono` 3.0.1, `fiber_database` 3.2.1 and `fiber_log` 5.0.1 or later, their latest versions.

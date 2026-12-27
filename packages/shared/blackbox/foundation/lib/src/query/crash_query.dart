@@ -39,7 +39,7 @@ import 'package:meta/meta.dart';
 /// have to match. A list given empty matches no crash.
 ///
 /// ```dart
-/// final fatalOffline = Blackbox.instance.where(
+/// final fatalOffline = Blackbox.where(
 ///   CrashQuery(
 ///     from: DateTime.now().subtract(const Duration(days: 1)),
 ///     isFatal: true,

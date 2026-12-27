@@ -34,7 +34,7 @@ import 'package:meta/meta.dart';
 ///
 /// ```dart
 /// try {
-///   Blackbox.instance.latest(10).value;
+///   Blackbox.latest(10).value;
 /// } on BlackboxException catch (error) {
 ///   if (error.code == BlackboxErrorCode.notInitialized) showLater();
 /// }

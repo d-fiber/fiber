@@ -34,7 +34,7 @@ import 'package:meta/meta.dart';
 /// The crashes of one kind and type, over the crashes a selection keeps.
 ///
 /// ```dart
-/// for (final group in Blackbox.instance.all.groups.value) {
+/// for (final group in Blackbox.all.groups.value) {
 ///   print('${group.type}: ${group.crashes} times, last ${group.lastAt}');
 /// }
 /// ```

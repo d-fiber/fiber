@@ -32,13 +32,12 @@ import 'dart:math';
 
 import 'package:clock/clock.dart';
 import 'package:fiber_blackbox/fiber_blackbox.dart';
-import 'package:fiber_blackbox/gen/database/tables.g.dart';
 import 'package:fiber_chrono/fiber_chrono.dart';
-import 'package:fiber_database/testing.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_parity/fiber_parity.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqlite3/common.dart';
+import 'package:sqlite3/sqlite3.dart' hide Database;
 
 final DateTime _start = DateTime.utc(2026, 12, 21, 10);
 
@@ -51,10 +50,8 @@ final class _Customer with Parity {
   void props(ParityProps props) => props.value(name: 'email', value: email);
 }
 
-Future<void> _startEngine({BlackboxOptions options = const BlackboxOptions()}) => withClock(
-  Clock.fixed(_start),
-  () => BlackboxEngine.instance.start(options: options, database: inMemoryDatabase(), keys: MemoryKeyStore()),
-);
+Future<void> _startEngine({BlackboxOptions options = const BlackboxOptions()}) =>
+    withClock(Clock.fixed(_start), () => BlackboxEngine.instance.start(options: options));
 
 bool _recordAt({
   required DateTime now,
@@ -96,23 +93,15 @@ Object _caught(void Function() thrower) {
 
 List<Crash> _read([CrashQuery query = const CrashQuery()]) => CrashSelection(query).value;
 
-final MemoryKeyStore _keys = MemoryKeyStore();
+/// Starts the engine at [now]; the database stays open from one start to
+/// the next.
+Future<void> _launchAt({required DateTime now, BlackboxOptions options = const BlackboxOptions()}) =>
+    withClock(Clock.fixed(now), () => BlackboxEngine.instance.start(options: options));
 
-/// Starts the engine at [now] on [database], which a later start opens again.
-Future<void> _launchAt({
-  required DateTime now,
-  required CommonDatabase database,
-  BlackboxOptions options = const BlackboxOptions(),
-}) =>
-    withClock(Clock.fixed(now), () => BlackboxEngine.instance.start(options: options, database: database, keys: _keys));
-
-/// Keeps a crash recorded at the first launch in [database], then stops the
-/// engine as the app closes.
-Future<void> _keepOldCrash(CommonDatabase database) async {
-  final held = BlackboxTables();
-  await held.initialize(database: database, keys: _keys);
-  addTearDown(held.dispose);
-  await _launchAt(now: _start, database: database);
+/// Keeps a crash recorded at the first launch, then stops the engine as the
+/// app closes.
+Future<void> _keepOldCrash() async {
+  await _launchAt(now: _start);
   _recordAt(now: _start, error: StateError('old'));
   await BlackboxEngine.instance.stop();
 }
@@ -122,6 +111,11 @@ void main() {
 
   setUpAll(() => Logan.initializeConsole(isPrintingToConsole: false));
   tearDownAll(Logan.dispose);
+
+  setUp(() async {
+    await Database.initialize(isInMemory: true);
+    addTearDown(Database.dispose);
+  });
 
   tearDown(() async {
     await BlackboxEngine.instance.stop();
@@ -474,11 +468,10 @@ void main() {
 
   test('a crash older than 30 days is deleted at the next start', () async {
     // Arrange
-    final database = inMemoryDatabase();
-    await _keepOldCrash(database);
+    await _keepOldCrash();
 
     // Act
-    await _launchAt(now: _start.add(const Duration(days: 31)), database: database);
+    await _launchAt(now: _start.add(const Duration(days: 31)));
 
     // Assert
     expect(_read(), isEmpty);
@@ -486,11 +479,10 @@ void main() {
 
   test('a crash of the last 30 days is kept at the next start', () async {
     // Arrange
-    final database = inMemoryDatabase();
-    await _keepOldCrash(database);
+    await _keepOldCrash();
 
     // Act
-    await _launchAt(now: _start.add(const Duration(days: 29)), database: database);
+    await _launchAt(now: _start.add(const Duration(days: 29)));
 
     // Assert
     expect(_read().single.message, 'Bad state: old');
@@ -498,13 +490,11 @@ void main() {
 
   test('a keepFor of 7 days deletes a crash of 8 days ago at the next start', () async {
     // Arrange
-    final database = inMemoryDatabase();
-    await _keepOldCrash(database);
+    await _keepOldCrash();
 
     // Act
     await _launchAt(
       now: _start.add(const Duration(days: 8)),
-      database: database,
       options: const BlackboxOptions(keepFor: Duration(days: 7)),
     );
 
@@ -514,13 +504,11 @@ void main() {
 
   test('a keepFor of 7 days keeps a crash of 6 days ago at the next start', () async {
     // Arrange
-    final database = inMemoryDatabase();
-    await _keepOldCrash(database);
+    await _keepOldCrash();
 
     // Act
     await _launchAt(
       now: _start.add(const Duration(days: 6)),
-      database: database,
       options: const BlackboxOptions(keepFor: Duration(days: 7)),
     );
 
@@ -530,11 +518,10 @@ void main() {
 
   test('a table that cannot be read fails as unavailable, and a crash is then lost', () async {
     // Arrange
-    final database = inMemoryDatabase();
-    await withClock(
-      Clock.fixed(_start),
-      () => BlackboxEngine.instance.start(database: database, keys: MemoryKeyStore()),
-    );
+    final database = sqlite3.openInMemory();
+    await Database.dispose();
+    await Database.initialize(database: database);
+    await withClock(Clock.fixed(_start), BlackboxEngine.instance.start);
     database.close();
 
     // Act

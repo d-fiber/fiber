@@ -36,15 +36,15 @@ import 'package:fiber_blackbox/src/read/blackbox_observable.dart';
 import 'package:fiber_blackbox/src/store/blackbox_slot.dart';
 import 'package:fiber_blackbox/src/store/crash_filter.dart';
 
-/// The crashes of one query, such as `Blackbox.instance.before(cutoff)`:
+/// The crashes of one query, such as `Blackbox.before(cutoff)`:
 /// a read of the crashes themselves, of their [count] and of their
 /// [groups], and their [delete].
 ///
 /// ```dart
-/// final lastDay = Blackbox.instance.after(DateTime.now().subtract(const Duration(days: 1)));
+/// final lastDay = Blackbox.after(DateTime.now().subtract(const Duration(days: 1)));
 /// final crashes = lastDay.value;
 /// lastDay.groups.stream.listen(showGroups);
-/// Blackbox.instance.before(DateTime.now().subtract(const Duration(days: 2))).delete();
+/// Blackbox.before(DateTime.now().subtract(const Duration(days: 2))).delete();
 /// ```
 ///
 /// [value] gives the crashes in the order of the query and up to its limit;

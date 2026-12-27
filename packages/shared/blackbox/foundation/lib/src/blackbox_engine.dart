@@ -42,7 +42,6 @@ import 'package:fiber_blackbox/src/store/blackbox_store.dart';
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_observable/fiber_observable.dart';
-import 'package:sqlite3/common.dart';
 
 /// Starts and stops the capture of the crashes, and writes each crash to
 /// its table: 30 days at most, `BlackboxOptions.maxCrashes` at most.
@@ -86,8 +85,10 @@ final class BlackboxEngine {
   /// from now on, as [options] says.
   ///
   /// A `keepFor` longer than 30 days keeps the crashes 30 days and writes a
-  /// warning to the logs. [database] and [keys] replace the database file
-  /// and the key store of the system, for a test. Calling it while started
+  /// warning to the logs. It sets the database of the app up with
+  /// `Database.initialize()` when the app did not do it first, so a test
+  /// sets up the database it wants before, such as
+  /// `Database.initialize(isInMemory: true)`. Calling it while started
   /// does nothing, and calling it while a start sets the table up waits
   /// for that start. A [stop] asked while the table is set up wins: the
   /// table is released again and nothing is captured.
@@ -96,16 +97,12 @@ final class BlackboxEngine {
   /// for a `keepFor` that is not positive, or a `maxCrashes` or a
   /// `maxPerMinute` below 1, and the `DatabaseSetupError` of the database as
   /// it is.
-  Future<void> start({
-    BlackboxOptions options = const BlackboxOptions(),
-    CommonDatabase? database,
-    DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
-  }) async {
+  Future<void> start({BlackboxOptions options = const BlackboxOptions()}) async {
     _check(options);
     final starting = _starting;
     if (starting != null) return starting;
     if (blackboxSlot.store != null || !options.isEnabled) return;
-    final setup = _initialize(options: options, database: database, keys: keys);
+    final setup = _initialize(options);
     _starting = setup;
     try {
       await setup;
@@ -114,11 +111,7 @@ final class BlackboxEngine {
     }
   }
 
-  Future<void> _initialize({
-    required BlackboxOptions options,
-    required CommonDatabase? database,
-    required DatabaseKeyStore keys,
-  }) async {
+  Future<void> _initialize(BlackboxOptions options) async {
     if (options.keepFor > BlackboxOptions.maxKeepFor) {
       Logan.warning(
         message: 'The crashes are kept 30 days at most: keepFor of ${options.keepFor.inDays} days was shortened.',
@@ -126,8 +119,8 @@ final class BlackboxEngine {
       );
     }
     final generation = _generation;
-    final tables = BlackboxTables();
-    await tables.initialize(database: database, keys: keys);
+    await Database.initialize();
+    final tables = await BlackboxTables.initialize();
     final store = BlackboxStore(tables);
     if (generation != _generation) {
       await _dispose(store);

@@ -38,7 +38,7 @@ import 'package:meta/meta.dart';
 /// the device at that moment.
 ///
 /// ```dart
-/// final crash = Blackbox.instance.latest(1).value.single;
+/// final crash = Blackbox.latest(1).value.single;
 /// print('${crash.type} in ${crash.service}.${crash.method}');
 /// ```
 ///

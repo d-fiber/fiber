@@ -32,12 +32,12 @@ import 'package:fiber_blackbox/src/model/crash.dart';
 import 'package:fiber_blackbox/src/model/crash_id.dart';
 import 'package:fiber_blackbox/src/read/blackbox_observable.dart';
 
-/// The crash of one id, such as `Blackbox.instance.key(id)`, `null` when it
+/// The crash of one id, such as `Blackbox.key(id)`, `null` when it
 /// is not kept.
 ///
 /// ```dart
-/// final crash = Blackbox.instance.key(id).value;
-/// Blackbox.instance.key(id).stream.listen(showCrash);
+/// final crash = Blackbox.key(id).value;
+/// Blackbox.key(id).stream.listen(showCrash);
 /// ```
 ///
 /// Its failures are a [BlackboxException], as for every

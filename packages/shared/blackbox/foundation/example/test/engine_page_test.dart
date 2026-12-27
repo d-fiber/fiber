@@ -29,14 +29,17 @@
 
 import 'package:fiber_blackbox/fiber_blackbox.dart';
 import 'package:fiber_blackbox_example/engine_page.dart';
-import 'package:fiber_database/testing.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('each error recorded on a tap is counted in its group', (tester) async {
     // Arrange
-    await tester.runAsync(() => BlackboxEngine.instance.start(database: inMemoryDatabase(), keys: MemoryKeyStore()));
+    await tester.runAsync(() async {
+      await Database.initialize(isInMemory: true);
+      await BlackboxEngine.instance.start();
+    });
     await tester.pumpWidget(const MaterialApp(home: EnginePage()));
     await tester.pump();
 
@@ -50,6 +53,9 @@ void main() {
     // Assert
     expect(find.text('UnsupportedError'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
-    await tester.runAsync(BlackboxEngine.instance.stop);
+    await tester.runAsync(() async {
+      await BlackboxEngine.instance.stop();
+      await Database.dispose();
+    });
   });
 }

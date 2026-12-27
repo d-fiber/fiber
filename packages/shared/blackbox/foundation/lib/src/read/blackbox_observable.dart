@@ -32,7 +32,7 @@ import 'package:fiber_blackbox/src/store/blackbox_slot.dart';
 import 'package:fiber_blackbox/src/store/blackbox_store.dart';
 import 'package:fiber_observable/fiber_observable.dart';
 
-/// A value read from the crashes, such as `Blackbox.instance.latest(20)`,
+/// A value read from the crashes, such as `Blackbox.latest(20)`,
 /// that a screen can show and follow as crashes are written or deleted.
 ///
 /// `value` gives it now, and `stream` gives it and then each new value.
