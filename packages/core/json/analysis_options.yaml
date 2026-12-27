@@ -52,11 +52,4 @@ linter:
     always_use_package_imports: true
 
 plugins:
-  fiber_lint:
-    version: ^1.6.1
-    diagnostics:
-      no_watch_word: true
-      no_scoped_verb: true
-      root_selectors: true
-      no_open_word: true
-      initialized_flag: true
+  fiber_lint: ^2.0.1
