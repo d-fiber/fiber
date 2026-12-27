@@ -130,9 +130,9 @@ import 'package:fiber_forge_sdk/model.dart';
 import 'package:http/http.dart' as http;
 
 Future<void> comment() async {
-  final api = ForgeApi(http.Client(), site: Uri.base);
-  final comments = ForgeComments(api: api, events: ForgeEvents(api.eventsUrl));
-  await comments.open();
+  final api = ForgeApi(client: http.Client(), site: Uri.base);
+  final comments = ForgeComments(api: api, events: ForgeEvents(url: api.eventsUrl));
+  await comments.load();
 
   final thread = comments.start(
     anchor: const ItemAnchor(
@@ -144,8 +144,8 @@ Future<void> comment() async {
     ),
     body: 'Too light in dark mode?',
   );
-  comments.reply(thread, body: 'Darker, then.');
-  comments.resolve(thread, isResolved: true);
+  comments.reply(thread: thread, body: 'Darker, then.');
+  comments.resolve(thread: thread, isResolved: true);
 
   comments.changes.listen((_) {
     const colors = SectionId('theme/colors');

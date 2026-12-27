@@ -146,7 +146,7 @@ The panel filters the strings as you type, by group, name or text, whatever the 
 
 ```dart
 final found = StringsSearch('mot de passe').groupsOf(strings);
-final untranslated = document.noticesOf('strings');
+final untranslated = document.noticesOf(stringsModule.id);
 ```
 
 ## FAQ
