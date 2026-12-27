@@ -1,3 +1,32 @@
+## 7.0.0
+
+The plugin registers the rules of fiber_lint 2, whose five rules of the naming guide are now on with the plugin. A services package that was clean on 6.0.2 can get new findings.
+
+### Breaking changes
+
+* `no_watch_word`, `no_scoped_verb`, `root_selectors`, `initialized_flag` and `no_open_word` are on as soon as the plugin is. They were opt-in.
+  *Migration:* rename what they report, as the naming guide says. A package not ready for one turns it off under the `diagnostics:` of the plugin:
+  ```yaml
+  plugins:
+    fiber_services_lints:
+      diagnostics:
+        root_selectors: false
+  ```
+* `no_open_word` reads every public function, method, static method and named constructor whose name holds `open`, on any type. It read only the `open` that sets an object up.
+  *Migration:* name each one after what it does: `initialize` sets up, `connect` reaches a file or a socket, `start` begins a session or a run, `unseal` decrypts, `join` enters a room.
+* Requires `fiber_lint` 2.0.1 or later, its latest version.
+
+### Rules
+
+* `import_through_umbrella` reads only the `dependencies` of a file of `lib`: an import it reported for an umbrella package of the `dev_dependencies` is no longer reported.
+* `root_selectors` no longer reports `getOrSave`, `getOrInsert` and `getOrCreate` on a cache.
+* `initialized_flag` reads the packages that can give an `Observable`, as fiber_services, and in `lib` only the `dependencies`.
+* `no_watch_word` and `no_open_word` leave alone a name that holds the name of the rule.
+
+### Documentation
+
+* The README says to list no other plugin next to this one: it already registers the rules of fiber_lint, and two plugins built on versions of fiber_lint that disagree stop every plugin of the package.
+
 ## 6.0.2
 
 * Requires `fiber_lint` 1.6.9 or later, its latest version.

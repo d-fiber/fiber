@@ -31,13 +31,13 @@ import 'dart:async';
 
 import 'package:fiber_services/fiber_services.dart';
 
-/// The unread messages of the open room.
+/// The unread messages of the joined room.
 abstract interface class ChatService {
-  /// How many messages of the open room are unread.
+  /// How many messages of the joined room are unread.
   Observable<int> get unread;
 
-  /// Opens a room, whose unread messages [unread] then counts.
-  void open(String room);
+  /// Joins a room, whose unread messages [unread] then counts.
+  void join(String room);
 }
 
 @Service()
@@ -49,7 +49,7 @@ final class ChatServiceImpl extends ServiceImpl implements ChatService {
   Observable<int> get unread => _unread.observable();
 
   @override
-  void open(String room) => listenToCounts();
+  void join(String room) => listenToCounts();
 
   @override
   Future<void> initialize() async => listenToNetwork();
