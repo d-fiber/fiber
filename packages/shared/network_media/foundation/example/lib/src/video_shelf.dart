@@ -30,6 +30,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_network_media/fiber_network_media.dart';
 import 'package:fiber_network_media/files.dart';
 import 'package:fiber_network_media_example/src/video.dart';
@@ -48,22 +49,30 @@ final class VideoShelf {
   late final StreamSubscription<MediaRemoval> _removals;
   MediaKey? _playing;
 
-  VideoShelf({required this.maxBytes, MediaFiles? files, this.keepFor = const Duration(days: 30)})
-    : _entries = MediaEntries(),
-      _files = files ?? MediaFiles.ofKind(MediaKind.video) {
+  VideoShelf._({required this.maxBytes, required this.keepFor, required this._entries, required this._files}) {
     _removals = mediaRemovals.listen(_forget);
   }
 
-  Observable<bool> get isInitialized => _entries.isInitialized;
+  static Future<VideoShelf> initialize({
+    required int maxBytes,
+    MediaFiles? files,
+    Duration keepFor = const Duration(days: 30),
+    bool isInMemory = false,
+  }) async {
+    await Database.initialize(isInMemory: isInMemory);
+    final shelf = VideoShelf._(
+      maxBytes: maxBytes,
+      keepFor: keepFor,
+      entries: await MediaEntries.initialize(),
+      files: files ?? MediaFiles.ofKind(MediaKind.video),
+    );
+    await shelf.prepare();
+    return shelf;
+  }
 
   Uri? get playing {
     final key = _playing;
     return key == null ? null : _entries.key(key).get()?.uri;
-  }
-
-  Future<void> initialize({bool isInMemory = false}) async {
-    await _entries.initialize(isInMemory: isInMemory);
-    await prepare();
   }
 
   Future<void> prepare() async {

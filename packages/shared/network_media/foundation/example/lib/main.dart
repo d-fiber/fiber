@@ -34,8 +34,7 @@ import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final shelf = VideoShelf(maxBytes: 20000000);
-  await shelf.initialize();
+  final shelf = await VideoShelf.initialize(maxBytes: 20000000);
   runApp(
     MaterialApp(
       home: ShelfPage(shelf: shelf, catalog: catalog, download: _download),

@@ -32,6 +32,7 @@ import 'dart:io';
 
 import 'package:fiber_network_media/src/entry/media_file_name.dart';
 import 'package:fiber_network_media/src/kind/media_kind.dart';
+import 'package:fiber_network_media/src/storage/media_part.dart';
 import 'package:fiber_network_media/src/storage/media_storage_error_code.dart';
 import 'package:fiber_network_media/src/storage/media_storage_exception.dart';
 import 'package:fiber_network_media/src/storage/media_store.dart';
@@ -121,9 +122,14 @@ final class MediaFiles implements MediaStore {
   /// there.
   Future<int?> sizeOf(MediaFileName fileName) => _lengthOf(_fileOf(fileName));
 
-  /// The size of the partial file of [fileName], in bytes, `null` when
-  /// there is none.
-  Future<int?> partSizeOf(MediaFileName fileName) => _lengthOf(_fileOf(fileName.part));
+  /// The partial file of [fileName]: `part(fileName).size()` measures it,
+  /// `null` when there is none, and `part(fileName).delete()` deletes it.
+  ///
+  /// ```dart
+  /// final kept = await files.part(name).size();
+  /// await files.part(name).delete();
+  /// ```
+  MediaPart part(MediaFileName fileName) => MediaPart(_fileOf(fileName.part));
 
   /// Writes [bytes] as [fileName], after the [offset] bytes already in its
   /// partial file (0 starts a new one), and answers the size of the whole
@@ -135,7 +141,7 @@ final class MediaFiles implements MediaStore {
   /// being written starts once the other one ends.
   ///
   /// Throws what [bytes] throws, and leaves the partial file for the
-  /// caller to keep, for a resume, or to delete with [deletePart]. Throws
+  /// caller to keep, for a resume, or to delete with `part(fileName).delete()`. Throws
   /// a [MediaStorageException] of code `write` when the disk refuses a
   /// byte, after deleting the partial file.
   Future<int> write({required MediaFileName fileName, required Stream<List<int>> bytes, int offset = 0}) async {
@@ -188,9 +194,6 @@ final class MediaFiles implements MediaStore {
   /// files.read(name, start: 1 << 20, end: 2 << 20).listen(player.add);
   /// ```
   Stream<List<int>> read(MediaFileName fileName, {int? start, int? end}) => _fileOf(fileName).openRead(start, end);
-
-  /// Deletes the partial file of [fileName], when there is one.
-  Future<void> deletePart(MediaFileName fileName) => _deleteQuietly(_fileOf(fileName.part));
 
   @override
   Future<void> delete(List<MediaFileName> fileNames) =>

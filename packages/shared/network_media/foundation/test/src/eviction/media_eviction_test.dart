@@ -30,6 +30,7 @@
 import 'dart:io';
 
 import 'package:clock/clock.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_network_media/fiber_network_media.dart';
 import 'package:fiber_network_media/files.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,12 +60,13 @@ void main() {
     folder = Directory.systemTemp.createTempSync('network_media_');
     files = MediaFiles(() async => folder);
     await files.prepare();
-    entries = MediaEntries();
-    await entries.initialize(isInMemory: true);
+    await Database.initialize(isInMemory: true);
+    entries = await MediaEntries.initialize();
     inUse.clear();
   });
-  tearDown(() {
-    entries.dispose();
+  tearDown(() async {
+    await entries.dispose();
+    await Database.dispose();
     folder.deleteSync(recursive: true);
   });
 

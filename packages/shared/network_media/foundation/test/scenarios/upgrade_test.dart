@@ -31,7 +31,6 @@ import 'dart:io';
 
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_database/schema_history.dart';
-import 'package:fiber_database/testing.dart';
 import 'package:fiber_network_media/fiber_network_media.dart';
 import 'package:fiber_network_media/files.dart';
 import 'package:fiber_network_media/gen/database/schema.g.dart';
@@ -105,17 +104,14 @@ void main() {
       'facts', () async {
     // Arrange
     final image = Uri.parse('https://example.com/cover.png');
-    final lease = await Database.open(
-      module: const _PublishedModule(2),
-      database: inMemoryDatabase(),
-      keys: MemoryKeyStore(),
-    );
+    await Database.initialize(isInMemory: true);
+    addTearDown(Database.dispose);
+    final lease = Database.lease(const _PublishedModule(2));
     addTearDown(lease.release);
     _storeRow(lease: lease, url: image, fileName: '${MediaKey.of(image).value}.png');
 
     // Act
-    final entries = MediaEntries();
-    await entries.initialize(isInMemory: true);
+    final entries = await MediaEntries.initialize();
     addTearDown(entries.dispose);
     final kept = entries.url(image).get();
 
@@ -135,11 +131,9 @@ void main() {
     final image = Uri.parse('https://example.com/cover.png');
     final videoKey = MediaKey.of(video).value;
     final imageKey = MediaKey.of(image).value;
-    final lease = await Database.open(
-      module: const _PublishedModule(1),
-      database: inMemoryDatabase(),
-      keys: MemoryKeyStore(),
-    );
+    await Database.initialize(isInMemory: true);
+    addTearDown(Database.dispose);
+    final lease = Database.lease(const _PublishedModule(1));
     addTearDown(lease.release);
     _storeRow(lease: lease, url: video, kind: 'video', fileName: '$videoKey.mp4');
     _storeRow(lease: lease, url: image, kind: 'image', fileName: '$imageKey.png');
@@ -152,8 +146,7 @@ void main() {
     await files.prepare();
 
     // Act
-    final entries = MediaEntries();
-    await entries.initialize(isInMemory: true);
+    final entries = await MediaEntries.initialize();
     addTearDown(entries.dispose);
     await MediaEviction(entries: entries, files: files, kind: MediaKind.image, isInUse: (_) => false).sweepOrphans();
 

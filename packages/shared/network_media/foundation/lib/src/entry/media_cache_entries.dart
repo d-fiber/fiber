@@ -42,13 +42,13 @@ import 'package:fiber_network_media/src/kind/media_kind.dart';
 /// whole device keeps nor tells the app what was deleted: the services do,
 /// through the full `MediaEntries`.
 ///
-/// Build it, then await [initialize] once before any read or write: the
-/// entries are those of the shared table, in the database of the app. The
-/// media the services delete are heard through `mediaRemovals`.
+/// Await [initialize] once `Database.initialize()` completed, before any
+/// read or write: the entries are those of the shared table, in the
+/// database of the app. The media the services delete are heard through
+/// `mediaRemovals`.
 ///
 /// ```dart
-/// final entries = MediaCacheEntries();
-/// await entries.initialize();
+/// final entries = await MediaCacheEntries.initialize();
 /// final entry = entries.url(url).get();
 /// if (entry != null && !entry.isExpiredAt(DateTime.now())) {
 ///   entries.keys([entry.id]).markUsed(DateTime.now().toUtc());
@@ -56,25 +56,21 @@ import 'package:fiber_network_media/src/kind/media_kind.dart';
 /// await entries.dispose();
 /// ```
 abstract interface class MediaCacheEntries {
-  /// The entries of a cache, which read nothing until [initialize].
-  factory MediaCacheEntries() = MediaEntries;
-
-  /// `false` until [initialize] completes, `false` again after [dispose].
-  Observable<bool> get isInitialized;
-
-  /// Sets the entries up, bringing the table up to date first, as when an
-  /// app that kept images only gets the kinds.
+  /// The entries of a cache, once the table is up to date, as when an app
+  /// that kept images only gets the kinds.
   ///
-  /// A second call returns at once, two calls at the same time share one
-  /// setup, and a call after [dispose] sets the entries up again.
-  /// [isInMemory] keeps them in a new database in memory, for a test: no
-  /// file and no key of the device is touched.
+  /// Call it once `Database.initialize()` completed; a test sets up a
+  /// database in memory first. Each call returns entries of their own.
   ///
   /// ```dart
-  /// final entries = MediaCacheEntries();
-  /// await entries.initialize(isInMemory: true);
+  /// await Database.initialize(isInMemory: true);
+  /// final entries = await MediaCacheEntries.initialize();
   /// ```
-  Future<void> initialize({bool isInMemory = false});
+  static Future<MediaCacheEntries> initialize() => MediaEntries.initialize();
+
+  /// `true` once [dispose] was called: every read and write throws a
+  /// `NotInitializedError` from then on.
+  bool get isDisposed;
 
   /// Every entry: `all.get()`, `all.totalBytes()`, `all.delete()`, and
   /// `all.save(entries)` to write several at once.
@@ -102,6 +98,7 @@ abstract interface class MediaCacheEntries {
   void save(MediaEntry entry);
 
   /// Releases the lease of the table: every read and write throws a
-  /// `NotInitializedError` after, until [initialize] is called again.
+  /// `NotInitializedError` after; await [initialize] for new entries. A
+  /// second call does nothing.
   Future<void> dispose();
 }

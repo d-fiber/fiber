@@ -12,14 +12,7 @@ analyzer:
     avoid_types_on_closure_parameters: warning
     included_file_warning: ignore
 plugins:
-  fiber_lint:
-    version: ^1.6.1
-    diagnostics:
-      no_watch_word: true
-      no_scoped_verb: true
-      root_selectors: true
-      initialized_flag: true
-      no_open_word: true
+  fiber_lint: ^2.0.2
 linter:
   rules:
     curly_braces_in_flow_control_structures: false

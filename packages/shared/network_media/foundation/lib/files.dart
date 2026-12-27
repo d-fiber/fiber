@@ -39,3 +39,4 @@
 library;
 
 export 'package:fiber_network_media/src/storage/media_files.dart';
+export 'package:fiber_network_media/src/storage/media_part.dart';

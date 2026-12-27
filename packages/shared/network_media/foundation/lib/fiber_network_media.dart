@@ -45,8 +45,8 @@
 /// own: `MediaEntries`, `MediaUsage` and `announceMediaRemoval`.
 ///
 /// ```dart
-/// final entries = MediaEntries();
-/// await entries.initialize();
+/// await Database.initialize();
+/// final entries = await MediaEntries.initialize();
 /// final entry = entries.url(url).get();
 /// entries.usage(); // [MediaUsage(image: 120, 4812345 bytes), ...]
 /// ```

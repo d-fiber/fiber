@@ -1,3 +1,26 @@
+## 4.0.0
+
+### Breaking changes
+
+* The entries are built by their static `initialize`, which gives them ready to use, once the app set the database up with `Database.initialize` of `fiber_database` 4. The partial file of a medium is a selection, `part(name)`, with its operations. Migration: replace each call by the line of its row below.
+
+  | Removed | Replacement |
+  | --- | --- |
+  | `MediaEntries()` then `await entries.initialize()` | `final entries = await MediaEntries.initialize()` |
+  | `await entries.initialize(isInMemory: true)` | `await Database.initialize(isInMemory: true)`, then `await MediaEntries.initialize()` |
+  | `MediaCacheEntries()` then `await entries.initialize()` | `final entries = await MediaCacheEntries.initialize()` |
+  | `entries.isInitialized` | `entries.isDisposed` |
+  | `files.deletePart(name)` | `files.part(name).delete()` |
+  | `files.partSizeOf(name)` | `files.part(name).size()` |
+
+* `MediaEntries.dispose` no longer closes the database: `Database.dispose()` does. A second `dispose` does nothing.
+* `MediaPart`, exported by `package:fiber_network_media/files.dart`, is the partial file `MediaFiles.part` gives.
+
+### Dependencies
+
+* Requires `fiber_database` 4.0.1 and `fiber_observable` 5.0.0 or later, their latest versions.
+* Checked with `fiber_lint` 2.0.2 as its only plugin.
+
 ## 3.0.1
 
 * Requires `fiber_database` 3.2.1 and `fiber_observable` 4.0.1 or later, their latest versions.

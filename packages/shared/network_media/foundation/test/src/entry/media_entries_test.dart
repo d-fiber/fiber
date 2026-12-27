@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_network_media/fiber_network_media.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -36,10 +37,13 @@ void main() {
   late MediaEntries entries;
 
   setUp(() async {
-    entries = MediaEntries();
-    await entries.initialize(isInMemory: true);
+    await Database.initialize(isInMemory: true);
+    entries = await MediaEntries.initialize();
   });
-  tearDown(() => entries.dispose());
+  tearDown(() async {
+    await entries.dispose();
+    await Database.dispose();
+  });
 
   group('each kind keeps its own facts', () {
     test('an image keeps its size and its blurhash', () {
@@ -345,59 +349,78 @@ void main() {
   });
 
   group('setup', () {
-    test('a read before initialize throws a NotInitializedError naming the entries', () {
+    test('initialize before the database is set up throws a NotInitializedError', () async {
       // Arrange
-      final fresh = MediaEntries();
+      await entries.dispose();
+      await Database.dispose();
 
       // Act
-      MediaEntrySelection read() => fresh.all;
+      final initializing = MediaEntries.initialize();
 
       // Assert
-      expect(read, throwsA(isA<NotInitializedError>().having((error) => error.name, 'name', 'MediaEntries')));
-      expect(fresh.isInitialized.value, isFalse);
+      await expectLater(initializing, throwsA(isA<NotInitializedError>()));
+      await Database.initialize(isInMemory: true);
+      entries = await MediaEntries.initialize();
     });
 
-    test('isInitialized turns true once initialize completes, and false after dispose', () async {
+    test('a read after dispose throws a NotInitializedError naming the fix', () async {
       // Arrange
-      final fresh = MediaEntries();
+      final fresh = await MediaEntries.initialize();
 
       // Act
-      await fresh.initialize(isInMemory: true);
-      final isInitialized = fresh.isInitialized.value;
       await fresh.dispose();
 
       // Assert
-      expect(isInitialized, isTrue);
-      expect(fresh.isInitialized.value, isFalse);
-      expect(() => fresh.key(const MediaKey('a')), throwsA(isA<NotInitializedError>()));
+      expect(fresh.isDisposed, isTrue);
+      expect(
+        () => fresh.all.count(),
+        throwsA(
+          isA<NotInitializedError>().having(
+            (error) => error.message,
+            'message',
+            contains('await NetworkMediaCacheTables.initialize()'),
+          ),
+        ),
+      );
+      expect(() => fresh.key(const MediaKey('a')).get(), throwsA(isA<NotInitializedError>()));
     });
 
-    test('initialize after dispose sets the entries up again', () async {
+    test('dispose twice does nothing more', () async {
       // Arrange
-      final fresh = MediaEntries();
-      await fresh.initialize(isInMemory: true);
-      await fresh.dispose();
+      final fresh = await MediaEntries.initialize();
+      final leases = Database.leaseCount;
 
       // Act
-      await fresh.initialize(isInMemory: true);
-      fresh.save(entryOf(path: 'a.png'));
+      await fresh.dispose();
+      await fresh.dispose();
 
       // Assert
-      expect(fresh.all.count(), 1);
-      await fresh.dispose();
+      expect(Database.leaseCount, leases - 1);
+    });
+
+    test('two initialize calls give entries of their own on one table', () async {
+      // Arrange
+      final first = await MediaEntries.initialize();
+      final second = await MediaEntries.initialize();
+      addTearDown(second.dispose);
+      first.save(entryOf(path: 'a.png'));
+
+      // Act
+      await first.dispose();
+
+      // Assert
+      expect(second.isDisposed, isFalse);
+      expect(second.all.count(), 1);
     });
 
     test('the entries of a cache are built through the interface', () async {
-      // Arrange
-      final cache = MediaCacheEntries();
-
       // Act
-      await cache.initialize(isInMemory: true);
+      final cache = await MediaCacheEntries.initialize();
+      addTearDown(cache.dispose);
 
       // Assert
       expect(cache, isA<MediaEntries>());
-      expect(cache.isInitialized.value, isTrue);
-      await cache.dispose();
+      expect(cache.isDisposed, isFalse);
     });
   });
 }

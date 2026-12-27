@@ -82,7 +82,7 @@ void main() {
     // Assert
     expect(size, count * chunkSize);
     expect(await files.sizeOf(name), count * chunkSize);
-    expect(await files.partSizeOf(name), isNull);
+    expect(await files.part(name).size(), isNull);
     expect(await files.fileNames(), [name]);
   });
 
@@ -90,7 +90,7 @@ void main() {
     // Arrange
     final failing = _cutAfter([1, 2, 3]);
     await expectLater(files.write(fileName: name, bytes: failing), throwsA(isA<SocketException>()));
-    final kept = await files.partSizeOf(name);
+    final kept = await files.part(name).size();
 
     // Act
     final size = await files.write(fileName: name, bytes: Stream<List<int>>.value([4, 5]), offset: kept!);
@@ -99,6 +99,28 @@ void main() {
     expect(kept, 3);
     expect(size, 5);
     expect(await files.read(name).expand((chunk) => chunk).toList(), [1, 2, 3, 4, 5]);
+  });
+
+  test('the part of a stopped write is deleted by part(name).delete(), and the whole file stays absent', () async {
+    // Arrange
+    await expectLater(files.write(fileName: name, bytes: _cutAfter([1, 2, 3])), throwsA(isA<SocketException>()));
+    final part = files.part(name);
+
+    // Act
+    await part.delete();
+
+    // Assert
+    expect(await part.size(), isNull);
+    expect(await files.sizeOf(name), isNull);
+    expect(await files.fileNames(), isEmpty);
+  });
+
+  test('part(name).delete() with no partial file does nothing', () async {
+    // Act
+    await files.part(name).delete();
+
+    // Assert
+    expect(await files.part(name).size(), isNull);
   });
 
   test('two writes of one name at once leave the bytes of one of them, never a mix', () async {
@@ -122,7 +144,7 @@ void main() {
     expect(sizes, [count * 16, count * 16]);
     expect(written, hasLength(count * 16));
     expect(written.toSet(), hasLength(1));
-    expect(await files.partSizeOf(name), isNull);
+    expect(await files.part(name).size(), isNull);
   });
 
   test('a write that resumes from an offset with no partial file answers the size the disk holds', () async {

@@ -29,12 +29,13 @@ flutter pub add fiber_network_media
 ## Quick start
 
 ```dart
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_network_media/files.dart';
 import 'package:fiber_network_media/fiber_network_media.dart';
 
 Future<String?> savedVideo(Uri url) async {
-  final entries = MediaEntries();
-  await entries.initialize();
+  await Database.initialize();
+  final entries = await MediaEntries.initialize();
   final files = MediaFiles.ofKind(MediaKind.video);
   await files.prepare();
   final entry = entries.url(url).get();

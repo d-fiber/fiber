@@ -35,13 +35,12 @@ import 'package:fiber_network_media/src/entry/media_entry_selection.dart';
 import 'package:fiber_network_media/src/entry/media_key.dart';
 import 'package:fiber_network_media/src/entry/media_usage.dart';
 import 'package:fiber_network_media/src/kind/media_kind.dart';
-import 'package:fiber_observable/fiber_observable.dart';
 
 /// The entries of the media kept on the device, in the shared encrypted
 /// database: every read and write of the table goes through here.
 ///
-/// Build it and await [initialize] once when your package starts, and
-/// [dispose] it when it stops. The queries are synchronous and take a few
+/// Await [initialize] once `Database.initialize()` completed, when your
+/// package starts, and [dispose] it when it stops. The queries are synchronous and take a few
 /// microseconds, as every query of `database` does, and each one reads an
 /// index (the key, the kind, the expiry, the last use) or one aggregate, so
 /// none of them reads the whole table however many media it holds.
@@ -52,8 +51,7 @@ import 'package:fiber_observable/fiber_observable.dart';
 /// [all] covers every kind.
 ///
 /// ```dart
-/// final entries = MediaEntries();
-/// await entries.initialize();
+/// final entries = await MediaEntries.initialize();
 /// final entry = entries.key(MediaKey.of(url)).get();
 /// if (entry != null && !entry.isExpiredAt(DateTime.now())) {
 ///   entries.keys([entry.id]).markUsed(DateTime.now().toUtc());
@@ -61,20 +59,29 @@ import 'package:fiber_observable/fiber_observable.dart';
 /// entries.kind(MediaKind.video).totalBytes();
 /// await entries.dispose();
 /// ```
-final class MediaEntries with Initializable implements MediaCacheEntries {
-  final NetworkMediaCacheTables _tables = NetworkMediaCacheTables();
+final class MediaEntries implements MediaCacheEntries {
+  final NetworkMediaCacheTables _tables;
 
-  /// The entries, which read nothing until [initialize].
-  MediaEntries();
+  MediaEntries._(this._tables);
+
+  /// The entries, once the table is up to date, as when an app that kept
+  /// images only gets the kinds.
+  ///
+  /// Call it once `Database.initialize()` completed. Each call returns
+  /// entries of their own, over a lease of their own, on the one shared
+  /// table.
+  ///
+  /// ```dart
+  /// await Database.initialize(isInMemory: true);
+  /// final entries = await MediaEntries.initialize();
+  /// ```
+  static Future<MediaEntries> initialize() async => MediaEntries._(await NetworkMediaCacheTables.initialize());
 
   @override
-  Future<void> initialize({bool isInMemory = false}) => initializing(() => _tables.initialize(isInMemory: isInMemory));
+  bool get isDisposed => _tables.isDisposed;
 
   @override
-  AllMediaEntries get all {
-    checkInitialized();
-    return AllMediaEntries(_tables);
-  }
+  AllMediaEntries get all => AllMediaEntries(_tables);
 
   @override
   KeySelection<MediaEntry> key(MediaKey key) => KeySelection.of(_entries.key(key));
@@ -112,11 +119,8 @@ final class MediaEntries with Initializable implements MediaCacheEntries {
   }
 
   @override
-  Future<void> dispose() => disposing(_tables.dispose);
+  Future<void> dispose() => _tables.dispose();
 
-  /// The table of the entries, once [initialize] completed.
-  TableClient<MediaEntry, MediaKey, MediaEntryWhere, MediaEntryUpdates, MediaEntry> get _entries {
-    checkInitialized();
-    return _tables.entries;
-  }
+  /// The table of the entries, until [dispose].
+  TableClient<MediaEntry, MediaKey, MediaEntryWhere, MediaEntryUpdates, MediaEntry> get _entries => _tables.entries;
 }

@@ -43,8 +43,8 @@
 /// ```dart
 /// import 'package:fiber_network_media/caching.dart';
 ///
-/// final entries = MediaCacheEntries();
-/// await entries.initialize();
+/// await Database.initialize();
+/// final entries = await MediaCacheEntries.initialize();
 /// final eviction = MediaEviction(
 ///   entries: entries,
 ///   files: files,

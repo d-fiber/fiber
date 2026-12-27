@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_network_media/caching.dart';
 import 'package:fiber_network_media/fiber_network_media.dart' show announceMediaRemoval;
 import 'package:flutter_test/flutter_test.dart';
@@ -36,8 +37,9 @@ import '../../support/entries.dart';
 void main() {
   test('the entries of a cache find what it stores and marks as used', () async {
     // Arrange
-    final entries = MediaCacheEntries();
-    await entries.initialize(isInMemory: true);
+    await Database.initialize(isInMemory: true);
+    final entries = await MediaCacheEntries.initialize();
+    addTearDown(Database.dispose);
     addTearDown(entries.dispose);
     final entry = entryOf(path: 'avatar.png');
     final usedAt = start.add(const Duration(hours: 1));
@@ -52,8 +54,9 @@ void main() {
 
   test('a cache clears its own kind and leaves the others alone', () async {
     // Arrange
-    final entries = MediaCacheEntries();
-    await entries.initialize(isInMemory: true);
+    await Database.initialize(isInMemory: true);
+    final entries = await MediaCacheEntries.initialize();
+    addTearDown(Database.dispose);
     addTearDown(entries.dispose);
     final image = entryOf(path: 'a.png');
     final video = entryOf(path: 'b.mp4', kind: MediaKind.video);
