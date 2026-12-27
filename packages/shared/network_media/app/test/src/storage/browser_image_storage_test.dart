@@ -34,6 +34,7 @@ import 'package:fiber_app_network_media/fiber_app_network_media.dart';
 import 'package:fiber_app_network_media/src/cache/cache_environment.dart';
 import 'package:fiber_app_network_media/src/image/background_blur_hash.dart';
 import 'package:fiber_app_network_media/src/storage/browser_image_storage.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_network_media/fiber_network_media.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -56,8 +57,8 @@ void main() {
   setUp(() async {
     server = await ImageServer.start();
     client = http.Client();
-    entries = MediaEntries();
-    await entries.initialize(isInMemory: true);
+    await Database.initialize(isInMemory: true);
+    entries = await MediaEntries.initialize();
     NetworkImageCache.startWith(
       options: const NetworkImageCacheOptions(),
       environment: CacheEnvironment(
@@ -73,6 +74,7 @@ void main() {
   tearDown(() async {
     await NetworkImageCache.dispose();
     await entries.dispose();
+    await Database.dispose();
     client.close();
     await server.close();
   });

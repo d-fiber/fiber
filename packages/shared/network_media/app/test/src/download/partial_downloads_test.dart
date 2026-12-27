@@ -51,13 +51,13 @@ final class _GatedDeletions implements ImageStorage {
   void releaseDeletion() => _deletion.complete();
 
   @override
-  ImagePart part(MediaFileName fileName) => ImagePart(() async {
-    await _deletion.future;
-    deletedParts.add(fileName);
-  });
-
-  @override
-  Future<int?> partSizeOf(MediaFileName fileName) async => deletedParts.contains(fileName) ? null : partSize;
+  ImagePart part(MediaFileName fileName) => ImagePart(
+    size: () async => deletedParts.contains(fileName) ? null : partSize,
+    delete: () async {
+      await _deletion.future;
+      deletedParts.add(fileName);
+    },
+  );
 
   @override
   Future<void> prepare() async {}

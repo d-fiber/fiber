@@ -44,6 +44,20 @@ void main() {
     expect(distinct, [keys[0], keys[3], keys[1], keys[4], keys[2]]);
   });
 
+  test('two hundred thousand uses of different keys keep each one, in one pass', () {
+    // Arrange
+    final uses = List.generate(200000, (index) => MediaKey('key-$index'));
+    final stopwatch = Stopwatch()..start();
+
+    // Act
+    final distinct = distinctKeys([...uses, ...uses]);
+    stopwatch.stop();
+
+    // Assert
+    expect(distinct, uses);
+    expect(stopwatch.elapsed, lessThan(const Duration(seconds: 2)), reason: 'one pass, not a search per key');
+  });
+
   test('a key used again later keeps the place of its first use', () {
     // Arrange
     const a = MediaKey('a');

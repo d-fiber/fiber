@@ -31,6 +31,7 @@ import 'dart:io';
 
 import 'package:fiber_app_network_media/fiber_app_network_media.dart';
 import 'package:fiber_app_network_media/testing.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_network_media/fiber_network_media.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -65,8 +66,8 @@ final class CacheHarness {
     NetworkImageCacheOptions options = const NetworkImageCacheOptions(),
     ReleaseRunner? releaseWith,
   }) async {
-    final entries = MediaEntries();
-    await entries.initialize(isInMemory: true);
+    await Database.initialize(isInMemory: true);
+    final entries = await MediaEntries.initialize();
     final harness = CacheHarness._(
       server: await ImageServer.start(),
       folder: Directory.systemTemp.createTempSync('network_image_'),
@@ -97,6 +98,7 @@ final class CacheHarness {
   Future<void> _release() async {
     await NetworkImageCache.dispose();
     await entries.dispose();
+    await Database.dispose();
     client.close();
     await server.close();
     folder.deleteSync(recursive: true);

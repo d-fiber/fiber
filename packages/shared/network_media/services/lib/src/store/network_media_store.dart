@@ -27,7 +27,9 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_network_media/fiber_network_media.dart';
+import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services_network_media/src/files/device_files.dart'
     if (dart.library.io) 'package:fiber_services_network_media/src/files/device_files_io.dart';
 import 'package:fiber_services_network_media/src/store/stored_media_selection.dart';
@@ -57,63 +59,91 @@ typedef KindFiles = MediaStore Function(MediaKind kind);
 /// goes on, and stores its medium once done. In a browser, which keeps the
 /// bytes in its own cache, the rows alone are deleted.
 ///
-/// The store holds a lease of the shared database: build it and await
-/// [initialize] when the services start, and [dispose] it when done.
+/// There is one store per app, so it is used through the class: await
+/// [initialize] when the services start, and [dispose] when done. It holds
+/// a lease of the shared database.
 ///
 /// ```dart
-/// final store = NetworkMediaStore();
-/// await store.initialize();
-/// final images = store.kind(MediaKind.image).totalBytes();
-/// await store.kind(MediaKind.image).delete();
-/// await store.dispose();
+/// await NetworkMediaStore.initialize();
+/// final images = NetworkMediaStore.kind(MediaKind.image).totalBytes();
+/// await NetworkMediaStore.kind(MediaKind.image).delete();
+/// await NetworkMediaStore.dispose();
 /// ```
 final class NetworkMediaStore {
   /// The entries read and deleted in one batch.
   static const int batchSize = MediaEviction.batchSize;
-  final MediaEntries _entries = MediaEntries();
-  final KindFiles _filesOf;
-
-  /// The store of the folders the app writes the media to, which reads
-  /// nothing until [initialize].
-  NetworkMediaStore() : _filesOf = deviceFilesOf;
-
-  /// The store whose files [files] gives for each kind, as a test builds
-  /// it on a folder of its own.
-  @visibleForTesting
-  NetworkMediaStore.of(KindFiles files) : _filesOf = files;
+  static final ObservableBoolean _isInitialized = ObservableBoolean();
+  static Future<void>? _initializing;
+  static MediaEntries? _ready;
+  static KindFiles _filesOf = deviceFilesOf;
 
   /// `false` until [initialize] completes, `false` again after [dispose].
-  Observable<bool> get isInitialized => _entries.isInitialized;
-
-  /// Sets the store up on the database of the app, bringing the table up
-  /// to date first.
-  ///
-  /// A second call returns at once, two calls at the same time share one
-  /// setup, and a call after [dispose] sets the store up again.
-  /// [isInMemory] keeps the entries in a database in memory, for a test.
   ///
   /// ```dart
-  /// final store = NetworkMediaStore();
-  /// await store.initialize();
+  /// NetworkMediaStore.isInitialized.stream.listen(render);
   /// ```
-  Future<void> initialize({bool isInMemory = false}) => _entries.initialize(isInMemory: isInMemory);
+  static final Observable<bool> isInitialized = _isInitialized.observable();
+
+  const NetworkMediaStore._();
+
+  /// Sets the store up on the database of the app, bringing the table up
+  /// to date first, and sets the database up when no package did it
+  /// before.
+  ///
+  /// A second call returns at once, two calls at the same time share one
+  /// setup, a call that failed lets the next one try again, and a call
+  /// after [dispose] sets the store up again. [isInMemory] sets the
+  /// database up in memory, for a test, when nothing set it up before.
+  ///
+  /// ```dart
+  /// await NetworkMediaStore.initialize();
+  /// ```
+  static Future<void> initialize({bool isInMemory = false}) =>
+      _initializing ??= _initialize(isInMemory: isInMemory, files: deviceFilesOf).catchError(_forgetFailedInitialize);
+
+  /// [initialize] with the files [files] gives for each kind, as a test
+  /// sets the store up on folders of its own.
+  ///
+  /// ```dart
+  /// await NetworkMediaStore.initializeForTest(files: (kind) => folders[kind]!);
+  /// ```
+  @visibleForTesting
+  static Future<void> initializeForTest({required KindFiles files, bool isInMemory = true}) =>
+      _initializing ??= _initialize(isInMemory: isInMemory, files: files).catchError(_forgetFailedInitialize);
+
+  static Future<void> _initialize({required bool isInMemory, required KindFiles files}) async {
+    await Database.initialize(isInMemory: isInMemory);
+    _ready = await MediaEntries.initialize();
+    _filesOf = files;
+    _isInitialized.set(true);
+  }
+
+  static Never _forgetFailedInitialize(Object error, StackTrace stackTrace) {
+    _initializing = null;
+    Error.throwWithStackTrace(error, stackTrace);
+  }
+
+  static MediaEntries get _entries =>
+      _ready ??
+      (throw NotInitializedError(name: 'NetworkMediaStore', remedy: 'await NetworkMediaStore.initialize() first'));
 
   /// Every medium stored: `all.get()` lists them, the one used least
   /// recently first, `all.totalBytes()` measures them, `all.delete()`
   /// deletes them with their files.
-  StoredMediaSelection get all => StoredMediaSelection(entries: _entries.all, forget: _forget);
+  static StoredMediaSelection get all => StoredMediaSelection(entries: _entries.all, forget: _forget);
 
   /// The media of [kind]: `kind(kind).get()`, `kind(kind).totalBytes()`,
   /// `kind(kind).delete()`.
-  StoredMediaSelection kind(MediaKind kind) => StoredMediaSelection(entries: _entries.kind(kind), forget: _forget);
+  static StoredMediaSelection kind(MediaKind kind) =>
+      StoredMediaSelection(entries: _entries.kind(kind), forget: _forget);
 
   /// The medium of [url]: `url(url).get()` reads it, `null` when it is not
   /// stored, and `url(url).delete()` deletes it with its file.
-  StoredMediaAtUrl url(Uri url) => StoredMediaAtUrl(entries: _entries, url: url, forget: _forget);
+  static StoredMediaAtUrl url(Uri url) => StoredMediaAtUrl(entries: _entries, url: url, forget: _forget);
 
   /// The media of [kind] that expired, of every kind when it is `null`,
   /// the oldest expiry first: `expired().delete()`.
-  StoredMediaSelection expired({MediaKind? kind}) =>
+  static StoredMediaSelection expired({MediaKind? kind}) =>
       StoredMediaSelection(entries: _selected(kind), forget: _forget, isExpiredOnly: true);
 
   /// The media of [kind] not used for [age], of every kind when it is
@@ -123,20 +153,20 @@ final class NetworkMediaStore {
   /// An [age] of zero selects every medium used before now.
   ///
   /// ```dart
-  /// await store.olderThan(age: const Duration(days: 30)).delete();
+  /// await NetworkMediaStore.olderThan(age: const Duration(days: 30)).delete();
   /// ```
-  StoredMediaSelection olderThan({required Duration age, MediaKind? kind}) =>
+  static StoredMediaSelection olderThan({required Duration age, MediaKind? kind}) =>
       StoredMediaSelection(entries: _selected(kind), forget: _forget, unusedFor: age);
 
   /// How many media and bytes each kind holds, in the order of
   /// [MediaKind.values], the kinds without any medium left out.
   ///
   /// ```dart
-  /// for (final usage in store.usage()) {
+  /// for (final usage in NetworkMediaStore.usage()) {
   ///   print('${usage.kind.name}: ${usage.count} files, ${usage.bytes} bytes');
   /// }
   /// ```
-  List<MediaUsage> usage() => _entries.usage();
+  static List<MediaUsage> usage() => _entries.usage();
 
   /// Deletes the media of [kind] used least recently, of every kind when
   /// it is `null`, until their files take [maxBytes] or less.
@@ -144,9 +174,9 @@ final class NetworkMediaStore {
   /// A [maxBytes] of zero or less deletes every medium of [kind].
   ///
   /// ```dart
-  /// await store.keepUnder(maxBytes: 100000000, kind: MediaKind.image);
+  /// await NetworkMediaStore.keepUnder(maxBytes: 100000000, kind: MediaKind.image);
   /// ```
-  Future<void> keepUnder({required int maxBytes, MediaKind? kind}) async {
+  static Future<void> keepUnder({required int maxBytes, MediaKind? kind}) async {
     final selected = _selected(kind);
     var total = selected.totalBytes();
     while (total > maxBytes) {
@@ -162,17 +192,39 @@ final class NetworkMediaStore {
   }
 
   /// Releases the lease of the database: every read throws a
-  /// `NotInitializedError` after, until [initialize] is called again.
-  Future<void> dispose() => _entries.dispose();
+  /// `NotInitializedError` after, until [initialize] is called again. It
+  /// waits for an [initialize] still running, and does nothing when the
+  /// store is not set up. The database itself stays open for the other
+  /// packages.
+  ///
+  /// ```dart
+  /// await NetworkMediaStore.dispose();
+  /// ```
+  static Future<void> dispose() async {
+    final initializing = _initializing;
+    _initializing = null;
+    if (initializing != null) {
+      try {
+        await initializing;
+      } on Object {
+        return;
+      }
+    }
+    final entries = _ready;
+    _ready = null;
+    _filesOf = deviceFilesOf;
+    _isInitialized.set(false);
+    await entries?.dispose();
+  }
 
-  MediaEntrySelection _selected(MediaKind? kind) => switch (kind) {
+  static MediaEntrySelection _selected(MediaKind? kind) => switch (kind) {
     final kind? => _entries.kind(kind),
     null => _entries.all,
   };
 
   /// Deletes [forgotten], then their files, kind by kind, then tells the
   /// app.
-  Future<void> _forget(List<MediaEntry> forgotten) async {
+  static Future<void> _forget(List<MediaEntry> forgotten) async {
     _entries.keys(forgotten.map((entry) => entry.id).toList()).delete();
     for (final kind in MediaKind.values) {
       final names = [

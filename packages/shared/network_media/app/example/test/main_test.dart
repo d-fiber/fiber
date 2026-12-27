@@ -36,6 +36,7 @@ import 'package:fiber_app_network_media/fiber_app_network_media.dart';
 import 'package:fiber_app_network_media/testing.dart';
 import 'package:fiber_app_network_media_example/download_on_demand.dart';
 import 'package:fiber_app_network_media_example/main.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -59,6 +60,7 @@ Future<void> _dispose(WidgetTester tester) async {
   var isDisposed = false;
   unawaited(NetworkImageCache.dispose().whenComplete(() => isDisposed = true));
   await _pumpUntil(tester: tester, condition: () => isDisposed);
+  await Database.dispose();
 }
 
 void main() {

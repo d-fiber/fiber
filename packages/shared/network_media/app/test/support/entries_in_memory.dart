@@ -27,12 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_network_media/caching.dart';
 
 /// The entries of the images in the shared database in memory, set up, as
 /// a cache started for a test takes them.
 Future<MediaCacheEntries> entriesInMemory() async {
-  final entries = MediaCacheEntries();
-  await entries.initialize(isInMemory: true);
+  await Database.initialize(isInMemory: true);
+  final entries = await MediaCacheEntries.initialize();
   return entries;
 }

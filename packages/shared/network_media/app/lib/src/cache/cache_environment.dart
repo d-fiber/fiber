@@ -32,6 +32,7 @@ import 'package:fiber_app_network_media/src/image/background_blur_hash.dart';
 import 'package:fiber_app_network_media/src/storage/image_storage.dart';
 import 'package:fiber_app_network_media/src/storage/system_image_storage.dart'
     if (dart.library.io) 'package:fiber_app_network_media/src/storage/system_image_storage_io.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_network_media/caching.dart';
 import 'package:http/http.dart' as http;
 import 'package:meta/meta.dart';
@@ -89,8 +90,7 @@ final class CacheEnvironment {
 
   /// The entries of the images in the shared encrypted database, set up.
   static Future<MediaCacheEntries> _deviceEntries() async {
-    final entries = MediaCacheEntries();
-    await entries.initialize();
-    return entries;
+    await Database.initialize();
+    return MediaCacheEntries.initialize();
   }
 }

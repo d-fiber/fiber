@@ -71,12 +71,9 @@ abstract interface class ImageStorage implements MediaStore {
     required int offset,
   });
 
-  /// The size of the partial file of [fileName], in bytes, `null` when
-  /// there is none, as always in a browser.
-  Future<int?> partSizeOf(MediaFileName fileName);
-
-  /// The partial file of [fileName]: `part(fileName).delete()` deletes it,
-  /// when there is one.
+  /// The partial file of [fileName]: `part(fileName).size()` measures it,
+  /// `null` when there is none, as always in a browser, and
+  /// `part(fileName).delete()` deletes it, when there is one.
   ImagePart part(MediaFileName fileName);
 
   /// The bytes at [location], for the engine to decode.
@@ -85,10 +82,17 @@ abstract interface class ImageStorage implements MediaStore {
 
 /// The partial file of an image, as `ImageStorage.part` gives it.
 final class ImagePart {
+  final Future<int?> Function() _size;
   final Future<void> Function() _delete;
 
-  /// The partial file that [_delete] deletes.
-  const ImagePart(this._delete);
+  /// The partial file that [size] measures and [delete] deletes.
+  const ImagePart({required this._size, required this._delete});
+
+  /// The partial file of a storage that keeps none, as in a browser.
+  ImagePart.none() : this(size: () async => null, delete: () async {});
+
+  /// The size of the partial file, in bytes, `null` when there is none.
+  Future<int?> size() => _size();
 
   /// Deletes the partial file, when there is one.
   Future<void> delete() => _delete();

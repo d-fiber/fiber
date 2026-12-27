@@ -33,8 +33,7 @@ import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final store = NetworkMediaStore();
-  await store.initialize();
-  final settings = StorageSettings(store: store);
-  runApp(MaterialApp(home: StoragePage(settings: settings)));
+  await NetworkMediaStore.initialize();
+  const settings = StorageSettings();
+  runApp(const MaterialApp(home: StoragePage(settings: settings)));
 }

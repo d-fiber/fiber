@@ -1,3 +1,24 @@
+## 3.0.0
+
+### Breaking changes
+
+* There is one store per app, so `NetworkMediaStore` is used through the class: `NetworkMediaStore.initialize()`, `NetworkMediaStore.isInitialized` and `NetworkMediaStore.dispose()`. Migration: replace each call by the line of its row below.
+
+  | Removed | Replacement |
+  | --- | --- |
+  | `final store = NetworkMediaStore(); await store.initialize()` | `await NetworkMediaStore.initialize()` |
+  | `store.all`, `store.kind(k)`, `store.url(u)`, `store.expired()`, `store.olderThan(age:)`, `store.usage()`, `store.keepUnder(maxBytes:)` | `NetworkMediaStore.all`, `NetworkMediaStore.kind(k)`, and so on |
+  | `store.isInitialized` | `NetworkMediaStore.isInitialized` |
+  | `store.dispose()` | `NetworkMediaStore.dispose()` |
+  | `NetworkMediaStore.of(files)` (tests) | `NetworkMediaStore.initializeForTest(files: files)` |
+
+* `NetworkMediaStore.initialize` sets the database up with `Database.initialize` when no package did it before; `dispose` leaves it open for the other packages. Before `initialize`, a selector throws a `NotInitializedError` naming the fix.
+
+### Dependencies
+
+* Requires `fiber_database` 4.0.1, `fiber_network_media` 4.0.0 and `fiber_observable` 5.0.0 or later, their latest versions.
+* Checked with `fiber_lint` 2.0.2 as its only plugin.
+
 ## 2.0.1
 
 * Requires `fiber_network_media` 3.0.1 or later, its latest version.

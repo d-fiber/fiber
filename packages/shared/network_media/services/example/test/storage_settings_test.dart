@@ -41,9 +41,8 @@ void main() {
   late StorageSettings settings;
 
   setUp(() async {
-    seed = MediaSeed(_now);
-    await seed.initialize();
-    settings = StorageSettings(store: seed.store, maxBytes: 100);
+    seed = await MediaSeed.initialize(_now);
+    settings = const StorageSettings(maxBytes: 100);
   });
 
   tearDown(() => seed.dispose());

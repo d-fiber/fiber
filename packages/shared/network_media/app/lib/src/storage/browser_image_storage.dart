@@ -81,10 +81,8 @@ final class BrowserImageStorage implements ImageStorage {
   }
 
   @override
-  Future<int?> partSizeOf(MediaFileName fileName) async => null;
-
   @override
-  ImagePart part(MediaFileName fileName) => ImagePart(() async {});
+  ImagePart part(MediaFileName fileName) => ImagePart.none();
 
   @override
   Future<ui.ImmutableBuffer> read(ImageLocation location) async {

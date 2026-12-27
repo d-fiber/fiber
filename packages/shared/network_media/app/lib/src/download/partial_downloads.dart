@@ -94,7 +94,7 @@ final class PartialDownloads {
     }
     final partial = _kept.remove(key);
     if (partial == null) return null;
-    if (await _storage.partSizeOf(partial.fileName) == partial.receivedBytes) return partial;
+    if (await _storage.part(partial.fileName).size() == partial.receivedBytes) return partial;
     await _deletePart(key: key, partial: partial);
     return null;
   }

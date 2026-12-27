@@ -90,9 +90,6 @@ final class _FullDisk implements ImageStorage {
   }
 
   @override
-  Future<int?> partSizeOf(MediaFileName fileName) => _files.partSizeOf(fileName);
-
-  @override
   ImagePart part(MediaFileName fileName) => _files.part(fileName);
 
   @override

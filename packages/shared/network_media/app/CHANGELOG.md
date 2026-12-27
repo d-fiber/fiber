@@ -1,3 +1,20 @@
+## 3.0.0
+
+### Breaking changes
+
+* `NetworkImageCache.dispose` leaves the database of the app open for the other packages: `Database.dispose()` of `fiber_database` 4 closes it. A test that starts the cache with `startNetworkImageCacheForTest` disposes the database after each test, so that the next one starts on an empty one:
+
+  | Removed | Replacement |
+  | --- | --- |
+  | `tearDown(NetworkImageCache.dispose)` | `tearDown(() async { await NetworkImageCache.dispose(); await Database.dispose(); })` |
+
+* The cache sets the database up with `Database.initialize` when no package did it before.
+
+### Dependencies
+
+* Requires `fiber_database` 4.0.1, `fiber_network_media` 4.0.0 and `fiber_observable` 5.0.0 or later, their latest versions.
+* Checked with `fiber_lint` 2.0.2 as its only plugin.
+
 ## 2.2.2
 
 * Requires `fiber_network_media` 3.0.1 and `fiber_observable` 4.0.1 or later, their latest versions.

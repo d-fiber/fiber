@@ -34,6 +34,7 @@ import 'package:fiber_app_network_media/src/cache/network_image_cache.dart';
 import 'package:fiber_app_network_media/src/cache/network_image_cache_options.dart';
 import 'package:fiber_app_network_media/src/image/background_blur_hash.dart';
 import 'package:fiber_app_network_media/src/storage/file_image_storage.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_network_media/caching.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -43,7 +44,8 @@ import 'package:http/http.dart' as http;
 /// in the shared database when a test already set one up.
 ///
 /// The test disposes the cache with `NetworkImageCache.dispose`, in real
-/// time, since it waits for the files and the downloads:
+/// time, since it waits for the files and the downloads, then the database
+/// with `Database.dispose`, so that the next test starts on an empty one:
 ///
 /// ```dart
 /// setUp(() {
@@ -52,7 +54,10 @@ import 'package:http/http.dart' as http;
 ///     folder: Directory.systemTemp.createTempSync(),
 ///   );
 /// });
-/// tearDown(NetworkImageCache.dispose);
+/// tearDown(() async {
+///   await NetworkImageCache.dispose();
+///   await Database.dispose();
+/// });
 /// ```
 @visibleForTesting
 void startNetworkImageCacheForTest({
@@ -73,7 +78,6 @@ void startNetworkImageCacheForTest({
 /// The entries of the images in a database in memory, or in the shared
 /// database when a test already set one up.
 Future<MediaCacheEntries> _entriesInMemory() async {
-  final entries = MediaCacheEntries();
-  await entries.initialize(isInMemory: true);
-  return entries;
+  await Database.initialize(isInMemory: true);
+  return MediaCacheEntries.initialize();
 }

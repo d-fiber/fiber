@@ -45,17 +45,14 @@ void main() {
   late MediaSeed seed;
 
   setUp(() async {
-    seed = MediaSeed(DateTime.now().toUtc());
-    await seed.initialize();
+    seed = await MediaSeed.initialize(DateTime.now().toUtc());
     await seed.keep(path: 'a.png', kind: MediaKind.image, byteSize: 10);
     await seed.keep(path: 'c.mp4', kind: MediaKind.video, byteSize: 50);
   });
 
   tearDown(() => seed.dispose());
 
-  Widget page() => MaterialApp(
-    home: StoragePage(settings: StorageSettings(store: seed.store)),
-  );
+  Widget page() => const MaterialApp(home: StoragePage(settings: StorageSettings()));
 
   testWidgets('each kind shows the room it takes', (tester) async {
     await tester.pumpWidget(page());

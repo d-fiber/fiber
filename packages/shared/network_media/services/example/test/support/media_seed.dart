@@ -29,29 +29,29 @@
 
 import 'dart:io';
 
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_network_media/fiber_network_media.dart';
 import 'package:fiber_network_media/files.dart';
 import 'package:fiber_services_network_media/fiber_services_network_media.dart';
 
 final class MediaSeed {
   final DateTime now;
-  final MediaEntries _entries = MediaEntries();
-  final Directory _folder = Directory.systemTemp.createTempSync('network_media_');
-  late final Map<MediaKind, MediaFiles> _files = {
-    for (final kind in MediaKind.values) kind: MediaFiles(() async => Directory('${_folder.path}/${kind.name}')),
-  };
-  late final NetworkMediaStore store = NetworkMediaStore.of((kind) => _files[kind] ?? MediaFiles.ofKind(kind));
+  final MediaEntries _entries;
+  final Directory _folder;
+  final Map<MediaKind, MediaFiles> _files;
 
-  MediaSeed(this.now);
+  MediaSeed._({required this.now, required this._entries, required this._folder, required this._files});
 
-  Observable<bool> get isInitialized => store.isInitialized;
-
-  Future<void> initialize() async {
-    await _entries.initialize(isInMemory: true);
-    for (final kindFiles in _files.values) {
+  static Future<MediaSeed> initialize(DateTime now) async {
+    final folder = Directory.systemTemp.createTempSync('network_media_');
+    final files = {
+      for (final kind in MediaKind.values) kind: MediaFiles(() async => Directory('${folder.path}/${kind.name}')),
+    };
+    for (final kindFiles in files.values) {
       await kindFiles.prepare();
     }
-    await store.initialize(isInMemory: true);
+    await NetworkMediaStore.initializeForTest(files: (kind) => files[kind] ?? MediaFiles.ofKind(kind));
+    return MediaSeed._(now: now, entries: await MediaEntries.initialize(), folder: folder, files: files);
   }
 
   Future<Uri> keep({
@@ -86,8 +86,9 @@ final class MediaSeed {
   }
 
   Future<void> dispose() async {
-    await store.dispose();
+    await NetworkMediaStore.dispose();
     await _entries.dispose();
+    await Database.dispose();
     _folder.deleteSync(recursive: true);
   }
 }

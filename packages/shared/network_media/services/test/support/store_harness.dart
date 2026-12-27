@@ -29,6 +29,7 @@
 
 import 'dart:io';
 
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_network_media/fiber_network_media.dart';
 import 'package:fiber_network_media/files.dart';
 import 'package:fiber_services_network_media/fiber_services_network_media.dart';
@@ -37,12 +38,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// The time the media of the tests are stored at.
 final DateTime start = DateTime.utc(2026, 11, 2, 10);
 
-/// A store on a database in memory and a temporary folder per kind, with
+/// `NetworkMediaStore` set up on a database in memory and a temporary folder per kind, with
 /// the entries and the folders the test reads back.
 final class StoreHarness {
-  /// The store under test.
-  final NetworkMediaStore store;
-
   /// The entries the store reads, as the app writes them.
   final MediaEntries entries;
 
@@ -50,12 +48,12 @@ final class StoreHarness {
   final Directory folder;
   final Map<MediaKind, MediaFiles> _files;
 
-  StoreHarness._({required this.store, required this.entries, required this.folder, required this._files});
+  StoreHarness._({required this.entries, required this.folder, required this._files});
 
   /// Sets a store up, released at the end of the test.
   static Future<StoreHarness> start() async {
-    final entries = MediaEntries();
-    await entries.initialize(isInMemory: true);
+    await Database.initialize(isInMemory: true);
+    final entries = await MediaEntries.initialize();
     final folder = Directory.systemTemp.createTempSync('network_media_');
     final files = <MediaKind, MediaFiles>{
       for (final kind in MediaKind.values) kind: MediaFiles(() async => Directory('${folder.path}/${kind.name}')),
@@ -63,12 +61,12 @@ final class StoreHarness {
     for (final kindFiles in files.values) {
       await kindFiles.prepare();
     }
-    final store = NetworkMediaStore.of((kind) => files[kind]!);
-    await store.initialize(isInMemory: true);
-    final harness = StoreHarness._(store: store, entries: entries, folder: folder, files: files);
+    await NetworkMediaStore.initializeForTest(files: (kind) => files[kind]!);
+    final harness = StoreHarness._(entries: entries, folder: folder, files: files);
     addTearDown(() async {
-      await harness.store.dispose();
+      await NetworkMediaStore.dispose();
       await entries.dispose();
+      await Database.dispose();
       folder.deleteSync(recursive: true);
     });
     return harness;

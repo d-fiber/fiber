@@ -36,13 +36,12 @@
 /// decoded.
 ///
 /// ```dart
-/// final store = NetworkMediaStore();
-/// await store.initialize();
-/// for (final usage in store.usage()) {
+/// await NetworkMediaStore.initialize();
+/// for (final usage in NetworkMediaStore.usage()) {
 ///   print('${usage.kind.name}: ${usage.bytes} bytes');
 /// }
-/// await store.olderThan(age: const Duration(days: 30)).delete();
-/// await store.dispose();
+/// await NetworkMediaStore.olderThan(age: const Duration(days: 30)).delete();
+/// await NetworkMediaStore.dispose();
 /// ```
 library;
 
