@@ -38,12 +38,17 @@ void main() {
   test('dart fix names the arguments of props.value, imported directly or through an umbrella', () async {
     // Arrange
     final dart = Platform.resolvedExecutable;
-    final app = await Process.run(dart, <String>['pub', 'get'], workingDirectory: 'test_fixes/reexport_app');
+    final fixtures = await Process.run(dart, <String>['pub', 'get'], workingDirectory: '.fixtures');
+    final app = await Process.run(dart, <String>['pub', 'get'], workingDirectory: '.fixtures/reexport_app');
 
     // Act
-    final result = await Process.run(dart, <String>['fix', '--compare-to-golden', 'test_fixes']);
+    final result = await Process.run(dart, <String>['fix', '--compare-to-golden', '.'], workingDirectory: '.fixtures');
 
     // Assert
-    expect(<int>[app.exitCode, result.exitCode], <int>[0, 0], reason: '${app.stderr}${result.stdout}${result.stderr}');
+    expect(
+      <int>[fixtures.exitCode, app.exitCode, result.exitCode],
+      <int>[0, 0, 0],
+      reason: '${fixtures.stderr}${app.stderr}${result.stdout}${result.stderr}',
+    );
   }, timeout: const Timeout(Duration(minutes: 2)));
 }
