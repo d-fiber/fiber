@@ -31,7 +31,7 @@ import 'package:fiber_observable/fiber_observable.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('the error of a facade names it and says to await initialize() first', () {
+  test('the error of a class names it and says to await its static initialize first', () {
     // Arrange
     final error = NotInitializedError(name: 'Database');
 
@@ -40,8 +40,8 @@ void main() {
 
     // Assert
     expect(error.name, 'Database');
-    expect(error.remedy, 'await initialize() first');
-    expect(text, 'NotInitializedError: Database is not initialized: await initialize() first.');
+    expect(error.remedy, 'await Database.initialize() first');
+    expect(text, 'NotInitializedError: Database is not initialized: await Database.initialize() first.');
   });
 
   test('the error with a remedy of its own says that remedy', () {

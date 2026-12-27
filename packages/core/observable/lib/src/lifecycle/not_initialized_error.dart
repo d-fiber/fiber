@@ -27,39 +27,53 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// A member was called on an object whose `initialize` has not completed.
+/// A member was called on a class whose static `initialize` has not
+/// completed.
 ///
 /// It is a mistake in the code that calls the member, so it is an [Error]
-/// to fix, not an exception to catch: await `initialize()` before reading
-/// or changing the object. A test matches it with
+/// to fix, not an exception to catch: await the static `initialize` of the
+/// class before reading or changing it. A test matches it with
 /// `throwsA(isA<NotInitializedError>())`.
 ///
+/// A class that lives once per process keeps its lifecycle in statics, and
+/// throws it with its own [name] from a member called before that setup:
+///
 /// ```dart
-/// final store = PricesStore();
-/// store.prices; // throws NotInitializedError: PricesStore is not initialized: await initialize() first.
-/// await store.initialize();
-/// store.prices; // reads
+/// final class Database {
+///   static final ObservableBoolean _isInitialized = ObservableBoolean();
+///
+///   static Observable<bool> get isInitialized => _isInitialized.observable();
+///
+///   static Future<void> initialize({required String path}) async {
+///     await _connect(path);
+///     _isInitialized.set(true);
+///   }
+///
+///   static Lease lease() {
+///     if (_isInitialized.isFalse) throw NotInitializedError(name: 'Database');
+///     return _leaseNext();
+///   }
+/// }
+///
+/// Database.lease(); // throws NotInitializedError: Database is not initialized: await Database.initialize() first.
 /// ```
 ///
-/// A class that mixes in `Initializable` gets it from `checkInitialized()`.
-/// A static facade or an extension type, whose `runtimeType` does not say
-/// what it is, throws it with its own [name], and a state with another way
-/// out gives its [remedy]:
+/// A state with another way out gives its own [remedy]:
 ///
 /// ```dart
-/// throw NotInitializedError(name: 'Database'); // Database is not initialized: await initialize() first.
 /// throw NotInitializedError(name: 'JobsDao', remedy: 'lease a new one from Database.lease()');
 /// ```
 final class NotInitializedError extends Error {
-  /// The name of what is not initialized, such as a class or a facade.
+  /// The name of what is not initialized, such as a class.
   final String name;
 
-  /// What to write instead, such as `await initialize() first`.
+  /// What to write instead, `await <name>.initialize() first` unless the
+  /// error was given another one.
   final String remedy;
 
   /// The error of a member of [name] called before its setup completed,
   /// which [remedy] tells how to fix.
-  NotInitializedError({required this.name, this.remedy = 'await initialize() first'});
+  NotInitializedError({required this.name, String? remedy}) : remedy = remedy ?? 'await $name.initialize() first';
 
   /// What went wrong and what to write instead.
   String get message => '$name is not initialized: $remedy.';

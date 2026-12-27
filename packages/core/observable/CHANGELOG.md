@@ -1,3 +1,30 @@
+## 5.0.0
+
+A class no longer gets its lifecycle from a mixin of its instances. A class that lives once per process keeps `initialize`, `isInitialized` and `dispose` as statics, and a class with several instances gives a ready instance from a static `initialize`, with `dispose` and `isDisposed` on that instance.
+
+### Breaking changes
+
+| Removed or changed | Replacement |
+|---|---|
+| mixin `Initializable` | statics on the class: `static Future<void> initialize(...)`, `static Observable<bool> get isInitialized`, `static Future<void> dispose()` for a class that lives once per process; `static Future<X> initialize(...)` that returns a ready instance, with `dispose()` and `isDisposed` on it, for a class with several instances |
+| `Initializable.isInitialized` (an instance getter) | `static Observable<bool> get isInitialized`, backed by a private static `ObservableBoolean` |
+| `Initializable.initializing(setup)` | the body of the static `initialize` |
+| `Initializable.checkInitialized()` | `if (_isInitialized.isFalse) throw NotInitializedError(name: 'X');` |
+| `Initializable.disposing(teardown)` | the body of the static or instance `dispose` |
+| `NotInitializedError` default remedy `await initialize() first` | `await <name>.initialize() first`, as `Database is not initialized: await Database.initialize() first.` |
+
+* `NotInitializedError(name:, remedy:)` stays, for the statics of a class that lives once per process: `remedy` is now optional and defaults to `await <name>.initialize() first`, so the message names the static to await.
+  *Migration:* a test that matches the former text reads the new one; an error built with a `remedy` of its own is unchanged.
+
+### Development
+
+* fiber_lint 2.0.2 is the only plugin and a dev dependency, so `dart run fiber_lint:check` runs here; its naming rules are on by default.
+* The dart fix goldens move from `test_fixes/` to `.fixtures/`, a hidden sibling package with a path dependency on this one, and `test/fix_data_test.dart` runs `dart fix --compare-to-golden` there. `analysis_options.yaml` excludes nothing anymore.
+
+### Documentation
+
+* The README shows both forms, a class that lives once per process with statics and a class with several instances built by a static `initialize`; the example `Scoreboard` uses the second form.
+
 ## 4.0.1
 
 ### Fixes

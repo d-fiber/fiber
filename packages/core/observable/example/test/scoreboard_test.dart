@@ -34,28 +34,43 @@ import 'package:test/test.dart';
 Future<void> _settle() => Future<void>.delayed(Duration.zero);
 
 void main() {
-  test('a scoreboard read before initialize throws a NotInitializedError', () {
-    final scoreboard = Scoreboard();
+  test('a scoreboard starts from the scores it is initialized with', () async {
+    // Act
+    final scoreboard = await Scoreboard.initialize({'Ana': 3});
 
-    ObservableDerived<int?> act() => scoreboard.score('Ana');
-
-    expect(act, throwsA(isA<NotInitializedError>()));
-    expect(scoreboard.isInitialized.value, isFalse);
+    // Assert
+    expect(scoreboard.score('Ana').value, 3);
+    expect(scoreboard.isDisposed, isFalse);
+    await scoreboard.dispose();
   });
 
   test('the score of one player follows that player only', () async {
-    final scoreboard = Scoreboard();
-    await scoreboard.initialize({'Ana': 3});
+    // Arrange
+    final scoreboard = await Scoreboard.initialize({'Ana': 3});
     final ana = scoreboard.score('Ana');
 
+    // Act
     scoreboard
       ..add(player: 'Ana', points: 2)
       ..add(player: 'Ben', points: 1);
     await _settle();
 
+    // Assert
     expect(ana.value, 5);
     await ana.close();
     await scoreboard.dispose();
-    expect(scoreboard.isInitialized.value, isFalse);
+  });
+
+  test('a scoreboard refuses a change once disposed', () async {
+    // Arrange
+    final scoreboard = await Scoreboard.initialize({'Ana': 3});
+    await scoreboard.dispose();
+
+    // Act
+    void act() => scoreboard.add(player: 'Ana', points: 1);
+
+    // Assert
+    expect(scoreboard.isDisposed, isTrue);
+    expect(act, throwsA(isA<ObservableClosedError>()));
   });
 }

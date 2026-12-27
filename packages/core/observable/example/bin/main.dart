@@ -79,16 +79,14 @@ Future<void> main() async {
     ..writeln('tags: ${showcase.tags.value}, scores: ${showcase.scores.value}');
   await showcase.close();
 
-  final scoreboard = Scoreboard();
-  stdout.writeln('scoreboard initialized: ${scoreboard.isInitialized.value}');
-  await scoreboard.initialize({'Ana': 3});
+  final scoreboard = await Scoreboard.initialize({'Ana': 3});
   final ana = scoreboard.score('Ana');
   ana.stream.listen((score) => stdout.writeln('Ana: $score'));
   scoreboard.add(player: 'Ana', points: 2);
   await _settle();
   await ana.close();
   await scoreboard.dispose();
-  stdout.writeln('scoreboard initialized: ${scoreboard.isInitialized.value}');
+  stdout.writeln('scoreboard disposed: ${scoreboard.isDisposed}');
 }
 
 Future<void> _settle() => Future<void>.delayed(Duration.zero);

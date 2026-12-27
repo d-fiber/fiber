@@ -25,7 +25,7 @@ An observable holds a `value` and the `stream` of its changes. A screen reads th
 - **Quiet when nothing changed.** A change that leaves the value as it was reaches no listener, and a number stays between its `min` and `max`.
 - **Collections item by item.** `ObservableList`, `ObservableMap` and `ObservableSet` are unmodifiable from the outside, group several changes with `modify`, and follow a part with `where`, or one entry of a map with `key`.
 - **Derived values.** `select`, `orEmpty` and `orZero` follow a part of a value only while someone listens; `map`, `combineWith` and `Combined.of2` to `of9` build read-only values that follow their sources until closed, and `ComputedObservable` reads a value where it lives, once per burst of changes.
-- **A setup lifecycle.** A class that mixes in `Initializable` gets `isInitialized`, an `Observable<bool>`, one setup shared by concurrent `initialize` calls, a `NotInitializedError` for a member called too early, and a `dispose` after which it can be set up again.
+- **A flag for a setup.** A class that lives once per process follows its setup with a static `Observable<bool> isInitialized`, and a member called before it throws a `NotInitializedError` that says to await `<Class>.initialize()` first.
 - **Read-only by contract.** `observable()` hands out an `Observable<T>` that can be read and followed, never changed.
 
 ## Installation
@@ -57,6 +57,39 @@ Future<void> main() async {
 ```
 
 Listeners hear about a change at the next microtask, and the items of a collection must be immutable for their changes to be seen.
+
+## A class with a setup
+
+A class that lives once per process keeps its lifecycle in statics: `initialize`, `isInitialized` and `dispose` belong to the class, never to an instance built first.
+
+```dart
+final class Database {
+  static final ObservableBoolean _isInitialized = ObservableBoolean();
+
+  static Observable<bool> get isInitialized => _isInitialized.observable();
+
+  static Future<void> initialize({required String path}) async {
+    await _connect(path);
+    _isInitialized.set(true);
+  }
+
+  static Lease lease() {
+    if (_isInitialized.isFalse) throw NotInitializedError(name: 'Database');
+    return _leaseNext();
+  }
+}
+
+await Database.initialize(path: 'app.db');
+```
+
+A class with several instances has no public constructor: a static `initialize` gives an instance that is ready to use, and `dispose` ends it.
+
+```dart
+final scoreboard = await Scoreboard.initialize({'Ana': 3});
+scoreboard.add(player: 'Ana', points: 2);
+await scoreboard.dispose();
+scoreboard.isDisposed; // true
+```
 
 ## Documentation
 

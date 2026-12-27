@@ -29,20 +29,19 @@
 
 import 'package:fiber_observable/fiber_observable.dart';
 
-final class Scoreboard with Initializable {
-  final ObservableMap<String, int> _scores = ObservableMap();
+final class Scoreboard {
+  final ObservableMap<String, int> _scores;
 
-  Future<void> initialize(Map<String, int> scores) => initializing(() async => _scores.addAll(scores));
+  Scoreboard._(this._scores);
 
-  ObservableDerived<int?> score(String player) {
-    checkInitialized();
-    return _scores.key(player);
-  }
+  static Future<Scoreboard> initialize(Map<String, int> scores) async => Scoreboard._(ObservableMap(scores));
 
-  void add({required String player, required int points}) {
-    checkInitialized();
-    _scores.update(key: player, change: (score) => score + points, ifAbsent: () => points);
-  }
+  bool get isDisposed => _scores.isClosed;
 
-  Future<void> dispose() => disposing(() async => _scores.clear());
+  ObservableDerived<int?> score(String player) => _scores.key(player);
+
+  void add({required String player, required int points}) =>
+      _scores.update(key: player, change: (score) => score + points, ifAbsent: () => points);
+
+  Future<void> dispose() => _scores.close();
 }
