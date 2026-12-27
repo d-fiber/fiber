@@ -114,7 +114,7 @@ A page that sets the icon of the mobile app sends the picture, then names it in 
 
 ```dart
 final images = SettingsImages(api);
-switch (await images.send(bytes, name: 'icon.png')) {
+switch (await images.send(bytes: bytes, name: 'icon.png')) {
   case ChangeAccepted(:final answer):
     document.edit(<ForgeEdit>[settingsEdits.icon(family: DesignFamily.mobile, icon: answer.image)]);
   case ChangeRefused(:final problems):
@@ -134,12 +134,12 @@ final bytes = icon == null ? null : await images.bytesOf(icon.sha256);
 A page that lists the platforms showing another name, then gives them all the name of the settings:
 
 ```dart
-for (final notice in document.noticesOf('settings')) {
+for (final notice in document.noticesOf(settingsModule.id)) {
   if (SettingsNotice.of(notice) case final SettingsNotice differs) {
     print('${differs.platform.label} shows ${differs.current}'); // Android shows tasks
   }
 }
-await document.regenerate(families: <DesignFamily>[DesignFamily.mobile], modules: <String>['settings']);
+await document.regenerate(families: <DesignFamily>[DesignFamily.mobile], modules: <ModuleId>[settingsModule.id]);
 ```
 
 ## FAQ

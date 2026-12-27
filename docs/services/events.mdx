@@ -64,7 +64,7 @@ Only that service sends the event. The build writes `send` for its file alone, s
 
 ## Listening
 
-Any service listens to any event, once, from its `init()`. It imports the file of the event and the registry:
+Any service listens to any event, once, from its `initialize()`. It imports the file of the event and the registry:
 
 ```dart
 import 'package:fiber_services/fiber_services.dart';
@@ -79,7 +79,7 @@ final class OrderServiceImpl extends ServiceImpl implements OrderService {
   Observable<List<String>> get paidOrders => _paidOrders.observable();
 
   @override
-  void init() => listenToPaymentSucceeded();
+  Future<void> initialize() async => listenToPaymentSucceeded();
 }
 
 extension on OrderServiceImpl {
@@ -88,11 +88,11 @@ extension on OrderServiceImpl {
 }
 ```
 
-`events.payments.paymentSucceeded` is a `Stream`, so `where`, `map` and the other steps of a stream work before `listen`. The listen keeps no field. The services stop it when they stop, as between two tests. A lazy service has no `init()`, so it never listens.
+`events.payments.paymentSucceeded` is a `Stream`, so `where`, `map` and the other steps of a stream work before `listen`. The listen keeps no field. The services stop it when they stop, as between two tests. A lazy service has no `initialize()`, so it never listens.
 
 ## The start and the stop
 
-While the services start, the events are held. One sent from an `init()` reaches every service that listens from its own `init()`, whatever order the services start in. The held events are delivered in the order they were sent, once every `init()` has run. When the services stop, every listen is closed and the events not delivered yet are dropped.
+While the services start, the events are held. One sent from an `initialize()` reaches every service that listens from its own `initialize()`, whatever order the services start in. The held events are delivered in the order they were sent, once every `initialize()` has run. When the services stop, every listen is closed and the events not delivered yet are dropped.
 
 ## A listener that throws
 
@@ -138,5 +138,5 @@ An event has no `==`. A test reads its fields. The first use of `FakeEvents` in 
 [fiber_services_lints](/tooling/services-lints) checks the rest in the editor:
 
 - `event_in_service`, `event_name_format`, `event_name_matches_class`, `event_field_type` and `event_annotation` check the declaration;
-- `event_service_scope`, `typed_events_only` and `event_listen_in_init` check the use;
+- `event_service_scope`, `typed_events_only` and `event_listen_in_initialize` check the use;
 - `events_in_app` of [fiber_app_lints](/tooling/app-lints) keeps the events out of the app.

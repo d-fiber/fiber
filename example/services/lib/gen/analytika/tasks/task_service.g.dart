@@ -23,14 +23,14 @@ final class TaskAddedSent extends AnalytikaSent {
   const TaskAddedSent({required this.costMinorUnits});
 
   @override
-  void props(ParityProps props) => props..value('costMinorUnits', costMinorUnits);
+  void props(ParityProps props) => props..value(name: 'costMinorUnits', value: costMinorUnits);
 }
 
 final class TaskAddedTrack extends AnalytikaTrack<TaskAddedSent> {
   const TaskAddedTrack._() : super(const AnalytikaEventName('task_added'));
 
   void call({required int costMinorUnits}) => send(
-    TaskAddedSent(costMinorUnits: costMinorUnits),
+    sent: TaskAddedSent(costMinorUnits: costMinorUnits),
     fields: <String, Object?>{'cost_minor_units': costMinorUnits},
   );
 }
@@ -41,14 +41,14 @@ final class TaskCompletedSent extends AnalytikaSent {
   const TaskCompletedSent({required this.openForMinutes});
 
   @override
-  void props(ParityProps props) => props..value('openForMinutes', openForMinutes);
+  void props(ParityProps props) => props..value(name: 'openForMinutes', value: openForMinutes);
 }
 
 final class TaskCompletedTrack extends AnalytikaTrack<TaskCompletedSent> {
   const TaskCompletedTrack._() : super(const AnalytikaEventName('task_completed'));
 
   void call({required int openForMinutes}) => send(
-    TaskCompletedSent(openForMinutes: openForMinutes),
+    sent: TaskCompletedSent(openForMinutes: openForMinutes),
     fields: <String, Object?>{'open_for_minutes': openForMinutes},
   );
 }

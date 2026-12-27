@@ -45,6 +45,6 @@ final class Cost with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('minorUnits', minorUnits)
-    ..value('currencyCode', currencyCode);
+    ..value(name: 'minorUnits', value: minorUnits)
+    ..value(name: 'currencyCode', value: currencyCode);
 }

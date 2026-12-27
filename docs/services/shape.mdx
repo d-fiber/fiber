@@ -47,7 +47,7 @@ part '../../gen/log/cloud/sync_service.g.dart';
 const Duration _syncPeriod = Duration(hours: 6);
 
 final PreferenceBoolean _isMeteredSyncAllowed = PreferenceBoolean(key: 'metered_sync_allowed');
-final PreferenceDateTimeOrNull _lastSyncedAt = PreferenceDateTimeOrNull(key: 'last_synced_at');
+final PreferenceDateTimeOrNull _lastSyncedAt = PreferenceDateTimeOrNull('last_synced_at');
 
 @Log(tag: 'sync')
 abstract final class SyncLogs {
@@ -55,7 +55,7 @@ abstract final class SyncLogs {
   void synced({required int tasks});
 }
 
-@Job('sync_tasks')
+@Job(name: 'sync_tasks')
 final class SyncTasks extends JobTask {
   const SyncTasks();
 
@@ -118,7 +118,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   Future<void> setMeteredSyncAllowed(bool isAllowed) => saveIsMeteredSyncAllowed(isAllowed);
 
   @override
-  void init() => listenToNetwork();
+  Future<void> initialize() async => listenToNetwork();
 }
 
 extension on SyncServiceImpl {
@@ -237,8 +237,8 @@ final class Task with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('title', title)
-    ..value('updatedAt', updatedAt);
+    ..value(name: 'title', value: title)
+    ..value(name: 'updatedAt', value: updatedAt);
 }
 ```
 
@@ -262,7 +262,7 @@ import 'package:services/services.dart';
 void main() {
   test('a sync without network sends nothing', () async {
     // Arrange
-    await FiberServicesTestBed.start(initialize: FiberServices.initialize, reset: FiberServices.reset);
+    await FiberServices.startForTest();
     Services.tasks.task.add('Buy bread');
 
     // Act
@@ -274,7 +274,7 @@ void main() {
 
   test('a sync on a metered network can be allowed', () async {
     // Arrange
-    await FiberServicesTestBed.start(initialize: FiberServices.initialize, reset: FiberServices.reset);
+    await FiberServices.startForTest();
 
     // Act
     await Services.cloud.sync.setMeteredSyncAllowed(true);
@@ -310,9 +310,9 @@ The class only turns its contract into `@override` members. Its members come in 
 
 1. **The dependencies**: one private `final` field per service it needs, typed as its contract and named `_` followed by the getter of that service, so a `TaskService` is `_task`. They are sorted by the name of their type (`private_service_dependencies`, `service_dependency_name`, `service_dependency_order`).
 2. **The constructor**: none when the service needs no other service. Otherwise it takes only the dependencies, `this._x`: one is positional, `TaskServiceImpl(this._clock)`, and two or more are named and required, `SyncServiceImpl({required this._clock, required this._task})` (`service_constructor`, the builder).
-3. **The other fields**: the observables the service keeps, such as `_isSyncing`, and the `late final` values its `init()` sets (`service_mutable_state_observable`, `late_field_set_in_init`).
+3. **The other fields**: the observables the service keeps, such as `_isSyncing`, and the `late final` values its `initialize()` sets (`service_mutable_state_observable`, `late_field_set_in_initialize`).
 4. **The members of the contract**, in the order of the contract. A getter returns the read-only view of its observable or preference, `_isSyncing.observable()`, and does no work (`read_only_observable_from_service`, `service_getter_no_work`).
-5. **`init()`**, when the service has something to start: `void init() => listenToNetwork();` when nothing is awaited, `Future<void> init() => loadVersion();` for one step that is, `Future<void> init() async { ... }` for several (`service_hook_signature`, `prefer_arrow_body`, `service_no_empty_init`). There is no `dispose()`: a service lives as long as the app.
+5. **`initialize()`**, when the service has something to start: `Future<void> initialize() async => listenToNetwork();` when nothing is awaited, `Future<void> initialize() => loadVersion();` for one step that is, `Future<void> initialize() async { ... }` for several (`service_hook_signature`, `prefer_arrow_body`, `service_no_empty_initialize`). There is no `dispose()`: a service lives as long as the app.
 6. **The timers, then the subscriptions**, last: `Timer? _<what>Timer` and `StreamSubscription<T>? _<what>Sub`, private and nullable (`service_timer_field`, `service_stream_subscription_field`). A subscription has a field only when its `listenTo` can run again (see [the extension](#the-extension)).
 
 Each override only calls the methods of the extension, with its parameters, its local variables, `if`, `return`, `throw` and literals, and holds at most one guard (`service_overrides_call_extension`, `service_override_single_guard`). It then reads as the steps of the service. One call of a field, or of `log`, `analytika`, `jobs`, `events` or `daemon`, given only the parameters, is written in place, as `log.task.added()` above: a helper that would only pass them on is no step (`service_helper_inline`). A service never reads `Services`: it asks for what it needs in its constructor (`service_no_services_facade`), and it reaches the jobs through its `jobs`, never through `Jobs` (`service_no_jobs_facade`).
@@ -332,7 +332,7 @@ A helper of one statement is named after that statement, as the fixes name the h
 | `_x++`, `_x--` | `incrementX`, `decrementX` |
 | `_x += n`, `_x -= n` | `increaseX`, `decreaseX` |
 | `log.<group>.<message>(count: _x.value)`, a message given a field | `log` and the message: `logLoaded` |
-| `jobs.photos.uploadPhoto.add(UploadPhoto(id))` | `enqueue` and the job: `enqueueUploadPhoto` |
+| `jobs.photos.uploadPhoto.add(task: UploadPhoto(id))` | `enqueue` and the job: `enqueueUploadPhoto` |
 | `DateTime.now().toUtc()` | `toUtcNow` |
 | `_xTimer?.cancel()`, then `_xTimer = null` | `cancelXTimer` |
 
@@ -340,7 +340,7 @@ A helper of several statements, such as the guard `canSync()` or `sendChangedTas
 
 A helper that subscribes to a stream is named `listenTo<What>` and holds only its subscription, with the cancel of the one it replaces when it can be called again. Its handler is a function written in the `listen` when it is short, and a method `on<What>` otherwise (`service_stream_listener_name`, `service_stream_listener_alone`, `service_stream_listener_handler`). A closure never types its parameters: `(network) { ... }` (`avoid_types_on_closure_parameters`).
 
-A service is a singleton that lives as long as the app. A subscription it starts once never has to be cancelled, so it keeps no field: a `listenTo` helper called once, from `init()` or `start()` or from a helper that runs once, is an arrow that only subscribes, as `listenToNetwork` above:
+A service is a singleton that lives as long as the app. A subscription it starts once never has to be cancelled, so it keeps no field: a `listenTo` helper called once, from `initialize()` or `start()` or from a helper that runs once, is an arrow that only subscribes, as `listenToNetwork` above:
 
 ```dart
 void listenToNetwork() => daemon.network.stream.listen(onNetwork);
@@ -361,29 +361,29 @@ void listenToMessages() {
 
 ## Jobs
 
-A job lives in the file of the service whose work it does, above its contract, marked `@Job('<its name in snake_case>')` (`job_in_service_file`, `job_annotation`, `job_name_format`). The file declares its part, `part '../../gen/jobs/<feature>/<name>_service.g.dart';`. It holds values, never a service, since it may run at the next launch: its fields are `final` and of a type the build stores (`job_field_type`), and it reads the service of its file in `run`, with `context.service<SyncService>()`, never another one (`job_service_scope`). It has the same `log`, `analytika` and `daemon` as a service. Its constructor is `const`, and from two parameters on they are named (`named_parameters_from_two`).
+A job lives in the file of the service whose work it does, above its contract, marked `@Job(name: '<its name in snake_case>')` (`job_in_service_file`, `job_annotation`, `job_name_format`). The file declares its part, `part '../../gen/jobs/<feature>/<name>_service.g.dart';`. It holds values, never a service, since it may run at the next launch: its fields are `final` and of a type the build stores (`job_field_type`), and it reads the service of its file in `run`, with `context.service<SyncService>()`, never another one (`job_service_scope`). It has the same `log`, `analytika` and `daemon` as a service. Its constructor is `const`, and from two parameters on they are named (`named_parameters_from_two`).
 
-The service adds the jobs of its file through `jobs`, under the folders of the file, then the job in lowerCamelCase: `jobs.photos.uploadPhoto.add(UploadPhoto(id), after: [...], runAt: ...)` (`service_no_jobs_facade`). A periodic job overrides `every` with a constant (`job_every_constant`), takes no parameter (`periodic_job_constructor`), has no `unique` (`periodic_job_unique`), and nothing adds it: its member under `jobs` only reads it. A background job, `@Job('<name>', isBackground: true)`, reaches no service, `log`, `analytika` nor `daemon`, and returns what is worth logging (`background_job_access`).
+The service adds the jobs of its file through `jobs`, under the folders of the file, then the job in lowerCamelCase: `jobs.photos.uploadPhoto.add(task: UploadPhoto(id), after: [...], runAt: ...)` (`service_no_jobs_facade`). A periodic job overrides `every` with a constant (`job_every_constant`), takes no parameter (`periodic_job_constructor`), has no `unique` (`periodic_job_unique`), and nothing adds it: its member under `jobs` only reads it. A background job, `@Job(name: '<name>', isBackground: true)`, reaches no service, `log`, `analytika` nor `daemon`, and returns what is worth logging (`background_job_access`).
 
-A job may wait on a device through updates of the app: a parameter added once it shipped has a default value or a nullable type (`job_param_needs_default`), and a renamed job keeps its old name in `@Job('<name>', previousNames: ['<old name>'])`. See [Jobs](/services/service-core#jobs) for the options and [Changing a job](/services/service-core#changing-a-job).
+A job may wait on a device through updates of the app: a parameter added once it shipped has a default value or a nullable type (`job_param_needs_default`), and a renamed job keeps its old name in `@Job(name: '<name>', previousNames: ['<old name>'])`. See [Jobs](/services/service-core#jobs) for the options and [Changing a job](/services/service-core#changing-a-job).
 
 ## When to use what
 
 {/* agents:when:start */}
 | You need | Write | Not |
 | --- | --- | --- |
-| Work done once at start that belongs to no service, such as the default locale or starting the analytics | an `@Initialize()` function of `lib/init.dart` | a service with an empty contract that only runs `init()` (`service_init_only`) |
-| Work that belongs to one service and that the others wait for, such as loading the language | the `init()` of that service, with `order: -1` | an `@Initialize()` function that reads the preferences of a service |
-| A service only a few screens read, with nothing to start | `@Service(isLazy: true)`, created at its first read; it cannot override `init()` | `isLazy` on a service with an `init()` |
+| Work done once at start that belongs to no service, such as the default locale or starting the analytics | an `@Initialize()` function of `lib/init.dart` | a service with an empty contract that only runs `initialize()` (`service_initialize_only`) |
+| Work that belongs to one service and that the others wait for, such as loading the language | the `initialize()` of that service, with `order: -1` | an `@Initialize()` function that reads the preferences of a service |
+| A service only a few screens read, with nothing to start | `@Service(isLazy: true)`, created at its first read; it cannot override `initialize()` | `isLazy` on a service with an `initialize()` |
 | A service no screen reads, such as a clock or a client | `@Service(isInternal: true)`: created, given to the services that ask for it, absent from `Services` | a contract with members the app must not call |
 | A state the app shows and follows | an `Observable<T>` getter in the contract, backed by a private observable or preference | a plain `T get`, or a `Stream<T>` next to a value |
 | A value the app reads once, computed now | a method that returns it, such as `List<Task> changedSince(DateTime? since)` | a getter that computes |
 | A change the app asks for | a method, `void add(String title)`, or `Future<void> setX(bool isX)` when it awaits | a public observable or preference |
 | A value kept between launches | a private preference at the top of the file | a field, a table for one value, a public preference |
-| Work that must survive a restart, or wait for the network | a `@Job` in the file of the service, added with `jobs.<folders>.<job>.add(...)` | a `Timer`, a retry loop, or `Jobs.enqueue` |
+| Work that must survive a restart, or wait for the network | a `@Job` in the file of the service, added with `jobs.<folders>.<job>.add(task: ...)` | a `Timer`, a retry loop, or `Jobs.enqueue` |
 | Work every few hours, after a restart too | a periodic job, a `@Job` whose class overrides `every` | a `Timer.periodic` |
-| Work that keeps the processor busy, such as hashing a file | `@Job('name', isBackground: true)`, which runs in a worker | a job next to the screens |
-| Telling the other services that something happened | an `@Event` in the file of the service, sent with `events.<folders>.<event>.send(...)` and listened to from the `init()` of the others ([Events](/services/events)) | a call back into the service that asked, or a `StreamController` |
+| Work that keeps the processor busy, such as hashing a file | `@Job(name: 'name', isBackground: true)`, which runs in a worker | a job next to the screens |
+| Telling the other services that something happened | an `@Event` in the file of the service, sent with `events.<folders>.<event>.send(...)` and listened to from the `initialize()` of the others ([Events](/services/events)) | a call back into the service that asked, or a `StreamController` |
 | Work every few seconds while the app runs | a `Timer? _<what>Timer` started by a helper | a job |
 | The time now | the `now()` of the `ClockService` (`time_from_clock_service`) | `DateTime.now()` |
 | The device: network, battery, storage... | `daemon`, in the service | a plugin in the app |

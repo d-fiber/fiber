@@ -47,7 +47,7 @@ At the top, always visible:
 - the status: "Connected", "Connected (provider not answering)" when the app does not answer the requests of provider, or "No app connected", which disables the controls;
 - **Tracking**: `ProviderDebug.enable()` and `disable()`;
 - **Rebuild overlay**: `ProviderDebug.isRebuildOverlayShown`, badges painted on the device over each builder, with its number of builds;
-- **explainRebuilds**: `ProviderDebug.isExplainingRebuilds`, a `debugPrint` line in the console of the app for each rebuild;
+- **explainRebuilds**: `ProviderDebug.isExplainingRebuilds`, a line in the logs of the app, tagged `provider` and printed in a debug build, for each rebuild;
 - **Auto-refresh**, a refresh button and **Reset stats**, which clears every counter so you can measure a single interaction;
 - a summary of the stats.
 
@@ -154,7 +154,7 @@ Give them a `debugLabel`. It is the name shown in every panel:
 ProviderBuilder<CartViewModel>(
   debugLabel: 'cart badge',
   select: (cart) => cart.state.itemCount,
-  builder: (cart) => Text.body1('${cart.state.itemCount}'),
+  builder: (cart) => Text.body1(data: '${cart.state.itemCount}'),
 ),
 ```
 

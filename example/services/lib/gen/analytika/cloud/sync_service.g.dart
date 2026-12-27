@@ -23,14 +23,16 @@ final class SyncSkippedSent extends AnalytikaSent {
   const SyncSkippedSent({required this.reason});
 
   @override
-  void props(ParityProps props) => props..value('reason', reason);
+  void props(ParityProps props) => props..value(name: 'reason', value: reason);
 }
 
 final class SyncSkippedTrack extends AnalytikaTrack<SyncSkippedSent> {
   const SyncSkippedTrack._() : super(const AnalytikaEventName('sync_skipped'));
 
-  void call({required SyncSkipReason reason}) =>
-      send(SyncSkippedSent(reason: reason), fields: <String, Object?>{'reason': reason.name});
+  void call({required SyncSkipReason reason}) => send(
+    sent: SyncSkippedSent(reason: reason),
+    fields: <String, Object?>{'reason': reason.name},
+  );
 }
 
 final class SyncDoneSent extends AnalytikaSent {
@@ -39,12 +41,14 @@ final class SyncDoneSent extends AnalytikaSent {
   const SyncDoneSent({required this.sentTasks});
 
   @override
-  void props(ParityProps props) => props..value('sentTasks', sentTasks);
+  void props(ParityProps props) => props..value(name: 'sentTasks', value: sentTasks);
 }
 
 final class SyncDoneTrack extends AnalytikaTrack<SyncDoneSent> {
   const SyncDoneTrack._() : super(const AnalytikaEventName('sync_done'));
 
-  void call({required int sentTasks}) =>
-      send(SyncDoneSent(sentTasks: sentTasks), fields: <String, Object?>{'sent_tasks': sentTasks});
+  void call({required int sentTasks}) => send(
+    sent: SyncDoneSent(sentTasks: sentTasks),
+    fields: <String, Object?>{'sent_tasks': sentTasks},
+  );
 }

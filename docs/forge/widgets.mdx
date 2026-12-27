@@ -33,8 +33,8 @@ app/lib/gen/
 Each file holds the widget, with a constructor per variant, and its look in a private class of its own file, which reads every value through `Theme`. A screen builds the variant by name, and may lay a facet of its own over it:
 
 ```dart
-Button.primary(S.cart.pay, onTap: provider.pay);
-Button.secondary(S.cart.later, onTap: provider.later, spacing: SpacingFacet(gap: Theme.spacing.tiny));
+Button.primary(label: S.cart.pay, onTap: provider.pay);
+Button.secondary(label: S.cart.later, onTap: provider.later, spacing: SpacingFacet(gap: Theme.spacing.tiny));
 ```
 
 A widget whose constructors are tokens of the theme, such as `Text` with one per text style or `Gap` with one per space, follows the theme: add a space in the theme, and `Gap` gets its constructor at the next write. [widgets](/app/widgets#facets) tells how a screen uses them.
@@ -73,7 +73,7 @@ A change shows at once, is checked, then written into the design and into `lib/g
 
 ### Variants
 
-The `+` of Variants adds a variant: type its name, in lower camel case, such as `danger`, checked as you type it. It starts from the variant selected, with no value of its own, so it looks the same until you change it, and the widget gets its constructor, such as `Button.danger(...)`. The pencil renames a variant, with the constructor of the widget, and the variants that start from it follow the new name. The eye hides a variant: the design keeps it with its values, and the widget has no constructor for it until you show it again. A widget keeps at least one variant shown.
+The `+` of Variants adds a variant: type its name, in lower camel case, such as `danger`, checked as you type it. It starts from the variant selected, with no value of its own, so it looks the same until you change it, and the widget gets its constructor, such as `Button.danger(label: ...)`. The pencil renames a variant, with the constructor of the widget, and the variants that start from it follow the new name. The eye hides a variant: the design keeps it with its values, and the widget has no constructor for it until you show it again. A widget keeps at least one variant shown.
 
 A screen that calls a constructor you renamed or hid no longer compiles: the compiler points at each call, as it does for a value of the theme renamed.
 
@@ -95,7 +95,7 @@ A newer release of `fiber` may ship a newer catalogue. `fiber build` brings it i
 
 The section Proposals of the tab Widgets lists them, the theme first, under `Of the theme`, then widget by widget, each with its place, such as `primary · ios · spacing`, its value now and the value proposed, such as `spacing.medium → spacing.large`. `Accept` writes the value proposed, `Refuse` keeps yours, and `Accept all` accepts every proposal of a widget, or of the theme, as one change. A refused value is not proposed again, until a later catalogue changes it again. With nothing to answer, the section says the design follows the catalogue it was last brought to.
 
-The header of each file of `lib/gen/theme/` and `lib/gen/widgets/` names the version of the catalogue the design follows, such as `widget catalogue 2026.12.1`.
+The header of each file of `lib/gen/theme/` and `lib/gen/widgets/` names the version of the catalogue the design follows, such as `widget catalogue 2026.12.3`.
 
 ### The theme and the widgets together
 
@@ -111,7 +111,7 @@ The widgets read the theme by name, so the two stay in step:
 A mobile app wants a red button for the actions that delete. In the tab Widgets, select `Button.primary`, press the `+` of Variants and type `danger`. The new variant starts from `primary`. With iOS picked, open `Fill`, and set the color of the `normal` state of `background` to `colors.feedback.error`; pick Android and set the same. fiber forge writes `lib/gen/widgets/button/button.g.dart` again, and a screen reads it:
 
 ```dart
-Button.danger(S.account.delete, onTap: provider.delete);
+Button.danger(label: S.account.delete, onTap: provider.delete);
 ```
 
 ## FAQ

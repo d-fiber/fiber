@@ -66,7 +66,7 @@ The [fiber](/tooling/cli) command writes all of this for you with `fiber create 
      sdk: ">=3.13.0 <4.0.0"
 
    dependencies:
-     fiber_app: ^10.0.0
+     fiber_app: ^11.0.2
      flutter:
        sdk: flutter
      services:
@@ -162,7 +162,7 @@ final class CounterView extends StatelessWidget {
           body: ProviderBuilder<CounterProvider>(
             select: (provider) => provider.state.value,
             builder: (provider) {
-              return Text.body1(Format.number.integer(provider.state.value));
+              return Text.body1(data: Format.number.integer(provider.state.value));
             },
           ),
           floatingActionButton: IconButton.filled(
@@ -194,7 +194,7 @@ context.navigator.shop.product(id: const ProductId('42'), tab: 2);
 You write the texts in a CSV file, one column per language, and `dart run fiber_app:strings lib/src/common/strings/strings.csv` turns it into typed getters:
 
 ```dart
-Text.body1(S.common.next); // Next, or Suivant on a phone in French
+Text.body1(data: S.common.next); // Next, or Suivant on a phone in French
 ```
 
 Give `S.delegate` to the `strings` of the root, as in [Usage](#usage): the app shows the language of the device among those of the CSV file, follows it when it changes, and `Format` and `Currency.current` follow the language the app shows. The [strings guide](/app/strings) covers the CSV file, how the user picks a language, and the commands that find unused and repeated texts. [example/strings](https://github.com/d-fiber/fiber_app/blob/main/example/strings/lib/main.dart) has no platform folders: run `flutter create --empty .` there before `flutter run`.
@@ -287,7 +287,7 @@ NetworkImageView(url: Uri.parse('https://example.com/cover.jpg'), height: 200);
 The `theme` of the root holds the colors in the light and the dark mode, the fonts, the interaction, the spaces, the radii, the durations and the springs of the app, for its family of devices. It is generated: the design of the project, `<name>.forge`, holds every value, and [fiber forge](/forge/forge-command) writes them into `lib/gen/theme/` of each app, then the widgets of the app into `lib/gen/widgets/`, such as `Text.title1`, `Gap.medium()`, `Button.primary` and `Switch.standard` (see [widgets](/app/widgets)). `fiber create` seeds the design with a complete theme and every widget of the family, so a new app has them all; you change them in fiber forge, never by hand. The app follows the light or dark setting of the system by itself, and plays the change as the theme says, a circle that grows from the last touch by default, and any code reads the values of the current system and mode through the static constants of `Theme`, with no `BuildContext`:
 
 ```dart
-Text.title1(S.home.title, color: Theme.colors.action.primary);
+Text.title1(data: S.home.title, color: Theme.colors.action.primary);
 ```
 
 `Theme` is the class of the app, in `lib/gen/theme/theme.g.dart`, so it gives the classes of the app and the values it adds. When the mode changes, the root builds every widget again, each keeping its state, so that each reads the new values. See the [theme guide](/app/theme) for the names, the families and the values of each part, and the [widgets guide](/app/widgets) for the raw widgets of `fiber_app` and the widgets fiber forge writes on them.
@@ -349,7 +349,7 @@ include: package:fiber_app/lints.yaml
 
 plugins:
   fiber_app_lints:
-    version: ^5.2.1
+    version: ^6.0.2
     diagnostics:
       unguarded_notify: true
       unremoved_listener: true

@@ -204,24 +204,27 @@ final class FlagsModule extends FamilyModule<FlagsSet, AppFlags> {
   FlagsSet setOf(List<AppFlags> apps) => FlagsSet(apps);
 
   @override
-  AppFlags standardOf(DesignFamily family, {required String project}) =>
+  AppFlags standardOf({required DesignFamily family, required String project}) =>
       AppFlags(family: family, names: const <String>[]);
 
   @override
   AppFlags readApp(DesignJson json) => AppFlags.read(json);
 
   @override
-  List<ModuleProblem> validateApp(AppFlags app, {required DesignContext project}) => <ModuleProblem>[
+  List<ModuleProblem> validateApp({required AppFlags app, required DesignContext project}) => <ModuleProblem>[
     for (final name in app.names)
-      if (!isFlagName(name)) FlagsProblem(code: FlagsProblemCode.invalidName, family: app.family, location: name),
+      if (!isFlagName(name)) FlagsProblem(FlagsProblemCode.invalidName, family: app.family, location: name),
   ];
 
   @override
   ModuleProblem familyProblemOf(FamilyIssue issue) => FlagsProblem.ofFamily(issue);
 
   @override
-  Map<String, String> filesOf(FlagsSet content, {required DesignFamily family, required DesignContext project}) =>
-      <String, String>{'lib/src/common/flags.dart': flagsSource(content.of(family))};
+  Map<String, String> filesOf({
+    required FlagsSet content,
+    required DesignFamily family,
+    required DesignContext project,
+  }) => <String, String>{'lib/src/common/flags.dart': flagsSource(content.of(family))};
 }
 
 const FlagsModule flagsModule = FlagsModule();
@@ -250,7 +253,7 @@ and one export of `src/model/modules/flags/flags.dart` in `model.dart`.
 
 ### 2. The store
 
-The section of the module in the design file is a tree of opaldb in `tree/`, with its records in `records/` and the mapping between the records and the content in `mapping/`. A `TreeShape` tells the shared code how to open the tree, so the store opens, creates, migrates, flushes and closes every section the same way. A content with one value per family extends `FamilyFolder`, which reads and writes one app at a time and removes the apps of the families the project no longer makes:
+The section of the module in the design file is a tree of opaldb in `tree/`, with its records in `records/` and the mapping between the records and the content in `mapping/`. A `TreeShape` tells the shared code how to load the tree, so the store loads, creates, migrates, flushes and disposes every section the same way. A content with one value per family extends `FamilyFolder`, which reads and writes one app at a time and removes the apps of the families the project no longer makes:
 
 ```dart
 final class FlagsStore extends ModuleStore<FlagsSet, FlagsTree> {
@@ -293,7 +296,7 @@ with `FlagsServerModule()` added to `serverModules` in `sdk/server/lib/src/serve
 
 ### 4. The services
 
-The site reaches a module through a service of `services`, which follows its content, its problems and its notices from the design as observables, says at which value of the JSON each problem is, and builds the edits of its values. The mixin `DesignModuleAccess` gives everything but `pathOf`, and `watch` follows any part of the design the module adds, such as the flags of one family:
+The site reaches a module through a service of `services`, which follows its content, its problems and its notices from the design as observables, says at which value of the JSON each problem is, and builds the edits of its values. The mixin `DesignModuleAccess` gives everything but `pathOf`, and `select` follows any part of the design the module adds, such as the flags of one family:
 
 ```dart
 abstract interface class FlagsService implements ModuleAccess<FlagsSet> {
@@ -307,7 +310,7 @@ final class FlagsServiceImpl extends ServiceImpl with DesignModuleAccess<FlagsSe
   FlagsServiceImpl(this._design);
 
   @override
-  Observable<AppFlags?> flagsOf(DesignFamily family) => watch((snapshot) => contentIn(snapshot)?.of(family));
+  Observable<AppFlags?> flagsOf(DesignFamily family) => select((snapshot) => contentIn(snapshot)?.of(family));
 
   @override
   DesignService get design => _design;
@@ -370,9 +373,9 @@ A screen of forms with no canvas, such as the settings, is a `SitePage` instead,
 The menus, the tools and the panels change from one scene to another, so the shell hosts their slots and asks the view of the section open what to put in them:
 
 - `toolsOf(state)`: the `ViewTool`s the view adds to the toolbar of the canvas, each a `CanvasToolbarItem` of the kit and what a click does. The shell adds only the tools every canvas has: move and comment before, zoom to fit after. Every part of the theme inherits the light and the dark preview and `Tidy up` from `ThemeSection`; a view of another module shows its own tools and not those.
-- `inspector(context, state: state)`: the content of the right panel, built from the parts of the kit (`InspectorHeader`, `InspectorSection`, `PropertyRow`…), beside the tab Comments every view shares.
-- `panel(context, state: state)` on the module: the content of the left panel under the apps, such as the groups of the strings with their search, in place of the list of the sections.
-- `menuOf(context, state: state, item: item)`: the lines of the menu of each item the view draws, in the panels, on the canvas or in the inspector, as `ContextMenuEntry`s of the kit (`ContextMenuItem`, `ContextMenuSubmenu`, `ContextMenuDivider`). An item is a `ViewItem`: it only says what it is, and the view open says what its menu holds, so the same item opens another menu in another scene. The shell puts the menu of the view open above everything it draws, with `ViewMenu`, and opens it on a right-click.
+- `inspector(context: context, state: state)`: the content of the right panel, built from the parts of the kit (`InspectorHeader`, `InspectorSection`, `PropertyRow`…), beside the tab Comments every view shares.
+- `panel(context: context, state: state)` on the module: the content of the left panel under the apps, such as the groups of the strings with their search, in place of the list of the sections.
+- `menuOf(context: context, state: state, item: item)`: the lines of the menu of each item the view draws, in the panels, on the canvas or in the inspector, as `ContextMenuEntry`s of the kit (`ContextMenuItem`, `ContextMenuSubmenu`, `ContextMenuDivider`). An item is a `ViewItem`: it only says what it is, and the view open says what its menu holds, so the same item opens another menu in another scene. The shell puts the menu of the view open above everything it draws, with `ViewMenu`, and opens it on a right-click.
 
 #### The boards of a view move
 
@@ -395,14 +398,14 @@ final class FlagItem extends FlagsItem {
 
 // In the view of the flags, a SiteSection<FlagsState>:
 @override
-List<ContextMenuEntry> menuOf(BuildContext context, {required FlagsState state, required ViewItem item}) =>
+List<ContextMenuEntry> menuOf({required BuildContext context, required FlagsState state, required ViewItem item}) =>
     switch (item) {
       FlagItem(:final name) => <ContextMenuEntry>[
         ContextMenuItem(text: S.common.rename, icon: LucideIcons.pencil, onTap: () => state.startRenaming(name)),
         const ContextMenuDivider(),
         ContextMenuItem(text: S.common.delete, icon: LucideIcons.trash, isDestructive: true, onTap: () => state.remove(name)),
       ],
-      _ => super.menuOf(context, state: state, item: item),
+      _ => super.menuOf(context: context, state: state, item: item),
     };
 
 // Where the view draws a flag:
@@ -451,15 +454,18 @@ A platform the app has no folder of is skipped. A file or a key that is missing 
 
 ```dart
 @override
-List<NativeChange> nativeChangesOf(FlagsSet content, {required DesignFamily family, required DesignContext project}) =>
-    <NativeChange>[
-      NativeTextEdit(
-        path: 'web/index.html',
-        keys: <NativeKey>[
-          PatternKey(name: 'flags', before: r'<meta\s+name="flags"\s+content="', value: flagsMeta(content.of(family))),
-        ],
-      ),
-    ];
+List<NativeChange> nativeChangesOf({
+  required FlagsSet content,
+  required DesignFamily family,
+  required DesignContext project,
+}) => <NativeChange>[
+  NativeTextEdit(
+    'web/index.html',
+    keys: <NativeKey>[
+      PatternKey(name: 'flags', before: r'<meta\s+name="flags"\s+content="', value: flagsMeta(content.of(family))),
+    ],
+  ),
+];
 ```
 
 ### How does a module say what the files of an app hold?
@@ -485,11 +491,11 @@ final class FlagsImporter extends FamilyImporter<FlagsSet, AppFlags> {
   String get source => 'lib/src/common/flags.dart';
 
   @override
-  ModuleImport<AppFlags> importApp(AppSources apps, {required DesignFamily family, required String project}) {
-    final code = apps.fileOf(family, path: source);
+  ModuleImport<AppFlags> importApp({required AppSources apps, required DesignFamily family, required String project}) {
+    final code = apps.fileOf(family: family, path: source);
     if (code == null) {
       return ModuleImport<AppFlags>(
-        content: module.standardOf(family, project: project),
+        content: module.standardOf(family: family, project: project),
         skipped: <SkippedValue>[
           SkippedValue(family: family, file: source, name: '', reason: SkipReason.missingFile, isStandardKept: true),
         ],
@@ -512,7 +518,7 @@ No: a module is content written into the apps, and a comment never writes one. T
 
 ### How does fiber forge move to a newer opaldb?
 
-`sdk/server/pubspec.yaml` takes opaldb from the package `fiber_opaldb` at one version tag, such as `fiber_opaldb-v1.0.0`, never by a branch: fiber_cli resolves the server without a committed lock, so a branch would let a change of opaldb break `fiber forge` on the next `dart pub get`, with nothing changed in this repository. To move to a newer opaldb:
+`sdk/server/pubspec.yaml` takes opaldb from the package `fiber_opaldb` at one version tag, such as `fiber_opaldb-v2.1.0`, never by a branch: fiber_cli resolves the server without a committed lock, so a branch would let a change of opaldb break `fiber forge` on the next `dart pub get`, with nothing changed in this repository. To move to a newer opaldb:
 
 1. Put the tag of the new version of `fiber_opaldb` in the `ref` of `fiber_opaldb` in `sdk/server/pubspec.yaml`.
 2. Run `flutter pub get` at the root of fiber_forge, then `dart run build_runner build` in `sdk/server` to write the trees `*_tree.g.dart` again with the generator of that version, and `dart format lib/src/store` to lay them at 120 columns.

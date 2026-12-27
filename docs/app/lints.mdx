@@ -24,7 +24,7 @@ Two rules about provider, `unguarded_notify` and `unremoved_listener`, are opt-i
 ```yaml
 plugins:
   fiber_app_lints:
-    version: ^5.2.1
+    version: ^6.0.2
     diagnostics:
       unguarded_notify: true
       unremoved_listener: true
@@ -136,11 +136,11 @@ A text shown to the user comes from `lib/src/common/strings/strings.csv`, throug
 
 ```dart
 // Reported
-Text.body1('Tasks')
+Text.body1(data: 'Tasks')
 InputDecoration(hintText: 'Search')
 
 // Expected
-Text.body1(S.tasks.title)
+Text.body1(data: S.tasks.title)
 InputDecoration(hintText: S.tasks.search)
 ```
 
@@ -220,7 +220,7 @@ await Services.photos.photo.upload(photo.id);
 await Services.photos.photo.cancelUpload(id);
 ```
 
-`Jobs.byId`, `Jobs.pending` and the other reads are left alone: a screen follows the progress of a job there. From fiber_app_lints 2.6.0.
+`Jobs.key`, `Jobs.pending` and the other reads are left alone: a screen follows the progress of a job there. From fiber_app_lints 2.6.0.
 
 ### events_in_app
 
@@ -240,14 +240,14 @@ A price, a date, a duration or a decimal number is written with `Format`, which 
 
 ```dart
 // Reported
-Text.body1('${price.amount} €')
-Text.body1('${date.day}/${date.month}')
-Text.body1(ratio.toStringAsFixed(2))
+Text.body1(data: '${price.amount} €')
+Text.body1(data: '${date.day}/${date.month}')
+Text.body1(data: ratio.toStringAsFixed(2))
 
 // Expected
-Text.body1(Format.currency.format(money: price))
-Text.body1(Format.date.dayMonth(date))
-Text.body1(Format.number.decimal(value: ratio, digits: 2))
+Text.body1(data: Format.currency.format(money: price))
+Text.body1(data: Format.date.dayMonth(date))
+Text.body1(data: Format.number.decimal(value: ratio, digits: 2))
 ```
 
 A `toString()` or a `toStringAsPrecision` of such a value is reported as well, such as `date.toString()` or `'${date.day.toString().padLeft(2, '0')}'`.
@@ -277,7 +277,7 @@ String get title => (task?.title).orEmpty;
 bool get isNoteMissing => note.isNullOrBlank;
 ```
 
-The opposites are reported as well: `text != null && text.isNotEmpty` becomes `text.isNotNullOrEmpty`, and `text.trim().isNotEmpty` becomes `text.isNotBlank`.
+The opposites are reported as well: `text != null && text.isNotEmpty` becomes `!text.isNullOrEmpty`, and `text.trim().isNotEmpty` becomes `!text.isBlank`.
 
 `?.` skips the rest of the chain when its receiver is `null`, so `task?.title.orEmpty` gives `null`, not `''`. `null_aware_helper_chain` reports it, and after `?.` the fixes of `use_or_empty` and `use_or_zero` write the parentheses.
 
@@ -344,7 +344,7 @@ A color, a font or a space the app needs is added to the theme in fiber forge, w
 
 ### Theme rules
 
-The theme of an app is a list of values, read the same way in every app: `Theme.colors.feedback.error`, `Theme.spacing.medium`, `Text.title1(...)`. fiber forge writes every file of `lib/gen/theme/` from the design, so what a theme file holds is checked by fiber forge, as you edit it; the rules below keep the screens reading it. The tests and the generated files are never read, and a new project and the [example app](https://github.com/d-fiber/fiber/tree/main/example/app) report nothing.
+The theme of an app is a list of values, read the same way in every app: `Theme.colors.feedback.error`, `Theme.spacing.medium`, `Text.title1(data: ...)`. fiber forge writes every file of `lib/gen/theme/` from the design, so what a theme file holds is checked by fiber forge, as you edit it; the rules below keep the screens reading it. The tests and the generated files are never read, and a new project and the [example app](https://github.com/d-fiber/fiber/tree/main/example/app) report nothing.
 
 | Rule | Severity | Quick fix |
 | --- | --- | --- |
@@ -373,13 +373,13 @@ A view or a widget reads its look from the theme, so a change of the design is o
 
 ```dart
 Color(0xFFE34F45)                                // Theme.colors.feedback.error
-TextStyle(fontSize: 13)                          // Text.caption1(...), or Theme.fonts.caption1
-Font(size: 13, ...)                              // Text.caption1(...), or Theme.fonts.caption1
+TextStyle(fontSize: 13)                          // Text.caption1(data: ...), or Theme.fonts.caption1
+Font(size: 13, ...)                              // Text.caption1(data: ...), or Theme.fonts.caption1
 AnimatedOpacity(duration: Duration(milliseconds: 300), ...) // duration: Theme.durations.normal
 BorderRadius.circular(8)                         // BorderRadius.circular(Theme.radii.medium)
 EdgeInsets.all(16)                               // Theme.layout.page
 EdgeInsets.symmetric(horizontal: 12)             // EdgeInsets.symmetric(horizontal: Theme.spacing.small)
-ThemeChangeAnimation.fade(duration: ...)         // Theme.transitions.themeChange
+ThemeChangeAnimation.fade(...)                   // Theme.transitions.themeChange
 SizedBox(height: 16)                             // Gap.medium()
 SizedBox(width: 16)                              // Gap.medium(axis: Axis.horizontal)
 BoxShadow(color: ..., blurRadius: 8)             // Theme.shadows.raised
@@ -398,8 +398,8 @@ A padding is first compared whole with the paddings of `Layout`, whatever its co
 `fiber_app` gives [raw widgets](/app/widgets#raw-widgets), such as `RawButton` or `RawText`, which take every look as a parameter. fiber forge builds the widgets of the app on them in `lib/gen/widgets/`, with the looks of the design: `Button` is `RawButton` with the variants of the project. A screen that builds `RawButton` by hand gets none of them, and keeps its own look when the design changes, so it is reported as a warning when `lib/gen/widgets/` declares the widget of the same name without `Raw`:
 
 ```dart
-RawButton(S.tasks.save, style: style, onTap: save)  // reported
-Button.primary(S.tasks.save, onTap: save)            // expected
+RawButton(label: S.tasks.save, style: style, onTap: save)  // reported
+Button.primary(label: S.tasks.save, onTap: save)            // expected
 ```
 
 ```text
@@ -419,7 +419,7 @@ fiber theme unused --fail
 #   Theme.colors.feedback
 ```
 
-A value is read when the code reaches its getter, as the analyzer resolves it: through `Theme`, a variable, or another value of the theme, such as `primary.withValues(alpha: Theme.opacities.highlight)`. A name that only looks alike, such as the `spacing.huge` of another class, is not a read, and neither is a comment or a string. A part or a group read whole, as in `final spacing = Theme.spacing;`, reads all its values. A space is also read by its generated `Gap.huge()` or `Separator.huge()`, and a style by its `Text.title1(...)`, `RichText.title1(...)` or `LinkText.title1(...)`. The generated widgets read every space and every style to build these constructors, so those reads do not count; their other reads do, such as the `Theme.colors.action.link` of `LinkText`, the `Theme.colors.outline.separator` and the first width of the borders of `Separator`, or the group of icon sizes of `Icon`, since the widgets would break without them. A group of colors or of sizes none of whose values is read is listed once. A value that overrides one of Fiber is always read, by Fiber itself: one it requires, written with `@override`, or one it gives a default for, such as `interaction.pressed`, written without. `--include-test` counts the reads of the tests too.
+A value is read when the code reaches its getter, as the analyzer resolves it: through `Theme`, a variable, or another value of the theme, such as `primary.withValues(alpha: Theme.opacities.highlight)`. A name that only looks alike, such as the `spacing.huge` of another class, is not a read, and neither is a comment or a string. A part or a group read whole, as in `final spacing = Theme.spacing;`, reads all its values. A space is also read by its generated `Gap.huge()` or `Separator.huge()`, and a style by its `Text.title1(data: ...)`, `RichText.title1(...)` or `LinkText.title1(data: ...)`. The generated widgets read every space and every style to build these constructors, so those reads do not count; their other reads do, such as the `Theme.colors.action.link` of `LinkText`, the `Theme.colors.outline.separator` and the first width of the borders of `Separator`, or the group of icon sizes of `Icon`, since the widgets would break without them. A group of colors or of sizes none of whose values is read is listed once. A value that overrides one of Fiber is always read, by Fiber itself: one it requires, written with `@override`, or one it gives a default for, such as `interaction.pressed`, written without. `--include-test` counts the reads of the tests too.
 
 It is a command and not a lint rule: a rule runs again only on the file that changed, so a value read for the first time in a screen would stay reported on its theme file in the editor.
 
@@ -691,7 +691,7 @@ final class CounterView extends StatelessWidget {
           body: ProviderBuilder<CounterProvider>(
             select: (counter) => counter.state.count,
             builder: (counter) {
-              return Text.body1('${counter.state.count}');
+              return Text.body1(data: '${counter.state.count}');
             },
           ),
           floatingActionButton: IncrementButton(onPressed: provider.increment),
@@ -776,7 +776,7 @@ Two widgets of the `widgets/` folders of two features are compared:
 - **the same**: their code is the same once the names they declare (the class, its fields, its parameters, its variables) and the private names are set aside, and their `build` calls two constructors at least;
 - **nearly the same**: their `build` calls six constructors at least, and 80 % of the chains of constructors and named arguments, such as `DecoratedBox/child:Padding/child:Row`, are common. Two banners that differ by a color, an icon or a closing button are nearly the same.
 
-Two widgets of one feature, a view, and the widgets of `lib/src/common/widgets/` are not compared. A small part written inline in several views, such as `Center(child: Text.body2(S.chat.empty))`, is not a widget of `widgets/` and is not read. The files are read again only when one of them changes.
+Two widgets of one feature, a view, and the widgets of `lib/src/common/widgets/` are not compared. A small part written inline in several views, such as `Center(child: Text.body2(data: S.chat.empty))`, is not a widget of `widgets/` and is not read. The files are read again only when one of them changes.
 
 #### displayed_enum_literal
 
@@ -862,7 +862,7 @@ ProviderMulti2(
   builder: (context, provider1, provider2) =>
       Column(
         children: [
-          Text.body1('Restarts: ${provider1.state.restarts}'), // never updates
+          Text.body1(data: 'Restarts: ${provider1.state.restarts}'), // never updates
         ],
       ),
 );
@@ -873,7 +873,7 @@ Good: read it inside a `ProviderBuilder`, which follows the notifier.
 ```dart
 ProviderBuilder<ProviderServer>(
   select: (p) => p.state.restarts,
-  builder: (p) => Text.body1('Restarts: ${p.state.restarts}'),
+  builder: (p) => Text.body1(data: 'Restarts: ${p.state.restarts}'),
 ),
 ```
 
@@ -898,7 +898,7 @@ ProviderBuilder<ChatViewModel>(
   select: (p) => p.state.isSending,
   builder: (p) => ElevatedButton(
     onPressed: p.state.isSending ? null : p.send,
-    child: Text.body1('Send to ${p.filter}'), // p.filter is not selected
+    child: Text.body1(data: 'Send to ${p.filter}'), // p.filter is not selected
   ),
 ),
 ```
@@ -910,7 +910,7 @@ ProviderBuilder<ChatViewModel>(
   select: (p) => [p.state.isSending, p.filter],
   builder: (p) => ElevatedButton(
     onPressed: p.state.isSending ? null : p.send,
-    child: Text.body1('Send to ${p.filter}'),
+    child: Text.body1(data: 'Send to ${p.filter}'),
   ),
 ),
 ```
@@ -933,7 +933,7 @@ Bad:
 ```dart
 ProviderBuilder<ProviderServer>(
   select: (p) => p.state.owner, // the same Owner instance after rename()
-  builder: (p) => Text.body1(p.state.owner.name),
+  builder: (p) => Text.body1(data: p.state.owner.name),
 ),
 ```
 
@@ -947,7 +947,7 @@ sets and maps are copied and compared by content.
 ```dart
 ProviderBuilder<ProviderServer>(
   select: (p) => p.state.owner.name,
-  builder: (p) => Text.body1(p.state.owner.name),
+  builder: (p) => Text.body1(data: p.state.owner.name),
 ),
 ```
 
@@ -969,7 +969,7 @@ is an info, a suggestion rather than a bug.
 Bad:
 
 ```dart
-ProviderBuilder<ChatViewModel>(builder: (p) => Text.body1(p.error ?? '')),
+ProviderBuilder<ChatViewModel>(builder: (p) => Text.body1(data: p.error ?? '')),
 ```
 
 Good:
@@ -977,7 +977,7 @@ Good:
 ```dart
 ProviderBuilder<ChatViewModel>(
   select: (p) => p.error,
-  builder: (p) => Text.body1(p.error ?? ''),
+  builder: (p) => Text.body1(data: p.error ?? ''),
 ),
 ```
 
@@ -996,13 +996,13 @@ Provider\<ChangeNotifier> found".
 Bad:
 
 ```dart
-ProviderBuilder(builder: (p) => Text.body1('$p')),
+ProviderBuilder(builder: (p) => Text.body1(data: '$p')),
 ```
 
 Good:
 
 ```dart
-ProviderBuilder<ProviderCounter>(builder: (p) => Text.body1('${p.count}')),
+ProviderBuilder<ProviderCounter>(builder: (p) => Text.body1(data: '${p.count}')),
 ```
 
 `context.read()` without a type argument is reported too: it looks for a `Provider<ChangeNotifier>` and fails the same way.

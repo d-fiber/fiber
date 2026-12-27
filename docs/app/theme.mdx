@@ -8,7 +8,7 @@ The theme of a Fiber app gathers its look in one class: its colors in the light 
 ```dart
 App(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
 
-Text.title1(S.home.title);
+Text.title1(data: S.home.title);
 Padding(padding: Theme.layout.page, child: content);
 ```
 
@@ -112,9 +112,9 @@ So every value of an app sits in the design, in plain sight, and the generated f
 - **adds** a value of its own, read like the others, such as an `accent` in the colors or a `card` in the spacing;
 - **renames** or **removes** a value Fiber does not ask for, such as `caption2` or `massive`. A widget of the design that reads it is moved to the new name with it, and the compiler points at every screen that still reads the old one.
 
-A style of the fonts and a space of the spacing are more than a value: the widgets the design writes have one constructor of `Text` for each style and one of `Gap` and of `Separator` for each space, so a `price` style added to the fonts gives `Text.price(...)` (see [widgets](/app/widgets)).
+A style of the fonts and a space of the spacing are more than a value: the widgets the design writes have one constructor of `Text` for each style and one of `Gap` and of `Separator` for each space, so a `price` style added to the fonts gives `Text.price(data: ...)` (see [widgets](/app/widgets)).
 
-`theme.g.dart` declares `Theme`, which holds each part as a static constant, and gives all fourteen of them to `super`, the same way, so that the theme the root holds is the whole theme of the app, with no part left aside. It holds nothing else: every value belongs to a part, the change of mode included:
+`theme.g.dart` declares `Theme`, which holds each part as a static constant, and gives `super` the five parts the root draws with: `colors`, `fonts`, `interaction`, `transitions` and `springs`. The other parts are only read by the screens and the widgets, through their constants. It holds nothing else: every value belongs to a part, the change of mode included:
 
 ```dart
 // lib/gen/theme/theme.g.dart
@@ -145,39 +145,23 @@ final class Theme extends BaseTheme {
         colors: colors,
         fonts: fonts,
         interaction: interaction,
-        spacing: spacing,
-        radii: radii,
-        borders: borders,
-        shadows: shadows,
-        opacities: opacities,
-        sizes: sizes,
-        durations: durations,
-        easings: easings,
-        layout: layout,
         transitions: transitions,
         springs: springs,
       );
 }
 ```
 
-The constants are typed with the classes of the app, so the values it adds read as typed as the others: `Theme.colors.accent`, `Theme.durations.pulse`. A screen always reads a part through these statics, `Theme.spacing.medium`, and never builds one, such as `const Spacing().medium`: the lint `theme_static_access` reports it, and its quick fix writes `Theme.spacing` (see [lints](/app/lints#theme-rules)). The screens read the constants; the root reads what `super` was given, and draws with some of it:
+The constants are typed with the classes of the app, so the values it adds read as typed as the others: `Theme.colors.accent`, `Theme.durations.pulse`. A screen always reads a part through these statics, `Theme.spacing.medium`, and never builds one, such as `const Spacing().medium`: the lint `theme_static_access` reports it, and its quick fix writes `Theme.spacing` (see [lints](/app/lints#theme-rules)). The screens read the constants; the root reads what `super` was given, and draws with it:
 
 | Part | What the root does with it |
 | --- | --- |
 | `colors` | Paints `background.primary` behind every page, writes the texts in `text.primary`, and seeds the Material theme with `action.primary`. |
 | `fonts` | Writes every text that gives no style in `family`, at the body size of the system (see [the text with no style](#the-text-with-no-style)). |
 | `interaction` | Draws the scrollbars of a computer at `scrollbarThickness`, and gives the Material widgets `pressed`, `hovered` and `focused` (see [Material widgets](#material-widgets)), the defaults of Fiber unless the app has its own. |
-| `spacing` | Nothing: the screens and the widgets read it. |
-| `radii` | Nothing: the screens and the widgets read it. |
-| `borders` | Nothing: the screens read it, and the generated `Separator` draws its line in its first width. |
-| `shadows` | Nothing: the screens and the widgets read it. |
-| `opacities` | Nothing: the screens and the widgets read it. |
-| `sizes` | Nothing: the screens read it, and the generated `Icon` draws at the `standard` size of its icons. |
-| `durations` | Nothing: the screens and the widgets read it. |
-| `easings` | Nothing: the screens and the widgets read it. |
 | `springs` | Gives the widgets the springs a `MotionSpec.themed` names (see [springs](#springs)). |
-| `layout` | Nothing: only the screens read it. |
 | `transitions` | Plays the change of mode as `themeChange` says, in its duration. |
+
+The other parts reach no root: the screens and the widgets read them, the generated `Separator` draws its line in the first width of `borders`, and the generated `Icon` draws at the `standard` size of `sizes`.
 
 ### Colors
 
@@ -372,7 +356,7 @@ A text that names no style, such as a `Text` with no style, the text of a field 
 | Linux | 11 points (14.67), the line height of the font | the interface font of GNOME and Ubuntu, the `bodyMedium` of Yaru |
 | A browser | 16/24 | the `medium` size of every browser, with the line spacing of one and a half of WCAG 1.4.8 |
 
-A screen that wants its own style gives it, such as `Text.body1(...)`.
+A screen that wants its own style gives it, such as `Text.body1(data: ...)`.
 
 ### Interaction
 
@@ -629,7 +613,7 @@ When a newer `fiber` ships newer standard values, `fiber build` adds what is new
 Container(
   padding: Theme.layout.page,
   color: Theme.colors.background.secondary,
-  child: Text.largeTitle(S.home.title),
+  child: Text.largeTitle(data: S.home.title),
 );
 ```
 
@@ -651,14 +635,14 @@ final class Transitions extends BaseTransitions {
   const Transitions();
 
   @override
-  ThemeChangeAnimation get themeChange => const ThemeChangeAnimation.circle(duration: Duration(milliseconds: 300));
+  ThemeChangeAnimation get themeChange => const ThemeChangeAnimation.circle(Duration(milliseconds: 300));
 }
 ```
 
 fiber forge gives the change one of two kinds, and its duration:
 
-- `ThemeChangeAnimation.circle(duration: ...)` grows a circle of the new mode from the last place the user touched, or from the middle of the screen.
-- `ThemeChangeAnimation.fade(duration: ...)` fades the old mode out.
+- `ThemeChangeAnimation.circle(duration)` grows a circle of the new mode from the last place the user touched, or from the middle of the screen.
+- `ThemeChangeAnimation.fade(duration)` fades the old mode out.
 
 `Transitions` is the place of the moves of the app from one look to another: the change of mode is the one Fiber plays itself. A screen never writes a `ThemeChangeAnimation` itself: it reads `Theme.transitions`.
 

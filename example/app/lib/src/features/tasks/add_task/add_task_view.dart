@@ -44,7 +44,7 @@ final class AddTaskView extends StatelessWidget {
       create: (_) => AddTaskProvider(),
       builder: (context, provider, _) {
         return Scaffold(
-          appBar: AppBar(title: Text.title3(S.add.title)),
+          appBar: AppBar(title: Text.title3(data: S.add.title)),
           body: ListView(
             padding: EdgeInsets.all(Theme.spacing.medium),
             children: [
@@ -78,7 +78,7 @@ final class AddTaskView extends StatelessWidget {
               const Gap.large(),
               Tracked(
                 id: const AnalytikaId('save_task'),
-                child: Button.primary(S.add.save, onTap: () => provider.save(context)),
+                child: Button.primary(label: S.add.save, onTap: () => provider.save(context)),
               ),
             ],
           ),

@@ -46,14 +46,14 @@ final class SettingsView extends StatelessWidget {
       create: (_) => SettingsProvider(),
       builder: (_, _, _) {
         return Scaffold(
-          appBar: AppBar(title: Text.title3(S.common.settings)),
+          appBar: AppBar(title: Text.title3(data: S.common.settings)),
           body: PageBody(
             child: ListView(
               children: [
                 ProviderBuilder<SettingsProvider>(
                   select: (provider) => provider.state.lastSyncedText,
                   builder: (provider) {
-                    return ListTile(title: Text.body1(provider.state.lastSyncedText));
+                    return ListTile(title: Text.body1(data: provider.state.lastSyncedText));
                   },
                 ),
                 ProviderBuilder<SettingsProvider>(
@@ -69,7 +69,7 @@ final class SettingsView extends StatelessWidget {
                       padding: EdgeInsets.symmetric(horizontal: Theme.spacing.medium),
                       child: Tracked(
                         id: const AnalytikaId('sync_now'),
-                        child: Button.primary(S.settings.syncNow, onTap: provider.onSyncNow),
+                        child: Button.primary(label: S.settings.syncNow, onTap: provider.onSyncNow),
                       ),
                     );
                   },
@@ -81,7 +81,7 @@ final class SettingsView extends StatelessWidget {
                       padding: EdgeInsets.symmetric(horizontal: Theme.spacing.medium),
                       child: Row(
                         children: [
-                          Expanded(child: Text.body1(S.settings.syncOnMetered)),
+                          Expanded(child: Text.body1(data: S.settings.syncOnMetered)),
                           Switch.standard(
                             isOn: provider.state.isMeteredSyncAllowed,
                             onChanged: provider.setMeteredSyncAllowed,

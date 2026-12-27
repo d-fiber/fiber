@@ -47,7 +47,7 @@ pub.dev:
 
 ```yaml
 dependencies:
-  fiber_app: ^10.0.0
+  fiber_app: ^11.0.2
 ```
 
 Then import it:
@@ -140,11 +140,11 @@ final class CounterView extends StatelessWidget {
       create: (_) => CounterProvider(),
       // Built once: notifyListeners() never rebuilds the Scaffold.
       builder: (context, provider, child) => Scaffold(
-        appBar: AppBar(title: const Text.body1('Counter')),
+        appBar: AppBar(title: const Text.body1(data: 'Counter')),
         body: Center(
           child: ProviderBuilder<CounterProvider>(
             select: (p) => p.state.value,
-            builder: (p) => Text.body1('${p.state.value}'),
+            builder: (p) => Text.body1(data: '${p.state.value}'),
           ),
         ),
         floatingActionButton: IconButton.filled(
@@ -179,13 +179,13 @@ rebuilds its `builder` when that view model notifies:
 ```dart
 // Rebuilds on every notifyListeners():
 ProviderBuilder<CounterProvider>(
-  builder: (p) => Text.body1(p.state.title),
+  builder: (p) => Text.body1(data: p.state.title),
 )
 
 // Rebuilds only when the title changes:
 ProviderBuilder<CounterProvider>(
   select: (p) => p.state.title,
-  builder: (p) => Text.body1(p.state.title),
+  builder: (p) => Text.body1(data: p.state.title),
 )
 ```
 
@@ -258,7 +258,7 @@ ProviderBuilder<ProviderTodo>(
             onChanged: (_) => p.toggle(i),
             semanticLabel: p.state.todos[i].title,
           ),
-          Text.body1(p.state.todos[i].title),
+          Text.body1(data: p.state.todos[i].title),
         ],
       ),
     ),
@@ -327,12 +327,12 @@ ProviderMulti2(
     appBar: AppBar(
       title: ProviderBuilder<ProviderUser>(
         select: (p) => p.state.name,
-        builder: (p) => Text.body1('Hello ${p.state.name}'),
+        builder: (p) => Text.body1(data: 'Hello ${p.state.name}'),
       ),
     ),
     body: ProviderBuilder<ProviderServer>(
       select: (p) => p.state.status,
-      builder: (p) => Text.body1('Server: ${p.state.status.name}'),
+      builder: (p) => Text.body1(data: 'Server: ${p.state.status.name}'),
     ),
   ),
 )
@@ -545,7 +545,7 @@ Give a builder a `debugLabel` to see a readable name in the reports:
 ProviderBuilder<CartViewModel>(
   debugLabel: 'total',
   select: (provider) => provider.state.total,
-  builder: (provider) => Text.body1('${provider.state.total}'),
+  builder: (provider) => Text.body1(data: '${provider.state.total}'),
 )
 ```
 
@@ -929,7 +929,7 @@ Steer it with:
 - `exclude` and `only`: finders for the targets to avoid or to stick to,
   for example `exclude: [find.byKey(const Key('clear'))]`.
 - `texts`: the texts typed in fields.
-- `isLogPrinted: true` to see the actions of a passing run.
+- `isLogWritten: true` to write the actions of a passing run in the logs, tagged `monkey`.
 
 The returned `MonkeyReport` holds the seed and the log.
 

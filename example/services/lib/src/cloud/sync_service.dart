@@ -39,7 +39,7 @@ part '../../gen/analytika/cloud/sync_service.g.dart';
 part '../../gen/log/cloud/sync_service.g.dart';
 
 final PreferenceBoolean _isMeteredSyncAllowed = PreferenceBoolean(key: 'sync_on_metered_network');
-final PreferenceDateTimeOrNull _lastSyncedAt = PreferenceDateTimeOrNull(key: 'last_synced_at');
+final PreferenceDateTimeOrNull _lastSyncedAt = PreferenceDateTimeOrNull('last_synced_at');
 
 @Log(tag: 'sync')
 abstract final class SyncLogs {
@@ -120,7 +120,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   Future<void> setMeteredSyncAllowed(bool isAllowed) => saveIsMeteredSyncAllowed(isAllowed);
 
   @override
-  void init() => listenToTaskChanged();
+  Future<void> initialize() async => listenToTaskChanged();
 }
 
 extension on SyncServiceImpl {

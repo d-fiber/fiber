@@ -48,7 +48,7 @@ builds a formatter itself.
 
 ```yaml
 dependencies:
-  fiber_app: ^10.0.0
+  fiber_app: ^11.0.2
 ```
 
 ```dart
@@ -94,7 +94,7 @@ comes from, once in `main`. With fiber_app, do it after `runApp`, which first
 points `Format` to the language of the device:
 
 ```dart
-Format.set(() => settings.language);
+Format.language = () => settings.language;
 Format.date.long(order.date); // vendredi 27 novembre 2026
 ```
 

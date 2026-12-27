@@ -12,13 +12,15 @@ For the people who change fiber_cli: how the commands run, where each part lives
 | Command | Runs |
 | --- | --- |
 | `fiber build` | `dart run fiber_services:build` in `services/`, then `dart run fiber_app:build` in each app |
-| `fiber watch` | `fiber_services:watch` and `fiber_app:watch` of each app side by side, and one `ResourceWatcher` per app on its CSV file and `assets/` |
+| `fiber watch` | `fiber_services:watch` and `fiber_app:watch` of each app side by side, and one `ResourceFollower` per app on its CSV file and `assets/`, run by `ContinuousBuildCommand` |
 | `fiber fix` | `fiber_services:fix` and `fiber_app:fix` |
 | `fiber strings` | `fiber_app:strings`, `strings_unused`, `strings_clean`, `strings_common` |
 | `fiber assets` | `fiber_app:assets`, `assets_unused`, `assets_clean` |
 | `fiber test` | `dart analyze --fatal-infos` in each package |
 
 This keeps the generated files those of the Fiber version the project pins: a project on a commit of `fiber_app` generates the files of that commit, even with a newer `fiber` installed. A delegated command that fails makes `fiber` exit with its code, through `ToolExit`.
+
+`fiber watch` keeps its name, as the commands `fiber_app:watch` and `fiber_services:watch` do, while the types behind it take the words of the naming guide: `ContinuousBuildCommand`, `ResourceFollower` and `DirectoryChanges`.
 
 `fiber feature` and `fiber create` write files themselves, then run the same executables to write the strings, the assets and the routes.
 
@@ -32,29 +34,34 @@ A project holds one app per `ProjectFamily`, in `app/`, `desktop/` or `web/`. `F
 bin/fiber.dart              the entry point: runner.run with the local environment
 lib/runner.dart             runs a command and turns ToolExit, UsageException and ProcessException into exit codes
 lib/src/tool/
-  runner/                   FiberCommandRunner, FiberCommand, DelegatingCommand, CommandEnvironment
+  runner/                   FiberCommandRunner, CommandEnvironment and DirectoryChanges, and in commands/
+                            FiberCommand and DelegatingCommand, with their arguments/ and traits/
   commands/                 fiber_commands.dart lists them, one folder per command, its subcommands beside it
-    app/                    the commands that work on the apps only: assets, strings, theme, feature
-    common/                 the commands of the apps and the services, and those of fiber itself:
-                            create, build, watch, test, fix, doctor, upgrade, version
-    common/doctor/checks/   one DoctorCheck per concern, in app/, services/ or common/ by what it reads
+    app/                    the commands of the apps only: assets, code, feature, strings, theme
+    project/creation/       create and migrate
+    project/generation/     build, build_loop/ (ContinuousBuildCommand, fiber watch), forge, widgets
+    project/quality/        check, doctor, fix, test; doctor/checks/ holds one DoctorCheck per concern,
+                            in app/, services/ or common/ by what it reads
+    services/               service
+    self/                   upgrade, version
   self/                     the version of fiber, its installation, the release tags, the update notice
-  base/                     errors and exit codes, logging, processes, terminal
+  base/                     faults and exit codes, the host, logging, processes, terminal and its menu
 lib/src/project/
-  layout/                   FiberProject, ProjectPackage, ProjectApp, FiberPackage, the list of the packages inside Fiber
-  manifest/                 reading a pubspec and the source of a dependency
-  template/                 what fiber create writes, files/ holding the content
-  generated/                the generated files and their sources, for fiber doctor
-  feature/                  what fiber feature writes and removes
-  delegation/               FiberExecutable, the executables of the project
-  watch/                    ResourceWatcher and ResourceKind
+  layout/                   FiberProject, ProjectFamily, ProjectApp and the other packages, reading a pubspec
+  fiber/                    FiberPackage, FiberExecutable, the executables of the project, fiberInnerPackages
+  scaffolds/                what fiber create (template/), fiber feature, fiber service and AGENTS.md write
+  design/                   the widget catalogues fiber ships and the design of fiber forge
+  migrate/                  what fiber migrate changes: the apps, the analytics, the names, the pubspecs
+  sources/                  the Fiber header, the generated files and their sources, for fiber doctor
+  follow/                   ResourceFollower and ResourceKind, behind fiber watch
+lib/src/native/             what the services ask of the native files of each app: background jobs, permissions
 ```
 
 ## The template and its goldens
 
 `ProjectTemplate` gathers `RootFiles`, `ServicesFiles` and one `AppFiles` per family of `ProjectOptions.families`, each in the folder of its family and named `app`, `desktop_app` or `web_app`. The hand-written Dart files start with `withHeader`, the Fiber copyright header; the YAML and JSON files hold no comment. `AppFiles.obsoleteFlutterFiles` lists what `flutter create` writes that the template removes: the counter test and the `README.md` of the app.
 
-Each text file of the template has a golden under `test/goldens/create/<families>/`, at the same path with `.golden` added, for each family alone, `mobile`, `desktop` and `web`, and for all three in one project, `mobile_desktop_web`. `test/src/project/template/project_template_test.dart` compares them, and fails on a golden without a template file. After a change of the template, write them again and read the diff:
+Each text file of the template has a golden under `test/goldens/create/<families>/`, at the same path with `.golden` added, for each family alone, `mobile`, `desktop` and `web`, and for all three in one project, `mobile_desktop_web`. `test/src/project/scaffolds/template/project_template_test.dart` compares them, and fails on a golden without a template file. After a change of the template, write them again and read the diff:
 
 ```sh
 UPDATE_GOLDENS=1 dart test test/src/project/template/project_template_test.dart
@@ -62,13 +69,13 @@ UPDATE_GOLDENS=1 dart test test/src/project/template/project_template_test.dart
 
 ## The checks of fiber doctor
 
-`DoctorCommand` runs `ToolsCheck` everywhere, then, inside a project, `LayoutCheck`, `InnerPackagesCheck`, `AppDependenciesCheck`, `FiberRefCheck`, `HooksCheck`, `FamilyCheck`, `StringsCheck`, `ThemeCheck`, `GeneratedFilesCheck` and `TableHistoryCheck`, in that order. Each returns one `CheckResult` per line: `Passed`, `Warned` or `Failed`. Only `Failed` changes the exit code.
+`DoctorCommand` runs `ToolsCheck` everywhere, then, inside a project, `LayoutCheck`, `InnerPackagesCheck`, `AppDependenciesCheck`, `FiberRefCheck`, `HooksCheck`, `FamilyCheck`, `StringsCheck`, `ThemeCheck`, `WidgetsCheck`, `NativePermissionsCheck`, `GeneratedFilesCheck`, `TableHistoryCheck` and `ServiceTestsCheck`, in that order. Each returns one `CheckResult` per line: `Passed`, `Warned` or `Failed`. Only `Failed` changes the exit code.
 
 Each check of an app runs once per app, its lines labelled with the folder of the app. `ThemeCheck` reads the names of the theme files from `ProjectApp.themeFiles`, and the lint rule `theme_files_in_common_theme` holds its own copy; a test of the template checks that `fiber create` writes exactly those files.
 
 A pubspec that does not read is reported once, by `LayoutCheck`; the other checks skip it. A package reported by `InnerPackagesCheck` or `LayoutCheck` is not reported again by `AppDependenciesCheck`.
 
-`fiberInnerPackages`, in `lib/src/project/layout/fiber_inner_packages.dart`, must list every package `fiber_app` and `fiber_services` are made of, all published on pub.dev. The lint rule `import_through_umbrella` of fiber_lint holds its own copy. `dart run tool/ci/bin/check_inner_packages.dart`, from the repository root, fails when the list of the CLI differs from the list of `InnerPackagesCheck`.
+`fiberInnerPackages`, in `lib/src/project/fiber/fiber_inner_packages.dart`, must list every package `fiber_app` and `fiber_services` are made of, all published on pub.dev. The lint rule `import_through_umbrella` of fiber_lint holds its own copy. `dart run tool/ci/bin/check_inner_packages.dart`, from the repository root, fails when the list of the CLI differs from the list of `InnerPackagesCheck`.
 
 ## Running and testing
 
@@ -89,7 +96,7 @@ dart run tool/deliver.dart
 dart run tool/deliver.dart --targets windows-x64
 ```
 
-It runs on the commit of the release tag, with a clean tree, and checks that `releasesRepository` in `lib/src/tool/self/distribution.dart` is the `--repository` it publishes to, since the executables upgrade from it. `--dry-run` turns those checks into warnings, builds and packs into `build/deliver/`, reads the release of the tag, and prints the `gh` commands instead of running them.
+It runs on the commit of the release tag, with a clean tree, and checks that `releasesRepository` in `lib/src/tool/self/version/distribution.dart` is the `--repository` it publishes to, since the executables upgrade from it. `--dry-run` turns those checks into warnings, builds and packs into `build/deliver/`, reads the release of the tag, and prints the `gh` commands instead of running them.
 
 Dart builds the Linux targets from any machine, and macOS and Windows only on their own system and processor. From a Mac with Apple silicon, it builds `macos-arm64`, `linux-x64` and `linux-arm64`; it names the other ones with the machine that builds them. Run it there with `--targets` to add their archives to the same release, the manifest merged: `windows-x64` on Windows x64, and `macos-x64` on an Intel Mac, or on Apple silicon with Rosetta 2 and the macOS x64 Dart SDK given to `--dart`. `--allow-partial` publishes the archives built so far.
 

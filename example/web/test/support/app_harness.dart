@@ -63,5 +63,4 @@ Future<void> addTaskThroughForm({required WidgetTester tester, required String t
 
 const DeviceNetwork offline = DeviceNetwork(kind: NetworkKind.wifi, isOnline: false, isMetered: false);
 
-List<AnalytikaInteraction> currentInteractions() =>
-    Analytika.interactions.ofSession(Analytika.sessions.currentId!).value;
+List<AnalytikaInteraction> currentInteractions() => Analytika.interactions.session(Analytika.sessions.currentId!).value;

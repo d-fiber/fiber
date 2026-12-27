@@ -48,19 +48,19 @@ Some requests take options, written as constants so that the build reads them:
 
 ```dart
 permissions.location.request(precision: .approximate);
-permissions.location.request(isAlways: true);
-permissions.calendar.request(isWriteOnly: true);
-permissions.notifications.request(isProvisional: true);
+permissions.location.request(use: .always);
+permissions.calendar.request(access: .writeOnly);
+permissions.notifications.request(access: .provisional);
 permissions.bluetooth.request(uses: const [BluetoothUse.advertise]);
 ```
 
 `photos` can be `PermissionStatus.limited`: `permissions.photos.selectMore()` shows the picker of the system so that the user adds photos.
 
-Never ask from `init()`: the dialog would show as the app starts. The screen calls the method of the service when the user reaches the feature, and shows the reason first when `isRationaleNeeded` is true.
+Never ask from `initialize()`: the dialog would show as the app starts. The screen calls the method of the service when the user reaches the feature, and shows the reason first when `isRationaleNeeded` is true.
 
 ## What the build writes
 
-`dart run fiber_services:build` writes `lib/gen/permissions.json`: each permission the services use, where, and what the native files need. The build stops when `permissions` is kept in a variable or an option of `request` is not a constant, since it could not know what to write. `FiberServices.initialize` reads the status of each of these permissions before the first `init()`.
+`dart run fiber_services:build` writes `lib/gen/permissions.json`: each permission the services use, where, and what the native files need. The build stops when `permissions` is kept in a variable or an option of `request` is not a constant, since it could not know what to write. `FiberServices.initialize` reads the status of each of these permissions before the first `initialize()`.
 
 `fiber build` (fiber_cli 8.1.0 or later) reads `services/lib/gen/permissions.json` and writes, in each app:
 
@@ -93,4 +93,4 @@ Setting `status` acts as a change in the settings; `isSetUp: false` makes the ne
 
 On iOS and macOS, `fiber_services` links none of the frameworks that need a usage key: it loads each one when a permission of it is first read, so an app that does not use the camera carries no reference to it. On Android, the background location is asked after the location while in use, as Android asks. On the web, the camera, the microphone, the location and the notifications go through the Permissions API of the browser. On Windows and Linux, a desktop app asks nothing, and every supported permission is granted.
 
-The lints of [services_lints](/tooling/services-lints) report `Permissions.instance` in a services package (`service_no_permissions_facade`), which the build does not see, and a request from `init()` (`permission_request_in_init`).
+The lints of [services_lints](/tooling/services-lints) report `Permissions.instance` in a services package (`service_no_permissions_facade`), which the build does not see, and a request from `initialize()` (`permission_request_in_initialize`).
