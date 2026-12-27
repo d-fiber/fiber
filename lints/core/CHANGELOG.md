@@ -1,3 +1,8 @@
+## 2.0.1
+
+* `check` and `fix` make sure the analyzer plugins run before they trust an analysis. The analyzer builds one package for all the plugins of a context root, so two plugins built on versions of fiber_lint that do not agree, as fiber_lint `^2.0.0` next to a plugin that still depends on `^1.6.4`, leave that package unresolved: no plugin runs, `dart analyze` says nothing, and a package with findings looked clean. For each package whose analysis options turn on a plugin, itself or through an `include:`, an analysis server is now given a file that breaks a rule, held in its memory only, and the plugins must report it within two minutes. When they do not, or the server says a plugin failed, `check` and `fix` stop with the exit code 2 and the message "The analyzer plugins did not start in <package> (context root <package>): their fiber_lint constraints disagree?", followed by the reason the analyzer gave. Nothing is written to the package, so an interrupted check leaves nothing behind. From Dart 3.15 the analyzer only runs the plugins the user trusts: when it did not trust them, the message says so and points to `dart analyze --trust-plugins`, which the check never runs on its own.
+* The README and the plugin say to list one plugin only, and why: listing fiber_lint next to a plugin that registers `commonLints` does not report each rule twice, as they said, but stops every plugin when their versions of fiber_lint disagree.
+
 ## 2.0.0
 
 ### Breaking changes

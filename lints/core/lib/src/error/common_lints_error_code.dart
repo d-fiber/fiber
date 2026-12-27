@@ -60,4 +60,9 @@ enum CommonLintsErrorCode {
 
   /// `dart fix` could not add or remove the `const` keywords of the package.
   dartFixFailed,
+
+  /// The analyzer plugins of a package did not run, as when two plugins
+  /// depend on two majors of fiber_lint: the analysis would hold none of
+  /// their diagnostics.
+  pluginsNotStarted,
 }

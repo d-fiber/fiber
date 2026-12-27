@@ -86,7 +86,7 @@ A finding is an error, a warning or a diagnostic of a rule of the plugin. The di
 | --- | --- |
 | 0 | No finding. |
 | 1 | Findings, printed. |
-| 2 | The check could not run to the end: a target missing or out of the package, `dart analyze` failing, or no two of its runs agreeing. |
+| 2 | The check could not run to the end: a target missing or out of the package, `dart analyze` failing, no two of its runs agreeing, or the analyzer plugins not starting. |
 
 The fix command exits with the same codes.
 
@@ -130,7 +130,7 @@ final class ExamplePlugin extends Plugin {
 }
 ```
 
-Turn on either this plugin or a plugin that registers `commonLints`, never both: each common rule would be reported twice.
+List one plugin only: this one, or a plugin that registers `commonLints`, as `fiber_app_lints`. The analyzer builds one package for all the plugins of a context root; when two plugins depend on versions of fiber_lint that do not agree, as `^2.0.0` and `^1.6.4`, that package does not resolve, no plugin runs at all, and `dart analyze` says nothing about it. `check` and `fix` catch it: they exit with 2 and say the plugins did not start. From Dart 3.15 the analyzer also skips the plugins you have not trusted; trust them once with `dart analyze --trust-plugins <package>`.
 
 ## Documentation
 

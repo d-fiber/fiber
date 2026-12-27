@@ -43,6 +43,7 @@ import 'package:fiber_lint/src/fixer/finding.dart';
 import 'package:fiber_lint/src/fixer/fix_report.dart';
 import 'package:fiber_lint/src/fixer/package_fix.dart';
 import 'package:fiber_lint/src/fixer/package_targets.dart';
+import 'package:fiber_lint/src/fixer/plugin_probe.dart';
 import 'package:fiber_lint/src/fixer/reported_diagnostic.dart';
 import 'package:fiber_lint/src/lint.dart';
 import 'package:path/path.dart' as p;
@@ -105,6 +106,8 @@ final class LintFixer {
 
   PackageTargets get _targets => PackageTargets(directory);
 
+  List<String> get _codes => <String>[for (final lint in _lints) lint.rule.name];
+
   /// Fixes the files and folders of [targets], relative to [directory], or
   /// the whole package when [targets] is empty.
   ///
@@ -121,6 +124,7 @@ final class LintFixer {
     var targeted = <ReportedDiagnostic>[];
     for (var pass = 0; pass <= maxPasses; pass++) {
       final diagnostics = await AnalysisRun(directory).diagnostics();
+      if (pass == 0) await PluginProbe.probeAll(root: directory, codes: _codes);
       _checkNoNewErrors(diagnostics);
       targeted = <ReportedDiagnostic>[
         for (final diagnostic in diagnostics)

@@ -44,7 +44,8 @@ const int findingsExitCode = 1;
 
 /// The exit code of the check and the fix when they could not run to the
 /// end: a target missing or out of the package, `dart analyze` failing or
-/// never giving the same diagnostics twice, a pass of the fix undone.
+/// never giving the same diagnostics twice, the analyzer plugins not
+/// starting, a pass of the fix undone.
 const int failureExitCode = 2;
 
 /// Runs the check command of a plugin in the current package, changing
@@ -130,4 +131,4 @@ holds, as its example/.
   --format=json     Print the findings as one JSON object.
 
 Exit code: 0 when there is no finding, 1 when there are findings, 2 when the
-check could not run to the end.''';
+check could not run to the end, as when the analyzer plugins did not start.''';

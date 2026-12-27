@@ -32,6 +32,7 @@ import 'dart:io';
 import 'package:fiber_lint/src/fixer/analysis_run.dart';
 import 'package:fiber_lint/src/fixer/finding.dart';
 import 'package:fiber_lint/src/fixer/package_targets.dart';
+import 'package:fiber_lint/src/fixer/plugin_probe.dart';
 import 'package:fiber_lint/src/fixer/reported_diagnostic.dart';
 import 'package:fiber_lint/src/lint.dart';
 
@@ -68,11 +69,13 @@ final class LintChecker {
   /// by file, line and column.
   ///
   /// Throws a `CommonLintsException` when a target does not exist or is
-  /// out of the package, when `dart analyze` fails, or when no two of its
-  /// runs in a row agree.
+  /// out of the package, when `dart analyze` fails, when no two of its
+  /// runs in a row agree, or when the analyzer plugins of a package do not
+  /// run (see `PluginProbe`).
   Future<List<Finding>> check([List<String> targets = const <String>[]]) async {
     final roots = PackageTargets(directory).resolve(targets);
     final diagnostics = await AnalysisRun(directory).diagnostics();
+    await PluginProbe.probeAll(root: directory, codes: <String>[for (final lint in lints) lint.rule.name]);
     return Finding.among(
       diagnostics: <ReportedDiagnostic>[
         for (final diagnostic in diagnostics)

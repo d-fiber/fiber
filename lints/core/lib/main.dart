@@ -37,8 +37,10 @@
 /// ```
 ///
 /// The plugin registers `commonLints` alone. A plugin that registers them
-/// next to its own rules replaces it: turning both on reports each common
-/// rule twice.
+/// next to its own rules replaces it: list one of them only. The analyzer
+/// builds one package for all the plugins of a context root, so two plugins
+/// built on versions of fiber_lint that do not agree leave that package
+/// unresolved, and then no plugin runs, without a message.
 library;
 
 import 'package:analysis_server_plugin/plugin.dart';
