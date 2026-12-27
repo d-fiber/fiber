@@ -236,7 +236,9 @@ extension type const Database._(Object _) {
   /// ```
   static Future<void> dispose() async {
     final initializing = _initializing;
-    if (initializing != null) {
+    // A setup that completed is not awaited again: its future may belong to
+    // the fake-async zone of a widget test, which no longer runs in tear-down.
+    if (initializing != null && _connection == null) {
       try {
         await initializing;
       } on Object {

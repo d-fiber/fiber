@@ -1,3 +1,9 @@
+## 4.0.2
+
+### Fixes
+
+- `Database.dispose` no longer waits again for a setup that completed, so it completes in the tear-down of a widget test that set the database up in its body.
+
 ## 4.0.1
 
 ### Dependencies
