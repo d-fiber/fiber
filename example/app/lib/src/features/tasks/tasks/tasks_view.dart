@@ -47,7 +47,7 @@ final class TasksView extends StatelessWidget {
       builder: (context, provider, _) {
         return Scaffold(
           appBar: AppBar(
-            title: Text.title3(S.common.tasks),
+            title: Text.title3(data: S.common.tasks),
             actions: [
               Tracked(
                 id: TasksAction.openSettings.analytikaId,
@@ -78,7 +78,7 @@ final class TasksView extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: Theme.spacing.medium),
                     child: Row(
                       children: [
-                        Expanded(child: Text.body1(S.tasks.showDone)),
+                        Expanded(child: Text.body1(data: S.tasks.showDone)),
                         Switch.standard(
                           isOn: provider.state.isDoneShown,
                           onChanged: provider.setDoneShown,

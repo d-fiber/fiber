@@ -5,8 +5,6 @@
 
 // ignore_for_file: type=lint
 
-import 'dart:ui' show PlatformDispatcher;
-
 import 'package:fiber_app/strings.dart' show Currency, BaseStringsDelegate, Format, TaggedLanguage;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -176,7 +174,7 @@ final class StringsDelegate extends BaseStringsDelegate<S> {
   @override
   Future<S> load(Locale locale) {
     S._fromApp = S._closestTo(locale);
-    Format.set(_currentTag);
+    Format.language = _currentTag;
     Currency.useLocale(region: _phoneRegion, language: _currentTag);
     return SynchronousFuture(const S._());
   }

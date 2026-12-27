@@ -51,8 +51,11 @@ final class TaskTile extends StatelessWidget {
         leading: task.isDone
             ? Icon.checkmarkCircle(color: Theme.colors.action.primary, animation: flip, animateOn: task.isDone)
             : Icon.circle(color: Theme.colors.text.secondary, animation: flip, animateOn: task.isDone),
-        title: Text.body1(task.title),
-        subtitle: Text.caption1(Format.currency.format(money: task.cost.toMoney()), color: Theme.colors.text.secondary),
+        title: Text.body1(data: task.title),
+        subtitle: Text.caption1(
+          data: Format.currency.format(money: task.cost.toMoney()),
+          color: Theme.colors.text.secondary,
+        ),
         trailing: Bounceable(
           onTap: onRemove,
           child: SizedBox.square(

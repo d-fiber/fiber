@@ -48,14 +48,14 @@ final class TotalTile extends StatelessWidget {
           ? Icon.exclamationmarkCircle(color: Theme.colors.feedback.error, animation: flip, animateOn: isOverBudget)
           : Icon.checkmarkCircle(color: Theme.colors.feedback.success, animation: flip, animateOn: isOverBudget),
       title: Text.body1(
-        '${S.tasks.openTotal}: ${Format.currency.format(money: openTotal)}',
+        data: '${S.tasks.openTotal}: ${Format.currency.format(money: openTotal)}',
         color: Theme.colors.action.primary,
       ),
       subtitle: Text.caption1(
-        '${S.tasks.budget}: ${Format.currency.format(money: budget)}',
+        data: '${S.tasks.budget}: ${Format.currency.format(money: budget)}',
         color: Theme.colors.text.secondary,
       ),
-      trailing: isOverBudget ? Text.caption1Strong(S.tasks.overBudget, color: Theme.colors.feedback.error) : null,
+      trailing: isOverBudget ? Text.caption1Strong(data: S.tasks.overBudget, color: Theme.colors.feedback.error) : null,
     );
   }
 }

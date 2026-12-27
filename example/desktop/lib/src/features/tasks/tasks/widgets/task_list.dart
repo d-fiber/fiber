@@ -48,7 +48,11 @@ final class TaskList extends StatelessWidget {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: [Assets.images.emptyTasks.image(height: 96), const Gap.medium(), Text.body1(S.tasks.empty)],
+          children: [
+            Assets.images.emptyTasks.image(height: 96),
+            const Gap.medium(),
+            Text.body1(data: S.tasks.empty),
+          ],
         ),
       );
     }
