@@ -41,17 +41,6 @@ import 'library_format.dart';
 
 /// The prebuilt library of one target, as the check finds it.
 final class PrebuiltState {
-  /// The state of the library of [target], described by [manifest], whose
-  /// bytes match it when [isIntact], whose sources are the current ones
-  /// when [isFresh], and that breaks the rules of its system in [flaws].
-  const PrebuiltState({
-    required this.target,
-    required this.manifest,
-    required this.isIntact,
-    required this.isFresh,
-    required this.flaws,
-  });
-
   /// The target of the library.
   final EngineTarget target;
 
@@ -70,6 +59,17 @@ final class PrebuiltState {
   /// How the library breaks what its system asks of it, as [libraryFlaws]
   /// finds it; empty for a library without a flaw.
   final List<String> flaws;
+
+  /// The state of the library of [target], described by [manifest], whose
+  /// bytes match it when [isIntact], whose sources are the current ones
+  /// when [isFresh], and that breaks the rules of its system in [flaws].
+  const PrebuiltState({
+    required this.target,
+    required this.manifest,
+    required this.isIntact,
+    required this.isFresh,
+    required this.flaws,
+  });
 }
 
 /// The prebuilt libraries of the package at [packageRoot], one for each
@@ -97,7 +97,7 @@ List<PrebuiltState> prebuiltStates({required Uri packageRoot, Uri? core}) {
 }
 
 /// The targets the package at [packageRoot] holds no prebuilt library for.
-List<EngineTarget> missingTargets({required Uri packageRoot}) => [
+List<EngineTarget> missingTargets(Uri packageRoot) => [
   for (final target in EngineTarget.all)
     if (PrebuiltManifest.read(target.prebuiltDirectory(packageRoot)) == null) target,
 ];

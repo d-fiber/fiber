@@ -31,9 +31,9 @@ import 'package:fiber_opaldb/fiber_opaldb.dart';
 
 /// A member's card, with the name printed on it.
 final class Card {
-  /// A card without a name yet.
-  Card();
-
   /// The member's name.
   final name = StringOdb().attribute();
+
+  /// A card without a name yet.
+  Card();
 }

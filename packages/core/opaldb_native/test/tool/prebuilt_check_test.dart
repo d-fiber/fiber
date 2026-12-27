@@ -159,7 +159,7 @@ void main() {
   test('names the targets without a library', () {
     final root = Directory.systemTemp.createTempSync('opaldb_missing');
     addTearDown(() => root.deleteSync(recursive: true));
-    expect(missingTargets(packageRoot: root.uri), EngineTarget.all);
-    expect(missingTargets(packageRoot: packageRoot), isEmpty);
+    expect(missingTargets(root.uri), EngineTarget.all);
+    expect(missingTargets(packageRoot), isEmpty);
   });
 }

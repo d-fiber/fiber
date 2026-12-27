@@ -48,8 +48,7 @@ void main() {
     // Arrange
     final folder = Directory.systemTemp.createTempSync('fiber_opaldb_engine');
     addTearDown(() => folder.deleteSync(recursive: true));
-    final library = Library();
-    final isInitialized = await library.initialize(
+    final library = await Library.initialize(
       path: p.join(folder.path, 'example.lib'),
       privateKey: OdbKeyPair.generate().privateKey,
     );
@@ -66,7 +65,6 @@ void main() {
     await library.dispose();
 
     // Assert
-    expect(isInitialized, isTrue);
     expect(name, 'Downtown');
     expect(Directory(p.join(folder.path, 'example.lib', '.nodes')).existsSync(), isTrue);
   });

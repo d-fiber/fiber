@@ -51,11 +51,11 @@ import 'package:crypto/crypto.dart';
 /// A failure of the build of the engine, whose message the Dart build
 /// prints as it is: it says what went wrong and what to do.
 final class EngineBuildError implements Exception {
-  /// A failure saying [message].
-  const EngineBuildError(this.message);
-
   /// What went wrong and how to fix it.
   final String message;
+
+  /// A failure saying [message].
+  const EngineBuildError(this.message);
 
   @override
   String toString() => message;
@@ -73,6 +73,48 @@ const int prebuiltAndroidApi = 24;
 /// as `native/prebuilt/` names its folders: `macos-arm64`, `linux-x64`,
 /// `android-arm`, and for the iOS simulator `ios-arm64-simulator`.
 final class EngineTarget {
+  /// The end of the name of a target of the iOS simulator.
+  static const String _simulator = '-simulator';
+
+  /// The targets of a desktop the engine is prebuilt for, the machines a
+  /// developer runs a tool or a local server on.
+  static const List<EngineTarget> desktop = [
+    EngineTarget(os: OS.macOS, architecture: Architecture.arm64),
+    EngineTarget(os: OS.macOS, architecture: Architecture.x64),
+    EngineTarget(os: OS.linux, architecture: Architecture.x64),
+    EngineTarget(os: OS.linux, architecture: Architecture.arm64),
+    EngineTarget(os: OS.windows, architecture: Architecture.x64),
+    EngineTarget(os: OS.windows, architecture: Architecture.arm64),
+  ];
+
+  /// The targets of a phone the engine is prebuilt for: an iPhone, the iOS
+  /// simulator on a Mac of either architecture, and the three ABIs a
+  /// Flutter app ships on Android, `arm64-v8a`, `armeabi-v7a` and `x86_64`.
+  static const List<EngineTarget> mobile = [
+    EngineTarget(os: OS.iOS, architecture: Architecture.arm64),
+    EngineTarget(
+      os: OS.iOS,
+      architecture: Architecture.arm64,
+      isSimulator: true,
+    ),
+    EngineTarget(os: OS.iOS, architecture: Architecture.x64, isSimulator: true),
+    EngineTarget(os: OS.android, architecture: Architecture.arm64),
+    EngineTarget(os: OS.android, architecture: Architecture.arm),
+    EngineTarget(os: OS.android, architecture: Architecture.x64),
+  ];
+
+  /// Every target the engine is prebuilt for.
+  static const List<EngineTarget> all = [...desktop, ...mobile];
+
+  /// The operating system of the target.
+  final OS os;
+
+  /// The architecture of the target.
+  final Architecture architecture;
+
+  /// Whether the target is the iOS simulator rather than an iPhone.
+  final bool isSimulator;
+
   /// The target of [os] on [architecture], for the iOS simulator rather
   /// than an iPhone when [isSimulator].
   const EngineTarget({
@@ -115,48 +157,6 @@ final class EngineTarget {
     }
     throw FormatException('Not a target', name);
   }
-
-  /// The end of the name of a target of the iOS simulator.
-  static const String _simulator = '-simulator';
-
-  /// The targets of a desktop the engine is prebuilt for, the machines a
-  /// developer runs a tool or a local server on.
-  static const List<EngineTarget> desktop = [
-    EngineTarget(os: OS.macOS, architecture: Architecture.arm64),
-    EngineTarget(os: OS.macOS, architecture: Architecture.x64),
-    EngineTarget(os: OS.linux, architecture: Architecture.x64),
-    EngineTarget(os: OS.linux, architecture: Architecture.arm64),
-    EngineTarget(os: OS.windows, architecture: Architecture.x64),
-    EngineTarget(os: OS.windows, architecture: Architecture.arm64),
-  ];
-
-  /// The targets of a phone the engine is prebuilt for: an iPhone, the iOS
-  /// simulator on a Mac of either architecture, and the three ABIs a
-  /// Flutter app ships on Android, `arm64-v8a`, `armeabi-v7a` and `x86_64`.
-  static const List<EngineTarget> mobile = [
-    EngineTarget(os: OS.iOS, architecture: Architecture.arm64),
-    EngineTarget(
-      os: OS.iOS,
-      architecture: Architecture.arm64,
-      isSimulator: true,
-    ),
-    EngineTarget(os: OS.iOS, architecture: Architecture.x64, isSimulator: true),
-    EngineTarget(os: OS.android, architecture: Architecture.arm64),
-    EngineTarget(os: OS.android, architecture: Architecture.arm),
-    EngineTarget(os: OS.android, architecture: Architecture.x64),
-  ];
-
-  /// Every target the engine is prebuilt for.
-  static const List<EngineTarget> all = [...desktop, ...mobile];
-
-  /// The operating system of the target.
-  final OS os;
-
-  /// The architecture of the target.
-  final Architecture architecture;
-
-  /// Whether the target is the iOS simulator rather than an iPhone.
-  final bool isSimulator;
 
   /// The name of the target, `<operating system>-<architecture>`, followed
   /// by `-simulator` for the iOS simulator.
@@ -224,6 +224,29 @@ String? prebuiltRefusal(CodeConfig code) {
 /// The manifest of a prebuilt library, `manifest.json` in the folder of its
 /// target.
 final class PrebuiltManifest {
+  /// The name of the manifest in the folder of a target.
+  static const String fileName = 'manifest.json';
+
+  /// The file name of the library, in the folder of the manifest.
+  final String file;
+
+  /// The SHA-256 of the library, in lower-case hexadecimal.
+  final String sha256;
+
+  /// The size of the library, in bytes.
+  final int bytes;
+
+  /// The Rust triple the library was compiled for.
+  final String triple;
+
+  /// The digest of the sources the library was compiled from, as
+  /// [sourcesDigest] computes it.
+  final String sources;
+
+  /// The commit of the engine repository the library was built from, or
+  /// `null` for a library delivered before the commit was recorded.
+  final String? commit;
+
   /// The manifest of the library [file], of [bytes] bytes whose SHA-256 is
   /// [sha256], compiled for [triple] from the sources whose digest is
   /// [sources].
@@ -257,9 +280,6 @@ final class PrebuiltManifest {
     );
   }
 
-  /// The name of the manifest in the folder of a target.
-  static const String fileName = 'manifest.json';
-
   /// The manifest in [directory], or `null` when it holds none.
   ///
   /// Throws an [EngineBuildError] when the manifest cannot be read.
@@ -279,26 +299,6 @@ final class PrebuiltManifest {
       );
     }
   }
-
-  /// The file name of the library, in the folder of the manifest.
-  final String file;
-
-  /// The SHA-256 of the library, in lower-case hexadecimal.
-  final String sha256;
-
-  /// The size of the library, in bytes.
-  final int bytes;
-
-  /// The Rust triple the library was compiled for.
-  final String triple;
-
-  /// The digest of the sources the library was compiled from, as
-  /// [sourcesDigest] computes it.
-  final String sources;
-
-  /// The commit of the engine repository the library was built from, or
-  /// `null` for a library delivered before the commit was recorded.
-  final String? commit;
 
   /// The JSON of the manifest, which [PrebuiltManifest.fromJson] reads.
   Map<String, Object?> toJson() => {
@@ -397,10 +397,10 @@ List<File> engineSources(Uri workspace) {
           if (entity is File) entity,
     ],
   ];
-  final paths = [for (final file in files) _relative(file, root: root)];
+  final paths = files.map((file) => _relative(file: file, root: root)).toList();
   final order = List<int>.generate(files.length, (index) => index)
     ..sort((first, second) => paths[first].compareTo(paths[second]));
-  return [for (final index in order) files[index]];
+  return order.map((index) => files[index]).toList();
 }
 
 /// The digest of the sources of the cargo workspace at [workspace], the
@@ -415,7 +415,7 @@ String sourcesDigest(Uri workspace) {
   for (final file in engineSources(workspace)) {
     final content = _withoutCarriageReturns(file.readAsBytesSync());
     input
-      ..add(utf8.encode('${_relative(file, root: root)}\n${content.length}\n'))
+      ..add(utf8.encode('${_relative(file: file, root: root)}\n${content.length}\n'))
       ..add(content);
   }
   input.close();
@@ -423,7 +423,7 @@ String sourcesDigest(Uri workspace) {
 }
 
 /// The path of [file] under [root], with forward slashes.
-String _relative(File file, {required Directory root}) {
+String _relative({required File file, required Directory root}) {
   final rootPath = root.uri.toFilePath();
   return file.path.substring(rootPath.length).replaceAll(r'\', '/');
 }

@@ -31,10 +31,10 @@ dependencies:
   fiber_opaldb:
     git:
       url: git@github.com:d-fiber/fiber_opaldb.git
-      ref: fiber_opaldb-v1.0.1
+      ref: fiber_opaldb-v3.0.0
 
 dev_dependencies:
-  build_runner: ^2.17.1
+  build_runner: ^2.17.2
 ```
 
 ```dart
@@ -50,7 +50,8 @@ final class Book {
 
 @OpalDB()
 abstract interface class Shop {
-  factory Shop() = $Shop;
+  /// Builds the tree at its folder, and hands it over ready.
+  static const initialize = $Shop.initialize;
 
   FilesOdb<Book> get books;
 }

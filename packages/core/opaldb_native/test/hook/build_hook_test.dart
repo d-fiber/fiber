@@ -204,8 +204,9 @@ void main() {
       );
     });
 
-    test('says what to install when the NDK is missing', () {
-      expect(
+    test(
+      'says what to install when the NDK is missing',
+      () => expect(
         () => targetVariables(target: EngineTarget.parse('android-arm64')),
         throwsA(
           isA<EngineBuildError>().having(
@@ -214,8 +215,8 @@ void main() {
             contains('Android NDK'),
           ),
         ),
-      );
-    });
+      ),
+    );
 
     test('names a library of Apple by its run path', () {
       expect(
@@ -320,22 +321,21 @@ void main() {
       );
     });
 
-    test('finds nothing on a machine without the NDK', () {
-      expect(findAndroidToolchain({'HOME': root.path}), isNull);
-    });
+    test('finds nothing on a machine without the NDK', () => expect(findAndroidToolchain({'HOME': root.path}), isNull));
   });
 
   group('the hook', () {
     for (final target in committed) {
-      test('hands over the prebuilt library of $target', () async {
-        await testCodeBuildHook(
+      test(
+        'hands over the prebuilt library of $target',
+        () => testCodeBuildHook(
           mainMethod: build_hook.main,
           targetOS: target.os,
           targetArchitecture: target.architecture,
           targetIOSSdk: target.isSimulator ? IOSSdk.iPhoneSimulator : IOSSdk.iPhoneOS,
           iOSDeploymentVersion: AppleVersion(prebuiltIOSVersion),
           targetAndroidNdkApi: prebuiltAndroidApi,
-          check: (input, output) {
+          check: (_, output) {
             final directory = target.prebuiltDirectory(packageRoot);
             final asset = output.assets.code.single;
             expect(asset.id, 'package:fiber_opaldb/native');
@@ -346,8 +346,8 @@ void main() {
               directory.resolve(target.libraryFileName),
             ]);
           },
-        );
-      });
+        ),
+      );
     }
 
     test(
@@ -385,30 +385,32 @@ void main() {
           : false,
     );
 
-    test('refuses a target it holds no library for, rather than compiling', () async {
-      await expectLater(
+    test(
+      'refuses a target it holds no library for, rather than compiling',
+      () => expectLater(
         testCodeBuildHook(
           mainMethod: build_hook.main,
           targetOS: OS.linux,
           targetArchitecture: Architecture.riscv64,
-          check: (input, output) {},
+          check: (_, _) {},
         ),
         throwsA(anything),
-      );
-    });
+      ),
+    );
 
-    test('refuses an app that supports an older iOS than the libraries', () async {
-      await expectLater(
+    test(
+      'refuses an app that supports an older iOS than the libraries',
+      () => expectLater(
         testCodeBuildHook(
           mainMethod: build_hook.main,
           targetOS: OS.iOS,
           targetArchitecture: Architecture.arm64,
           iOSDeploymentVersion: AppleVersion(prebuiltIOSVersion - 1),
-          check: (input, output) {},
+          check: (_, _) {},
         ),
         throwsA(anything),
-      );
-    });
+      ),
+    );
   });
 
   for (final checked in [
@@ -447,15 +449,16 @@ void main() {
         expect(verified?.path, library.path);
       });
 
-      test('finds nothing for a target without a manifest', () {
-        expect(
+      test(
+        'finds nothing for a target without a manifest',
+        () => expect(
           verifiedPrebuilt(
             packageRoot: root.uri,
             target: EngineTarget.parse('ios-arm64'),
           ),
           isNull,
-        );
-      });
+        ),
+      );
 
       test('refuses a library whose bytes changed', () {
         final bytes = library.readAsBytesSync();
@@ -517,8 +520,9 @@ void main() {
     });
   }
 
-  test('says what to install when cargo is missing', () async {
-    await expectLater(
+  test(
+    'says what to install when cargo is missing',
+    () => expectLater(
       buildFromSource(
         workspace: core,
         targetDirectory: Directory.systemTemp.uri.resolve('opaldb_none/'),
@@ -538,8 +542,8 @@ void main() {
           ),
         ),
       ),
-    );
-  });
+    ),
+  );
 }
 
 /// The configuration of a build of code for [os] on [architecture], with

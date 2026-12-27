@@ -17,13 +17,14 @@ final class Book {
 
 @OpalDB()
 abstract interface class Shop {
-  factory Shop() = $Shop;
+  /// Builds the tree at its folder, and hands it over ready.
+  static const initialize = $Shop.initialize;
 
   FilesOdb<Book> get books;
 }
 ```
 
-`dart run build_runner build` writes `shop.g.dart`. `books` then holds one file per book, `books/<key>.xml` in the tree, read with `get`, followed with `stream` and written with `save` or `update`; `exportXml` writes them as XML files under a folder of your choice.
+`dart run build_runner build` writes `shop.g.dart`. `final shop = await Shop.initialize(path: 'shop.library')` builds the tree at its folder and hands it over ready; a private key it refuses throws an `OdbKeyRefusedError`. `books` then holds one file per book, `books/<key>.xml` in the tree: `books.key('drift')` is one of them, read with `get`, followed with `stream` and written with `save` or `update`; `books.all` and `books.keys([...])` select several, read with `get`, followed with `stream` and removed with `delete`. `exportXml` writes them as XML files under a folder of your choice.
 
 A folder per key, each with a tree of its own, is a getter of the folders or a method that takes the key:
 
@@ -34,13 +35,14 @@ abstract interface class Member {
 
 @OpalDB()
 abstract interface class Club {
-  factory Club() = $Club;
+  /// Builds the tree at its folder, and hands it over ready.
+  static const initialize = $Club.initialize;
 
   FoldersOdb<Member> get members; // or: Member member(String key);
 }
 ```
 
-`club.members['ana'].card` reaches the card of a member and `club.members.keys` lists them. Both forms keep the folders at `members/<key>/`, with the same files, so a tree moves from one to the other with no migration. The name of the getter ends with `s`; each folder is named by the name without it, `members/{member}/card.xml` in the layout.
+`club.members.key('ana').card` reaches the card of a member, `club.members.all.get()` lists them and `club.members.keys(['ana']).delete()` removes one. Both forms keep the folders at `members/<key>/`, with the same files, so a tree moves from one to the other with no migration. The name of the getter ends with `s`; each folder is named by the name without it, `members/{member}/card.xml` in the layout.
 
 XML parsers read every `\r\n` and lone `\r` of a document as `\n`, as `package:xml` does from its version 7.2: opaldb writes a carriage return of a text as `&#xD;`, so that it reads back as itself. Pass `odbEntityMapping` when you write the `toXml()` of a model yourself:
 
@@ -73,10 +75,10 @@ A query reads the files as the journals of every writer merge them, a pull inclu
 
 ```dart
 await shop.transaction((tx) async {
-  final odes = tx.books['odes'].getSync()!;
+  final odes = tx.books.key('odes').getSync()!;
   odes.authors.remove('Ray');
-  await tx.books['drift'].save(Book()..title.set('Drift')..authors.add('Ray'));
-  await tx.books.remove('tide');
+  await tx.books.key('drift').save(Book()..title.set('Drift')..authors.add('Ray'));
+  await tx.books.keys(['tide']).delete();
 });
 ```
 
@@ -121,7 +123,7 @@ git commit --no-edit             # or git rebase --continue
 
 A `git stash pop` git stops on, after a revert of a commit the stash came after, is repaired the same way; drop the stash then, with `git stash drop`. `OdbRepair.run('my.library')` does the same from code, and names what it could not resolve.
 
-**Sealed values and their keys.** The public keys of a tree that seals live in `.opaldb/keys/`, one file per key, which you commit: `rotateKey` adds the file of the new key and changes no other, so two clones that rotate at once, or that seal a first value under two keys, merge without a conflict. The key of the later rotation seals from then on, and each field keeps its later write, sealed under one key or the other. Each holder of a key a later rotation replaced gives it to `initialize` once: the tree seals again, under the current key, every value that key opens, then answers `false`, and the holder of the current key reads them all. A revert or a reset of the commit of a rotation can take its key out of the ring while values sealed under it remain: `initialize` given that key adds it back when a value of the tree opens with it, and until then a read of such a value throws an `OdbReadError` that says so. Keep a replaced key until every clone has pulled the rotation.
+**Sealed values and their keys.** The public keys of a tree that seals live in `.opaldb/keys/`, one file per key, which you commit: `rotateKey` adds the file of the new key and changes no other, so two clones that rotate at once, or that seal a first value under two keys, merge without a conflict. The key of the later rotation seals from then on, and each field keeps its later write, sealed under one key or the other. Each holder of a key a later rotation replaced gives it to `initialize` once: the tree seals again, under the current key, every value that key opens, then throws an `OdbKeyRefusedError`, and the holder of the current key reads them all. A revert or a reset of the commit of a rotation can take its key out of the ring while values sealed under it remain: `initialize` given that key adds it back when a value of the tree opens with it, and until then a read of such a value throws an `OdbReadError` that says so. Keep a replaced key until every clone has pulled the rotation.
 
 **Files no tree names any more** stay in `.assets/`: another branch, a tag, a stash, or a clone that has not pulled yet may still name them, so opaldb never deletes one on its own. Remove them when you choose:
 
@@ -139,8 +141,12 @@ dart run fiber_opaldb:sweep my.library           # removes them; commit the remo
 A tree can live in one file rather than a folder: give `initialize` `OdbStorage.file()`. Everything goes in that file, as lines of text, one per save, which git merges with its built-in `merge=union` driver: commit the file, push, pull, merge and rebase with no conflict and nothing to set up, on macOS, Linux and Windows alike. Several trees share one file by naming a section each. A section that grew is compacted in place, which git merges with the writes of other clones as well: the file holds the state, git the history.
 
 ```dart
-await project.initialize(path: 'design.forge', writer: writer, storage: const OdbStorage.file(section: 'project'));
-await theme.initialize(path: 'design.forge', writer: writer, storage: const OdbStorage.file(section: 'theme'));
+final project = await Project.initialize(
+  path: 'design.forge',
+  writer: writer,
+  storage: const OdbStorage.file(section: 'project'),
+);
+final theme = await Theme.initialize(path: 'design.forge', writer: writer, storage: const OdbStorage.file(section: 'theme'));
 ```
 
 The first write in a git repository adds `/design.forge merge=union text eol=lf` to the `.gitattributes` next to the file, which you commit; `OdbTreeFile.writeGitAttributes('design.forge')` writes it on demand. What stays on the machine, the lock and which writer this clone is, lives in the git folder of the clone, or in the cache folder of the system outside of git (the cache folder of the app on Android and iOS, or `OdbTreeFile.stateRoot` when you set it), so `git clean -fdx` loses nothing and nothing lies beside the file. A line cut short or changed by hand is left out, never a crash; `OdbTreeFile.inspect('design.forge')` names it. The assets of the tree go in the file too, as lines of base64 named by their SHA-256, each kept once however many saves, sections or clones add it, up to 32 MiB each; `dart run fiber_opaldb:sweep design.forge` takes out those nothing names any more, and one a clone still names comes back from the history of git.
@@ -148,7 +154,7 @@ The first write in a git repository adds `/design.forge merge=union text eol=lf`
 A tree kept in a folder moves into a section of a file with `OdbTreeFile.fromFolder`, its documents, keys and assets included; remove the folder once it returns, and commit. Every value keeps its stamp, so the copies two clones make of the folder, each before it pulls the other, merge with no conflict:
 
 ```dart
-await OdbTreeFile.fromFolder('shop.library', file: 'design.forge', section: 'shop');
+await OdbTreeFile.fromFolder(folder: 'shop.library', file: 'design.forge', section: 'shop');
 Directory('shop.library').deleteSync(recursive: true);
 ```
 
@@ -164,7 +170,7 @@ The same repair resolves the conflict of a clone that merged the file without it
 
 ## Disposing of a tree
 
-A tree holds what it read, the following of its journals and the streams it handed out until you dispose of it. `dispose` saves what waits, as `flush` does, then lets go of all of it: every stream of the tree, of its files and of its folders ends, and any later use throws an `OdbDisposedError`. A disposed tree cannot be initialized again: build a new tree to use the folder again.
+A tree holds what it read, the following of its journals and the streams it handed out until you dispose of it. `dispose` saves what waits, as `flush` does, then lets go of all of it: every stream of the tree, of its files and of its folders ends, and any later use throws an `OdbDisposedError`. A disposed tree cannot be used again: call `initialize` of its class for a new tree on the folder.
 
 ```dart
 await library.dispose();

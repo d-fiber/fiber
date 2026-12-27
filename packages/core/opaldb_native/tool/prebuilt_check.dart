@@ -65,7 +65,7 @@ void main(List<String> arguments) {
       return;
   }
   try {
-    exitCode = _check(packageRoot, core: core) ? 0 : 1;
+    exitCode = _check(packageRoot: packageRoot, core: core) ? 0 : 1;
   } on EngineBuildError catch (error) {
     stderr.writeln(error);
     exitCode = 1;
@@ -74,7 +74,7 @@ void main(List<String> arguments) {
 
 /// Prints the state of each library of [packageRoot], compared with the
 /// sources of [core] when given, and says whether every one is clean.
-bool _check(Uri packageRoot, {required Uri? core}) {
+bool _check({required Uri packageRoot, required Uri? core}) {
   if (core == null) stdout.writeln('No clone of the engine repository: the sources are not compared.');
   final states = prebuiltStates(packageRoot: packageRoot, core: core);
   var isClean = true;
@@ -92,7 +92,7 @@ bool _check(Uri packageRoot, {required Uri? core}) {
       '${_megabytes(state.manifest.bytes).padLeft(8)}  $problem',
     );
   }
-  final missing = missingTargets(packageRoot: packageRoot);
+  final missing = missingTargets(packageRoot);
   if (missing.isNotEmpty) {
     isClean = false;
     stdout.writeln('No prebuilt library for: ${missing.join(', ')}');

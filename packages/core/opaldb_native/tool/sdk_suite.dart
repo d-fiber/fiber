@@ -73,14 +73,14 @@ const List<String> _left = ['test/src/builder/external_package_test.dart'];
 /// Copies the package, then runs its tests with [arguments].
 Future<void> main(List<String> arguments) async {
   final packageRoot = p.dirname(p.dirname(Platform.script.toFilePath()));
-  final sdk = _resolvedRoot(packageRoot, name: 'fiber_opaldb_dart');
+  final sdk = _resolvedRoot(packageRoot: packageRoot, name: 'fiber_opaldb_dart');
   final suite = Directory(p.join(packageRoot, '.dart_tool', 'sdk_suite'));
   if (suite.existsSync()) suite.deleteSync(recursive: true);
   suite.createSync(recursive: true);
   for (final name in _copied) {
     final source = p.join(sdk, name);
     if (FileSystemEntity.isDirectorySync(source)) {
-      _copyFolder(Directory(source), target: Directory(p.join(suite.path, name)));
+      _copyFolder(from: Directory(source), target: Directory(p.join(suite.path, name)));
     } else if (File(source).existsSync()) {
       File(source).copySync(p.join(suite.path, name));
     }
@@ -119,7 +119,7 @@ Future<void> main(List<String> arguments) async {
 
 /// The folder of the package [name] as the package at [packageRoot]
 /// resolved it.
-String _resolvedRoot(String packageRoot, {required String name}) {
+String _resolvedRoot({required String packageRoot, required String name}) {
   final config = File(p.join(packageRoot, '.dart_tool', 'package_config.json'));
   if (!config.existsSync()) {
     throw StateError('Run `dart pub get` in $packageRoot first.');
@@ -131,7 +131,7 @@ String _resolvedRoot(String packageRoot, {required String name}) {
 }
 
 /// Copies the files of [from] to [target], keeping their folders.
-void _copyFolder(Directory from, {required Directory target}) {
+void _copyFolder({required Directory from, required Directory target}) {
   for (final entity in from.listSync(recursive: true)) {
     if (entity is! File) continue;
     final copy = File(p.join(target.path, p.relative(entity.path, from: from.path)));

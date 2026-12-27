@@ -37,6 +37,27 @@ import 'dart:typed_data';
 
 /// An ELF library, as the check reads it.
 final class ElfLibrary {
+  /// The alignment of each loaded segment, in bytes.
+  final List<int> loadAlignments;
+
+  /// The file names of the libraries the library needs.
+  final List<String> needed;
+
+  /// `\x7fELF`, the first bytes of an ELF file.
+  static const int _elfMagic = 0x7f454c46;
+
+  /// The type of a loaded segment.
+  static const int _loadSegment = 1;
+
+  /// The type of the dynamic segment.
+  static const int _dynamicSegment = 2;
+
+  /// The tag of a library the library needs.
+  static const int _neededTag = 1;
+
+  /// The tag of the address of the table of strings.
+  static const int _stringsTag = 5;
+
   /// A library whose loaded segments are aligned on [loadAlignments] and
   /// that needs the libraries [needed].
   const ElfLibrary({required this.loadAlignments, required this.needed});
@@ -83,7 +104,7 @@ final class ElfLibrary {
     }
     final stringsOffset = strings < 0 ? -1 : _fileOffset(loads: loads, address: strings);
     return ElfLibrary(
-      loadAlignments: [for (final load in loads) load.alignment],
+      loadAlignments: loads.map((load) => load.alignment).toList(),
       needed: [
         if (stringsOffset >= 0)
           for (final name in needed) _string(bytes: bytes, offset: stringsOffset + name),
@@ -91,36 +112,13 @@ final class ElfLibrary {
     );
   }
 
-  /// The alignment of each loaded segment, in bytes.
-  final List<int> loadAlignments;
-
-  /// The file names of the libraries the library needs.
-  final List<String> needed;
-
-  /// `\x7fELF`, the first bytes of an ELF file.
-  static const int _elfMagic = 0x7f454c46;
-
-  /// The type of a loaded segment.
-  static const int _loadSegment = 1;
-
-  /// The type of the dynamic segment.
-  static const int _dynamicSegment = 2;
-
-  /// The tag of a library the library needs.
-  static const int _neededTag = 1;
-
-  /// The tag of the address of the table of strings.
-  static const int _stringsTag = 5;
-
   /// The offset in the file of [address], in one of [loads], or `-1`.
   static int _fileOffset({
     required List<_Segment> loads,
     required int address,
   }) {
     for (final load in loads) {
-      if (address >= load.address && address < load.address + load.size) {
-        return address - load.address + load.offset;
-      }
+      if (address >= load.address && address < load.address + load.size) return address - load.address + load.offset;
     }
     return -1;
   }
@@ -128,6 +126,39 @@ final class ElfLibrary {
 
 /// A thin Mach-O library of 64 bits, as the check reads it.
 final class MachOLibrary {
+  /// The platform of macOS.
+  static const int macOS = 1;
+
+  /// The platform of iOS on an iPhone.
+  static const int iOS = 2;
+
+  /// The platform of the iOS simulator.
+  static const int iOSSimulator = 7;
+
+  /// The name an app finds the library by, empty when it has none.
+  final String installName;
+
+  /// The platform the library is built for: [macOS], [iOS] or
+  /// [iOSSimulator], or `0` when it does not say.
+  final int platform;
+
+  /// The major version of the oldest system the library runs on, or `0`
+  /// when it does not say.
+  final int minimumVersion;
+
+  /// The magic number of a Mach-O file of 64 bits.
+  static const int _magic64 = 0xfeedfacf;
+
+  /// The command that names the library.
+  static const int _idDylib = 0xd;
+
+  /// The command of the platform and the oldest version of the library.
+  static const int _buildVersion = 0x32;
+
+  /// The command of the oldest macOS of a library built for a macOS older
+  /// than 10.14, which names no platform.
+  static const int _macOSMinimum = 0x24;
+
   /// A library named [installName], built for [platform] from the version
   /// [minimumVersion] of its system on.
   const MachOLibrary({
@@ -175,53 +206,10 @@ final class MachOLibrary {
       minimumVersion: minimumVersion,
     );
   }
-
-  /// The platform of macOS.
-  static const int macOS = 1;
-
-  /// The platform of iOS on an iPhone.
-  static const int iOS = 2;
-
-  /// The platform of the iOS simulator.
-  static const int iOSSimulator = 7;
-
-  /// The name an app finds the library by, empty when it has none.
-  final String installName;
-
-  /// The platform the library is built for: [macOS], [iOS] or
-  /// [iOSSimulator], or `0` when it does not say.
-  final int platform;
-
-  /// The major version of the oldest system the library runs on, or `0`
-  /// when it does not say.
-  final int minimumVersion;
-
-  /// The magic number of a Mach-O file of 64 bits.
-  static const int _magic64 = 0xfeedfacf;
-
-  /// The command that names the library.
-  static const int _idDylib = 0xd;
-
-  /// The command of the platform and the oldest version of the library.
-  static const int _buildVersion = 0x32;
-
-  /// The command of the oldest macOS of a library built for a macOS older
-  /// than 10.14, which names no platform.
-  static const int _macOSMinimum = 0x24;
 }
 
 /// A segment of an ELF file.
 final class _Segment {
-  /// The segment of [type] at [offset] in the file, loaded at [address],
-  /// of [size] bytes in the file and aligned on [alignment].
-  const _Segment({
-    required this.type,
-    required this.offset,
-    required this.address,
-    required this.size,
-    required this.alignment,
-  });
-
   /// The type of the segment.
   final int type;
 
@@ -236,17 +224,20 @@ final class _Segment {
 
   /// The alignment of the segment.
   final int alignment;
+
+  /// The segment of [type] at [offset] in the file, loaded at [address],
+  /// of [size] bytes in the file and aligned on [alignment].
+  const _Segment({
+    required this.type,
+    required this.offset,
+    required this.address,
+    required this.size,
+    required this.alignment,
+  });
 }
 
 /// The reader of the words of an ELF file, of 32 or 64 bits.
 final class _Reader {
-  /// A reader of [bytes] in [endian], with words of 64 bits when [is64].
-  const _Reader({
-    required this.bytes,
-    required this.endian,
-    required this.is64,
-  });
-
   /// The bytes of the file.
   final ByteData bytes;
 
@@ -255,6 +246,13 @@ final class _Reader {
 
   /// Whether a word is of 64 bits.
   final bool is64;
+
+  /// A reader of [bytes] in [endian], with words of 64 bits when [is64].
+  const _Reader({
+    required this.bytes,
+    required this.endian,
+    required this.is64,
+  });
 
   /// The word at [offset].
   int word(int offset) => is64 ? bytes.getUint64(offset, endian) : bytes.getUint32(offset, endian);

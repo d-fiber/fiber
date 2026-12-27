@@ -66,9 +66,7 @@ const int androidPageSize = 16384;
 /// hook does not run in a login shell.
 String? findCargo(Map<String, String> environment) {
   final isWindows = Platform.isWindows;
-  if (environment['CARGO'] case final cargo? when cargo.isNotEmpty) {
-    return cargo;
-  }
+  if (environment['CARGO'] case final cargo? when cargo.isNotEmpty) return cargo;
   final name = isWindows ? 'cargo.exe' : 'cargo';
   final separator = isWindows ? ';' : ':';
   final directories = [
@@ -116,9 +114,7 @@ String? findAndroidToolchain(Map<String, String> environment) {
     final prebuilt = Directory('$ndk/toolchains/llvm/prebuilt');
     if (!prebuilt.existsSync()) continue;
     for (final host in prebuilt.listSync()) {
-      if (host is Directory && Directory('${host.path}/bin').existsSync()) {
-        return '${host.path}/bin';
-      }
+      if (host is Directory && Directory('${host.path}/bin').existsSync()) return '${host.path}/bin';
     }
   }
   return null;
@@ -171,9 +167,8 @@ Map<String, String> targetVariables({
 /// Compares the paths of two folders named by versions, such as
 /// `28.2.13676358`, by the numbers of their versions.
 int _compareVersions(String first, String second) {
-  List<int> numbers(String path) => [
-    for (final part in path.split(RegExp(r'[/\\]')).last.split('.')) int.tryParse(part) ?? 0,
-  ];
+  List<int> numbers(String path) =>
+      path.split(RegExp(r'[/\\]')).last.split('.').map((part) => int.tryParse(part) ?? 0).toList();
   final firstNumbers = numbers(first);
   final secondNumbers = numbers(second);
   for (var index = 0; index < firstNumbers.length; index++) {

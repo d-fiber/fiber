@@ -87,53 +87,51 @@ const String _corePath = 'core_path';
 
 /// Adds the library of the target of the build as the code asset
 /// `package:fiber_opaldb/native`, which every binding of the library names.
-void main(List<String> arguments) async {
-  await build(arguments, (input, output) async {
-    if (!input.config.buildCodeAssets) return;
-    final code = input.config.code;
-    final target = EngineTarget.of(code);
-    final isSourceBuild = input.userDefines[_sourceBuild] == true;
-    final File library;
-    if (isSourceBuild) {
-      final workspace = Directory.fromUri(
-        input.userDefines.path(_corePath) ?? besideCore(input.packageRoot),
-      ).uri;
-      library = await buildFromSource(
-        workspace: workspace,
-        targetDirectory: input.outputDirectoryShared.resolve('cargo/'),
-        target: target,
-        variables: _variables(code: code, target: target),
-        reason:
-            'fiber_opaldb builds its engine from the sources of ${workspace.toFilePath()} because '
-            'hooks.user_defines.fiber_opaldb.$_sourceBuild is true',
-      );
-      output.dependencies.addAll([for (final source in engineSources(workspace)) source.uri]);
-    } else {
-      final refusal = prebuiltRefusal(code);
-      if (refusal != null) throw EngineBuildError('fiber_opaldb cannot run here: $refusal.');
-      final prebuilt = verifiedPrebuilt(packageRoot: input.packageRoot, target: target);
-      if (prebuilt == null) {
-        throw EngineBuildError(
-          'fiber_opaldb holds no engine for $target. The engine is delivered for '
-          '${EngineTarget.all.join(', ')}.',
-        );
-      }
-      library = prebuilt;
-      output.dependencies.addAll([
-        target.prebuiltDirectory(input.packageRoot).resolve(PrebuiltManifest.fileName),
-        prebuilt.uri,
-      ]);
-    }
-    output.assets.code.add(
-      CodeAsset(
-        package: input.packageName,
-        name: 'native',
-        linkMode: DynamicLoadingBundled(),
-        file: library.uri,
-      ),
+Future<void> main(List<String> arguments) => build(arguments, (input, output) async {
+  if (!input.config.buildCodeAssets) return;
+  final code = input.config.code;
+  final target = EngineTarget.of(code);
+  final isSourceBuild = input.userDefines[_sourceBuild] == true;
+  final File library;
+  if (isSourceBuild) {
+    final workspace = Directory.fromUri(
+      input.userDefines.path(_corePath) ?? besideCore(input.packageRoot),
+    ).uri;
+    library = await buildFromSource(
+      workspace: workspace,
+      targetDirectory: input.outputDirectoryShared.resolve('cargo/'),
+      target: target,
+      variables: _variables(code: code, target: target),
+      reason:
+          'fiber_opaldb builds its engine from the sources of ${workspace.toFilePath()} because '
+          'hooks.user_defines.fiber_opaldb.$_sourceBuild is true',
     );
-  });
-}
+    output.dependencies.addAll(engineSources(workspace).map((source) => source.uri).toList());
+  } else {
+    final refusal = prebuiltRefusal(code);
+    if (refusal != null) throw EngineBuildError('fiber_opaldb cannot run here: $refusal.');
+    final prebuilt = verifiedPrebuilt(packageRoot: input.packageRoot, target: target);
+    if (prebuilt == null) {
+      throw EngineBuildError(
+        'fiber_opaldb holds no engine for $target. The engine is delivered for '
+        '${EngineTarget.all.join(', ')}.',
+      );
+    }
+    library = prebuilt;
+    output.dependencies.addAll([
+      target.prebuiltDirectory(input.packageRoot).resolve(PrebuiltManifest.fileName),
+      prebuilt.uri,
+    ]);
+  }
+  output.assets.code.add(
+    CodeAsset(
+      package: input.packageName,
+      name: 'native',
+      linkMode: DynamicLoadingBundled(),
+      file: library.uri,
+    ),
+  );
+});
 
 /// The variables of the environment cargo builds [target] with for the
 /// build [code] is configured for: the oldest iOS or Android API level the

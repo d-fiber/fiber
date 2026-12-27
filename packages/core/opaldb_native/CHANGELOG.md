@@ -1,3 +1,25 @@
+## 3.0.0
+
+* Takes `fiber_opaldb_dart` 3.0.0, at `^3.0.0`, which follows the naming guide of Fiber. A tree is built by the static `initialize` of its class and handed over ready, a private key it refuses throws an `OdbKeyRefusedError`, and `FilesOdb` and `FoldersOdb` select what they work on: `key(k)` for one entry, `all` and `keys([...])` for several. The code the builder writes changes with it: a root declares `static const initialize = $Library.initialize;` in place of `factory Library() = $Library;`, and the builder refuses the old form.
+  *Migration:* follow the table, then run `dart run build_runner build`. The [CHANGELOG of `fiber_opaldb_dart` 3.0.0](https://github.com/d-fiber/fiber_opaldb_dart/blob/main/CHANGELOG.md#300) lists every rename.
+* The package runs fiber_lint 2.0.2 with no `ignore`, and its analysis no longer leaves `build/` out. The hook and the tools take two arguments or more by name.
+* The guide and the README build a tree with `initialize` of its class and reach files and folders through `key`, `all` and `keys`.
+
+| Before | After |
+| --- | --- |
+| `factory Library() = $Library;` (the root of a tree) | `static const initialize = $Library.initialize;` |
+| `Library()`, then `library.initialize(path: ...)` | `await Library.initialize(path: ...)` |
+| `initialize` answers `false` for a refused key | `initialize` throws `OdbKeyRefusedError` |
+| `<Tree>.isInitialized` | removed: a tree exists ready |
+| `files[key]`, `folders[key]` | `files.key(key)`, `folders.key(key)` |
+| `files.keys`, `folders.keys` | `files.all.keys`, `folders.all.get()` |
+| `files.remove(key)`, `folders.remove(key)` | `files.keys([key]).delete()`, `folders.keys([key]).delete()` |
+| `FileOdb.exists` | `FileOdb.isExisting` |
+| `list.addAll(entries)` | `list.append(entries)`, a `List` |
+| `BoolOdb(true)` | `BoolOdb(isOn: true)` |
+| `list.insert(index, entry: entry)` | `list.insert(index: index, entry: entry)` |
+| `OdbTreeFile.fromFolder(folder, file: ...)` | `OdbTreeFile.fromFolder(folder: folder, file: ...)` |
+
 ## 2.1.0
 
 * Takes `fiber_opaldb_dart` 2.1.0, at `^2.1.0`: a tree can declare a folder per key by a getter, `FoldersOdb<Member> get members`, as well as by a method, `Member member(String key)`. Both keep the folders at `members/<key>/`, with the same files and layout, and read what the other wrote, so a tree moves from one form to the other with no migration.
