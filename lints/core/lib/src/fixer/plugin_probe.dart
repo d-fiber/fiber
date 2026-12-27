@@ -34,7 +34,7 @@ import 'dart:io';
 import 'package:fiber_lint/src/error/common_lints_error_code.dart';
 import 'package:fiber_lint/src/error/common_lints_exception.dart';
 import 'package:fiber_lint/src/fixer/analysis_run.dart';
-import 'package:fiber_lint/src/fixer/plugin_options.dart';
+import 'package:fiber_lint/src/fixer/package_options.dart';
 import 'package:path/path.dart' as p;
 
 /// Makes sure the analyzer plugins of a package run, so that the check and

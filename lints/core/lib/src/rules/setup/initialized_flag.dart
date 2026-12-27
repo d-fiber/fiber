@@ -43,29 +43,48 @@ import 'package:fiber_lint/src/base/rule/rule_visitor.dart';
 
 /// A warning on an `initialize` that returns a value, or whose class has no
 /// `Observable<bool> isInitialized`: a class set up by `initialize` says
-/// when it is, and `initialize` returns nothing.
+/// when it is, and `initialize` returns nothing, unless it is the static
+/// factory that returns the instance, ready.
 ///
-/// A test or a widget then waits for the setup the same way on every class,
-/// `isInitialized.stream`, and the setup has one outcome to read: it
-/// completed, or it threw.
+/// The two forms of a lifecycle:
+///
+/// - one instance per process: the lifecycle is static,
+///   `Mailer.initialize(...)` with `static Observable<bool> isInitialized`.
+///   A test or a widget waits for the setup the same way on every class,
+///   `isInitialized.stream`, and the setup has one outcome to read: it
+///   completed, or it threw;
+/// - several instances per process: a static factory,
+///   `final mailer = await Mailer.initialize(...)`, returns an instance
+///   that is ready to use, so it has no `isInitialized`. A refused input
+///   throws; the factory never returns `false` or `null`.
 ///
 /// Bad, then good:
 ///
 /// ```dart
 /// final class Mailer {
-///   Future<bool> initialize(Uri server) async { ... }
+///   static Future<bool> initialize(Uri server) async { ... }
 /// }
 ///
-/// final class Mailer with Initializable {
-///   Future<void> initialize(Uri server) => initializing(() async { ... });
+/// final class Mailer {
+///   static Observable<bool> get isInitialized => _isInitialized;
+///
+///   static Future<void> initialize(Uri server) async { ... }
+/// }
+///
+/// final class Mailer {
+///   Mailer._(this._connection);
+///
+///   static Future<Mailer> initialize(Uri server) async => Mailer._(await connect(server));
 /// }
 /// ```
 ///
 /// Read on every class, mixin and extension type that declares a method
 /// named `initialize`, static or not:
 ///
-/// - an `initialize` that returns anything but `void`, `Future<void>` or
-///   `FutureOr<void>`, as `Future<Mailer>` or `Future<bool>`, is reported;
+/// - a static `initialize` that returns its own class, as `Mailer` or
+///   `Future<Mailer>`, is the static factory, and is left alone;
+/// - any other `initialize` that returns anything but `void`,
+///   `Future<void>` or `FutureOr<void>`, as `Future<bool>`, is reported;
 /// - otherwise the class is reported when neither it, nor a class it
 ///   extends, implements or mixes in, has a getter or a field named
 ///   `isInitialized` of type `Observable<bool>`, static when `initialize` is
@@ -110,8 +129,9 @@ final class InitializedFlag extends CodeRule {
 final class _Visitor extends RuleVisitor<InitializedFlag> {
   static const String _returnsValue = "has an 'initialize' that returns a value";
   static const String _returnNothing =
-      "Make 'initialize' return 'void' or 'Future<void>': 'isInitialized' says the setup completed, and a failure "
-      'is an error it throws.';
+      "Make 'initialize' return 'void' or 'Future<void>', with 'isInitialized' saying the setup completed, or, "
+      "for several instances, make it a static factory that returns the ready instance, as 'Future<{0}>'. A "
+      'failure is an error it throws.';
   static const String _lacksFlag = "has 'initialize' but no 'isInitialized'";
   static const String _exposeStaticFlag = "Expose 'static Observable<bool> get isInitialized'.";
   static const String _exposeFlag = "Mix in 'Initializable', or expose 'Observable<bool> get isInitialized'.";
@@ -148,8 +168,10 @@ final class _Visitor extends RuleVisitor<InitializedFlag> {
         continue;
       }
       final owner = element.name ?? '';
+      if (method.isStatic && _returnsOwner(type: method.returnType, element: element)) continue;
       if (member.returnType != null && !_returnsNothing(method.returnType)) {
-        rule.reportAtToken(member.name, arguments: <Object>[owner, _returnsValue, _returnNothing]);
+        final fix = _returnNothing.replaceFirst('{0}', owner);
+        rule.reportAtToken(member.name, arguments: <Object>[owner, _returnsValue, fix]);
       } else if (!_hasFlag(element: element, isStatic: method.isStatic)) {
         final fix = method.isStatic ? _exposeStaticFlag : _exposeFlag;
         rule.reportAtToken(member.name, arguments: <Object>[owner, _lacksFlag, fix]);
@@ -169,6 +191,13 @@ final class _Visitor extends RuleVisitor<InitializedFlag> {
   }
 
   static bool _returnsNothing(DartType type) => awaitedType(type) is VoidType;
+
+  /// Whether [type], once awaited, is the class [element] itself, whatever
+  /// its type arguments: the static factory.
+  static bool _returnsOwner({required DartType type, required InterfaceElement element}) {
+    final value = awaitedType(type);
+    return value is InterfaceType && value.element == element;
+  }
 
   /// Whether [element], or for an instance flag one of its supertypes, has a
   /// getter `isInitialized` of type `Observable<bool>`.

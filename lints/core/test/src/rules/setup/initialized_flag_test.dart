@@ -279,4 +279,78 @@ abstract class Valkey {
       lint(file.readAsStringSync().indexOf('initialize'), 'initialize'.length),
     ]);
   }
+
+  Future<void> test_staticFactoryThatReturnsItsClassIsLeftAlone() async {
+    // Arrange
+    const code = '''
+final class Connection {
+  Connection._();
+
+  static Connection initialize(String url) => Connection._();
+}
+''';
+
+    // Assert
+    await assertNoDiagnostics(code);
+  }
+
+  Future<void> test_staticFactoryThatReturnsAFutureOfItsClassIsLeftAlone() async {
+    // Arrange
+    const code = '''
+final class Box<T> {
+  Box._();
+
+  static Future<Box<T>> initialize<T>(String name) async => Box<T>._();
+}
+''';
+
+    // Assert
+    await assertNoDiagnostics(code);
+  }
+
+  Future<void> test_staticInitializeThatReturnsAnotherValueIsReported() async {
+    // Arrange
+    const code = '''
+final class Other {}
+
+final class Vault {
+  static Future<bool> initialize() async => true;
+}
+
+final class Keeper {
+  static Future<Other> initialize() async => Other();
+}
+''';
+
+    // Assert
+    await assertDiagnostics(code, [
+      lint(
+        code.indexOf('initialize() async => true'),
+        'initialize'.length,
+        messageContainsAll: <String>["'Vault' has an 'initialize' that returns a value"],
+        correctionContains: "static factory that returns the ready instance, as 'Future<Vault>'",
+      ),
+      lint(
+        code.indexOf('initialize() async => Other'),
+        'initialize'.length,
+        messageContainsAll: <String>["'Keeper' has an 'initialize' that returns a value"],
+      ),
+    ]);
+  }
+
+  Future<void> test_instanceInitializeThatReturnsItsClassIsReported() async {
+    // Arrange
+    const code = '''
+import 'package:fiber_observable/fiber_observable.dart';
+
+abstract class Pool {
+  Observable<bool> get isInitialized;
+
+  Future<Pool> initialize();
+}
+''';
+
+    // Assert
+    await assertDiagnostics(code, [lint(code.indexOf('initialize()'), 'initialize'.length)]);
+  }
 }

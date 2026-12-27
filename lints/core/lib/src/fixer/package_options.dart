@@ -30,6 +30,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:glob/glob.dart';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
@@ -47,8 +48,50 @@ import 'package:yaml/yaml.dart';
 /// ```
 bool isPluginOn(Directory package) {
   final options = _optionsOf(package);
-  return options != null && _hasPlugins(file: options, package: package, read: <String>[]);
+  if (options == null) return false;
+  return _optionsRead(file: options, package: package, read: <String>[]).any((yaml) {
+    final plugins = yaml['plugins'];
+    return plugins is Map && plugins.isNotEmpty;
+  });
 }
+
+/// The globs under `analyzer: exclude:` in the `analysis_options.yaml` of
+/// the package in [package], itself and the files it includes: the paths,
+/// relative to the package, that the analyzer leaves out of it. A glob
+/// that ends with `/**` also gives the folder it names, which the analyzer
+/// leaves out with its content.
+///
+/// Empty when the package has no `analysis_options.yaml` of its own: the
+/// one above it then belongs to another context root, whose globs are
+/// relative to that root.
+///
+/// ```dart
+/// final globs = excludedGlobsOf(package); // <Glob>[Glob('test_fixes/**')]
+/// ```
+List<Glob> excludedGlobsOf(Directory package) {
+  final options = File(p.join(package.path, _optionsFile));
+  if (!options.existsSync()) return const <Glob>[];
+  return <Glob>[
+    for (final yaml in _optionsRead(file: options, package: package, read: <String>[]))
+      if (yaml['analyzer'] case {'exclude': final List<Object?> globs})
+        for (final glob in globs)
+          if (glob is String) ...<Glob>[
+            Glob(glob, context: p.posix),
+            if (glob.endsWith(_anyBelow)) Glob(glob.substring(0, glob.length - _anyBelow.length), context: p.posix),
+          ],
+  ];
+}
+
+/// Whether [path], a file or a folder of the package in [package], is
+/// left out of the analysis by one of [globs], as [excludedGlobsOf] gives
+/// them.
+bool isExcluded({required String path, required Directory package, required List<Glob> globs}) {
+  final relative = p.posix.joinAll(p.split(p.relative(p.absolute(path), from: package.absolute.path)));
+  return globs.any((glob) => glob.matches(relative));
+}
+
+/// The end of a glob that names everything below a folder.
+const String _anyBelow = '/**';
 
 /// The name of the file of the analysis options.
 const String _optionsFile = 'analysis_options.yaml';
@@ -61,27 +104,27 @@ File? _optionsOf(Directory package) {
   }
 }
 
-bool _hasPlugins({required File file, required Directory package, required List<String> read}) {
+/// The options in [file] and in the files it includes, in the order read,
+/// each file once.
+List<Map<Object?, Object?>> _optionsRead({required File file, required Directory package, required List<String> read}) {
   final path = p.normalize(file.absolute.path);
-  if (read.contains(path) || !file.existsSync()) return false;
+  if (read.contains(path) || !file.existsSync()) return const <Map<Object?, Object?>>[];
   read.add(path);
   final Object? yaml;
   try {
     yaml = loadYaml(file.readAsStringSync());
   } on Exception {
-    return false;
+    return const <Map<Object?, Object?>>[];
   }
-  if (yaml is! Map) return false;
-  final plugins = yaml['plugins'];
-  if (plugins is Map && plugins.isNotEmpty) return true;
+  if (yaml is! Map) return const <Map<Object?, Object?>>[];
   final include = yaml['include'];
-  final includes = <Object?>[if (include is List) ...include else include];
-  for (final entry in includes) {
-    if (entry is! String) continue;
-    final included = _resolve(include: entry, from: file, package: package);
-    if (included != null && _hasPlugins(file: included, package: package, read: read)) return true;
-  }
-  return false;
+  return <Map<Object?, Object?>>[
+    yaml,
+    for (final entry in <Object?>[if (include is List) ...include else include])
+      if (entry is String)
+        if (_resolve(include: entry, from: file, package: package) case final included?)
+          ..._optionsRead(file: included, package: package, read: read),
+  ];
 }
 
 /// The file [include] names, written in [from].

@@ -32,7 +32,9 @@ import 'dart:io';
 
 import 'package:fiber_lint/src/error/common_lints_error_code.dart';
 import 'package:fiber_lint/src/error/common_lints_exception.dart';
+import 'package:fiber_lint/src/fixer/package_options.dart';
 import 'package:fiber_lint/src/fixer/reported_diagnostic.dart';
+import 'package:glob/glob.dart';
 import 'package:path/path.dart' as p;
 
 /// The diagnostics `dart analyze` reports in a package, the rules of the
@@ -78,30 +80,48 @@ final class AnalysisRun {
   ];
 
   /// The packages [root] holds, the nearest ones only, sorted: the folders
-  /// below it with a `pubspec.yaml`, out of hidden folders and the
-  /// [skippedFolders]. Each one finds those it holds itself.
+  /// below it with a `pubspec.yaml`, out of hidden folders, the
+  /// [skippedFolders] and the paths the `analyzer: exclude` of [root] leaves
+  /// out, as `dart analyze` does. Each one finds those it holds itself.
   static List<Directory> nestedPackagesOf(Directory root) {
     final packages = <Directory>[];
-    _addNestedPackages(folder: root, packages: packages);
+    _addNestedPackages(folder: root, root: root, globs: excludedGlobsOf(root), packages: packages);
     return packages;
   }
 
-  static void _addNestedPackages({required Directory folder, required List<Directory> packages}) {
+  static void _addNestedPackages({
+    required Directory folder,
+    required Directory root,
+    required List<Glob> globs,
+    required List<Directory> packages,
+  }) {
     final folders = folder.listSync(followLinks: false).whereType<Directory>().toList()
       ..sort((first, second) => first.path.compareTo(second.path));
     for (final entry in folders) {
       final name = p.basename(entry.path);
       if (name.startsWith('.') || skippedFolders.contains(name)) continue;
+      if (isExcluded(path: entry.path, package: root, globs: globs)) continue;
       if (_isPackage(entry)) {
         packages.add(entry);
       } else {
-        _addNestedPackages(folder: entry, packages: packages);
+        _addNestedPackages(folder: entry, root: root, globs: globs, packages: packages);
       }
     }
   }
 
-  /// The diagnostics of the package itself, without the packages it holds.
+  /// The diagnostics of the package itself, without the packages it holds
+  /// and the files its `analyzer: exclude` leaves out: a folder with its own
+  /// `analysis_options.yaml` is a context root of its own, which these
+  /// globs do not reach when it is analyzed alone.
   Future<List<ReportedDiagnostic>> _ownDiagnostics() async {
+    final globs = excludedGlobsOf(directory);
+    return <ReportedDiagnostic>[
+      for (final diagnostic in await _stableDiagnostics())
+        if (!isExcluded(path: diagnostic.path, package: directory, globs: globs)) diagnostic,
+    ];
+  }
+
+  Future<List<ReportedDiagnostic>> _stableDiagnostics() async {
     final runs = _isHoldingPackage(directory)
         ? <List<String>>[
             for (final target in targetsOf(directory)) <String>[target],
@@ -124,25 +144,30 @@ final class AnalysisRun {
   /// The folders and the Dart files of the package in [root] that the
   /// analysis names, relative to it, sorted: every entry but the packages it
   /// holds, found by their `pubspec.yaml`, hidden entries, the
-  /// [skippedFolders] and the folders without a Dart file. A folder that
-  /// holds a package is named by its entries; [nestedPackagesOf] gives the
-  /// packages.
+  /// [skippedFolders], the paths the `analyzer: exclude` of [root] leaves
+  /// out and the folders without a Dart file. A folder that holds a package
+  /// is named by its entries; [nestedPackagesOf] gives the packages.
   static List<String> targetsOf(Directory root) {
     final targets = <String>[];
-    _addTargets(folder: root, root: root, targets: targets);
+    _addTargets(folder: root, root: root, globs: excludedGlobsOf(root), targets: targets);
     return targets;
   }
 
-  static void _addTargets({required Directory folder, required Directory root, required List<String> targets}) {
+  static void _addTargets({
+    required Directory folder,
+    required Directory root,
+    required List<Glob> globs,
+    required List<String> targets,
+  }) {
     final entries = folder.listSync(followLinks: false)..sort((first, second) => first.path.compareTo(second.path));
     for (final entry in entries) {
       final name = p.basename(entry.path);
-      if (name.startsWith('.')) continue;
+      if (name.startsWith('.') || isExcluded(path: entry.path, package: root, globs: globs)) continue;
       if (entry is File && name.endsWith('.dart')) {
         targets.add(p.relative(entry.path, from: root.path));
       } else if (entry is Directory && !skippedFolders.contains(name) && !_isPackage(entry)) {
         if (_holdsPackage(entry)) {
-          _addTargets(folder: entry, root: root, targets: targets);
+          _addTargets(folder: entry, root: root, globs: globs, targets: targets);
         } else if (_holdsDart(entry)) {
           targets.add(p.relative(entry.path, from: root.path));
         }

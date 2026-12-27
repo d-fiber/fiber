@@ -33,7 +33,7 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_lint/fiber_lint.dart';
 import 'package:fiber_lint/fixer.dart';
-import 'package:fiber_lint/src/fixer/plugin_options.dart';
+import 'package:fiber_lint/src/fixer/package_options.dart';
 import 'package:fiber_lint/src/fixer/plugin_probe.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
