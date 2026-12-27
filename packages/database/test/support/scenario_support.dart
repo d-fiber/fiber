@@ -56,13 +56,13 @@ final class DatabaseFolder {
   /// The bytes of [file] now.
   Uint8List get bytes => file.readAsBytesSync();
 
-  /// [file] opened with the key of [keys], as `Database` opens it.
-  Future<CommonDatabase> open() => openEncryptedDatabase(file: file, keys: keys);
+  /// [file] opened with the key of [keys], as `DatabaseHost` opens it.
+  Future<CommonDatabase> connect() => connectEncryptedDatabase(file: file, keys: keys);
 
   /// Opens [file], runs [change] on it, folds the log into the file, and
   /// closes it.
   Future<void> write(void Function(CommonDatabase database) change) async {
-    final database = await open();
+    final database = await connect();
     try {
       change(database);
       database.execute('PRAGMA wal_checkpoint(TRUNCATE)');
@@ -85,28 +85,58 @@ final class LeaseTracker {
   /// A tracker that holds no lease yet.
   LeaseTracker();
 
+  /// Whether [initialize] set the database up.
+  Observable<bool> get isInitialized => Database.isInitialized;
+
   /// Keeps [lease] to release it in [release], and gives it back.
   DatabaseLease track(DatabaseLease lease) {
     _leases.add(lease);
     return lease;
   }
 
-  /// Opens [module] on [database], or on the database already open, and
-  /// keeps the lease.
-  Future<DatabaseLease> open({required DatabaseModule module, CommonDatabase? database}) async =>
-      track(await Database.open(module: module, database: database));
+  /// Sets the database up: on [database], or on the file of
+  /// the app with [keys], or on a new database in memory when neither is
+  /// given; does nothing once it is set up.
+  Future<void> initialize({CommonDatabase? database, DatabaseKeyStore? keys}) => Database.initialize(
+    isInMemory: database == null && keys == null,
+    database: database,
+    keys: keys ?? MemoryKeyStore(),
+  );
 
-  /// Releases every lease kept, then checks that the database closed.
-  void release() {
+  /// Sets the database up as [initialize] does, takes the lease of
+  /// [module], and keeps it.
+  Future<DatabaseLease> lease({
+    required DatabaseModule module,
+    CommonDatabase? database,
+    DatabaseKeyStore? keys,
+  }) async {
+    await initialize(database: database, keys: keys);
+    return track(Database.lease(module));
+  }
+
+  /// Releases every lease kept, then disposes of the database, so that the
+  /// next setup opens it again.
+  Future<void> reset() async {
     for (final lease in _leases) {
       lease.release();
     }
     _leases.clear();
-    expect(Database.isInitialized.value, isFalse, reason: 'a lease was not released');
+    await Database.dispose();
+  }
+
+  /// Releases every lease kept, checks that none is left, then disposes of
+  /// the database.
+  Future<void> release() async {
+    for (final lease in _leases) {
+      lease.release();
+    }
+    _leases.clear();
+    final left = Database.leaseCount;
+    await Database.dispose();
+    expect(left, 0, reason: 'a lease was not released');
   }
 }
 
-/// Whether [database] has a table named [name].
 bool hasTable({required CommonDatabase database, required String name}) =>
     database.select("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?", [name]).isNotEmpty;
 

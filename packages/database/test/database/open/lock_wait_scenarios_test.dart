@@ -68,8 +68,8 @@ void main() {
       ..close();
   });
 
-  tearDown(() {
-    Database.reset();
+  tearDown(() async {
+    await Database.dispose();
     folder.deleteSync(recursive: true);
   });
 

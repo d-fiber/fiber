@@ -195,8 +195,7 @@ void main() {
       db.database.execute('INSERT INTO catalog_visits (page, created_at) VALUES (?, ?)', ['old', old]);
 
       // Act
-      final again = CatalogTables();
-      await again.initialize();
+      final again = await CatalogTables.initialize();
       leases.track(again.lease);
 
       // Assert

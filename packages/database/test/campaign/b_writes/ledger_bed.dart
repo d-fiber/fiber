@@ -36,8 +36,8 @@ import 'tables/ledger/topic.dart';
 /// Sets up the tables of the module `ledger` in memory, the lease kept by
 /// [leases].
 Future<LedgerTables> initializeLedger(LeaseTracker leases) async {
-  final tables = LedgerTables();
-  await tables.initialize(isInMemory: true);
+  await leases.initialize();
+  final tables = await LedgerTables.initialize();
   leases.track(tables.lease);
   return tables;
 }

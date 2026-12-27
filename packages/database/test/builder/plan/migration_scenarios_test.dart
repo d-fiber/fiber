@@ -67,8 +67,8 @@ void main() {
     folder = DatabaseFolder();
   });
 
-  tearDown(() {
-    leases.release();
+  tearDown(() async {
+    await leases.release();
     folder.delete();
   });
 
@@ -90,15 +90,15 @@ void main() {
 
   test('a database at version 1 keeps its rows up to version 4', () async {
     // Arrange
-    final old = await Database.open(module: _notesAt(1), database: await folder.open());
+    final old = await leases.lease(module: _notesAt(1), database: await folder.connect());
     old.database
       ..execute("INSERT INTO notes_folders (name) VALUES ('home')")
       ..execute("INSERT INTO notes_notes (body, folder_id) VALUES ('a', 1)")
       ..execute("INSERT INTO notes_notes (body) VALUES ('b')");
-    old.release();
+    await leases.reset();
 
     // Act
-    final notes = await initializeNotes(leases: leases, database: await folder.open());
+    final notes = await initializeNotes(leases: leases, database: await folder.connect());
 
     // Assert
     expect(Database.versionOf(ModuleName('notes')), 4);
@@ -112,10 +112,11 @@ void main() {
 
   test('an upgraded database has the tables of the last version', () async {
     // Arrange
-    (await Database.open(module: _notesAt(1), database: await folder.open())).release();
+    await leases.lease(module: _notesAt(1), database: await folder.connect());
+    await leases.reset();
 
     // Act
-    final notes = await initializeNotes(leases: leases, database: await folder.open());
+    final notes = await initializeNotes(leases: leases, database: await folder.connect());
 
     // Assert
     final last = _version(4);
@@ -136,12 +137,12 @@ void main() {
 
   test('a database at version 2 runs only the step written by hand', () async {
     // Arrange
-    final old = await Database.open(module: _notesAt(2), database: await folder.open());
+    final old = await leases.lease(module: _notesAt(2), database: await folder.connect());
     old.database.execute("INSERT INTO notes_notes (body, priority) VALUES ('kept', 'high')");
-    old.release();
+    await leases.reset();
 
     // Act
-    final notes = await initializeNotes(leases: leases, database: await folder.open());
+    final notes = await initializeNotes(leases: leases, database: await folder.connect());
 
     // Assert
     final note = notes.notes.all.one()!;
@@ -152,12 +153,12 @@ void main() {
   test('a database at version 1 takes the relation and the list version 2 '
       'added, on the rows it kept', () async {
     // Arrange
-    final old = await Database.open(module: _notesAt(1), database: await folder.open());
+    final old = await leases.lease(module: _notesAt(1), database: await folder.connect());
     old.database.execute("INSERT INTO notes_notes (body) VALUES ('kept')");
-    old.release();
+    await leases.reset();
 
     // Act
-    final notes = await initializeNotes(leases: leases, database: await folder.open());
+    final notes = await initializeNotes(leases: leases, database: await folder.connect());
     final home = notes.labels.insert(const LabelDraft('home')).orThrow();
     final work = notes.labels.insert(const LabelDraft('work')).orThrow();
     final kept = notes.notes.all.one()!;
@@ -171,15 +172,15 @@ void main() {
 
   test('dispose gives the lease back, after which the tables throw', () async {
     // Arrange
-    final notes = NotesTables();
-    await notes.initialize(database: await folder.open());
+    await leases.initialize(database: await folder.connect());
+    final notes = await NotesTables.initialize();
 
     // Act
     await notes.dispose();
     await notes.dispose();
 
     // Assert
-    expect(Database.isInitialized.value, isFalse);
+    expect(Database.leaseCount, 0);
     expect(() => notes.notes.all.count(), throwsA(isA<NotInitializedError>()));
   });
 }

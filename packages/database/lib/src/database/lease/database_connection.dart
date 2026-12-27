@@ -36,43 +36,27 @@ final class DatabaseConnection {
   /// The open database, shared by every module.
   final CommonDatabase database;
 
-  /// Called after each release, to close [database] once nothing holds it.
-  final void Function() onRelease;
-
   /// How many leases are held on [database] now, 0 or more.
   int leases = 0;
 
-  /// Whether a lease or `Database.open()` ever held this connection, so a
-  /// database opened by `Database.initialize()` is not closed before its
-  /// first lease.
-  bool isClaimed = false;
-
-  /// Whether `Database.reset()` closed [database], so that the leases taken
-  /// before it hold nothing anymore.
+  /// Whether `Database.dispose()` closed [database], so that the leases
+  /// taken before it hold nothing anymore.
   bool isClosed = false;
 
-  /// The connection to [database], which calls [onRelease] after each
-  /// release.
-  DatabaseConnection({required this.database, required this.onRelease});
-
-  /// Whether nothing holds [database] anymore.
-  bool get isUnused => isClaimed && leases == 0;
+  /// The connection to [database], with no lease yet.
+  DatabaseConnection(this.database);
 
   /// Counts one more lease of [database].
-  void acquire() {
-    leases++;
-    isClaimed = true;
-  }
+  void acquire() => leases++;
 
-  /// Counts one lease less, then calls [onRelease]; does nothing once
-  /// [close] ran.
+  /// Counts one lease less; does nothing once [close] ran.
   void release() {
     if (isClosed) return;
     leases--;
-    onRelease();
   }
 
-  /// Forgets every lease, for `Database.reset()`, which closes [database].
+  /// Forgets every lease, for `Database.dispose()`, which closes
+  /// [database].
   void close() {
     isClosed = true;
     leases = 0;

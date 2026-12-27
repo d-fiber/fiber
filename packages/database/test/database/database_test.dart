@@ -48,11 +48,12 @@ void main() {
   bool hasTable({required CommonDatabase database, required String name}) =>
       database.select("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?", [name]).isNotEmpty;
 
-  tearDown(() {
+  tearDown(() async {
     for (final taken in leases) {
       taken.release();
     }
     leases.clear();
+    await Database.dispose();
   });
 
   group('initialize', () {
@@ -104,7 +105,31 @@ void main() {
       void take() => Database.lease(module);
 
       // Assert
-      expect(take, throwsA(isA<NotInitializedError>()));
+      expect(
+        take,
+        throwsA(
+          isA<NotInitializedError>().having(
+            (error) => error.message,
+            'message',
+            'Database is not initialized: await Database.initialize() first.',
+          ),
+        ),
+      );
+    });
+
+    test('isInMemory sets up a new empty database, and a later call keeps it', () async {
+      // Arrange
+      await Database.initialize(isInMemory: true);
+      final first = lease(TestModule(name: 'cart', migrations: const []));
+      first.database.execute('CREATE TABLE cart_items (id INTEGER)');
+
+      // Act
+      await Database.initialize(isInMemory: true);
+      final second = lease(TestModule(name: 'notes', migrations: const []));
+
+      // Assert
+      expect(second.database, same(first.database));
+      expect(hasTable(database: second.database, name: 'cart_items'), isTrue);
     });
   });
 
@@ -120,19 +145,16 @@ void main() {
       expect(isReady, isFalse);
     });
 
-    test('is true once open completes and false once the last lease is '
-        'released', () async {
+    test('is true once initialize completes and false once dispose completes', () async {
       // Arrange
       final seen = <bool>[];
       final subscription = Database.isInitialized.stream.listen(seen.add);
-      final taken = await Database.open(
-        module: TestModule(name: 'notes', migrations: const []),
-        database: sqlite3.openInMemory(),
-      );
+      await initialize();
+      lease(TestModule(name: 'notes', migrations: const [])).release();
       final isInitializedWhileOpen = Database.isInitialized.value;
 
       // Act
-      taken.release();
+      await Database.dispose();
       await pumpEventQueue();
       await subscription.cancel();
 
@@ -151,7 +173,6 @@ void main() {
 
       // Assert
       expect(Database.isInitialized.value, isTrue);
-      lease(TestModule(name: 'notes', migrations: const []));
     });
 
     test('stays false when the opening fails', () async {
@@ -321,9 +342,10 @@ void main() {
     });
   });
 
-  group('open', () {
-    test('open initializes the database and takes a lease', () async {
+  group('lease', () {
+    test('a lease of an initialized database runs the migrations of its module', () async {
       // Arrange
+      await initialize();
       final module = TestModule(
         name: 'cart',
         migrations: const [
@@ -332,102 +354,30 @@ void main() {
       );
 
       // Act
-      final taken = await Database.open(module: module, database: sqlite3.openInMemory());
-      leases.add(taken);
+      final taken = lease(module);
 
       // Assert
-      expect(Database.isInitialized.value, isTrue);
       expect(Database.leaseCount, 1);
       expect(hasTable(database: taken.database, name: 'cart_items'), isTrue);
     });
 
-    test('two modules opening at once share one database', () async {
+    test('two modules take leases of one database', () async {
       // Arrange
-      final first = Database.open(
-        module: TestModule(name: 'cart', migrations: const []),
-        database: sqlite3.openInMemory(),
-      );
+      await initialize();
 
       // Act
-      final second = Database.open(
-        module: TestModule(name: 'notes', migrations: const []),
-      );
+      final cart = lease(TestModule(name: 'cart', migrations: const []));
+      final notes = lease(TestModule(name: 'notes', migrations: const []));
 
       // Assert
-      final cart = await first;
-      final notes = await second;
-      leases.addAll([cart, notes]);
       expect(notes.database, same(cart.database));
       expect(Database.leaseCount, 2);
     });
 
-    test('a module releasing its last lease while another opens keeps the file', () async {
+    test('a failed migration keeps the database and the leases of others', () async {
       // Arrange
-      final cart = await Database.open(
-        module: TestModule(name: 'cart', migrations: const []),
-        database: sqlite3.openInMemory(),
-      );
-      final database = cart.database;
-      final opening = Database.open(
-        module: TestModule(name: 'notes', migrations: const []),
-      );
-
-      // Act
-      cart.release();
-      final notes = await opening;
-      leases.add(notes);
-
-      // Assert
-      expect(Database.isInitialized.value, isTrue);
-      expect(Database.leaseCount, 1);
-      expect(notes.database, same(database));
-      expect(notes.database.select('SELECT 1'), hasLength(1));
-    });
-
-    test('the release after an opening closes the file', () async {
-      // Arrange
-      final cart = await Database.open(
-        module: TestModule(name: 'cart', migrations: const []),
-        database: sqlite3.openInMemory(),
-      );
-      final opening = Database.open(
-        module: TestModule(name: 'notes', migrations: const []),
-      );
-      cart.release();
-      final notes = await opening;
-
-      // Act
-      notes.release();
-
-      // Assert
-      expect(Database.isInitialized.value, isFalse);
-    });
-
-    test('a failed migration in open closes the file it opened', () async {
-      // Arrange
-      final module = TestModule(
-        name: 'cart',
-        migrations: const [
-          DatabaseMigration.sql(['CREATE TABLE cart_items (id INTEGER) STRICT']),
-          DatabaseMigration.sql(['CREATE TABLE cart_items (id INTEGER) STRICT']),
-        ],
-      );
-
-      // Act
-      final opening = Database.open(module: module, database: sqlite3.openInMemory());
-
-      // Assert
-      await expectLater(opening, throwsA(isA<DatabaseMigrationError>()));
-      expect(Database.isInitialized.value, isFalse);
-    });
-
-    test('a failed migration in open keeps the leases of others', () async {
-      // Arrange
-      final cart = await Database.open(
-        module: TestModule(name: 'cart', migrations: const []),
-        database: sqlite3.openInMemory(),
-      );
-      leases.add(cart);
+      await initialize();
+      final cart = lease(TestModule(name: 'cart', migrations: const []));
       final broken = TestModule(
         name: 'notes',
         migrations: const [
@@ -437,32 +387,12 @@ void main() {
       );
 
       // Act
-      final opening = Database.open(module: broken);
+      void take() => lease(broken);
 
       // Assert
-      await expectLater(opening, throwsA(isA<DatabaseMigrationError>()));
+      expect(take, throwsA(isA<DatabaseMigrationError>()));
       expect(Database.isInitialized.value, isTrue);
       expect(cart.database.select('SELECT 1'), hasLength(1));
-    });
-
-    test('open opens again after the last release', () async {
-      // Arrange
-      final cart = await Database.open(
-        module: TestModule(name: 'cart', migrations: const []),
-        database: sqlite3.openInMemory(),
-      );
-      cart.release();
-
-      // Act
-      final again = await Database.open(
-        module: TestModule(name: 'cart', migrations: const []),
-        database: sqlite3.openInMemory(),
-      );
-      leases.add(again);
-
-      // Assert
-      expect(Database.isInitialized.value, isTrue);
-      expect(again.database.select('SELECT 1'), hasLength(1));
     });
   });
 
@@ -482,18 +412,19 @@ void main() {
       expect(second.database.select('SELECT 1'), hasLength(1));
     });
 
-    test('the last release closes the database', () async {
+    test('the last release keeps the database open, and dispose closes it', () async {
       // Arrange
       await initialize();
       final first = lease(TestModule(name: 'cart', migrations: const []));
-      final second = lease(TestModule(name: 'notes', migrations: const []));
       final database = first.database;
       first.release();
+      final isOpenAfterRelease = Database.isInitialized.value;
 
       // Act
-      second.release();
+      await Database.dispose();
 
       // Assert
+      expect(isOpenAfterRelease, isTrue);
       expect(Database.isInitialized.value, isFalse);
       expect(() => database.select('SELECT 1'), throwsA(anything));
     });
@@ -527,17 +458,19 @@ void main() {
       expect(Database.isInitialized.value, isTrue);
     });
 
-    test('initialize opens again after the last release', () async {
+    test('initialize after dispose opens a new database', () async {
       // Arrange
       await initialize();
-      lease(TestModule(name: 'cart', migrations: const [])).release();
+      lease(TestModule(name: 'cart', migrations: const [])).database.execute('CREATE TABLE cart_items (id INTEGER)');
+      await Database.dispose();
 
       // Act
       await initialize();
 
       // Assert
       expect(Database.isInitialized.value, isTrue);
-      lease(TestModule(name: 'cart', migrations: const []));
+      final again = lease(TestModule(name: 'cart', migrations: const []));
+      expect(hasTable(database: again.database, name: 'cart_items'), isFalse);
     });
   });
 }

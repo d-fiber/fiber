@@ -31,6 +31,6 @@ import 'package:sqlite3/common.dart';
 
 /// A database in memory for tests, not available on the web.
 CommonDatabase inMemoryDatabase() => throw UnsupportedError(
-  'A database in memory needs the native SQLite: open the tables with '
-  'open() on the web.',
+  'A database in memory needs the native SQLite: on the web, call '
+  'Database.initialize without isInMemory.',
 );

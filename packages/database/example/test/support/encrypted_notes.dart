@@ -48,12 +48,13 @@ final class EncryptedNotes {
   File get file => File('${folder.path}/${Database.fileName}');
 
   Future<DatabaseExampleTables> initializeTables() async {
-    final tables = DatabaseExampleTables();
-    await tables.initialize(keys: keys);
+    await Database.initialize(keys: keys);
+    final tables = await DatabaseExampleTables.initialize();
     return tables;
   }
 
-  void delete() {
+  Future<void> delete() async {
+    await Database.dispose();
     _messenger.setMockMethodCallHandler(_pathProvider, null);
     folder.deleteSync(recursive: true);
   }

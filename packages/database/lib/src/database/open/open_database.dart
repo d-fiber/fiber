@@ -34,7 +34,7 @@ import 'package:sqlite3/common.dart';
 
 /// Opens the app database; each platform has its own version of this file.
 @internal
-Future<CommonDatabase> openDatabase({
+Future<CommonDatabase> connectDatabase({
   required String name,
   required DatabaseKeyStore keys,
   bool isExcludedFromBackup = true,

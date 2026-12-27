@@ -58,12 +58,12 @@ void main() {
   setUp(() async {
     leases = LeaseTracker();
     folder = DatabaseFolder();
-    final lease = await leases.open(module: _dataModule(), database: await folder.open());
+    final lease = await leases.lease(module: _dataModule(), database: await folder.connect());
     database = lease.database;
   });
 
-  tearDown(() {
-    leases.release();
+  tearDown(() async {
+    await leases.release();
     folder.delete();
   });
 
@@ -251,10 +251,10 @@ void main() {
   test('the data survives closing and opening the file again', () async {
     // Arrange
     database.execute("INSERT INTO data_values (text) VALUES ('kept')");
-    leases.release();
+    await leases.release();
 
     // Act
-    final lease = await leases.open(module: _dataModule(), database: await folder.open());
+    final lease = await leases.lease(module: _dataModule(), database: await folder.connect());
 
     // Assert
     expect(lease.database.select('SELECT text FROM data_values').single['text'], 'kept');

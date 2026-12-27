@@ -314,12 +314,15 @@ final class Note {
         files: empty,
         isDropTablesAllowed: true,
         usage: '''
+import 'package:fiber_database/fiber_database.dart';
+
 import 'database.tables.g.dart';
 
 Future<void> use() async {
-  final tables = NotesTables();
-  await tables.initialize(isInMemory: true);
+  await Database.initialize(isInMemory: true);
+  final tables = await NotesTables.initialize();
   await tables.dispose();
+  await Database.dispose();
 }
 ''',
       );

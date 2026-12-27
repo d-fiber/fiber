@@ -178,7 +178,7 @@ void main() {
       // Arrange
       books(2);
       final before = db.books.all.order(column: (b) => b.id).get();
-      leases.release();
+      await leases.release();
       db = await initializeLibrary(leases: leases);
       authors = db.authors.all.insert([
         AuthorDraft(name: 'Other', address: LibrarySeed.addressIn('Elsewhere')),

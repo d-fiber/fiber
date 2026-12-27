@@ -42,11 +42,11 @@ void main() {
   setUp(() async {
     leases = LeaseTracker();
     folder = DatabaseFolder();
-    notes = await initializeNotes(leases: leases, database: await folder.open());
+    notes = await initializeNotes(leases: leases, database: await folder.connect());
   });
 
-  tearDown(() {
-    leases.release();
+  tearDown(() async {
+    await leases.release();
     folder.delete();
   });
 

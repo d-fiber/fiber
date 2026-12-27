@@ -61,7 +61,7 @@ final class _InIsolate {
 /// tells [_InIsolate.ready], waits [_InIsolate.hold], then commits.
 Future<void> _runInIsolate(_InIsolate job) async {
   final keys = MemoryKeyStore()..key = job.key;
-  final database = await openEncryptedDatabase(file: File(job.path), keys: keys);
+  final database = await connectEncryptedDatabase(file: File(job.path), keys: keys);
   database.execute('BEGIN IMMEDIATE');
   job.statements.forEach(database.execute);
   job.ready.send(null);
@@ -80,8 +80,8 @@ void main() {
     folder = DatabaseFolder();
   });
 
-  tearDown(() {
-    leases.release();
+  tearDown(() async {
+    await leases.release();
     folder.delete();
   });
 
@@ -112,9 +112,9 @@ void main() {
   test('a module migrated by another isolate while this one waits for the '
       'lock is not migrated twice', () async {
     // Arrange
-    await leases.open(
+    await leases.lease(
       module: TestModule(name: 'keep', migrations: const []),
-      database: await folder.open(),
+      database: await folder.connect(),
     );
     final step = CountedMigration('CREATE TABLE race_rows (id INTEGER)');
     final race = TestModule(name: 'race', migrations: [step.step]);
@@ -135,9 +135,9 @@ void main() {
   test('a module migrated further by another isolate meanwhile is refused '
       'as a downgrade inside the migration', () async {
     // Arrange
-    await leases.open(
+    await leases.lease(
       module: TestModule(name: 'keep', migrations: const []),
-      database: await folder.open(),
+      database: await folder.connect(),
     );
     final race = TestModule(name: 'race', migrations: [CountedMigration('CREATE TABLE race_a (id INTEGER)').step]);
     final exited = await inOtherIsolate(statements: ["INSERT INTO app_database_modules VALUES ('race', 2)"]);
@@ -159,8 +159,8 @@ void main() {
   test('a transaction of the typed tables waits for the write of another '
       'isolate, then commits', () async {
     // Arrange
-    final notes = NotesTables();
-    await notes.initialize(database: await folder.open());
+    await Database.initialize(database: await folder.connect());
+    final notes = await NotesTables.initialize();
     leases.track(notes.lease);
     final exited = await inOtherIsolate(
       statements: ["INSERT INTO notes_notes (text, priority) VALUES ('other', 'low')"],
@@ -180,8 +180,8 @@ void main() {
   test('a write of another isolate held past the busy timeout makes the '
       'write here throw, and the rows stay as they were', () async {
     // Arrange
-    final notes = NotesTables();
-    await notes.initialize(database: await folder.open());
+    await Database.initialize(database: await folder.connect());
+    final notes = await NotesTables.initialize();
     leases.track(notes.lease);
     final exited = await inOtherIsolate(
       statements: ["INSERT INTO notes_notes (text, priority) VALUES ('other', 'low')"],
@@ -208,9 +208,9 @@ void main() {
   test('a migration that waits past the busy timeout throws, runs no step '
       'and keeps the foreign keys on', () async {
     // Arrange
-    final keep = await leases.open(
+    final keep = await leases.lease(
       module: TestModule(name: 'keep', migrations: const []),
-      database: await folder.open(),
+      database: await folder.connect(),
     );
     final step = CountedMigration('CREATE TABLE late_rows (id INTEGER)');
     final late = TestModule(name: 'late', migrations: [step.step]);
@@ -239,8 +239,8 @@ void main() {
   test('a stream does not see the rows of another isolate until a write '
       'here makes it read again', () async {
     // Arrange
-    final notes = NotesTables();
-    await notes.initialize(database: await folder.open());
+    await Database.initialize(database: await folder.connect());
+    final notes = await NotesTables.initialize();
     leases.track(notes.lease);
     final sizes = <int>[];
     final subscription = notes.notes.all.stream().listen((rows) => sizes.add(rows.length));
@@ -266,10 +266,10 @@ void main() {
   test('a second connection to the file, as after a hot restart, reads '
       'the rows of the first and writes beside it', () async {
     // Arrange
-    final notes = NotesTables();
-    await notes.initialize(database: await folder.open());
+    await Database.initialize(database: await folder.connect());
+    final notes = await NotesTables.initialize();
     leases.track(notes.lease);
-    final leaked = await folder.open();
+    final leaked = await folder.connect();
     addTearDown(leaked.close);
 
     // Act
@@ -283,9 +283,9 @@ void main() {
 
   test('the connection is in write-ahead log mode with foreign keys on', () async {
     // Arrange
-    final lease = await leases.open(
+    final lease = await leases.lease(
       module: TestModule(name: 'keep', migrations: const []),
-      database: await folder.open(),
+      database: await folder.connect(),
     );
 
     // Act
@@ -301,8 +301,8 @@ void main() {
     test('a typed insert on a full disk throws, keeps nothing, and a stream '
         'reads nothing', () async {
       // Arrange
-      final notes = NotesTables();
-      await notes.initialize(database: await folder.open());
+      await Database.initialize(database: await folder.connect());
+      final notes = await NotesTables.initialize();
       leases.track(notes.lease);
       var reads = 0;
       final subscription = notes.notes.all.stream().listen((_) => reads++);
@@ -331,19 +331,20 @@ void main() {
 
     test('a typed write on a read-only file throws, and reads still work', () async {
       // Arrange
-      final first = NotesTables();
-      await first.initialize(database: await folder.open());
+      await Database.initialize(database: await folder.connect());
+      final first = await NotesTables.initialize();
       first.notes.insert(const NoteDraft(text: 'kept'));
       first.database.execute('PRAGMA wal_checkpoint(TRUNCATE)');
       await first.dispose();
+      await Database.dispose();
       await Process.run('chmod', ['444', folder.file.path]);
-      final notes = NotesTables();
-      await notes.initialize(
+      await Database.initialize(
         database: sqlite3.open(folder.file.path, mode: OpenMode.readOnly)
           ..execute("PRAGMA cipher = 'chacha20'")
           ..execute('PRAGMA kdf_iter = 1')
           ..execute("PRAGMA hexkey = '${folder.keys.key!.hex}'"),
       );
+      final notes = await NotesTables.initialize();
       leases.track(notes.lease);
 
       // Act

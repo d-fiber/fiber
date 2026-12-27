@@ -29,12 +29,8 @@
 
 import 'package:fiber_database/src/database/clock/database_clock.dart';
 import 'package:fiber_database/src/database/database.dart';
-import 'package:fiber_database/src/database/key/database_key_store.dart';
-import 'package:fiber_database/src/database/key/memory_key_store.dart';
 import 'package:fiber_database/src/database/lease/database_lease.dart';
 import 'package:fiber_database/src/database/module/database_module.dart';
-import 'package:fiber_database/src/database/open/in_memory_database.dart'
-    if (dart.library.io) 'package:fiber_database/src/database/open/in_memory_database_native.dart';
 import 'package:fiber_database/src/error/database_setup_error.dart';
 import 'package:fiber_database/src/table/change/table_changes.dart';
 import 'package:fiber_database/src/table/change/transaction.dart';
@@ -55,142 +51,82 @@ import 'package:fiber_observable/fiber_observable.dart';
 import 'package:meta/meta.dart';
 import 'package:sqlite3/common.dart';
 
-/// The typed tables of one package: the base of the generated
-/// `<Package>Tables`, which a package builds once, sets up with
-/// [initialize] and keeps.
+/// The tables of one package that keeps data in the app database: the
+/// base of the generated `<Package>Tables`, which a package gets once with
+/// its static `initialize` and keeps.
 ///
-/// Building the tables reads nothing: [initialize] opens the database if
-/// needed, brings the tables of the module up to date and takes its lease.
-/// Every read and write returns at once after, without `await`: the
-/// database is on the device, and a read by an index takes microseconds.
-/// Before [initialize] completes, and once [dispose] is called, every query
+/// The tables are ready when `initialize` returns: the tables of the module
+/// are up to date and the lease is taken. Every read and write returns at
+/// once after, without `await`: the database is on the device, and a read
+/// by an index takes microseconds. Once [dispose] is called, every query
 /// throws a `NotInitializedError`.
 ///
 /// ```dart
-/// final db = NotesTables();
-/// await db.initialize();
+/// await Database.initialize();
+/// final db = await NotesTables.initialize();
 /// db.transaction(() {
 ///   db.notes.insert(const NoteDraft(text: 'Buy milk'));
 ///   db.tags.insert(const TagDraft(name: 'home'));
 /// });
 /// await db.dispose();
 /// ```
-abstract base class ModuleDatabase with Initializable {
-  final DatabaseModule _module;
+abstract base class ModuleDatabase {
   DatabaseLease? _lease;
 
   /// The statements of the tables, freed when the lease is released.
   @internal
   late final StatementCache statements = StatementCache(() => database);
 
-  /// The tables of a module, set up by [initialize].
-  ModuleDatabase(this._module);
+  /// The tables of a module on [lease], built by the static `initialize`
+  /// the builder writes, through `initializeModule`.
+  ModuleDatabase(DatabaseLease lease) : _lease = lease {
+    lease.whenReleased(statements.close);
+  }
 
   /// The lease the tables read and write through.
   ///
-  /// Throws a `NotInitializedError` before [initialize] completes and after
-  /// [dispose].
-  DatabaseLease get lease => _lease ?? (throw NotInitializedError(name: '$runtimeType'));
+  /// Throws a `NotInitializedError` after [dispose].
+  DatabaseLease get lease =>
+      _lease ??
+      (throw NotInitializedError(
+        name: '$runtimeType',
+        remedy: 'it was disposed; await $runtimeType.initialize() for new tables',
+      ));
 
-  /// The lease, or `null` before [initialize] and after [dispose], for the
-  /// streams that end with it.
+  /// Whether [dispose] was called: every query throws after it.
+  bool get isDisposed => _lease == null;
+
+  /// The lease, or `null` after [dispose], for the streams that end with
+  /// it.
   @internal
   DatabaseLease? get currentLease => _lease;
 
   /// The open database, for a query the typed tables cannot write.
   ///
-  /// Throws a `NotInitializedError` before [initialize] completes and after
-  /// [dispose].
+  /// Throws a `NotInitializedError` after [dispose].
   CommonDatabase get database => lease.database;
 
   /// The time now, as the clock of the lease tells it: the clock of the
-  /// system, or the one a test gave to [initialize].
+  /// system, or the one a test gave to `initialize`.
   DateTime now() => lease.clock();
-
-  /// Sets the tables up: opens the database if needed, brings the tables
-  /// of the module up to date, takes the lease of the module, and deletes
-  /// the rows that expired.
-  ///
-  /// Call it once, when the package starts, and await it before any read
-  /// or write: [isInitialized] turns `true` once it completes. A call while
-  /// it runs shares the same setup, and a call after it completed returns
-  /// at once, its arguments ignored. When it throws, nothing is kept and a
-  /// later call tries again. It throws what `Database.open` throws.
-  ///
-  /// ```dart
-  /// final db = NotesTables();
-  /// await db.initialize();
-  /// db.isInitialized.value; // true
-  /// ```
-  ///
-  /// The app calls it with no argument. The arguments are for the code
-  /// that sets the tables up for others, such as the testing helpers of a
-  /// package, a preview or a host that owns its database:
-  ///
-  /// - [isInMemory] sets the tables up on a new, empty database in memory,
-  ///   for a test or a preview: no file and no key of the device is touched.
-  /// - [database] is a database the host opened itself, used in place of
-  ///   the encrypted file of the app.
-  /// - [keys] is the key store of a host that keeps the key itself, in place
-  ///   of the Keychain, the Keystore, DPAPI or libsecret.
-  /// - [clock] is the time the tables read (`@CreatedAt`, `@UpdatedAt`,
-  ///   expiry, trash), for a test that sets the time.
-  ///
-  /// ```dart
-  /// final db = NotesTables();
-  /// await db.initialize(isInMemory: true, clock: () => DateTime.utc(2026));
-  /// ```
-  Future<void> initialize({
-    bool isInMemory = false,
-    CommonDatabase? database,
-    DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
-    DatabaseClock clock = systemClock,
-  }) => initializing(() async {
-    final lease = await Database.open(
-      module: _module,
-      database: isInMemory ? inMemoryDatabase() : database,
-      keys: isInMemory ? MemoryKeyStore() : keys,
-      clock: clock,
-    );
-    lease.whenReleased(statements.close);
-    _lease = lease;
-    try {
-      for (final expired in expiredRows) {
-        expired.purge();
-      }
-    } on Object {
-      _lease = null;
-      lease.release();
-      rethrow;
-    }
-  });
 
   /// Releases the lease of these tables: they throw a `NotInitializedError`
   /// after, while the tables of the other packages keep working, and the
-  /// streams of their queries end. Calling it twice, or before
-  /// [initialize], does nothing; [initialize] sets them up again.
+  /// streams of their queries end. Calling it twice does nothing; the
+  /// static `initialize` gives new tables.
   ///
   /// ```dart
   /// await db.dispose();
-  /// db.isInitialized.value; // false
+  /// db.isDisposed; // true
   /// ```
-  Future<void> dispose() {
-    if (isInitialized.value) {
-      _release();
-    }
-    return disposing(() async => _release());
-  }
-
-  /// Releases the lease at once, so that no read scheduled before the call
-  /// runs on it.
-  void _release() {
+  Future<void> dispose() async {
     final lease = _lease;
     _lease = null;
     lease?.release();
   }
 
   /// The rows that expire of every table of the module, written by the
-  /// builder, which [initialize] purges.
+  /// builder, which [initializeModule] purges.
   @protected
   List<ExpiredRows> get expiredRows => const [];
 
@@ -299,4 +235,33 @@ abstract base class ModuleDatabase with Initializable {
   /// [action] is synchronous, as every query is: an [action] that returns
   /// a `Future` is undone and throws a [DatabaseAsyncTransactionError].
   R transaction<R>(R Function() action) => runTransaction(database: database, action: action);
+}
+
+/// Takes the lease of [module], builds its tables with [create], and
+/// deletes the rows that expired: the body of the static `initialize` the
+/// builder writes.
+///
+/// Throws what `Database.lease` throws, such as a `NotInitializedError`
+/// before `Database.initialize` completes; nothing is kept when it throws.
+///
+/// ```dart
+/// static Future<NotesTables> initialize({db.DatabaseClock clock = db.systemClock}) =>
+///     gen.initializeModule(module: module, clock: clock, create: NotesTables._);
+/// ```
+Future<T> initializeModule<T extends ModuleDatabase>({
+  required DatabaseModule module,
+  required T Function(DatabaseLease lease) create,
+  DatabaseClock clock = systemClock,
+}) async {
+  final lease = Database.lease(module, clock: clock);
+  final tables = create(lease);
+  try {
+    for (final expired in tables.expiredRows) {
+      expired.purge();
+    }
+  } on Object {
+    await tables.dispose();
+    rethrow;
+  }
+  return tables;
 }

@@ -50,11 +50,14 @@ void main() {
 
     setUp(() async {
       now = DateTime.utc(2026, 3, 1, 9);
-      db = TrashTables();
-      await db.initialize(isInMemory: true, clock: () => now);
+      await Database.initialize(isInMemory: true);
+      db = await TrashTables.initialize(clock: () => now);
     });
 
-    tearDown(() => db.dispose());
+    tearDown(() async {
+      await db.dispose();
+      await Database.dispose();
+    });
 
     Note noteOf(String code) {
       final folder = db.folders.insert(const FolderDraft('work')).orThrow();
@@ -118,8 +121,7 @@ void main() {
 
     test('defaults to the clock of the system', () async {
       // Arrange
-      final system = TrashTables();
-      await system.initialize(isInMemory: true);
+      final system = await TrashTables.initialize();
       addTearDown(system.dispose);
       final before = DateTime.now();
 

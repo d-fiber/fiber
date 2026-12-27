@@ -106,8 +106,7 @@ import 'package:app/kinds/item.dart';
 import 'package:fiber_database/fiber_database.dart';
 
 Future<void> use() async {
-  final database = NotesTables();
-  await database.initialize();
+  final database = await NotesTables.initialize();
   final items = database.items;
   final Item item = items.insert(const Item(code: Code('a'), name: 'A')).orThrow();
   final Item? found = items.key(const Code('a')).get();
@@ -428,8 +427,7 @@ import 'package:app/relations/note.dart';
 import 'package:fiber_database/fiber_database.dart';
 
 Future<void> use() async {
-  final db = NotesTables();
-  await db.initialize();
+  final db = await NotesTables.initialize();
   final author = db.authors
       .insert(const AuthorDraft(
         name: 'Victor Hugo',

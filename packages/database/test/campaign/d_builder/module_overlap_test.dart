@@ -53,7 +53,7 @@ void main() {
         'creates nothing', () async {
       // Arrange
       final database = sqlite3.openInMemory();
-      await leases.open(module: _module(first), database: database);
+      await leases.lease(module: _module(first), database: database);
 
       // Act
       void lease() => Database.lease(_module(second));
@@ -75,7 +75,7 @@ void main() {
   test('names that share a start without the underscore do not overlap', () async {
     // Arrange
     final database = sqlite3.openInMemory();
-    await leases.open(module: _module('notes'), database: database);
+    await leases.lease(module: _module('notes'), database: database);
 
     // Act
     final lease = leases.track(Database.lease(_module('notesarchive')));
@@ -86,14 +86,14 @@ void main() {
 
   test('the module app overlaps the table of the versions', () async {
     // Arrange
-    await Database.initialize(database: sqlite3.openInMemory());
+    await leases.initialize();
 
     // Act
-    Future<DatabaseLease> open() => leases.open(module: _module('app'));
+    void lease() => Database.lease(_module('app'));
 
     // Assert
-    await expectLater(
-      open,
+    expect(
+      lease,
       throwsA(isA<DatabaseOverlappingModuleError>().having((error) => error.other, 'other', 'app_database')),
     );
   });
@@ -102,7 +102,7 @@ void main() {
       'only a new one is checked', () async {
     // Arrange
     final database = sqlite3.openInMemory();
-    await leases.open(module: _module('notes'), database: database);
+    await leases.lease(module: _module('notes'), database: database);
     database
       ..execute('CREATE TABLE notes_archive_items (id INTEGER) STRICT')
       ..execute(

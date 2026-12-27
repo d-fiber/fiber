@@ -126,8 +126,8 @@ void main() {
     );
 
     // Act
-    await leases.open(module: kept);
-    Future<DatabaseLease> openFailed() => Database.open(module: failed);
+    await leases.lease(module: kept);
+    Future<DatabaseLease> openFailed() => leases.lease(module: failed);
 
     // Assert
     await expectLater(openFailed, throwsA(isA<DatabaseMigrationError>()));
@@ -156,7 +156,7 @@ void main() {
     // Arrange
     final folder = DatabaseFolder();
     addTearDown(folder.delete);
-    final stress = await initializeStress(leases: leases, database: await folder.open());
+    final stress = await initializeStress(leases: leases, database: await folder.connect());
     const secret = 'a secret written through the typed tables';
 
     // Act
@@ -174,13 +174,14 @@ void main() {
     // Arrange
     final folder = DatabaseFolder();
     addTearDown(folder.delete);
-    final first = StressTables();
-    await first.initialize(database: await folder.open());
+    await leases.initialize(database: await folder.connect());
+    final first = await StressTables.initialize();
     first.measures.insert(const MeasureDraft(label: 'kept'));
     await first.dispose();
+    await leases.reset();
 
     // Act
-    final again = await initializeStress(leases: leases, database: await folder.open());
+    final again = await initializeStress(leases: leases, database: await folder.connect());
 
     // Assert
     expect(again.measures.all.one()?.label, 'kept');
@@ -199,14 +200,14 @@ void main() {
         const DatabaseMigration.sql(['SELECT 1']),
       ],
     );
-    (await Database.open(module: newer, database: await folder.open())).release();
-    final database = await folder.open();
-    addTearDown(database.close);
+    await leases.lease(module: newer, database: await folder.connect());
+    await leases.reset();
+    await leases.initialize(database: await folder.connect());
 
     // Act
-    Future<DatabaseLease> open() => Database.open(module: StressTables.module, database: database);
+    void lease() => Database.lease(StressTables.module);
 
     // Assert
-    await expectLater(open, throwsA(isA<DatabaseDowngradeError>()));
+    expect(lease, throwsA(isA<DatabaseDowngradeError>()));
   });
 }

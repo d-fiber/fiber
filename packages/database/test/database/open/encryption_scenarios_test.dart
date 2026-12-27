@@ -62,7 +62,7 @@ void main() {
 
   test('an opened file uses the ChaCha20 cipher', () async {
     // Arrange
-    final database = await folder.open();
+    final database = await folder.connect();
     addTearDown(database.close);
 
     // Act
@@ -85,7 +85,7 @@ void main() {
 
   test('the write-ahead log holds none of the text either', () async {
     // Arrange
-    final database = await folder.open();
+    final database = await folder.connect();
     addTearDown(database.close);
     database
       ..execute('CREATE TABLE notes (text TEXT)')
@@ -152,7 +152,7 @@ void main() {
     final bytes = Uint8List.fromList(folder.bytes);
     bytes[bytes.length - 2000] ^= 0x01;
     folder.file.writeAsBytesSync(bytes);
-    final database = await folder.open();
+    final database = await folder.connect();
     addTearDown(database.close);
 
     // Act
@@ -172,7 +172,7 @@ void main() {
     await writeSecret();
 
     // Act
-    (await other.open()).close();
+    (await other.connect()).close();
 
     // Assert
     expect(other.keys.key, isNot(folder.keys.key));

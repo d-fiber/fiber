@@ -53,8 +53,8 @@ import 'package:meta/meta_meta.dart';
 ///   final List<Tag> tags;
 /// }
 ///
-/// final db = MyAppTables();
-/// await db.initialize();
+/// await Database.initialize();
+/// final db = await MyAppTables.initialize();
 /// final books = db.books.where((o) => o.title.startsWith('A')).get();
 /// ```
 ///

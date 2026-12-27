@@ -37,8 +37,8 @@
 ///
 /// ```dart
 /// var now = DateTime.utc(2026, 1, 1);
-/// final db = NotesTables();
-/// await db.initialize(isInMemory: true, clock: () => now);
+/// await Database.initialize(isInMemory: true);
+/// final db = await NotesTables.initialize(clock: () => now);
 /// db.notes.insert(const NoteDraft(text: 'Buy milk'));
 /// now = now.add(const Duration(days: 8));
 /// db.notes.expired.purge(); // the note, kept 7 days, is gone

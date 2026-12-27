@@ -63,26 +63,26 @@ void main() {
     folder = DatabaseFolder();
   });
 
-  tearDown(() {
-    leases.release();
+  tearDown(() async {
+    await leases.release();
     folder.delete();
   });
 
   DatabaseMigration create(String table) => DatabaseMigration.sql(['CREATE TABLE $table (id INTEGER) STRICT']);
 
   Future<DatabaseLease> openFile(DatabaseModule module) async =>
-      leases.open(module: module, database: await folder.open());
+      leases.lease(module: module, database: await folder.connect());
 
   test('a module added in a later version leaves the others alone', () async {
     // Arrange
     final cart = TestModule(name: 'cart', migrations: [create('cart_items')]);
-    final first = await Database.open(module: cart, database: await folder.open());
+    final first = await leases.lease(module: cart, database: await folder.connect());
     first.database.execute('INSERT INTO cart_items VALUES (1)');
     first.release();
 
     // Act
     await openFile(cart);
-    final notes = await leases.open(
+    final notes = await leases.lease(
       module: TestModule(name: 'notes', migrations: [create('notes_a')]),
     );
 
@@ -95,9 +95,9 @@ void main() {
   test('a module several versions behind runs every missing step', () async {
     // Arrange
     final steps = [for (var index = 0; index < 6; index++) create('cart_$index')];
-    (await Database.open(
+    (await leases.lease(
       module: TestModule(name: 'cart', migrations: steps.sublist(0, 1)),
-      database: await folder.open(),
+      database: await folder.connect(),
     )).release();
 
     // Act
@@ -113,7 +113,7 @@ void main() {
   test('a step that throws in the middle keeps the version before', () async {
     // Arrange
     final database = sqlite3.openInMemory();
-    await leases.open(
+    await leases.lease(
       module: TestModule(name: 'cart', migrations: [create('cart_0')]),
       database: database,
     );
@@ -146,7 +146,7 @@ void main() {
 
   test('a fixed migration runs on the next lease', () async {
     // Arrange
-    await leases.open(
+    await leases.lease(
       module: TestModule(name: 'notes', migrations: const []),
       database: sqlite3.openInMemory(),
     );
@@ -165,7 +165,7 @@ void main() {
   test('a migration that fills the disk keeps nothing', () async {
     // Arrange
     final database = sqlite3.openInMemory();
-    final notes = await leases.open(
+    final notes = await leases.lease(
       module: TestModule(name: 'notes', migrations: const []),
       database: database,
     );
@@ -200,17 +200,18 @@ void main() {
     expect(Database.versionOf(big.name), 0);
   });
 
-  test('an older build on a newer file closes the file it opened', () async {
+  test('an older build on a newer file is refused, and the database stays open for the other modules', () async {
     // Arrange
-    (await Database.open(
+    await leases.lease(
       module: TestModule(name: 'cart', migrations: [create('cart_0'), create('cart_1')]),
-      database: await folder.open(),
-    )).release();
+      database: await folder.connect(),
+    );
+    await leases.reset();
 
     // Act
-    final opening = Database.open(
+    final opening = leases.lease(
       module: TestModule(name: 'cart', migrations: [create('cart_0')]),
-      database: await folder.open(),
+      database: await folder.connect(),
     );
 
     // Assert
@@ -222,14 +223,15 @@ void main() {
             .having((error) => error.known, 'known', 1),
       ),
     );
-    expect(Database.isInitialized.value, isFalse);
+    expect(Database.isInitialized.value, isTrue);
+    expect(Database.leaseCount, 0);
   });
 
   test('a module removed from the app leaves its tables behind', () async {
     // Arrange
-    (await Database.open(
+    (await leases.lease(
       module: TestModule(name: 'cart', migrations: [create('cart_items')]),
-      database: await folder.open(),
+      database: await folder.connect(),
     )).release();
 
     // Act
@@ -242,13 +244,13 @@ void main() {
 
   test('two packages with one module name share its version', () async {
     // Arrange
-    await leases.open(
+    await leases.lease(
       module: TestModule(name: 'shared', migrations: [create('shared_a')]),
       database: sqlite3.openInMemory(),
     );
 
     // Act
-    final other = await leases.open(
+    final other = await leases.lease(
       module: TestModule(name: 'shared', migrations: [create('shared_b')]),
     );
 
@@ -259,7 +261,7 @@ void main() {
   test('a table already created by another module fails the migration', () async {
     // Arrange
     final database = sqlite3.openInMemory();
-    await leases.open(
+    await leases.lease(
       module: TestModule(name: 'cart', migrations: [create('cart_items')]),
       database: database,
     );
@@ -274,7 +276,7 @@ void main() {
 
   test('a lease taken inside an open transaction leaves it open', () async {
     // Arrange
-    final cart = await leases.open(
+    final cart = await leases.lease(
       module: TestModule(name: 'cart', migrations: [create('cart_items')]),
       database: sqlite3.openInMemory(),
     );
@@ -297,7 +299,7 @@ void main() {
 
   test('a lease with nothing to migrate is fine inside a transaction', () async {
     // Arrange
-    final cart = await leases.open(
+    final cart = await leases.lease(
       module: TestModule(name: 'cart', migrations: [create('cart_items')]),
       database: sqlite3.openInMemory(),
     );
@@ -314,7 +316,7 @@ void main() {
   test('a step that commits on its own is refused', () async {
     // Arrange
     final database = sqlite3.openInMemory();
-    await leases.open(
+    await leases.lease(
       module: TestModule(name: 'notes', migrations: const []),
       database: database,
     );
@@ -341,7 +343,7 @@ void main() {
   test('a step that opens a lease of another module is refused', () async {
     // Arrange
     final database = sqlite3.openInMemory();
-    await leases.open(
+    await leases.lease(
       module: TestModule(name: 'notes', migrations: const []),
       database: database,
     );
@@ -371,7 +373,7 @@ void main() {
     final module = _BuildingModule();
 
     // Act
-    await leases.open(module: module, database: sqlite3.openInMemory());
+    await leases.lease(module: module, database: sqlite3.openInMemory());
 
     // Assert
     expect(module.reads, 1);
@@ -383,7 +385,7 @@ void main() {
     const createItems =
         'CREATE TABLE shop_items (cart_id INTEGER NOT NULL '
         'REFERENCES shop_carts (id)) STRICT';
-    final lease = await leases.open(
+    final lease = await leases.lease(
       module: TestModule(
         name: 'shop',
         migrations: const [
@@ -415,7 +417,7 @@ void main() {
     );
 
     // Act
-    await leases.open(module: module, database: sqlite3.openInMemory());
+    await leases.lease(module: module, database: sqlite3.openInMemory());
 
     // Assert
     expect(seen, [true]);

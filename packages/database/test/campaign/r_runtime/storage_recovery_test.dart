@@ -84,7 +84,7 @@ void main() {
   );
 
   Future<native.Database> openQuick({DatabaseKeyStore? keys, void Function(DatabaseRecovery recovery)? onRecovery}) =>
-      openEncryptedDatabase(
+      connectEncryptedDatabase(
         file: folder.file,
         keys: keys ?? folder.keys,
         onRecovery: onRecovery,
@@ -282,8 +282,9 @@ void main() {
       final subscription = Database.recovery.stream.listen(seen.add);
 
       // Act
-      final lease = await Database.open(module: notes(), keys: folder.keys);
-      lease.release();
+      await Database.initialize(keys: folder.keys);
+      Database.lease(notes()).release();
+      await Database.dispose();
       await pumpEventQueue();
       await subscription.cancel();
 
@@ -300,8 +301,9 @@ void main() {
       final before = DateTime.now().toUtc();
 
       // Act
-      final lease = await Database.open(module: notes(), keys: folder.keys);
-      lease.release();
+      await Database.initialize(keys: folder.keys);
+      Database.lease(notes()).release();
+      await Database.dispose();
       final recovery = Database.recovery.value!;
 
       // Assert
@@ -315,13 +317,15 @@ void main() {
     test('marks the file out of the backups of macOS and iOS, unless the app '
         'opts out', () async {
       // Arrange
-      final first = await Database.open(module: notes(), keys: folder.keys);
-      first.release();
+      await Database.initialize(keys: folder.keys);
+      Database.lease(notes()).release();
+      await Database.dispose();
       final isExcluded = isExcludedFromBackup(folder.file.path);
 
       // Act
-      final second = await Database.open(module: notes(), keys: folder.keys, isExcludedFromBackup: false);
-      second.release();
+      await Database.initialize(keys: folder.keys, isExcludedFromBackup: false);
+      Database.lease(notes()).release();
+      await Database.dispose();
 
       // Assert
       if (Platform.isMacOS || Platform.isIOS) {
@@ -393,7 +397,9 @@ void main() {
     test('encrypts the file with the new key: it reads with it, and no '
         'longer with the old one', () async {
       // Arrange
-      final lease = await Database.open(module: notes(), database: await folder.open(), keys: folder.keys);
+      await Database.initialize(database: await folder.connect(), keys: folder.keys);
+      addTearDown(Database.dispose);
+      final lease = Database.lease(notes());
       lease.database.execute("INSERT INTO notes_pages VALUES ('secret')");
       final old = folder.keys.key!;
       final key = DatabaseKey.generate();
@@ -401,14 +407,14 @@ void main() {
       // Act
       await Database.rotateKey(key);
       lease.database.execute("INSERT INTO notes_pages VALUES ('after')");
-      lease.release();
+      await Database.dispose();
 
       // Assert
       expect(folder.keys.key, key);
       expect(folder.keys.named(KeyName.nextDatabase).key, isNull);
       expect(readsWith(path: folder.file.path, key: old), isFalse);
       expect(readsWith(path: folder.file.path, key: key), isTrue);
-      final reopened = await folder.open();
+      final reopened = await folder.connect();
       addTearDown(reopened.close);
       expect(countRows(database: reopened, table: 'notes_pages'), 2);
       expect(reopened.select('PRAGMA journal_mode').single[0].toString(), 'wal');
@@ -420,7 +426,7 @@ void main() {
       await writeSecret();
       final key = DatabaseKey.generate();
       folder.keys.named(KeyName.nextDatabase).key = key;
-      final database = await folder.open();
+      final database = await folder.connect();
       database
         ..execute('PRAGMA journal_mode = DELETE')
         ..execute("PRAGMA hexrekey = '${key.hex}'")
@@ -439,8 +445,9 @@ void main() {
 
     test('is refused inside a transaction, and changes nothing', () async {
       // Arrange
-      final lease = await Database.open(module: notes(), database: await folder.open(), keys: folder.keys);
-      addTearDown(lease.release);
+      await Database.initialize(database: await folder.connect(), keys: folder.keys);
+      addTearDown(Database.dispose);
+      final lease = Database.lease(notes());
       final old = folder.keys.key;
       lease.database.execute('BEGIN');
       addTearDown(() => lease.database.execute('ROLLBACK'));
@@ -484,7 +491,7 @@ void main() {
     test('stay off auto vacuum, which damages a file of this cipher when an '
         'index is dropped', () async {
       // Arrange
-      final database = await folder.open();
+      final database = await folder.connect();
       addTearDown(database.close);
 
       // Act
@@ -507,8 +514,9 @@ void main() {
     test('Database.compact gives back the space of a large delete, still '
         'encrypted', () async {
       // Arrange
-      final lease = await Database.open(module: pages(), database: await folder.open(), keys: folder.keys);
-      addTearDown(lease.release);
+      await Database.initialize(database: await folder.connect(), keys: folder.keys);
+      addTearDown(Database.dispose);
+      final lease = Database.lease(pages());
       fill(database: lease.database);
       lease.database.execute('DELETE FROM pages_rows');
       final stopwatch = Stopwatch()..start();
@@ -528,8 +536,9 @@ void main() {
 
     test('Database.compact is refused inside a transaction', () async {
       // Arrange
-      final lease = await Database.open(module: pages(), database: await folder.open(), keys: folder.keys);
-      addTearDown(lease.release);
+      await Database.initialize(database: await folder.connect(), keys: folder.keys);
+      addTearDown(Database.dispose);
+      final lease = Database.lease(pages());
       lease.database.execute('BEGIN');
       addTearDown(() => lease.database.execute('ROLLBACK'));
 

@@ -35,8 +35,8 @@ import 'catalog/writer.dart';
 /// Sets up the tables of the module `catalog` in memory, the lease kept by
 /// [leases].
 Future<CatalogTables> initializeCatalog(LeaseTracker leases) async {
-  final tables = CatalogTables();
-  await tables.initialize(isInMemory: true);
+  await leases.initialize();
+  final tables = await CatalogTables.initialize();
   leases.track(tables.lease);
   return tables;
 }

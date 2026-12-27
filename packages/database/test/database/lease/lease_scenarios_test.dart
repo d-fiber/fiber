@@ -45,11 +45,11 @@ void main() {
 
   test('a lease released twice never releases the lease of another', () async {
     // Arrange
-    final cart = await Database.open(
+    final cart = await leases.lease(
       module: TestModule(name: 'cart', migrations: const []),
       database: sqlite3.openInMemory(),
     );
-    final notes = await leases.open(
+    final notes = await leases.lease(
       module: TestModule(name: 'notes', migrations: const []),
     );
 
@@ -67,13 +67,13 @@ void main() {
   test('two leases of one module run its migrations once', () async {
     // Arrange
     final step = CountedMigration('CREATE TABLE cart_items (id INTEGER)');
-    final first = await leases.open(
+    final first = await leases.lease(
       module: TestModule(name: 'cart', migrations: [step.step]),
       database: sqlite3.openInMemory(),
     );
 
     // Act
-    await leases.open(
+    await leases.lease(
       module: TestModule(name: 'cart', migrations: [step.step]),
     );
 
@@ -85,11 +85,11 @@ void main() {
 
   test('releasing one of two leases of a module keeps the file', () async {
     // Arrange
-    final first = await Database.open(
+    final first = await leases.lease(
       module: TestModule(name: 'cart', migrations: const []),
       database: sqlite3.openInMemory(),
     );
-    final second = await leases.open(
+    final second = await leases.lease(
       module: TestModule(name: 'cart', migrations: const []),
     );
 
@@ -101,37 +101,38 @@ void main() {
     expect(second.database.select('SELECT 1'), hasLength(1));
   });
 
-  test('the leases released in any order close the file once', () async {
+  test('the leases released in any order leave the file open until it is disposed', () async {
     // Arrange
     final database = sqlite3.openInMemory();
     final taken = [
       for (var index = 0; index < 10; index++)
-        await Database.open(
+        await leases.lease(
           module: TestModule(name: 'module_$index', migrations: const []),
           database: database,
         ),
     ]..shuffle(Random(7));
 
     // Act
-    for (final lease in taken.take(9)) {
+    for (final lease in taken) {
       lease.release();
     }
-    final isOpenBeforeLast = Database.isInitialized.value;
-    taken.last.release();
+    final isOpenAfterLast = Database.isInitialized.value;
+    await Database.dispose();
 
     // Assert
-    expect(isOpenBeforeLast, isTrue);
+    expect(isOpenAfterLast, isTrue);
     expect(Database.isInitialized.value, isFalse);
   });
 
   test('a released lease keeps refusing after the file opens again', () async {
     // Arrange
-    final old = await Database.open(
+    final old = await leases.lease(
       module: TestModule(name: 'cart', migrations: const []),
       database: sqlite3.openInMemory(),
     );
     old.release();
-    await leases.open(
+    await leases.reset();
+    await leases.lease(
       module: TestModule(name: 'cart', migrations: const []),
       database: sqlite3.openInMemory(),
     );
@@ -153,7 +154,7 @@ void main() {
     for (var step = 0; step < 1000; step++) {
       if (held.isEmpty || random.nextBool()) {
         held.add(
-          await Database.open(
+          await leases.lease(
             module: TestModule(name: 'module_${random.nextInt(5)}', migrations: const []),
             database: held.isEmpty ? sqlite3.openInMemory() : null,
           ),
@@ -161,7 +162,7 @@ void main() {
       } else {
         held.removeAt(random.nextInt(held.length)).release();
       }
-      if (Database.leaseCount != held.length || Database.isInitialized.value != held.isNotEmpty) {
+      if (Database.leaseCount != held.length || !Database.isInitialized.value) {
         mismatches++;
       }
     }
@@ -173,13 +174,13 @@ void main() {
 
   test('openings racing with releases never see a closed file', () async {
     // Arrange
-    final first = await Database.open(
+    final first = await leases.lease(
       module: TestModule(name: 'cart', migrations: const []),
       database: sqlite3.openInMemory(),
     );
     final openings = [
       for (var index = 0; index < 20; index++)
-        Database.open(
+        leases.lease(
           module: TestModule(name: 'module_$index', migrations: const []),
         ),
     ];
@@ -196,15 +197,17 @@ void main() {
     }
   });
 
-  test('a database opened without a lease closes with the last one', () async {
+  test('the database stays open after its last lease, for the next one', () async {
     // Arrange
-    await Database.initialize(database: sqlite3.openInMemory());
+    await leases.initialize();
     final lease = Database.lease(TestModule(name: 'cart', migrations: const []));
 
     // Act
     lease.release();
+    final next = leases.track(Database.lease(TestModule(name: 'notes', migrations: const [])));
 
     // Assert
-    expect(Database.isInitialized.value, isFalse);
+    expect(Database.isInitialized.value, isTrue);
+    expect(next.database.select('SELECT 1'), hasLength(1));
   });
 }

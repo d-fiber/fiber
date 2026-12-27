@@ -60,7 +60,7 @@ const List<String> _parts = ['', '-wal', '-shm', '-journal'];
 /// From its first statement, the connection waits up to [lockTimeout] for
 /// the lock of another connection to the file.
 @internal
-Future<CommonDatabase> openDatabase({
+Future<CommonDatabase> connectDatabase({
   required String name,
   required DatabaseKeyStore keys,
   bool isExcludedFromBackup = true,
@@ -74,7 +74,7 @@ Future<CommonDatabase> openDatabase({
       : support;
   await folder.create(recursive: true);
   final file = File(p.join(folder.path, name));
-  final database = await openEncryptedDatabase(
+  final database = await connectEncryptedDatabase(
     file: file,
     keys: keys,
     isRecoveryAllowed: isRecoveryAllowed,

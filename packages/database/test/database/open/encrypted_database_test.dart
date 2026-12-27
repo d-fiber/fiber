@@ -48,7 +48,7 @@ void main() {
 
   tearDown(() => folder.deleteSync(recursive: true));
 
-  Future<void> writeSecret() async => (await openEncryptedDatabase(file: file, keys: keys))
+  Future<void> writeSecret() async => (await connectEncryptedDatabase(file: file, keys: keys))
     ..execute('CREATE TABLE notes (text TEXT)')
     ..execute("INSERT INTO notes VALUES ('card declined')")
     ..execute('PRAGMA wal_checkpoint(TRUNCATE)')
@@ -88,7 +88,7 @@ void main() {
     await writeSecret();
 
     // Act
-    final database = await openEncryptedDatabase(file: file, keys: keys);
+    final database = await connectEncryptedDatabase(file: file, keys: keys);
     addTearDown(database.close);
 
     // Assert
@@ -102,7 +102,7 @@ void main() {
     keys.key = null;
 
     // Act
-    final database = await openEncryptedDatabase(file: file, keys: keys);
+    final database = await connectEncryptedDatabase(file: file, keys: keys);
     addTearDown(database.close);
 
     // Assert
@@ -118,7 +118,7 @@ void main() {
     keys.key = DatabaseKey.generate();
 
     // Act
-    final database = await openEncryptedDatabase(file: file, keys: keys);
+    final database = await connectEncryptedDatabase(file: file, keys: keys);
     addTearDown(database.close);
 
     // Assert
@@ -137,7 +137,7 @@ void main() {
     keys.key = null;
 
     // Act
-    final opening = openEncryptedDatabase(file: file, keys: keys, isRecoveryAllowed: false, retryDelays: const []);
+    final opening = connectEncryptedDatabase(file: file, keys: keys, isRecoveryAllowed: false, retryDelays: const []);
 
     // Assert
     await expectLater(
@@ -162,7 +162,7 @@ void main() {
     keys.key = other;
 
     // Act
-    final opening = openEncryptedDatabase(file: file, keys: keys, isRecoveryAllowed: false);
+    final opening = connectEncryptedDatabase(file: file, keys: keys, isRecoveryAllowed: false);
 
     // Assert
     await expectLater(
@@ -181,7 +181,7 @@ void main() {
     await writeSecret();
 
     // Act
-    final database = await openEncryptedDatabase(file: file, keys: keys, isRecoveryAllowed: false);
+    final database = await connectEncryptedDatabase(file: file, keys: keys, isRecoveryAllowed: false);
     addTearDown(database.close);
 
     // Assert
@@ -193,7 +193,7 @@ void main() {
     final isFilePresent = file.existsSync();
 
     // Act
-    final database = await openEncryptedDatabase(file: file, keys: keys, isRecoveryAllowed: false);
+    final database = await connectEncryptedDatabase(file: file, keys: keys, isRecoveryAllowed: false);
     addTearDown(database.close);
 
     // Assert
@@ -207,7 +207,7 @@ void main() {
     keys.isRefusing = true;
 
     // Act
-    final opening = openEncryptedDatabase(file: file, keys: keys);
+    final opening = connectEncryptedDatabase(file: file, keys: keys);
 
     // Assert
     await expectLater(opening, throwsA(isA<DatabaseKeyUnavailableError>()));

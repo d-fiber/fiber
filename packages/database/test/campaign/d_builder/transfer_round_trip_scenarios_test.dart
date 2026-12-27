@@ -129,7 +129,7 @@ void main() {
       final source = await initializeStress(leases: leases);
       fillStress(source);
       final export = _throughText(source.exportJson());
-      leases.release();
+      await leases.release();
       final target = await initializeStress(leases: leases);
 
       // Act
@@ -161,7 +161,7 @@ void main() {
       seed.db.books.update(seed.miserables.copyWith(tags: [seed.classic, seed.novel, seed.classic]));
       final export = _throughText(seed.db.exportJson());
       final before = seed.db.books.all.order(column: (b) => b.id).get();
-      leases.release();
+      await leases.release();
       final target = await initializeLibrary(leases: leases);
 
       // Act
@@ -187,7 +187,7 @@ void main() {
       // Arrange
       final empty = await initializeLibrary(leases: leases);
       final backup = empty.exportJson();
-      leases.release();
+      await leases.release();
       final seed = await LibrarySeed.seed(leases);
 
       // Act

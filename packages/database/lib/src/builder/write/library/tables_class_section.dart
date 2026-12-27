@@ -32,8 +32,8 @@ import 'package:fiber_database/src/builder/spec/model/model_spec.dart';
 import 'package:fiber_database/src/builder/write/tables_section.dart';
 
 /// The class of the tables of the package, `<Package>Tables`: its
-/// module, the rows that expire, and a getter per table, view and class of
-/// statements. Its setup is the `initialize` of `ModuleDatabase`.
+/// module, its static `initialize`, the rows that expire, and a getter per
+/// table, view and class of statements.
 final class TablesClassSection extends LibrarySection {
   /// The section written with [tables].
   TablesClassSection(super.tables);
@@ -44,12 +44,27 @@ final class TablesClassSection extends LibrarySection {
     code
       ..writeln()
       ..writeln(
-        '/// The tables of this package: build them, await [initialize] once, '
+        '/// The tables of this package: await [initialize] once, '
         'then read and write each table through its getter.',
       )
       ..writeln('final class $name extends db.ModuleDatabase {')
-      ..writeln('  /// The tables of this package, which read nothing until [initialize].')
-      ..writeln('  $name() : super(module);')
+      ..writeln('  $name._(super.lease);')
+      ..writeln()
+      ..writeln(
+        '  /// The tables of this package, once their module is up to date '
+        'and the rows that expired are deleted.',
+      )
+      ..writeln('  ///')
+      ..writeln(
+        '  /// Call it once `Database.initialize()` completed. [clock] is the '
+        'time the tables read, for a test that sets the time.',
+      )
+      ..writeln('  ///')
+      ..writeln('  /// ```dart')
+      ..writeln('  /// final db = await $name.initialize();')
+      ..writeln('  /// ```')
+      ..writeln('  static Future<$name> initialize({db.DatabaseClock clock = db.systemClock}) =>')
+      ..writeln('      gen.initializeModule(module: module, clock: clock, create: $name._);')
       ..writeln()
       ..writeln(
         '  /// The module of these tables, whose versions are recorded in '

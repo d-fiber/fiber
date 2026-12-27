@@ -50,7 +50,7 @@ void main() {
 
   tearDown(() async {
     await database.dispose();
-    file.delete();
+    await file.delete();
   });
 
   test('an inserted note reads back, and the file is encrypted', () {
@@ -131,8 +131,9 @@ void main() {
 
   test('the tables open in memory for a test, and a folder lists its notes', () async {
     await database.dispose();
-    final memory = DatabaseExampleTables();
-    await memory.initialize(isInMemory: true);
+    await Database.dispose();
+    await Database.initialize(isInMemory: true);
+    final memory = await DatabaseExampleTables.initialize();
     addTearDown(memory.dispose);
     final folder = memory.folders.insert(const FolderDraft('Home')).orThrow();
 

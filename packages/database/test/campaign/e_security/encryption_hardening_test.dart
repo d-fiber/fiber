@@ -196,7 +196,7 @@ void main() {
 
     test('the key derivation runs once, the key being already random', () async {
       // Arrange
-      final database = await folder.open();
+      final database = await folder.connect();
       addTearDown(database.close);
 
       // Act
@@ -208,7 +208,7 @@ void main() {
 
     test('a removed row is overwritten in its page, not only unlinked', () async {
       // Arrange
-      final database = await folder.open();
+      final database = await folder.connect();
       addTearDown(database.close);
 
       // Act
@@ -221,7 +221,7 @@ void main() {
     test('the temporary tables and sorts stay in memory, never in a file '
         'the cipher does not cover', () async {
       // Arrange
-      final database = await folder.open();
+      final database = await folder.connect();
       addTearDown(database.close);
 
       // Act
@@ -234,7 +234,7 @@ void main() {
     test('the file can take a new key in place, the write-ahead log on', () async {
       // Arrange
       await writeSecret();
-      final database = await folder.open();
+      final database = await folder.connect();
       final next = DatabaseKey.generate();
 
       // Act
@@ -244,7 +244,7 @@ void main() {
 
       // Assert
       folder.keys.key = next;
-      final reopened = await folder.open();
+      final reopened = await folder.connect();
       addTearDown(reopened.close);
       expect(reopened.select('SELECT holder_name FROM secret_payments').single[0], 'card declined');
       expect(folder.keys.key, next);
@@ -289,14 +289,14 @@ void main() {
       await writeSecret();
       final before = folder.bytes;
       final key = folder.keys.key;
-      final holder = await folder.open();
+      final holder = await folder.connect();
       addTearDown(holder.close);
       holder
         ..execute('PRAGMA locking_mode = EXCLUSIVE')
         ..execute("INSERT INTO secret_payments VALUES ('lock', 'lock')");
 
       // Act
-      final opening = folder.open();
+      final opening = folder.connect();
 
       // Assert
       await expectLater(opening, throwsA(isA<SqliteException>()));
@@ -313,7 +313,7 @@ void main() {
       folder.keys.key = null;
 
       // Act
-      final database = await folder.open();
+      final database = await folder.connect();
       addTearDown(database.close);
       database
         ..execute('CREATE TABLE fresh (x INTEGER)')

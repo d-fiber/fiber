@@ -68,6 +68,14 @@ List<String> _bannedNamesOf(String code) {
   }).toList();
 }
 
+/// The constructors of the generated tables that another library can
+/// call, which the static `initialize` replaces: never build then
+/// initialize.
+List<String> _publicConstructorsOf(String code) => [
+  for (final match in RegExp(r'^final class (\w+) extends db\.ModuleDatabase \{', multiLine: true).allMatches(code))
+    if (RegExp('^  ${match[1]}\\(', multiLine: true).hasMatch(code)) match[1]!,
+];
+
 void main() {
   test('the check finds each kind of banned name, and passes the names of dart:core', () {
     // Arrange
@@ -106,5 +114,38 @@ int get hashCode => Object.hashAll([stopwatch, opener]);
     expect(files.map((file) => p.basename(file.path)), contains('tables.g.dart'));
     expect(files, hasLength(greaterThanOrEqualTo(16)));
     expect(banned, isEmpty);
+  });
+  test('the generated tables are built only by their static initialize, never by a public constructor', () {
+    // Arrange
+    final tables = _generatedFiles().where((file) => file.path.endsWith('tables.g.dart')).toList();
+
+    // Act
+    final constructors = {for (final file in tables) file.path: _publicConstructorsOf(file.readAsStringSync())}
+      ..removeWhere((_, names) => names.isEmpty);
+
+    // Assert
+    expect(tables, hasLength(8));
+    expect(constructors, isEmpty);
+    for (final file in tables) {
+      expect(file.readAsStringSync(), contains('static Future<'), reason: file.path);
+    }
+  });
+
+  test('the check of the constructors finds a public one and passes a private one', () {
+    // Arrange
+    const code = '''
+final class NotesTables extends db.ModuleDatabase {
+  NotesTables() : super(module);
+}
+final class StressTables extends db.ModuleDatabase {
+  StressTables._(super.lease);
+}
+''';
+
+    // Act
+    final constructors = _publicConstructorsOf(code);
+
+    // Assert
+    expect(constructors, ['NotesTables']);
   });
 }

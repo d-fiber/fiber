@@ -43,8 +43,8 @@ void main() {
     folder = DatabaseFolder();
   });
 
-  tearDown(() {
-    leases.release();
+  tearDown(() async {
+    await leases.release();
     folder.delete();
   });
 
@@ -60,7 +60,7 @@ void main() {
   );
 
   Future<CommonDatabase> openRows() async =>
-      (await leases.open(module: rowsModule(), database: await folder.open())).database;
+      (await leases.lease(module: rowsModule(), database: await folder.connect())).database;
 
   Duration time(void Function() work) {
     final stopwatch = Stopwatch()..start();
@@ -115,7 +115,7 @@ void main() {
     first.execute('BEGIN');
     insert(database: first, count: 50000);
     first.execute('COMMIT');
-    leases.release();
+    await leases.release();
     final stopwatch = Stopwatch()..start();
 
     // Act
@@ -159,11 +159,11 @@ void main() {
           ]),
       ],
     );
-    final database = await folder.open();
+    final database = await folder.connect();
     final stopwatch = Stopwatch()..start();
 
     // Act
-    await leases.open(module: module, database: database);
+    await leases.lease(module: module, database: database);
     stopwatch.stop();
 
     // Assert

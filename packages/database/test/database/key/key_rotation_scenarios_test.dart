@@ -90,8 +90,8 @@ void main() {
 
   setUp(() => folder = DatabaseFolder('key_rotation'));
 
-  tearDown(() {
-    Database.reset();
+  tearDown(() async {
+    await Database.dispose();
     folder.delete();
   });
 
@@ -103,7 +103,8 @@ void main() {
   );
 
   Future<DatabaseLease> openWith(DatabaseKeyStore keys) async {
-    final lease = await Database.open(module: pages(), database: await folder.open(), keys: keys);
+    await Database.initialize(database: await folder.connect(), keys: keys);
+    final lease = Database.lease(pages());
     lease.database.execute("INSERT INTO notes_pages VALUES ('secret')");
     return lease;
   }
@@ -112,7 +113,7 @@ void main() {
   /// to be moved aside.
   Future<bool> reopensReadable() async {
     var isRecovered = false;
-    final reopened = await openEncryptedDatabase(
+    final reopened = await connectEncryptedDatabase(
       file: folder.file,
       keys: folder.keys,
       retryDelays: const [],
@@ -129,8 +130,9 @@ void main() {
     final second = DatabaseKey.generate();
 
     // Act
-    await Future.wait([Database.rotateKey(first), Database.rotateKey(second)]);
+    await Future.wait<void>([Database.rotateKey(first), Database.rotateKey(second)]);
     lease.release();
+    await Database.dispose();
 
     // Assert
     expect(folder.keys.key, second);
@@ -151,6 +153,7 @@ void main() {
     await first;
     await stopped;
     lease.release();
+    await Database.dispose();
 
     // Assert
     expect(await reopensReadable(), isTrue);
@@ -176,6 +179,7 @@ void main() {
     // Assert
     await expectLater(busy, throwsA(isA<DatabaseBusyError>()));
     lease.release();
+    await Database.dispose();
     other.close();
     expect(folder.keys.key, unsaved);
     expect(await reopensReadable(), isTrue);
@@ -193,6 +197,7 @@ void main() {
       // Assert
       await expectLater(rotation, throwsA(isA<DatabaseKeyUnavailableError>()));
       lease.release();
+      await Database.dispose();
       expect(await reopensReadable(), isTrue);
     });
   }

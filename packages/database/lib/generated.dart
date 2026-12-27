@@ -28,8 +28,9 @@
 // in legal action.
 
 /// The members the code that `fiber_database` generates calls: the scope
-/// of the generated columns, and what the generated extension of a table
-/// reads of it.
+/// of the generated columns, what the generated extension of a table reads
+/// of it, and `initializeModule`, the body of the static `initialize` of
+/// the generated tables.
 ///
 /// It is for generated code; apps do not import it. The generated
 /// `tables.g.dart` imports it on its own:
@@ -40,3 +41,4 @@
 library;
 
 export 'package:fiber_database/src/generated/generated_members.dart';
+export 'package:fiber_database/src/table/module_database.dart' show initializeModule;

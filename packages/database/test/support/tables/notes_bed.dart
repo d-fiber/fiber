@@ -28,7 +28,6 @@
 // in legal action.
 
 import 'package:sqlite3/common.dart';
-import 'package:sqlite3/sqlite3.dart';
 
 import '../scenario_support.dart';
 import 'notes/database.tables.g.dart';
@@ -37,8 +36,8 @@ import 'notes/database.tables.g.dart';
 /// memory by default, or on the database already open, the lease kept by
 /// [leases].
 Future<NotesTables> initializeNotes({required LeaseTracker leases, CommonDatabase? database}) async {
-  final tables = NotesTables();
-  await tables.initialize(database: database ?? sqlite3.openInMemory());
+  await leases.initialize(database: database);
+  final tables = await NotesTables.initialize();
   leases.track(tables.lease);
   return tables;
 }

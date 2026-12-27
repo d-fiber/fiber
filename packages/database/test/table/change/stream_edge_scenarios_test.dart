@@ -32,7 +32,6 @@ import 'dart:async';
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_database/src/table/change/table_changes.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqlite3/sqlite3.dart' hide Database;
 
 import '../../support/scenario_support.dart';
 import '../../support/tables/stress/database.tables.g.dart';
@@ -149,8 +148,7 @@ void main() {
   test('a stream listened after its lease is released sends the typed error '
       'and ends', () async {
     // Arrange
-    final released = StressTables();
-    await released.initialize();
+    final released = await StressTables.initialize();
     final streamed = released.measures.all.stream();
     await released.dispose();
     final errors = <Object>[];
@@ -167,8 +165,7 @@ void main() {
   test('a stream whose lease is released while another lease holds the '
       'database ends at the release', () async {
     // Arrange
-    final follower = StressTables();
-    await follower.initialize();
+    final follower = await StressTables.initialize();
     final events = <String>[];
     final done = Completer<void>();
     follower.measures.all.stream().listen(
@@ -186,17 +183,14 @@ void main() {
     expect(events, ['rows 0']);
   });
 
-  test('every stream ends when the last lease closes the database', () async {
+  test('every stream ends when the database is disposed', () async {
     // Arrange
-    leases.release();
-    final alone = StressTables();
-    await alone.initialize(database: sqlite3.openInMemory());
     final done = Completer<void>();
-    alone.measures.all.stream().listen((_) {}, onDone: done.complete);
+    stress.measures.all.stream().listen((_) {}, onDone: done.complete);
     await pumpEventQueue();
 
     // Act
-    await alone.dispose();
+    await leases.reset();
     await done.future.timeout(const Duration(seconds: 1));
 
     // Assert

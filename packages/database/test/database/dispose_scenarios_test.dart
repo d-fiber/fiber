@@ -41,27 +41,32 @@ void main() {
     ],
   );
 
-  tearDown(Database.reset);
+  tearDown(Database.dispose);
+
+  Future<DatabaseLease> leaseNotes() async {
+    await Database.initialize(isInMemory: true);
+    return Database.lease(notes());
+  }
 
   test('a lease never released keeps the next test on the database of the first', () async {
     // Arrange
-    final first = await Database.open(module: notes(), database: sqlite3.openInMemory());
+    final first = await leaseNotes();
     first.database.execute("INSERT INTO notes_items VALUES ('left by the first test')");
 
     // Act
-    Database.reset();
-    final second = await Database.open(module: notes(), database: sqlite3.openInMemory());
+    await Database.dispose();
+    final second = await leaseNotes();
 
     // Assert
     expect(second.database.select('SELECT * FROM notes_items'), isEmpty);
   });
 
-  test('reset forgets the leases and closes the database', () async {
+  test('dispose forgets the leases and closes the database', () async {
     // Arrange
-    final lease = await Database.open(module: notes(), database: sqlite3.openInMemory());
+    final lease = await leaseNotes();
 
     // Act
-    Database.reset();
+    await Database.dispose();
 
     // Assert
     expect(Database.isInitialized.value, isFalse);
@@ -70,11 +75,11 @@ void main() {
     expect(() => lease.database, throwsA(isA<NotInitializedError>()));
   });
 
-  test('a lease taken before reset and released after it leaves the next database open', () async {
+  test('a lease taken before dispose and released after it leaves the next database open', () async {
     // Arrange
-    final old = await Database.open(module: notes(), database: sqlite3.openInMemory());
-    Database.reset();
-    final current = await Database.open(module: notes(), database: sqlite3.openInMemory());
+    final old = await leaseNotes();
+    await Database.dispose();
+    final current = await leaseNotes();
 
     // Act
     old.release();
@@ -85,11 +90,53 @@ void main() {
     expect(current.database.select('SELECT * FROM notes_items'), isEmpty);
   });
 
-  test('reset before any open does nothing', () {
+  test('dispose before any initialize, or twice, does nothing', () async {
     // Act
-    Database.reset();
+    await Database.dispose();
+    await Database.dispose();
 
     // Assert
     expect(Database.isInitialized.value, isFalse);
+  });
+
+  test('dispose while initialize runs waits for it, then closes the database', () async {
+    // Arrange
+    final initializing = Database.initialize(isInMemory: true);
+
+    // Act
+    await Database.dispose();
+    await initializing;
+
+    // Assert
+    expect(Database.isInitialized.value, isFalse);
+    expect(() => Database.lease(notes()), throwsA(isA<NotInitializedError>()));
+  });
+
+  test('initialize after dispose sets the database up again, empty', () async {
+    // Arrange
+    final first = await leaseNotes();
+    first.database.execute("INSERT INTO notes_items VALUES ('gone')");
+    await Database.dispose();
+
+    // Act
+    final second = await leaseNotes();
+
+    // Assert
+    expect(Database.isInitialized.value, isTrue);
+    expect(second.database.select('SELECT * FROM notes_items'), isEmpty);
+  });
+
+  test('two initialize calls at once share one setup, and a second call keeps the first database', () async {
+    // Arrange
+    final kept = sqlite3.openInMemory();
+
+    // Act
+    await Future.wait<void>([Database.initialize(database: kept), Database.initialize(isInMemory: true)]);
+    await Database.initialize(isInMemory: true);
+    final lease = Database.lease(notes());
+
+    // Assert
+    expect(identical(lease.database, kept), isTrue);
+    expect(Database.leaseCount, 1);
   });
 }

@@ -43,8 +43,8 @@
 ///   final String text;
 /// }
 ///
-/// final db = MyAppTables();
-/// await db.initialize();
+/// await Database.initialize();
+/// final db = await MyAppTables.initialize();
 /// db.notes.insert(const NoteDraft(text: 'Buy milk'));
 /// final notes = db.notes.all.stream();
 /// ```
@@ -104,7 +104,7 @@ export 'package:fiber_database/src/table/join/row/counted.dart';
 export 'package:fiber_database/src/table/join/row/joined2.dart';
 export 'package:fiber_database/src/table/join/row/joined3.dart';
 export 'package:fiber_database/src/table/join/source/joinable.dart';
-export 'package:fiber_database/src/table/module_database.dart';
+export 'package:fiber_database/src/table/module_database.dart' hide initializeModule;
 export 'package:fiber_database/src/table/query/aggregate/aggregate_query.dart';
 export 'package:fiber_database/src/table/query/aggregate/aggregate_value.dart';
 export 'package:fiber_database/src/table/query/aggregate/group.dart';

@@ -10,10 +10,19 @@ import 'package:sqlite3/common.dart' as sql;
 import 'folder.dart';
 import 'seeds.dart';
 
-/// The tables of this package: build them, await [initialize] once, then read and write each table through its getter.
+/// The tables of this package: await [initialize] once, then read and write each table through its getter.
 final class VaultTables extends db.ModuleDatabase {
-  /// The tables of this package, which read nothing until [initialize].
-  VaultTables() : super(module);
+  VaultTables._(super.lease);
+
+  /// The tables of this package, once their module is up to date and the rows that expired are deleted.
+  ///
+  /// Call it once `Database.initialize()` completed. [clock] is the time the tables read, for a test that sets the time.
+  ///
+  /// ```dart
+  /// final db = await VaultTables.initialize();
+  /// ```
+  static Future<VaultTables> initialize({db.DatabaseClock clock = db.systemClock}) =>
+      gen.initializeModule(module: module, clock: clock, create: VaultTables._);
 
   /// The module of these tables, whose versions are recorded in `lib/gen/database/schema.g.dart`.
   static const db.DatabaseModule module = _VaultModule();

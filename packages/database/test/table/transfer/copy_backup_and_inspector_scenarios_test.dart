@@ -95,7 +95,7 @@ void main() {
       final deleted = db.memos.insert(const MemoDraft('gone')).orThrow();
       db.memos.key(deleted.id).delete().orThrow();
       final text = db.exportJson().encode();
-      leases.release();
+      await leases.release();
       final other = await initializeCatalog(leases);
 
       // Act

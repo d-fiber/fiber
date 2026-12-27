@@ -39,11 +39,14 @@ void main() {
 
   setUp(() async {
     now = DateTime.utc(2026, 3, 1, 9);
-    db = TrashTables();
-    await db.initialize(isInMemory: true, clock: () => now);
+    await Database.initialize(isInMemory: true);
+    db = await TrashTables.initialize(clock: () => now);
   });
 
-  tearDown(() => db.dispose());
+  tearDown(() async {
+    await db.dispose();
+    await Database.dispose();
+  });
 
   Folder folderOf(String name) => db.folders.insert(FolderDraft(name)).orThrow();
 

@@ -62,7 +62,7 @@ void main() {
     final database = sqlite3.openInMemory();
 
     // Act
-    final taken = await Future.wait(modules.map((module) => leases.open(module: module, database: database)).toList());
+    final taken = await Future.wait(modules.map((module) => leases.lease(module: module, database: database)).toList());
 
     // Assert
     expect(taken.map((lease) => lease.database).toSet(), hasLength(1));
@@ -80,8 +80,8 @@ void main() {
 
     // Act
     final taken = await Future.wait([
-      leases.open(module: notes(), database: first),
-      leases.open(
+      leases.lease(module: notes(), database: first),
+      leases.lease(
         module: TestModule(name: 'cart', migrations: const []),
         database: second,
       ),
@@ -97,8 +97,8 @@ void main() {
 
     // Act
     final openings = [
-      Database.open(module: notes(), database: closed),
-      Database.open(
+      leases.lease(module: notes(), database: closed),
+      leases.lease(
         module: TestModule(name: 'cart', migrations: const []),
       ),
     ];
@@ -114,32 +114,33 @@ void main() {
   test('an opening after a failed one opens the database', () async {
     // Arrange
     final closed = sqlite3.openInMemory()..close();
-    await expectLater(Database.open(module: notes(), database: closed), throwsA(anything));
+    await expectLater(leases.lease(module: notes(), database: closed), throwsA(anything));
 
     // Act
-    final lease = await leases.open(module: notes(), database: sqlite3.openInMemory());
+    final lease = await leases.lease(module: notes(), database: sqlite3.openInMemory());
 
     // Assert
     expect(hasTable(database: lease.database, name: 'notes_pages'), isTrue);
   });
 
-  test('the last release then an opening gives a new database', () async {
+  test('dispose then an opening gives a new database', () async {
     // Arrange
-    final first = await Database.open(module: notes(), database: sqlite3.openInMemory());
+    final first = await leases.lease(module: notes(), database: sqlite3.openInMemory());
     final old = first.database;
-    first.release();
+    await leases.reset();
 
     // Act
-    final second = await leases.open(module: notes(), database: sqlite3.openInMemory());
+    final second = await leases.lease(module: notes(), database: sqlite3.openInMemory());
 
     // Assert
     expect(second.database, isNot(same(old)));
     expect(hasTable(database: second.database, name: 'notes_pages'), isTrue);
   });
 
-  test('a lease asked after the last release is a setup error', () async {
+  test('a lease asked after dispose is a setup error', () async {
     // Arrange
-    (await Database.open(module: notes(), database: sqlite3.openInMemory())).release();
+    await leases.lease(module: notes(), database: sqlite3.openInMemory());
+    await leases.reset();
 
     // Act
     void take() => Database.lease(notes());
@@ -159,21 +160,21 @@ void main() {
     expect(read, throwsA(isA<NotInitializedError>()));
   });
 
-  test('a database kept past the last release refuses to run', () async {
+  test('a database kept past dispose refuses to run', () async {
     // Arrange
-    final lease = await Database.open(module: notes(), database: sqlite3.openInMemory());
+    final lease = await leases.lease(module: notes(), database: sqlite3.openInMemory());
     final kept = lease.database;
 
     // Act
-    lease.release();
+    await leases.reset();
 
     // Assert
     expect(() => kept.select('SELECT 1'), throwsA(isA<StateError>()));
   });
 
-  test('a cursor read past the last release stops early', () async {
+  test('a cursor read past dispose stops early', () async {
     // Arrange
-    final lease = await Database.open(module: notes(), database: sqlite3.openInMemory());
+    final lease = await leases.lease(module: notes(), database: sqlite3.openInMemory());
     lease.database.execute(
       'WITH RECURSIVE n(id) AS (SELECT 1 UNION ALL SELECT id + 1 FROM n '
       'WHERE id < 100) INSERT INTO notes_pages SELECT id FROM n',
@@ -182,7 +183,7 @@ void main() {
       ..moveNext();
 
     // Act
-    lease.release();
+    await leases.reset();
 
     // Assert
     expect(cursor.moveNext(), isFalse);
@@ -192,11 +193,11 @@ void main() {
     // Arrange
     final folder = DatabaseFolder();
     addTearDown(folder.delete);
-    final leaked = await folder.open();
+    final leaked = await folder.connect();
     addTearDown(leaked.close);
 
     // Act
-    final lease = await leases.open(module: notes(), database: await folder.open());
+    final lease = await leases.lease(module: notes(), database: await folder.connect());
     lease.database.execute('INSERT INTO notes_pages VALUES (1)');
 
     // Assert
@@ -205,11 +206,11 @@ void main() {
 
   test('a module closing the database itself breaks the others', () async {
     // Arrange
-    final cart = await leases.open(
+    final cart = await leases.lease(
       module: TestModule(name: 'cart', migrations: const []),
       database: sqlite3.openInMemory(),
     );
-    final other = await leases.open(module: notes());
+    final other = await leases.lease(module: notes());
 
     // Act
     other.database.close();

@@ -55,7 +55,7 @@ void main() {
 
   tearDown(() async {
     await subscription.cancel();
-    leases.release();
+    await leases.release();
   });
 
   const boom = Boom();

@@ -62,8 +62,8 @@ final class Note {
 }
 
 Future<void> main() async {
-  final db = MyAppTables();
-  await db.initialize();
+  await Database.initialize();
+  final db = await MyAppTables.initialize();
   final note = db.notes.insert(const NoteDraft('Buy milk')).orThrow();
   db.notes.all.stream().listen((notes) => print('${notes.length} notes'));
   db.notes.key(note.id).update((o) => o.text('Buy oat milk'));
@@ -72,7 +72,7 @@ Future<void> main() async {
 }
 ```
 
-`dart run build_runner build` writes `MyAppTables` for the package `my_app`, with one table per model and a draft, `NoteDraft`, for the rows to insert. Building `MyAppTables()` reads nothing; `initialize` opens the database and brings the tables up to date, and `isInitialized` tells when it is done.
+`dart run build_runner build` writes `MyAppTables` for the package `my_app`, with one table per model and a draft, `NoteDraft`, for the rows to insert. The app opens the database once with `Database.initialize()`, which keeps it open until `Database.dispose()`. `await MyAppTables.initialize()` brings the tables of the package up to date, takes its lease and gives the tables ready to use; their `dispose()` gives the lease back. A test opens a database in memory with `await Database.initialize(isInMemory: true)` and `addTearDown(Database.dispose)`.
 
 Every read and write names its rows first, then what to do with them: `all`, `key(id)`, `keys(ids)`, `where(...)` or `order(...)`, then `get()`, `stream()`, `count()`, `exists()`, `update(...)` or `delete()`. A DAO hands them out as a `ListSelection` or a `KeySelection`:
 

@@ -215,7 +215,7 @@ void main() {
     // Arrange
     final first = await initializeLibrary(leases: leases);
     first.countries.save(const Country(id: 'fr', name: 'France'));
-    leases.release();
+    await leases.release();
 
     // Act
     final second = await initializeLibrary(leases: leases);

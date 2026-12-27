@@ -55,8 +55,8 @@ void main() {
     );
   });
 
-  tearDown(() {
-    leases.release();
+  tearDown(() async {
+    await leases.release();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
     folder.delete();
   });
@@ -70,7 +70,7 @@ void main() {
 
   File appFile() => File('${support.path}/${Database.fileName}');
 
-  Future<DatabaseLease> openApp() async => leases.track(await Database.open(module: notes(), keys: folder.keys));
+  Future<DatabaseLease> openApp() async => leases.lease(module: notes(), keys: folder.keys);
 
   test('open creates the support folder and the encrypted file', () async {
     // Arrange
@@ -87,11 +87,11 @@ void main() {
     expect(containsBytes(haystack: bytes, needle: ascii.encode('card declined')), isFalse);
   });
 
-  test('the data is read back after the last lease closed the file', () async {
+  test('the data is read back after the file was disposed', () async {
     // Arrange
-    final first = await Database.open(module: notes(), keys: folder.keys);
+    final first = await leases.lease(module: notes(), keys: folder.keys);
     first.database.execute("INSERT INTO notes_pages VALUES ('kept')");
-    first.release();
+    await leases.reset();
 
     // Act
     final second = await openApp();
@@ -105,7 +105,7 @@ void main() {
     folder.keys.isRefusing = true;
 
     // Act
-    final opening = Database.open(module: notes(), keys: folder.keys);
+    final opening = leases.lease(module: notes(), keys: folder.keys);
 
     // Assert
     await expectLater(opening, throwsA(isA<DatabaseKeyUnavailableError>()));
@@ -116,7 +116,7 @@ void main() {
   test('an opening after the key store recovers succeeds', () async {
     // Arrange
     folder.keys.isRefusing = true;
-    await expectLater(Database.open(module: notes(), keys: folder.keys), throwsA(anything));
+    await expectLater(leases.lease(module: notes(), keys: folder.keys), throwsA(anything));
     folder.keys.isRefusing = false;
 
     // Act
@@ -128,16 +128,16 @@ void main() {
 
   test('an open without recovery leaves a file it cannot read for the next launch', () async {
     // Arrange
-    final first = await Database.open(module: notes(), keys: folder.keys);
+    final first = await leases.lease(module: notes(), keys: folder.keys);
     first.database
       ..execute("INSERT INTO notes_pages VALUES ('kept')")
       ..execute('PRAGMA wal_checkpoint(TRUNCATE)');
-    first.release();
+    await leases.reset();
     final key = folder.keys.key;
     folder.keys.key = null;
 
     // Act
-    final opening = Database.open(module: notes(), keys: folder.keys, isRecoveryAllowed: false);
+    final opening = Database.initialize(keys: folder.keys, isRecoveryAllowed: false);
 
     // Assert
     await expectLater(opening, throwsA(isA<DatabaseUnreadableException>()));

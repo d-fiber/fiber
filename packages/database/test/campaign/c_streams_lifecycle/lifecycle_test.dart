@@ -60,8 +60,10 @@ void main() {
 
       // Act
       await Database.initialize(database: first);
+      await Database.initialize();
       await Database.initialize(database: second);
-      final lease = await leases.open(module: _module(name: 'cart'));
+      await Database.initialize();
+      final lease = await leases.lease(module: _module(name: 'cart'));
 
       // Assert
       expect(lease.database, same(first));
@@ -76,7 +78,7 @@ void main() {
 
       // Act
       await Future.wait([for (var index = 0; index < 100; index++) Database.initialize(database: database)]);
-      await leases.open(module: _module(name: 'cart'));
+      await leases.lease(module: _module(name: 'cart'));
       await pumpEventQueue();
       await subscription.cancel();
 
@@ -84,17 +86,19 @@ void main() {
       expect(changes, [false, true]);
     });
 
-    test('alone keeps the database open until a first lease is released', () async {
+    test('keeps the database open after the last lease, until dispose', () async {
       // Arrange
       await Database.initialize(database: sqlite3.openInMemory());
+      await Database.initialize();
 
       // Act
       final lease = Database.lease(_module(name: 'cart'));
-      final isOpenWithLease = Database.isInitialized.value;
       lease.release();
+      final isOpenAfterRelease = Database.isInitialized.value;
+      await Database.dispose();
 
       // Assert
-      expect(isOpenWithLease, isTrue);
+      expect(isOpenAfterRelease, isTrue);
       expect(Database.isInitialized.value, isFalse);
     });
   });
@@ -108,12 +112,13 @@ void main() {
 
       // Act
       for (var round = 0; round < 3; round++) {
-        final lease = await Database.open(
+        final lease = await leases.lease(
           module: _module(name: 'cart'),
           database: sqlite3.openInMemory(),
         );
         await pumpEventQueue();
         lease.release();
+        await leases.reset();
         await pumpEventQueue();
       }
       await subscription.cancel();
@@ -122,17 +127,17 @@ void main() {
       expect(changes, [false, true, false, true, false, true, false]);
     });
 
-    test('is already false when the last release returns, and true when '
-        'open returns', () async {
+    test('is already false when dispose returns, and true when initialize '
+        'returns', () async {
       // Arrange
-      final lease = await Database.open(
+      await leases.lease(
         module: _module(name: 'cart'),
         database: sqlite3.openInMemory(),
       );
       final isInitializedAfterOpen = Database.isInitialized.value;
 
       // Act
-      lease.release();
+      await leases.reset();
 
       // Assert
       expect(isInitializedAfterOpen, isTrue);
@@ -148,16 +153,16 @@ void main() {
 
       // Act
       for (var round = 0; round < 20; round++) {
-        final lease = await Database.open(
+        final lease = await leases.lease(
           module: _module(name: 'cart'),
-          database: await folder.open(),
+          database: await folder.connect(),
         );
         lease.database.execute('INSERT INTO cart_rows VALUES (?)', [round]);
-        lease.release();
+        await leases.reset();
       }
-      final lease = await leases.open(
+      final lease = await leases.lease(
         module: _module(name: 'cart'),
-        database: await folder.open(),
+        database: await folder.connect(),
       );
 
       // Assert
@@ -169,14 +174,15 @@ void main() {
       // Arrange
       final folder = DatabaseFolder();
       addTearDown(folder.delete);
-      final first = NotesTables();
-      await first.initialize(database: await folder.open());
+      await Database.initialize(database: await folder.connect());
+      final first = await NotesTables.initialize();
       first.notes.insert(const NoteDraft(text: 'kept'));
       await first.dispose();
+      await Database.dispose();
 
       // Act
-      final second = NotesTables();
-      await second.initialize(database: await folder.open());
+      await Database.initialize(database: await folder.connect());
+      final second = await NotesTables.initialize();
       leases.track(second.lease);
 
       // Assert
@@ -188,11 +194,11 @@ void main() {
   group('a released lease', () {
     test('released twice, then once more by another, counts each lease once', () async {
       // Arrange
-      final first = await Database.open(
+      final first = await leases.lease(
         module: _module(name: 'cart'),
         database: sqlite3.openInMemory(),
       );
-      final second = await leases.open(module: _module(name: 'shop'));
+      final second = await leases.lease(module: _module(name: 'shop'));
 
       // Act
       first
@@ -208,12 +214,11 @@ void main() {
 
     test('refuses every use of its typed tables with the typed error', () async {
       // Arrange
-      await leases.open(
+      await leases.lease(
         module: _module(name: 'keep'),
         database: sqlite3.openInMemory(),
       );
-      final notes = NotesTables();
-      await notes.initialize();
+      final notes = await NotesTables.initialize();
       final note = notes.notes.insert(const NoteDraft(text: 'a')).orThrow();
       await notes.dispose();
       final uses = <String, Object? Function()>{
@@ -254,35 +259,36 @@ void main() {
 
     test('disposing typed tables twice does nothing more', () async {
       // Arrange
-      final notes = NotesTables();
-      await notes.initialize(database: sqlite3.openInMemory());
+      await Database.initialize(database: sqlite3.openInMemory());
+      final notes = await NotesTables.initialize();
 
       // Act
       await notes.dispose();
       await notes.dispose();
 
       // Assert
+      expect(notes.isDisposed, isTrue);
       expect(Database.leaseCount, 0);
-      expect(Database.isInitialized.value, isFalse);
     });
   });
 
   group('many leases', () {
-    test('a thousand leases of twenty modules close the file with the last '
-        'only', () async {
+    test('a thousand leases of twenty modules keep the file open, and dispose '
+        'closes it', () async {
       // Arrange
       final modules = [for (var index = 0; index < 20; index++) _module(name: 'm$index')];
       final database = sqlite3.openInMemory();
       final taken = await Future.wait([
-        for (var index = 0; index < 1000; index++) Database.open(module: modules[index % 20], database: database),
+        for (var index = 0; index < 1000; index++) leases.lease(module: modules[index % 20], database: database),
       ]);
       final openUntilLast = <bool>[];
 
       // Act
       for (final lease in taken) {
-        openUntilLast.add(Database.isInitialized.value);
         lease.release();
+        openUntilLast.add(Database.isInitialized.value);
       }
+      await Database.dispose();
 
       // Assert
       expect(openUntilLast.every((open) => open), isTrue);
@@ -338,7 +344,7 @@ void main() {
     test('a module whose prefix reaches the table of the versions is '
         'refused before its migration and keeps the versions', () async {
       // Arrange
-      await leases.open(
+      await leases.lease(
         module: _module(name: 'cart'),
         database: sqlite3.openInMemory(),
       );
@@ -355,7 +361,7 @@ void main() {
     test('two modules whose prefixes overlap are refused at the first '
         'migration of the second one', () async {
       // Arrange
-      await leases.open(
+      await leases.lease(
         module: _module(name: 'a', tables: ['b_c']),
         database: sqlite3.openInMemory(),
       );
@@ -372,7 +378,7 @@ void main() {
     test('two modules of the same name share one version: the one with '
         'fewer steps is refused as a downgrade', () async {
       // Arrange
-      await leases.open(
+      await leases.lease(
         module: TestModule(
           name: 'twin',
           migrations: const [
@@ -394,7 +400,7 @@ void main() {
     test('two modules of the same name share one version: the one with more '
         'steps runs only those past the shared version', () async {
       // Arrange
-      await leases.open(
+      await leases.lease(
         module: _module(name: 'twin', tables: ['a']),
         database: sqlite3.openInMemory(),
       );
@@ -415,7 +421,7 @@ void main() {
       final empty = TestModule(name: 'empty', migrations: const []);
 
       // Act
-      await leases.open(module: empty, database: sqlite3.openInMemory());
+      await leases.lease(module: empty, database: sqlite3.openInMemory());
 
       // Assert
       expect(Database.versionOf(ModuleName('empty')), 0);
@@ -430,13 +436,13 @@ void main() {
       final subscription = Database.isInitialized.stream.listen((open) async {
         if (open || reopened.isCompleted) return;
         reopened.complete(
-          await Database.open(
+          await leases.lease(
             module: _module(name: 'cart'),
             database: sqlite3.openInMemory(),
           ),
         );
       });
-      final lease = await Database.open(
+      final lease = await leases.lease(
         module: _module(name: 'cart'),
         database: sqlite3.openInMemory(),
       );

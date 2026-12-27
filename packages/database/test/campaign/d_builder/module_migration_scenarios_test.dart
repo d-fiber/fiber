@@ -59,7 +59,7 @@ void main() {
   setUp(() async {
     leases = LeaseTracker();
     file = sqlite3.openInMemory();
-    await leases.open(
+    await leases.lease(
       module: TestModule(name: 'keep', migrations: const []),
       database: file,
     );
@@ -74,12 +74,12 @@ void main() {
       'a table copied into a new one keeps the rows that refer to it, instead of losing them to a cascade',
       () async {
         // Arrange
-        await leases.open(
+        await leases.lease(
           module: TestModule(name: 'm', migrations: const [_parentAndChild]),
         );
 
         // Act
-        await leases.open(
+        await leases.lease(
           module: TestModule(name: 'm', migrations: const [_parentAndChild, _copyParents]),
         );
 
@@ -94,7 +94,7 @@ void main() {
       'a step that leaves a row referring to no row fails, keeps nothing, and turns the foreign keys back on',
       () async {
         // Arrange
-        await leases.open(
+        await leases.lease(
           module: TestModule(name: 'm', migrations: const [_parentAndChild]),
         );
         final broken = TestModule(
@@ -133,12 +133,12 @@ void main() {
 
     test('a step that deletes rows and the rows referring to them passes', () async {
       // Arrange
-      await leases.open(
+      await leases.lease(
         module: TestModule(name: 'm', migrations: const [_parentAndChild]),
       );
 
       // Act
-      await leases.open(
+      await leases.lease(
         module: TestModule(
           name: 'm',
           migrations: const [
@@ -156,7 +156,7 @@ void main() {
     test('the check reads only the tables of the migrated module and the '
         'tables that refer to them', () async {
       // Arrange
-      await leases.open(
+      await leases.lease(
         module: TestModule(name: 'm', migrations: const [_parentAndChild]),
       );
       file
@@ -165,7 +165,7 @@ void main() {
         ..execute('PRAGMA foreign_keys = ON');
 
       // Act
-      final lease = await leases.open(
+      final lease = await leases.lease(
         module: TestModule(
           name: 'other',
           migrations: const [
@@ -180,7 +180,7 @@ void main() {
 
     test('the writes of the typed tables after a migration still cascade', () async {
       // Arrange
-      await leases.open(
+      await leases.lease(
         module: TestModule(name: 'm', migrations: const [_parentAndChild, _copyParents]),
       );
 
@@ -197,8 +197,7 @@ void main() {
       'a new install inserts the seeds of version 2 in the table of version 3, whose column came after them',
       () async {
         // Act
-        final db = VaultTables();
-        await db.initialize(database: sqlite3.openInMemory());
+        final db = await VaultTables.initialize();
         addTearDown(db.dispose);
 
         // Assert
@@ -209,11 +208,10 @@ void main() {
     test('a database at version 1 upgrades to version 3 with the seeds', () async {
       // Arrange
       final migrations = VaultTables.module.migrations;
-      await leases.open(
+      await leases.lease(
         module: TestModule(name: 'vault', migrations: migrations.sublist(0, 1)),
       );
-      final db = VaultTables();
-      await db.initialize();
+      final db = await VaultTables.initialize();
       addTearDown(db.dispose);
 
       // Act
@@ -229,7 +227,7 @@ void main() {
       // Arrange
       final migrations = VaultTables.module.migrations;
       final seeded = migrations[1] as SeededMigration;
-      await leases.open(
+      await leases.lease(
         module: TestModule(
           name: 'vault',
           migrations: [
@@ -244,8 +242,7 @@ void main() {
           ],
         ),
       );
-      final db = VaultTables();
-      await db.initialize();
+      final db = await VaultTables.initialize();
       addTearDown(db.dispose);
 
       // Act
@@ -321,8 +318,8 @@ void main() {
 
         // Act
         final results = await Future.wait([
-          Database.open(module: good).then<Object>(leases.track),
-          Database.open(module: bad).then<Object>(leases.track, onError: (Object error) => error),
+          leases.lease(module: good).then<Object>(leases.track),
+          leases.lease(module: bad).then<Object>(leases.track, onError: (Object error) => error),
         ]);
 
         // Assert
@@ -338,7 +335,7 @@ void main() {
       'a database newer than the module refuses the lease, and leaves its tables and the other modules alone',
       () async {
         // Arrange
-        await leases.open(
+        await leases.lease(
           module: TestModule(name: 'm', migrations: const [_parentAndChild]),
         );
         final older = TestModule(name: 'm', migrations: const []);

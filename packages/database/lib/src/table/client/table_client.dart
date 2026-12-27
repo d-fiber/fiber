@@ -69,8 +69,7 @@ import 'package:meta/meta.dart';
 /// compile.
 ///
 /// ```dart
-/// final db = NotesTables();
-/// await db.initialize();
+/// final db = await NotesTables.initialize();
 /// final note = db.notes.insert(const NoteDraft(text: 'Buy milk')).orThrow();
 /// final pinned = db.notes
 ///     .where((o) => o.pinnedAt.isNotNull())

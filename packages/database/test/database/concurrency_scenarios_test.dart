@@ -51,7 +51,7 @@ final class _LockHolder {
 /// [_LockHolder.ready], holds the lock for [_LockHolder.hold], then commits.
 Future<void> _holdWriteLock(_LockHolder holder) async {
   final keys = MemoryKeyStore()..key = holder.key;
-  final database = await openEncryptedDatabase(file: File(holder.path), keys: keys);
+  final database = await connectEncryptedDatabase(file: File(holder.path), keys: keys);
   database
     ..execute('BEGIN IMMEDIATE')
     ..execute("INSERT INTO notes_pages VALUES ('other isolate')");
@@ -70,19 +70,19 @@ void main() {
   setUp(() async {
     leases = LeaseTracker();
     folder = DatabaseFolder();
-    lease = await leases.open(
+    lease = await leases.lease(
       module: TestModule(
         name: 'notes',
         migrations: const [
           DatabaseMigration.sql(['CREATE TABLE notes_pages (text TEXT)']),
         ],
       ),
-      database: await folder.open(),
+      database: await folder.connect(),
     );
   });
 
-  tearDown(() {
-    leases.release();
+  tearDown(() async {
+    await leases.release();
     folder.delete();
   });
 

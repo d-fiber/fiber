@@ -55,10 +55,15 @@ void main() {
 
   group('the start of the app', () {
     late List<DatabaseFolder> folders;
+    late LeaseTracker leases;
 
-    setUp(() => folders = []);
+    setUp(() {
+      folders = [];
+      leases = LeaseTracker();
+    });
 
-    tearDown(() {
+    tearDown(() async {
+      await leases.release();
       for (final folder in folders) {
         folder.delete();
       }
@@ -81,8 +86,8 @@ void main() {
     ];
 
     Future<List<DatabaseLease>> openAll({required DatabaseFolder folder, required List<TestModule> modules}) async {
-      final database = await folder.open();
-      return [for (final module in modules) await Database.open(module: module, database: database)];
+      final database = await folder.connect();
+      return [for (final module in modules) await leases.lease(module: module, database: database)];
     }
 
     test('twenty modules open a new encrypted file and migrate in under '
@@ -96,9 +101,7 @@ void main() {
       final first = Stopwatch()..start();
       final created = await openAll(folder: folder, modules: twenty);
       first.stop();
-      for (final lease in created) {
-        lease.release();
-      }
+      await leases.reset();
       final second = Stopwatch()..start();
       final reopened = await openAll(folder: folder, modules: twenty);
       second.stop();
@@ -107,10 +110,8 @@ void main() {
       expect(first.elapsed, lessThan(const Duration(seconds: 2)));
       expect(second.elapsed, lessThan(const Duration(seconds: 1)));
       expect(Database.versionOf(ModuleName('start19')), 2);
-      for (final lease in reopened) {
-        lease.release();
-      }
-      expect(Database.isInitialized.value, isFalse);
+      expect(created, hasLength(20));
+      expect(reopened, hasLength(20));
     });
   });
 
@@ -124,7 +125,7 @@ void main() {
     setUp(() async {
       leases = LeaseTracker();
       folder = DatabaseFolder('library');
-      db = await initializeLibrary(leases: leases, database: await folder.open());
+      db = await initializeLibrary(leases: leases, database: await folder.connect());
       authors = db.authors.all.insert([
         for (var index = 0; index < 500; index++)
           AuthorDraft(name: 'Author $index', address: LibrarySeed.addressIn('City ${index % 50}')),
@@ -132,8 +133,8 @@ void main() {
       tags = db.tags.all.insert([for (var index = 0; index < 50; index++) TagDraft('tag $index')]).orThrow();
     });
 
-    tearDown(() {
-      leases.release();
+    tearDown(() async {
+      await leases.release();
       folder.delete();
     });
 

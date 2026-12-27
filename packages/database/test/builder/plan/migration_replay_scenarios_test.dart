@@ -27,7 +27,6 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_database/fiber_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' hide Database;
 
@@ -49,8 +48,8 @@ void main() {
     folder = DatabaseFolder();
   });
 
-  tearDown(() {
-    leases.release();
+  tearDown(() async {
+    await leases.release();
     folder.delete();
   });
 
@@ -58,9 +57,9 @@ void main() {
     test('an encrypted database of the notes at version $version upgrades '
         'to the schema of a new install of the last version', () async {
       // Arrange
-      final old = await Database.open(
+      final old = await leases.lease(
         module: TestModule(name: 'notes', migrations: NotesTables.module.migrations.sublist(0, version)),
-        database: await folder.open(),
+        database: await folder.connect(),
       );
       if (version > 0) {
         old.database.execute(
@@ -68,10 +67,10 @@ void main() {
           "VALUES ('kept')",
         );
       }
-      old.release();
+      await leases.reset();
 
       // Act
-      final tables = await initializeNotes(leases: leases, database: await folder.open());
+      final tables = await initializeNotes(leases: leases, database: await folder.connect());
 
       // Assert
       expect(schemaOf(database: tables.database, prefix: 'notes_'), schemaOfLastVersion(notes.databaseHistory));
@@ -85,7 +84,7 @@ void main() {
     final database = sqlite3.openInMemory();
 
     // Act
-    final lease = await leases.open(module: StressTables.module, database: database);
+    final lease = await leases.lease(module: StressTables.module, database: database);
 
     // Assert
     expect(schemaOf(database: lease.database, prefix: 'stress_'), schemaOfLastVersion(stress.databaseHistory));

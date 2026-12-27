@@ -56,8 +56,8 @@ void main() {
     );
   });
 
-  tearDown(() {
-    leases.release();
+  tearDown(() async {
+    await leases.release();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
     folder.delete();
   });
@@ -71,7 +71,7 @@ void main() {
 
   File appFile() => File('${support.path}/${Database.fileName}');
 
-  Future<DatabaseLease> openApp() async => leases.track(await Database.open(module: notes(), keys: folder.keys));
+  Future<DatabaseLease> openApp() async => leases.lease(module: notes(), keys: folder.keys);
 
   Object? pragma({required DatabaseLease lease, required String name}) =>
       lease.database.select('PRAGMA $name').single.values.single;
@@ -205,9 +205,9 @@ void main() {
     test('a key store that loses its key between two launches starts a new '
         'file, and the old rows are gone for good', () async {
       // Arrange
-      final first = await Database.open(module: notes(), keys: folder.keys);
+      final first = await leases.lease(module: notes(), keys: folder.keys);
       first.database.execute("INSERT INTO notes_pages VALUES ('old')");
-      first.release();
+      await leases.reset();
       folder.keys.key = null;
 
       // Act

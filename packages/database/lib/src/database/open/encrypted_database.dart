@@ -61,7 +61,7 @@ const int keptUnreadable = 2;
 ///
 /// Throws a [DatabaseNotEncryptedError] when the app cannot encrypt.
 @internal
-Future<Database> openEncryptedDatabase({
+Future<Database> connectEncryptedDatabase({
   required File file,
   required DatabaseKeyStore keys,
   bool isRecoveryAllowed = true,

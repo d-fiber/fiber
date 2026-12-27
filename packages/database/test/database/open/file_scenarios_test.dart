@@ -63,7 +63,7 @@ void main() {
     folder.file.writeAsBytesSync(bytes);
 
     // Act
-    final database = await folder.open();
+    final database = await folder.connect();
     addTearDown(database.close);
 
     // Assert
@@ -77,7 +77,7 @@ void main() {
     final bytes = Uint8List.fromList(folder.bytes);
     bytes[bytes.length ~/ 2] ^= 0xff;
     folder.file.writeAsBytesSync(bytes);
-    final database = await folder.open();
+    final database = await folder.connect();
     addTearDown(database.close);
 
     // Act
@@ -94,7 +94,7 @@ void main() {
     folder.file.writeAsBytesSync(bytes.sublist(0, bytes.length ~/ 2));
 
     // Act
-    final database = await folder.open();
+    final database = await folder.connect();
     addTearDown(database.close);
 
     // Assert
@@ -108,7 +108,7 @@ void main() {
     folder.file.writeAsBytesSync(folder.bytes.sublist(0, 100));
 
     // Act
-    final database = await folder.open();
+    final database = await folder.connect();
     addTearDown(database.close);
 
     // Assert
@@ -122,7 +122,7 @@ void main() {
     folder.file.writeAsBytesSync(const []);
 
     // Act
-    final database = await folder.open();
+    final database = await folder.connect();
     addTearDown(database.close);
 
     // Assert
@@ -136,7 +136,7 @@ void main() {
     folder.file.writeAsStringSync('{"not": "a database"}' * 500);
 
     // Act
-    final database = await folder.open();
+    final database = await folder.connect();
     addTearDown(database.close);
 
     // Assert
@@ -147,7 +147,7 @@ void main() {
     // Arrange
     await writeRows();
     Process.runSync('chmod', ['444', folder.file.path]);
-    final database = await folder.open();
+    final database = await folder.connect();
     addTearDown(database.close);
 
     // Act
@@ -163,7 +163,7 @@ void main() {
     Process.runSync('chmod', ['555', folder.directory.path]);
 
     // Act
-    final opening = folder.open();
+    final opening = folder.connect();
 
     // Assert
     await expectLater(opening, throwsA(sqliteError(SqlError.SQLITE_CANTOPEN)));
@@ -174,7 +174,7 @@ void main() {
     final file = File('${folder.directory.path}/missing/app.sqlite');
 
     // Act
-    final opening = openEncryptedDatabase(file: file, keys: folder.keys);
+    final opening = connectEncryptedDatabase(file: file, keys: folder.keys);
 
     // Assert
     await expectLater(opening, throwsA(sqliteError(SqlError.SQLITE_CANTOPEN)));
@@ -185,7 +185,7 @@ void main() {
     Directory(folder.file.path).createSync();
 
     // Act
-    final opening = folder.open();
+    final opening = folder.connect();
 
     // Assert
     await expectLater(opening, throwsA(sqliteError(SqlError.SQLITE_CANTOPEN)));
@@ -198,7 +198,7 @@ void main() {
     final file = File('${parent.path}/app data.sqlite');
 
     // Act
-    final database = await openEncryptedDatabase(file: file, keys: folder.keys);
+    final database = await connectEncryptedDatabase(file: file, keys: folder.keys);
     database
       ..execute('CREATE TABLE notes (text TEXT)')
       ..close();
@@ -211,7 +211,7 @@ void main() {
     // Arrange
     await writeRows();
     final key = folder.keys.key;
-    final database = await folder.open();
+    final database = await folder.connect();
     for (final suffix in const ['', '-wal', '-shm']) {
       File('${folder.file.path}$suffix').deleteSync();
     }
@@ -220,7 +220,7 @@ void main() {
     database.execute("INSERT INTO notes VALUES ('after')");
     final rows = database.select('SELECT count(*) AS total FROM notes');
     database.close();
-    final reopened = await folder.open();
+    final reopened = await folder.connect();
     addTearDown(reopened.close);
 
     // Assert

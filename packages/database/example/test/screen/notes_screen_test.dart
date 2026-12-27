@@ -57,5 +57,5 @@ void main() => testWidgets('the screen adds, filters, pins and deletes notes', (
 
   expect(pinnedOnly, 1);
   expect(afterDelete, 0);
-  expect(Database.isInitialized.value, isFalse);
+  expect(Database.leaseCount, 0);
 });

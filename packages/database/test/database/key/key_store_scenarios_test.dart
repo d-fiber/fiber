@@ -66,7 +66,7 @@ void main() {
 
   test('the first opening keeps a new key in the store', () async {
     // Arrange
-    final database = await folder.open();
+    final database = await folder.connect();
 
     // Act
     database.close();
@@ -83,7 +83,7 @@ void main() {
     folder.keys.isRefusing = true;
 
     // Act
-    final opening = folder.open();
+    final opening = folder.connect();
 
     // Assert
     await expectLater(
@@ -97,11 +97,11 @@ void main() {
     // Arrange
     await writeSecret();
     folder.keys.isRefusing = true;
-    await expectLater(folder.open(), throwsA(anything));
+    await expectLater(folder.connect(), throwsA(anything));
     folder.keys.isRefusing = false;
 
     // Act
-    final database = await folder.open();
+    final database = await folder.connect();
     addTearDown(database.close);
 
     // Assert
@@ -113,7 +113,7 @@ void main() {
     folder.keys.isRefusing = true;
 
     // Act
-    final opening = folder.open();
+    final opening = folder.connect();
 
     // Assert
     await expectLater(opening, throwsA(isA<DatabaseKeyUnavailableError>()));
@@ -126,7 +126,7 @@ void main() {
     final keys = _WriteRefusingKeyStore();
 
     // Act
-    final opening = openEncryptedDatabase(file: folder.file, keys: keys);
+    final opening = connectEncryptedDatabase(file: folder.file, keys: keys);
 
     // Assert
     await expectLater(opening, throwsA(isA<DatabaseKeyUnavailableError>()));
@@ -140,7 +140,7 @@ void main() {
     folder.keys.key = null;
 
     // Act
-    final database = await folder.open();
+    final database = await folder.connect();
     addTearDown(database.close);
 
     // Assert
@@ -156,7 +156,7 @@ void main() {
     folder.keys.key = foreign;
 
     // Act
-    final database = await folder.open();
+    final database = await folder.connect();
     addTearDown(database.close);
 
     // Assert
@@ -170,7 +170,7 @@ void main() {
     folder.keys.key = kept;
 
     // Act
-    final database = await folder.open();
+    final database = await folder.connect();
     addTearDown(database.close);
 
     // Assert
@@ -184,7 +184,7 @@ void main() {
     folder.keys.key = DatabaseKey.tryParse(folder.keys.key!.hex.toUpperCase());
 
     // Act
-    final database = await folder.open();
+    final database = await folder.connect();
     addTearDown(database.close);
 
     // Assert

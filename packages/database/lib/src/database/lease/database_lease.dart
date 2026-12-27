@@ -36,12 +36,12 @@ import 'package:sqlite3/common.dart';
 
 /// A package's hold on the app database, until it is released.
 ///
-/// A package gets one from `Database.open()` when it starts and releases it
-/// when it is disposed. The database closes with the last lease, so a
+/// A package gets one from `Database.lease` when it starts and releases it
+/// when it is disposed. Only `Database.dispose` closes the database, so a
 /// package never closes it under another one.
 ///
 /// ```dart
-/// final lease = await Database.open(module: const CartModule());
+/// final lease = Database.lease(const CartModule());
 /// final rows = lease.database.select('SELECT name FROM cart_items');
 /// lease.release();
 /// ```
@@ -62,7 +62,7 @@ final class DatabaseLease {
     connection.acquire();
   }
 
-  /// Whether [release] was called, or `Database.reset()` closed the
+  /// Whether [release] was called, or `Database.dispose()` closed the
   /// database in a test.
   bool get isReleased => _connection?.isClosed ?? true;
 
@@ -72,13 +72,13 @@ final class DatabaseLease {
   /// close it.
   ///
   /// Throws a [NotInitializedError] after [release], and after
-  /// `Database.reset()` in a test: take a new lease with `Database.open`.
+  /// `Database.dispose()` in a test: take a new lease with `Database.lease`.
   CommonDatabase get database {
     final connection = _connection;
     if (connection == null || connection.isClosed) {
       throw NotInitializedError(
         name: 'DatabaseLease',
-        remedy: 'the lease was released; take a new one with Database.open(module:)',
+        remedy: 'the lease was released; take a new one with Database.lease(module)',
       );
     }
     return connection.database;
@@ -97,7 +97,8 @@ final class DatabaseLease {
     return () => _onRelease.remove(callback);
   }
 
-  /// Gives this lease back; the database closes with the last one.
+  /// Gives this lease back; the database stays open for the other leases
+  /// until `Database.dispose`.
   ///
   /// Calling it again does nothing.
   void release() {

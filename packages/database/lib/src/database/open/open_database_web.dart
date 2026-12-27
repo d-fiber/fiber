@@ -46,7 +46,7 @@ Future<WasmSqlite3>? _sqlite;
 /// [isExcludedFromBackup], [isRecoveryAllowed] and [onRecovery] are not
 /// used.
 @internal
-Future<CommonDatabase> openDatabase({
+Future<CommonDatabase> connectDatabase({
   required String name,
   required DatabaseKeyStore keys,
   bool isExcludedFromBackup = true,

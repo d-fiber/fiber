@@ -36,8 +36,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final DatabaseExampleTables tables;
   try {
-    tables = DatabaseExampleTables();
-    await tables.initialize();
+    await Database.initialize();
+    tables = await DatabaseExampleTables.initialize();
   } on DatabaseSetupError catch (error) {
     runApp(MaterialApp(home: Scaffold(body: SelectableText(error.message))));
     return;

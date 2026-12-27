@@ -22,10 +22,19 @@ import 'visit.dart';
 import 'writer.dart';
 import 'writer_count.dart';
 
-/// The tables of this package: build them, await [initialize] once, then read and write each table through its getter.
+/// The tables of this package: await [initialize] once, then read and write each table through its getter.
 final class CatalogTables extends db.ModuleDatabase {
-  /// The tables of this package, which read nothing until [initialize].
-  CatalogTables() : super(module);
+  CatalogTables._(super.lease);
+
+  /// The tables of this package, once their module is up to date and the rows that expired are deleted.
+  ///
+  /// Call it once `Database.initialize()` completed. [clock] is the time the tables read, for a test that sets the time.
+  ///
+  /// ```dart
+  /// final db = await CatalogTables.initialize();
+  /// ```
+  static Future<CatalogTables> initialize({db.DatabaseClock clock = db.systemClock}) =>
+      gen.initializeModule(module: module, clock: clock, create: CatalogTables._);
 
   /// The module of these tables, whose versions are recorded in `lib/gen/database/schema.g.dart`.
   static const db.DatabaseModule module = _CatalogModule();

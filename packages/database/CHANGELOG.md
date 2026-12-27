@@ -1,3 +1,32 @@
+## 4.0.0
+
+### Breaking changes
+
+The app sets the database up once, with the static `Database.initialize`, and only `Database.dispose` closes it. The generated tables are no longer built then initialized: their static `initialize` gives them ready to use. Migration: replace each name as the table below says.
+
+| Removed | Replacement |
+|---|---|
+| `Database.reset()` | `await Database.dispose()` |
+| `await Database.open(module: m, database: d, keys: k, clock: c, isExcludedFromBackup: e, isRecoveryAllowed: r)` | `await Database.initialize(database: d, keys: k, isExcludedFromBackup: e, isRecoveryAllowed: r)` once, then `Database.lease(m, clock: c)` |
+| `final tables = XTables(); await tables.initialize(clock: c)` | `final tables = await XTables.initialize(clock: c)` |
+| `await tables.initialize(isInMemory: true, clock: c)` | `await Database.initialize(isInMemory: true)` once, then `await XTables.initialize(clock: c)` |
+| `await tables.initialize(database: d, keys: k)` | `await Database.initialize(database: d, keys: k)` once, then `await XTables.initialize()` |
+| `XTables()` | `await XTables.initialize()` |
+| `ModuleDatabase(module)` | `ModuleDatabase(lease)`, built by the static `initialize` the builder writes |
+| `ModuleDatabase.initialize(...)` | the static `XTables.initialize(clock:)` |
+| `ModuleDatabase.isInitialized` | `ModuleDatabase.isDisposed`, `false` until `dispose` |
+| `inMemoryDatabase()`, `package:fiber_database/testing.dart` | `await Database.initialize(isInMemory: true)`; `MemoryKeyStore` is in `package:fiber_database/fiber_database.dart` |
+
+* `Database.initialize` takes `isInMemory`: a new, empty database in memory with a key store in memory, for a test or a preview. A test writes `await Database.initialize(isInMemory: true);` and `addTearDown(Database.dispose);`.
+* The database stays open until `Database.dispose()`; it no longer closes with its last lease, and `Database.isInitialized` turns `false` only after `dispose`. `dispose` closes it with every lease a package still holds, waits for an `initialize` still running, and does nothing when the database is not set up. `initialize` after `dispose` sets the database up again.
+* `Database.lease`, and the static `initialize` of the generated tables, throw a `NotInitializedError` whose message says `await Database.initialize() first` until the database is set up.
+* `dispose()` of the tables releases their lease; `isDisposed` turns `true`, and every query of them throws a `NotInitializedError` that says to get new tables with their `initialize`. Migration: run `dart run build_runner build` again, so the generated tables get their static `initialize`.
+* `Database.leaseCount`, `compact`, `rotateKey` and `versionOf` stay statics of `Database`.
+
+### Dependencies
+
+* Analyzed with `fiber_lint` 2.0.1 as its only plugin, its rules on by default.
+
 ## 3.2.1
 
 * Requires `fiber_observable` 4.0.1 or later, its latest version.

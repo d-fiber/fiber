@@ -33,7 +33,7 @@ import 'package:fiber_database/src/database/module/module_name.dart';
 /// The part of the app database one package owns: its name and the
 /// migrations that build its tables.
 ///
-/// Use it in a package that writes its own SQL tables. `Database.open`
+/// Use it in a package that writes its own SQL tables. `Database.lease`
 /// runs the migrations this module is missing, and each module has its own
 /// version, so packages never touch each other's tables. Name the tables
 /// with [ModuleName.table]. A package with `@Table` models gets a

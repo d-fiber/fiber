@@ -31,11 +31,14 @@ import 'package:fiber_database/src/database/clock/database_clock.dart';
 import 'package:fiber_database/src/database/key/database_key.dart';
 import 'package:fiber_database/src/database/key/database_key_store.dart';
 import 'package:fiber_database/src/database/key/key_name.dart';
+import 'package:fiber_database/src/database/key/memory_key_store.dart';
 import 'package:fiber_database/src/database/lease/database_connection.dart';
 import 'package:fiber_database/src/database/lease/database_lease.dart';
 import 'package:fiber_database/src/database/module/database_module.dart';
 import 'package:fiber_database/src/database/module/module_name.dart';
 import 'package:fiber_database/src/database/module/module_versions.dart';
+import 'package:fiber_database/src/database/open/in_memory_database.dart'
+    if (dart.library.io) 'package:fiber_database/src/database/open/in_memory_database_native.dart';
 import 'package:fiber_database/src/database/open/open_database.dart'
     if (dart.library.io) 'package:fiber_database/src/database/open/open_database_native.dart'
     if (dart.library.js_interop) 'package:fiber_database/src/database/open/open_database_web.dart';
@@ -51,16 +54,18 @@ import 'package:sqlite3/common.dart';
 /// package that stores data.
 ///
 /// Use it to give a package a place to store its data without managing a
-/// file, a key or the encryption itself. Each package declares a
-/// [DatabaseModule] and calls [open] when it starts: its tables are created
-/// or upgraded, and it gets a [DatabaseLease]. It releases the lease when
-/// it is disposed; the database closes when nobody holds one anymore.
+/// file, a key or the encryption itself. The app sets it up once with
+/// [initialize], when it starts. Each package then declares a
+/// [DatabaseModule] and takes its [lease]: its tables are created or
+/// upgraded, and it gets a [DatabaseLease], which it releases when it is
+/// disposed. The database stays open until [dispose].
 ///
 /// A package with `@Table` models builds the generated `<Package>Tables`
-/// and awaits its `initialize` instead, which does all of this for it.
+/// and awaits its `initialize` instead, which takes the lease for it.
 ///
 /// ```dart
-/// final lease = await Database.open(module: const CartModule());
+/// await Database.initialize();
+/// final lease = Database.lease(const CartModule());
 /// lease.database.execute('INSERT INTO cart_items (name) VALUES (?)', [
 ///   'Coffee',
 /// ]);
@@ -83,7 +88,6 @@ extension type const Database._(Object _) {
   static DatabaseKeyStore? _keys;
   static DatabaseConnection? _openConnection;
   static Future<void>? _initializing;
-  static int _pendingOpens = 0;
 
   /// The end of the last rotation asked for, so that each rotation starts
   /// once the one before it ended: two rotations at once would share the
@@ -95,18 +99,17 @@ extension type const Database._(Object _) {
   /// aside, which a new rotation must not replace before.
   static DatabaseKey? _unsavedKey;
 
-  /// Whether the database is open.
+  /// Whether the database is set up.
   ///
   /// Use it to show or wait for the data of the app: it turns `true` when
-  /// the database opens, and `false` when the last lease is released or the
-  /// opening fails.
+  /// [initialize] completes, and `false` after [dispose].
   ///
   /// ```dart
   /// Database.isInitialized.value;                 // false
-  /// final lease = await Database.open(module: const CartModule());
+  /// await Database.initialize();
   /// Database.isInitialized.value;                 // true
   /// Database.isInitialized.stream.listen(render); // true, then false
-  /// lease.release();
+  /// await Database.dispose();
   /// ```
   static final Observable<bool> isInitialized = _isInitialized.observable();
 
@@ -123,7 +126,7 @@ extension type const Database._(Object _) {
   /// Database.recovery.stream.listen((recovery) {
   ///   if (recovery != null) report('database reset: ${recovery.reason.name}');
   /// });
-  /// await MyAppTables().initialize();
+  /// await Database.initialize();
   /// ```
   ///
   /// A key store that fails for a moment is not a lost key: the key is read
@@ -140,12 +143,14 @@ extension type const Database._(Object _) {
     _isInitialized.value = connection != null;
   }
 
-  /// Opens the database, if it is not open yet.
+  /// Opens the database, if it is not open yet, and keeps it open until
+  /// [dispose].
   ///
-  /// Use it to open the database early, at app start, before any package
-  /// needs it. A package that uses the database calls [open] instead, which
-  /// also takes its lease. Calling it again while the database is opening
-  /// or open does nothing more. When it throws, a later call tries again.
+  /// Call it once, when the app starts, before any package takes its
+  /// [lease]; fiber_services calls it for an app built on it. A call while
+  /// it runs shares the same setup, and a call after it completed returns
+  /// at once, its arguments ignored. When it throws, nothing is kept and a
+  /// later call tries again.
   ///
   /// Throws a [DatabaseNotEncryptedError] when the app is built without
   /// encryption support, and a [DatabaseKeyUnavailableError] when the
@@ -157,8 +162,7 @@ extension type const Database._(Object _) {
   /// only take space in the user's cloud. On Android it lives in the
   /// folder the system never backs up, and a file of an older version is
   /// moved there; on iOS and macOS its files are marked
-  /// `isExcludedFromBackup`. The first call that opens the database
-  /// decides.
+  /// `isExcludedFromBackup`.
   ///
   /// When the file cannot be read, it starts over empty and [recovery]
   /// tells why. Pass `isRecoveryAllowed: false` where no user is there to
@@ -175,83 +179,70 @@ extension type const Database._(Object _) {
   /// }
   /// ```
   ///
-  /// [database] is a database the host opened itself, used in place of the
-  /// encrypted file of the app, such as one in memory for a test. [keys] is
-  /// the key store of a host that keeps the key itself, or a
-  /// `MemoryKeyStore` in a test, in place of the Keychain, the Keystore,
-  /// DPAPI or libsecret.
+  /// The other arguments are for a test, a preview or a host that owns its
+  /// database:
+  ///
+  /// - [isInMemory] sets up a new, empty database in memory, with a key
+  ///   store in memory: no file and no key of the device is touched. It is
+  ///   not available on the web.
+  /// - [database] is a database the host opened itself, used in place of
+  ///   the encrypted file of the app.
+  /// - [keys] is the key store of a host that keeps the key itself, or a
+  ///   [MemoryKeyStore] in a test, in place of the Keychain, the Keystore,
+  ///   DPAPI or libsecret.
+  ///
+  /// ```dart
+  /// await Database.initialize(isInMemory: true);
+  /// addTearDown(Database.dispose);
+  /// ```
   static Future<void> initialize({
+    bool isInMemory = false,
     bool isExcludedFromBackup = true,
     bool isRecoveryAllowed = true,
     CommonDatabase? database,
     DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
   }) => _initializing ??= _initialize(
-    database: database,
-    keys: keys,
+    database: isInMemory ? inMemoryDatabase() : database,
+    keys: isInMemory ? MemoryKeyStore() : keys,
     isExcludedFromBackup: isExcludedFromBackup,
     isRecoveryAllowed: isRecoveryAllowed,
   ).catchError(_forgetFailedInitialization);
 
-  /// Opens the database if needed, brings the tables of [module] up to
-  /// date, and returns its lease.
-  ///
-  /// This is the call a package makes when it starts. Several packages can
-  /// call it at the same time; each gets its own lease of the same
-  /// database. It throws what [initialize] and [lease] throw.
-  ///
-  /// [database] and [keys] are passed to [initialize]: a database and a key
-  /// store the host owns, or those of a test. [clock] is the time the
-  /// tables of [module] read, for a test that sets the time.
+  /// How many leases the packages hold now, for a test or a diagnostic;
+  /// 0 while the database is not set up.
   ///
   /// ```dart
-  /// final lease = await Database.open(module: const CartModule());
-  /// lease.database.select('SELECT name FROM cart_items');
-  /// lease.release();
+  /// final db = await NotesTables.initialize();
+  /// Database.leaseCount; // 1
   /// ```
-  static Future<DatabaseLease> open({
-    required DatabaseModule module,
-    bool isExcludedFromBackup = true,
-    bool isRecoveryAllowed = true,
-    CommonDatabase? database,
-    DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
-    DatabaseClock clock = systemClock,
-  }) async {
-    _pendingOpens++;
-    try {
-      await initialize(
-        database: database,
-        keys: keys,
-        isExcludedFromBackup: isExcludedFromBackup,
-        isRecoveryAllowed: isRecoveryAllowed,
-      );
-      _connection?.isClaimed = true;
-      return lease(module, clock: clock);
-    } finally {
-      _pendingOpens--;
-      _closeWhenUnused();
-    }
-  }
-
-  /// How many leases are held now, for a test or a diagnostic.
   static int get leaseCount => _connection?.leases ?? 0;
 
   /// Closes the database and forgets it with every lease, so that the next
-  /// test opens its own database, even when a lease of the last one was
-  /// never released.
+  /// test sets up a database of its own, even when a lease of the last one
+  /// was never released.
   ///
-  /// A package that holds the database for as long as the app lives never
-  /// releases its lease, and the database would stay open from one test to
-  /// the next: the next [initialize] would do nothing, and the test would
-  /// read the data of the one before. A lease taken before it throws a
+  /// A package that holds its lease for as long as the app lives never
+  /// releases it, and the database would stay open from one test to the
+  /// next: the next [initialize] would do nothing, and the test would read
+  /// the data of the one before. A lease taken before throws a
   /// [NotInitializedError] when read, and releasing it does nothing.
+  /// [isInitialized] turns `false`, and [initialize] sets the database up
+  /// again. It waits for an [initialize] still running. Does nothing when
+  /// the database is not set up.
   ///
   /// ```dart
-  /// tearDown(Database.reset);
+  /// await Database.initialize(isInMemory: true);
+  /// addTearDown(Database.dispose);
   /// ```
-  ///
-  /// A package that sets the database up for an app, such as fiber_services,
-  /// calls it from its own reset, which tests call.
-  static void reset() {
+  static Future<void> dispose() async {
+    final initializing = _initializing;
+    if (initializing != null) {
+      try {
+        await initializing;
+      } on Object {
+        return;
+      }
+    }
     final connection = _connection;
     _initializing = null;
     _keys = null;
@@ -266,11 +257,19 @@ extension type const Database._(Object _) {
   /// A lease of the open database for [module], once its tables are up to
   /// date.
   ///
-  /// Prefer [open], which also opens the database. When a migration fails,
-  /// none of the missing ones is kept and the data stays as it was.
+  /// This is the call a package makes when it starts, once the app called
+  /// [initialize]. Several packages hold a lease at the same time. When a
+  /// migration fails, none of the missing ones is kept and the data stays
+  /// as it was.
+  ///
+  /// ```dart
+  /// final lease = Database.lease(const CartModule());
+  /// lease.database.select('SELECT name FROM cart_items');
+  /// lease.release();
+  /// ```
   ///
   /// Throws a [NotInitializedError] while the database is not
-  /// open, a [DatabaseMigrationError] when a migration throws, a
+  /// set up, a [DatabaseMigrationError] when a migration throws, a
   /// [DatabaseDowngradeError] when the database holds a newer version of
   /// [module], and a [DatabaseTransactionOpenError] when a migration is due
   /// while a transaction is open.
@@ -278,7 +277,8 @@ extension type const Database._(Object _) {
   /// [clock] is the time the tables of [module] read, for a test that sets
   /// the time.
   static DatabaseLease lease(DatabaseModule module, {DatabaseClock clock = systemClock}) {
-    final connection = _connection ?? (throw NotInitializedError(name: 'Database'));
+    final connection =
+        _connection ?? (throw NotInitializedError(name: 'Database', remedy: 'await Database.initialize() first'));
     ModuleVersions(connection.database).migrate(module);
     return DatabaseLease(module: module, connection: connection, clock: clock);
   }
@@ -289,7 +289,8 @@ extension type const Database._(Object _) {
   /// Throws a [NotInitializedError] while the database is not
   /// open.
   static int versionOf(ModuleName name) {
-    final connection = _connection ?? (throw NotInitializedError(name: 'Database'));
+    final connection =
+        _connection ?? (throw NotInitializedError(name: 'Database', remedy: 'await Database.initialize() first'));
     return ModuleVersions(connection.database).versionOf(name);
   }
 
@@ -301,7 +302,7 @@ extension type const Database._(Object _) {
   }) async {
     final opened =
         database ??
-        await openDatabase(
+        await connectDatabase(
           name: fileName,
           keys: keys,
           isExcludedFromBackup: isExcludedFromBackup,
@@ -321,7 +322,7 @@ extension type const Database._(Object _) {
       rethrow;
     }
     _keys = keys;
-    _connection = DatabaseConnection(database: opened, onRelease: _closeWhenUnused);
+    _connection = DatabaseConnection(opened);
     databaseInspector.register(() => _connection?.database);
   }
 
@@ -342,7 +343,7 @@ extension type const Database._(Object _) {
   /// Throws a [NotInitializedError] while the database is not
   /// open, and a [DatabaseBusyError] inside a transaction.
   static int compact() {
-    final database = _openDatabase('compact');
+    final database = _outsideTransaction('compact');
     int bytes() => _pragma(database: database, name: 'page_count') * _pragma(database: database, name: 'page_size');
     final before = bytes();
     try {
@@ -363,7 +364,7 @@ extension type const Database._(Object _) {
   /// security policy sets. The data stays where it is; the open leases go
   /// on working. A rotation stopped half way, by a crash or a key store
   /// that fails, never loses the data: the new key is stored aside first,
-  /// and the next open uses whichever key reads the file. Rotations asked
+  /// and the next setup uses whichever key reads the file. Rotations asked
   /// for at the same time run one after the other, in the order they were
   /// asked for.
   ///
@@ -382,7 +383,7 @@ extension type const Database._(Object _) {
   }
 
   static Future<void> _rotate(DatabaseKey key) async {
-    _openDatabase('rotateKey');
+    _outsideTransaction('rotateKey');
     final keys = _keys ?? const DatabaseKeyStore.secure();
     final next = keys.named(KeyName.nextDatabase);
     if (_unsavedKey case final unsaved?) {
@@ -390,7 +391,7 @@ extension type const Database._(Object _) {
       _unsavedKey = null;
     }
     await _keep(() => next.save(key));
-    final database = _openDatabase('rotateKey');
+    final database = _outsideTransaction('rotateKey');
     final isWal = _isWal(database);
     try {
       if (isWal) {
@@ -421,8 +422,10 @@ extension type const Database._(Object _) {
   }
 
   /// The open database, outside any transaction, for [operation].
-  static CommonDatabase _openDatabase(String operation) {
-    final database = (_connection ?? (throw NotInitializedError(name: 'Database'))).database;
+  static CommonDatabase _outsideTransaction(String operation) {
+    final database =
+        (_connection ?? (throw NotInitializedError(name: 'Database', remedy: 'await Database.initialize() first')))
+            .database;
     if (!database.autocommit) {
       throw DatabaseBusyError(operation: operation, reason: 'a transaction is open');
     }
@@ -438,17 +441,5 @@ extension type const Database._(Object _) {
   static Never _forgetFailedInitialization(Object error, StackTrace stackTrace) {
     _initializing = null;
     Error.throwWithStackTrace(error, stackTrace);
-  }
-
-  /// Closes the database once no lease holds it and no [open] waits; one
-  /// opened by [initialize] alone stays open until its first lease.
-  static void _closeWhenUnused() {
-    final connection = _connection;
-    if (connection == null || _pendingOpens > 0 || !connection.isUnused) return;
-    _connection = null;
-    _initializing = null;
-    _unsavedKey = null;
-    TableChanges.closeOf(connection.database);
-    connection.database.close();
   }
 }
