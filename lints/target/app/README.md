@@ -35,6 +35,8 @@ You never declare this package: `fiber_app` depends on it. The `analysis_options
 include: package:fiber_app/lints.yaml
 ```
 
+List no other plugin next to it, fiber_lint included: this plugin already registers the rules of fiber_lint, and when two plugins depend on versions of fiber_lint that disagree, none of them runs and `dart analyze` says nothing.
+
 Then restart the analysis server once after the first `flutter pub get`, so it loads the plugin.
 
 ## Quick start
