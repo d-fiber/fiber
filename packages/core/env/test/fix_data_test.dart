@@ -35,14 +35,19 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 void main() {
-  test('dart fix writes the new arguments of Env and EnvKey, as the goldens of test_fixes show', () async {
+  test('dart fix writes the new arguments of Env and EnvKey, as the goldens of .fixtures show', () async {
     // Arrange
     final dart = Platform.resolvedExecutable;
+    final fixtures = await Process.run(dart, <String>['pub', 'get'], workingDirectory: '.fixtures');
 
     // Act
-    final result = await Process.run(dart, <String>['fix', '--compare-to-golden', 'test_fixes']);
+    final result = await Process.run(dart, <String>['fix', '--compare-to-golden', '.'], workingDirectory: '.fixtures');
 
     // Assert
-    expect(result.exitCode, 0, reason: '${result.stdout}${result.stderr}');
+    expect(
+      <int>[fixtures.exitCode, result.exitCode],
+      <int>[0, 0],
+      reason: '${fixtures.stderr}${result.stdout}${result.stderr}',
+    );
   }, timeout: const Timeout(Duration(minutes: 2)));
 }
