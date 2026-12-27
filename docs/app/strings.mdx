@@ -9,7 +9,7 @@ your app in a spreadsheet, one row per string and one column per language,
 and one command writes a class `S` you use like this:
 
 ```dart
-Text.body1(S.common.next) // Next, or Suivant on a phone in French
+Text.body1(data: S.common.next) // Next, or Suivant on a phone in French
 ```
 
 No ARB files, no `flutter gen-l10n`, and the `GlobalMaterialLocalizations` of
@@ -102,9 +102,9 @@ Then read your strings:
 ```dart
 import 'package:my_app/gen/app/strings.g.dart';
 
-Text.body1(S.welcome.title);
-Text.body1(S.auth.signIn);
-Text.body1(S.settings.languageHint);
+Text.body1(data: S.welcome.title);
+Text.body1(data: S.auth.signIn);
+Text.body1(data: S.settings.languageHint);
 ```
 
 Run the command again after each change of the CSV, and commit both files.
@@ -139,7 +139,7 @@ String title(int tasks) => switch (_language ?? S.current) {
 ```
 
 ```dart
-Text.body1(S.add.title(3)); // 3 New task
+Text.body1(data: S.add.title(3)); // 3 New task
 ```
 
 From two variables on, every argument is named and required, in the order
@@ -232,7 +232,7 @@ once in its `build`, which makes it depend on the language:
 Widget build(BuildContext context) {
   S.of(context);
   return Scaffold(
-    appBar: AppBar(title: Text.body1(S.common.settings)),
+    appBar: AppBar(title: Text.body1(data: S.common.settings)),
   );
 }
 ```

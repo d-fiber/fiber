@@ -8,7 +8,7 @@ The theme of a Fiber app gathers its look in one class: its colors in the light 
 ```dart
 App(router: router(), title: () => S.common.name, theme: const Theme(), strings: S.delegate);
 
-Text.title1(S.home.title);
+Text.title1(data: S.home.title);
 Padding(padding: Theme.layout.page, child: content);
 ```
 
@@ -112,7 +112,7 @@ So every value of an app sits in the design, in plain sight, and the generated f
 - **adds** a value of its own, read like the others, such as an `accent` in the colors or a `card` in the spacing;
 - **renames** or **removes** a value Fiber does not ask for, such as `caption2` or `massive`. A widget of the design that reads it is moved to the new name with it, and the compiler points at every screen that still reads the old one.
 
-A style of the fonts and a space of the spacing are more than a value: the widgets the design writes have one constructor of `Text` for each style and one of `Gap` and of `Separator` for each space, so a `price` style added to the fonts gives `Text.price(...)` (see [widgets](/app/widgets)).
+A style of the fonts and a space of the spacing are more than a value: the widgets the design writes have one constructor of `Text` for each style and one of `Gap` and of `Separator` for each space, so a `price` style added to the fonts gives `Text.price(data: ...)` (see [widgets](/app/widgets)).
 
 `theme.g.dart` declares `Theme`, which holds each part as a static constant, and gives `super` the five parts the root draws with: `colors`, `fonts`, `interaction`, `transitions` and `springs`. The other parts are only read by the screens and the widgets, through their constants. It holds nothing else: every value belongs to a part, the change of mode included:
 
@@ -356,7 +356,7 @@ A text that names no style, such as a `Text` with no style, the text of a field 
 | Linux | 11 points (14.67), the line height of the font | the interface font of GNOME and Ubuntu, the `bodyMedium` of Yaru |
 | A browser | 16/24 | the `medium` size of every browser, with the line spacing of one and a half of WCAG 1.4.8 |
 
-A screen that wants its own style gives it, such as `Text.body1(...)`.
+A screen that wants its own style gives it, such as `Text.body1(data: ...)`.
 
 ### Interaction
 
@@ -613,7 +613,7 @@ When a newer `fiber` ships newer standard values, `fiber build` adds what is new
 Container(
   padding: Theme.layout.page,
   color: Theme.colors.background.secondary,
-  child: Text.largeTitle(S.home.title),
+  child: Text.largeTitle(data: S.home.title),
 );
 ```
 

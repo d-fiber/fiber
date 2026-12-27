@@ -10,17 +10,17 @@ import '../../../gen/widgets/widgets.g.dart';
 
 Column(
   children: [
-    Text.title1(S.home.title),
+    Text.title1(data: S.home.title),
     const Gap.small(),
-    Text.body1(S.home.subtitle, color: Theme.colors.text.secondary),
+    Text.body1(data: S.home.subtitle, color: Theme.colors.text.secondary),
     const Separator.large(),
-    Text.caption1(S.home.legal, maxLines: 2, overflow: TextOverflow.ellipsis),
+    Text.caption1(data: S.home.legal, maxLines: 2, overflow: TextOverflow.ellipsis),
     RichText.caption1(items: [RichTextItem(text: S.signUp.accept), RichTextItem(text: S.signUp.terms, onTap: openTerms)]),
-    LinkText.body2(S.login.forgotPassword, onTap: () => context.navigator.forgotPassword()),
+    LinkText.body2(data: S.login.forgotPassword, onTap: () => context.navigator.forgotPassword()),
     const Icon.heartFill(),
     Pressable(onTap: () => provider.open(task), child: TaskRow(task: task)),
     Bounceable(onTap: () => provider.open(store), child: StoreCard(store: store)),
-    Button.primary(S.add.save, onTap: provider.save),
+    Button.primary(label: S.add.save, onTap: provider.save),
     Switch.standard(isOn: provider.state.isSyncOn, onChanged: provider.setSyncOn, semanticLabel: S.settings.sync),
   ],
 );
@@ -52,10 +52,10 @@ A design system written by hand lists its styles twice: once in the theme, once 
 
 | The design | The widget fiber forge writes |
 | --- | --- |
-| the style `title1` of the fonts | `Text.title1('…')`, `RichText.title1(items: […])` and `LinkText.title1('…', onTap: …)` |
-| the style `price`, added to the fonts | `Text.price('…')`, `RichText.price(items: […])` and `LinkText.price('…', onTap: …)` |
+| the style `title1` of the fonts | `Text.title1(data: '…')`, `RichText.title1(items: […])` and `LinkText.title1(data: '…', onTap: …)` |
+| the style `price`, added to the fonts | `Text.price(data: '…')`, `RichText.price(items: […])` and `LinkText.price(data: '…', onTap: …)` |
 | the space `medium` of the spacing | `Gap.medium()` and `Separator.medium()` |
-| the variant `danger`, added to `Button` | `Button.danger('…', onTap: …)` |
+| the variant `danger`, added to `Button` | `Button.danger(label: '…', onTap: …)` |
 
 A screen never writes a size, a color or a font: it names a step of the theme or a variant of the design. Change `title1` in fiber forge and every `Text.title1` follows; rename it and the compiler points at every screen that still says `title1`.
 
@@ -116,7 +116,7 @@ abstract final class _ButtonFacets {
 
 The app sees `Button` and its constructors, never the style: it is private, so the only way to another look is the design. In fiber forge, the inspector of a widget lists the facets you may change, in order and by group, such as `shape` and `border` under Outline, and only those: the catalogue of the family says which facets each widget lets you edit (see [fiber forge](/forge/widgets)).
 
-A screen still changes one facet of one widget without a new variant: each facet is a parameter, merged field by field over the style of the variant, so `Button.primary(S.add.save, shape: ...)` keeps every other facet of `primary`.
+A screen still changes one facet of one widget without a new variant: each facet is a parameter, merged field by field over the style of the variant, so `Button.primary(label: S.add.save, shape: ...)` keeps every other facet of `primary`.
 
 A value that changes with the state of the widget is a `States`, whose `resolve` picks the value of a context first, then the first active state:
 
@@ -157,7 +157,7 @@ Each variant of a widget in the design gives it one constructor of the same name
 In fiber forge, you add a variant, which starts from the one you pick and changes only the values you give it; you rename one, and the compiler points at the screens that still call the old name; and you hide one, which stays in the design with its values but has no constructor until you show it again. A `danger` variant added to `Button` with a red background:
 
 ```dart
-Button.danger(S.account.delete, onTap: provider.deleteAccount);
+Button.danger(label: S.account.delete, onTap: provider.deleteAccount);
 ```
 
 `Text`, `RichText`, `LinkText`, `Gap` and `Separator` take their constructors from the tokens of the theme rather than from variants, and `Icon` from the icons of the family: add a style to the fonts or a space to the spacing to get one more.
@@ -272,10 +272,10 @@ A long text opens with a `ReadMore`, whose words come from the strings of the ap
 
 ```dart
 // The last lines fade out, with "Read more" under them.
-Text.body1(store.description, readMore: ReadMore.fade(more: S.common.readMore, maxLines: 4));
+Text.body1(data: store.description, readMore: ReadMore.fade(more: S.common.readMore, maxLines: 4));
 
 // The last line ends with "… Read more", and "Read less" once open.
-Text.body1(store.description, readMore: ReadMore.inline(more: S.common.readMore, less: S.common.readLess));
+Text.body1(data: store.description, readMore: ReadMore.inline(more: S.common.readMore, less: S.common.readLess));
 ```
 
 A text that fits shows as it is, with no button. On desktop and the web, the pointer becomes a hand over a text that opens and over its words. `ReadMore.fade` takes an `alignment` for its trigger and a `trigger`, a `ReadMoreTrigger`: its words by default, `ReadMoreTrigger.icon(glyph)` for an icon, or `ReadMoreTrigger.custom((isOpen, toggle) => ...)` for a widget of the app.
@@ -329,9 +329,9 @@ RichText.body1(
 `LinkText` is a text that runs `onTap` on a tap, after a brief vibration, in `Theme.colors.action.link` unless `color` says otherwise. On desktop and the web, the pointer becomes a hand over it:
 
 ```dart
-LinkText.body2(S.login.forgotPassword, onTap: () => context.navigator.forgotPassword());
-LinkText.caption1(S.login.help, onTap: openHelp, decoration: TextDecoration.underline);
-LinkText.body2(S.login.resend, onTap: provider.onResend, isEnabled: provider.state.canResend);
+LinkText.body2(data: S.login.forgotPassword, onTap: () => context.navigator.forgotPassword());
+LinkText.caption1(data: S.login.help, onTap: openHelp, decoration: TextDecoration.underline);
+LinkText.body2(data: S.login.resend, onTap: provider.onResend, isEnabled: provider.state.canResend);
 ```
 
 A disabled link, `isEnabled: false`, is drawn at half opacity and ignores taps, under the arrow of the system on desktop and the web; `isHapticFeedbackOn: false` taps with no vibration. What a tap does is up to the screen, usually a route of its navigator: a link opens nothing by itself, neither a screen nor a web page.
@@ -455,8 +455,8 @@ A tap too short for the press to show still bounces once, a long press bounces w
 `Button` is a button with a label, and `IconButton` a button that shows an icon alone. `fiber create` seeds five variants for the family of the app, `primary`, `secondary` and `text` for `Button`, `plain` and `filled` for `IconButton`, each a constructor:
 
 ```dart
-Button.primary(S.add.save, onTap: () => provider.save(context));
-Button.text(S.common.cancel, onTap: () => provider.close(context), leading: const Icon.xmark());
+Button.primary(label: S.add.save, onTap: () => provider.save(context));
+Button.text(label: S.common.cancel, onTap: () => provider.close(context), leading: const Icon.xmark());
 IconButton.filled(icon: const Icon.add(), tooltip: S.tasks.add, onTap: () => provider.openAddTask(context));
 ```
 
@@ -502,7 +502,7 @@ abstract final class _SwitchFacets {
 ```dart
 Row(
   children: [
-    Expanded(child: Text.body1(S.settings.syncOnMetered)),
+    Expanded(child: Text.body1(data: S.settings.syncOnMetered)),
     Switch.standard(
       isOn: provider.state.isMeteredSyncAllowed,
       onChanged: provider.setMeteredSyncAllowed,

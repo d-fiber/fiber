@@ -32,7 +32,7 @@ final class CounterView extends StatelessWidget {
     return Provider(
       create: (_) => CounterProvider(),
       builder: (_, provider, _) {
-        return Text.body1('${provider.state.count}');
+        return Text.body1(data: '${provider.state.count}');
       },
     );
   }
@@ -81,13 +81,13 @@ include: package:fiber_app/lints.yaml
 
 plugins:
   fiber_app_lints:
-    version: ^6.0.1
+    version: ^6.0.2
     diagnostics:
       unguarded_notify: true
       unremoved_listener: true
 ```
 
-The plugin comes from [pub.dev](https://pub.dev/packages/fiber_app_lints): give it the version range `package:fiber_app/lints.yaml` uses, `^6.0.1`. This is the only case where your app names the plugin.
+The plugin comes from [pub.dev](https://pub.dev/packages/fiber_app_lints): give it the version range `package:fiber_app/lints.yaml` uses, `^6.0.2`. This is the only case where your app names the plugin.
 
 Under `diagnostics:`, `false` turns a rule off and `error`, `warning` or `info` changes its severity, such as `raw_widget_in_app: error`. The `errors:` of `analyzer:` only reach the codes of Dart itself: it calls a rule of the plugin an unknown code.
 
