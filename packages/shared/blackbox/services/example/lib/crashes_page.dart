@@ -40,7 +40,7 @@ final class CrashesPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Crashes')),
     body: StreamBuilder<List<Crash>>(
-      stream: Blackbox.instance.latest(20).stream,
+      stream: Blackbox.latest(20).stream,
       builder: (_, snapshot) => ListView(
         children: (snapshot.data ?? const <Crash>[])
             .map((crash) => ListTile(title: Text(crash.type), subtitle: Text(crash.message)))
@@ -54,5 +54,5 @@ final class CrashesPage extends StatelessWidget {
     ),
   );
 
-  static void _keepError() => Blackbox.instance.record(error: const FormatException('The cart could not be read.'));
+  static void _keepError() => Blackbox.record(error: const FormatException('The cart could not be read.'));
 }

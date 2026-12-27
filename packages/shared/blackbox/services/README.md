@@ -29,10 +29,10 @@ flutter pub add fiber_services_blackbox
 ## Quick start
 
 ```dart
-final last = Blackbox.instance.latest(10).value;
-Blackbox.instance.fatal.count.stream.listen(showFatalCount);
-Blackbox.instance.before(DateTime.now().subtract(const Duration(days: 7))).delete();
-Blackbox.instance.record(error: error, stackTrace: stackTrace);
+final last = Blackbox.latest(10).value;
+Blackbox.fatal.count.stream.listen(showFatalCount);
+Blackbox.before(DateTime.now().subtract(const Duration(days: 7))).delete();
+Blackbox.record(error: error, stackTrace: stackTrace);
 ```
 
 See [`example/lib/main.dart`](https://github.com/d-fiber/fiber_blackbox/blob/main/services/example/lib/main.dart) for a small screen built on it.

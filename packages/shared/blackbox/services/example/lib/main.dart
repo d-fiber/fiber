@@ -33,6 +33,6 @@ import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Blackbox.instance.initialize(options: const BlackboxOptions(keepFor: Duration(days: 7)));
+  await Blackbox.initialize(options: const BlackboxOptions(keepFor: Duration(days: 7)));
   runApp(const MaterialApp(home: CrashesPage()));
 }

@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_database/testing.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services_blackbox/fiber_services_blackbox.dart';
 import 'package:fiber_services_blackbox_example/crashes_page.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +36,10 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   testWidgets('each tap keeps an error that the screen lists', (tester) async {
     // Arrange
-    await tester.runAsync(() => Blackbox.instance.initialize(database: inMemoryDatabase(), keys: MemoryKeyStore()));
+    await tester.runAsync(() async {
+      await Database.initialize(isInMemory: true);
+      await Blackbox.initialize();
+    });
     await tester.pumpWidget(const MaterialApp(home: CrashesPage()));
     await tester.pump();
 
@@ -47,6 +50,9 @@ void main() {
 
     // Assert
     expect(find.text('FormatException'), findsOneWidget);
-    await tester.runAsync(Blackbox.instance.dispose);
+    await tester.runAsync(() async {
+      await Blackbox.dispose();
+      await Database.dispose();
+    });
   });
 }

@@ -1,3 +1,26 @@
+## 4.0.0
+
+### Breaking changes
+
+`Blackbox` is one per process, so its members are static: `Blackbox.initialize(...)`, `Blackbox.isInitialized`, `Blackbox.dispose()`, and every read and record, such as `Blackbox.latest(10)` and `Blackbox.record(...)`. There is no `Blackbox.instance` any more. Migration: replace each name as the table below says.
+
+| Removed | Replacement |
+|---|---|
+| `Blackbox.instance` | `Blackbox`, whose members are static |
+| `Blackbox.instance.initialize(options: o, database: d, keys: k)` | `await Database.initialize(database: d, keys: k)` once, then `Blackbox.initialize(options: o)` |
+| `Blackbox.instance.isInitialized`, `isRecording` | `Blackbox.isInitialized`, `Blackbox.isRecording` |
+| `Blackbox.instance.dispose()` | `Blackbox.dispose()` |
+| `Blackbox.instance.all`, `latest`, `between`, `after`, `before`, `kind`, `type`, `service`, `method`, `fatal`, `offline`, `where`, `key` | `Blackbox.all`, `Blackbox.latest(...)`, and so on |
+| `Blackbox.instance.record`, `recordIsolate`, `ingest` | `Blackbox.record(...)`, `Blackbox.recordIsolate(...)`, `Blackbox.ingest(...)` |
+
+* `Blackbox.initialize` sets the database up with `Database.initialize()` only when the app did not do it first; `Blackbox.dispose` leaves it open until `Database.dispose()`.
+* No longer depends on `fiber_database` and `sqlite3`; depends on `fiber_observable` 5.0.0 for `Observable`.
+* Requires `fiber_blackbox` 4.0.0 and `fiber_chrono` 4.0.0, their latest versions.
+
+### Dependencies
+
+* Analyzed with `fiber_lint` 2.0.2 as its only plugin, its rules on by default.
+
 ## 3.0.1
 
 * Requires `fiber_blackbox` 3.0.1, `fiber_chrono` 3.0.1 and `fiber_database` 3.2.1 or later, their latest versions.

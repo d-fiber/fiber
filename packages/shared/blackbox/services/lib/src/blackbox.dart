@@ -30,8 +30,7 @@
 import 'package:clock/clock.dart';
 import 'package:fiber_blackbox/fiber_blackbox.dart';
 import 'package:fiber_chrono/fiber_chrono.dart';
-import 'package:fiber_database/fiber_database.dart';
-import 'package:sqlite3/common.dart';
+import 'package:fiber_observable/fiber_observable.dart';
 
 /// The crashes of the app: every error nothing caught, of Dart, of Flutter,
 /// of a background isolate and of the native code, with the service call
@@ -44,10 +43,10 @@ import 'package:sqlite3/common.dart';
 /// clean them up:
 ///
 /// ```dart
-/// final last = Blackbox.instance.latest(10).value;
-/// Blackbox.instance.fatal.count.stream.listen(showFatalCount);
-/// Blackbox.instance.type('StateError').groups.value;
-/// Blackbox.instance.before(DateTime.now().subtract(const Duration(days: 7))).delete();
+/// final last = Blackbox.latest(10).value;
+/// Blackbox.fatal.count.stream.listen(showFatalCount);
+/// Blackbox.type('StateError').groups.value;
+/// Blackbox.before(DateTime.now().subtract(const Duration(days: 7))).delete();
 /// ```
 ///
 /// Each read is a [CrashSelection]: `value` now, `stream` as crashes are
@@ -63,10 +62,10 @@ import 'package:sqlite3/common.dart';
 /// that cannot run, and `unavailable` when the table cannot be read.
 final class Blackbox {
   /// The crashes of the app.
-  static final Blackbox instance = Blackbox();
+  const Blackbox._();
 
   /// Whether crashes are captured now, and as it changes.
-  Observable<bool> get isRecording => BlackboxEngine.instance.isRecording;
+  static Observable<bool> get isRecording => BlackboxEngine.instance.isRecording;
 
   /// Whether [initialize] has started the capture, and as it changes: the
   /// reads throw a [BlackboxException] of code `notInitialized` while it is
@@ -74,55 +73,56 @@ final class Blackbox {
   /// turn the capture off.
   ///
   /// ```dart
-  /// if (Blackbox.instance.isInitialized.value) showGroups(Blackbox.instance.all.groups.value);
+  /// if (Blackbox.isInitialized.value) showGroups(Blackbox.all.groups.value);
   /// ```
-  Observable<bool> get isInitialized => BlackboxEngine.instance.isRecording;
+  static Observable<bool> get isInitialized => BlackboxEngine.instance.isRecording;
 
   /// Every crash kept, the latest first.
-  CrashSelection get all => where(const CrashQuery());
+  static CrashSelection get all => where(const CrashQuery());
 
   /// The [count] last crashes, the latest first.
-  CrashSelection latest(int count) => where(CrashQuery(limit: count));
+  static CrashSelection latest(int count) => where(CrashQuery(limit: count));
 
   /// The crashes from [start], included, to [end], excluded, the latest
   /// first.
-  CrashSelection between({required DateTime start, required DateTime end}) => where(CrashQuery(from: start, to: end));
+  static CrashSelection between({required DateTime start, required DateTime end}) =>
+      where(CrashQuery(from: start, to: end));
 
   /// The crashes at [time] or after, the latest first.
-  CrashSelection after(DateTime time) => where(CrashQuery(from: time));
+  static CrashSelection after(DateTime time) => where(CrashQuery(from: time));
 
   /// The crashes before [time], excluded, the latest first.
-  CrashSelection before(DateTime time) => where(CrashQuery(to: time));
+  static CrashSelection before(DateTime time) => where(CrashQuery(to: time));
 
   /// The crashes of [kind], the latest first.
-  CrashSelection kind(CrashKind kind) => where(CrashQuery(kinds: [kind]));
+  static CrashSelection kind(CrashKind kind) => where(CrashQuery(kinds: [kind]));
 
   /// The crashes of [type], such as `StateError` or `SIGSEGV`, the latest
   /// first.
-  CrashSelection type(String type) => where(CrashQuery(types: [type]));
+  static CrashSelection type(String type) => where(CrashQuery(types: [type]));
 
   /// The crashes that went out of a call of the contract [service], the
   /// latest first.
-  CrashSelection service(String service) => where(CrashQuery(services: [service]));
+  static CrashSelection service(String service) => where(CrashQuery(services: [service]));
 
   /// The crashes that went out of a call of [service].[method], the latest
   /// first.
-  CrashSelection method({required String service, required String method}) =>
+  static CrashSelection method({required String service, required String method}) =>
       where(CrashQuery(services: [service], method: method));
 
   /// The crashes that ended the app, the latest first.
-  CrashSelection get fatal => where(const CrashQuery(isFatal: true));
+  static CrashSelection get fatal => where(const CrashQuery(isFatal: true));
 
   /// The crashes that happened while the internet did not answer, the
   /// latest first.
-  CrashSelection get offline =>
+  static CrashSelection get offline =>
       where(const CrashQuery(reachabilities: [SnapshotReachability.offline, SnapshotReachability.captive]));
 
   /// The crashes [query] selects.
-  CrashSelection where(CrashQuery query) => CrashSelection(query);
+  static CrashSelection where(CrashQuery query) => CrashSelection(query);
 
   /// The crash [id], `null` when it is not kept.
-  CrashAtKey key(CrashId id) => CrashAtKey(id);
+  static CrashAtKey key(CrashId id) => CrashAtKey(id);
 
   /// Keeps [error], thrown at [stackTrace], as a crash that did not end
   /// the app, and answers whether it was kept: an error a service caught
@@ -132,15 +132,15 @@ final class Blackbox {
   /// try {
   ///   await sync();
   /// } on SyncException catch (error, stackTrace) {
-  ///   Blackbox.instance.record(error: error, stackTrace: stackTrace);
+  ///   Blackbox.record(error: error, stackTrace: stackTrace);
   /// }
   /// ```
-  bool record({required Object error, StackTrace? stackTrace}) =>
+  static bool record({required Object error, StackTrace? stackTrace}) =>
       BlackboxEngine.instance.record(error: error, stackTrace: stackTrace, kind: CrashKind.dart, isFatal: false);
 
   /// Keeps the error of a background isolate that only its text reached,
   /// such as a job that died: what `fiber_services` calls.
-  bool recordIsolate({required String message, String? stack, String type = 'RemoteError'}) =>
+  static bool recordIsolate({required String message, String? stack, String type = 'RemoteError'}) =>
       BlackboxEngine.instance.write(
         CrashReport(
           occurredAt: clock.now(),
@@ -157,19 +157,23 @@ final class Blackbox {
   /// Writes the crashes of the native crash file of [text], and answers how
   /// many it wrote: what `fiber_services` calls at the start with the file
   /// of the last launch.
-  int ingest(String text) => BlackboxEngine.instance.ingest(text);
+  static int ingest(String text) => BlackboxEngine.instance.ingest(text);
 
   /// Starts the capture, as [options] says: `fiber_services` calls it.
   ///
-  /// [database] and [keys] replace the database file and the key store of
-  /// the system, for a test. Throws a [BlackboxException] of code
-  /// `invalidOptions` for options out of their bounds.
-  Future<void> initialize({
-    BlackboxOptions options = const BlackboxOptions(),
-    CommonDatabase? database,
-    DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
-  }) => BlackboxEngine.instance.start(options: options, database: database, keys: keys);
+  /// It sets the database of the app up with `Database.initialize()` when
+  /// the app did not do it first; a test sets up the database it wants
+  /// before, such as `Database.initialize(isInMemory: true)`. Throws a
+  /// [BlackboxException] of code `invalidOptions` for options out of their
+  /// bounds.
+  ///
+  /// ```dart
+  /// await Blackbox.initialize(options: const BlackboxOptions(keepFor: Duration(days: 7)));
+  /// ```
+  static Future<void> initialize({BlackboxOptions options = const BlackboxOptions()}) =>
+      BlackboxEngine.instance.start(options: options);
 
-  /// Stops the capture and releases the table.
-  Future<void> dispose() => BlackboxEngine.instance.stop();
+  /// Stops the capture and releases the table; the database stays open
+  /// for the other packages until `Database.dispose()`.
+  static Future<void> dispose() => BlackboxEngine.instance.stop();
 }

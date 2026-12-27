@@ -29,14 +29,18 @@
 
 import 'package:fiber_app_blackbox/fiber_app_blackbox.dart';
 import 'package:fiber_blackbox/fiber_blackbox.dart';
-import 'package:fiber_database/testing.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() => BlackboxEngine.instance.start(database: inMemoryDatabase(), keys: MemoryKeyStore()));
-  tearDown(BlackboxEngine.instance.stop);
+  setUp(() async {
+    await Database.initialize(isInMemory: true);
+    addTearDown(Database.dispose);
+    await BlackboxEngine.instance.start();
+    addTearDown(BlackboxEngine.instance.stop);
+  });
 
   test('an error written by the app is a crash of Flutter that did not end the app', () {
     // Arrange

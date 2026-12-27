@@ -33,8 +33,8 @@
 /// which captures every crash on its own:
 ///
 /// ```dart
-/// final last = Blackbox.instance.latest(10).value;
-/// Blackbox.instance.before(DateTime.now().subtract(const Duration(days: 7))).delete();
+/// final last = Blackbox.latest(10).value;
+/// Blackbox.before(DateTime.now().subtract(const Duration(days: 7))).delete();
 /// ```
 library;
 
