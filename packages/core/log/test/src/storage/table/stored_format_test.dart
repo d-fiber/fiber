@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_database/fiber_database.dart' as db;
 import 'package:fiber_log/gen/database/schema.g.dart';
 import 'package:fiber_log/src/storage/log_storage.dart';
 import 'package:fiber_log/src/storage/value/context_id.dart';
@@ -40,15 +41,14 @@ import '../../../support/log_rows.dart';
 
 void main() {
   late Database database;
-  late LogStorage storage;
 
   setUp(() async {
     database = sqlite3.openInMemory();
-    storage = LogStorage();
-    await storage.initialize(database: database);
+    await db.Database.initialize(database: database);
+    addTearDown(db.Database.dispose);
+    await LogStorage.initialize();
+    addTearDown(LogStorage.dispose);
   });
-
-  tearDown(() => storage.dispose());
 
   List<String> namesOf(String type) => database
       .select(
@@ -94,11 +94,11 @@ void main() {
   test('a run, a context and an entry are stored as before the split', () {
     // Arrange
     final startedAt = DateTime.utc(2026, 11, 27, 9);
-    storage.runs.insert(runRow(id: 'a', startedAt: startedAt, ending: RunEnding.crashed));
-    final context = storage.contexts.insert(run: const RunId('a'), json: '{"route":"/cart"}');
+    LogStorage.runs.insert(runRow(id: 'a', startedAt: startedAt, ending: RunEnding.crashed));
+    final context = LogStorage.contexts.insert(run: const RunId('a'), json: '{"route":"/cart"}');
 
     // Act
-    storage.entries.insert(
+    LogStorage.entries.insert(
       entryDraft(
         run: const RunId('a'),
         context: context,
@@ -146,8 +146,8 @@ void main() {
       );
 
     // Act
-    final run = storage.runs.key(const RunId('old')).get();
-    final entry = storage.entries.run(const RunId('old')).last();
+    final run = LogStorage.runs.key(const RunId('old')).get();
+    final entry = LogStorage.entries.run(const RunId('old')).last();
 
     // Assert
     expect(run?.ending, RunEnding.stoppedInBackground);

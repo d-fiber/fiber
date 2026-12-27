@@ -42,20 +42,17 @@ const RunId _first = RunId('first');
 const RunId _second = RunId('second');
 
 void main() {
-  late LogStorage storage;
   late ContextId cart;
   late ContextId home;
 
   setUp(() async {
-    storage = await initializeStorage();
-    storage.runs
+    await initializeStorage();
+    LogStorage.runs
       ..insert(runRow(id: _first.value, startedAt: DateTime.utc(2026)))
       ..insert(runRow(id: _second.value, startedAt: DateTime.utc(2026)));
-    cart = storage.contexts.insert(run: _first, json: '{"route":"/cart"}');
-    home = storage.contexts.insert(run: _second, json: '{"route":"/home"}');
+    cart = LogStorage.contexts.insert(run: _first, json: '{"route":"/cart"}');
+    home = LogStorage.contexts.insert(run: _second, json: '{"route":"/home"}');
   });
-
-  tearDown(() => storage.dispose());
 
   LogId insert({
     RunId run = _first,
@@ -65,7 +62,7 @@ void main() {
     SeverityRank severity = infoRank,
     String? tag,
     String? error,
-  }) => storage.entries.insert(
+  }) => LogStorage.entries.insert(
     entryDraft(
       run: run,
       context: context ?? cart,
@@ -87,13 +84,13 @@ void main() {
 
     // Assert
     expect(second.value, greaterThan(first.value));
-    final found = storage.entries.key(first).get();
+    final found = LogStorage.entries.key(first).get();
     expect(found?.entry.message, 'First.');
     expect(found?.entry.tag, 'network');
     expect(found?.entry.error, '{}');
     expect(found?.entry.severity, infoRank);
     expect(found?.context.json, '{"route":"/cart"}');
-    expect(storage.entries.key(const LogId(999)).get(), isNull);
+    expect(LogStorage.entries.key(const LogId(999)).get(), isNull);
   });
 
   test('where(filter).get gives the entries in the order of the filter, with its limit '
@@ -104,8 +101,8 @@ void main() {
     }
 
     // Act
-    final newest = storage.entries.where(const EntryFilter()).get(limit: 2);
-    final oldest = storage.entries.where(const EntryFilter(isNewestFirst: false)).get(limit: 2, offset: 1);
+    final newest = LogStorage.entries.where(const EntryFilter()).get(limit: 2);
+    final oldest = LogStorage.entries.where(const EntryFilter(isNewestFirst: false)).get(limit: 2, offset: 1);
 
     // Assert
     expect(newest.map((row) => row.entry.message).toList(), ['D', 'C']);
@@ -121,7 +118,7 @@ void main() {
 
     // Act
     List<String> messages(EntryFilter filter) =>
-        storage.entries.where(filter).get().map((row) => row.entry.message).toList();
+        LogStorage.entries.where(filter).get().map((row) => row.entry.message).toList();
 
     // Assert
     expect(messages(const EntryFilter(route: '/home')), ['Home.']);
@@ -139,7 +136,9 @@ void main() {
     }
 
     // Act
-    final rows = storage.entries.where(EntryFilter(from: DateTime.utc(2026, 1, 2), to: DateTime.utc(2026, 1, 4))).get();
+    final rows = LogStorage.entries
+        .where(EntryFilter(from: DateTime.utc(2026, 1, 2), to: DateTime.utc(2026, 1, 4)))
+        .get();
 
     // Assert
     expect(rows.map((row) => row.entry.message).toList(), ['3', '2']);
@@ -151,14 +150,14 @@ void main() {
     insert(message: 'Refused.', severity: errorRank);
 
     // Act
-    final all = storage.entries.where(const EntryFilter()).count();
-    final errors = storage.entries.where(const EntryFilter(minSeverity: errorRank)).count();
+    final all = LogStorage.entries.where(const EntryFilter()).count();
+    final errors = LogStorage.entries.where(const EntryFilter(minSeverity: errorRank)).count();
 
     // Assert
     expect(all, 2);
     expect(errors, 1);
-    expect(storage.entries.where(const EntryFilter(text: 'paid')).exists(), isTrue);
-    expect(storage.entries.where(const EntryFilter(text: 'lost')).exists(), isFalse);
+    expect(LogStorage.entries.where(const EntryFilter(text: 'paid')).exists(), isTrue);
+    expect(LogStorage.entries.where(const EntryFilter(text: 'lost')).exists(), isFalse);
   });
 
   test('lastId and run(run).last() give the entry written last, overall and in a '
@@ -168,14 +167,14 @@ void main() {
     final inSecond = insert(run: _second, context: home, message: 'Second.');
 
     // Act
-    final last = storage.entries.lastId();
-    final lastOfFirst = storage.entries.run(_first).last();
+    final last = LogStorage.entries.lastId();
+    final lastOfFirst = LogStorage.entries.run(_first).last();
 
     // Assert
     expect(last, inSecond);
     expect(lastOfFirst?.entry.id, inFirst);
     expect(lastOfFirst?.context.id, cart);
-    expect(storage.entries.run(const RunId('none')).last(), isNull);
+    expect(LogStorage.entries.run(const RunId('none')).last(), isNull);
   });
 
   test('run(run).count counts the entries of a run, and those at least as '
@@ -186,8 +185,8 @@ void main() {
     insert(run: _second, context: home, message: 'Elsewhere.');
 
     // Act
-    final all = storage.entries.run(_first).count();
-    final errors = storage.entries.run(_first).count(atLeast: errorRank);
+    final all = LogStorage.entries.run(_first).count();
+    final errors = LogStorage.entries.run(_first).count(atLeast: errorRank);
 
     // Assert
     expect(all, 2);
@@ -201,7 +200,7 @@ void main() {
     insert(run: _second, context: home);
 
     // Act
-    final tally = storage.entries.where(const EntryFilter()).tally();
+    final tally = LogStorage.entries.where(const EntryFilter()).tally();
 
     // Assert
     Map<K, int> asMap<K>(List<Group<K, int>> groups) => {for (final group in groups) group.key: group.value};
@@ -222,13 +221,13 @@ void main() {
     final cutoff = DateTime.utc(2026);
 
     // Act
-    final firstBatch = storage.entries.before(cutoff).delete(keep: _second, limit: 3);
-    final rest = storage.entries.before(cutoff).delete(keep: _second);
+    final firstBatch = LogStorage.entries.before(cutoff).delete(keep: _second, limit: 3);
+    final rest = LogStorage.entries.before(cutoff).delete(keep: _second);
 
     // Assert
     expect(firstBatch, 3);
     expect(rest, 2);
-    expect(storage.entries.where(const EntryFilter()).count(), 2);
+    expect(LogStorage.entries.where(const EntryFilter()).count(), 2);
   });
 
   test('run(run).delete() deletes the entries of one run, all.delete() every one', () {
@@ -238,13 +237,13 @@ void main() {
     insert(run: _second, context: home);
 
     // Act
-    final ofFirst = storage.entries.run(_first).delete();
-    final remaining = storage.entries.all.delete();
+    final ofFirst = LogStorage.entries.run(_first).delete();
+    final remaining = LogStorage.entries.all.delete();
 
     // Assert
     expect(ofFirst, 2);
     expect(remaining, 1);
-    expect(storage.entries.lastId(), isNull);
+    expect(LogStorage.entries.lastId(), isNull);
   });
 
   test('a transaction that throws leaves every entry in place', () {
@@ -252,13 +251,13 @@ void main() {
     insert();
 
     // Act
-    void clearThenFail() => storage.transaction<void>(() {
-      storage.entries.all.delete();
+    void clearThenFail() => LogStorage.transaction<void>(() {
+      LogStorage.entries.all.delete();
       throw StateError('Stopped halfway.');
     });
 
     // Assert
     expect(clearThenFail, throwsStateError);
-    expect(storage.entries.where(const EntryFilter()).count(), 1);
+    expect(LogStorage.entries.where(const EntryFilter()).count(), 1);
   });
 }

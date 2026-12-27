@@ -415,11 +415,11 @@ void main() {
     // Arrange
     final random = Random(3);
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     final pastRunId = Logan.run!.id;
     Logan.error(message: 'Past.');
     await Logan.dispose();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     final reads = <LogObservable<Object?>>[
       Logan.logs.all,
       Logan.logs.latest(5),
@@ -561,7 +561,7 @@ void main() {
     test('a clear inside a transaction of another module is part of it', () async {
       // Arrange
       final file = DatabaseFile();
-      final connection = file.open();
+      final connection = file.connect();
       await startLog(database: connection);
       Logan.info(message: 'Rolled back.');
       connection.execute('BEGIN');
@@ -637,11 +637,11 @@ void main() {
         'order written, with the time read from the clock', () async {
       // Arrange
       final file = DatabaseFile();
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
       final first = Logan.run!.id;
       Logan.info(message: 'First run.');
       await Logan.dispose();
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
       Logan.info(message: 'Second run, one.');
       Logan.info(message: 'Second run, two.');
 

@@ -65,7 +65,6 @@ import 'package:fiber_log/src/write/entry_draft.dart';
 import 'package:fiber_log/src/write/pending_entries.dart';
 import 'package:fiber_log/src/write/recent_entries.dart';
 import 'package:meta/meta.dart';
-import 'package:sqlite3/common.dart';
 
 /// The logs of the app, kept on the device run by run, so a developer can
 /// see what happened before a bug and set up the same device to reproduce
@@ -158,7 +157,10 @@ final class Logan {
 
   /// Starts a new run and writes to it the entries logged before.
   ///
-  /// Call it once at launch, before the app runs. [device] is where the
+  /// Call it once at launch, before the app runs. It sets the database of
+  /// the app up with `Database.initialize()` when the app did not do it
+  /// first; an app that sets it up itself calls `Database.initialize`
+  /// before. [device] is where the
   /// runs and the contexts read the device: Logan reads nothing native
   /// itself, so the app gives the real one;
   /// `LogDeviceSource.none()` keeps only what Flutter knows. Entries are
@@ -191,9 +193,7 @@ final class Logan {
     bool? isPrintingToConsole,
   }) => initializeWith(
     options: LogOptions(keepFor: keepFor, isPrintingToConsole: isPrintingToConsole),
-    database: null,
     device: device,
-    keys: const DatabaseKeyStore.secure(),
   );
 
   /// Starts Logan without its database: each entry is printed to the console
@@ -234,15 +234,11 @@ final class Logan {
   /// entries in its database for [logs], and after [dispose].
   static Observable<List<LogEntry>> get recentEntries => _recent.entries;
 
-  /// [initialize] on a given [database], [device] and [keys], for
+  /// [initialize] with the given [options] and [device], for
   /// `startLogForTest`.
   @internal
-  static Future<void> initializeWith({
-    required LogOptions options,
-    required CommonDatabase? database,
-    required LogDeviceSource device,
-    required DatabaseKeyStore keys,
-  }) => _initializing ??= _initializeAfterDispose(options: options, database: database, device: device, keys: keys);
+  static Future<void> initializeWith({required LogOptions options, required LogDeviceSource device}) =>
+      _initializing ??= _initializeAfterDispose(options: options, device: device);
 
   /// Whether Logan is started, now with `value` and as it changes with
   /// `stream`.
@@ -409,7 +405,8 @@ final class Logan {
   }
 
   /// Ends the current run as [RunEnding.closed]. The next [initialize]
-  /// starts a new run. Does nothing before [initialize].
+  /// starts a new run. Does nothing before [initialize]. The database of
+  /// the app stays open for the other packages until `Database.dispose()`.
   ///
   /// After [initializeConsole], it stops keeping the entries and empties
   /// [recentEntries].
@@ -450,19 +447,14 @@ final class Logan {
     }
   }
 
-  static Future<void> _initializeAfterDispose({
-    required LogOptions options,
-    required CommonDatabase? database,
-    required LogDeviceSource device,
-    required DatabaseKeyStore keys,
-  }) async {
+  static Future<void> _initializeAfterDispose({required LogOptions options, required LogDeviceSource device}) async {
     final generation = _generation;
     final disposing = _disposing;
     if (disposing != null) {
       await disposing;
     }
     try {
-      await _initialize(options: options, database: database, device: device, keys: keys);
+      await _initialize(options: options, device: device);
     } on Object {
       if (generation == _generation) {
         _initializing = null;
@@ -471,27 +463,21 @@ final class Logan {
     }
   }
 
-  static Future<void> _initialize({
-    required LogOptions options,
-    required CommonDatabase? database,
-    required LogDeviceSource device,
-    required DatabaseKeyStore keys,
-  }) async {
+  static Future<void> _initialize({required LogOptions options, required LogDeviceSource device}) async {
     if (options.keepFor <= Duration.zero) {
       throw LogException.invalidKeepFor(options.keepFor);
     }
     final startedAt = _runClock.start();
     _console.isEnabled = options.isConsoleEnabled;
-    final storage = LogStorage();
     try {
-      await storage.initialize(database: database, keys: keys);
+      await LogStorage.initialize();
     } on Object catch (failure, failureStack) {
       throwAsLogException(error: failure, stackTrace: failureStack, during: LogOperation.initialize);
     }
     try {
-      _startRun(storage: storage, startedAt: startedAt, keepFor: options.keptFor, device: device);
+      _startRun(startedAt: startedAt, keepFor: options.keptFor, device: device);
     } on Object catch (failure, failureStack) {
-      await storage.dispose();
+      await LogStorage.dispose();
       throwAsLogException(error: failure, stackTrace: failureStack, during: LogOperation.startRun);
     }
     if (Database.recovery.value case final recovery? when recovery != _reportedRecovery) {
@@ -525,14 +511,10 @@ final class Logan {
   }
 
   /// Ends the runs left unfinished, starts the run of this launch in
-  /// [storage], started at [startedAt], and writes the entries kept for it.
-  static void _startRun({
-    required LogStorage storage,
-    required DateTime startedAt,
-    required Duration keepFor,
-    required LogDeviceSource device,
-  }) {
-    final store = LogStore(storage);
+  /// `LogStorage`, started at [startedAt], and writes the entries kept for
+  /// it.
+  static void _startRun({required DateTime startedAt, required Duration keepFor, required LogDeviceSource device}) {
+    final store = LogStore();
     final runId = RunId.startedAt(startedAt);
     final describer = RunDescriber(device);
     final tracker = ContextTracker(
@@ -551,7 +533,6 @@ final class Logan {
     );
     store.startRun(run);
     final session = LogSession(
-      storage: storage,
       store: store,
       tracker: tracker,
       describer: describer,

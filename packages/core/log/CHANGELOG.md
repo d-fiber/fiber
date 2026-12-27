@@ -1,3 +1,22 @@
+## 6.0.0
+
+Logan takes its lease of the database the app sets up once with `Database.initialize`, as `fiber_database` 4.0.0 asks, and a test sets that database up itself rather than handing one to `startLogForTest`. Migration: replace each name as the table below says.
+
+### Breaking changes
+
+| Removed | Replacement |
+|---|---|
+| `startLogForTest(database: sqlite3.openInMemory())` | `startLogForTest()`, which sets up `Database.initialize(isInMemory: true)` unless the test set a database up first |
+| `startLogForTest(database: d)` | `await Database.initialize(database: d)`, then `startLogForTest()` |
+
+* `Logan.dispose` releases the lease of Logan and no longer closes the database when Logan held the last one: since `fiber_database` 4.0.0 only `Database.dispose()` closes it, because the app owns the database and the other packages keep using it. A test disposes of both: `tearDown(() async { await Logan.dispose(); await Database.dispose(); })`. A widget test that starts Logan in its body disposes of both at the end of the body, since a database set up in the fake time cannot be disposed of in a tear-down.
+* `Logan.initialize` sets the database up with `Database.initialize()` only when the app did not do it first; an app that sets it up itself, with its own key store or its own file, calls `Database.initialize` before `Logan.initialize`.
+* Requires `fiber_database` 4.0.1 and `fiber_observable` 5.0.0, their latest versions.
+
+### Dependencies
+
+* Analyzed with `fiber_lint` 2.0.2 as its only plugin, its rules on by default.
+
 ## 5.0.1
 
 * Requires `fiber_database` 3.2.1 or later, its latest version.

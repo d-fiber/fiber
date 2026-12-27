@@ -66,8 +66,8 @@ abstract final class TaskLogs {
   void removed({required String id, required DateTime at});
 
   /// An info of an extension type.
-  @InfoLog('Task {id} opened.')
-  void opened({required TaskId id});
+  @InfoLog('Task {id} shown.')
+  void shown({required TaskId id});
 
   /// A warning of an enum.
   @WarningLog('Task form refused: {reason}.')

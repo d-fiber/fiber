@@ -52,9 +52,6 @@ import 'package:meta/meta.dart';
 /// errors and what deletes the old entries.
 @internal
 final class LogSession {
-  /// The tables of Logan, closed by [dispose].
-  final LogStorage storage;
-
   /// Where the run is written.
   final LogStore store;
 
@@ -78,12 +75,11 @@ final class LogSession {
   Future<void> _describing = Future<void>.value();
   bool _isDescribed = false;
 
-  /// A session writing [run] to [storage] through [store], following the
+  /// A session writing [run] to `LogStorage` through [store], following the
   /// context with [tracker], describing the run with [describer], catching
   /// the errors with [capture], and deleting the entries older than
   /// [keepFor].
   factory LogSession({
-    required LogStorage storage,
     required LogStore store,
     required ContextTracker tracker,
     required RunDescriber describer,
@@ -91,11 +87,10 @@ final class LogSession {
     required Duration keepFor,
     required LogRun run,
   }) {
-    final eraser = LogEraser(storage: storage, feed: store.feed, currentRun: run.id);
+    final eraser = LogEraser(feed: store.feed, currentRun: run.id);
     return LogSession._(
-      storage: storage,
       store: store,
-      reader: LogReader(storage),
+      reader: const LogReader(),
       eraser: eraser,
       tracker: tracker,
       describer: describer,
@@ -106,7 +101,6 @@ final class LogSession {
   }
 
   LogSession._({
-    required this.storage,
     required this.store,
     required this.reader,
     required this.eraser,
@@ -169,7 +163,7 @@ final class LogSession {
       _print(message: 'The run could not be marked as closed.', failure: failure, stack: failureStack);
     } finally {
       store.close();
-      await storage.dispose();
+      await LogStorage.dispose();
     }
   }
 

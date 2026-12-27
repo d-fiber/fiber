@@ -27,31 +27,37 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:async';
+
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/src/context/log_device_source.dart';
 import 'package:fiber_log/src/log_options.dart';
 import 'package:fiber_log/src/logan.dart';
 import 'package:meta/meta.dart';
-import 'package:sqlite3/common.dart';
 
-/// Starts [Logan] for a test, like `Logan.initialize()` but on the given
-/// [database] and [device].
+/// Starts [Logan] for a test, like `Logan.initialize()` but with the given
+/// [device] and [options].
 ///
-/// Give an in-memory [database] so each test starts empty. [device] reports
-/// nothing unless the test gives its own, and [options] print nothing to the
-/// console unless the test asks.
+/// It sets up an empty database in memory with
+/// `Database.initialize(isInMemory: true)` unless the test set one up
+/// first, such as a file it opens again to play a second launch. [device]
+/// reports nothing unless the test gives its own, and [options] print
+/// nothing to the console unless the test asks.
 ///
 /// ```dart
-/// setUp(
-///   () => startLogForTest(database: sqlite3.openInMemory()),
-/// );
-/// tearDown(Logan.dispose);
+/// setUp(startLogForTest);
+/// tearDown(() async {
+///   await Logan.dispose();
+///   await Database.dispose();
+/// });
 /// ```
 ///
 /// It throws what `Logan.initialize()` throws.
 @visibleForTesting
 Future<void> startLogForTest({
   LogOptions options = const LogOptions(isPrintingToConsole: false),
-  CommonDatabase? database,
   LogDeviceSource device = const LogDeviceSource.none(),
-}) => Logan.initializeWith(options: options, database: database, device: device, keys: const DatabaseKeyStore.secure());
+}) {
+  unawaited(Database.initialize(isInMemory: true));
+  return Logan.initializeWith(options: options, device: device);
+}

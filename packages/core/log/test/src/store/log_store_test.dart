@@ -28,15 +28,14 @@
 // in legal action.
 
 import 'package:fiber_log/fiber_log.dart';
-import 'package:fiber_log/src/storage/log_storage.dart';
 import 'package:fiber_log/src/store/log_store.dart';
 import 'package:fiber_log/src/store/reading/log_filter.dart';
 import 'package:fiber_log/src/store/reading/log_reader.dart';
 import 'package:fiber_log/src/write/entry_draft.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqlite3/sqlite3.dart';
 
+import '../../support/log_rows.dart';
 import '../../support/stored_entries.dart';
 
 void _writeLast({required LogStore store, required LogSeverity severity, required AppLifecycleState lifecycle}) =>
@@ -64,21 +63,16 @@ List<LogEntry> _entriesOf({required LogReader reader, required RunId run}) => re
 );
 
 void main() {
-  late LogStorage storage;
   late LogStore store;
   late LogReader reader;
 
   setUp(() async {
-    storage = LogStorage();
-    await storage.initialize(database: sqlite3.openInMemory());
-    store = LogStore(storage);
-    reader = LogReader(storage);
+    await initializeStorage();
+    store = LogStore();
+    reader = const LogReader();
   });
 
-  tearDown(() async {
-    store.close();
-    await storage.dispose();
-  });
+  tearDown(() => store.close());
 
   test('a run that stopped on a fatal entry ended crashed at its time', () {
     // Arrange

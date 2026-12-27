@@ -147,7 +147,7 @@ void main() {
       'place', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     final base = DateTime.utc(2026, 11, 20);
     for (var index = 0; index < 30; index++) {
       writeAt(
@@ -156,7 +156,7 @@ void main() {
       );
     }
     await Logan.dispose();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     final first = Logan.logs.page(const LogPageRequest(size: 10)).value;
     Logan.logs.before(base.add(const Duration(seconds: 5))).delete();
 

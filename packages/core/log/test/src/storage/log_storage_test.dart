@@ -30,48 +30,99 @@
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/src/storage/log_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqlite3/sqlite3.dart';
 
 void main() {
+  setUp(() async {
+    await Database.initialize(isInMemory: true);
+    addTearDown(Database.dispose);
+    addTearDown(LogStorage.dispose);
+  });
+
   test('isInitialized is false until initialize completes and again after dispose', () async {
     // Arrange
-    final storage = LogStorage();
-    final isInitializedBefore = storage.isInitialized.value;
+    final isInitializedBefore = LogStorage.isInitialized.value;
 
     // Act
-    await storage.initialize(database: sqlite3.openInMemory());
-    final isInitializedAfter = storage.isInitialized.value;
-    await storage.dispose();
+    await LogStorage.initialize();
+    final isInitializedAfter = LogStorage.isInitialized.value;
+    await LogStorage.dispose();
 
     // Assert
     expect(isInitializedBefore, isFalse);
     expect(isInitializedAfter, isTrue);
-    expect(storage.isInitialized.value, isFalse);
+    expect(LogStorage.isInitialized.value, isFalse);
   });
 
-  test('a read before initialize throws a NotInitializedError', () {
+  test('a read before initialize throws a NotInitializedError naming LogStorage', () {
     // Arrange
-    final storage = LogStorage();
+    final isNamed = isA<NotInitializedError>().having((error) => error.name, 'name', 'LogStorage');
 
     // Act
-    int count() => storage.contexts.all.count();
+    int count() => LogStorage.contexts.all.count();
 
     // Assert
-    expect(count, throwsA(isA<NotInitializedError>()));
+    expect(count, throwsA(isNamed));
+  });
+
+  test('initialize twice at once sets the tables up once', () async {
+    // Arrange
+    final first = LogStorage.initialize();
+
+    // Act
+    final second = LogStorage.initialize();
+    await Future.wait([first, second]);
+
+    // Assert
+    expect(Database.leaseCount, 1);
+  });
+
+  test('dispose while initialize runs waits for it, then releases the tables', () async {
+    // Arrange
+    final initializing = LogStorage.initialize();
+
+    // Act
+    await LogStorage.dispose();
+    await initializing;
+
+    // Assert
+    expect(LogStorage.isInitialized.value, isFalse);
+    expect(Database.leaseCount, 0);
+  });
+
+  test('dispose before initialize does nothing', () async {
+    // Arrange
+    final leasesBefore = Database.leaseCount;
+
+    // Act
+    await LogStorage.dispose();
+
+    // Assert
+    expect(leasesBefore, 0);
+    expect(LogStorage.isInitialized.value, isFalse);
+  });
+
+  test('dispose releases the lease and leaves the database open', () async {
+    // Arrange
+    await LogStorage.initialize();
+
+    // Act
+    await LogStorage.dispose();
+
+    // Assert
+    expect(Database.leaseCount, 0);
+    expect(Database.isInitialized.value, isTrue);
   });
 
   test('initialize after dispose sets the tables up again', () async {
     // Arrange
-    final storage = LogStorage();
-    await storage.initialize(database: sqlite3.openInMemory());
-    await storage.dispose();
+    await LogStorage.initialize();
+    await LogStorage.dispose();
 
     // Act
-    await storage.initialize(database: sqlite3.openInMemory());
+    await LogStorage.initialize();
 
     // Assert
-    expect(storage.isInitialized.value, isTrue);
-    expect(storage.contexts.all.count(), 0);
-    await storage.dispose();
+    expect(LogStorage.isInitialized.value, isTrue);
+    expect(LogStorage.contexts.all.count(), 0);
   });
 }

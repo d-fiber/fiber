@@ -116,11 +116,11 @@ void main() {
     await startLog();
 
     // Act
-    log.tasks.opened(id: const TaskId(7));
+    log.tasks.shown(id: const TaskId(7));
 
     // Assert
     final entry = currentEntries().single;
-    expect(entry.message, 'Task 7 opened.');
+    expect(entry.message, 'Task 7 shown.');
     expect(entry.data, {'id': 7});
   });
 

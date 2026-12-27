@@ -27,20 +27,21 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_log/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meta/meta.dart';
-import 'package:sqlite3/sqlite3.dart';
 
 @isTest
 void testLog({required String description, required Future<void> Function(WidgetTester tester) body}) =>
     testWidgets(description, (tester) async {
-      await startLogForTest(database: sqlite3.openInMemory());
+      await startLogForTest();
       try {
         await body(tester);
       } finally {
         await Logan.dispose();
+        await Database.dispose();
       }
     });
 

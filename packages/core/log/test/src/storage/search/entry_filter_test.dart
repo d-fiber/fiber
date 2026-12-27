@@ -39,18 +39,15 @@ import '../../../support/log_rows.dart';
 const RunId _runId = RunId('a');
 
 void main() {
-  late LogStorage storage;
-
   setUp(() async {
-    storage = await initializeStorage();
-    storage.runs.insert(runRow(id: _runId.value, startedAt: DateTime.utc(2026, 11, 27)));
+    await initializeStorage();
+    LogStorage.runs.insert(runRow(id: _runId.value, startedAt: DateTime.utc(2026, 11, 27)));
   });
 
-  tearDown(() => storage.dispose());
+  List<LogId> write(List<String> messages) => writeMessages(run: _runId, messages: messages);
 
-  List<LogId> write(List<String> messages) => writeMessages(storage: storage, run: _runId, messages: messages);
-
-  List<String> read(EntryFilter filter) => storage.entries.where(filter).get().map((row) => row.entry.message).toList();
+  List<String> read(EntryFilter filter) =>
+      LogStorage.entries.where(filter).get().map((row) => row.entry.message).toList();
 
   test('an empty filter has no condition and reads the newest first', () {
     // Arrange
@@ -126,8 +123,8 @@ void main() {
     const filter = EntryFilter(text: 'été');
 
     // Act
-    final rows = storage.entries.where(filter).get(limit: 5, offset: FoldedTextSearch.batchSize);
-    final count = storage.entries.where(filter).count();
+    final rows = LogStorage.entries.where(filter).get(limit: 5, offset: FoldedTextSearch.batchSize);
+    final count = LogStorage.entries.where(filter).count();
 
     // Assert
     expect(count, FoldedTextSearch.batchSize + 2);

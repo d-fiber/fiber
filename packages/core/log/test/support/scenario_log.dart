@@ -30,25 +30,48 @@
 import 'dart:io';
 
 import 'package:clock/clock.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_log/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/common.dart' show CommonDatabase;
-import 'package:sqlite3/sqlite3.dart';
+import 'package:sqlite3/sqlite3.dart' as sqlite show Database;
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 /// Starts Logan on [database], an empty database in memory when left out,
 /// with a device that reports nothing unless [device] is given, keeping
-/// the entries for [keepFor], printing nothing.
+/// the entries for [keepFor], printing nothing; Logan and the database are
+/// disposed of after the test.
+///
+/// As at a launch of the app, a [database] given replaces the database no
+/// package holds a lease of any more; one another package still holds is
+/// shared, and [database] is left unused. A widget test sets its database
+/// up in `setUp`, outside the fake time, since a database set up in the
+/// fake time could not be disposed of in the tear-down.
 Future<void> startLog({
   CommonDatabase? database,
   LogDeviceSource device = const LogDeviceSource.none(),
   Duration keepFor = LogOptions.defaultKeepFor,
   bool isPrintingToConsole = false,
-}) => startLogForTest(
-  options: LogOptions(keepFor: keepFor, isPrintingToConsole: isPrintingToConsole),
-  database: database ?? sqlite3.openInMemory(),
-  device: device,
-);
+}) async {
+  addTearDown(quitLog);
+  if (database != null) {
+    if (Database.leaseCount == 0) {
+      await Database.dispose();
+    }
+    await Database.initialize(database: database);
+  }
+  await startLogForTest(
+    options: LogOptions(keepFor: keepFor, isPrintingToConsole: isPrintingToConsole),
+    device: device,
+  );
+}
+
+/// Disposes of Logan, then of the database, as the app does when it stops.
+Future<void> quitLog() async {
+  await Logan.dispose();
+  await Database.dispose();
+}
 
 /// The entries of the run [run], the oldest first.
 List<LogEntry> entriesOf(RunId run) => Logan.logs.where(LogQuery(runs: [run], order: LogOrder.oldestFirst)).value;
@@ -92,7 +115,7 @@ final class DatabaseFile {
   /// A file in a new temporary folder.
   DatabaseFile() : _folder = Directory.systemTemp.createTempSync('log') {
     addTearDown(() async {
-      await Logan.dispose();
+      await quitLog();
       _folder.deleteSync(recursive: true);
     });
   }
@@ -101,11 +124,11 @@ final class DatabaseFile {
   String get path => '${_folder.path}/app.sqlite';
 
   /// A new connection to the file, unencrypted.
-  Database open() => sqlite3.open(path);
+  sqlite.Database connect() => sqlite3.open(path);
 
   /// Runs [statement] on its own connection, as another writer would.
   void execute(String statement) {
-    final database = open();
+    final database = connect();
     try {
       database.execute(statement);
     } finally {

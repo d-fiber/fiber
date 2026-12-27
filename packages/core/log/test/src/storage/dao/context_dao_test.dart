@@ -36,41 +36,37 @@ import '../../../support/log_rows.dart';
 const RunId _runId = RunId('a');
 
 void main() {
-  late LogStorage storage;
-
   setUp(() async {
-    storage = await initializeStorage();
-    storage.runs.insert(runRow(id: _runId.value, startedAt: DateTime.utc(2026, 11, 27)));
+    await initializeStorage();
+    LogStorage.runs.insert(runRow(id: _runId.value, startedAt: DateTime.utc(2026, 11, 27)));
   });
-
-  tearDown(() => storage.dispose());
 
   test('each context inserted gets an id of its own', () {
     // Arrange
     const json = '{"route":"/cart"}';
 
     // Act
-    final first = storage.contexts.insert(run: _runId, json: json);
-    final second = storage.contexts.insert(run: _runId, json: json);
+    final first = LogStorage.contexts.insert(run: _runId, json: json);
+    final second = LogStorage.contexts.insert(run: _runId, json: json);
 
     // Assert
     expect(first, isNot(second));
-    expect(storage.contexts.all.count(), 2);
+    expect(LogStorage.contexts.all.count(), 2);
   });
 
   test('route(route).get() finds the contexts by the route of their JSON', () {
     // Arrange
-    final cart = storage.contexts.insert(run: _runId, json: '{"route":"/cart","battery":42}');
-    storage.contexts
+    final cart = LogStorage.contexts.insert(run: _runId, json: '{"route":"/cart","battery":42}');
+    LogStorage.contexts
       ..insert(run: _runId, json: '{"route":"/home"}')
       ..insert(run: _runId, json: '{}');
 
     // Act
-    final onCart = storage.contexts.route('/cart').get();
+    final onCart = LogStorage.contexts.route('/cart').get();
 
     // Assert
     expect(onCart, [cart]);
-    expect(storage.contexts.route('/nowhere').get(), isEmpty);
+    expect(LogStorage.contexts.route('/nowhere').get(), isEmpty);
   });
 
   test('a context of a run that does not exist is refused', () {
@@ -78,7 +74,7 @@ void main() {
     const missing = RunId('missing');
 
     // Act
-    void insert() => storage.contexts.insert(run: missing, json: '{}');
+    void insert() => LogStorage.contexts.insert(run: missing, json: '{}');
 
     // Assert
     expect(insert, throwsA(anything));

@@ -41,17 +41,15 @@ import 'package:meta/meta.dart';
 /// left, for the streams of `Logan.logs`.
 @internal
 final class LogEraser {
-  /// The tables the entries and the runs are deleted from.
-  final LogStorage storage;
-
   /// What tells the streams of `Logan.logs` of the deletions.
   final LogFeed feed;
 
   /// The run being written, never deleted.
   final RunId currentRun;
 
-  /// An eraser of [storage] that keeps [currentRun], telling [feed].
-  const LogEraser({required this.storage, required this.feed, required this.currentRun});
+  /// An eraser of the tables of `LogStorage` that keeps [currentRun],
+  /// telling [feed].
+  const LogEraser({required this.feed, required this.currentRun});
 
   /// Deletes up to [limit] entries written before [cutoff], every one when
   /// [limit] is `null`, other than the ones of [currentRun], and returns how
@@ -60,7 +58,7 @@ final class LogEraser {
   /// The pruning deletes a batch at a time so the app never waits long:
   /// fewer than [limit] deleted means none is left.
   int deleteEntriesBefore({required DateTime cutoff, int? limit}) {
-    final deleted = storage.entries.before(cutoff).delete(keep: currentRun, limit: limit);
+    final deleted = LogStorage.entries.before(cutoff).delete(keep: currentRun, limit: limit);
     if (deleted > 0) {
       _tellDeleted();
     }
@@ -70,7 +68,7 @@ final class LogEraser {
   /// Deletes the entries of the runs other than [currentRun] that ended
   /// before [cutoff], even those dated after it by a wrong clock.
   void deleteEntriesOfRunsEndedBefore(DateTime cutoff) {
-    if (storage.entries.runsEndedBefore(cutoff).delete(keep: currentRun) > 0) {
+    if (LogStorage.entries.runsEndedBefore(cutoff).delete(keep: currentRun) > 0) {
       _tellDeleted();
     }
   }
@@ -78,7 +76,7 @@ final class LogEraser {
   /// Deletes the runs other than [currentRun] that ended before [cutoff]
   /// and have no entry left, with their contexts.
   void deleteEmptyRunsEndedBefore(DateTime cutoff) {
-    final deleted = storage.runs.empty(keep: currentRun, endedBefore: cutoff).delete();
+    final deleted = LogStorage.runs.empty(keep: currentRun, endedBefore: cutoff).delete();
     if (deleted > 0) {
       feed.runsChanged();
     }
@@ -91,8 +89,8 @@ final class LogEraser {
   /// [currentRun] and its contexts stay, so that the next entry is written
   /// to it.
   int delete() => _deleting(() {
-    final deleted = storage.entries.all.delete();
-    storage.runs.empty(keep: currentRun).delete();
+    final deleted = LogStorage.entries.all.delete();
+    LogStorage.runs.empty(keep: currentRun).delete();
     return deleted;
   });
 
@@ -100,9 +98,9 @@ final class LogEraser {
   /// contexts unless it is [currentRun], and returns how many entries it
   /// deleted.
   int deleteRun(RunId run) => _deleting(() {
-    final deleted = storage.entries.run(run).delete();
+    final deleted = LogStorage.entries.run(run).delete();
     if (run != currentRun) {
-      storage.runs.key(run).delete();
+      LogStorage.runs.key(run).delete();
     }
     return deleted;
   });
@@ -110,7 +108,7 @@ final class LogEraser {
   /// Runs [delete] all or nothing, and tells [feed] of the entries deleted,
   /// or of the runs it may have deleted without an entry.
   int _deleting(int Function() delete) {
-    final deleted = storage.transaction(delete);
+    final deleted = LogStorage.transaction(delete);
     if (deleted > 0) {
       _tellDeleted();
     } else {
@@ -120,5 +118,5 @@ final class LogEraser {
   }
 
   /// Tells [feed] that entries were deleted, with the last entry left.
-  void _tellDeleted() => feed.deleted(storage.entries.lastId() ?? const LogId(0));
+  void _tellDeleted() => feed.deleted(LogStorage.entries.lastId() ?? const LogId(0));
 }

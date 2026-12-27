@@ -40,7 +40,7 @@ void main() {
 
   Future<DatabaseFile> oldEntries(int count) async {
     final file = DatabaseFile();
-    await startLog(database: file.open()..execute('PRAGMA journal_mode = WAL'));
+    await startLog(database: file.connect()..execute('PRAGMA journal_mode = WAL'));
     for (var index = 0; index < count; index++) {
       if (index % 100 == 0) {
         Logan.setRoute('/screen/$index');
@@ -60,7 +60,7 @@ void main() {
     // Arrange
     final file = await oldEntries(200000);
     final stopwatch = Stopwatch()..start();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     final launch = stopwatch.elapsed;
     final lists = <List<LogEntry>>[];
     final subscription = Logan.logs.where(LogQuery(runs: [Logan.run!.id])).stream.listen(lists.add);
@@ -94,12 +94,12 @@ void main() {
       'current run', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     Logan.info(message: 'Past.');
     await Logan.dispose();
 
     // Act
-    await startLog(database: file.open(), keepFor: const Duration(microseconds: 1));
+    await startLog(database: file.connect(), keepFor: const Duration(microseconds: 1));
     Logan.info(message: 'Current.');
     await Logan.pruned;
 
@@ -112,13 +112,13 @@ void main() {
       'entries it sees as future', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     Logan.info(message: 'Written now.');
     await Logan.dispose();
 
     // Act
     await withClock(Clock.fixed(DateTime.now().toUtc().subtract(const Duration(days: 365))), () async {
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
       await Logan.pruned;
     });
 
@@ -130,7 +130,7 @@ void main() {
       'database', () async {
     // Arrange
     final file = await oldEntries(5000);
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
 
     // Act
     final cleared = Logan.logs.before(DateTime.now().toUtc()).delete();

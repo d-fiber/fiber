@@ -189,7 +189,7 @@ void main() {
     test('adds a failed read as a LogException and goes on', () async {
       // Arrange
       final file = DatabaseFile();
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
       Logan.setRoute('/x');
       Logan.info(message: 'First.');
       final errors = <Object>[];

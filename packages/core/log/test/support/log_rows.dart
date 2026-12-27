@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/gen/database/tables.g.dart';
 import 'package:fiber_log/src/storage/log_storage.dart';
 import 'package:fiber_log/src/storage/table/run_row.dart';
@@ -35,7 +36,7 @@ import 'package:fiber_log/src/storage/value/log_id.dart';
 import 'package:fiber_log/src/storage/value/run_ending.dart';
 import 'package:fiber_log/src/storage/value/run_id.dart';
 import 'package:fiber_log/src/storage/value/severity_rank.dart';
-import 'package:sqlite3/sqlite3.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 /// The rank of an info entry.
 const SeverityRank infoRank = SeverityRank(2);
@@ -43,11 +44,13 @@ const SeverityRank infoRank = SeverityRank(2);
 /// The rank of an error entry.
 const SeverityRank errorRank = SeverityRank(4);
 
-/// The tables of the logs, initialized on a database in memory.
-Future<LogStorage> initializeStorage() async {
-  final storage = LogStorage();
-  await storage.initialize(database: sqlite3.openInMemory());
-  return storage;
+/// Sets the tables of the logs up on an empty database in memory, both
+/// disposed of after the test.
+Future<void> initializeStorage() async {
+  await Database.initialize(isInMemory: true);
+  addTearDown(Database.dispose);
+  await LogStorage.initialize();
+  addTearDown(LogStorage.dispose);
 }
 
 /// A run [id] started at [startedAt], running unless [ending] says
@@ -82,9 +85,9 @@ EntryRowDraft entryDraft({
 
 /// Writes one entry per message to the run [run], all in one new context,
 /// and returns their ids in order.
-List<LogId> writeMessages({required LogStorage storage, required RunId run, required List<String> messages}) {
-  final context = storage.contexts.insert(run: run, json: '{}');
+List<LogId> writeMessages({required RunId run, required List<String> messages}) {
+  final context = LogStorage.contexts.insert(run: run, json: '{}');
   return messages
-      .map((message) => storage.entries.insert(entryDraft(run: run, context: context, message: message)))
+      .map((message) => LogStorage.entries.insert(entryDraft(run: run, context: context, message: message)))
       .toList();
 }

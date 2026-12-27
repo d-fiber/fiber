@@ -84,7 +84,7 @@ void main() {
       'not slow the launch and are deleted in under 10 seconds', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open()..execute('PRAGMA journal_mode = WAL'));
+    await startLog(database: file.connect()..execute('PRAGMA journal_mode = WAL'));
     for (var index = 0; index < 100000; index++) {
       if (index % 10 == 0) {
         Logan.setRoute('/screen/$index');
@@ -99,7 +99,7 @@ void main() {
     final stopwatch = Stopwatch()..start();
 
     // Act
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     final launch = stopwatch.elapsed;
     await Logan.pruned;
     stopwatch.stop();

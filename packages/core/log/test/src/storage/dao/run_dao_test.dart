@@ -37,21 +37,17 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/log_rows.dart';
 
 void main() {
-  late LogStorage storage;
-
-  setUp(() async => storage = await initializeStorage());
-
-  tearDown(() => storage.dispose());
+  setUp(initializeStorage);
 
   test('a run inserted is found with every field as given', () {
     // Arrange
     final row = runRow(id: 'a', startedAt: DateTime.utc(2026, 11, 27, 9));
 
     // Act
-    storage.runs.insert(row);
+    LogStorage.runs.insert(row);
 
     // Assert
-    final found = storage.runs.key(const RunId('a')).get();
+    final found = LogStorage.runs.key(const RunId('a')).get();
     expect(found?.startedAt, DateTime.utc(2026, 11, 27, 9));
     expect(found?.ending, RunEnding.running);
     expect(found?.endedAt, isNull);
@@ -61,10 +57,10 @@ void main() {
   test('a second run with the same id is refused', () {
     // Arrange
     final row = runRow(id: 'a', startedAt: DateTime.utc(2026, 11, 27));
-    storage.runs.insert(row);
+    LogStorage.runs.insert(row);
 
     // Act
-    void insertAgain() => storage.runs.insert(row);
+    void insertAgain() => LogStorage.runs.insert(row);
 
     // Assert
     expect(insertAgain, throwsA(isA<DatabaseWriteRejectedError>()));
@@ -74,32 +70,32 @@ void main() {
       'one launched other than a run', () {
     // Arrange
     for (final id in ['first', 'second', 'third']) {
-      storage.runs.insert(runRow(id: id, startedAt: DateTime.utc(2026)));
+      LogStorage.runs.insert(runRow(id: id, startedAt: DateTime.utc(2026)));
     }
 
     // Act
-    final latest = storage.runs.latest().map((row) => row.id.value).toList();
+    final latest = LogStorage.runs.latest().map((row) => row.id.value).toList();
 
     // Assert
     expect(latest, ['third', 'second', 'first']);
-    expect(storage.runs.previous(const RunId('third')), const RunId('second'));
-    expect(storage.runs.previous(const RunId('first')), const RunId('third'));
+    expect(LogStorage.runs.previous(const RunId('third')), const RunId('second'));
+    expect(LogStorage.runs.previous(const RunId('first')), const RunId('third'));
   });
 
   test('describe and end change only the run they name', () {
     // Arrange
-    storage.runs
+    LogStorage.runs
       ..insert(runRow(id: 'a', startedAt: DateTime.utc(2026)))
       ..insert(runRow(id: 'b', startedAt: DateTime.utc(2026)));
 
     // Act
-    storage.runs
+    LogStorage.runs
       ..describe(run: const RunId('a'), app: '{"v":1}', device: '{"os":2}')
       ..end(run: const RunId('a'), ending: RunEnding.closed, endedAt: DateTime.utc(2026, 1, 2));
 
     // Assert
-    final a = storage.runs.key(const RunId('a')).get();
-    final b = storage.runs.key(const RunId('b')).get();
+    final a = LogStorage.runs.key(const RunId('a')).get();
+    final b = LogStorage.runs.key(const RunId('b')).get();
     expect(a?.app, '{"v":1}');
     expect(a?.device, '{"os":2}');
     expect(a?.ending, RunEnding.closed);
@@ -110,13 +106,13 @@ void main() {
 
   test('unfinished gives the runs still running but the one it keeps', () {
     // Arrange
-    storage.runs
+    LogStorage.runs
       ..insert(runRow(id: 'stopped', startedAt: DateTime.utc(2026)))
       ..insert(runRow(id: 'closed', startedAt: DateTime.utc(2026), ending: RunEnding.closed))
       ..insert(runRow(id: 'current', startedAt: DateTime.utc(2026)));
 
     // Act
-    final unfinished = storage.runs.unfinished(const RunId('current')).get();
+    final unfinished = LogStorage.runs.unfinished(const RunId('current')).get();
 
     // Assert
     expect(unfinished.map((row) => row.id).toList(), [const RunId('stopped')]);
@@ -127,7 +123,7 @@ void main() {
     // Arrange
     final cutoff = DateTime.utc(2026, 6);
     for (final id in ['empty', 'full', 'recent', 'current']) {
-      storage.runs.insert(
+      LogStorage.runs.insert(
         runRow(
           id: id,
           startedAt: DateTime.utc(2026),
@@ -136,42 +132,42 @@ void main() {
         ),
       );
     }
-    writeMessages(storage: storage, run: const RunId('full'), messages: ['Kept.']);
+    writeMessages(run: const RunId('full'), messages: ['Kept.']);
 
     // Act
-    final deleted = storage.runs.empty(keep: const RunId('current'), endedBefore: cutoff).delete();
+    final deleted = LogStorage.runs.empty(keep: const RunId('current'), endedBefore: cutoff).delete();
 
     // Assert
     expect(deleted, 1);
-    expect(storage.runs.latest().map((row) => row.id.value).toList(), ['current', 'recent', 'full']);
+    expect(LogStorage.runs.latest().map((row) => row.id.value).toList(), ['current', 'recent', 'full']);
   });
 
   test('empty(...).delete() without a cutoff deletes every empty run but the one it '
       'keeps', () {
     // Arrange
     for (final id in ['a', 'b', 'current']) {
-      storage.runs.insert(runRow(id: id, startedAt: DateTime.utc(2026)));
+      LogStorage.runs.insert(runRow(id: id, startedAt: DateTime.utc(2026)));
     }
 
     // Act
-    final deleted = storage.runs.empty(keep: const RunId('current')).delete();
+    final deleted = LogStorage.runs.empty(keep: const RunId('current')).delete();
 
     // Assert
     expect(deleted, 2);
-    expect(storage.runs.latest().map((row) => row.id.value).toList(), ['current']);
+    expect(LogStorage.runs.latest().map((row) => row.id.value).toList(), ['current']);
   });
 
   test('key(run).delete() takes the contexts and the entries of the run with it', () {
     // Arrange
-    storage.runs.insert(runRow(id: 'a', startedAt: DateTime.utc(2026)));
-    writeMessages(storage: storage, run: const RunId('a'), messages: ['One.', 'Two.']);
+    LogStorage.runs.insert(runRow(id: 'a', startedAt: DateTime.utc(2026)));
+    writeMessages(run: const RunId('a'), messages: ['One.', 'Two.']);
 
     // Act
-    storage.runs.key(const RunId('a')).delete();
+    LogStorage.runs.key(const RunId('a')).delete();
 
     // Assert
-    expect(storage.runs.key(const RunId('a')).get(), isNull);
-    expect(storage.contexts.all.count(), 0);
-    expect(storage.entries.where(const EntryFilter()).count(), 0);
+    expect(LogStorage.runs.key(const RunId('a')).get(), isNull);
+    expect(LogStorage.contexts.all.count(), 0);
+    expect(LogStorage.entries.where(const EntryFilter()).count(), 0);
   });
 }

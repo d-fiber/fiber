@@ -45,7 +45,7 @@ const Map<int, List<String>> _missingIndexes = {
 };
 
 List<String> _schemaOf(DatabaseFile file) {
-  final connection = file.open();
+  final connection = file.connect();
   try {
     return connection
         .select(
@@ -68,7 +68,7 @@ void main() {
 
   setUpAll(() async {
     final fresh = DatabaseFile();
-    await startLog(database: fresh.open());
+    await startLog(database: fresh.connect());
     await Logan.dispose();
     freshSchema = _schemaOf(fresh);
   });
@@ -78,7 +78,7 @@ void main() {
         'and keeps its runs, contexts and entries', () async {
       // Arrange
       final file = DatabaseFile();
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
       final runId = Logan.run!.id;
       Logan.setRoute('/old');
       for (final severity in LogSeverity.values) {
@@ -94,7 +94,7 @@ void main() {
       );
 
       // Act
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
 
       // Assert
       expect(_schemaOf(file), freshSchema);
@@ -109,12 +109,12 @@ void main() {
   test('reopening a database of the current version changes nothing', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     Logan.info(message: 'Kept.');
     await Logan.dispose();
 
     // Act
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
 
     // Assert
     expect(_schemaOf(file), freshSchema);
@@ -124,8 +124,8 @@ void main() {
   test('the common reads use an index rather than a scan of the entries', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
-    final connection = file.open();
+    await startLog(database: file.connect());
+    final connection = file.connect();
     addTearDown(connection.close);
     const entries = '"logan_entries" AS "t0"';
     const withContexts =

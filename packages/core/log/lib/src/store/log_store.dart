@@ -53,39 +53,37 @@ import 'package:meta/meta.dart';
 /// is told to [feed], for the streams of `Logan.logs`.
 @internal
 final class LogStore {
-  final LogStorage _storage;
-
   /// What tells the streams of `Logan.logs` that entries were written or
   /// deleted.
   final LogFeed feed = LogFeed();
 
-  /// The store of [_storage].
-  LogStore(this._storage);
+  /// The store of the tables of `LogStorage`.
+  LogStore();
 
   /// Adds [run], the run of this launch.
-  void startRun(LogRun run) => _storage.runs.insert(run.toRow());
+  void startRun(LogRun run) => LogStorage.runs.insert(run.toRow());
 
   /// Replaces the app and the device of the run [run], once the platform
   /// has described them, and tells [feed] that the runs changed.
   void describeRun(LogRun run) {
     final row = run.toRow();
-    _storage.runs.describe(run: run.id, app: row.app, device: row.device);
+    LogStorage.runs.describe(run: run.id, app: row.app, device: row.device);
     feed.runsChanged();
   }
 
   /// Ends the run [run] with [ending] at [endedAt].
   void endRun({required RunId run, required RunEnding ending, required DateTime endedAt}) =>
-      _storage.runs.end(run: run, ending: ending, endedAt: endedAt);
+      LogStorage.runs.end(run: run, ending: ending, endedAt: endedAt);
 
   /// Adds [context] to the run [run], and returns its id for the entries
   /// written in it.
   ContextId insertContext({required RunId run, required LogContext context}) =>
-      _storage.contexts.insert(run: run, json: StoredJson.of(context.toJson()).text);
+      LogStorage.contexts.insert(run: run, json: StoredJson.of(context.toJson()).text);
 
   /// Adds [draft] to the run [run], written in the context [context], and
   /// returns the id of the entry.
   LogId insertEntry({required EntryDraft draft, required RunId run, required ContextId context}) {
-    final id = _storage.entries.insert(
+    final id = LogStorage.entries.insert(
       EntryRowDraft(
         runId: run,
         contextId: context,
@@ -109,7 +107,7 @@ final class LogStore {
   /// last entry tells, at the time of that entry, or as stopped in the
   /// foreground at its start when it has none.
   void settleUnfinished(RunId currentRun) {
-    for (final run in _storage.runs.unfinished(currentRun).get()) {
+    for (final run in LogStorage.runs.unfinished(currentRun).get()) {
       switch (_lastEntryOf(run.id)) {
         case final last?:
           endRun(run: run.id, ending: runEndingAfter(last), endedAt: last.time);
@@ -121,13 +119,13 @@ final class LogStore {
 
   /// The id of the run launched before [currentRun], `null` on the first
   /// launch.
-  RunId? previousRunId(RunId currentRun) => _storage.runs.previous(currentRun);
+  RunId? previousRunId(RunId currentRun) => LogStorage.runs.previous(currentRun);
 
   /// Closes [feed]. The tables are disposed of by the session.
   void close() => feed.close();
 
   /// The entry written last in the run [run], `null` when it has none.
-  LogEntry? _lastEntryOf(RunId run) => switch (_storage.entries.run(run).last()) {
+  LogEntry? _lastEntryOf(RunId run) => switch (LogStorage.entries.run(run).last()) {
     final row? => row.entry.toEntry(row.context.toContext()),
     null => null,
   };

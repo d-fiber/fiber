@@ -29,6 +29,7 @@
 
 import 'dart:async';
 
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_log/testing.dart';
 import 'package:flutter/foundation.dart';
@@ -51,10 +52,10 @@ void main() {
     // Act
     for (var index = 0; index < 50; index++) {
       calls
-        ..add(startLog(database: file.open()))
+        ..add(startLog(database: file.connect()))
         ..add(Logan.dispose());
     }
-    calls.add(startLog(database: file.open()));
+    calls.add(startLog(database: file.connect()));
     await Future.wait(calls);
     Logan.info(message: 'Last run.');
 
@@ -106,9 +107,11 @@ void main() {
     debugPrint = (message, {wrapWidth}) => printed.add(message ?? '');
     addTearDown(() => debugPrint = previous);
     final database = sqlite3.openInMemory();
+    await Database.initialize(database: database);
+    addTearDown(Database.dispose);
 
     // Act
-    await startLogForTest(database: database);
+    await startLogForTest();
     Logan.info(message: 'Quiet.');
 
     // Assert
@@ -122,7 +125,7 @@ void main() {
     const options = LogOptions(keepFor: Duration(days: -1));
 
     // Act
-    Future<void> start() => startLogForTest(options: options, database: sqlite3.openInMemory());
+    Future<void> start() => startLogForTest(options: options);
 
     // Assert
     await expectLater(start, throwsLogException(LogErrorCode.invalidKeepFor));

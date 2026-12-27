@@ -77,11 +77,11 @@ void main() {
       'launched first', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     final firstRunId = Logan.run!.id;
     Logan.info(message: 'In the first run.');
     await Logan.dispose();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     Logan.info(message: 'In the second run.');
 
     // Act
@@ -95,11 +95,11 @@ void main() {
       'entry, and leaves an unknown run out', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     final firstRunId = Logan.run!.id;
     Logan.info(message: 'Only info.');
     await Logan.dispose();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     final run = Logan.run!;
 
     // Act
@@ -281,10 +281,10 @@ void main() {
     test('a file of one run is named after that run', () async {
       // Arrange
       final file = DatabaseFile();
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
       final firstRunId = Logan.run!.id;
       await Logan.dispose();
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
 
       // Act
       final path = await Logan.logs.writeFile(LogQuery(runs: [firstRunId]));

@@ -36,157 +36,153 @@ import 'package:material_ui/material_ui.dart';
 import '../support/scenario_log.dart';
 
 void main() {
-  testWidgets('push and pop give the route on top', (tester) async {
-    // Arrange
-    await startLog();
-    addTearDown(Logan.dispose);
-    final navigator = await _pumpApp(tester);
+  group('while Logan is started', () {
+    setUp(startLog);
 
-    // Act
-    navigator.currentState!.pushNamed('/cart');
-    await tester.pumpAndSettle();
-    final onCart = _routeNow();
-    navigator.currentState!.pop();
-    await tester.pumpAndSettle();
+    testWidgets('push and pop give the route on top', (tester) async {
+      // Arrange
+      addTearDown(Logan.dispose);
+      final navigator = await _pumpApp(tester);
 
-    // Assert
-    expect(onCart, '/cart');
-    expect(_routeNow(), '/');
-    expect(currentMessages(), containsAllInOrder(['Opened /.', 'Opened /cart.', 'Closed /cart.']));
-  });
+      // Act
+      navigator.currentState!.pushNamed('/cart');
+      await tester.pumpAndSettle();
+      final onCart = _routeNow();
+      navigator.currentState!.pop();
+      await tester.pumpAndSettle();
 
-  testWidgets('pushReplacement gives the new route', (tester) async {
-    // Arrange
-    await startLog();
-    addTearDown(Logan.dispose);
-    final navigator = await _pumpApp(tester);
+      // Assert
+      expect(onCart, '/cart');
+      expect(_routeNow(), '/');
+      expect(currentMessages(), containsAllInOrder(['Opened /.', 'Opened /cart.', 'Closed /cart.']));
+    });
 
-    // Act
-    navigator.currentState!.pushReplacementNamed('/cart');
-    await tester.pumpAndSettle();
+    testWidgets('pushReplacement gives the new route', (tester) async {
+      // Arrange
+      addTearDown(Logan.dispose);
+      final navigator = await _pumpApp(tester);
 
-    // Assert
-    expect(_routeNow(), '/cart');
-    expect(currentMessages(), contains('Replaced / with /cart.'));
-  });
+      // Act
+      navigator.currentState!.pushReplacementNamed('/cart');
+      await tester.pumpAndSettle();
 
-  testWidgets('pushAndRemoveUntil gives the new route, not a removed one', (tester) async {
-    // Arrange
-    await startLog();
-    addTearDown(Logan.dispose);
-    final navigator = await _pumpApp(tester);
-    navigator.currentState!.pushNamed('/cart');
-    await tester.pumpAndSettle();
-    navigator.currentState!.pushNamed('/pay');
-    await tester.pumpAndSettle();
+      // Assert
+      expect(_routeNow(), '/cart');
+      expect(currentMessages(), contains('Replaced / with /cart.'));
+    });
 
-    // Act
-    navigator.currentState!.pushNamedAndRemoveUntil('/done', (_) => false);
-    await tester.pumpAndSettle();
+    testWidgets('pushAndRemoveUntil gives the new route, not a removed one', (tester) async {
+      // Arrange
+      addTearDown(Logan.dispose);
+      final navigator = await _pumpApp(tester);
+      navigator.currentState!.pushNamed('/cart');
+      await tester.pumpAndSettle();
+      navigator.currentState!.pushNamed('/pay');
+      await tester.pumpAndSettle();
 
-    // Assert
-    expect(_routeNow(), '/done');
-    expect(currentMessages(), containsAll(['Removed /pay.', 'Removed /cart.']));
-  });
+      // Act
+      navigator.currentState!.pushNamedAndRemoveUntil('/done', (_) => false);
+      await tester.pumpAndSettle();
 
-  testWidgets('removing a route under the top keeps the route on top', (tester) async {
-    // Arrange
-    await startLog();
-    addTearDown(Logan.dispose);
-    final navigator = await _pumpApp(tester);
-    navigator.currentState!.pushNamed('/cart');
-    await tester.pumpAndSettle();
-    navigator.currentState!.pushNamed('/pay');
-    await tester.pumpAndSettle();
-    final cart = _routeNamed(tester: tester, name: '/cart');
+      // Assert
+      expect(_routeNow(), '/done');
+      expect(currentMessages(), containsAll(['Removed /pay.', 'Removed /cart.']));
+    });
 
-    // Act
-    navigator.currentState!.removeRoute(cart);
-    await tester.pumpAndSettle();
+    testWidgets('removing a route under the top keeps the route on top', (tester) async {
+      // Arrange
+      addTearDown(Logan.dispose);
+      final navigator = await _pumpApp(tester);
+      navigator.currentState!.pushNamed('/cart');
+      await tester.pumpAndSettle();
+      navigator.currentState!.pushNamed('/pay');
+      await tester.pumpAndSettle();
+      final cart = _routeNamed(tester: tester, name: '/cart');
 
-    // Assert
-    expect(_routeNow(), '/pay');
-    expect(currentMessages(), contains('Removed /cart.'));
-  });
+      // Act
+      navigator.currentState!.removeRoute(cart);
+      await tester.pumpAndSettle();
 
-  testWidgets('replacing a route under the top keeps the route on top', (tester) async {
-    // Arrange
-    await startLog();
-    addTearDown(Logan.dispose);
-    final navigator = await _pumpApp(tester);
-    navigator.currentState!.pushNamed('/cart');
-    await tester.pumpAndSettle();
-    navigator.currentState!.pushNamed('/pay');
-    await tester.pumpAndSettle();
-    final cart = _routeNamed(tester: tester, name: '/cart');
+      // Assert
+      expect(_routeNow(), '/pay');
+      expect(currentMessages(), contains('Removed /cart.'));
+    });
 
-    // Act
-    navigator.currentState!.replace(oldRoute: cart, newRoute: _page('/wishlist'));
-    await tester.pumpAndSettle();
+    testWidgets('replacing a route under the top keeps the route on top', (tester) async {
+      // Arrange
+      addTearDown(Logan.dispose);
+      final navigator = await _pumpApp(tester);
+      navigator.currentState!.pushNamed('/cart');
+      await tester.pumpAndSettle();
+      navigator.currentState!.pushNamed('/pay');
+      await tester.pumpAndSettle();
+      final cart = _routeNamed(tester: tester, name: '/cart');
 
-    // Assert
-    expect(_routeNow(), '/pay');
-    expect(currentMessages(), contains('Replaced /cart with /wishlist.'));
-  });
+      // Act
+      navigator.currentState!.replace(oldRoute: cart, newRoute: _page('/wishlist'));
+      await tester.pumpAndSettle();
 
-  testWidgets('a dialog is the route on top until it closes', (tester) async {
-    // Arrange
-    await startLog();
-    addTearDown(Logan.dispose);
-    final navigator = await _pumpApp(tester);
+      // Assert
+      expect(_routeNow(), '/pay');
+      expect(currentMessages(), contains('Replaced /cart with /wishlist.'));
+    });
 
-    // Act
-    unawaited(showDialog<void>(context: navigator.currentContext!, builder: (_) => const Text('Sure?')));
-    await tester.pumpAndSettle();
-    final onDialog = _routeNow();
-    navigator.currentState!.pop();
-    await tester.pumpAndSettle();
+    testWidgets('a dialog is the route on top until it closes', (tester) async {
+      // Arrange
+      addTearDown(Logan.dispose);
+      final navigator = await _pumpApp(tester);
 
-    // Assert
-    expect(onDialog, startsWith('DialogRoute'));
-    expect(_routeNow(), '/');
-  });
+      // Act
+      unawaited(showDialog<void>(context: navigator.currentContext!, builder: (_) => const Text('Sure?')));
+      await tester.pumpAndSettle();
+      final onDialog = _routeNow();
+      navigator.currentState!.pop();
+      await tester.pumpAndSettle();
 
-  testWidgets('a route without a name is named by its type', (tester) async {
-    // Arrange
-    await startLog();
-    addTearDown(Logan.dispose);
-    final navigator = await _pumpApp(tester);
+      // Assert
+      expect(onDialog, startsWith('DialogRoute'));
+      expect(_routeNow(), '/');
+    });
 
-    // Act
-    navigator.currentState!.push(MaterialPageRoute<void>(builder: (_) => const Text('Unnamed')));
-    await tester.pumpAndSettle();
+    testWidgets('a route without a name is named by its type', (tester) async {
+      // Arrange
+      addTearDown(Logan.dispose);
+      final navigator = await _pumpApp(tester);
 
-    // Assert
-    expect(_routeNow(), 'MaterialPageRoute<void>');
-  });
+      // Act
+      navigator.currentState!.push(MaterialPageRoute<void>(builder: (_) => const Text('Unnamed')));
+      await tester.pumpAndSettle();
 
-  testWidgets('a nested navigator with its own observer gives its own route, '
-      'and the outer one takes over when it closes', (tester) async {
-    // Arrange
-    await startLog();
-    addTearDown(Logan.dispose);
-    final outer = await _pumpApp(tester);
-    final inner = GlobalKey<NavigatorState>();
-    outer.currentState!.push(
-      MaterialPageRoute<void>(
-        settings: const RouteSettings(name: '/shop'),
-        builder: (_) =>
-            Navigator(key: inner, observers: [LogNavigatorObserver()], onGenerateRoute: (_) => _page('/shop/home')),
-      ),
-    );
-    await tester.pumpAndSettle();
+      // Assert
+      expect(_routeNow(), 'MaterialPageRoute<void>');
+    });
 
-    // Act
-    inner.currentState!.push(_page('/shop/item'));
-    await tester.pumpAndSettle();
-    final inShop = _routeNow();
-    outer.currentState!.pop();
-    await tester.pumpAndSettle();
+    testWidgets('a nested navigator with its own observer gives its own route, '
+        'and the outer one takes over when it closes', (tester) async {
+      // Arrange
+      addTearDown(Logan.dispose);
+      final outer = await _pumpApp(tester);
+      final inner = GlobalKey<NavigatorState>();
+      outer.currentState!.push(
+        MaterialPageRoute<void>(
+          settings: const RouteSettings(name: '/shop'),
+          builder: (_) =>
+              Navigator(key: inner, observers: [LogNavigatorObserver()], onGenerateRoute: (_) => _page('/shop/home')),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    // Assert
-    expect(inShop, '/shop/item');
-    expect(_routeNow(), '/');
+      // Act
+      inner.currentState!.push(_page('/shop/item'));
+      await tester.pumpAndSettle();
+      final inShop = _routeNow();
+      outer.currentState!.pop();
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(inShop, '/shop/item');
+      expect(_routeNow(), '/');
+    });
   });
 
   testWidgets('an observer used while Logan is not initialized throws '
@@ -208,8 +204,9 @@ void main() {
     // Assert
     expect(tester.takeException(), isNull);
     await startLog();
-    addTearDown(Logan.dispose);
-    expect(currentMessages(), ['Opened /.', 'Opened /cart.']);
+    final messages = currentMessages();
+    await quitLog();
+    expect(messages, ['Opened /.', 'Opened /cart.']);
   });
 }
 

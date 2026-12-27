@@ -38,7 +38,7 @@ void main() {
   tearDown(Logan.dispose);
 
   Future<RunId> pastRun({required DatabaseFile file, required List<String> messages}) async {
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     final runId = Logan.run!.id;
     for (final message in messages) {
       Logan.error(message: message);
@@ -52,7 +52,7 @@ void main() {
       // Arrange
       final file = DatabaseFile();
       final firstRunId = await pastRun(file: file, messages: ['Failed.', 'Failed again.']);
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
       Logan.info(message: 'Fine.');
       Logan.fatal(message: 'Broken.');
 
@@ -91,7 +91,7 @@ void main() {
       // Arrange
       final file = DatabaseFile();
       final firstRunId = await pastRun(file: file, messages: ['Past.']);
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
       Logan.info(message: 'Paid.', tag: const LogTag('payment'));
       Logan.info(message: 'Paid again.', tag: const LogTag('payment'));
       Logan.warning(message: 'Synced late.', tag: const LogTag('sync'));
@@ -141,7 +141,7 @@ void main() {
       // Arrange
       final file = DatabaseFile();
       await pastRun(file: file, messages: ['Past.']);
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
       Logan.info(message: 'Current.');
 
       // Act
@@ -158,12 +158,12 @@ void main() {
     test('before(cutoff).delete() deletes the older entries, never the current run', () async {
       // Arrange
       final file = DatabaseFile();
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
       final pastRunId = Logan.run!.id;
       writeAt(time: DateTime.utc(2026, 11, 2), message: 'Old.');
       writeAt(time: DateTime.utc(2026, 11, 10), message: 'At the cutoff.');
       await Logan.dispose();
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
       writeAt(time: DateTime.utc(2026, 10, 2), message: 'Current, dated earlier.');
 
       // Act
@@ -178,12 +178,12 @@ void main() {
     test('before(cutoff) reads the entries its delete() deletes, never those of the current run', () async {
       // Arrange
       final file = DatabaseFile();
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
       writeAt(time: DateTime.utc(2026, 11, 2), message: 'Old.');
       writeAt(time: DateTime.utc(2026, 11, 3), message: 'Old too.');
       writeAt(time: DateTime.utc(2026, 11, 12), message: 'Recent.');
       await Logan.dispose();
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
       writeAt(time: DateTime.utc(2026, 10, 2), message: 'Current, dated earlier.');
       final before = Logan.logs.before(DateTime.utc(2026, 11, 10));
       final read = messagesOf(before.value);
@@ -204,7 +204,7 @@ void main() {
       // Arrange
       final file = DatabaseFile();
       final pastRunId = await pastRun(file: file, messages: ['Past 1.', 'Past 2.']);
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
       Logan.info(message: 'Current.');
 
       // Act

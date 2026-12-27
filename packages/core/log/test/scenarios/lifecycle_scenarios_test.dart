@@ -76,7 +76,7 @@ void main() {
 
     // Assert
     expect(Logan.isInitialized.value, isFalse);
-    expect(Database.isInitialized.value, isFalse);
+    expect(Database.leaseCount, 0);
   });
 
   test('dispose before initialize does nothing', () async {
@@ -101,19 +101,19 @@ void main() {
 
     // Assert
     expect(Logan.isInitialized.value, isFalse);
-    expect(Database.isInitialized.value, isFalse);
+    expect(Database.leaseCount, 0);
   });
 
   test('reopening after dispose starts a new run that points to the '
       'previous one', () async {
     // Arrange
     final database = DatabaseFile();
-    await startLog(database: database.open());
+    await startLog(database: database.connect());
     final firstRunId = Logan.run!.id;
     await Logan.dispose();
 
     // Act
-    await startLog(database: database.open());
+    await startLog(database: database.connect());
 
     // Assert
     expect(Logan.run!.previousRunId, firstRunId);
@@ -174,7 +174,8 @@ void main() {
       final options = LogOptions(keepFor: keepFor, isPrintingToConsole: false);
 
       // Act
-      final starting = startLogForTest(options: options, database: sqlite3.openInMemory());
+      final starting = startLogForTest(options: options);
+      addTearDown(Database.dispose);
 
       // Assert
       await expectLater(
@@ -186,7 +187,7 @@ void main() {
               .having((failure) => failure.cause, 'cause', isNull),
         ),
       );
-      expect(Database.isInitialized.value, isFalse);
+      expect(Database.leaseCount, 0);
     });
   }
 
@@ -210,7 +211,8 @@ void main() {
       'replaced', () async {
     // Arrange
     final first = sqlite3.openInMemory();
-    final other = await Database.open(module: const _NotesModule(), database: first);
+    await Database.initialize(database: first);
+    final other = Database.lease(const _NotesModule());
     addTearDown(other.release);
 
     // Act

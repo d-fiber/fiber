@@ -268,11 +268,11 @@ void main() {
       'run', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     final firstRunId = Logan.run!.id;
     Logan.info(message: 'In the first run.');
     await Logan.dispose();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     Logan.info(message: 'In the second run.');
 
     // Act

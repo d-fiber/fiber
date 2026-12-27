@@ -47,12 +47,19 @@ void main() {
 
   File databaseFile() => File('${folder.path}/${Database.fileName}');
 
-  Future<void> launch([DatabaseKeyStore? store]) => Logan.initializeWith(
-    options: const LogOptions(isPrintingToConsole: false),
-    database: null,
-    device: const LogDeviceSource.none(),
-    keys: store ?? keys,
-  );
+  Future<void> launch([DatabaseKeyStore? store]) async {
+    await Database.dispose();
+    await Database.initialize(keys: store ?? keys);
+    await Logan.initializeWith(
+      options: const LogOptions(isPrintingToConsole: false),
+      device: const LogDeviceSource.none(),
+    );
+  }
+
+  Future<void> quit() async {
+    await Logan.dispose();
+    await Database.dispose();
+  }
 
   setUp(() {
     folder = Directory.systemTemp.createTempSync('log_encrypted');
@@ -64,7 +71,7 @@ void main() {
   });
 
   tearDown(() async {
-    await Logan.dispose();
+    await quit();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_pathProvider, null);
     folder.deleteSync(recursive: true);
   });
@@ -75,7 +82,7 @@ void main() {
     Logan.info(message: 'card 4970 declined');
 
     // Act
-    await Logan.dispose();
+    await quit();
 
     // Assert
     final bytes = latin1.decode(databaseFile().readAsBytesSync());
@@ -89,7 +96,7 @@ void main() {
     await launch();
     final firstRunId = Logan.run!.id;
     Logan.info(message: 'Before the restart.');
-    await Logan.dispose();
+    await quit();
 
     // Act
     await launch();
@@ -103,7 +110,7 @@ void main() {
     // Arrange
     await launch();
     Logan.info(message: 'Unreadable after the key is lost.');
-    await Logan.dispose();
+    await quit();
 
     // Act
     await launch(MemoryKeyStore());
@@ -117,7 +124,7 @@ void main() {
       'database', () async {
     // Arrange
     await launch();
-    await Logan.dispose();
+    await quit();
     final file = databaseFile();
     final bytes = file.readAsBytesSync();
     final random = Random(1);
@@ -140,7 +147,7 @@ void main() {
     for (var index = 0; index < 200; index++) {
       Logan.info(message: 'Entry $index ${'x' * 200}');
     }
-    await Logan.dispose();
+    await quit();
     final file = databaseFile();
     final bytes = file.readAsBytesSync();
     final random = Random(2);
@@ -172,8 +179,8 @@ void main() {
     ]);
   });
 
-  test('a key store that refuses the key gives a typed error, and the '
-      'entries wait for the next try', () async {
+  test('a key store that refuses the key makes the setup of the database '
+      'throw a typed error, and the entries wait for the next try', () async {
     // Arrange
     Logan.info(message: 'Kept for the next try.');
     final refusing = MemoryKeyStore()..isRefusing = true;
@@ -182,14 +189,7 @@ void main() {
     final starting = launch(refusing);
 
     // Assert
-    await expectLater(
-      starting,
-      throwsA(
-        isA<LogException>()
-            .having((failure) => failure.code, 'code', LogErrorCode.keyUnavailable)
-            .having((failure) => failure.cause, 'cause', isA<DatabaseKeyUnavailableError>()),
-      ),
-    );
+    await expectLater(starting, throwsA(isA<DatabaseKeyUnavailableError>()));
     await launch();
     expect(currentEntries().map((entry) => entry.message), ['Kept for the next try.']);
   });

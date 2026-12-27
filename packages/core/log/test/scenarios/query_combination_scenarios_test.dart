@@ -94,7 +94,7 @@ void main() {
     final file = DatabaseFile();
     final runs = <RunId>[];
     for (var run = 0; run < 3; run++) {
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
       runs.add(Logan.run!.id);
       for (var index = 0; index < 200; index++) {
         Logan.setRoute(_routes[random.nextInt(_routes.length)]);

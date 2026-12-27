@@ -80,7 +80,7 @@ void main() {
       'LogException with the refusal of the database', () async {
     // Arrange
     final file = DatabaseFile();
-    final connection = file.open();
+    final connection = file.connect();
     await startLog(database: connection);
     Logan.info(message: 'Kept.');
     connection.execute(
@@ -119,7 +119,7 @@ void main() {
   test('every read of a dropped table throws an unavailable LogException', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     file.execute('DROP TABLE logan_entries');
     final reads = <Object? Function()>[
       () => Logan.logs.key(const LogId(1)).value,

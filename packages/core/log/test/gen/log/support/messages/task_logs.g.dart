@@ -28,7 +28,7 @@ final class _$TaskLogs extends LogGroupWriter implements TaskLogs {
       super.writeInfo(message: 'Task removed.', data: <String, Object?>{'id': id, 'at': at});
 
   @override
-  void opened({required id}) => super.writeInfo(message: 'Task ${id} opened.', data: <String, Object?>{'id': id});
+  void shown({required id}) => super.writeInfo(message: 'Task ${id} shown.', data: <String, Object?>{'id': id});
 
   @override
   void formRefused({required reason}) =>

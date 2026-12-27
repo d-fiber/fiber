@@ -46,13 +46,18 @@ void main() {
 
   late FakeDeviceSource device;
 
-  Future<void> initialize([CommonDatabase? database]) =>
-      startLogForTest(device: device, database: database ?? sqlite3.openInMemory());
+  Future<void> initialize([CommonDatabase? database]) async {
+    if (database != null) {
+      await Database.initialize(database: database);
+    }
+    await startLogForTest(device: device);
+  }
 
   setUp(() => device = FakeDeviceSource());
 
   tearDown(() async {
     await Logan.dispose();
+    await Database.dispose();
     await device.close();
   });
 
@@ -278,7 +283,8 @@ void main() {
 
   test('dispose leaves the database open for another module', () async {
     // Arrange
-    final other = await Database.open(module: const OtherModule(), database: sqlite3.openInMemory());
+    await Database.initialize(isInMemory: true);
+    final other = Database.lease(const OtherModule());
     addTearDown(other.release);
     await initialize();
 
@@ -293,7 +299,8 @@ void main() {
   test('another module releasing its lease while Logan starts keeps the '
       'database open', () async {
     // Arrange
-    final other = await Database.open(module: const OtherModule(), database: sqlite3.openInMemory());
+    await Database.initialize(isInMemory: true);
+    final other = Database.lease(const OtherModule());
     final starting = initialize();
 
     // Act
@@ -305,7 +312,7 @@ void main() {
     expect(keptRuns(), hasLength(1));
   });
 
-  test('dispose closes the database when Logan held the last lease', () async {
+  test('dispose releases the lease of Logan and leaves the database open until Database.dispose', () async {
     // Arrange
     await initialize();
 
@@ -313,7 +320,8 @@ void main() {
     await Logan.dispose();
 
     // Assert
-    expect(Database.isInitialized.value, isFalse);
+    expect(Database.leaseCount, 0);
+    expect(Database.isInitialized.value, isTrue);
   });
 
   group('isInitialized', () {
@@ -371,7 +379,7 @@ void main() {
       final subscription = Logan.isInitialized.stream.listen(values.add);
 
       // Act
-      final initializing = startLogForTest(device: _UnreachableNetworkSource(), database: sqlite3.openInMemory());
+      final initializing = startLogForTest(device: _UnreachableNetworkSource());
 
       // Assert
       await expectLater(initializing, throwsLogException(LogErrorCode.unavailable));
@@ -386,10 +394,7 @@ void main() {
       final subscription = Logan.isInitialized.stream.listen(values.add);
 
       // Act
-      final initializing = startLogForTest(
-        options: const LogOptions(keepFor: Duration.zero),
-        database: sqlite3.openInMemory(),
-      );
+      final initializing = startLogForTest(options: const LogOptions(keepFor: Duration.zero));
 
       // Assert
       await expectLater(initializing, throwsLogException(LogErrorCode.invalidKeepFor));
@@ -402,10 +407,11 @@ void main() {
   testWidgets('initialize and dispose complete in the fake time of a widget '
       'test', (_) async {
     // Arrange
-    await startLogForTest(database: sqlite3.openInMemory());
+    await startLogForTest();
 
     // Act
     await Logan.dispose();
+    await Database.dispose();
 
     // Assert
     expect(Logan.isInitialized.value, isFalse);

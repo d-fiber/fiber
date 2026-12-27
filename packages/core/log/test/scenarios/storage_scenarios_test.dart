@@ -45,13 +45,13 @@ void main() {
   test('the entries of a run are read back at the next launch', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     final firstRunId = Logan.run!.id;
     Logan.info(message: 'Before the restart.');
     await Logan.dispose();
 
     // Act
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
 
     // Assert
     expect(entriesOf(firstRunId).map((entry) => entry.message), ['Before the restart.']);
@@ -61,14 +61,14 @@ void main() {
       'launch', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     final firstRunId = Logan.run!.id;
     Logan.fatal(message: 'Out of memory.');
     await Logan.dispose();
     file.execute("UPDATE logan_runs SET ending = 'running', ended_at = NULL");
 
     // Act
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
 
     // Assert
     final first = keptRuns().singleWhere((run) => run.id == firstRunId);
@@ -80,13 +80,13 @@ void main() {
       'started', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     final firstRun = Logan.run!;
     await Logan.dispose();
     file.execute("UPDATE logan_runs SET ending = 'running', ended_at = NULL");
 
     // Act
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
 
     // Assert
     final first = keptRuns().singleWhere((run) => run.id == firstRun.id);
@@ -98,7 +98,7 @@ void main() {
       'stop the next launch', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     final firstRunId = Logan.run!.id;
     Logan.info(message: 'Last words.');
     await Logan.dispose();
@@ -108,7 +108,7 @@ void main() {
       ..execute('UPDATE logan_entries SET severity = -1');
 
     // Act
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
 
     // Assert
     final first = keptRuns().singleWhere((run) => run.id == firstRunId);
@@ -120,7 +120,7 @@ void main() {
       'be', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     Logan.info(message: 'Broken.', data: {'a': 1});
     final runId = Logan.run!.id;
     await Logan.dispose();
@@ -130,7 +130,7 @@ void main() {
       ..execute("UPDATE logan_runs SET app = '[', device = 'null'");
 
     // Act
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
 
     // Assert
     final entry = entriesOf(runId).single;
@@ -145,28 +145,28 @@ void main() {
   test('a deleted database file starts over without a previous run', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     await Logan.dispose();
     file.delete();
 
     // Act
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
 
     // Assert
     expect(keptRuns(), hasLength(1));
     expect(Logan.run!.previousRunId, isNull);
   });
 
-  test('a database locked by another connection makes initialize throw, '
+  test('a database locked by another connection makes its setup throw, '
       'and a later try works with the entries kept', () async {
     // Arrange
     final file = DatabaseFile();
-    final locker = file.open()..execute('BEGIN EXCLUSIVE');
-    file.open().close();
+    final locker = file.connect()..execute('BEGIN EXCLUSIVE');
+    file.connect().close();
     Logan.info(message: 'While locked.');
     Object? failure;
     try {
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
     } on Object catch (error) {
       failure = error;
     }
@@ -175,15 +175,10 @@ void main() {
       ..close();
 
     // Act
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
 
     // Assert
-    expect(
-      failure,
-      isA<LogException>()
-          .having((failure) => failure.code, 'code', LogErrorCode.unavailable)
-          .having((failure) => failure.cause, 'cause', isA<SqliteException>()),
-    );
+    expect(failure, isA<SqliteException>());
     expect(currentMessages(), ['While locked.']);
   });
 
@@ -191,8 +186,8 @@ void main() {
       'dropped without throwing', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
-    final locker = file.open()..execute('BEGIN IMMEDIATE');
+    await startLog(database: file.connect());
+    final locker = file.connect()..execute('BEGIN IMMEDIATE');
     addTearDown(locker.close);
 
     // Act
@@ -220,7 +215,7 @@ void main() {
 
     // Assert
     await expectLater(disposing, completes);
-    expect(Database.isInitialized.value, isFalse);
+    expect(Database.leaseCount, 0);
   });
 
   test('a database that turned read-only drops the entries without '
@@ -261,13 +256,13 @@ void main() {
     final file = DatabaseFile();
     final device = _ThrowingDevice();
     addTearDown(device.close);
-    await startLog(database: file.open(), device: device);
+    await startLog(database: file.connect(), device: device);
     final firstRunId = Logan.run!.id;
 
     // Act
     await Logan.described;
     await Logan.dispose();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
 
     // Assert
     final first = Logan.logs.runSummary(firstRunId).value!.run;
@@ -280,7 +275,7 @@ void main() {
       'entries', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     await Logan.dispose();
     Logan.info(message: 'Kept.');
     final readOnly = sqlite3.open(file.path, mode: OpenMode.readOnly);
@@ -297,7 +292,7 @@ void main() {
             .having((failure) => failure.cause, 'cause', isA<SqliteException>()),
       ),
     );
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     expect(currentMessages(), ['Kept.']);
   });
 
@@ -305,13 +300,13 @@ void main() {
       'typed error, and keeps the entries', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     await Logan.dispose();
     file.execute("UPDATE app_database_modules SET version = 99 WHERE name = 'logan'");
     Logan.info(message: 'Kept.');
 
     // Act
-    final starting = startLog(database: file.open());
+    final starting = startLog(database: file.connect());
 
     // Assert
     await expectLater(
@@ -322,7 +317,8 @@ void main() {
             .having((failure) => failure.cause, 'cause', isA<DatabaseDowngradeError>()),
       ),
     );
-    expect(Database.isInitialized.value, isFalse);
+    expect(Database.leaseCount, 0);
+    await Database.dispose();
     await startLog();
     expect(currentMessages(), ['Kept.']);
   });
@@ -331,7 +327,7 @@ void main() {
       'LogException that keeps the error of SQLite', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     file.execute('DROP TABLE logan_entries');
 
     // Act
@@ -360,16 +356,16 @@ void main() {
       'said', () async {
     // Arrange
     final file = DatabaseFile();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     await Logan.dispose();
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
     final lastRunId = Logan.run!.id;
     await Logan.dispose();
     final past = DateTime.utc(2001).microsecondsSinceEpoch;
     file.execute("UPDATE logan_runs SET started_at = $past WHERE id = '${lastRunId.value}'");
 
     // Act
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
 
     // Assert
     expect(Logan.run!.previousRunId, lastRunId);

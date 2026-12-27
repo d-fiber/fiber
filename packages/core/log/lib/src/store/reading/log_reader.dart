@@ -52,13 +52,12 @@ import 'package:meta/meta.dart';
 @internal
 final class LogReader {
   static final SeverityRank _errorRank = LogSeverity.error.rank;
-  final LogStorage _storage;
 
-  /// The reader of [_storage].
-  const LogReader(this._storage);
+  /// The reader of the tables of `LogStorage`.
+  const LogReader();
 
   /// The entry [id], `null` when there is none.
-  LogEntry? entry(LogId id) => switch (_storage.entries.key(id).get()) {
+  LogEntry? entry(LogId id) => switch (LogStorage.entries.key(id).get()) {
     final row? => row.entry.toEntry(row.context.toContext()),
     null => null,
   };
@@ -69,7 +68,7 @@ final class LogReader {
   /// The entries written in one context share one [LogContext], read once.
   List<LogEntry> entries({required LogFilter filter, required int? limit, required int offset}) {
     final contexts = <ContextId, LogContext>{};
-    return _storage.entries
+    return LogStorage.entries
         .where(filter.stored)
         .get(limit: limit, offset: offset)
         .map((row) => row.entry.toEntry(contexts.putIfAbsent(row.context.id, row.context.toContext)))
@@ -77,30 +76,30 @@ final class LogReader {
   }
 
   /// How many entries [filter] matches.
-  int count(LogFilter filter) => _storage.entries.where(filter.stored).count();
+  int count(LogFilter filter) => LogStorage.entries.where(filter.stored).count();
 
   /// Whether [filter] matches an entry.
-  bool exists(LogFilter filter) => _storage.entries.where(filter.stored).exists();
+  bool exists(LogFilter filter) => LogStorage.entries.where(filter.stored).exists();
 
   /// The id of the entry written last, `null` when there is none.
-  LogId? lastId() => _storage.entries.lastId();
+  LogId? lastId() => LogStorage.entries.lastId();
 
   /// Every run, the latest launched first, with how many entries it holds.
-  List<LogRunSummary> runSummaries() => _storage.runs.latest().map(_summaryOf).toList();
+  List<LogRunSummary> runSummaries() => LogStorage.runs.latest().map(_summaryOf).toList();
 
   /// The run [run] with how many entries it holds, `null` when there is
   /// none.
-  LogRunSummary? runSummary(RunId run) => switch (_storage.runs.key(run).get()) {
+  LogRunSummary? runSummary(RunId run) => switch (LogStorage.runs.key(run).get()) {
     final row? => _summaryOf(row),
     null => null,
   };
 
   /// Every run, the latest launched first, without their counts.
-  List<LogRun> plainRuns() => _storage.runs.latest().map((row) => row.toRun()).toList();
+  List<LogRun> plainRuns() => LogStorage.runs.latest().map((row) => row.toRun()).toList();
 
   /// The counts of the entries [filter] matches.
   LogStatistics statistics(LogFilter filter) {
-    final tally = _storage.entries.where(filter.stored).tally();
+    final tally = LogStorage.entries.where(filter.stored).tally();
     final bySeverity = {for (final severity in LogSeverity.values) severity: 0};
     var total = 0;
     for (final group in tally.bySeverity) {
@@ -127,7 +126,7 @@ final class LogReader {
       bySeverity: Map.unmodifiable(bySeverity),
       byTag: Map.unmodifiable(byTag),
       byRun: Map.unmodifiable({
-        for (final run in _storage.runs.latest())
+        for (final run in LogStorage.runs.latest())
           if (perRun[run.id] case final count?) run.id: count,
       }),
     );
@@ -136,8 +135,8 @@ final class LogReader {
   /// The run of [row] with how many entries it holds.
   LogRunSummary _summaryOf(RunRow row) => LogRunSummary(
     run: row.toRun(),
-    entryCount: _storage.entries.run(row.id).count(),
-    errorCount: _storage.entries.run(row.id).count(atLeast: _errorRank),
+    entryCount: LogStorage.entries.run(row.id).count(),
+    errorCount: LogStorage.entries.run(row.id).count(atLeast: _errorRank),
   );
 
   static int _byCountThenTag(Group<String?, int> first, Group<String?, int> second) {

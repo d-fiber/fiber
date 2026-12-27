@@ -34,31 +34,25 @@ import 'package:fiber_log/src/store/log_store.dart';
 import 'package:fiber_log/src/store/reading/log_filter.dart';
 import 'package:fiber_log/src/store/reading/log_reader.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqlite3/sqlite3.dart';
 
+import '../../../support/log_rows.dart';
 import '../../../support/stored_entries.dart';
 
 const Duration _microsecond = Duration(microseconds: 1);
 
 void main() {
-  late LogStorage storage;
   late LogStore store;
   late LogReader reader;
 
   setUp(() async {
-    storage = LogStorage();
-    await storage.initialize(database: sqlite3.openInMemory());
-    store = LogStore(storage);
-    reader = LogReader(storage);
+    await initializeStorage();
+    store = LogStore();
+    reader = const LogReader();
   });
 
-  tearDown(() async {
-    store.close();
-    await storage.dispose();
-  });
+  tearDown(() => store.close());
 
-  LogEraser eraserKeeping(String currentRun) =>
-      LogEraser(storage: storage, feed: store.feed, currentRun: RunId(currentRun));
+  LogEraser eraserKeeping(String currentRun) => LogEraser(feed: store.feed, currentRun: RunId(currentRun));
 
   void writeAt({required String run, required DateTime time}) => insertDraft(
     store: store,
@@ -156,7 +150,7 @@ void main() {
 
     // Assert
     expect(reader.plainRuns().map((run) => run.id), [const RunId('new')]);
-    expect(storage.contexts.all.count(), 0);
+    expect(LogStorage.contexts.all.count(), 0);
   });
 
   test('deleteEmptyRunsEndedBefore keeps the runs with entries, the runs '

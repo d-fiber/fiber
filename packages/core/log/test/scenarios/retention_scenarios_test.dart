@@ -55,7 +55,7 @@ void main() {
   Future<RunId> launchAndWrite({required DatabaseFile file, required DateTime time, required String message}) => at(
     time: time,
     body: () async {
-      await startLog(database: file.open());
+      await startLog(database: file.connect());
       Logan.info(message: message);
       final runId = Logan.run!.id;
       await Logan.dispose();
@@ -71,7 +71,7 @@ void main() {
     await at(
       time: _start.add(_microsecond),
       body: () async {
-        await startLog(database: file.open());
+        await startLog(database: file.connect());
         Logan.info(message: 'At the cutoff.');
         await Logan.dispose();
       },
@@ -81,7 +81,7 @@ void main() {
     await at(
       time: _start.add(_month).add(_microsecond),
       body: () async {
-        await startLog(database: file.open());
+        await startLog(database: file.connect());
         await Logan.pruned;
       },
     );
@@ -102,14 +102,14 @@ void main() {
     await at(
       time: _start.add(_month).add(const Duration(days: 1)),
       body: () async {
-        await startLog(database: file.open());
+        await startLog(database: file.connect());
         await Logan.pruned;
       },
     );
 
     // Assert
     expect(keptRuns().single.id, Logan.run!.id);
-    final reader = file.open();
+    final reader = file.connect();
     addTearDown(reader.close);
     final contexts = reader.select('SELECT id FROM logan_contexts WHERE run_id = ?', [oldRunId.value]);
     expect(contexts, isEmpty);
@@ -124,7 +124,7 @@ void main() {
     await at(
       time: _start.add(const Duration(days: 2)),
       body: () async {
-        await startLog(database: file.open(), keepFor: const Duration(days: 1));
+        await startLog(database: file.connect(), keepFor: const Duration(days: 1));
         await Logan.pruned;
       },
     );
@@ -142,7 +142,7 @@ void main() {
     await at(
       time: _start.add(const Duration(days: 31)),
       body: () async {
-        await startLog(database: file.open());
+        await startLog(database: file.connect());
         await Logan.pruned;
       },
     );
@@ -160,7 +160,7 @@ void main() {
     await at(
       time: _start.add(const Duration(days: 29)),
       body: () async {
-        await startLog(database: file.open());
+        await startLog(database: file.connect());
         await Logan.pruned;
       },
     );
@@ -178,7 +178,7 @@ void main() {
     await at(
       time: _start.add(const Duration(days: 8)),
       body: () async {
-        await startLog(database: file.open(), keepFor: const Duration(days: 7));
+        await startLog(database: file.connect(), keepFor: const Duration(days: 7));
         await Logan.pruned;
       },
     );
@@ -196,7 +196,7 @@ void main() {
     await at(
       time: _start.add(const Duration(days: 6)),
       body: () async {
-        await startLog(database: file.open(), keepFor: const Duration(days: 7));
+        await startLog(database: file.connect(), keepFor: const Duration(days: 7));
         await Logan.pruned;
       },
     );
@@ -215,7 +215,7 @@ void main() {
     await at(
       time: _start.add(const Duration(days: 31)),
       body: () async {
-        await startLog(database: file.open(), keepFor: const Duration(days: 90));
+        await startLog(database: file.connect(), keepFor: const Duration(days: 90));
         await Logan.pruned;
       },
     );
@@ -232,7 +232,7 @@ void main() {
     // Arrange
     final file = DatabaseFile();
     fakeAsync((async) {
-      startLog(database: file.open(), keepFor: const Duration(days: 1));
+      startLog(database: file.connect(), keepFor: const Duration(days: 1));
       async.flushMicrotasks();
       Logan.info(message: 'Written at launch.');
 
@@ -244,7 +244,7 @@ void main() {
       // Assert
       expect(currentMessages(), ['Written at launch.', 'Written three days later.']);
       expect(keptRuns().single.id, Logan.run!.id);
-      Logan.dispose();
+      quitLog();
       async.flushMicrotasks();
     }, initialTime: _start);
   });
@@ -263,7 +263,7 @@ void main() {
     await at(
       time: _start,
       body: () async {
-        await startLog(database: file.open());
+        await startLog(database: file.connect());
         await Logan.pruned;
       },
     );
@@ -280,7 +280,7 @@ void main() {
     final wrongRunId = await at(
       time: _start,
       body: () async {
-        await startLog(database: file.open());
+        await startLog(database: file.connect());
         writeAt(time: DateTime.utc(2099), message: 'From a wrong clock.');
         final runId = Logan.run!.id;
         now = _start.add(const Duration(days: 3));
@@ -293,7 +293,7 @@ void main() {
     await at(
       time: _start.add(const Duration(days: 40)),
       body: () async {
-        await startLog(database: file.open());
+        await startLog(database: file.connect());
         await Logan.pruned;
       },
     );
@@ -308,15 +308,15 @@ void main() {
     // Arrange
     final file = DatabaseFile();
     fakeAsync((async) {
-      startLog(database: file.open(), keepFor: const Duration(days: 2));
+      startLog(database: file.connect(), keepFor: const Duration(days: 2));
       async.flushMicrotasks();
       final oldRunId = Logan.run!.id;
       Logan.info(message: 'Old.');
-      Logan.dispose();
+      quitLog();
       async
         ..flushMicrotasks()
         ..elapse(const Duration(days: 1));
-      startLog(database: file.open(), keepFor: const Duration(days: 2));
+      startLog(database: file.connect(), keepFor: const Duration(days: 2));
       async
         ..flushMicrotasks()
         ..elapse(const Duration(days: 2));
@@ -330,7 +330,7 @@ void main() {
       expect(keptBeforeAnEntry, 1);
       expect(entriesOf(oldRunId), isEmpty);
       expect(keptRuns().single.id, Logan.run!.id);
-      Logan.dispose();
+      quitLog();
       async.flushMicrotasks();
     }, initialTime: _start);
   });
@@ -340,15 +340,15 @@ void main() {
     // Arrange
     final file = DatabaseFile();
     fakeAsync((async) {
-      startLog(database: file.open(), keepFor: const Duration(days: 1));
+      startLog(database: file.connect(), keepFor: const Duration(days: 1));
       async.flushMicrotasks();
       final oldRunId = Logan.run!.id;
       Logan.info(message: 'Old.');
-      Logan.dispose();
+      quitLog();
       async
         ..flushMicrotasks()
         ..elapse(const Duration(hours: 12));
-      startLog(database: file.open(), keepFor: const Duration(days: 1));
+      startLog(database: file.connect(), keepFor: const Duration(days: 1));
       async
         ..flushMicrotasks()
         ..elapse(const Duration(hours: 23));
@@ -359,7 +359,7 @@ void main() {
 
       // Assert
       expect(entriesOf(oldRunId), hasLength(1));
-      Logan.dispose();
+      quitLog();
       async.flushMicrotasks();
     }, initialTime: _start);
   });
@@ -371,7 +371,7 @@ void main() {
       async.flushMicrotasks();
 
       // Act
-      Logan.dispose();
+      quitLog();
       async.flushMicrotasks();
 
       // Assert
@@ -379,16 +379,17 @@ void main() {
     }, initialTime: _start);
   });
 
-  testWidgets('a widget test that starts Logan and disposes it in a '
-      'tear-down leaves no timer behind', (_) async {
+  testWidgets('a widget test that starts Logan and disposes of it leaves '
+      'no timer behind', (_) async {
     // Arrange
-    addTearDown(Logan.dispose);
+    await startLog();
+    final isStarted = Logan.isInitialized.value;
 
     // Act
-    await startLog();
+    await quitLog();
 
     // Assert
-    expect(Logan.isInitialized.value, isTrue);
+    expect(isStarted, isTrue);
   });
 
   test('an entry written while the old ones are deleted is written at '
@@ -399,7 +400,7 @@ void main() {
     await at(
       time: _start.add(const Duration(days: 30)),
       body: () async {
-        await startLog(database: file.open());
+        await startLog(database: file.connect());
 
         // Act
         Logan.info(message: 'While pruning.');
@@ -426,7 +427,7 @@ void main() {
       ..execute("UPDATE app_database_modules SET version = 1 WHERE name = 'logan'");
 
     // Act
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
 
     // Assert
     expect(_indexesOf(file), _entryIndexes);
@@ -446,7 +447,7 @@ void main() {
       ..execute("UPDATE app_database_modules SET version = 2 WHERE name = 'logan'");
 
     // Act
-    await startLog(database: file.open());
+    await startLog(database: file.connect());
 
     // Assert
     expect(_indexesOf(file), _entryIndexes);
@@ -465,7 +466,7 @@ const List<String> _entryIndexes = [
 ];
 
 List<String> _indexesOf(DatabaseFile file) {
-  final reader = file.open();
+  final reader = file.connect();
   addTearDown(reader.close);
   return reader
       .select(
