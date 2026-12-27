@@ -33,6 +33,6 @@ import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Chrono.instance.initialize(options: const ChronoOptions(keepFor: Duration(days: 7)));
+  await Chrono.initialize(options: const ChronoOptions(keepFor: Duration(days: 7)));
   runApp(const MaterialApp(home: TimingsPage()));
 }

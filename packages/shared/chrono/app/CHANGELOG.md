@@ -1,3 +1,8 @@
+## 1.2.0
+
+* Requires `fiber_chrono` 4.0.0, its latest version, and tests with `fiber_database` 4.0.2. The API of `ChronoWriter` is unchanged.
+* Analyzed with `fiber_lint` 2.0.2 as its only plugin, its rules on by default.
+
 ## 1.1.1
 
 * Requires `fiber_chrono` 3.0.1 or later, its latest version.

@@ -29,14 +29,18 @@
 
 import 'package:fiber_app_chrono/fiber_app_chrono.dart';
 import 'package:fiber_chrono/fiber_chrono.dart';
-import 'package:fiber_database/testing.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() => ChronoEngine.instance.start(database: inMemoryDatabase(), keys: MemoryKeyStore()));
-  tearDown(ChronoEngine.instance.stop);
+  setUp(() async {
+    await Database.initialize(isInMemory: true);
+    addTearDown(Database.dispose);
+    await ChronoEngine.instance.start();
+    addTearDown(ChronoEngine.instance.stop);
+  });
 
   test('a measure is written under its scope and name, its value returned', () async {
     // Arrange

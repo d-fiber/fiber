@@ -40,7 +40,7 @@ final class TimingsPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Timings')),
     body: StreamBuilder<int>(
-      stream: Chrono.instance.all.count.stream,
+      stream: Chrono.all.count.stream,
       builder: (_, snapshot) => Center(child: Text('${snapshot.data ?? 0} calls timed')),
     ),
     floatingActionButton: const FloatingActionButton(
@@ -51,7 +51,7 @@ final class TimingsPage extends StatelessWidget {
   );
 
   static void _timeCall() {
-    Chrono.instance.measure(name: 'sum', run: () => List.generate(1000, (index) => index).reduce((a, b) => a + b));
-    Chrono.instance.flush();
+    Chrono.measure(name: 'sum', run: () => List.generate(1000, (index) => index).reduce((a, b) => a + b));
+    Chrono.flush();
   }
 }

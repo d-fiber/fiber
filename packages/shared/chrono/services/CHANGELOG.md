@@ -1,3 +1,26 @@
+## 4.0.0
+
+### Breaking changes
+
+`Chrono` is one per process, so its members are static: `Chrono.initialize(...)`, `Chrono.isInitialized`, `Chrono.dispose()`, and every read and timing, such as `Chrono.slowest(10)` and `Chrono.timeFuture(...)`. There is no `Chrono.instance` any more. Migration: replace each name as the table below says.
+
+| Removed | Replacement |
+|---|---|
+| `Chrono.instance` | `Chrono`, whose members are static |
+| `Chrono.instance.initialize(options: o, database: d, keys: k)` | `await Database.initialize(database: d, keys: k)` once, then `Chrono.initialize(options: o)` |
+| `Chrono.instance.isInitialized`, `isRecording` | `Chrono.isInitialized`, `Chrono.isRecording` |
+| `Chrono.instance.dispose()` | `Chrono.dispose()` |
+| `Chrono.instance.all`, `latest`, `between`, `after`, `before`, `service`, `method`, `slowest`, `failures`, `offline`, `where`, `key` | `Chrono.all`, `Chrono.latest(...)`, and so on |
+| `Chrono.instance.measure`, `measureAsync`, `timeCall`, `timeFuture`, `timeRoot`, `flush` | `Chrono.measure(...)`, and so on |
+
+* `Chrono.initialize` sets the database up with `Database.initialize()` only when the app did not do it first; `Chrono.dispose` leaves it open until `Database.dispose()`.
+* No longer depends on `fiber_database` and `sqlite3`; depends on `fiber_observable` 5.0.0 for `Observable`.
+* Requires `fiber_chrono` 4.0.0, its latest version.
+
+### Dependencies
+
+* Analyzed with `fiber_lint` 2.0.2 as its only plugin, its rules on by default.
+
 ## 3.0.1
 
 * Requires `fiber_chrono` 3.0.1 and `fiber_database` 3.2.1 or later, their latest versions.

@@ -34,8 +34,8 @@
 /// which times every call of a service on its own:
 ///
 /// ```dart
-/// final slowest = Chrono.instance.slowest(10).value;
-/// Chrono.instance.before(DateTime.now().subtract(const Duration(days: 7))).delete();
+/// final slowest = Chrono.slowest(10).value;
+/// Chrono.before(DateTime.now().subtract(const Duration(days: 7))).delete();
 /// ```
 library;
 

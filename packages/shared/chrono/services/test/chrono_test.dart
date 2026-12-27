@@ -29,90 +29,92 @@
 
 import 'package:clock/clock.dart';
 import 'package:fiber_chrono/fiber_chrono.dart' show DeviceSnapshots;
-import 'package:fiber_database/testing.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services_chrono/fiber_services_chrono.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const ChronoMember _load = ChronoMember(service: 'CartService', method: 'load');
 const ChronoMember _charge = ChronoMember(service: 'PaymentService', method: 'charge');
 
-final Chrono _chrono = Chrono.instance;
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() => _chrono.initialize(database: inMemoryDatabase(), keys: MemoryKeyStore()));
-  tearDown(_chrono.dispose);
+  setUp(() async {
+    await Database.initialize(isInMemory: true);
+    addTearDown(Database.dispose);
+    await Chrono.initialize();
+    addTearDown(Chrono.dispose);
+  });
 
   test('the generated calls are timed and read back by service and method', () async {
     // Arrange
-    _chrono.timeCall(member: _load, call: () => 1);
-    await _chrono.timeFuture(member: _charge, call: () async => 2);
+    Chrono.timeCall(member: _load, call: () => 1);
+    await Chrono.timeFuture(member: _charge, call: () async => 2);
 
     // Act
-    _chrono.flush();
+    Chrono.flush();
 
     // Assert
-    expect(_chrono.all.count.value, 2);
-    expect(_chrono.service('PaymentService').value.single.method, 'charge');
-    expect(_chrono.method(service: 'CartService', method: 'load').count.value, 1);
-    expect(_chrono.latest(1).value, hasLength(1));
-    expect(_chrono.slowest(5).value, hasLength(2));
-    expect(_chrono.isRecording.value, isTrue);
+    expect(Chrono.all.count.value, 2);
+    expect(Chrono.service('PaymentService').value.single.method, 'charge');
+    expect(Chrono.method(service: 'CartService', method: 'load').count.value, 1);
+    expect(Chrono.latest(1).value, hasLength(1));
+    expect(Chrono.slowest(5).value, hasLength(2));
+    expect(Chrono.isRecording.value, isTrue);
   });
 
   test('a manual measure is kept under its scope and name', () async {
     // Arrange
-    final value = _chrono.measure(name: 'resize_photo', run: () => 3);
-    final later = await _chrono.measureAsync(scope: 'sync', name: 'upload', run: () async => 4);
+    final value = Chrono.measure(name: 'resize_photo', run: () => 3);
+    final later = await Chrono.measureAsync(scope: 'sync', name: 'upload', run: () async => 4);
 
     // Act
-    _chrono.flush();
+    Chrono.flush();
 
     // Assert
     expect(value + later, 7);
-    expect(_chrono.method(service: 'app', method: 'resize_photo').count.value, 1);
-    expect(_chrono.service('sync').value.single.method, 'upload');
+    expect(Chrono.method(service: 'app', method: 'resize_photo').count.value, 1);
+    expect(Chrono.service('sync').value.single.method, 'upload');
   });
 
   test('the calls after, before and between dates are read and deleted', () {
     // Arrange
-    _chrono.timeCall(member: _load, call: () => 1);
-    _chrono.flush();
-    final startedAt = _chrono.all.value.single.startedAt;
+    Chrono.timeCall(member: _load, call: () => 1);
+    Chrono.flush();
+    final startedAt = Chrono.all.value.single.startedAt;
 
     // Act
-    final after = _chrono.after(startedAt).count.value;
-    final before = _chrono.before(startedAt).count.value;
-    final between = _chrono.between(start: startedAt, end: clock.now().add(const Duration(days: 1))).delete();
+    final after = Chrono.after(startedAt).count.value;
+    final before = Chrono.before(startedAt).count.value;
+    final between = Chrono.between(start: startedAt, end: clock.now().add(const Duration(days: 1))).delete();
 
     // Assert
     expect(after, 1);
     expect(before, 0);
     expect(between, 1);
-    expect(_chrono.all.count.value, 0);
+    expect(Chrono.all.count.value, 0);
   });
 
   test('failures, offline calls, a call by id and its tree are read', () async {
     // Arrange
     DeviceSnapshots.instance.current = const DeviceSnapshot(reachability: SnapshotReachability.offline);
     expect(
-      () => _chrono.timeCall<void>(member: _charge, call: () => throw const FormatException('refused')),
+      () => Chrono.timeCall<void>(member: _charge, call: () => throw const FormatException('refused')),
       throwsFormatException,
     );
-    await _chrono.timeRoot(
+    await Chrono.timeRoot(
       member: _load,
       origin: CallOrigin.startup,
-      call: () async => _chrono.timeCall(member: _charge, call: () => 1),
+      call: () async => Chrono.timeCall(member: _charge, call: () => 1),
     );
-    _chrono.flush();
-    final root = _chrono.method(service: 'CartService', method: 'load').value.single;
+    Chrono.flush();
+    final root = Chrono.method(service: 'CartService', method: 'load').value.single;
 
     // Act
-    final failures = _chrono.failures.value;
-    final offline = _chrono.offline.count.value;
-    final found = _chrono.key(root.id).value;
-    final tree = _chrono.key(root.id).tree.value;
+    final failures = Chrono.failures.value;
+    final offline = Chrono.offline.count.value;
+    final found = Chrono.key(root.id).value;
+    final tree = Chrono.key(root.id).tree.value;
 
     // Assert
     expect(failures.single.errorType, 'FormatException');
@@ -124,13 +126,13 @@ void main() {
 
   test('isInitialized is true once initialized, and false once disposed', () async {
     // Arrange
-    final isInitializedBefore = _chrono.isInitialized.value;
+    final isInitializedBefore = Chrono.isInitialized.value;
 
     // Act
-    await _chrono.dispose();
+    await Chrono.dispose();
 
     // Assert
     expect(isInitializedBefore, isTrue);
-    expect(_chrono.isInitialized.value, isFalse);
+    expect(Chrono.isInitialized.value, isFalse);
   });
 }

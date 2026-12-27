@@ -15,7 +15,7 @@ dependencies:
   material_ui: ^1.14.0
 
 dev_dependencies:
-  fiber_database: ^4.0.1
+  fiber_database: ^4.0.2
   flutter_test:
     sdk: flutter
 

@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_database/testing.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services_chrono/fiber_services_chrono.dart';
 import 'package:fiber_services_chrono_example/timings_page.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +36,10 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   testWidgets('each tap times a call that the screen counts', (tester) async {
     // Arrange
-    await tester.runAsync(() => Chrono.instance.initialize(database: inMemoryDatabase(), keys: MemoryKeyStore()));
+    await tester.runAsync(() async {
+      await Database.initialize(isInMemory: true);
+      await Chrono.initialize();
+    });
     await tester.pumpWidget(const MaterialApp(home: TimingsPage()));
     await tester.pump();
 
@@ -47,6 +50,9 @@ void main() {
 
     // Assert
     expect(find.text('1 calls timed'), findsOneWidget);
-    await tester.runAsync(Chrono.instance.dispose);
+    await tester.runAsync(() async {
+      await Chrono.dispose();
+      await Database.dispose();
+    });
   });
 }
