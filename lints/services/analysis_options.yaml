@@ -3,8 +3,6 @@ plugins:
 formatter:
   page_width: 120
 analyzer:
-  exclude:
-    - test/convergence/corpus/**
   errors:
     avoid_types_on_closure_parameters: warning
   language:

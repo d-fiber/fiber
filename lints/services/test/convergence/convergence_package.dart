@@ -218,12 +218,12 @@ final class ConvergencePackage {
   }
 }
 
-/// The cases of `test/convergence/corpus/`: each folder holds `before/`,
+/// The cases of `.corpus/`: each folder holds `before/`,
 /// files of `lib/` written as a developer might, and `after/`, the same
 /// files once the fix command reached its fixed point.
 abstract final class ConvergenceCorpus {
   /// The folder of the cases.
-  static final Directory root = Directory(p.join('test', 'convergence', 'corpus'));
+  static final Directory root = Directory('.corpus');
 
   /// The names of the cases, sorted.
   static List<String> get cases => <String>[
