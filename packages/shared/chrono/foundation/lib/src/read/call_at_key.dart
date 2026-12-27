@@ -33,12 +33,12 @@ import 'package:fiber_chrono/src/model/service_call.dart';
 import 'package:fiber_chrono/src/model/service_call_id.dart';
 import 'package:fiber_chrono/src/read/chrono_observable.dart';
 
-/// The timed call of one id, such as `Chrono.instance.key(id)`: the call
+/// The timed call of one id, such as `Chrono.key(id)`: the call
 /// itself, `null` when it is not kept, and the [tree] of the calls it made.
 ///
 /// ```dart
-/// final call = Chrono.instance.key(failure.call).value;
-/// final tree = Chrono.instance.key(failure.call).tree.value;
+/// final call = Chrono.key(failure.call).value;
+/// final tree = Chrono.key(failure.call).tree.value;
 /// ```
 ///
 /// Its failures are a [ChronoException], as for every [ChronoObservable].

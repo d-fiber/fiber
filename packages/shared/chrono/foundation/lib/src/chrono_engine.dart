@@ -42,7 +42,6 @@ import 'package:fiber_chrono/src/store/chrono_store.dart';
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/fiber_log.dart';
 import 'package:fiber_observable/fiber_observable.dart';
-import 'package:sqlite3/common.dart';
 
 /// Starts and stops the timings, and writes the timed calls to their table:
 /// every few seconds, 30 days at most, `ChronoOptions.maxCalls` at most.
@@ -86,8 +85,10 @@ final class ChronoEngine {
   /// starts timing calls, as [options] says.
   ///
   /// A `keepFor` longer than 30 days keeps the calls 30 days and writes a
-  /// warning to the logs. [database] and [keys] replace the database file
-  /// and the key store of the system, for a test. Calling it while started
+  /// warning to the logs. It sets the database of the app up with
+  /// `Database.initialize()` when the app did not do it first, so a test
+  /// sets up the database it wants before, such as
+  /// `Database.initialize(isInMemory: true)`. Calling it while started
   /// does nothing, and calling it while a start sets the table up waits
   /// for that start. A [stop] asked while the table is set up wins: the table
   /// is released again and no call is timed.
@@ -95,16 +96,12 @@ final class ChronoEngine {
   /// Throws a [ChronoException] of code [ChronoErrorCode.invalidOptions]
   /// for a `keepFor` that is not positive or a `maxCalls` below 1, and the
   /// `DatabaseSetupError` of the database as it is.
-  Future<void> start({
-    ChronoOptions options = const ChronoOptions(),
-    CommonDatabase? database,
-    DatabaseKeyStore keys = const DatabaseKeyStore.secure(),
-  }) async {
+  Future<void> start({ChronoOptions options = const ChronoOptions()}) async {
     _check(options);
     final starting = _starting;
     if (starting != null) return starting;
     if (chronoSlot.store != null || !options.isEnabled) return;
-    final setup = _initialize(options: options, database: database, keys: keys);
+    final setup = _initialize(options);
     _starting = setup;
     try {
       await setup;
@@ -113,11 +110,7 @@ final class ChronoEngine {
     }
   }
 
-  Future<void> _initialize({
-    required ChronoOptions options,
-    required CommonDatabase? database,
-    required DatabaseKeyStore keys,
-  }) async {
+  Future<void> _initialize(ChronoOptions options) async {
     if (options.keepFor > ChronoOptions.maxKeepFor) {
       Logan.warning(
         message: 'The timings are kept 30 days at most: keepFor of ${options.keepFor.inDays} days was shortened.',
@@ -125,8 +118,8 @@ final class ChronoEngine {
       );
     }
     final generation = _generation;
-    final tables = ChronoTables();
-    await tables.initialize(database: database, keys: keys);
+    await Database.initialize();
+    final tables = await ChronoTables.initialize();
     final store = ChronoStore(tables);
     if (generation != _generation) {
       await _dispose(store);

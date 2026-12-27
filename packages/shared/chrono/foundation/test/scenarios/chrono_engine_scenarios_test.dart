@@ -31,11 +31,10 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:fiber_chrono/fiber_chrono.dart';
-import 'package:fiber_chrono/gen/database/tables.g.dart';
-import 'package:fiber_database/testing.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/fiber_log.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqlite3/common.dart';
+import 'package:sqlite3/sqlite3.dart' hide Database;
 
 const ChronoMember _load = ChronoMember(service: 'CartService', method: 'load');
 const ChronoMember _count = ChronoMember(service: 'CartService', method: 'count');
@@ -43,30 +42,20 @@ const ChronoMember _charge = ChronoMember(service: 'PaymentService', method: 'ch
 
 final DateTime _start = DateTime.utc(2026, 12, 21, 10);
 
-Future<void> _startEngine({ChronoOptions options = const ChronoOptions()}) => withClock(
-  Clock.fixed(_start),
-  () => ChronoEngine.instance.start(options: options, database: inMemoryDatabase(), keys: MemoryKeyStore()),
-);
+Future<void> _startEngine({ChronoOptions options = const ChronoOptions()}) =>
+    withClock(Clock.fixed(_start), () => ChronoEngine.instance.start(options: options));
 
-final MemoryKeyStore _keys = MemoryKeyStore();
-
-/// Keeps a call timed at the first launch in [database], then stops the
-/// engine as the app closes.
-Future<void> _keepOldCall(CommonDatabase database) async {
-  final held = ChronoTables();
-  await held.initialize(database: database, keys: _keys);
-  addTearDown(held.dispose);
-  await withClock(Clock.fixed(_start), () => ChronoEngine.instance.start(database: database, keys: _keys));
+/// Keeps a call timed at the first launch, then stops the engine as the
+/// app closes; the database stays open for the next launch.
+Future<void> _keepOldCall() async {
+  await withClock(Clock.fixed(_start), ChronoEngine.instance.start);
   _record(_load);
   await ChronoEngine.instance.stop();
 }
 
-/// Starts the engine at [now] on [database], with [options].
-Future<void> _launchAt({
-  required DateTime now,
-  required CommonDatabase database,
-  ChronoOptions options = const ChronoOptions(),
-}) => withClock(Clock.fixed(now), () => ChronoEngine.instance.start(options: options, database: database, keys: _keys));
+/// Starts the engine at [now], with [options].
+Future<void> _launchAt({required DateTime now, ChronoOptions options = const ChronoOptions()}) =>
+    withClock(Clock.fixed(now), () => ChronoEngine.instance.start(options: options));
 
 void _record(ChronoMember member) => ChronoRecorder.instance.sync(member: member, call: () => 0);
 
@@ -83,6 +72,11 @@ void main() {
 
   setUpAll(() => Logan.initializeConsole(isPrintingToConsole: false));
   tearDownAll(Logan.dispose);
+
+  setUp(() async {
+    await Database.initialize(isInMemory: true);
+    addTearDown(Database.dispose);
+  });
 
   tearDown(() async {
     await ChronoEngine.instance.stop();
@@ -264,23 +258,14 @@ void main() {
 
   test('the calls older than keepFor are deleted at the next start', () async {
     // Arrange
-    final database = inMemoryDatabase();
-    final keys = MemoryKeyStore();
-    final held = ChronoTables();
-    await held.initialize(database: database, keys: keys);
-    addTearDown(held.dispose);
-    await withClock(Clock.fixed(_start), () => ChronoEngine.instance.start(database: database, keys: keys));
+    await withClock(Clock.fixed(_start), ChronoEngine.instance.start);
     _record(_load);
     await ChronoEngine.instance.stop();
 
     // Act
     await withClock(
       Clock.fixed(_start.add(const Duration(days: 3))),
-      () => ChronoEngine.instance.start(
-        options: const ChronoOptions(keepFor: Duration(days: 2)),
-        database: database,
-        keys: keys,
-      ),
+      () => ChronoEngine.instance.start(options: const ChronoOptions(keepFor: Duration(days: 2))),
     );
 
     // Assert
@@ -289,11 +274,10 @@ void main() {
 
   test('a call older than 30 days is deleted at the next start', () async {
     // Arrange
-    final database = inMemoryDatabase();
-    await _keepOldCall(database);
+    await _keepOldCall();
 
     // Act
-    await _launchAt(now: _start.add(const Duration(days: 31)), database: database);
+    await _launchAt(now: _start.add(const Duration(days: 31)));
 
     // Assert
     expect(CallSelection(const CallQuery()).count.value, 0);
@@ -301,11 +285,10 @@ void main() {
 
   test('a call of the last 30 days is kept at the next start', () async {
     // Arrange
-    final database = inMemoryDatabase();
-    await _keepOldCall(database);
+    await _keepOldCall();
 
     // Act
-    await _launchAt(now: _start.add(const Duration(days: 29)), database: database);
+    await _launchAt(now: _start.add(const Duration(days: 29)));
 
     // Assert
     expect(CallSelection(const CallQuery()).count.value, 1);
@@ -313,13 +296,11 @@ void main() {
 
   test('a keepFor of 7 days deletes a call of 8 days ago at the next start', () async {
     // Arrange
-    final database = inMemoryDatabase();
-    await _keepOldCall(database);
+    await _keepOldCall();
 
     // Act
     await _launchAt(
       now: _start.add(const Duration(days: 8)),
-      database: database,
       options: const ChronoOptions(keepFor: Duration(days: 7)),
     );
 
@@ -329,13 +310,11 @@ void main() {
 
   test('a keepFor of 7 days keeps a call of 6 days ago at the next start', () async {
     // Arrange
-    final database = inMemoryDatabase();
-    await _keepOldCall(database);
+    await _keepOldCall();
 
     // Act
     await _launchAt(
       now: _start.add(const Duration(days: 6)),
-      database: database,
       options: const ChronoOptions(keepFor: Duration(days: 7)),
     );
 
@@ -345,22 +324,14 @@ void main() {
 
   test('only the newest maxCalls are kept', () async {
     // Arrange
-    final database = inMemoryDatabase();
-    final keys = MemoryKeyStore();
-    final held = ChronoTables();
-    await held.initialize(database: database, keys: keys);
-    addTearDown(held.dispose);
-    await withClock(Clock.fixed(_start), () => ChronoEngine.instance.start(database: database, keys: keys));
+    await withClock(Clock.fixed(_start), ChronoEngine.instance.start);
     for (var index = 0; index < 5; index++) {
       _record(_load);
     }
     await ChronoEngine.instance.stop();
 
     // Act
-    await withClock(
-      Clock.fixed(_start),
-      () => ChronoEngine.instance.start(options: const ChronoOptions(maxCalls: 2), database: database, keys: keys),
-    );
+    await withClock(Clock.fixed(_start), () => ChronoEngine.instance.start(options: const ChronoOptions(maxCalls: 2)));
 
     // Assert
     expect(CallSelection(const CallQuery()).count.value, 2);
@@ -529,8 +500,10 @@ void main() {
 
   test('a table that cannot be read fails as unavailable, and a failed write stops the timings', () async {
     // Arrange
-    final database = inMemoryDatabase();
-    await withClock(Clock.fixed(_start), () => ChronoEngine.instance.start(database: database, keys: MemoryKeyStore()));
+    final database = sqlite3.openInMemory();
+    await Database.dispose();
+    await Database.initialize(database: database);
+    await withClock(Clock.fixed(_start), ChronoEngine.instance.start);
     _record(_load);
     database.close();
 
@@ -566,15 +539,7 @@ void main() {
 
   test('the old calls are deleted again after many writes', () async {
     // Arrange
-    final database = inMemoryDatabase();
-    await withClock(
-      Clock.fixed(_start),
-      () => ChronoEngine.instance.start(
-        options: const ChronoOptions(maxCalls: 1),
-        database: database,
-        keys: MemoryKeyStore(),
-      ),
-    );
+    await withClock(Clock.fixed(_start), () => ChronoEngine.instance.start(options: const ChronoOptions(maxCalls: 1)));
     _record(_load);
     _record(_load);
 

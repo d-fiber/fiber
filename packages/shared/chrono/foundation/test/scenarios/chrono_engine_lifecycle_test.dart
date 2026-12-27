@@ -31,7 +31,7 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:fiber_chrono/fiber_chrono.dart';
-import 'package:fiber_database/testing.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_log/fiber_log.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -44,17 +44,20 @@ void main() {
   test('two starts at once leave no periodic write once stopped', () {
     fakeAsync((async) {
       // Arrange
-      final keys = MemoryKeyStore();
-      unawaited(ChronoEngine.instance.start(database: inMemoryDatabase(), keys: keys));
-      unawaited(ChronoEngine.instance.start(database: inMemoryDatabase(), keys: keys));
+      unawaited(Database.initialize(isInMemory: true));
+      unawaited(ChronoEngine.instance.start());
+      unawaited(ChronoEngine.instance.start());
       async.flushMicrotasks();
 
       // Act
       unawaited(ChronoEngine.instance.stop());
       async.flushMicrotasks();
+      final periodicTimers = async.periodicTimerCount;
+      unawaited(Database.dispose());
+      async.flushMicrotasks();
 
       // Assert
-      expect(async.periodicTimerCount, 0);
+      expect(periodicTimers, 0);
     });
   });
 }

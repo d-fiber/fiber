@@ -37,7 +37,7 @@ import 'package:meta/meta.dart';
 /// device at that moment.
 ///
 /// ```dart
-/// final call = Chrono.instance.slowest(1).value.single;
+/// final call = Chrono.slowest(1).value.single;
 /// print('${call.service}.${call.method}: ${call.duration.inMilliseconds} ms');
 /// ```
 @immutable

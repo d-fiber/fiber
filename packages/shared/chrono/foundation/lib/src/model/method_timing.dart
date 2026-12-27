@@ -34,7 +34,7 @@ import 'package:meta/meta.dart';
 /// keeps.
 ///
 /// ```dart
-/// for (final timing in Chrono.instance.all.timings.value) {
+/// for (final timing in Chrono.all.timings.value) {
 ///   print('${timing.service}.${timing.method}: p95 ${timing.p95.inMilliseconds} ms');
 /// }
 /// ```

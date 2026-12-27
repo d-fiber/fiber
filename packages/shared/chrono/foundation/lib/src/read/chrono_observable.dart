@@ -32,7 +32,7 @@ import 'package:fiber_chrono/src/store/chrono_slot.dart';
 import 'package:fiber_chrono/src/store/chrono_store.dart';
 import 'package:fiber_observable/fiber_observable.dart';
 
-/// A value read from the timed calls, such as `Chrono.instance.latest(20)`,
+/// A value read from the timed calls, such as `Chrono.latest(20)`,
 /// that a screen can show and follow as calls are written or deleted.
 ///
 /// `value` gives it now, and `stream` gives it and then each new value.

@@ -39,7 +39,7 @@ import 'package:meta/meta.dart';
 /// to match. A list given empty matches no call.
 ///
 /// ```dart
-/// final slowOffline = Chrono.instance.where(
+/// final slowOffline = Chrono.where(
 ///   CallQuery(
 ///     from: DateTime.now().subtract(const Duration(days: 1)),
 ///     services: const ['CartService'],

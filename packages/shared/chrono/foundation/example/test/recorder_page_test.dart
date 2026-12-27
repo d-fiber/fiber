@@ -29,14 +29,17 @@
 
 import 'package:fiber_chrono/fiber_chrono.dart';
 import 'package:fiber_chrono_example/recorder_page.dart';
-import 'package:fiber_database/testing.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('a call timed on a tap is listed', (tester) async {
     // Arrange
-    await tester.runAsync(() => ChronoEngine.instance.start(database: inMemoryDatabase(), keys: MemoryKeyStore()));
+    await tester.runAsync(() async {
+      await Database.initialize(isInMemory: true);
+      await ChronoEngine.instance.start();
+    });
     await tester.pumpWidget(const MaterialApp(home: RecorderPage()));
     await tester.pump();
 
@@ -47,6 +50,9 @@ void main() {
 
     // Assert
     expect(find.text('ExampleService.sum'), findsOneWidget);
-    await tester.runAsync(ChronoEngine.instance.stop);
+    await tester.runAsync(() async {
+      await ChronoEngine.instance.stop();
+      await Database.dispose();
+    });
   });
 }

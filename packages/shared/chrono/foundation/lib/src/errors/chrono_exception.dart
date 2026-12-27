@@ -34,7 +34,7 @@ import 'package:meta/meta.dart';
 ///
 /// ```dart
 /// try {
-///   Chrono.instance.latest(10).value;
+///   Chrono.latest(10).value;
 /// } on ChronoException catch (error) {
 ///   if (error.code == ChronoErrorCode.notInitialized) showLater();
 /// }

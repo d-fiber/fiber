@@ -36,15 +36,15 @@ import 'package:fiber_chrono/src/read/chrono_observable.dart';
 import 'package:fiber_chrono/src/store/call_filter.dart';
 import 'package:fiber_chrono/src/store/chrono_slot.dart';
 
-/// The timed calls of one query, such as `Chrono.instance.before(cutoff)`:
+/// The timed calls of one query, such as `Chrono.before(cutoff)`:
 /// a read of the calls themselves, of their [count] and of their
 /// [timings], and their [delete].
 ///
 /// ```dart
-/// final lastDay = Chrono.instance.after(DateTime.now().subtract(const Duration(days: 1)));
+/// final lastDay = Chrono.after(DateTime.now().subtract(const Duration(days: 1)));
 /// final calls = lastDay.value;
 /// lastDay.timings.stream.listen(showTimings);
-/// Chrono.instance.before(DateTime.now().subtract(const Duration(days: 2))).delete();
+/// Chrono.before(DateTime.now().subtract(const Duration(days: 2))).delete();
 /// ```
 ///
 /// [value] gives the calls in the order of the query and up to its limit;
