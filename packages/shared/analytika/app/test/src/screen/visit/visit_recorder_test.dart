@@ -70,9 +70,9 @@ void main() {
       show('/home');
 
       // Act
-      AnalytikaRecording.overlayOpened();
+      AnalytikaRecording.overlayShown();
       final isVisibleUnderDialog = visits().isScreenVisible;
-      AnalytikaRecording.overlayClosed();
+      AnalytikaRecording.overlayHidden();
 
       // Assert
       expect(isVisibleUnderDialog, isFalse);

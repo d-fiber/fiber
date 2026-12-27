@@ -30,6 +30,7 @@
 import 'dart:async';
 
 import 'package:fiber_analytika/fiber_analytika.dart';
+import 'package:fiber_database/fiber_database.dart' as db;
 import 'package:flutter/widgets.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -67,8 +68,8 @@ AnalytikaDaos get recordingDaos => _daos ?? (throw StateError('Not recording.'))
 /// session unless [isSessionStarted] is `false`.
 Future<void> startRecordingForTest({Database? database, bool isSessionStarted = true}) async {
   final opened = database ?? sqlite3.openInMemory();
-  final daos = AnalytikaDaos();
-  await daos.initialize(database: opened);
+  await db.Database.initialize(database: opened);
+  final daos = await AnalytikaDaos.initialize();
   final feed = AnalytikaFeed();
   final time = MonotonicClock();
   _database = opened;
@@ -137,6 +138,7 @@ Future<void> _close(bool isEnding) async {
   _lifecycle?.stop();
   _feed?.close();
   await _daos?.dispose();
+  await db.Database.dispose();
   _daos = null;
   _feed = null;
   _time = null;

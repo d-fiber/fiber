@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_database/fiber_database.dart' as db;
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_analytika/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,7 +38,10 @@ import '../../support/sample_events.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Analytika.dispose);
+  tearDown(() async {
+    await Analytika.dispose();
+    await db.Database.dispose();
+  });
 
   test('an event tracked before initialize keeps the fields it was tracked with', () async {
     // Arrange

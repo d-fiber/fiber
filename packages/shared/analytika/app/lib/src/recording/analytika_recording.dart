@@ -118,10 +118,10 @@ final class AnalytikaRecording {
 
   /// Counts a dialog, a sheet or a menu opened over the visit on top,
   /// which stops counting its visible time.
-  static void overlayOpened() => _live?.overlayOpened();
+  static void overlayShown() => _live?.overlayShown();
 
   /// Counts a dialog, a sheet or a menu over the visit on top that closed.
-  static void overlayClosed() => _live?.overlayClosed();
+  static void overlayHidden() => _live?.overlayHidden();
 
   /// Keeps the first interaction of the visit on top, a tap or a scroll
   /// by the user, unless it had one.

@@ -66,6 +66,7 @@ void main() {
 
   tearDown(() async {
     await Analytika.dispose();
+    await Database.dispose();
     folder.deleteSync(recursive: true);
   });
 
@@ -371,7 +372,8 @@ void main() {
 
   test('dispose leaves the database open for another module', () async {
     // Arrange
-    final other = await Database.open(module: _OtherModule(), database: sqlite3.openInMemory());
+    await Database.initialize(database: sqlite3.openInMemory());
+    final other = Database.lease(_OtherModule());
     addTearDown(other.release);
     await initialize();
 

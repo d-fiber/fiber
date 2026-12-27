@@ -41,14 +41,18 @@ import 'package:sqlite3/common.dart';
 /// and the device of the app.
 ///
 /// [database] replaces the encrypted database of the app, which stays the
-/// one opened when it is left out, and is not read when another package
-/// opened the database first. [device] replaces the real device, and
-/// reports nothing unless a test gives its own, so that a widget test
-/// completes in its fake time.
+/// one set up when it is left out, and is not read when the database was
+/// set up before: dispose it after each test, so that the next one starts
+/// on its own. [device] replaces the real device, and reports nothing
+/// unless a test gives its own, so that a widget test completes in its fake
+/// time.
 ///
 /// ```dart
 /// setUp(() => startAnalytikaForTest(database: sqlite3.openInMemory()));
-/// tearDown(Analytika.dispose);
+/// tearDown(() async {
+///   await Analytika.dispose();
+///   await Database.dispose();
+/// });
 /// ```
 ///
 /// It keeps what the events of the `@Analytics` groups are sent with, for

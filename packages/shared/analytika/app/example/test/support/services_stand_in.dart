@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_analytika/fiber_analytika.dart';
+import 'package:fiber_database/fiber_database.dart';
 
 final class ServicesStandIn {
   final AnalytikaDaos _daos;
@@ -38,8 +39,8 @@ final class ServicesStandIn {
   ServicesStandIn._({required this._daos, required this._feed, required this._time, required this._session});
 
   static Future<ServicesStandIn> start() async {
-    final daos = AnalytikaDaos();
-    await daos.initialize(isInMemory: true);
+    await Database.initialize(isInMemory: true);
+    final daos = await AnalytikaDaos.initialize();
     final feed = AnalytikaFeed();
     final time = MonotonicClock();
     AnalytikaLink.initialize(
@@ -84,5 +85,6 @@ final class ServicesStandIn {
     AnalytikaLink.dispose();
     _feed.close();
     await _daos.dispose();
+    await Database.dispose();
   }
 }

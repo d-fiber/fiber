@@ -30,8 +30,7 @@
 import 'package:fiber_analytika/fiber_analytika.dart';
 
 Future<void> visitScreens({required SessionId session, required List<ScreenName> screens}) async {
-  final daos = AnalytikaDaos();
-  await daos.initialize();
+  final daos = await AnalytikaDaos.initialize();
   try {
     final openedAt = DateTime.now().toUtc().subtract(const Duration(minutes: 1));
     daos.transaction(() {

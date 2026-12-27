@@ -59,7 +59,7 @@ final class AnalytikaState {
   const AnalytikaState._();
 
   /// Whether [initialize] set the analytics up, until [dispose] or
-  /// [forgetOpening].
+  /// [forgetFailedInitialize].
   static Observable<bool> get isInitialized => _isInitialized.observable();
 
   /// The recorder while the analytics run, `null` before
@@ -105,7 +105,7 @@ final class AnalytikaState {
 
   /// Forgets the recorder, the queries and the sender of an [initialize]
   /// that failed.
-  static void forgetOpening() {
+  static void forgetFailedInitialize() {
     _recorder = null;
     _queries = null;
     _sender = null;
@@ -117,7 +117,7 @@ final class AnalytikaState {
   /// was set up.
   static AnalytikaRecorder? dispose() {
     final recorder = _recorder;
-    forgetOpening();
+    forgetFailedInitialize();
     _pending.clear();
     return recorder;
   }

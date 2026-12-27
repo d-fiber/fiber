@@ -30,6 +30,7 @@
 import 'dart:io';
 
 import 'package:clock/clock.dart';
+import 'package:fiber_database/fiber_database.dart' as db;
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_analytika/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,6 +79,7 @@ void main() {
 
   tearDown(() async {
     await stop();
+    await db.Database.dispose();
     folder.deleteSync(recursive: true);
   });
 

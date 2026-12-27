@@ -31,6 +31,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:fiber_analytika/recording.dart';
+import 'package:fiber_database/fiber_database.dart' as db;
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_analytika/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,6 +88,7 @@ void main() {
 
   tearDown(() async {
     await Analytika.dispose();
+    await db.Database.dispose();
     folder.deleteSync(recursive: true);
   });
 

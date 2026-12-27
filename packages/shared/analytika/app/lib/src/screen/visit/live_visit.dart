@@ -169,13 +169,13 @@ final class LiveVisit implements VisitCounters {
   }
 
   /// Counts one more dialog, sheet or menu over the screen.
-  void overlayOpened() {
+  void overlayShown() {
     _overlays++;
     _applyVisibility();
   }
 
   /// Counts one dialog, sheet or menu less over the screen.
-  void overlayClosed() {
+  void overlayHidden() {
     if (_overlays > 0) {
       _overlays--;
     }

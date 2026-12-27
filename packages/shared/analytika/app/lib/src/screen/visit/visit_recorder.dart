@@ -99,9 +99,9 @@ final class VisitRecorder {
         : _defaultFrameBudget;
   }
 
-  /// Opens the visit of [screen] in [session], arrived by [arrival] at
+  /// Starts the visit of [screen] in [session], arrived by [arrival] at
   /// [now], measuring its first frame when it was pushed.
-  void open({
+  void start({
     required ShownScreen screen,
     required LiveSession session,
     required ScreenArrival arrival,
@@ -204,10 +204,10 @@ final class VisitRecorder {
 
   /// Counts a dialog, a sheet or a menu opened over the visit on top,
   /// which stops counting its visible time.
-  void overlayOpened() => _change((visit) => visit.overlayOpened());
+  void overlayShown() => _change((visit) => visit.overlayShown());
 
   /// Counts a dialog, a sheet or a menu closed over the visit on top.
-  void overlayClosed() => _change((visit) => visit.overlayClosed());
+  void overlayHidden() => _change((visit) => visit.overlayHidden());
 
   /// Keeps the first interaction of the visit on top, a scroll by the user
   /// or a tap, unless it had one.

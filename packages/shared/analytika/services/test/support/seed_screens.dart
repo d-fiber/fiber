@@ -61,7 +61,7 @@ final class SeedScreens implements AnalytikaScreenPort {
   VisitId? get visitId => _instance._visit?.id;
 
   @override
-  void opened() => _isOpen = true;
+  void initialized() => _isOpen = true;
 
   @override
   void started() {}

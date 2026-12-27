@@ -1,3 +1,22 @@
+## 7.0.0
+
+### Breaking changes
+
+* The device the analytics read is passed to `Analytika.initialize`; there is no default to set beforehand. Migration: replace each line by its row below.
+
+  | Removed | Replacement |
+  | --- | --- |
+  | `Analytika.defaultDevice = device;` then `await Analytika.initialize()` | `await Analytika.initialize(device: device)` |
+  | `Analytika.defaultDevice = const AnalytikaDeviceSource.none();` | nothing: left out, `device` reports nothing |
+
+* `Analytika.dispose` leaves the database of the app open for the other packages: `Database.dispose()` closes it. A test that starts the analytics with `startAnalytikaForTest` on a database of its own disposes the database after each test.
+* `Analytika.initialize` sets the database up with `Database.initialize` when no package did it before.
+
+### Dependencies
+
+* Requires `fiber_analytika` 4.0.0, `fiber_database` 4.0.2 and `fiber_observable` 5.0.0 or later, their latest versions.
+* Checked with `fiber_lint` 2.0.2 as its only plugin.
+
 ## 6.1.1
 
 * Requires `fiber_analytika` 3.0.1, `fiber_database` 3.2.1 and `fiber_observable` 4.0.1 or later, their latest versions.

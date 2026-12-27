@@ -29,6 +29,7 @@
 
 import 'dart:convert';
 
+import 'package:fiber_database/fiber_database.dart' as db;
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_analytika/testing.dart';
 import 'package:fiber_services_analytika_example/fiber_services_analytika_example.dart';
@@ -51,6 +52,7 @@ void testShop({
     await body(tester, sent);
   } finally {
     await Analytika.dispose();
+    await db.Database.dispose();
   }
 });
 

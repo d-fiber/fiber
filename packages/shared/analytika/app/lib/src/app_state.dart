@@ -76,8 +76,8 @@ final class AnalytikaAppState {
 
   /// Tells the visit on top that a dialog, a sheet or a menu over it
   /// closed, and asks for a measure of the screen it uncovers.
-  static void overlayClosed() {
-    AnalytikaRecording.overlayClosed();
+  static void overlayHidden() {
+    AnalytikaRecording.overlayHidden();
     scans.request();
   }
 

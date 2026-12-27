@@ -30,6 +30,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fiber_database/fiber_database.dart' as db;
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_analytika/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,6 +82,7 @@ Future<String> _launchedOnDisk(Directory folder) async {
   final path = p.join(folder.path, 'app.sqlite');
   await startAnalytikaForTest(database: sqlite3.open(path));
   await Analytika.dispose();
+  await db.Database.dispose();
   return path;
 }
 
@@ -261,6 +263,7 @@ void main() {
     expect(times, orderedEquals([...times]..sort()));
     expect(times.first.isBefore(times.last), isTrue);
     await Analytika.dispose();
+    await db.Database.dispose();
   });
 
   testWidgets('an event tracked after dispose is written by the next '
@@ -277,6 +280,7 @@ void main() {
     // Assert
     expect(_events().single.name, ProductAdded.eventName);
     await Analytika.dispose();
+    await db.Database.dispose();
   });
 
   testWidgets('an event with an empty name is refused before initialize too', (_) async {

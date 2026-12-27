@@ -124,19 +124,6 @@ final class Analytika {
   /// ```
   static final Observable<bool> isInitialized = _isInitialized.observable();
 
-  /// The device [initialize] reads when it is given none.
-  ///
-  /// It is set by the code that starts the analytics, such as
-  /// `fiber_services`, so that [initialize] needs no argument; tests reset
-  /// it.
-  ///
-  /// ```dart
-  /// Analytika.defaultDevice = DaemonAnalytikaDevice();
-  /// await Analytika.initialize();
-  /// Analytika.defaultDevice = const AnalytikaDeviceSource.none();
-  /// ```
-  static AnalytikaDeviceSource defaultDevice = const AnalytikaDeviceSource.none();
-
   const Analytika._();
 
   /// Starts the analytics and records from now on: the storage, which
@@ -146,15 +133,20 @@ final class Analytika {
   ///
   /// ```dart
   /// await Analytika.initialize();
-  /// await Analytika.initialize(retentionDays: 14, sender: BackendSender());
+  /// await Analytika.initialize(device: const DaemonAnalytikaDevice(), retentionDays: 14, sender: BackendSender());
   /// ```
   ///
   /// Nothing else is needed: the screens of an app wrapped in an
   /// `AnalytikaRoot` are recorded as soon as it completes. Removing the call turns the analytics off.
   ///
   /// The analytics read the device only through [device], so that they
-  /// need no native code. Left out, it is the device set as the default,
-  /// else a device that reports nothing.
+  /// need no native code. Left out, it is a device that reports nothing;
+  /// the code that starts the analytics, such as `fiber_services`, passes
+  /// its own.
+  ///
+  /// The analytics keep their tables in the database of the app, which
+  /// this call sets up with `Database.initialize()` when no package did it
+  /// before.
   ///
   /// [sessionTimeout] is how long the app may stay in the background
   /// before its return starts a new session. [sender] is what
@@ -181,7 +173,7 @@ final class Analytika {
   /// A test starts the analytics with `startAnalytikaForTest` of
   /// `package:fiber_services_analytika/testing.dart` instead.
   static Future<void> initialize({
-    AnalytikaDeviceSource? device,
+    AnalytikaDeviceSource device = const AnalytikaDeviceSource.none(),
     int retentionDays = AnalytikaOptions.defaultRetentionDays,
     Duration sessionTimeout = AnalytikaOptions.defaultSessionTimeout,
     AnalytikaSender? sender,
@@ -189,7 +181,7 @@ final class Analytika {
     options: AnalytikaOptions(retentionDays: retentionDays, sessionTimeout: sessionTimeout),
     sender: sender,
     database: null,
-    device: device ?? defaultDevice,
+    device: device,
     keys: const DatabaseKeyStore.secure(),
   );
 
@@ -259,8 +251,8 @@ final class Analytika {
   static ShareControl get share => const ShareControl.internal();
 
   /// Stops the analytics: the current session and run end, and every read
-  /// stops updating. The database closes unless another package still
-  /// uses it.
+  /// stops updating. The database of the app stays open, for the other
+  /// packages: `Database.dispose()` closes it.
   ///
   /// What was kept in memory and not written yet is dropped, and the next
   /// [initialize] starts its first visit at the next change of screen.
@@ -340,9 +332,10 @@ final class Analytika {
     required ActiveClock launchClock,
   }) async {
     options.check();
-    final daos = AnalytikaDaos();
+    final AnalytikaDaos daos;
     try {
-      await daos.initialize(database: database, keys: keys);
+      await Database.initialize(database: database, keys: keys);
+      daos = await AnalytikaDaos.initialize();
     } on Object catch (failure, failureStack) {
       throwAsAnalytikaException(error: failure, stackTrace: failureStack, action: 'be opened');
     }
@@ -355,7 +348,7 @@ final class Analytika {
       AnalytikaLink.start();
       _isInitialized.set(true);
     } on Object catch (failure, failureStack) {
-      AnalytikaState.forgetOpening();
+      AnalytikaState.forgetFailedInitialize();
       AnalytikaLink.dispose();
       await daos.dispose();
       throwAsAnalytikaException(error: failure, stackTrace: failureStack, action: 'be opened');

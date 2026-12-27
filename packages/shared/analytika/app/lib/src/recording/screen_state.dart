@@ -139,7 +139,13 @@ final class ScreenState {
     final visits = _visits;
     if (session == null || screen == null || visits == null) return;
     if (!_isRecordingScreens) return;
-    visits.open(screen: screen, session: session, arrival: arrival, now: now, isForeground: AnalytikaLink.isForeground);
+    visits.start(
+      screen: screen,
+      session: session,
+      arrival: arrival,
+      now: now,
+      isForeground: AnalytikaLink.isForeground,
+    );
   }
 
   static void _addFrames(List<FrameTiming> timings) => _visits?.addFrames(timings);
@@ -160,7 +166,7 @@ final class _Port implements AnalytikaScreenPort {
   VisitId? get visitId => ScreenState._visits?.visitId;
 
   @override
-  void opened() {
+  void initialized() {
     final records = AnalytikaLink.records;
     final time = AnalytikaLink.time;
     if (records == null || time == null) return;

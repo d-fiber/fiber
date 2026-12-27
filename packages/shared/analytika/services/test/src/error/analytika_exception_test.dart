@@ -53,7 +53,10 @@ final class _NamedEvent extends SampleEvent {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(Analytika.dispose);
+  tearDown(() async {
+    await Analytika.dispose();
+    await Database.dispose();
+  });
 
   test('a retention below one day is refused before anything opens', () async {
     // Arrange

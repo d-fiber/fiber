@@ -27,11 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_analytika/fiber_analytika.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_analytika/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqlite3/sqlite3.dart';
+import 'package:sqlite3/sqlite3.dart' hide Database;
 
 import '../support/sample_events.dart';
 
@@ -43,14 +43,13 @@ final class _KeptSender {
 
 Future<void> _initialize([AnalytikaSender? sender]) => startAnalytikaForTest(sender: sender);
 
-/// Sets up a database in memory that outlives `Analytika.dispose()`, so
-/// that what a first launch kept is read by the next one.
-Future<AnalytikaTables> _launchedBefore() async {
-  final tables = AnalytikaTables();
-  await tables.initialize(database: sqlite3.openInMemory());
+/// Sets up a database in memory, which outlives `Analytika.dispose()`
+/// until `Database.dispose()`, so that what a first launch kept is read by
+/// the next one.
+Future<void> _launchedBefore() async {
+  await Database.initialize(database: sqlite3.openInMemory());
   await _initialize();
   await Analytika.dispose();
-  return tables;
 }
 
 List<AnalytikaInteraction> _interactions() => Analytika.interactions.session(Analytika.sessions.currentId!).value;
@@ -58,7 +57,7 @@ List<AnalytikaInteraction> _interactions() => Analytika.interactions.session(Ana
 void main() {
   testWidgets('an event tracked before the database opens is written', (_) async {
     // Arrange
-    final tables = await _launchedBefore();
+    await _launchedBefore();
     trackEvent(const ProductAdded());
 
     // Act
@@ -68,12 +67,12 @@ void main() {
     final events = Analytika.events.session(Analytika.sessions.currentId!).value;
     expect(events.single.name, ProductAdded.eventName);
     await Analytika.dispose();
-    await tables.dispose();
+    await Database.dispose();
   });
 
   testWidgets('at most pendingLimit captures wait for the database', (_) async {
     // Arrange
-    final tables = await _launchedBefore();
+    await _launchedBefore();
     for (var i = 0; i < Analytika.pendingLimit + 10; i++) {
       Analytika.interactions.searched(queryLength: i, resultCount: 0);
     }
@@ -86,12 +85,12 @@ void main() {
     expect(searches, hasLength(Analytika.pendingLimit));
     expect(searches.first.queryLength, 10);
     await Analytika.dispose();
-    await tables.dispose();
+    await Database.dispose();
   });
 
   testWidgets('dispose drops what was captured and not written', (_) async {
     // Arrange
-    final tables = await _launchedBefore();
+    await _launchedBefore();
     Analytika.interactions.searched(queryLength: 3, resultCount: 1);
 
     // Act
@@ -101,7 +100,7 @@ void main() {
     // Assert
     expect(_interactions(), isEmpty);
     await Analytika.dispose();
-    await tables.dispose();
+    await Database.dispose();
   });
 
   testWidgets('send gives the export to the sender', (_) async {
@@ -116,6 +115,7 @@ void main() {
     expect(result, AnalytikaSendResult.sent);
     expect(sender.sent.single, contains('"sessions"'));
     await Analytika.dispose();
+    await Database.dispose();
   });
 
   testWidgets('send says why it sends nothing', (_) async {
@@ -130,5 +130,6 @@ void main() {
     expect(before, AnalytikaSendResult.notInitialized);
     expect(withoutSender, AnalytikaSendResult.noSender);
     await Analytika.dispose();
+    await Database.dispose();
   });
 }

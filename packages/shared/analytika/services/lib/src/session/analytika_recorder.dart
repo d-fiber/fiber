@@ -124,7 +124,7 @@ final class AnalytikaRecorder with WidgetsBindingObserver {
     }
     _describing = _describe();
     _nextPurgeAt = _time.now().add(purgePeriod);
-    _openRun();
+    _startRun();
     _startSession(ScreenArrival.push);
   }
 
@@ -140,7 +140,7 @@ final class AnalytikaRecorder with WidgetsBindingObserver {
   /// counting a new launch.
   @visibleForTesting
   void startSessionForTest() {
-    runs.open();
+    runs.startRun();
     _startSession(ScreenArrival.resume);
   }
 
@@ -273,8 +273,8 @@ final class AnalytikaRecorder with WidgetsBindingObserver {
   }
 
   /// Starts the run of this launch, and counts the launch on its day.
-  void _openRun() {
-    runs.open();
+  void _startRun() {
+    runs.startRun();
     if (runs.runId != null) {
       guardWrite(
         action: 'count the launch',

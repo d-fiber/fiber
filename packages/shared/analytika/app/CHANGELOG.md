@@ -1,3 +1,8 @@
+## 2.2.0
+
+* Requires `fiber_analytika` 4.0.0 and `fiber_observable` 5.0.0 or later, their latest versions. Tested with `fiber_database` 4.0.2, its latest version.
+* Checked with `fiber_lint` 2.0.2 as its only plugin.
+
 ## 2.1.1
 
 * Requires `fiber_analytika` 3.0.1 and `fiber_observable` 4.0.1 or later, their latest versions.

@@ -26,34 +26,48 @@
 // Unauthorized copying or reproduction of this script, in whole or in part,
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
-import 'package:fiber_analytika/fiber_analytika.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_analytika/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqlite3/sqlite3.dart';
+import 'package:sqlite3/sqlite3.dart' hide Database;
 
 import '../support/fake_device_source.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  setUp(() => Database.initialize(database: sqlite3.openInMemory()));
+
   tearDown(() async {
     await Analytika.dispose();
-    Analytika.defaultDevice = const AnalytikaDeviceSource.none();
+    await Database.dispose();
   });
 
-  test('initialize with no device reads the device set as defaultDevice', () async {
+  test('initialize reads the device it is given', () async {
     // Arrange
-    final tables = AnalytikaTables();
-    await tables.initialize(database: sqlite3.openInMemory());
-    addTearDown(tables.dispose);
-    Analytika.defaultDevice = FakeDeviceSource('9.9.9');
+    final device = FakeDeviceSource('9.9.9');
+
+    // Act
+    await Analytika.initialize(device: device);
+    await waitForAnalytikaDescription();
+
+    // Assert
+    expect(Analytika.sessions.current.value?.appVersion, '9.9.9');
+  });
+
+  test('initialize with no device reads a device that reports nothing', () async {
+    // Arrange
+    final second = FakeDeviceSource('9.9.9');
+    await Analytika.initialize(device: second);
+    await waitForAnalytikaDescription();
+    await Analytika.dispose();
 
     // Act
     await Analytika.initialize();
     await waitForAnalytikaDescription();
 
     // Assert
-    expect(Analytika.sessions.current.value?.appVersion, '9.9.9');
+    expect(Analytika.sessions.current.value?.appVersion, isNull);
   });
 }

@@ -32,6 +32,7 @@ import 'dart:ui';
 
 import 'package:clock/clock.dart';
 import 'package:fiber_analytika/fiber_analytika.dart';
+import 'package:fiber_database/fiber_database.dart' as db;
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_analytika/src/analytika_state.dart';
 import 'package:fiber_services_analytika/testing.dart';
@@ -65,6 +66,7 @@ void testInsight({required String description, required Future<void> Function() 
     await withClock(insightTime.clock, body);
   } finally {
     await withClock(insightTime.clock, Analytika.dispose);
+    await db.Database.dispose();
     folder.deleteSync(recursive: true);
   }
 });
@@ -89,6 +91,7 @@ Future<void> killAndRelaunch({bool isInBackground = false}) async {
     TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(AppLifecycleState.paused);
   }
   await abandonAnalytikaForTest();
+  await db.Database.dispose();
   TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   await launch();
 }

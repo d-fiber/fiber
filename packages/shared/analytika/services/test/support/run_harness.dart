@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_database/fiber_database.dart' as db;
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_analytika/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,6 +56,7 @@ void testRun({required String description, required Future<void> Function(Widget
         if (Analytika.isInitialized.value) {
           await Analytika.dispose();
         }
+        await db.Database.dispose();
         runDevice.close().ignore();
       }
     });

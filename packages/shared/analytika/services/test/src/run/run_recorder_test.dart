@@ -29,6 +29,7 @@
 
 import 'dart:io';
 
+import 'package:fiber_database/fiber_database.dart' as db;
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_analytika/testing.dart';
 import 'package:flutter/widgets.dart';
@@ -317,6 +318,7 @@ void main() {
     await tester.pump(const Duration(minutes: 1));
     final stopped = currentRun().id;
     await abandonAnalytikaForTest();
+    await db.Database.dispose();
     final raw = sqlite3.open(path);
     final kept = raw
         .select('SELECT battery_consumed, ending FROM analytika_runs')
@@ -341,6 +343,7 @@ void main() {
     expect(visit.exit, ScreenExit.background);
     expect(Analytika.runs.all.value, hasLength(2));
     await Analytika.dispose();
+    await db.Database.dispose();
     await device.close();
   });
 
@@ -361,6 +364,7 @@ void main() {
     raw.close();
     expect(row['ending'], 'closed');
     expect(row['ended_at'], isNotNull);
+    await db.Database.dispose();
   });
 
   testRun(

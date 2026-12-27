@@ -29,7 +29,10 @@
 
 import 'dart:async';
 
+import 'package:fiber_database/fiber_database.dart' as db;
+import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_analytika/testing.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 /// The database of the test running, kept so that a test can break it.
@@ -37,6 +40,10 @@ late Database readDatabase;
 
 /// Starts the analytics on a database in memory.
 Future<void> startRecording() async {
+  addTearDown(() async {
+    await Analytika.dispose();
+    await db.Database.dispose();
+  });
   readDatabase = sqlite3.openInMemory();
   await startAnalytikaForTest(database: readDatabase);
 }

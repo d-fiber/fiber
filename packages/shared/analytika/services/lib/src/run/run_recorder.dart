@@ -91,7 +91,7 @@ final class RunRecorder with WidgetsBindingObserver {
     required this._isForeground,
   });
 
-  /// The run being recorded, `null` before [open] and after [close].
+  /// The run being recorded, `null` before [startRun] and after [close].
   AnalytikaRunId? get runId => _run?.id;
 
   /// Completes once the app and the device are described.
@@ -112,7 +112,7 @@ final class RunRecorder with WidgetsBindingObserver {
 
   /// Starts the run of this launch, closing first the runs the system
   /// stopped. Does nothing while a run is recorded.
-  void open() {
+  void startRun() {
     if (_run != null) return;
     guardWrite(
       action: 'start the run',

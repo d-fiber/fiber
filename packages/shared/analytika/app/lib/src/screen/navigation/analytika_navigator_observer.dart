@@ -74,7 +74,7 @@ final class AnalytikaNavigatorObserver extends NavigatorObserver {
     final kind = OverlayKind.of(route);
     if (kind != null) {
       _overlays[route] = _clock.elapsed;
-      AnalytikaRecording.overlayOpened();
+      AnalytikaRecording.overlayShown();
       final name = _nameOf(route);
       scheduleMicrotask(() => _overlayOpened(name: name, kind: kind));
       return;
@@ -122,7 +122,7 @@ final class AnalytikaNavigatorObserver extends NavigatorObserver {
   void _leave({required Route<Object?> route, required ScreenExit exit}) {
     final openedAt = _overlays.remove(route);
     if (openedAt != null) {
-      AnalytikaAppState.overlayClosed();
+      AnalytikaAppState.overlayHidden();
       final kind = OverlayKind.of(route);
       if (kind != null) {
         final name = _nameOf(route);

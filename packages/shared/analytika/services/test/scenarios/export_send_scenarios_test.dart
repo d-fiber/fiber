@@ -32,6 +32,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:clock/clock.dart';
+import 'package:fiber_database/fiber_database.dart' as db;
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_analytika/testing.dart';
 import 'package:flutter/services.dart';
@@ -250,6 +251,7 @@ void main() {
       expect(error, isAnalytikaException(AnalytikaErrorCode.unavailable));
       expect(error!.cause, isA<FileSystemException>());
       await Analytika.dispose();
+      await db.Database.dispose();
     });
 
     testWidgets('the file holds the export of the latest sessions', (tester) async {
@@ -270,6 +272,7 @@ void main() {
       final session = _sessionsOf(json!).single! as Map<String, Object?>;
       expect(session['events']! as List<Object?>, hasLength(1));
       await Analytika.dispose();
+      await db.Database.dispose();
     });
   });
 
@@ -286,6 +289,7 @@ void main() {
       expect(before, AnalytikaSendResult.notInitialized);
       expect(withoutSender, AnalytikaSendResult.noSender);
       await Analytika.dispose();
+      await db.Database.dispose();
     });
 
     testWidgets('a failing sender throws a send failure caused by its error, '
@@ -306,6 +310,7 @@ void main() {
       expect(sender.sent, hasLength(1));
       expect(Analytika.events.session(Analytika.sessions.currentId!).value, hasLength(1));
       await Analytika.dispose();
+      await db.Database.dispose();
     });
 
     testWidgets('two sends send the same sessions twice', (_) async {
@@ -321,6 +326,7 @@ void main() {
       expect(sender.sent, hasLength(2));
       expect(_sessionsOf(sender.sent.first).length, _sessionsOf(sender.sent.last).length);
       await Analytika.dispose();
+      await db.Database.dispose();
     });
 
     testWidgets('a slow sender holds the send until it answers, and dispose '
@@ -342,6 +348,7 @@ void main() {
       expect(isDoneBefore, isFalse);
       expect(isDone, isTrue);
       expect(sender.sent, hasLength(1));
+      await db.Database.dispose();
     });
 
     testWidgets('a negative count of sessions is refused by send too', (_) async {
@@ -354,6 +361,7 @@ void main() {
       // Assert
       await expectLater(sending, throwsAnalytika(AnalytikaErrorCode.invalidQuery));
       await Analytika.dispose();
+      await db.Database.dispose();
     });
   });
 }
