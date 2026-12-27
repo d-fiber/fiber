@@ -101,7 +101,7 @@ void main() {
     expect(registry.fixCounts.keys, contains('prefer_arrow_body'));
   });
 
-  test('the rules of the naming guide wait for analysis_options.yaml to turn them on', () {
+  test('the rules of the naming guide are on as soon as the plugin is', () {
     // Arrange
     final registry = _Registry();
 
@@ -109,12 +109,10 @@ void main() {
     registry.registerLints(commonLints);
 
     // Assert
-    expect(registry.lintRules, <String>[
-      'no_watch_word',
-      'no_scoped_verb',
-      'root_selectors',
-      'initialized_flag',
-      'no_open_word',
-    ]);
+    expect(registry.lintRules, isEmpty);
+    expect(
+      registry.warningRules,
+      containsAll(<String>['no_watch_word', 'no_scoped_verb', 'root_selectors', 'initialized_flag', 'no_open_word']),
+    );
   });
 }

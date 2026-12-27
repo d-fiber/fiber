@@ -69,22 +69,17 @@ import 'package:fiber_lint/src/rules/types/single_value_holder.dart';
 ///
 /// Add a rule here when it is about how Dart is written, whatever the side.
 ///
-/// The rules of the naming guide, `no_watch_word`, `no_scoped_verb`,
-/// `root_selectors`, `initialized_flag` and `no_open_word`, are opt-in: a
-/// package turns each one on under the `diagnostics:` of the plugin that
-/// registers them, in its `analysis_options.yaml`, once its names follow
-/// them:
+/// Every rule is on as soon as the plugin is, the rules of the naming
+/// guide too: `no_watch_word`, `no_scoped_verb`, `root_selectors`,
+/// `initialized_flag` and `no_open_word`. A package turns one off under the
+/// `diagnostics:` of the plugin, in its `analysis_options.yaml`:
 ///
 /// ```yaml
 /// plugins:
 ///   fiber_lint:
-///     version: ^1.6.0
+///     version: ^2.0.0
 ///     diagnostics:
-///       no_watch_word: true
-///       no_scoped_verb: true
-///       root_selectors: true
-///       initialized_flag: true
-///       no_open_word: true
+///       root_selectors: false
 /// ```
 final List<Lint> commonLints = <Lint>[
   Lint(rule: PreferArrowBody(), fixes: <FixFactory>[ConvertToArrowBody.new]),
@@ -105,9 +100,9 @@ final List<Lint> commonLints = <Lint>[
   Lint(rule: NoFiberIgnore(), fixes: <FixFactory>[RemoveFiberIgnore.new]),
   Lint(rule: ParityMissingProp(), fixes: <FixFactory>[WriteParityProps.new]),
   Lint(rule: ParityUnknownProp(), fixes: <FixFactory>[WriteParityProps.new]),
-  Lint(rule: NoWatchWord(), isOptIn: true),
-  Lint(rule: NoScopedVerb(), isOptIn: true),
-  Lint(rule: RootSelectors(), isOptIn: true),
-  Lint(rule: InitializedFlag(), isOptIn: true),
-  Lint(rule: NoOpenWord(), isOptIn: true),
+  Lint(rule: NoWatchWord()),
+  Lint(rule: NoScopedVerb()),
+  Lint(rule: RootSelectors()),
+  Lint(rule: InitializedFlag()),
+  Lint(rule: NoOpenWord()),
 ];

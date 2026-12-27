@@ -71,7 +71,8 @@ import 'package:fiber_lint/src/base/rule/rule_visitor.dart';
 ///
 /// - `Stopwatch`, `swatch` and `ColorSwatch`: the words are whole, and
 ///   `stopwatch` and `swatch` are one word each; `CloudWatch`, a proper
-///   noun, as in `cloudWatchRegion`;
+///   noun, as in `cloudWatchRegion`; a name that holds the name of this
+///   rule, as `NoWatchWord` and `NoWatchWordTest`;
 /// - the uses of names declared elsewhere, as `ProcessSignal.sigint.watch()`
 ///   or `DirectoryWatcher(path)`: only declarations are read;
 /// - a member that overrides another one, and its parameters, as the
@@ -86,9 +87,6 @@ import 'package:fiber_lint/src/base/rule/rule_visitor.dart';
 /// `.g.dart` parts: a generator that writes the word is seen in the package
 /// that runs it. A package that excludes them under `analyzer: exclude:`
 /// still keeps them from every rule.
-///
-/// The rule is off until a package turns it on, under the `diagnostics:` of
-/// the plugin in its `analysis_options.yaml`.
 final class NoWatchWord extends CodeRule {
   /// The diagnostic: `{0}` is the name, `{1}` what to do.
   static const LintCode code = LintCode(
@@ -115,10 +113,15 @@ final class NoWatchWord extends CodeRule {
   /// The rule, as the plugins register it.
   NoWatchWord() : super(code: code, description: "No declared name holds the word 'watch'.");
 
+  /// The words of the name of this rule, which a name may hold, as
+  /// `NoWatchWord` and its tests.
+  static const List<String> ownName = <String>['no', 'watch', 'word'];
+
   /// Whether one word of [name] is one of [words], the `Watch` of
-  /// `CloudWatch` left out.
+  /// `CloudWatch` and the name of this rule left out.
   static bool isReported(String name) {
     final split = nameWords(name);
+    if (holdsSequence(words: split, sequence: ownName)) return false;
     for (var index = 0; index < split.length; index++) {
       final isCloudWatch = index > 0 && split[index - 1] == _cloud;
       if (words.contains(split[index]) && !isCloudWatch) return true;

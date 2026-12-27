@@ -117,6 +117,29 @@ const int value = json;
     await assertNoDiagnostics(code);
   }
 
+  Future<void> test_umbrellaInTheDevDependenciesIsNotSeenFromLib() async {
+    // Arrange
+    newFile('$testPackageRootPath/pubspec.yaml', 'name: test\ndev_dependencies:\n  fiber_services: any\n');
+    const code = '''
+import 'package:fiber_log/log.dart';
+
+const int value = log;
+''';
+
+    // Assert
+    await assertNoDiagnostics(code);
+  }
+
+  Future<void> test_umbrellaInTheDevDependenciesIsSeenFromATest() async {
+    // Arrange
+    newFile('$testPackageRootPath/pubspec.yaml', 'name: test\ndev_dependencies:\n  fiber_services: any\n');
+    const uri = "'package:fiber_log/log.dart'";
+    final file = newFile('$testPackageRootPath/test/log_test.dart', 'import $uri;\n\nconst int value = log;\n');
+
+    // Assert
+    await assertDiagnosticsInFile(file.path, [lint(file.readAsStringSync().indexOf(uri), uri.length)]);
+  }
+
   Future<void> _assertUri({required String code, required String uri}) =>
       assertDiagnostics(code, [lint(code.indexOf(uri), uri.length)]);
 

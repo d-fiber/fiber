@@ -138,12 +138,9 @@ void main() {
         'lib/main.dart': <int>[...latin1Comment, ...utf8.encode(_notFinal)],
       },
     );
-    final current = Directory.current;
-    Directory.current = app;
-    addTearDown(() => Directory.current = current);
 
     // Act
-    final run = runFixCommand(arguments: const <String>[], lints: _finalLocals);
+    final run = runFixCommand(arguments: const <String>[], lints: _finalLocals, directory: app);
 
     // Assert
     await expectLater(run, completion(isA<int>()));
@@ -221,15 +218,12 @@ void main() {
     final main = p.join(app.path, 'lib/main.dart');
     Process.runSync('chmod', <String>['444', main]);
     addTearDown(() => Process.runSync('chmod', <String>['644', main]));
-    final current = Directory.current;
-    Directory.current = app;
-    addTearDown(() => Directory.current = current);
 
     // Act
-    final run = runFixCommand(arguments: const <String>[], lints: _finalLocals);
+    final run = runFixCommand(arguments: const <String>[], lints: _finalLocals, directory: app);
 
     // Assert
-    await expectLater(run, completion(1));
+    await expectLater(run, completion(failureExitCode));
     expect(File(main).readAsStringSync(), _notFinal);
   });
 

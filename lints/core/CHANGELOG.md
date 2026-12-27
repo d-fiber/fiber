@@ -1,3 +1,27 @@
+## 2.0.0
+
+### Breaking changes
+
+* The five rules of the naming guide, `no_watch_word`, `no_scoped_verb`, `root_selectors`, `initialized_flag` and `no_open_word`, are on as soon as the plugin is, as every other rule. They were opt-in.
+  *Migration:* rename what they report, as the naming guide says. A package not ready for one turns it off under the `diagnostics:` of the plugin, as `root_selectors: false`; the `true` entries that turned them on can go.
+* `no_open_word` reads every public function, method, static method and named constructor, a factory too, whose name holds `open`, on any class, mixin, enum, extension or extension type. It read only the `open` that sets an object up: a static method that builds its class, a function that builds a class with a teardown, a method next to `initialize`. What the user sees opening keeps the word: the members of a widget, a `State`, a `Route` or a `NavigatorObserver` of Flutter, those of a type whose name holds `route`, `router`, `navigation` or `navigator`, and a name whose words after `open` name something shown, as `openSettings`, `openPage`, `openThread` or `openInBrowser`. A private name, a test named `test_` and the members of a binding of `dart:ffi` stay too.
+  *Migration:* name each one after what it does: `initialize` sets up, `connect` reaches a file or a socket, `start` begins a session or a run, `unseal` decrypts, `show` opens what the user sees.
+* `import_through_umbrella` reads only the `dependencies` of a file of `lib`: its code ships without the `dev_dependencies`. A package that takes fiber_app for its tests alone, as fiber_provider_devtools, imports the inner packages by their name in `lib`; its tests are still read with the `dev_dependencies`.
+  *Migration:* nothing to do; an import it reported in `lib` for an umbrella package of the `dev_dependencies` is no longer reported.
+* `fix` exits with 1 when findings no quick fix covers are left, printed after the fixes, and with 2 when it could not run to the end: a target missing or out of the package, `dart analyze` failing or never giving the same diagnostics twice, a pass undone. It exited with 0 once the fixes were applied, whatever was left, and with 1 on a failure. `FixReport.remaining` holds the findings left.
+  *Migration:* a script that runs `fix` and expects 0 reads 1 as "fixed, findings left" and 2 as the failure it read as 1; one that only fixes allows 1, as `dart run fiber_lint:fix || [ $? -eq 1 ]`.
+
+### Features
+
+* `dart run fiber_lint:check` reports the findings of a package, or of some of its files and folders, and changes nothing: an error, a warning or a diagnostic of a rule of the plugin, and with `--fatal-infos` any info. The diagnostics are read as the fix reads them, one context root at a time, each package the package holds from its own folder, and again until two runs in a row agree, so the check gives the same findings on every run. It exits with 0 when there is no finding, 1 when there are findings and 2 when it could not run to the end; `--format=json` prints them as one JSON object for a tool. `runCheckCommand` gives a plugin of its own its check command, and `LintChecker` and `Finding` are the API under it.
+* `runFixCommand` and `runCheckCommand` take the package as `directory`, the current directory when it is left out.
+
+### Rules
+
+* `root_selectors` reads an operation, `Or` and a second operation as one operation: `getOrSave`, `getOrInsert` and `getOrCreate` on a cache are no longer reported.
+* `initialized_flag` reads the packages that can give an `Observable`: fiber_observable, and those that depend on it or on an umbrella package that exports it, as fiber_app. A file of `lib` reads the `dependencies` only. An `initialize` written without a return type is read for the flag only, as `always_declare_return_types` asks for the type.
+* `no_watch_word` and `no_open_word` leave alone a name that holds the name of the rule, as `NoWatchWord` and its tests.
+
 ## 1.6.9
 
 * `import_through_umbrella` reports an import of a package inside Fiber only when the package depends directly, in its `pubspec.yaml`, on an umbrella package that exports it, read from the exports of the umbrella's library and of the files it exports. A package that depends on fiber_parity alone, with no umbrella to import through, imports it by its name without a report, and so does a package importing an analyzer plugin such as fiber_services_lints, which no umbrella exports.

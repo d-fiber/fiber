@@ -59,6 +59,17 @@ final class Json {
 }
 ''');
     newPackage('pigeon').addFile('lib/pigeon.dart', 'const int pigeon = 1;\n');
+    newPackage('flutter').addFile('lib/widgets.dart', '''
+abstract class Widget {}
+
+abstract class StatefulWidget extends Widget {}
+
+abstract class State<T extends StatefulWidget> {}
+
+abstract class Route<T> {}
+
+class NavigatorObserver {}
+''');
     super.setUp();
   }
 
@@ -78,8 +89,8 @@ final class PreferencesDao {
       lint(
         code.indexOf('open()'),
         'open'.length,
-        messageContainsAll: <String>["'open' names the setup of 'PreferencesDao' with 'open'"],
-        correctionContains: "call 'initialize()'",
+        messageContainsAll: <String>["'open' is named with 'open'"],
+        correctionContains: "Construct it, then call 'initialize()'",
       ),
       lint(code.indexOf('openInMemory'), 'openInMemory'.length),
     ]);
@@ -100,7 +111,8 @@ Future<MediaEntries> openMediaCache() async => MediaEntries();
       lint(
         code.indexOf('openMediaCache'),
         'openMediaCache'.length,
-        messageContainsAll: <String>["names the setup of 'MediaEntries'"],
+        messageContainsAll: <String>["'openMediaCache' is named with 'open'"],
+        correctionContains: "Construct it, then call 'initialize()'",
       ),
     ]);
   }
@@ -171,9 +183,9 @@ final class UploadedFile {
 ''');
   }
 
-  Future<void> test_otherSensesOfOpenStaySilent() async {
-    // Assert
-    await assertNoDiagnostics('''
+  Future<void> test_methodOfAnyClass() async {
+    // Arrange
+    const code = '''
 final class Session {
   void close() {}
 }
@@ -182,13 +194,183 @@ abstract class Sessions {
   Session open();
 }
 
+final class ValueVault {
+  String openWith(String sealed) => sealed;
+}
+''';
+
+    // Assert
+    await assertDiagnostics(code, [
+      lint(code.indexOf('open()'), 'open'.length, correctionContains: "'start' begins a session"),
+      lint(code.indexOf('openWith'), 'openWith'.length, correctionContains: "'unseal' decrypts"),
+    ]);
+  }
+
+  Future<void> test_namedConstructorAndFactory() async {
+    // Arrange
+    const code = '''
+final class Tree {
+  Tree.open();
+
+  factory Tree.opened() => Tree.open();
+}
+''';
+
+    // Assert
+    await assertDiagnostics(code, [
+      lint(code.indexOf('open();'), 'open'.length, correctionContains: 'unnamed constructor'),
+      lint(code.indexOf('opened'), 'opened'.length, correctionContains: 'unnamed constructor'),
+    ]);
+  }
+
+  Future<void> test_memberOfAnExtensionOrAnEnum() async {
+    // Arrange
+    const code = '''
+extension HostExtension on String {
+  Future<void> open({required String url}) async {}
+}
+
+enum Mode {
+  plain;
+
+  void openWith(String key) {}
+}
+''';
+
+    // Assert
+    await assertDiagnostics(code, [
+      lint(code.indexOf('open('), 'open'.length),
+      lint(code.indexOf('openWith'), 'openWith'.length),
+    ]);
+  }
+
+  Future<void> test_topLevelFunctionOfAnotherSense() async {
+    // Arrange
+    const code = 'int openTasks(List<int> tasks) => tasks.length;\n';
+
+    // Assert
+    await assertDiagnostics(code, [
+      lint(code.indexOf('openTasks'), 'openTasks'.length, correctionContains: 'Name it after what it does'),
+    ]);
+  }
+
+  Future<void> test_membersOfTheTypesOfFlutterStaySilent() async {
+    // Assert
+    await assertNoDiagnostics('''
+import 'package:flutter/widgets.dart';
+
+final class DatePicker extends StatefulWidget {
+  void open() {}
+}
+
+final class DatePickerState extends State<DatePicker> {
+  void open() {}
+}
+
+final class SheetRoute extends Route<void> {
+  void open() {}
+}
+
+final class Tracker extends NavigatorObserver {
+  void opened(String location) {}
+}
+''');
+  }
+
+  Future<void> test_classNamedLikeOneOfFlutterIsRead() async {
+    // Arrange
+    const code = '''
+abstract class State {}
+
+final class Machine extends State {
+  void open() {}
+}
+''';
+
+    // Assert
+    await assertDiagnostics(code, [lint(code.indexOf('open'), 'open'.length)]);
+  }
+
+  Future<void> test_membersOfTheNavigationStaySilent() async {
+    // Assert
+    await assertNoDiagnostics('''
+enum RouteMode {
+  push;
+
+  void open(String location) {}
+}
+
+abstract class ViewRoute {
+  bool isOpenedIn(String code);
+}
+
+abstract class AppNavigator {
+  void open(String location);
+}
+''');
+  }
+
+  Future<void> test_whatIsShownToTheUserStaysSilent() async {
+    // Assert
+    await assertNoDiagnostics('''
+abstract class ScanService {
+  Future<void> openCameraSettings();
+  Future<void> openSettingsOfCamera();
+  void openPage(String id);
+  void openThread(int id);
+}
+
+Future<void> openInBrowser(Uri url) async {}
+''');
+  }
+
+  Future<void> test_bindingOfFfiStaysSilent() async {
+    // Assert
+    await assertNoDiagnostics('''
+import 'dart:ffi';
+
+final class CLibrary {
+  final int Function(Pointer<Uint8> path, int flags) _open;
+
+  CLibrary(this._open);
+
+  int openPath(Pointer<Uint8> path) => _open(path, 0);
+}
+''');
+  }
+
+  Future<void> test_privateNamesAndTestsStaySilent() async {
+    // Assert
+    await assertNoDiagnostics('''
+final class Vault {
+  String _open(String sealed) => sealed;
+
+  String read(String sealed) => _open(sealed);
+}
+
+final class VaultTest {
+  void test_openOfASealedValue() {}
+}
+''');
+  }
+
+  Future<void> test_nameOfThisRuleIsNotReported() async {
+    // Assert
+    await assertNoDiagnostics('''
+final class NoOpenWordRule {
+  static NoOpenWordRule noOpenWordRule() => NoOpenWordRule();
+}
+''');
+  }
+
+  Future<void> test_flagOfAPanelStaysSilent() async {
+    // Assert
+    await assertNoDiagnostics('''
 final class Panel {
   bool isOpen = false;
 
   void toggle() => isOpen = !isOpen;
 }
-
-int openTasks(List<int> tasks) => tasks.length;
 ''');
   }
 

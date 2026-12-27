@@ -244,4 +244,15 @@ const int version = pigeon;
     // Assert
     await assertDiagnosticsInFile(file.path, [lint(code.indexOf('watchOf'), 'watchOf'.length)]);
   }
+
+  Future<void> test_nameOfThisRuleIsNotReported() async {
+    // Assert
+    await assertNoDiagnostics('''
+final class NoWatchWord {}
+
+final class NoWatchWordTest {
+  final NoWatchWord rule = NoWatchWord();
+}
+''');
+  }
 }

@@ -58,8 +58,13 @@ abstract class ServiceImpl {
   Future<void> initialize();
 }
 ''');
+    newPackage('fiber_app').addFile('lib/fiber_app.dart', "export 'package:fiber_observable/fiber_observable.dart';\n");
     super.setUp();
+    _dependOn('dependencies:\n  fiber_observable: any\n');
   }
+
+  /// Writes the `pubspec.yaml` of the package tested, with [sections].
+  void _dependOn(String sections) => newFile('$testPackageRootPath/pubspec.yaml', 'name: test\n$sections');
 
   Future<void> test_initializeWithoutFlag() async {
     // Arrange
@@ -195,5 +200,83 @@ final class TasksService extends ServiceImpl {
 
     // Assert
     await assertNoDiagnosticsInFile(file.path);
+  }
+
+  Future<void> test_initializeWithoutAWrittenReturnTypeIsReadForTheFlagOnly() async {
+    // Arrange
+    const code = '''
+import 'package:fiber_observable/fiber_observable.dart';
+
+final class Mailer {
+  Observable<bool> get isInitialized => throw UnsupportedError('stub');
+
+  initialize() async {}
+}
+
+final class Courier {
+  initialize() async {}
+}
+''';
+
+    // Assert
+    await assertDiagnostics(code, [
+      lint(
+        code.lastIndexOf('initialize'),
+        'initialize'.length,
+        messageContainsAll: <String>["'Courier' has 'initialize' but no 'isInitialized'"],
+      ),
+    ]);
+  }
+
+  Future<void> test_packageWithoutObservableIsLeftAlone() async {
+    // Arrange
+    _dependOn('dependencies:\n  services: any\n');
+
+    // Assert
+    await assertNoDiagnostics('''
+abstract class Valkey {
+  Future<bool> initialize(String url);
+}
+''');
+  }
+
+  Future<void> test_observableThroughAnUmbrellaIsRead() async {
+    // Arrange
+    _dependOn('dependencies:\n  fiber_app: any\n');
+    const code = '''
+abstract class Valkey {
+  Future<void> initialize(String url);
+}
+''';
+
+    // Assert
+    await assertDiagnostics(code, [lint(code.indexOf('initialize'), 'initialize'.length)]);
+  }
+
+  Future<void> test_observableInTheDevDependenciesIsNotSeenFromLib() async {
+    // Arrange
+    _dependOn('dev_dependencies:\n  fiber_observable: any\n');
+
+    // Assert
+    await assertNoDiagnostics('''
+abstract class Valkey {
+  Future<void> initialize(String url);
+}
+''');
+  }
+
+  Future<void> test_observableInTheDevDependenciesIsSeenFromATest() async {
+    // Arrange
+    _dependOn('dev_dependencies:\n  fiber_observable: any\n');
+    final file = newFile('$testPackageRootPath/test/valkey_test.dart', '''
+abstract class Valkey {
+  Future<void> initialize(String url);
+}
+''');
+
+    // Assert
+    await assertDiagnosticsInFile(file.path, [
+      lint(file.readAsStringSync().indexOf('initialize'), 'initialize'.length),
+    ]);
   }
 }

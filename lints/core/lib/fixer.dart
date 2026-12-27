@@ -27,18 +27,29 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// The fix command of an analyzer plugin built on these rules: applies the
-/// quick fixes of its rules to a whole package, or to some of its files.
+/// The fix and check commands of an analyzer plugin built on these rules:
+/// the fix applies the quick fixes of its rules to a whole package, or to
+/// some of its files, and the check reads their findings without changing
+/// anything.
 ///
 /// ```dart
+/// // bin/fix.dart
 /// Future<void> main(List<String> arguments) async {
 ///   exitCode = await runFixCommand(arguments: arguments, lints: commonLints);
+/// }
+///
+/// // bin/check.dart
+/// Future<void> main(List<String> arguments) async {
+///   exitCode = await runCheckCommand(arguments: arguments, lints: commonLints);
 /// }
 /// ```
 library;
 
 export 'package:fiber_lint/src/error/common_lints_error_code.dart';
 export 'package:fiber_lint/src/error/common_lints_exception.dart';
+export 'package:fiber_lint/src/fixer/check_command.dart';
+export 'package:fiber_lint/src/fixer/finding.dart';
 export 'package:fiber_lint/src/fixer/fix_command.dart';
 export 'package:fiber_lint/src/fixer/fix_report.dart';
+export 'package:fiber_lint/src/fixer/lint_checker.dart';
 export 'package:fiber_lint/src/fixer/lint_fixer.dart';

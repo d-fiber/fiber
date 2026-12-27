@@ -40,5 +40,8 @@ Future<void> main(List<String> arguments) async {
     }
     return;
   }
-  exitCode = await runFixCommand(arguments: arguments, lints: commonLints);
+  final rest = arguments.skip(1).toList();
+  exitCode = arguments.first == 'check'
+      ? await runCheckCommand(arguments: rest, lints: commonLints)
+      : await runFixCommand(arguments: arguments.first == 'fix' ? rest : arguments, lints: commonLints);
 }

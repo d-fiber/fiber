@@ -39,8 +39,10 @@ import 'package:fiber_lint/src/error/common_lints_exception.dart';
 import 'package:fiber_lint/src/fixer/analysis_run.dart';
 import 'package:fiber_lint/src/fixer/dart_fix_run.dart';
 import 'package:fiber_lint/src/fixer/file_fix.dart';
+import 'package:fiber_lint/src/fixer/finding.dart';
 import 'package:fiber_lint/src/fixer/fix_report.dart';
 import 'package:fiber_lint/src/fixer/package_fix.dart';
+import 'package:fiber_lint/src/fixer/package_targets.dart';
 import 'package:fiber_lint/src/fixer/reported_diagnostic.dart';
 import 'package:fiber_lint/src/lint.dart';
 import 'package:path/path.dart' as p;
@@ -82,6 +84,7 @@ final class LintFixer {
   /// The root of the package.
   final Directory directory;
   final Map<String, List<FixFactory>> _fixes;
+  final List<Lint> _lints;
   final List<String> _edited = <String>[];
 
   /// The text of each file before the last pass of quick fixes wrote it,
@@ -94,32 +97,36 @@ final class LintFixer {
 
   /// A fixer of the package in [directory] for the rules of [lints].
   LintFixer({required this.directory, required List<Lint> lints})
-    : _fixes = <String, List<FixFactory>>{
+    : _lints = lints,
+      _fixes = <String, List<FixFactory>>{
         for (final lint in lints)
           if (lint.fixes.isNotEmpty) lint.rule.name: lint.fixes,
       };
 
-  /// The root of the package, its links resolved.
-  String get _root => _resolved(p.normalize(directory.absolute.path));
+  PackageTargets get _targets => PackageTargets(directory);
 
   /// Fixes the files and folders of [targets], relative to [directory], or
   /// the whole package when [targets] is empty.
+  ///
+  /// The report holds the findings of [targets] left once the last pass is
+  /// done, as `Finding.among` reads them: what no quick fix covers.
   ///
   /// Throws a [CommonLintsException] when a target does not exist or is
   /// out of the package, when a file cannot be written, or when the quick
   /// fixes of a pass give the package new compile errors: the files of
   /// that pass are then put back as they were.
   Future<FixReport> fix([List<String> targets = const <String>[]]) async {
-    final roots = <String>[for (final target in targets) _absolute(target)];
+    final roots = _targets.resolve(targets);
     final fixes = <AppliedFix>[];
+    var targeted = <ReportedDiagnostic>[];
     for (var pass = 0; pass <= maxPasses; pass++) {
       final diagnostics = await AnalysisRun(directory).diagnostics();
       _checkNoNewErrors(diagnostics);
-      if (pass == maxPasses) break;
-      final targeted = <ReportedDiagnostic>[
+      targeted = <ReportedDiagnostic>[
         for (final diagnostic in diagnostics)
-          if (_isTarget(path: diagnostic.path, roots: roots)) diagnostic,
+          if (PackageTargets.isTarget(path: diagnostic.path, roots: roots)) diagnostic,
       ];
+      if (pass == maxPasses) break;
       final fixable = <ReportedDiagnostic>[
         for (final diagnostic in targeted)
           if (_fixes.containsKey(diagnostic.code)) diagnostic,
@@ -138,42 +145,12 @@ final class LintFixer {
       if (applied.isEmpty) break;
     }
     final files = FixReport(fixes).files;
-    return FixReport(fixes, formatFailure: await _format(<String>{...files, ..._edited}.toList()));
+    return FixReport(
+      fixes,
+      formatFailure: await _format(<String>{...files, ..._edited}.toList()),
+      remaining: Finding.among(diagnostics: targeted, lints: _lints),
+    );
   }
-
-  String _absolute(String target) {
-    final path = p.normalize(p.absolute(directory.path, target));
-    if (FileSystemEntity.typeSync(path) == FileSystemEntityType.notFound) {
-      throw CommonLintsException(
-        code: CommonLintsErrorCode.targetNotFound,
-        message: '$target does not exist in ${directory.path}.',
-      );
-    }
-    final root = _root;
-    final resolved = _resolved(path);
-    if (resolved != root && !p.isWithin(root, resolved)) {
-      throw CommonLintsException(
-        code: CommonLintsErrorCode.targetOutsidePackage,
-        message: '$target is not inside the package ${directory.path}: only its own files are fixed.',
-      );
-    }
-    return path;
-  }
-
-  /// [path] with its links resolved, or [path] itself when it cannot be.
-  static String _resolved(String path) {
-    try {
-      return p.normalize(File(path).resolveSymbolicLinksSync());
-    } on FileSystemException {
-      return path;
-    }
-  }
-
-  /// Whether [path], its links resolved, is a file of the package.
-  bool _isInPackage(String path) => p.isWithin(_root, _resolved(path));
-
-  bool _isTarget({required String path, required List<String> roots}) =>
-      roots.isEmpty || roots.any((root) => root == path || p.isWithin(root, path));
 
   /// The compile errors of [diagnostics], counted by file and by code.
   static Map<String, int> _errorsOf(List<ReportedDiagnostic> diagnostics) {
@@ -227,7 +204,10 @@ final class LintFixer {
         ? <String>[p.normalize(directory.absolute.path)]
         : <String>[
             for (final root in roots)
-              if (diagnostics.any((diagnostic) => _isTarget(path: diagnostic.path, roots: <String>[root]))) root,
+              if (diagnostics.any(
+                (diagnostic) => PackageTargets.isTarget(path: diagnostic.path, roots: <String>[root]),
+              ))
+                root,
           ];
     return <AppliedFix>[for (final target in targets) ...await run.apply(target)];
   }
@@ -293,7 +273,7 @@ final class LintFixer {
     required String path,
     required List<ReportedDiagnostic> diagnostics,
   }) async {
-    if (!_isInPackage(path)) return const <PackageFix>[];
+    if (!_targets.isInPackage(path)) return const <PackageFix>[];
     final session = collection.contextFor(path).currentSession;
     final library = await session.getResolvedLibraryContaining(path);
     if (library is! ResolvedLibraryResult) return const <PackageFix>[];
@@ -337,7 +317,7 @@ final class LintFixer {
         if (fileEdit.edits.isEmpty) continue;
         if (fileEdit.file == unit.path) {
           own.addAll(fileEdit.edits);
-        } else if (_isInPackage(fileEdit.file)) {
+        } else if (_targets.isInPackage(fileEdit.file)) {
           others.add(FileFix(code: diagnostic.code, path: fileEdit.file, edits: fileEdit.edits));
         } else {
           isOutside = true;

@@ -159,6 +159,29 @@ abstract class VisitDao {
 ''');
   }
 
+  Future<void> test_operationOrASecondOperationIsOneOperation() async {
+    // Assert
+    await assertNoDiagnostics('''
+abstract class ScribeCache {
+  String getOrSave(String value);
+  String getOrInsert(String value);
+  String getOrCreate(String value);
+}
+''');
+  }
+
+  Future<void> test_operationOrAWordThatIsNoOperation() async {
+    // Arrange
+    const code = '''
+abstract class ScribeCache {
+  String getOrFallback(String value);
+}
+''';
+
+    // Assert
+    await assertDiagnostics(code, [lint(code.indexOf('getOrFallback'), 'getOrFallback'.length)]);
+  }
+
   Future<void> test_pluralStreamOfEvents() async {
     // Assert
     await assertNoDiagnostics('''

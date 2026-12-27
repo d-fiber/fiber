@@ -92,9 +92,6 @@ import 'package:fiber_lint/src/base/rule/rule_visitor.dart';
 ///   check, as `test_deleteAll`;
 /// - the files of a Pigeon input, and the generated files;
 /// - a getter or a field, as `routesByPath`: a noun, not an operation.
-///
-/// The rule is off until a package turns it on, under the `diagnostics:` of
-/// the plugin in its `analysis_options.yaml`.
 final class NoScopedVerb extends CodeRule {
   /// The diagnostic: `{0}` is the name, `{1}` what to do.
   static const LintCode code = LintCode(

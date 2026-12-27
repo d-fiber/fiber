@@ -33,6 +33,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:fiber_lint/src/analysis/library/fiber_packages.dart';
+import 'package:fiber_lint/src/analysis/library/package_names.dart';
 import 'package:fiber_lint/src/analysis/members/inherited_member.dart';
 import 'package:fiber_lint/src/analysis/members/setup.dart';
 import 'package:fiber_lint/src/analysis/names/boolean_declaration.dart';
@@ -69,11 +71,17 @@ import 'package:fiber_lint/src/base/rule/rule_visitor.dart';
 ///   `isInitialized` of type `Observable<bool>`, static when `initialize` is
 ///   static. `Initializable` of fiber_observable gives it.
 ///
-/// An `initialize` that overrides another one, the files of a Pigeon input
-/// and the generated files are left alone.
+/// An `initialize` written without a return type is read for the flag
+/// only: `always_declare_return_types` asks for the type.
 ///
-/// The rule is off until a package turns it on, under the `diagnostics:` of
-/// the plugin in its `analysis_options.yaml`.
+/// Left alone:
+///
+/// - an `initialize` that overrides another one;
+/// - the files of a Pigeon input and the generated files;
+/// - the packages that have no `Observable` to give: those that neither
+///   are fiber_observable, nor depend on it, nor depend on an umbrella
+///   package that exports it, as fiber_app. A file of `lib` reads the
+///   `dependencies` only, a test or a tool the `dev_dependencies` too.
 final class InitializedFlag extends CodeRule {
   /// The diagnostic: `{0}` is the class, `{1}` what is wrong and `{2}` what
   /// to do.
@@ -108,6 +116,10 @@ final class _Visitor extends RuleVisitor<InitializedFlag> {
   static const String _exposeStaticFlag = "Expose 'static Observable<bool> get isInitialized'.";
   static const String _exposeFlag = "Mix in 'Initializable', or expose 'Observable<bool> get isInitialized'.";
 
+  /// Whether the package of the file checked can give an `Observable`,
+  /// read once for the file.
+  late final bool _hasObservable = _readHasObservable();
+
   _Visitor({required super.rule, required super.context});
 
   @override
@@ -124,7 +136,7 @@ final class _Visitor extends RuleVisitor<InitializedFlag> {
 
   void _check({required InterfaceElement? element, required List<ClassMember> members}) {
     final unit = context.currentUnit;
-    if (element == null || unit == null || isGenerated || isPigeonInput(unit.unit)) return;
+    if (element == null || unit == null || isGenerated || isPigeonInput(unit.unit) || !_hasObservable) return;
     for (final member in members) {
       final method = member is MethodDeclaration ? member.declaredFragment?.element : null;
       if (member is! MethodDeclaration ||
@@ -136,13 +148,24 @@ final class _Visitor extends RuleVisitor<InitializedFlag> {
         continue;
       }
       final owner = element.name ?? '';
-      if (!_returnsNothing(method.returnType)) {
+      if (member.returnType != null && !_returnsNothing(method.returnType)) {
         rule.reportAtToken(member.name, arguments: <Object>[owner, _returnsValue, _returnNothing]);
       } else if (!_hasFlag(element: element, isStatic: method.isStatic)) {
         final fix = method.isStatic ? _exposeStaticFlag : _exposeFlag;
         rule.reportAtToken(member.name, arguments: <Object>[owner, _lacksFlag, fix]);
       }
     }
+  }
+
+  /// Whether the package of the file checked is fiber_observable, or
+  /// depends on it, directly or through an umbrella package that exports
+  /// it.
+  bool _readHasObservable() {
+    final file = context.currentUnit?.file;
+    if (file == null) return false;
+    return enclosingPackageNames(file).contains(observablePackage) ||
+        dependenciesSeenBy(file).contains(observablePackage) ||
+        exportedByUmbrellas(context).contains(observablePackage);
   }
 
   static bool _returnsNothing(DartType type) => awaitedType(type) is VoidType;

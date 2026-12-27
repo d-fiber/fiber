@@ -27,6 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_lint/src/fixer/finding.dart';
+
 /// One quick fix applied by the fix command: the rule [code] fixed in the
 /// file [path].
 final class AppliedFix {
@@ -55,8 +57,13 @@ final class FixReport {
   /// their layout is left as the quick fixes wrote it.
   final String? formatFailure;
 
-  /// The report of [fixes], and of the [formatFailure] that followed them.
-  const FixReport(this.fixes, {this.formatFailure});
+  /// The findings left in the files fixed once the last pass is done, the
+  /// ones no quick fix covers: empty when the files are clean.
+  final List<Finding> remaining;
+
+  /// The report of [fixes], of the [formatFailure] that followed them and
+  /// of the findings [remaining].
+  const FixReport(this.fixes, {this.formatFailure, this.remaining = const <Finding>[]});
 
   /// The files changed, each once, in the order of their first fix.
   List<String> get files => <String>{for (final fix in fixes) fix.path}.toList();

@@ -54,21 +54,17 @@ void main() {
   final current = Directory.current;
   late Directory directory;
 
-  tearDown(() {
-    Directory.current = current;
-    directory.deleteSync(recursive: true);
-  });
+  tearDown(() => directory.deleteSync(recursive: true));
 
   test('the help is shown without fixing anything', () async {
     // Arrange
     directory = _package(const <String, String>{'lib/main.dart': 'final int answer = 42;\n'});
-    Directory.current = directory;
 
     // Act
-    final code = await runFixCommand(arguments: <String>['--help'], lints: commonLints);
+    final code = await runFixCommand(arguments: <String>['--help'], lints: commonLints, directory: directory);
 
     // Assert
-    expect(code, 0);
+    expect(code, noFindingExitCode);
     expect(File(p.join(directory.path, 'lib/main.dart')).readAsStringSync(), 'final int answer = 42;\n');
   });
 
@@ -78,37 +74,63 @@ void main() {
       'lib/main.dart': 'final int answer = 42;\n',
       'lib/other.dart': 'final int question = 6;\nfinal int times = 7;\n',
     });
-    Directory.current = directory;
 
     // Act
-    final code = await runFixCommand(arguments: const <String>[], lints: commonLints);
+    final code = await runFixCommand(arguments: const <String>[], lints: commonLints, directory: directory);
 
     // Assert
-    expect(code, 0);
+    expect(code, noFindingExitCode);
     expect(File(p.join(directory.path, 'lib/main.dart')).readAsStringSync(), 'const int answer = 42;\n');
   });
 
   test('a package with nothing to fix is left alone', () async {
     // Arrange
     directory = _package(const <String, String>{'lib/main.dart': 'const int answer = 42;\n'});
-    Directory.current = directory;
 
     // Act
-    final code = await runFixCommand(arguments: <String>['lib/main.dart'], lints: commonLints);
+    final code = await runFixCommand(arguments: <String>['lib/main.dart'], lints: commonLints, directory: directory);
 
     // Assert
-    expect(code, 0);
+    expect(code, noFindingExitCode);
   });
 
   test('a target that does not exist fails', () async {
     // Arrange
     directory = _package(const <String, String>{});
-    Directory.current = directory;
 
     // Act
-    final code = await runFixCommand(arguments: <String>['lib/missing.dart'], lints: commonLints);
+    final code = await runFixCommand(arguments: <String>['lib/missing.dart'], lints: commonLints, directory: directory);
 
     // Assert
-    expect(code, 1);
+    expect(code, failureExitCode);
+  });
+
+  test('findings no quick fix covers are left, so the fix exits with 1', () async {
+    // Arrange
+    directory = _package(const <String, String>{
+      'lib/main.dart': 'final int answer = 42;\n\nvoid run() {\n  final value = 1;\n}\n',
+    });
+
+    // Act
+    final code = await runFixCommand(arguments: const <String>[], lints: commonLints, directory: directory);
+
+    // Assert
+    expect(code, findingsExitCode);
+    expect(File(p.join(directory.path, 'lib/main.dart')).readAsStringSync(), startsWith('const int answer = 42;'));
+  });
+
+  test('the executable prints what is left to fix by hand', () async {
+    // Arrange
+    directory = _package(const <String, String>{'lib/main.dart': 'void run() {\n  final value = 1;\n}\n'});
+
+    // Act
+    final result = await Process.run(Platform.resolvedExecutable, <String>[
+      p.join(current.path, 'bin', 'fix.dart'),
+    ], workingDirectory: directory.path);
+
+    // Assert
+    expect(result.exitCode, findingsExitCode);
+    expect(result.stdout, contains('Left to fix by hand:'));
+    expect(result.stdout, contains('lib/main.dart:2:9  warning  unused_local_variable  '));
   });
 }

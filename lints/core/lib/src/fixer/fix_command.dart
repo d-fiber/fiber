@@ -30,16 +30,22 @@
 import 'dart:io';
 
 import 'package:fiber_lint/src/error/common_lints_exception.dart';
+import 'package:fiber_lint/src/fixer/check_command.dart';
+import 'package:fiber_lint/src/fixer/findings_text.dart';
 import 'package:fiber_lint/src/fixer/fix_report.dart';
 import 'package:fiber_lint/src/fixer/lint_fixer.dart';
 import 'package:fiber_lint/src/lint.dart';
 import 'package:path/path.dart' as p;
 
 /// Runs the fix command of a plugin in the current package and returns its
-/// exit code: `0` once fixed, `1` when it failed.
+/// exit code: [noFindingExitCode] once the files are clean,
+/// [findingsExitCode] when findings no quick fix covers are left, printed
+/// after the fixes, and [failureExitCode] when the fix could not run to the
+/// end.
 ///
 /// [arguments] are the files and folders to fix, relative to the package;
-/// none fixes the whole package. Each umbrella package has a `fix`
+/// none fixes the whole package. The package is [directory], the current
+/// directory when it is `null`. Each umbrella package has a `fix`
 /// executable that calls it with its rules:
 ///
 /// ```dart
@@ -50,23 +56,27 @@ import 'package:path/path.dart' as p;
 ///   );
 /// }
 /// ```
-Future<int> runFixCommand({required List<String> arguments, required List<Lint> lints}) async {
+Future<int> runFixCommand({required List<String> arguments, required List<Lint> lints, Directory? directory}) async {
   if (arguments.contains('-h') || arguments.contains('--help')) {
     stdout.writeln(_usage);
     return 0;
   }
-  final directory = Directory.current;
+  final package = directory ?? Directory.current;
   final FixReport report;
   try {
-    report = await LintFixer(directory: directory, lints: lints).fix(arguments);
+    report = await LintFixer(directory: package, lints: lints).fix(arguments);
   } on CommonLintsException catch (failure) {
     stderr.writeln(failure.message);
-    return 1;
+    return failureExitCode;
   }
-  stdout.writeln(_summary(report: report, directory: directory));
+  stdout.writeln(_summary(report: report, directory: package));
   final formatFailure = report.formatFailure;
   if (formatFailure != null) stderr.writeln('The fixed files could not be formatted: $formatFailure');
-  return 0;
+  if (report.remaining.isEmpty) return noFindingExitCode;
+  stdout
+    ..writeln('Left to fix by hand:')
+    ..writeln(findingsText(findings: report.remaining, directory: package));
+  return findingsExitCode;
 }
 
 const String _usage = '''
@@ -74,7 +84,10 @@ Applies the quick fixes of the Fiber lint rules.
 
 Usage: fix [<file or folder> ...]
 
-With no file or folder, the whole package is fixed.''';
+With no file or folder, the whole package is fixed.
+
+Exit code: 0 when the files are clean, 1 when findings no quick fix covers
+are left, 2 when the fix could not run to the end.''';
 
 String _summary({required FixReport report, required Directory directory}) {
   if (report.fixes.isEmpty) return 'Nothing to fix.';

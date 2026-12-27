@@ -33,6 +33,9 @@ import 'package:yaml/yaml.dart';
 /// The file that names a package.
 const String _pubspec = 'pubspec.yaml';
 
+/// The folder of the code a package ships.
+const String _lib = 'lib';
+
 /// The folder of the example package of a package.
 const String _example = 'example';
 
@@ -60,14 +63,17 @@ List<String> enclosingPackageNames(File file) {
   }
 }
 
-/// The packages the nearest `pubspec.yaml` above [file] depends on
-/// directly, in `dependencies` and `dev_dependencies`, in their order.
-/// Empty when no `pubspec.yaml` is found or it cannot be read.
+/// The packages [file] may import, as the nearest `pubspec.yaml` above it
+/// declares them, in their order: its `dependencies`, and its
+/// `dev_dependencies` too unless [file] is in the `lib` folder of the
+/// package, whose code ships without them. Empty when no `pubspec.yaml` is
+/// found or it cannot be read.
 ///
 /// ```dart
-/// directDependenciesOf(file); // <String>['fiber_app', 'test']
+/// dependenciesSeenBy(libFile); // <String>['fiber_app']
+/// dependenciesSeenBy(testFile); // <String>['fiber_app', 'test']
 /// ```
-List<String> directDependenciesOf(File file) {
+List<String> dependenciesSeenBy(File file) {
   for (var folder = file.parent; ; folder = folder.parent) {
     final pubspec = folder.getFile(_pubspec);
     if (pubspec.exists) {
@@ -78,8 +84,9 @@ List<String> directDependenciesOf(File file) {
         return const <String>[];
       }
       if (yaml is! Map) return const <String>[];
+      final isInLib = _isInLib(file: file, root: folder);
       return <String>[
-        for (final section in <Object?>[yaml['dependencies'], yaml['dev_dependencies']])
+        for (final section in <Object?>[yaml['dependencies'], if (!isInLib) yaml['dev_dependencies']])
           if (section is Map)
             for (final name in section.keys)
               if (name is String) name,
@@ -87,4 +94,11 @@ List<String> directDependenciesOf(File file) {
     }
     if (folder.isRoot) return const <String>[];
   }
+}
+
+/// Whether [file] is in the `lib` folder of the package in [root].
+bool _isInLib({required File file, required Folder root}) {
+  final context = file.provider.pathContext;
+  final parts = context.split(context.relative(file.path, from: root.path));
+  return parts.length > 1 && parts.first == _lib;
 }

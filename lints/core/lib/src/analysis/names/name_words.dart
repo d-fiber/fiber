@@ -50,3 +50,19 @@ List<String> nameWords(String name) =>
 /// bareName('_findById'); // 'findById'
 /// ```
 String bareName(String name) => name.replaceFirst(RegExp(r'^[_$]+'), '');
+
+/// Whether [words], the words of a name, hold [sequence] in a row.
+///
+/// ```dart
+/// holdsSequence(words: nameWords('NoWatchWordTest'), sequence: <String>['no', 'watch', 'word']); // true
+/// ```
+bool holdsSequence({required List<String> words, required List<String> sequence}) {
+  for (var start = 0; start + sequence.length <= words.length; start++) {
+    var isMatch = true;
+    for (var index = 0; index < sequence.length && isMatch; index++) {
+      isMatch = words[start + index] == sequence[index];
+    }
+    if (isMatch) return true;
+  }
+  return false;
+}

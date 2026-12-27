@@ -27,6 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_lint/src/fixer/finding.dart';
+
 /// One diagnostic of the report of `dart analyze`: its [code] at [offset]
 /// in the file [path].
 final class ReportedDiagnostic {
@@ -42,8 +44,17 @@ final class ReportedDiagnostic {
   /// How many characters it covers.
   final int length;
 
-  /// Whether it is a compile error, which the fix must never add.
-  final bool isError;
+  /// The line where it starts, from 1.
+  final int line;
+
+  /// The column where it starts, from 1.
+  final int column;
+
+  /// How serious it is.
+  final FindingSeverity severity;
+
+  /// What the rule says, its correction after it when it has one.
+  final String message;
 
   /// The diagnostic [code] on [length] characters from [offset] in [path].
   const ReportedDiagnostic({
@@ -51,8 +62,14 @@ final class ReportedDiagnostic {
     required this.path,
     required this.offset,
     required this.length,
-    this.isError = false,
+    this.line = 1,
+    this.column = 1,
+    this.severity = FindingSeverity.info,
+    this.message = '',
   });
+
+  /// Whether it is a compile error, which the fix must never add.
+  bool get isError => severity == FindingSeverity.error;
 
   /// The diagnostic of [json], one entry of `diagnostics` in the report of
   /// `dart analyze --format=json`, or `null` when an entry has another
@@ -65,14 +82,28 @@ final class ReportedDiagnostic {
         'range': {'start': {'offset': final int start}, 'end': {'offset': final int end}},
       },
     }) {
+      final message = json['problemMessage'];
+      final correction = json['correctionMessage'];
       return ReportedDiagnostic(
         code: code,
         path: path,
         offset: start,
         length: end - start,
-        isError: json['severity'] == 'ERROR',
+        line: _startOf(json: json, key: 'line'),
+        column: _startOf(json: json, key: 'column'),
+        severity: FindingSeverity.named(json['severity']),
+        message: <String>[if (message is String) message, if (correction is String) correction].join(' '),
       );
     }
     return null;
+  }
+
+  /// The [key] of the start of the range of [json], `1` when it has none.
+  static int _startOf({required Map<Object?, Object?> json, required String key}) {
+    if (json case {'location': {'range': {'start': final Map<Object?, Object?> start}}}) {
+      final value = start[key];
+      if (value is int) return value;
+    }
+    return 1;
   }
 }

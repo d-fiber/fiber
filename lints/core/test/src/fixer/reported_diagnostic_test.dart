@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_lint/src/fixer/finding.dart';
 import 'package:fiber_lint/src/fixer/reported_diagnostic.dart';
 import 'package:test/test.dart';
 
@@ -82,5 +83,31 @@ void main() {
 
     // Assert
     expect(diagnostic, isNull);
+  });
+
+  test('the place, the severity and the message of an entry are read', () {
+    // Arrange
+    const json = <String, Object?>{
+      'code': 'no_open_word',
+      'severity': 'WARNING',
+      'problemMessage': "'open' is named with 'open'.",
+      'correctionMessage': 'Name it after what it does.',
+      'location': <String, Object?>{
+        'file': '/project/app/lib/vault.dart',
+        'range': <String, Object?>{
+          'start': <String, Object?>{'offset': 30, 'line': 4, 'column': 10},
+          'end': <String, Object?>{'offset': 34, 'line': 4, 'column': 14},
+        },
+      },
+    };
+
+    // Act
+    final diagnostic = ReportedDiagnostic.fromJson(json);
+
+    // Assert
+    expect(diagnostic?.line, 4);
+    expect(diagnostic?.column, 10);
+    expect(diagnostic?.severity, FindingSeverity.warning);
+    expect(diagnostic?.message, "'open' is named with 'open'. Name it after what it does.");
   });
 }

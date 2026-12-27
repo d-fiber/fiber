@@ -1,7 +1,7 @@
 <h1 align="center">fiber_lint</h1>
 
 <p align="center">
-  <strong>The default lint rules of Fiber projects, with their quick fixes and a command that applies them.</strong>
+  <strong>The default lint rules of Fiber projects, with their quick fixes, a command that applies them and a command that checks them.</strong>
 </p>
 
 <p align="center">
@@ -23,8 +23,9 @@ A package turns the analyzer plugin on to get the rules, or a plugin of its own 
 
 - **One line to turn on.** The plugin runs in `dart analyze` and in the editor, with no plugin of your own to write.
 - **Quick fixes.** Many rules come with a fix your editor applies, such as renaming a boolean with `is` or writing a body with `=>`.
-- **A fix command.** `dart run fiber_lint:fix` applies the quick fixes to a whole package, or to some of its files, then formats what it changed.
-- **Reusable.** `commonLints` registers the same rules in a plugin of your own, and `runFixCommand` gives that plugin its fix command.
+- **A fix command.** `dart run fiber_lint:fix` applies the quick fixes to a whole package, or to some of its files, then formats what it changed and prints what is left to fix by hand.
+- **A check command.** `dart run fiber_lint:check` reports every finding of a package without changing anything, the same on every run: a gate for the CI.
+- **Reusable.** `commonLints` registers the same rules in a plugin of your own, and `runFixCommand` and `runCheckCommand` give that plugin its commands.
 
 ## Installation
 
@@ -32,7 +33,7 @@ A package turns the analyzer plugin on to get the rules, or a plugin of its own 
 dart pub add dev:fiber_lint
 ```
 
-The fix command needs the package in `dev_dependencies`. A plugin of your own takes it in `dependencies` instead, with `dart pub add fiber_lint`.
+The fix and check commands need the package in `dev_dependencies`. A plugin of your own takes it in `dependencies` instead, with `dart pub add fiber_lint`.
 
 ## Quick start
 
@@ -40,7 +41,7 @@ Turn the plugin on in the `analysis_options.yaml` of the package:
 
 ```yaml
 plugins:
-  fiber_lint: ^1.6.2
+  fiber_lint: ^2.0.0
 ```
 
 After the first `pub get`, restart the analysis server once so it loads the plugin. Then `dart analyze` and the editor report the rules:
@@ -58,31 +59,58 @@ warning - lib/settings.dart:4:14 - 'enabled' is a field, so it comes before the 
 warning - lib/settings.dart:4:14 - The boolean 'enabled' is not named with 'is' in the affirmative. Name it with 'is' first, such as 'isEnabled', and rename its uses in other files with your editor. - boolean_name_is
 ```
 
-`dart run fiber_lint:fix` then applies the quick fixes to the whole package, and `dart run fiber_lint:fix lib/settings.dart` to some of its files.
+`dart run fiber_lint:fix` then applies the quick fixes to the whole package, and `dart run fiber_lint:fix lib/settings.dart` to some of its files. It prints the findings no quick fix covers, and exits with 1 when some are left.
 
-## Opt-in rules
+## Check command
 
-The rules of the naming guide stay off until a package turns them on, rule by rule, under the `diagnostics:` of the plugin, once its names follow them:
+`dart run fiber_lint:check` reports the findings of the whole package, and `dart run fiber_lint:check lib test` those of some of its files and folders. It changes nothing, so a CI runs it as its gate:
+
+```yaml
+- run: dart pub get
+- run: dart run fiber_lint:check
+```
+
+```text
+lib/vault.dart:12:10  warning  no_open_word  'open' is named with 'open', which does not say what it does. Name it after what it does: ...
+1 finding in 1 file.
+```
+
+A finding is an error, a warning or a diagnostic of a rule of the plugin. The diagnostics come from `dart analyze`, run one context root at a time, each package the package holds, as its `example/`, from its own folder, and again until two runs in a row agree: the analysis server may drop the diagnostics of a plugin on a run, so a single `dart analyze` can miss some.
+
+| Option | What it does |
+| --- | --- |
+| `--fatal-infos` | Reports the infos of the other rules too, as those of the linter. |
+| `--format=json` | Prints the findings as one JSON object, `{"findings": [...]}`, each with its `path`, `line`, `column`, `severity`, `code` and `message`. |
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | No finding. |
+| 1 | Findings, printed. |
+| 2 | The check could not run to the end: a target missing or out of the package, `dart analyze` failing, or no two of its runs agreeing. |
+
+The fix command exits with the same codes.
+
+## Rules of the naming guide
+
+They are on as soon as the plugin is, as every other rule:
+
+- `no_watch_word`: no declared name holds the word `watch`; a stream is named `stream`, a callback subscription `follow`. It reads the generated files too, so a generator that writes the word is seen.
+- `no_scoped_verb`: a method is named after its operation, not its scope: `all.delete()` rather than `deleteAll()`, `key(id).get()` rather than `findById(id)`.
+- `root_selectors`: a DAO, a store, a cache or a book reads and writes through a selector and an operation, and a class with `initialize` tears down with `dispose`, not `close`. `getOrSave` and the like are one operation.
+- `initialized_flag`: a class with `initialize` exposes `Observable<bool> isInitialized`, and `initialize` returns nothing. It reads the packages that can give an `Observable`: fiber_observable, and those that depend on it or on an umbrella package that exports it.
+- `no_open_word`: a function, a method or a named constructor says what it does, not `open`: `initialize` sets up, `connect` reaches a file or a socket, `start` begins a session, `unseal` decrypts. What the user sees opening keeps the word: the members of a widget, a `State`, a `Route` or a `NavigatorObserver`, of a type named after the navigation, as `RouteNavigation.open(location)`, and the names of what is shown, as `openSettings()` or `openInBrowser()`.
+
+A package turns one off under the `diagnostics:` of the plugin:
 
 ```yaml
 plugins:
   fiber_lint:
-    version: ^1.6.2
+    version: ^2.0.0
     diagnostics:
-      no_watch_word: true
-      no_scoped_verb: true
-      root_selectors: true
-      initialized_flag: true
-      no_open_word: true
+      root_selectors: false
 ```
 
-- `no_watch_word`: no declared name holds the word `watch`; a stream is named `stream`, a callback subscription `follow`. It reads the generated files too, so a generator that writes the word is seen.
-- `no_scoped_verb`: a method is named after its operation, not its scope: `all.delete()` rather than `deleteAll()`, `key(id).get()` rather than `findById(id)`.
-- `root_selectors`: a DAO, a store, a cache or a book reads and writes through a selector and an operation, and a class with `initialize` tears down with `dispose`, not `close`.
-- `initialized_flag`: a class with `initialize` exposes `Observable<bool> isInitialized`, and `initialize` returns nothing.
-- `no_open_word`: the setup of a class is named `initialize`, not `open`. Only the setup is read: a static `open` that builds its class, a function `open...` that builds a class with a `close` or `dispose`, an `open...` method or an `isOpen` flag next to `initialize`. `RouteNavigation.open(location)`, `Permissions.openSettings()` or `File.openRead()` stay.
-
-The API reference of each rule says what it reports and what it leaves alone. With a plugin that registers `commonLints`, as `fiber_app_lints`, a package turns them on under the `diagnostics:` of that plugin.
+The API reference of each rule says what it reports and what it leaves alone. With a plugin that registers `commonLints`, as `fiber_app_lints`, a package turns them off under the `diagnostics:` of that plugin.
 
 ## In a plugin of your own
 
@@ -107,7 +135,7 @@ Turn on either this plugin or a plugin that registers `commonLints`, never both:
 ## Documentation
 
 - [API reference](https://pub.dev/documentation/fiber_lint/latest/) for `Lint`, `commonLints` and `package:fiber_lint/fixer.dart`.
-- [Example](https://github.com/d-fiber/fiber_lint/blob/main/example/bin/main.dart) for the list of the rules and the fix command.
+- [Example](https://github.com/d-fiber/fiber_lint/blob/main/example/bin/main.dart) for the list of the rules and the fix and check commands.
 - [Changelog](https://github.com/d-fiber/fiber_lint/blob/main/CHANGELOG.md) for every rule and the changes of each version.
 
 ## Testing

@@ -78,7 +78,9 @@ import 'package:fiber_lint/src/base/rule/rule_visitor.dart';
 ///   `exists`, `read`, `stream`, `update`, `upsert`, `insert` or `save`
 ///   followed by a word, as `deleteRun`, unless they take two named
 ///   parameters or more: `saveScroll(visitId:, scrollable:)` is a command
-///   of the domain and stays;
+///   of the domain and stays; nor when the word is `Or` and a second
+///   operation, as `getOrSave`, `getOrInsert` or `getOrCreate`, one
+///   operation: `key(id).getOrSave(value)`;
 /// - they give a `Stream`, are not named `stream`, and their name starts
 ///   with `watch`, `observe`, `listen` or `on`, or ends with `Stream` or
 ///   `Changes` over values: `Stream<void> changes`, a plural noun of
@@ -89,9 +91,6 @@ import 'package:fiber_lint/src/base/rule/rule_visitor.dart';
 ///
 /// A member that overrides another one, the files of a Pigeon input and the
 /// generated files are left alone.
-///
-/// The rule is off until a package turns it on, under the `diagnostics:` of
-/// the plugin in its `analysis_options.yaml`.
 final class RootSelectors extends CodeRule {
   /// The diagnostic: `{0}` is the member, `{1}` the class, `{2}` what is
   /// wrong and `{3}` what to do.
@@ -130,6 +129,13 @@ final class RootSelectors extends CodeRule {
   static final RegExp _operation = RegExp(
     r'^(get|delete|remove|count|clear|exists|read|stream|update|upsert|insert|save)([A-Z0-9].*)$',
   );
+
+  /// `Or` and one word, after an operation.
+  static final RegExp _orOperation = RegExp(r'^Or([A-Z][a-z0-9]*)$');
+
+  /// The operations that may follow `Or` in one operation, as `getOrSave`,
+  /// `getOrInsert` and `getOrCreate`.
+  static final List<String> secondOperations = <String>[...operationVerbs.keys, 'create'];
 
   /// The start of the name of a stream of a state.
   static final RegExp _streamStart = RegExp(r'^(watch|observe|listen|on)([A-Z0-9]|$)');
@@ -192,11 +198,19 @@ final class _Visitor extends RuleVisitor<RootSelectors> {
     final name = bareName(member.name.lexeme);
     if (RootSelectors._lookup.hasMatch(name)) return _Finding.lookup;
     final operation = RootSelectors._operation.firstMatch(name);
-    if (operation != null && !member.isGetter && _namedCount(member) < 2) {
+    if (operation != null && !member.isGetter && _namedCount(member) < 2 && !_isAtomic(operation[2] ?? '')) {
       return _Finding.operation(operationOf(operation[1] ?? ''));
     }
     if (name != 'stream' && _isStreamOfState(member: member, name: name)) return _Finding.stream;
     return null;
+  }
+
+  /// Whether [rest], what follows the operation in a name, is `Or` and a
+  /// second operation, as the `OrSave` of `getOrSave`: one operation that
+  /// does the second when the first finds nothing.
+  static bool _isAtomic(String rest) {
+    final second = RootSelectors._orOperation.firstMatch(rest)?[1]?.toLowerCase();
+    return second != null && RootSelectors.secondOperations.contains(second);
   }
 
   static int _namedCount(MethodDeclaration member) =>
