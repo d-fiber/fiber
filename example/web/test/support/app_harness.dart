@@ -31,7 +31,7 @@ import 'package:fiber_app/testing.dart';
 import 'package:fiber_app/web.dart';
 import 'package:services/services.dart';
 import 'package:services/testing.dart'
-    show Analytika, AnalytikaInteraction, DeviceNetwork, FiberServicesTestBed, NetworkKind, NetworkMediaStore;
+    show Analytika, AnalytikaInteraction, DeviceNetwork, FiberServicesTestBed, NetworkKind;
 import 'package:web_app/gen/app/routes.g.dart';
 import 'package:web_app/gen/app/strings.g.dart';
 import 'package:web_app/gen/theme/theme.g.dart';
@@ -46,7 +46,6 @@ Web buildApp() {
 
 Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
   final bed = await FiberServices.startForTest(tester: tester);
-  addTearDown(NetworkMediaStore.dispose);
   await tester.pumpApp(buildApp());
   await tester.pumpAndSettle();
   return bed;
@@ -57,9 +56,24 @@ Future<void> addTaskThroughForm({required WidgetTester tester, required String t
   await tester.pumpAndSettle();
   await tester.enterText(find.byKey(const ValueKey<String>('title')), title);
   await tester.enterText(find.byKey(const ValueKey<String>('cost')), cost);
-  await tester.tap(find.text(S.add.save));
+  await tester.tap(find.text(S.taskForm.save));
   await tester.runAsync(() => Future<void>.delayed(Duration.zero));
   await tester.pumpAndSettle();
+}
+
+const Duration serverAnswer = Duration(milliseconds: 600);
+
+Future<void> openSettings({required WidgetTester tester, required String section}) async {
+  await tester.tap(iconButtonWith(S.common.settings));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(section));
+  await waitForServices(tester);
+}
+
+Future<void> waitForServices(WidgetTester tester) async {
+  await tester.runAsync(() => Future<void>.delayed(serverAnswer));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
 }
 
 const DeviceNetwork offline = DeviceNetwork(kind: NetworkKind.wifi, isOnline: false, isMetered: false);

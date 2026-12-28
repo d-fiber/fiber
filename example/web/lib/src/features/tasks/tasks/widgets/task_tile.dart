@@ -34,36 +34,68 @@ import '../../../../../gen/app/strings.g.dart';
 import '../../../../../gen/theme/theme.g.dart';
 import '../../../../../gen/widgets/widgets.g.dart';
 import '../../../../common/extensions/cost_money.dart';
+import '../../../../common/extensions/project_color_theme.dart';
+import '../../../../common/extensions/task_labels.dart';
+import '../tasks_provider.dart';
 
 final class TaskTile extends StatelessWidget {
   final Task task;
+  final Project? project;
   final VoidCallback onToggle;
+  final VoidCallback onEdit;
   final VoidCallback onRemove;
 
-  const TaskTile({required this.task, required this.onToggle, required this.onRemove, super.key});
+  const TaskTile({
+    required this.task,
+    required this.project,
+    required this.onToggle,
+    required this.onEdit,
+    required this.onRemove,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
     final flip = IconAnimation.flip(Theme.durations.normal);
     return Pressable(
       onTap: onToggle,
+      onLongPress: onEdit,
       child: ListTile(
         leading: task.isDone
             ? Icon.checkmarkCircle(color: Theme.colors.action.primary, animation: flip, animateOn: task.isDone)
             : Icon.circle(color: Theme.colors.text.secondary, animation: flip, animateOn: task.isDone),
         title: Text.body1(data: task.title),
-        subtitle: Text.caption1(
-          data: Format.currency.format(money: task.cost.toMoney()),
-          color: Theme.colors.text.secondary,
-        ),
-        trailing: Bounceable(
-          onTap: onRemove,
-          child: SizedBox.square(
-            dimension: Theme.interaction.minTarget,
-            child: Center(child: Icon.trash(semanticLabel: S.tasks.remove)),
-          ),
+        subtitle: Text.caption1(data: _details(), color: Theme.colors.text.secondary),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (task.priority == TaskPriority.high)
+              Icon.flag(color: Theme.colors.feedback.error, semanticLabel: task.priority.label),
+            if (project case final project?)
+              Icon.circle(color: project.color.color, size: Theme.sizes.icon.small, semanticLabel: project.name),
+            Tracked(
+              id: TasksAction.editTask.analytikaId,
+              child: IconButton.plain(icon: const Icon.pencil(), tooltip: S.tasks.edit, onTap: onEdit),
+            ),
+            Bounceable(
+              onTap: onRemove,
+              child: SizedBox.square(
+                dimension: Theme.interaction.minTarget,
+                child: Center(child: Icon.trash(semanticLabel: S.tasks.remove)),
+              ),
+            ),
+          ],
         ),
       ),
     );
+  }
+
+  String _details() {
+    final due = task.dueAt;
+    return [
+      Format.currency.format(money: task.cost.toMoney()),
+      if (task.priority != TaskPriority.normal) task.priority.label,
+      if (due != null) '${S.tasks.due} ${Format.date.dayMonth(due.toLocal())}',
+    ].join(' · ');
   }
 }
