@@ -29,6 +29,7 @@
 
 import 'package:caleb_ci/src/analysis/example_diagnostics.dart';
 import 'package:caleb_ci/src/analysis/package_kind.dart';
+import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 import 'package:path/path.dart' as p;
 
@@ -80,22 +81,30 @@ final class AnalysisStep {
   ///
   /// A package with no Dart folder of its own is not analyzed itself, and
   /// its example is analyzed when it has one. A package is analyzed whole,
-  /// `.`, when no other project is nested in it: `dart analyze` given a
+  /// `.`, when no other project is nested in it, or when its analysis options
+  /// turn on an analyzer plugin, [isPluginTurnedOn]: `dart analyze` given a
   /// folder below the root of a package reports none of the rules of the
-  /// analyzer plugins. A package that holds other projects, such as its
-  /// example, keeps its Dart folders, so it does not analyze them before
-  /// they are fetched.
-  static List<AnalysisStep> of({required Package package, required Set<String> files}) {
+  /// plugins. A package with a plugin that holds other projects, such as
+  /// `fiber_app` with its example and `.corpus/lints`, fetches them first,
+  /// so that the analysis resolves them. Without a plugin, it keeps its Dart
+  /// folders, and its example is analyzed on its own.
+  static List<AnalysisStep> of({required Package package, required Set<String> files, bool isPluginTurnedOn = false}) {
     final example = package.example;
     final folders = <String>[
       for (final folder in _dartFolders)
         if (files.any((file) => file.startsWith('${package.path}/$folder/') && file.endsWith('.dart'))) folder,
     ];
-    final paths = folders.isEmpty || _projectsIn(files: files, folder: package.path).isNotEmpty
-        ? folders
-        : const <String>['.'];
+    final nested = _projectsIn(files: files, folder: package.path);
+    final isWhole = nested.isEmpty || isPluginTurnedOn;
+    final paths = folders.isEmpty || !isWhole ? folders : const <String>['.'];
     return <AnalysisStep>[
-      if (paths.isNotEmpty) AnalysisStep(directory: package.path, kind: PackageKind.of(package.pubspec), paths: paths),
+      if (paths.isNotEmpty)
+        AnalysisStep(
+          directory: package.path,
+          kind: PackageKind.of(package.pubspec),
+          paths: paths,
+          projects: isPluginTurnedOn ? nested : const <String>[],
+        ),
       if (example != null)
         AnalysisStep(
           directory: example.directory,
@@ -141,14 +150,21 @@ final class AnalysisStep {
   ///
   /// A project without a Dart file, such as a fixture whose code a test
   /// writes into it, resolves nothing and gives the analysis nothing to
-  /// read, so it needs no fetch and leaves its package analyzed whole.
+  /// read, so it needs no fetch and leaves its package analyzed whole. A
+  /// project of another clone mounted below [folder], such as
+  /// `fiber_app_lints` at `fiber/app/lints`, is not on disk in [folder]: the
+  /// analysis of [folder] never reaches it, and it is analyzed on its own.
   static List<String> _projectsIn({required Set<String> files, required String folder}) {
     final prefix = '$folder/';
+    final otherClones = <String>[
+      for (final mount in Repository.packageClones.keys)
+        if (mount.startsWith(prefix)) mount,
+    ];
     return <String>[
       for (final file in files)
         if (file.startsWith(prefix) && p.posix.basename(file) == 'pubspec.yaml' && p.posix.dirname(file) != folder)
           if (files.any((dart) => dart.startsWith('${p.posix.dirname(file)}/') && dart.endsWith('.dart')))
-            p.posix.dirname(file).substring(prefix.length),
+            if (!otherClones.any((mount) => file.startsWith('$mount/'))) p.posix.dirname(file).substring(prefix.length),
     ]..sort();
   }
 }

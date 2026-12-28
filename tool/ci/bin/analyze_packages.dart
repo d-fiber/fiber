@@ -31,6 +31,7 @@ import 'dart:io';
 
 import 'package:args/args.dart';
 import 'package:caleb_ci/src/analysis/analysis_step.dart';
+import 'package:caleb_ci/src/analysis/plugin_options.dart';
 import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 
@@ -41,9 +42,10 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// it included, such as the small apps of the example of `fiber_app`, with
 /// `flutter pub get` or `dart pub get`, then runs `dart analyze` with
 /// `--fatal-infos` on the whole package when no other project is nested in
-/// it, which reports the rules of the analyzer plugins that `flutter analyze`
-/// and the analysis of a sub-folder miss. So it passes on a fresh checkout, with no
-/// command to run by hand first. The example of a package that shows
+/// it, or when its analysis options turn on an analyzer plugin, as
+/// `fiber_app` and `fiber_services` do: that reports the rules of the plugins
+/// that `flutter analyze` and the analysis of a sub-folder miss. So it passes
+/// on a fresh checkout, with no command to run by hand first. The example of a package that shows
 /// diagnostics on purpose may report warnings and infos, but no error, and
 /// must report every code its package expects. `--package` keeps only the
 /// packages named.
@@ -76,7 +78,8 @@ void main(List<String> arguments) {
   final failures = <String>[];
   for (final package in workspace.packages) {
     if (names.isNotEmpty && !names.contains(package.name)) continue;
-    for (final step in AnalysisStep.of(package: package, files: files)) {
+    final isPlugin = isPluginTurnedOn(repository: repository, directory: package.path);
+    for (final step in AnalysisStep.of(package: package, files: files, isPluginTurnedOn: isPlugin)) {
       final failure = _analyze(step: step, repository: repository);
       if (failure != null) failures.add(failure);
     }

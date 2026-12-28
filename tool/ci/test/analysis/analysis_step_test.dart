@@ -27,11 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'dart:io';
-
 import 'package:caleb_ci/src/analysis/analysis_step.dart';
 import 'package:caleb_ci/src/analysis/example_diagnostics.dart';
 import 'package:caleb_ci/src/analysis/package_kind.dart';
+import 'package:caleb_ci/src/analysis/plugin_options.dart';
 import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/pubspec.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
@@ -79,13 +78,12 @@ void main() {
 
     // Act
     for (final package in workspace.packages) {
-      for (final step in AnalysisStep.of(package: package, files: files)) {
-        final options = File(repository.absolute('${step.directory}/analysis_options.yaml'));
-        if (!options.existsSync()) continue;
-        final content = options.readAsStringSync();
-        final plugins = content.contains('plugins:') || content.contains('/lints.yaml');
+      final isPlugin = isPluginTurnedOn(repository: repository, directory: package.path);
+      for (final step in AnalysisStep.of(package: package, files: files, isPluginTurnedOn: isPlugin)) {
         final whole = step.paths.isEmpty || (step.paths.length == 1 && step.paths.single == '.');
-        if (plugins && !whole) partial.add(step.directory);
+        if (isPluginTurnedOn(repository: repository, directory: step.directory) && !whole) {
+          partial.add(step.directory);
+        }
       }
     }
 
@@ -163,6 +161,74 @@ void main() {
     ]);
   });
 
+  test('a package that turns on a plugin is analyzed whole, its nested projects fetched first', () {
+    // Arrange
+    final package = Package(
+      pubspec: Pubspec.parse(directory: 'fiber/app', source: 'name: fiber_app\n'),
+      example: Pubspec.parse(directory: 'fiber/app/example', source: 'name: fiber_app_example\n'),
+    );
+    const files = <String>{
+      'fiber/app/lib/fiber_app.dart',
+      'fiber/app/test/fiber_app_test.dart',
+      'fiber/app/example/pubspec.yaml',
+      'fiber/app/example/lib/main.dart',
+      'fiber/app/.corpus/lints/pubspec.yaml',
+      'fiber/app/.corpus/lints/lib/counter_state.dart',
+    };
+
+    // Act
+    final steps = AnalysisStep.of(package: package, files: files, isPluginTurnedOn: true);
+
+    // Assert
+    expect(steps.first.analyzeCommand, <String>['dart', 'analyze', '--fatal-infos', '.']);
+    expect(steps.first.fetchCommands, <List<String>>[
+      <String>['dart', 'pub', 'get'],
+      <String>['dart', 'pub', 'get', '--directory', '.corpus/lints'],
+      <String>['dart', 'pub', 'get', '--directory', 'example'],
+    ]);
+  });
+
+  test('a package with a plugin leaves out the projects of another clone mounted inside it', () {
+    // Arrange
+    final package = Package(
+      pubspec: Pubspec.parse(directory: 'fiber/app', source: 'name: fiber_app\n'),
+    );
+    const files = <String>{
+      'fiber/app/lib/fiber_app.dart',
+      'fiber/app/devtools/pubspec.yaml',
+      'fiber/app/devtools/lib/main.dart',
+      'fiber/app/lints/pubspec.yaml',
+      'fiber/app/lints/lib/lints.dart',
+    };
+
+    // Act
+    final steps = AnalysisStep.of(package: package, files: files, isPluginTurnedOn: true);
+
+    // Assert
+    expect(steps.single.paths, <String>['.']);
+    expect(steps.single.projects, <String>['devtools']);
+  });
+
+  test('a package without a plugin keeps its Dart folders while it holds other projects', () {
+    // Arrange
+    final package = Package(
+      pubspec: Pubspec.parse(directory: 'fiber/app', source: 'name: fiber_app\n'),
+      example: Pubspec.parse(directory: 'fiber/app/example', source: 'name: fiber_app_example\n'),
+    );
+    const files = <String>{
+      'fiber/app/lib/fiber_app.dart',
+      'fiber/app/example/pubspec.yaml',
+      'fiber/app/example/lib/main.dart',
+    };
+
+    // Act
+    final steps = AnalysisStep.of(package: package, files: files);
+
+    // Assert
+    expect(steps.first.paths, <String>['lib']);
+    expect(steps.first.projects, isEmpty);
+  });
+
   test('a project nested without a Dart file is neither fetched nor keeps its package from being analyzed whole', () {
     // Arrange
     final package = Package(
@@ -190,17 +256,25 @@ void main() {
     final pubspecs = <String>[
       for (final file in files)
         if (file.endsWith('/pubspec.yaml') && !file.startsWith('tool/ci/')) file.substring(0, file.lastIndexOf('/')),
-    ];
+    ].where((project) => files.any((file) => file.startsWith('$project/') && file.endsWith('.dart'))).toList();
     final unfetched = <String>[];
 
     // Act
     for (final package in workspace.packages) {
-      for (final step in AnalysisStep.of(package: package, files: files)) {
+      final isPlugin = isPluginTurnedOn(repository: repository, directory: package.path);
+      for (final step in AnalysisStep.of(package: package, files: files, isPluginTurnedOn: isPlugin)) {
         final folders = step.paths.isEmpty
             ? <String>[step.directory]
-            : <String>[for (final path in step.paths) '${step.directory}/$path'];
+            : <String>[
+                for (final path in step.paths)
+                  if (path == '.') step.directory else '${step.directory}/$path',
+              ];
         for (final project in pubspecs) {
-          final isReached = project != step.directory && folders.any((folder) => project.startsWith('$folder/'));
+          final isOtherClone = Repository.packageClones.keys.any(
+            (mount) => mount.startsWith('${step.directory}/') && '$project/'.startsWith('$mount/'),
+          );
+          final isReached =
+              project != step.directory && !isOtherClone && folders.any((folder) => project.startsWith('$folder/'));
           if (isReached && !step.projects.any((nested) => '${step.directory}/$nested' == project)) {
             unfetched.add('${step.directory}: $project');
           }
@@ -210,7 +284,9 @@ void main() {
 
     // Assert
     expect(unfetched, isEmpty);
-    final fiberApp = AnalysisStep.of(package: workspace.named('fiber_app')!, files: files);
-    expect(fiberApp.last.projects, <String>['assets', 'lints', 'navigator', 'strings']);
+    final fiberApp = AnalysisStep.of(package: workspace.named('fiber_app')!, files: files, isPluginTurnedOn: true);
+    expect(fiberApp.first.paths, <String>['.']);
+    expect(fiberApp.first.projects, allOf(contains('.corpus/lints'), isNot(contains('lints'))));
+    expect(fiberApp.last.projects, <String>['assets', 'navigator', 'strings']);
   });
 }
