@@ -27,11 +27,44 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:flutter_test/flutter_test.dart';
-import 'package:services/src/clock/clock_service.dart';
+import 'package:fiber_services/fiber_services.dart';
 
-void main() => test('the clock reads the time in UTC', () {
-  final now = ClockServiceImpl().now();
+import 'remote_rejection.dart';
 
-  expect(now.isUtc, isTrue);
-});
+sealed class PushOutcome with Parity {
+  const PushOutcome();
+}
+
+final class PushSent extends PushOutcome {
+  final int revision;
+
+  const PushSent(this.revision);
+
+  @override
+  void props(ParityProps props) => props.value(name: 'revision', value: revision);
+}
+
+final class PushDelayed extends PushOutcome {
+  final Duration after;
+
+  const PushDelayed(this.after);
+
+  @override
+  void props(ParityProps props) => props.value(name: 'after', value: after);
+}
+
+final class PushRefused extends PushOutcome {
+  final RemoteRejection reason;
+
+  const PushRefused(this.reason);
+
+  @override
+  void props(ParityProps props) => props.value(name: 'reason', value: reason);
+}
+
+final class PushSkipped extends PushOutcome {
+  const PushSkipped();
+
+  @override
+  void props(ParityProps props) {}
+}

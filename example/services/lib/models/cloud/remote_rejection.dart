@@ -27,40 +27,14 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/web.dart';
-import 'package:services/services.dart';
+import 'package:fiber_services/fiber_services.dart';
 
-final class FakeSyncService implements SyncService {
-  SyncResult nextResult;
-  int syncs = 0;
-  final ObservableObjectOrNull<DateTime> _lastSyncedAt = ObservableObjectOrNull<DateTime>();
-  final ObservableBoolean _isSyncing = ObservableBoolean();
-  final ObservableBoolean _isMeteredSyncAllowed = ObservableBoolean();
-
-  FakeSyncService(this.nextResult);
-
-  @override
-  Observable<DateTime?> get lastSyncedAt => _lastSyncedAt.observable();
-
-  @override
-  Observable<bool> get isSyncing => _isSyncing.observable();
-
-  @override
-  Observable<int> get pendingChanges => const Observable<int>.constant(0);
-
-  @override
-  Observable<bool> get isMeteredSyncAllowed => _isMeteredSyncAllowed.observable();
-
-  @override
-  Future<SyncResult> sync() async {
-    syncs++;
-    final result = nextResult;
-    if (result is SyncDone) {
-      _lastSyncedAt.value = result.completedAt;
-    }
-    return result;
-  }
-
-  @override
-  Future<void> setMeteredSyncAllowed(bool isAllowed) async => _isMeteredSyncAllowed.value = isAllowed;
+enum RemoteRejection {
+  @JsonValue('invalid_task')
+  invalidTask,
+  @JsonValue('unauthorized')
+  unauthorized,
+  @JsonFallback()
+  @JsonValue('unknown')
+  unknown,
 }

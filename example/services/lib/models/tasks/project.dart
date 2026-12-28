@@ -27,40 +27,32 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/desktop.dart';
-import 'package:services/services.dart';
+import 'package:fiber_services/fiber_services.dart';
 
-final class FakeSyncService implements SyncService {
-  SyncResult nextResult;
-  int syncs = 0;
-  final ObservableObjectOrNull<DateTime> _lastSyncedAt = ObservableObjectOrNull<DateTime>();
-  final ObservableBoolean _isSyncing = ObservableBoolean();
-  final ObservableBoolean _isMeteredSyncAllowed = ObservableBoolean();
+import 'cost.dart';
+import 'project_color.dart';
+import 'project_id.dart';
 
-  FakeSyncService(this.nextResult);
+final class Project with Parity {
+  final ProjectId id;
+  final String name;
+  final ProjectColor color;
+  final int openTasks;
+  final Cost openCost;
 
-  @override
-  Observable<DateTime?> get lastSyncedAt => _lastSyncedAt.observable();
-
-  @override
-  Observable<bool> get isSyncing => _isSyncing.observable();
-
-  @override
-  Observable<int> get pendingChanges => const Observable<int>.constant(0);
-
-  @override
-  Observable<bool> get isMeteredSyncAllowed => _isMeteredSyncAllowed.observable();
+  const Project({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.openTasks,
+    required this.openCost,
+  });
 
   @override
-  Future<SyncResult> sync() async {
-    syncs++;
-    final result = nextResult;
-    if (result is SyncDone) {
-      _lastSyncedAt.value = result.completedAt;
-    }
-    return result;
-  }
-
-  @override
-  Future<void> setMeteredSyncAllowed(bool isAllowed) async => _isMeteredSyncAllowed.value = isAllowed;
+  void props(ParityProps props) => props
+    ..value(name: 'id', value: id)
+    ..value(name: 'name', value: name)
+    ..value(name: 'color', value: color)
+    ..value(name: 'openTasks', value: openTasks)
+    ..value(name: 'openCost', value: openCost);
 }

@@ -29,4 +29,5 @@
 
 library;
 
+export 'package:fiber_services/fiber_services.dart' show NetworkMediaStore;
 export 'package:fiber_services/testing.dart';

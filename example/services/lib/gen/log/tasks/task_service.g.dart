@@ -13,11 +13,16 @@ final class _$TaskLogs extends LogGroupWriter implements TaskLogs {
   const _$TaskLogs() : super('task');
 
   @override
-  void loaded({required count}) =>
-      super.writeInfo(message: '${count} tasks loaded.', data: <String, Object?>{'count': count});
+  void loaded({required count, required trashed}) => super.writeDebug(
+    message: '${count} tasks loaded, ${trashed} in the trash.',
+    data: <String, Object?>{'count': count, 'trashed': trashed},
+  );
 
   @override
-  void added({required tasks}) => super.writeInfo(message: 'Task added.', data: <String, Object?>{'tasks': tasks});
+  void added({required id}) => super.writeInfo(message: 'Task added.', data: <String, Object?>{'id': id});
+
+  @override
+  void edited({required id}) => super.writeInfo(message: 'Task edited.', data: <String, Object?>{'id': id});
 
   @override
   void reopened({required id}) => super.writeInfo(message: 'Task opened again.', data: <String, Object?>{'id': id});
@@ -26,5 +31,23 @@ final class _$TaskLogs extends LogGroupWriter implements TaskLogs {
   void done({required id}) => super.writeInfo(message: 'Task done.', data: <String, Object?>{'id': id});
 
   @override
-  void removed({required id}) => super.writeInfo(message: 'Task removed.', data: <String, Object?>{'id': id});
+  void trashed({required id}) =>
+      super.writeInfo(message: 'Task moved to the trash.', data: <String, Object?>{'id': id});
+
+  @override
+  void restored({required id}) =>
+      super.writeInfo(message: 'Task taken back from the trash.', data: <String, Object?>{'id': id});
+
+  @override
+  void purged({required id}) => super.writeInfo(message: 'Task deleted for good.', data: <String, Object?>{'id': id});
+
+  @override
+  void replaced({required count}) =>
+      super.writeInfo(message: '${count} tasks restored from a backup.', data: <String, Object?>{'count': count});
+
+  @override
+  void budgetExceeded({required openMinorUnits, required ratio}) => super.writeWarning(
+    message: 'The open tasks cost ${openMinorUnits}, over ${ratio} of the budget.',
+    data: <String, Object?>{'openMinorUnits': openMinorUnits, 'ratio': ratio},
+  );
 }

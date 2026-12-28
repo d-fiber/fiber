@@ -15,23 +15,32 @@ final class TaskAnalyticsTracks {
   TaskAddedTrack get added => const TaskAddedTrack._();
 
   TaskCompletedTrack get completed => const TaskCompletedTrack._();
+
+  TaskTrashedTrack get trashed => const TaskTrashedTrack._();
+
+  TaskRestoredTrack get restored => const TaskRestoredTrack._();
+
+  TaskBudgetExceededTrack get budgetExceeded => const TaskBudgetExceededTrack._();
 }
 
 final class TaskAddedSent extends AnalytikaSent {
+  final TaskPriority priority;
   final int costMinorUnits;
 
-  const TaskAddedSent({required this.costMinorUnits});
+  const TaskAddedSent({required this.priority, required this.costMinorUnits});
 
   @override
-  void props(ParityProps props) => props..value(name: 'costMinorUnits', value: costMinorUnits);
+  void props(ParityProps props) => props
+    ..value(name: 'priority', value: priority)
+    ..value(name: 'costMinorUnits', value: costMinorUnits);
 }
 
 final class TaskAddedTrack extends AnalytikaTrack<TaskAddedSent> {
   const TaskAddedTrack._() : super(const AnalytikaEventName('task_added'));
 
-  void call({required int costMinorUnits}) => send(
-    sent: TaskAddedSent(costMinorUnits: costMinorUnits),
-    fields: <String, Object?>{'cost_minor_units': costMinorUnits},
+  void call({required TaskPriority priority, required int costMinorUnits}) => send(
+    sent: TaskAddedSent(priority: priority, costMinorUnits: costMinorUnits),
+    fields: <String, Object?>{'priority': priority.name, 'cost_minor_units': costMinorUnits},
   );
 }
 
@@ -50,5 +59,49 @@ final class TaskCompletedTrack extends AnalytikaTrack<TaskCompletedSent> {
   void call({required int openForMinutes}) => send(
     sent: TaskCompletedSent(openForMinutes: openForMinutes),
     fields: <String, Object?>{'open_for_minutes': openForMinutes},
+  );
+}
+
+final class TaskTrashedSent extends AnalytikaSent {
+  const TaskTrashedSent();
+
+  @override
+  void props(ParityProps props) {}
+}
+
+final class TaskTrashedTrack extends AnalytikaTrack<TaskTrashedSent> {
+  const TaskTrashedTrack._() : super(const AnalytikaEventName('task_trashed'));
+
+  void call() => send(sent: const TaskTrashedSent(), fields: <String, Object?>{});
+}
+
+final class TaskRestoredSent extends AnalytikaSent {
+  const TaskRestoredSent();
+
+  @override
+  void props(ParityProps props) {}
+}
+
+final class TaskRestoredTrack extends AnalytikaTrack<TaskRestoredSent> {
+  const TaskRestoredTrack._() : super(const AnalytikaEventName('task_restored'));
+
+  void call() => send(sent: const TaskRestoredSent(), fields: <String, Object?>{});
+}
+
+final class TaskBudgetExceededSent extends AnalytikaSent {
+  final int overMinorUnits;
+
+  const TaskBudgetExceededSent({required this.overMinorUnits});
+
+  @override
+  void props(ParityProps props) => props..value(name: 'overMinorUnits', value: overMinorUnits);
+}
+
+final class TaskBudgetExceededTrack extends AnalytikaTrack<TaskBudgetExceededSent> {
+  const TaskBudgetExceededTrack._() : super(const AnalytikaEventName('task_budget_exceeded'));
+
+  void call({required int overMinorUnits}) => send(
+    sent: TaskBudgetExceededSent(overMinorUnits: overMinorUnits),
+    fields: <String, Object?>{'over_minor_units': overMinorUnits},
   );
 }

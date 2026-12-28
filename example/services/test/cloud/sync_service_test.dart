@@ -27,123 +27,187 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/testing.dart';
 import 'package:services/gen/fakes.g.dart';
 import 'package:services/services.dart';
 import 'package:services/src/cloud/sync_service.dart';
-import 'package:services/src/tasks/task_service.dart';
 
 import '../support/services_bed.dart';
 
+const DeviceNetwork _cellular = DeviceNetwork(
+  kind: NetworkKind.cellular,
+  reachability: NetworkReachability.online,
+  isMetered: true,
+);
+
+const String _longTitle =
+    'A title far too long for the server, which keeps eighty characters at most in its own database';
+
 void main() {
-  test('a sync with no network reported is skipped as offline', () async {
-    await FiberServices.startForTest();
-    reportNoNetwork();
+  test('a sync without network is skipped and recorded', () async {
+    // Arrange
+    await startServices();
 
+    // Act
     final result = await Services.cloud.sync.sync();
 
-    expect(result, isA<SyncSkipped>());
-    expect((result as SyncSkipped).reason, SyncSkipReason.offline);
-    expect(Services.cloud.sync.lastSyncedAt.value, isNull);
+    // Assert
+    expect(result, const SyncSkipped(SyncSkipReason.offline));
+    expect(Services.analytika.sync.skipped.sent, [const SyncSkippedSent(reason: SyncSkipReason.offline)]);
   });
 
-  test('a sync behind a login page is skipped as offline', () async {
-    await FiberServices.startForTest();
-    Daemon.instance.debugNetwork(DeviceNetwork.testCaptive);
+  test('a sync on a metered network waits until it is allowed', () async {
+    // Arrange
+    await startServices();
+    await goOnline(_cellular);
 
+    // Act
     final result = await Services.cloud.sync.sync();
 
-    expect((result as SyncSkipped).reason, SyncSkipReason.offline);
-    expect(Logan.logs.messagesOfCurrentRun, contains('Sync skipped: offline.'));
+    // Assert
+    expect(result, const SyncSkipped(SyncSkipReason.meteredNetwork));
   });
 
-  test('a sync on a metered network waits for the permission', () async {
-    await FiberServices.startForTest();
-    Daemon.instance.debugNetwork(DeviceNetwork.testCellular);
+  test('allowing a metered network is kept in the preferences', () async {
+    // Arrange
+    final preferences = MemoryPreferencesStorage();
+    await startServices(preferences: preferences);
 
-    final result = await Services.cloud.sync.sync();
-
-    expect((result as SyncSkipped).reason, SyncSkipReason.meteredNetwork);
-  });
-
-  test('a skipped sync is recorded with its reason', () async {
-    await FiberServices.startForTest();
-    reportNoNetwork();
-
-    await Services.cloud.sync.sync();
-
-    final event = Analytika.events.session(Analytika.sessions.currentId!).value.last;
-    expect(event.name, const AnalytikaEventName('sync_skipped'));
-    expect(event.fields, {'reason': 'offline'});
-  });
-
-  test('a sync on a metered network runs once it is allowed', () async {
-    await FiberServices.startForTest();
-    Daemon.instance.debugNetwork(DeviceNetwork.testCellular);
+    // Act
     await Services.cloud.sync.setMeteredSyncAllowed(true);
 
-    final result = await Services.cloud.sync.sync();
-
-    expect(result, isA<SyncDone>());
+    // Assert
     expect(Services.cloud.sync.isMeteredSyncAllowed.value, isTrue);
+    expect(preferences.values['metered_sync_allowed'], 'true');
   });
 
-  test('an online sync sends the changed tasks and keeps its time', () async {
-    await FiberServices.startForTest();
-    Daemon.instance.debugNetwork(DeviceNetwork.testWifi);
-    Services.tasks.task.add(title: 'Buy bread', cost: bread);
-    Services.tasks.task.add(title: 'Buy flowers', cost: flowers);
+  test('a sync pushes each changed task, then finishes after them', () async {
+    // Arrange
+    await startServices();
+    await goOnline(wifi);
+    final finished = FakeEvents.cloud.syncFinished.record();
+    Services.tasks.task.add(const TaskDraft(title: 'Buy bread', cost: bread));
+    Services.tasks.task.add(const TaskDraft(title: 'Buy flowers', cost: flowers));
 
+    // Act
     final result = await Services.cloud.sync.sync();
+    await Jobs.idle;
 
-    final done = result as SyncDone;
-    expect(done.sentTasks, 2);
-    expect(Services.cloud.sync.lastSyncedAt.value, done.completedAt);
+    // Assert
+    expect(result, const SyncQueued(2));
+    expect(Services.cloud.sync.lastSyncedAt.value, isNotNull);
+    expect(Services.cloud.sync.sentTasks.value, 2);
     expect(Services.cloud.sync.isSyncing.value, isFalse);
-    expect(Services.analytika.sync.done.sent, [const SyncDoneSent(sentTasks: 2)]);
-    expect(Logan.logs.messagesOfCurrentRun, contains('Tasks synced.'));
+    expect(finished.single.sentTasks, 2);
+    expect(Jobs.done.value.where((info) => info.name.value == 'push_task'), hasLength(2));
   });
 
-  test('a second sync sends only what changed after the first', () async {
-    await FiberServices.startForTest();
-    Daemon.instance.debugNetwork(DeviceNetwork.testWifi);
-    Services.tasks.task.add(title: 'Buy bread', cost: bread);
+  test('a busy server puts the push back for the time it asked', () async {
+    // Arrange
+    await startServices();
+    await goOnline(wifi);
+    Services.tasks.task.add(const TaskDraft(title: 'Buy bread', cost: bread));
+    Services.tasks.task.add(const TaskDraft(title: 'Buy flowers', cost: flowers));
+    Services.tasks.task.add(const TaskDraft(title: 'Buy milk', cost: bread));
+
+    // Act
     await Services.cloud.sync.sync();
+    await Jobs.idle;
 
-    final result = await Services.cloud.sync.sync();
-
-    expect((result as SyncDone).sentTasks, 0);
+    // Assert
+    final push = Services.cloud.sync.pendingPushes.value.single;
+    expect(push.attempts, 1);
+    expect(Services.analytika.sync.delayed.sent, hasLength(1));
+    expect(Logan.logs.messagesOfCurrentRun.any((message) => message.contains('goes again in 5 s')), isTrue);
   });
 
-  test('a sync asked while one runs is skipped', () async {
-    await FiberServices.startForTest();
-    Daemon.instance.debugNetwork(DeviceNetwork.testWifi);
-    final first = Services.cloud.sync.sync();
+  test('a refused push fails for good, and the end of its sync is cancelled', () async {
+    // Arrange
+    await startServices();
+    await goOnline(wifi);
+    Services.tasks.task.add(const TaskDraft(title: _longTitle, cost: bread));
 
-    final second = await Services.cloud.sync.sync();
-
-    expect((second as SyncSkipped).reason, SyncSkipReason.alreadyRunning);
-    expect(await first, isA<SyncDone>());
-  });
-
-  test('each change of the tasks waits for the next sync', () async {
-    await FiberServices.startForTest();
-    Daemon.instance.debugNetwork(DeviceNetwork.testWifi);
-    final task = Services.tasks.task.add(title: 'Buy bread', cost: bread);
-    Services.tasks.task.toggle(task.id);
-
-    final pending = Services.cloud.sync.pendingChanges.value;
+    // Act
     await Services.cloud.sync.sync();
+    await Jobs.idle;
 
-    expect(pending, 2);
-    expect(Services.cloud.sync.pendingChanges.value, 0);
+    // Assert
+    expect(Services.cloud.sync.failedPushes.value, hasLength(1));
+    expect(Jobs.cancelled.value.single.name.value, 'finish_sync');
+    expect(Services.analytika.sync.refused.sent, [const SyncRefusedSent(reason: RemoteRejection.invalidTask)]);
   });
 
-  test('a change sent without the tasks counts as well', () async {
-    await FiberServices.startForTest();
+  test('the failed pushes go again, with a new end of sync after them', () async {
+    // Arrange
+    await startServices();
+    await goOnline(wifi);
+    final task = Services.tasks.task.add(const TaskDraft(title: _longTitle, cost: bread));
+    await Services.cloud.sync.sync();
+    await Jobs.idle;
+    Services.tasks.task.edit(
+      id: task.id,
+      draft: const TaskDraft(title: 'Buy bread', cost: bread),
+    );
 
-    FakeEvents.tasks.taskChanged.send(const TaskChanged(TaskId(1)));
+    // Act
+    await Services.cloud.sync.retryFailed();
+    await Jobs.idle;
 
+    // Assert
+    expect(Services.cloud.sync.failedPushes.value, isEmpty);
+    expect(Services.cloud.sync.sentTasks.value, 1);
+  });
+
+  test('the token of the device is asked once and kept encrypted', () async {
+    // Arrange
+    final preferences = MemoryPreferencesStorage();
+    await startServices(preferences: preferences);
+    await goOnline(wifi);
+    Services.tasks.task.add(const TaskDraft(title: 'Buy bread', cost: bread));
+    Services.tasks.task.add(const TaskDraft(title: 'Buy flowers', cost: flowers));
+
+    // Act
+    await Services.cloud.sync.sync();
+    await Jobs.idle;
+
+    // Assert
+    expect(preferences.values['sync_token'], isNotNull);
+    expect(preferences.values['sync_token'], isNot(contains('token-1')));
+    expect(Logan.logs.messagesOfCurrentRun.where((message) => message == 'Device registered.'), hasLength(1));
+  });
+
+  test('a push of a task deleted since answers that there is nothing to send', () async {
+    // Arrange
+    await startServices();
+
+    // Act
+    final outcome = await Services.cloud.sync.push(taskId: const TaskId(404), idempotencyKey: 'key');
+
+    // Assert
+    expect(outcome, const PushSkipped());
+  });
+
+  test('a change of a task waits half a minute for the next sync', () async {
+    // Arrange
+    await startServices();
+
+    // Act
+    Services.tasks.task.add(const TaskDraft(title: 'Buy bread', cost: bread));
+    await pumpEventQueue();
+
+    // Assert
     expect(Services.cloud.sync.pendingChanges.value, 1);
+    expect(Jobs.latest(const JobKey('sync_soon')).value?.state, JobState.queued);
+  });
+
+  test('the sync every six hours is scheduled at the start', () async {
+    // Act
+    await startServices();
+
+    // Assert
+    expect(Services.cloud.sync.periodicSync.value?.interval, const Duration(hours: 6));
+    expect(FiberServices.jobRegistry.types.map((type) => type.name.value), contains('sync_tasks'));
+    expect(const SyncTasks().requires, <JobRequirement>[JobRequirement.network]);
   });
 }

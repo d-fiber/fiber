@@ -80,7 +80,7 @@ final class AddTaskProvider extends ProviderNotifier<AddTaskState> {
       _refuse(AddTaskError.invalidCost);
       return;
     }
-    _tasks.add(title: state._title, cost: cost.toCost());
+    _tasks.add(TaskDraft(title: state._title, cost: cost.toCost()));
     log.addTask.saved();
     if (context.mounted) {
       context.navigator.pop();

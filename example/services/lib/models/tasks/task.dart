@@ -30,12 +30,18 @@
 import 'package:fiber_services/fiber_services.dart';
 
 import 'cost.dart';
+import 'project_id.dart';
 import 'task_id.dart';
+import 'task_priority.dart';
 
 final class Task with Parity {
   final TaskId id;
   final String title;
+  final String note;
   final Cost cost;
+  final TaskPriority priority;
+  final ProjectId? projectId;
+  final DateTime? dueAt;
   final bool isDone;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -43,17 +49,25 @@ final class Task with Parity {
   const Task({
     required this.id,
     required this.title,
+    required this.note,
     required this.cost,
+    required this.priority,
     required this.isDone,
     required this.createdAt,
     required this.updatedAt,
+    this.projectId,
+    this.dueAt,
   });
 
   @override
   void props(ParityProps props) => props
     ..value(name: 'id', value: id)
     ..value(name: 'title', value: title)
+    ..value(name: 'note', value: note)
     ..value(name: 'cost', value: cost)
+    ..value(name: 'priority', value: priority)
+    ..value(name: 'projectId', value: projectId)
+    ..value(name: 'dueAt', value: dueAt)
     ..value(name: 'isDone', value: isDone)
     ..value(name: 'createdAt', value: createdAt)
     ..value(name: 'updatedAt', value: updatedAt);

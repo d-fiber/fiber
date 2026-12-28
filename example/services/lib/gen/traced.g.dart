@@ -5,30 +5,269 @@
 
 import 'dart:async' show Future;
 
-import 'package:fiber_services/fiber_services.dart' show Chrono, ChronoMember, Observable;
+import 'package:fiber_services/fiber_services.dart'
+    show
+        AnalytikaSession,
+        AppInfo,
+        Chrono,
+        ChronoMember,
+        CrashGroup,
+        DeviceBattery,
+        DeviceHardware,
+        DeviceMemory,
+        DeviceNetwork,
+        DeviceRegion,
+        DeviceStorage,
+        FunnelReport,
+        JobInfo,
+        MediaKind,
+        MediaUsage,
+        MethodTiming,
+        Observable,
+        PermissionStatus,
+        ServiceCall,
+        ThermalState;
+import 'package:services/models/backup/backup.dart' show Backup;
+import 'package:services/models/cloud/push_outcome.dart' show PushOutcome;
+import 'package:services/models/cloud/remote_answer.dart' show RemoteAnswer;
 import 'package:services/models/cloud/sync_result.dart' show SyncResult;
 import 'package:services/models/tasks/cost.dart' show Cost;
+import 'package:services/models/tasks/project.dart' show Project;
+import 'package:services/models/tasks/project_color.dart' show ProjectColor;
+import 'package:services/models/tasks/project_id.dart' show ProjectId;
 import 'package:services/models/tasks/task.dart' show Task;
+import 'package:services/models/tasks/task_draft.dart' show TaskDraft;
 import 'package:services/models/tasks/task_id.dart' show TaskId;
-import 'package:services/src/clock/clock_service.dart' show ClockService;
+import 'package:services/models/tasks/task_snapshot.dart' show TaskSnapshot;
+import 'package:services/models/tasks/task_sort.dart' show TaskSort;
+import 'package:services/src/backup/backup_service.dart' show BackupService;
+import 'package:services/src/cloud/remote_service.dart' show RemoteService;
 import 'package:services/src/cloud/sync_service.dart' show SyncService;
+import 'package:services/src/device/device_service.dart' show DeviceService;
+import 'package:services/src/insights/insight_service.dart' show InsightService;
+import 'package:services/src/storage/storage_service.dart' show StorageService;
 import 'package:services/src/tasks/task_service.dart' show TaskService;
 
-/// The [ClockService] of the app, each call of a sync or `Future` method timed
+/// The [BackupService] of the app, each call of a sync or `Future` method timed
 /// by `Chrono`.
 ///
 /// The generated `Services` creates it around the service; nothing else
 /// does.
-final class TracedClockService implements ClockService {
-  static const ChronoMember _nowMember = ChronoMember(service: 'ClockService', method: 'now');
+final class TracedBackupService implements BackupService {
+  static const ChronoMember _backUpMember = ChronoMember(service: 'BackupService', method: 'backUp');
+  static const ChronoMember _keepMember = ChronoMember(service: 'BackupService', method: 'keep');
+  static const ChronoMember _restoreMember = ChronoMember(service: 'BackupService', method: 'restore');
+  static const ChronoMember _deleteMember = ChronoMember(service: 'BackupService', method: 'delete');
+  static const ChronoMember _setBackupsKeptMember = ChronoMember(service: 'BackupService', method: 'setBackupsKept');
 
-  final ClockService _service;
+  final BackupService _service;
 
-  /// The [ClockService] [_service], timed.
-  TracedClockService(this._service);
+  /// The [BackupService] [_service], timed.
+  TracedBackupService(this._service);
 
   @override
-  DateTime now() => Chrono.timeCall(member: _nowMember, call: () => _service.now());
+  Observable<List<Backup>> get backups => _service.backups;
+
+  @override
+  Observable<JobInfo?> get lastBackup => _service.lastBackup;
+
+  @override
+  Observable<int> get backupsKept => _service.backupsKept;
+
+  @override
+  Future<void> backUp() => Chrono.timeFuture(member: _backUpMember, call: () => _service.backUp());
+
+  @override
+  Future<void> keep({required String payload, required int checksum, required int tasks}) => Chrono.timeFuture(
+    member: _keepMember,
+    call: () => _service.keep(payload: payload, checksum: checksum, tasks: tasks),
+  );
+
+  @override
+  void restore(int id) => Chrono.timeCall(member: _restoreMember, call: () => _service.restore(id));
+
+  @override
+  Future<void> delete(int id) => Chrono.timeFuture(member: _deleteMember, call: () => _service.delete(id));
+
+  @override
+  Future<void> setBackupsKept(int count) =>
+      Chrono.timeFuture(member: _setBackupsKeptMember, call: () => _service.setBackupsKept(count));
+}
+
+/// The [DeviceService] of the app, each call of a sync or `Future` method timed
+/// by `Chrono`.
+///
+/// The generated `Services` creates it around the service; nothing else
+/// does.
+final class TracedDeviceService implements DeviceService {
+  static const ChronoMember _allowNotificationsMember = ChronoMember(
+    service: 'DeviceService',
+    method: 'allowNotifications',
+  );
+  static const ChronoMember _showNotificationSettingsMember = ChronoMember(
+    service: 'DeviceService',
+    method: 'showNotificationSettings',
+  );
+  static const ChronoMember _dismissFeedbackMember = ChronoMember(service: 'DeviceService', method: 'dismissFeedback');
+
+  final DeviceService _service;
+
+  /// The [DeviceService] [_service], timed.
+  TracedDeviceService(this._service);
+
+  @override
+  Observable<DeviceNetwork?> get network => _service.network;
+
+  @override
+  Observable<DeviceBattery?> get battery => _service.battery;
+
+  @override
+  Observable<DeviceStorage?> get storage => _service.storage;
+
+  @override
+  Observable<DeviceMemory?> get memory => _service.memory;
+
+  @override
+  Observable<ThermalState?> get thermal => _service.thermal;
+
+  @override
+  Observable<DeviceRegion?> get region => _service.region;
+
+  @override
+  Observable<AppInfo?> get app => _service.app;
+
+  @override
+  Observable<DeviceHardware?> get hardware => _service.hardware;
+
+  @override
+  Observable<PermissionStatus> get notifications => _service.notifications;
+
+  @override
+  Observable<bool> get isNotificationsRationaleNeeded => _service.isNotificationsRationaleNeeded;
+
+  @override
+  Observable<bool> get isFeedbackAsked => _service.isFeedbackAsked;
+
+  @override
+  Observable<int> get launches => _service.launches;
+
+  @override
+  Future<PermissionStatus> allowNotifications() =>
+      Chrono.timeFuture(member: _allowNotificationsMember, call: () => _service.allowNotifications());
+
+  @override
+  Future<void> showNotificationSettings() =>
+      Chrono.timeFuture(member: _showNotificationSettingsMember, call: () => _service.showNotificationSettings());
+
+  @override
+  void dismissFeedback() => Chrono.timeCall(member: _dismissFeedbackMember, call: () => _service.dismissFeedback());
+}
+
+/// The [InsightService] of the app, each call of a sync or `Future` method timed
+/// by `Chrono`.
+///
+/// The generated `Services` creates it around the service; nothing else
+/// does.
+final class TracedInsightService implements InsightService {
+  static const ChronoMember _clearMember = ChronoMember(service: 'InsightService', method: 'clear');
+  static const ChronoMember _trimMember = ChronoMember(service: 'InsightService', method: 'trim');
+
+  final InsightService _service;
+
+  /// The [InsightService] [_service], timed.
+  TracedInsightService(this._service);
+
+  @override
+  Observable<List<ServiceCall>> get slowestCalls => _service.slowestCalls;
+
+  @override
+  Observable<List<ServiceCall>> get failedCalls => _service.failedCalls;
+
+  @override
+  Observable<List<MethodTiming>> get timings => _service.timings;
+
+  @override
+  Observable<List<CrashGroup>> get crashes => _service.crashes;
+
+  @override
+  Observable<int> get sessions => _service.sessions;
+
+  @override
+  Observable<AnalytikaSession?> get currentSession => _service.currentSession;
+
+  @override
+  int clear() => Chrono.timeCall(member: _clearMember, call: () => _service.clear());
+
+  @override
+  int trim() => Chrono.timeCall(member: _trimMember, call: () => _service.trim());
+}
+
+/// The [RemoteService] of the app, each call of a sync or `Future` method timed
+/// by `Chrono`.
+///
+/// The generated `Services` creates it around the service; nothing else
+/// does.
+final class TracedRemoteService implements RemoteService {
+  static const ChronoMember _registerMember = ChronoMember(service: 'RemoteService', method: 'register');
+  static const ChronoMember _pushMember = ChronoMember(service: 'RemoteService', method: 'push');
+
+  final RemoteService _service;
+
+  /// The [RemoteService] [_service], timed.
+  TracedRemoteService(this._service);
+
+  @override
+  Future<String> register() => Chrono.timeFuture(member: _registerMember, call: () => _service.register());
+
+  @override
+  Future<RemoteAnswer> push({required TaskSnapshot task, required String token, required String idempotencyKey}) =>
+      Chrono.timeFuture(
+        member: _pushMember,
+        call: () => _service.push(task: task, token: token, idempotencyKey: idempotencyKey),
+      );
+}
+
+/// The [StorageService] of the app, each call of a sync or `Future` method timed
+/// by `Chrono`.
+///
+/// The generated `Services` creates it around the service; nothing else
+/// does.
+final class TracedStorageService implements StorageService {
+  static const ChronoMember _clearMember = ChronoMember(service: 'StorageService', method: 'clear');
+  static const ChronoMember _trimMember = ChronoMember(service: 'StorageService', method: 'trim');
+  static const ChronoMember _setMediaBudgetBytesMember = ChronoMember(
+    service: 'StorageService',
+    method: 'setMediaBudgetBytes',
+  );
+  static const ChronoMember _setMediaMaxAgeMember = ChronoMember(service: 'StorageService', method: 'setMediaMaxAge');
+
+  final StorageService _service;
+
+  /// The [StorageService] [_service], timed.
+  TracedStorageService(this._service);
+
+  @override
+  Observable<List<MediaUsage>> get usage => _service.usage;
+
+  @override
+  Observable<int> get mediaBudgetBytes => _service.mediaBudgetBytes;
+
+  @override
+  Observable<Duration> get mediaMaxAge => _service.mediaMaxAge;
+
+  @override
+  Future<void> clear(MediaKind kind) => Chrono.timeFuture(member: _clearMember, call: () => _service.clear(kind));
+
+  @override
+  Future<void> trim() => Chrono.timeFuture(member: _trimMember, call: () => _service.trim());
+
+  @override
+  Future<void> setMediaBudgetBytes(int bytes) =>
+      Chrono.timeFuture(member: _setMediaBudgetBytesMember, call: () => _service.setMediaBudgetBytes(bytes));
+
+  @override
+  Future<void> setMediaMaxAge(Duration age) =>
+      Chrono.timeFuture(member: _setMediaMaxAgeMember, call: () => _service.setMediaMaxAge(age));
 }
 
 /// The [SyncService] of the app, each call of a sync or `Future` method timed
@@ -38,6 +277,9 @@ final class TracedClockService implements ClockService {
 /// does.
 final class TracedSyncService implements SyncService {
   static const ChronoMember _syncMember = ChronoMember(service: 'SyncService', method: 'sync');
+  static const ChronoMember _pushMember = ChronoMember(service: 'SyncService', method: 'push');
+  static const ChronoMember _retryFailedMember = ChronoMember(service: 'SyncService', method: 'retryFailed');
+  static const ChronoMember _finishMember = ChronoMember(service: 'SyncService', method: 'finish');
   static const ChronoMember _setMeteredSyncAllowedMember = ChronoMember(
     service: 'SyncService',
     method: 'setMeteredSyncAllowed',
@@ -55,13 +297,37 @@ final class TracedSyncService implements SyncService {
   Observable<bool> get isSyncing => _service.isSyncing;
 
   @override
-  Observable<int> get pendingChanges => _service.pendingChanges;
-
-  @override
   Observable<bool> get isMeteredSyncAllowed => _service.isMeteredSyncAllowed;
 
   @override
+  Observable<int> get sentTasks => _service.sentTasks;
+
+  @override
+  Observable<int> get pendingChanges => _service.pendingChanges;
+
+  @override
+  Observable<List<JobInfo>> get pendingPushes => _service.pendingPushes;
+
+  @override
+  Observable<List<JobInfo>> get failedPushes => _service.failedPushes;
+
+  @override
+  Observable<JobInfo?> get periodicSync => _service.periodicSync;
+
+  @override
   Future<SyncResult> sync() => Chrono.timeFuture(member: _syncMember, call: () => _service.sync());
+
+  @override
+  Future<PushOutcome> push({required TaskId taskId, required String idempotencyKey}) => Chrono.timeFuture(
+    member: _pushMember,
+    call: () => _service.push(taskId: taskId, idempotencyKey: idempotencyKey),
+  );
+
+  @override
+  Future<void> retryFailed() => Chrono.timeFuture(member: _retryFailedMember, call: () => _service.retryFailed());
+
+  @override
+  Future<void> finish(int tasks) => Chrono.timeFuture(member: _finishMember, call: () => _service.finish(tasks));
 
   @override
   Future<void> setMeteredSyncAllowed(bool isAllowed) =>
@@ -74,11 +340,30 @@ final class TracedSyncService implements SyncService {
 /// The generated `Services` creates it around the service; nothing else
 /// does.
 final class TracedTaskService implements TaskService {
+  static const ChronoMember _searchMember = ChronoMember(service: 'TaskService', method: 'search');
+  static const ChronoMember _taskOfMember = ChronoMember(service: 'TaskService', method: 'taskOf');
   static const ChronoMember _changedSinceMember = ChronoMember(service: 'TaskService', method: 'changedSince');
+  static const ChronoMember _snapshotOfMember = ChronoMember(service: 'TaskService', method: 'snapshotOf');
+  static const ChronoMember _snapshotMember = ChronoMember(service: 'TaskService', method: 'snapshot');
   static const ChronoMember _addMember = ChronoMember(service: 'TaskService', method: 'add');
+  static const ChronoMember _addProjectMember = ChronoMember(service: 'TaskService', method: 'addProject');
+  static const ChronoMember _editMember = ChronoMember(service: 'TaskService', method: 'edit');
   static const ChronoMember _toggleMember = ChronoMember(service: 'TaskService', method: 'toggle');
-  static const ChronoMember _removeMember = ChronoMember(service: 'TaskService', method: 'remove');
+  static const ChronoMember _trashMember = ChronoMember(service: 'TaskService', method: 'trash');
+  static const ChronoMember _restoreMember = ChronoMember(service: 'TaskService', method: 'restore');
+  static const ChronoMember _purgeMember = ChronoMember(service: 'TaskService', method: 'purge');
+  static const ChronoMember _replaceMember = ChronoMember(service: 'TaskService', method: 'replace');
   static const ChronoMember _setDoneShownMember = ChronoMember(service: 'TaskService', method: 'setDoneShown');
+  static const ChronoMember _setSortMember = ChronoMember(service: 'TaskService', method: 'setSort');
+  static const ChronoMember _setBudgetMember = ChronoMember(service: 'TaskService', method: 'setBudget');
+  static const ChronoMember _setBudgetAlertRatioMember = ChronoMember(
+    service: 'TaskService',
+    method: 'setBudgetAlertRatio',
+  );
+  static const ChronoMember _clearRecentSearchesMember = ChronoMember(
+    service: 'TaskService',
+    method: 'clearRecentSearches',
+  );
 
   final TaskService _service;
 
@@ -89,31 +374,106 @@ final class TracedTaskService implements TaskService {
   Observable<List<Task>> get tasks => _service.tasks;
 
   @override
+  Observable<List<Task>> get trashed => _service.trashed;
+
+  @override
+  Observable<List<Project>> get projects => _service.projects;
+
+  @override
   Observable<bool> get isDoneShown => _service.isDoneShown;
+
+  @override
+  Observable<TaskSort> get sort => _service.sort;
 
   @override
   Observable<Cost> get budget => _service.budget;
 
   @override
+  Observable<double> get budgetAlertRatio => _service.budgetAlertRatio;
+
+  @override
   Observable<Cost> get openTotal => _service.openTotal;
+
+  @override
+  Observable<bool> get isOverBudget => _service.isOverBudget;
+
+  @override
+  Observable<List<String>> get recentSearches => _service.recentSearches;
+
+  @override
+  Observable<int> get completedThisWeek => _service.completedThisWeek;
+
+  @override
+  Observable<FunnelReport> get completionFunnel => _service.completionFunnel;
+
+  @override
+  Observable<Duration?> get timeToFirstCompletion => _service.timeToFirstCompletion;
+
+  @override
+  List<Task> search(String text) => Chrono.timeCall(member: _searchMember, call: () => _service.search(text));
+
+  @override
+  Task? taskOf(TaskId id) => Chrono.timeCall(member: _taskOfMember, call: () => _service.taskOf(id));
 
   @override
   List<Task> changedSince(DateTime? since) =>
       Chrono.timeCall(member: _changedSinceMember, call: () => _service.changedSince(since));
 
   @override
-  Task add({required String title, required Cost cost}) => Chrono.timeCall(
-    member: _addMember,
-    call: () => _service.add(title: title, cost: cost),
+  TaskSnapshot? snapshotOf(TaskId id) =>
+      Chrono.timeCall(member: _snapshotOfMember, call: () => _service.snapshotOf(id));
+
+  @override
+  List<TaskSnapshot> snapshot() => Chrono.timeCall(member: _snapshotMember, call: () => _service.snapshot());
+
+  @override
+  Task add(TaskDraft draft) => Chrono.timeCall(member: _addMember, call: () => _service.add(draft));
+
+  @override
+  ProjectId addProject({required String name, required ProjectColor color}) => Chrono.timeCall(
+    member: _addProjectMember,
+    call: () => _service.addProject(name: name, color: color),
+  );
+
+  @override
+  void edit({required TaskId id, required TaskDraft draft}) => Chrono.timeCall(
+    member: _editMember,
+    call: () => _service.edit(id: id, draft: draft),
   );
 
   @override
   void toggle(TaskId id) => Chrono.timeCall(member: _toggleMember, call: () => _service.toggle(id));
 
   @override
-  void remove(TaskId id) => Chrono.timeCall(member: _removeMember, call: () => _service.remove(id));
+  Future<void> trash(TaskId id) => Chrono.timeFuture(member: _trashMember, call: () => _service.trash(id));
+
+  @override
+  Future<void> restore(TaskId id) => Chrono.timeFuture(member: _restoreMember, call: () => _service.restore(id));
+
+  @override
+  void purge(TaskId id) => Chrono.timeCall(member: _purgeMember, call: () => _service.purge(id));
+
+  @override
+  void replace(List<TaskSnapshot> tasks) =>
+      Chrono.timeCall(member: _replaceMember, call: () => _service.replace(tasks));
 
   @override
   Future<void> setDoneShown(bool isShown) =>
       Chrono.timeFuture(member: _setDoneShownMember, call: () => _service.setDoneShown(isShown));
+
+  @override
+  Future<void> setSort(TaskSort order) =>
+      Chrono.timeFuture(member: _setSortMember, call: () => _service.setSort(order));
+
+  @override
+  Future<void> setBudget(Cost cost) =>
+      Chrono.timeFuture(member: _setBudgetMember, call: () => _service.setBudget(cost));
+
+  @override
+  Future<void> setBudgetAlertRatio(double ratio) =>
+      Chrono.timeFuture(member: _setBudgetAlertRatioMember, call: () => _service.setBudgetAlertRatio(ratio));
+
+  @override
+  Future<void> clearRecentSearches() =>
+      Chrono.timeFuture(member: _clearRecentSearchesMember, call: () => _service.clearRecentSearches());
 }

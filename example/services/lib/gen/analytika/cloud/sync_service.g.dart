@@ -14,7 +14,11 @@ final class SyncAnalyticsTracks {
 
   SyncSkippedTrack get skipped => const SyncSkippedTrack._();
 
-  SyncDoneTrack get done => const SyncDoneTrack._();
+  SyncDelayedTrack get delayed => const SyncDelayedTrack._();
+
+  SyncRefusedTrack get refused => const SyncRefusedTrack._();
+
+  SyncFinishedTrack get finished => const SyncFinishedTrack._();
 }
 
 final class SyncSkippedSent extends AnalytikaSent {
@@ -35,20 +39,51 @@ final class SyncSkippedTrack extends AnalytikaTrack<SyncSkippedSent> {
   );
 }
 
-final class SyncDoneSent extends AnalytikaSent {
+final class SyncDelayedSent extends AnalytikaSent {
+  const SyncDelayedSent();
+
+  @override
+  void props(ParityProps props) {}
+}
+
+final class SyncDelayedTrack extends AnalytikaTrack<SyncDelayedSent> {
+  const SyncDelayedTrack._() : super(const AnalytikaEventName('sync_delayed'));
+
+  void call() => send(sent: const SyncDelayedSent(), fields: <String, Object?>{});
+}
+
+final class SyncRefusedSent extends AnalytikaSent {
+  final RemoteRejection reason;
+
+  const SyncRefusedSent({required this.reason});
+
+  @override
+  void props(ParityProps props) => props..value(name: 'reason', value: reason);
+}
+
+final class SyncRefusedTrack extends AnalytikaTrack<SyncRefusedSent> {
+  const SyncRefusedTrack._() : super(const AnalytikaEventName('sync_refused'));
+
+  void call({required RemoteRejection reason}) => send(
+    sent: SyncRefusedSent(reason: reason),
+    fields: <String, Object?>{'reason': reason.name},
+  );
+}
+
+final class SyncFinishedSent extends AnalytikaSent {
   final int sentTasks;
 
-  const SyncDoneSent({required this.sentTasks});
+  const SyncFinishedSent({required this.sentTasks});
 
   @override
   void props(ParityProps props) => props..value(name: 'sentTasks', value: sentTasks);
 }
 
-final class SyncDoneTrack extends AnalytikaTrack<SyncDoneSent> {
-  const SyncDoneTrack._() : super(const AnalytikaEventName('sync_done'));
+final class SyncFinishedTrack extends AnalytikaTrack<SyncFinishedSent> {
+  const SyncFinishedTrack._() : super(const AnalytikaEventName('sync_finished'));
 
   void call({required int sentTasks}) => send(
-    sent: SyncDoneSent(sentTasks: sentTasks),
+    sent: SyncFinishedSent(sentTasks: sentTasks),
     fields: <String, Object?>{'sent_tasks': sentTasks},
   );
 }

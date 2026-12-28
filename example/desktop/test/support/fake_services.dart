@@ -30,12 +30,15 @@
 import 'package:fiber_app/testing.dart';
 import 'package:services/services.dart';
 
-T withFakes<T>({required T Function() build, TaskService? tasks, SyncService? sync}) {
+import 'sync_desk.dart';
+import 'task_board.dart';
+
+T withFakes<T>({required T Function() build, TaskBoard? tasks, SyncDesk? sync}) {
   if (tasks != null) {
-    Services.register<TaskService>(service: tasks);
+    Services.register<TaskService>(service: tasks.service);
   }
   if (sync != null) {
-    Services.register<SyncService>(service: sync);
+    Services.register<SyncService>(service: sync.service);
   }
   addTearDown(Services.reset);
   return build();

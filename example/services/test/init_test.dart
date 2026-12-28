@@ -34,10 +34,13 @@ import 'package:services/src/tasks/task_service.dart';
 import 'support/services_bed.dart';
 
 void main() => test('the analytics record from the start of the services', () async {
-  await FiberServices.startForTest();
+  // Arrange
+  await startServices();
 
-  Services.tasks.task.add(title: 'Buy bread', cost: bread);
+  // Act
+  Services.tasks.task.add(const TaskDraft(title: 'Buy bread', cost: bread));
 
+  // Assert
   expect(Analytika.isInitialized.value, isTrue);
-  expect(Services.analytika.task.added.sent, [const TaskAddedSent(costMinorUnits: 250)]);
+  expect(Services.analytika.task.added.sent, [const TaskAddedSent(priority: TaskPriority.normal, costMinorUnits: 250)]);
 });

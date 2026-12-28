@@ -27,63 +27,53 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/desktop.dart';
+import 'package:fiber_app/web.dart';
+import 'package:services/gen/fakes.g.dart';
 import 'package:services/services.dart';
 
-final class FakeTaskService implements TaskService {
-  final ObservableObject<List<Task>> storedTasks;
-  final ObservableBoolean _isDoneShown = ObservableBoolean(true);
-  final ObservableObject<Cost> storedBudget = ObservableObject<Cost>(
+final class TaskBoard {
+  final ObservableObject<List<Task>> tasks;
+  final ObservableBoolean isDoneShown = ObservableBoolean(true);
+  final ObservableObject<Cost> budget = ObservableObject<Cost>(
     value: const Cost(minorUnits: 5000, currencyCode: 'EUR'),
   );
   final List<String> addedTitles = <String>[];
 
-  FakeTaskService([List<Task> tasks = const <Task>[]]) : storedTasks = ObservableObject<List<Task>>(value: tasks);
+  TaskBoard([List<Task> tasks = const <Task>[]]) : tasks = ObservableObject<List<Task>>(value: tasks);
 
-  @override
-  Observable<List<Task>> get tasks => storedTasks.observable();
+  TaskService get service => FakeTaskService(
+    tasks: tasks.observable(),
+    isDoneShown: isDoneShown.observable(),
+    budget: budget.observable(),
+    openTotal: tasks.observable().map((_) => _openTotal()),
+    changedSince: (_) => tasks.value,
+    add: _add,
+    toggle: _toggle,
+    trash: _trash,
+    setDoneShown: (isShown) async => isDoneShown.value = isShown,
+  );
 
-  @override
-  Observable<bool> get isDoneShown => _isDoneShown.observable();
+  Cost _openTotal() => Cost(
+    minorUnits: tasks.value.where((task) => !task.isDone).fold(0, (total, task) => total + task.cost.minorUnits),
+    currencyCode: budget.value.currencyCode,
+  );
 
-  @override
-  Observable<Cost> get budget => storedBudget.observable();
-
-  @override
-  Observable<Cost> get openTotal => ObservableObject<Cost>(
-    value: Cost(
-      minorUnits: storedTasks.value
-          .where((task) => !task.isDone)
-          .fold(0, (total, task) => total + task.cost.minorUnits),
-      currencyCode: storedBudget.value.currencyCode,
-    ),
-  ).observable();
-
-  @override
-  List<Task> changedSince(DateTime? since) => storedTasks.value;
-
-  @override
-  Task add({required String title, required Cost cost}) {
-    addedTitles.add(title);
-    final task = taskNamed(title: title, id: storedTasks.value.length + 1, cost: cost);
-    storedTasks.value = <Task>[...storedTasks.value, task];
+  Task _add(TaskDraft draft) {
+    addedTitles.add(draft.title);
+    final task = taskNamed(title: draft.title, id: tasks.value.length + 1, cost: draft.cost);
+    tasks.value = <Task>[...tasks.value, task];
     return task;
   }
 
-  @override
-  void toggle(TaskId id) => storedTasks.value = <Task>[
-    for (final task in storedTasks.value)
+  void _toggle(TaskId id) => tasks.value = <Task>[
+    for (final task in tasks.value)
       if (task.id == id) taskNamed(title: task.title, id: id.value, cost: task.cost, isDone: !task.isDone) else task,
   ];
 
-  @override
-  void remove(TaskId id) => storedTasks.value = <Task>[
-    for (final task in storedTasks.value)
+  Future<void> _trash(TaskId id) async => tasks.value = <Task>[
+    for (final task in tasks.value)
       if (task.id != id) task,
   ];
-
-  @override
-  Future<void> setDoneShown(bool isShown) async => _isDoneShown.value = isShown;
 }
 
 Task taskNamed({
@@ -91,6 +81,15 @@ Task taskNamed({
   required int id,
   Cost cost = const Cost(minorUnits: 250, currencyCode: 'EUR'),
   bool isDone = false,
-}) => Task(id: TaskId(id), title: title, cost: cost, isDone: isDone, createdAt: _createdAt, updatedAt: _createdAt);
+}) => Task(
+  id: TaskId(id),
+  title: title,
+  note: '',
+  cost: cost,
+  priority: TaskPriority.normal,
+  isDone: isDone,
+  createdAt: _createdAt,
+  updatedAt: _createdAt,
+);
 
 final DateTime _createdAt = DateTime.utc(2026, 11, 28, 9);

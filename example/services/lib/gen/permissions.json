@@ -1,0 +1,42 @@
+{
+  "package": "services",
+  "permissions": [
+    {
+      "kind": "notifications",
+      "variants": [],
+      "uses": [
+        {
+          "service": "DeviceServiceImpl",
+          "file": "lib/src/device/device_service.dart",
+          "line": 204,
+          "variants": []
+        },
+        {
+          "service": "DeviceServiceImpl",
+          "file": "lib/src/device/device_service.dart",
+          "line": 206,
+          "variants": []
+        },
+        {
+          "service": "DeviceServiceImpl",
+          "file": "lib/src/device/device_service.dart",
+          "line": 208,
+          "variants": []
+        },
+        {
+          "service": "DeviceServiceImpl",
+          "file": "lib/src/device/device_service.dart",
+          "line": 215,
+          "variants": []
+        }
+      ],
+      "android": [
+        {
+          "name": "android.permission.POST_NOTIFICATIONS"
+        }
+      ],
+      "apple": [],
+      "entitlements": []
+    }
+  ]
+}

@@ -13,11 +13,39 @@ final class _$SyncLogs extends LogGroupWriter implements SyncLogs {
   const _$SyncLogs() : super('sync');
 
   @override
-  void skippedOffline() => super.writeInfo(message: 'Sync skipped: offline.');
+  void registered() => super.writeInfo(message: 'Device registered.');
 
   @override
-  void skippedMetered() => super.writeInfo(message: 'Sync skipped: metered network.');
+  void skipped({required reason}) =>
+      super.writeInfo(message: 'Sync skipped: ${reason.name}.', data: <String, Object?>{'reason': reason});
 
   @override
-  void synced({required tasks}) => super.writeInfo(message: 'Tasks synced.', data: <String, Object?>{'tasks': tasks});
+  void queued({required tasks}) =>
+      super.writeInfo(message: '${tasks} tasks queued for the server.', data: <String, Object?>{'tasks': tasks});
+
+  @override
+  void pushed({required id, required revision}) => super.writeDebug(
+    message: 'Task ${id} pushed, revision ${revision}.',
+    data: <String, Object?>{'id': id, 'revision': revision},
+  );
+
+  @override
+  void delayed({required id, required seconds}) => super.writeWarning(
+    message: 'The server is busy: task ${id} goes again in ${seconds} s.',
+    data: <String, Object?>{'id': id, 'seconds': seconds},
+  );
+
+  @override
+  void refused({required id, required reason}) => super.writeError(
+    message: 'The server refused task ${id}: ${reason.name}.',
+    data: <String, Object?>{'id': id, 'reason': reason},
+  );
+
+  @override
+  void retried({required failed}) =>
+      super.writeInfo(message: '${failed} failed pushes queued again.', data: <String, Object?>{'failed': failed});
+
+  @override
+  void finished({required sentTasks}) =>
+      super.writeInfo(message: 'Sync done: ${sentTasks} tasks sent.', data: <String, Object?>{'sentTasks': sentTasks});
 }

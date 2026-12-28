@@ -7,7 +7,19 @@ import 'package:fiber_services/fiber_services.dart';
 
 /// The folders of the events, which `events` leads through.
 extension ServicesEventsExtension on EventsWriter {
+  CloudEvents get cloud => const CloudEvents.internal();
+  DeviceEvents get device => const DeviceEvents.internal();
   TasksEvents get tasks => const TasksEvents.internal();
+}
+
+/// The events of the folder cloud.
+final class CloudEvents {
+  const CloudEvents.internal();
+}
+
+/// The events of the folder device.
+final class DeviceEvents {
+  const DeviceEvents.internal();
 }
 
 /// The events of the folder tasks.

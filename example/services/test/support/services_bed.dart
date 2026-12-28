@@ -27,12 +27,33 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_services/fiber_services.dart';
 import 'package:fiber_services/testing.dart';
 import 'package:services/services.dart';
-
-void reportNoNetwork() =>
-    Daemon.instance.debugOverride(const DeviceState(app: AppInfo.unknown, hardware: DeviceHardware.unknown));
 
 const Cost bread = Cost(minorUnits: 250, currencyCode: 'EUR');
 
 const Cost flowers = Cost(minorUnits: 1200, currencyCode: 'EUR');
+
+const DeviceNetwork wifi = DeviceNetwork(
+  kind: NetworkKind.wifi,
+  reachability: NetworkReachability.online,
+  isMetered: false,
+);
+
+Future<FiberServicesTestBed> startServices({MemoryPreferencesStorage? preferences}) async {
+  final bed = await FiberServices.startForTest(preferences: preferences);
+  addTearDown(NetworkMediaStore.dispose);
+  return bed;
+}
+
+void reportNetwork(DeviceNetwork? network) {
+  Daemon.instance.debugOverride(DeviceState(network: network, app: AppInfo.unknown, hardware: DeviceHardware.unknown));
+  addTearDown(() => Daemon.instance.debugOverride(null));
+}
+
+Future<void> goOnline(DeviceNetwork network) async {
+  reportNetwork(network);
+  await pumpEventQueue();
+  await Jobs.idle;
+}

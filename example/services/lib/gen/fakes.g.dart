@@ -5,15 +5,119 @@
 
 import 'dart:async' show Future;
 
-import 'package:fiber_services/fiber_services.dart' show EventName, Observable;
+import 'package:fiber_services/fiber_services.dart'
+    show
+        AnalytikaSession,
+        AppInfo,
+        CrashGroup,
+        DeviceBattery,
+        DeviceHardware,
+        DeviceMemory,
+        DeviceNetwork,
+        DeviceRegion,
+        DeviceStorage,
+        EventName,
+        FunnelReport,
+        JobInfo,
+        MediaKind,
+        MediaUsage,
+        MethodTiming,
+        Observable,
+        PermissionStatus,
+        ServiceCall,
+        ThermalState;
 import 'package:fiber_services/testing.dart' show FakeEventStream, FakeMemberMissingError;
+import 'package:services/models/backup/backup.dart' show Backup;
+import 'package:services/models/cloud/push_outcome.dart' show PushOutcome;
+import 'package:services/models/cloud/remote_answer.dart' show RemoteAnswer;
 import 'package:services/models/cloud/sync_result.dart' show SyncResult;
 import 'package:services/models/tasks/cost.dart' show Cost;
+import 'package:services/models/tasks/project.dart' show Project;
+import 'package:services/models/tasks/project_color.dart' show ProjectColor;
+import 'package:services/models/tasks/project_id.dart' show ProjectId;
 import 'package:services/models/tasks/task.dart' show Task;
+import 'package:services/models/tasks/task_draft.dart' show TaskDraft;
 import 'package:services/models/tasks/task_id.dart' show TaskId;
+import 'package:services/models/tasks/task_snapshot.dart' show TaskSnapshot;
+import 'package:services/models/tasks/task_sort.dart' show TaskSort;
+import 'package:services/src/backup/backup_service.dart' show BackupService;
 import 'package:services/src/clock/clock_service.dart' show ClockService;
-import 'package:services/src/cloud/sync_service.dart' show SyncService;
+import 'package:services/src/cloud/remote_service.dart' show RemoteService;
+import 'package:services/src/cloud/sync_service.dart' show SyncFinished, SyncService;
+import 'package:services/src/device/device_service.dart' show DeviceService, DeviceWoke;
+import 'package:services/src/insights/insight_service.dart' show InsightService;
+import 'package:services/src/storage/storage_service.dart' show StorageService;
 import 'package:services/src/tasks/task_service.dart' show TaskChanged, TaskService;
+
+/// A fake [BackupService] for a test.
+///
+/// It answers with the members given to its constructor, and throws a
+/// `FakeMemberMissingError` naming any other. A getter whose type allows
+/// `null` reads `null` when it is not given.
+final class FakeBackupService implements BackupService {
+  final Observable<List<Backup>>? _backups;
+  final Observable<JobInfo?>? _lastBackup;
+  final Observable<int>? _backupsKept;
+  final Future<void> Function()? _backUp;
+  final Future<void> Function({required String payload, required int checksum, required int tasks})? _keep;
+  final void Function(int id)? _restore;
+  final Future<void> Function(int id)? _delete;
+  final Future<void> Function(int count)? _setBackupsKept;
+
+  /// A [BackupService] made of the members the test gives.
+  FakeBackupService({
+    Observable<List<Backup>>? backups,
+    Observable<JobInfo?>? lastBackup,
+    Observable<int>? backupsKept,
+    Future<void> Function()? backUp,
+    Future<void> Function({required String payload, required int checksum, required int tasks})? keep,
+    void Function(int id)? restore,
+    Future<void> Function(int id)? delete,
+    Future<void> Function(int count)? setBackupsKept,
+  }) : _backups = backups,
+       _lastBackup = lastBackup,
+       _backupsKept = backupsKept,
+       _backUp = backUp,
+       _keep = keep,
+       _restore = restore,
+       _delete = delete,
+       _setBackupsKept = setBackupsKept;
+
+  @override
+  Observable<List<Backup>> get backups =>
+      _backups ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'backups'));
+
+  @override
+  Observable<JobInfo?> get lastBackup =>
+      _lastBackup ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'lastBackup'));
+
+  @override
+  Observable<int> get backupsKept =>
+      _backupsKept ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'backupsKept'));
+
+  @override
+  Future<void> backUp() => (_backUp ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'backUp')))();
+
+  @override
+  Future<void> keep({required String payload, required int checksum, required int tasks}) =>
+      (_keep ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'keep')))(
+        payload: payload,
+        checksum: checksum,
+        tasks: tasks,
+      );
+
+  @override
+  void restore(int id) =>
+      (_restore ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'restore')))(id);
+
+  @override
+  Future<void> delete(int id) =>
+      (_delete ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'delete')))(id);
+
+  @override
+  Future<void> setBackupsKept(int count) =>
+      (_setBackupsKept ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'setBackupsKept')))(count);
+}
 
 /// A fake [ClockService] for a test.
 ///
@@ -30,6 +134,284 @@ final class FakeClockService implements ClockService {
   DateTime now() => (_now ?? (throw FakeMemberMissingError(fake: 'FakeClockService', member: 'now')))();
 }
 
+/// A fake [DeviceService] for a test.
+///
+/// It answers with the members given to its constructor, and throws a
+/// `FakeMemberMissingError` naming any other. A getter whose type allows
+/// `null` reads `null` when it is not given.
+final class FakeDeviceService implements DeviceService {
+  final Observable<DeviceNetwork?>? _network;
+  final Observable<DeviceBattery?>? _battery;
+  final Observable<DeviceStorage?>? _storage;
+  final Observable<DeviceMemory?>? _memory;
+  final Observable<ThermalState?>? _thermal;
+  final Observable<DeviceRegion?>? _region;
+  final Observable<AppInfo?>? _app;
+  final Observable<DeviceHardware?>? _hardware;
+  final Observable<PermissionStatus>? _notifications;
+  final Observable<bool>? _isNotificationsRationaleNeeded;
+  final Observable<bool>? _isFeedbackAsked;
+  final Observable<int>? _launches;
+  final Future<PermissionStatus> Function()? _allowNotifications;
+  final Future<void> Function()? _showNotificationSettings;
+  final void Function()? _dismissFeedback;
+
+  /// A [DeviceService] made of the members the test gives.
+  FakeDeviceService({
+    Observable<DeviceNetwork?>? network,
+    Observable<DeviceBattery?>? battery,
+    Observable<DeviceStorage?>? storage,
+    Observable<DeviceMemory?>? memory,
+    Observable<ThermalState?>? thermal,
+    Observable<DeviceRegion?>? region,
+    Observable<AppInfo?>? app,
+    Observable<DeviceHardware?>? hardware,
+    Observable<PermissionStatus>? notifications,
+    Observable<bool>? isNotificationsRationaleNeeded,
+    Observable<bool>? isFeedbackAsked,
+    Observable<int>? launches,
+    Future<PermissionStatus> Function()? allowNotifications,
+    Future<void> Function()? showNotificationSettings,
+    void Function()? dismissFeedback,
+  }) : _network = network,
+       _battery = battery,
+       _storage = storage,
+       _memory = memory,
+       _thermal = thermal,
+       _region = region,
+       _app = app,
+       _hardware = hardware,
+       _notifications = notifications,
+       _isNotificationsRationaleNeeded = isNotificationsRationaleNeeded,
+       _isFeedbackAsked = isFeedbackAsked,
+       _launches = launches,
+       _allowNotifications = allowNotifications,
+       _showNotificationSettings = showNotificationSettings,
+       _dismissFeedback = dismissFeedback;
+
+  @override
+  Observable<DeviceNetwork?> get network =>
+      _network ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'network'));
+
+  @override
+  Observable<DeviceBattery?> get battery =>
+      _battery ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'battery'));
+
+  @override
+  Observable<DeviceStorage?> get storage =>
+      _storage ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'storage'));
+
+  @override
+  Observable<DeviceMemory?> get memory =>
+      _memory ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'memory'));
+
+  @override
+  Observable<ThermalState?> get thermal =>
+      _thermal ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'thermal'));
+
+  @override
+  Observable<DeviceRegion?> get region =>
+      _region ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'region'));
+
+  @override
+  Observable<AppInfo?> get app => _app ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'app'));
+
+  @override
+  Observable<DeviceHardware?> get hardware =>
+      _hardware ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'hardware'));
+
+  @override
+  Observable<PermissionStatus> get notifications =>
+      _notifications ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'notifications'));
+
+  @override
+  Observable<bool> get isNotificationsRationaleNeeded =>
+      _isNotificationsRationaleNeeded ??
+      (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'isNotificationsRationaleNeeded'));
+
+  @override
+  Observable<bool> get isFeedbackAsked =>
+      _isFeedbackAsked ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'isFeedbackAsked'));
+
+  @override
+  Observable<int> get launches =>
+      _launches ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'launches'));
+
+  @override
+  Future<PermissionStatus> allowNotifications() =>
+      (_allowNotifications ??
+      (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'allowNotifications')))();
+
+  @override
+  Future<void> showNotificationSettings() =>
+      (_showNotificationSettings ??
+      (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'showNotificationSettings')))();
+
+  @override
+  void dismissFeedback() =>
+      (_dismissFeedback ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'dismissFeedback')))();
+}
+
+/// A fake [InsightService] for a test.
+///
+/// It answers with the members given to its constructor, and throws a
+/// `FakeMemberMissingError` naming any other. A getter whose type allows
+/// `null` reads `null` when it is not given.
+final class FakeInsightService implements InsightService {
+  final Observable<List<ServiceCall>>? _slowestCalls;
+  final Observable<List<ServiceCall>>? _failedCalls;
+  final Observable<List<MethodTiming>>? _timings;
+  final Observable<List<CrashGroup>>? _crashes;
+  final Observable<int>? _sessions;
+  final Observable<AnalytikaSession?>? _currentSession;
+  final int Function()? _clear;
+  final int Function()? _trim;
+
+  /// A [InsightService] made of the members the test gives.
+  FakeInsightService({
+    Observable<List<ServiceCall>>? slowestCalls,
+    Observable<List<ServiceCall>>? failedCalls,
+    Observable<List<MethodTiming>>? timings,
+    Observable<List<CrashGroup>>? crashes,
+    Observable<int>? sessions,
+    Observable<AnalytikaSession?>? currentSession,
+    int Function()? clear,
+    int Function()? trim,
+  }) : _slowestCalls = slowestCalls,
+       _failedCalls = failedCalls,
+       _timings = timings,
+       _crashes = crashes,
+       _sessions = sessions,
+       _currentSession = currentSession,
+       _clear = clear,
+       _trim = trim;
+
+  @override
+  Observable<List<ServiceCall>> get slowestCalls =>
+      _slowestCalls ?? (throw FakeMemberMissingError(fake: 'FakeInsightService', member: 'slowestCalls'));
+
+  @override
+  Observable<List<ServiceCall>> get failedCalls =>
+      _failedCalls ?? (throw FakeMemberMissingError(fake: 'FakeInsightService', member: 'failedCalls'));
+
+  @override
+  Observable<List<MethodTiming>> get timings =>
+      _timings ?? (throw FakeMemberMissingError(fake: 'FakeInsightService', member: 'timings'));
+
+  @override
+  Observable<List<CrashGroup>> get crashes =>
+      _crashes ?? (throw FakeMemberMissingError(fake: 'FakeInsightService', member: 'crashes'));
+
+  @override
+  Observable<int> get sessions =>
+      _sessions ?? (throw FakeMemberMissingError(fake: 'FakeInsightService', member: 'sessions'));
+
+  @override
+  Observable<AnalytikaSession?> get currentSession =>
+      _currentSession ?? (throw FakeMemberMissingError(fake: 'FakeInsightService', member: 'currentSession'));
+
+  @override
+  int clear() => (_clear ?? (throw FakeMemberMissingError(fake: 'FakeInsightService', member: 'clear')))();
+
+  @override
+  int trim() => (_trim ?? (throw FakeMemberMissingError(fake: 'FakeInsightService', member: 'trim')))();
+}
+
+/// A fake [RemoteService] for a test.
+///
+/// It answers with the members given to its constructor, and throws a
+/// `FakeMemberMissingError` naming any other. A getter whose type allows
+/// `null` reads `null` when it is not given.
+final class FakeRemoteService implements RemoteService {
+  final Future<String> Function()? _register;
+  final Future<RemoteAnswer> Function({
+    required TaskSnapshot task,
+    required String token,
+    required String idempotencyKey,
+  })?
+  _push;
+
+  /// A [RemoteService] made of the members the test gives.
+  FakeRemoteService({
+    Future<String> Function()? register,
+    Future<RemoteAnswer> Function({required TaskSnapshot task, required String token, required String idempotencyKey})?
+    push,
+  }) : _register = register,
+       _push = push;
+
+  @override
+  Future<String> register() =>
+      (_register ?? (throw FakeMemberMissingError(fake: 'FakeRemoteService', member: 'register')))();
+
+  @override
+  Future<RemoteAnswer> push({required TaskSnapshot task, required String token, required String idempotencyKey}) =>
+      (_push ?? (throw FakeMemberMissingError(fake: 'FakeRemoteService', member: 'push')))(
+        task: task,
+        token: token,
+        idempotencyKey: idempotencyKey,
+      );
+}
+
+/// A fake [StorageService] for a test.
+///
+/// It answers with the members given to its constructor, and throws a
+/// `FakeMemberMissingError` naming any other. A getter whose type allows
+/// `null` reads `null` when it is not given.
+final class FakeStorageService implements StorageService {
+  final Observable<List<MediaUsage>>? _usage;
+  final Observable<int>? _mediaBudgetBytes;
+  final Observable<Duration>? _mediaMaxAge;
+  final Future<void> Function(MediaKind kind)? _clear;
+  final Future<void> Function()? _trim;
+  final Future<void> Function(int bytes)? _setMediaBudgetBytes;
+  final Future<void> Function(Duration age)? _setMediaMaxAge;
+
+  /// A [StorageService] made of the members the test gives.
+  FakeStorageService({
+    Observable<List<MediaUsage>>? usage,
+    Observable<int>? mediaBudgetBytes,
+    Observable<Duration>? mediaMaxAge,
+    Future<void> Function(MediaKind kind)? clear,
+    Future<void> Function()? trim,
+    Future<void> Function(int bytes)? setMediaBudgetBytes,
+    Future<void> Function(Duration age)? setMediaMaxAge,
+  }) : _usage = usage,
+       _mediaBudgetBytes = mediaBudgetBytes,
+       _mediaMaxAge = mediaMaxAge,
+       _clear = clear,
+       _trim = trim,
+       _setMediaBudgetBytes = setMediaBudgetBytes,
+       _setMediaMaxAge = setMediaMaxAge;
+
+  @override
+  Observable<List<MediaUsage>> get usage =>
+      _usage ?? (throw FakeMemberMissingError(fake: 'FakeStorageService', member: 'usage'));
+
+  @override
+  Observable<int> get mediaBudgetBytes =>
+      _mediaBudgetBytes ?? (throw FakeMemberMissingError(fake: 'FakeStorageService', member: 'mediaBudgetBytes'));
+
+  @override
+  Observable<Duration> get mediaMaxAge =>
+      _mediaMaxAge ?? (throw FakeMemberMissingError(fake: 'FakeStorageService', member: 'mediaMaxAge'));
+
+  @override
+  Future<void> clear(MediaKind kind) =>
+      (_clear ?? (throw FakeMemberMissingError(fake: 'FakeStorageService', member: 'clear')))(kind);
+
+  @override
+  Future<void> trim() => (_trim ?? (throw FakeMemberMissingError(fake: 'FakeStorageService', member: 'trim')))();
+
+  @override
+  Future<void> setMediaBudgetBytes(int bytes) =>
+      (_setMediaBudgetBytes ??
+      (throw FakeMemberMissingError(fake: 'FakeStorageService', member: 'setMediaBudgetBytes')))(bytes);
+
+  @override
+  Future<void> setMediaMaxAge(Duration age) =>
+      (_setMediaMaxAge ?? (throw FakeMemberMissingError(fake: 'FakeStorageService', member: 'setMediaMaxAge')))(age);
+}
+
 /// A fake [SyncService] for a test.
 ///
 /// It answers with the members given to its constructor, and throws a
@@ -38,24 +420,45 @@ final class FakeClockService implements ClockService {
 final class FakeSyncService implements SyncService {
   final Observable<DateTime?>? _lastSyncedAt;
   final Observable<bool>? _isSyncing;
-  final Observable<int>? _pendingChanges;
   final Observable<bool>? _isMeteredSyncAllowed;
+  final Observable<int>? _sentTasks;
+  final Observable<int>? _pendingChanges;
+  final Observable<List<JobInfo>>? _pendingPushes;
+  final Observable<List<JobInfo>>? _failedPushes;
+  final Observable<JobInfo?>? _periodicSync;
   final Future<SyncResult> Function()? _sync;
+  final Future<PushOutcome> Function({required TaskId taskId, required String idempotencyKey})? _push;
+  final Future<void> Function()? _retryFailed;
+  final Future<void> Function(int tasks)? _finish;
   final Future<void> Function(bool isAllowed)? _setMeteredSyncAllowed;
 
   /// A [SyncService] made of the members the test gives.
   FakeSyncService({
     Observable<DateTime?>? lastSyncedAt,
     Observable<bool>? isSyncing,
-    Observable<int>? pendingChanges,
     Observable<bool>? isMeteredSyncAllowed,
+    Observable<int>? sentTasks,
+    Observable<int>? pendingChanges,
+    Observable<List<JobInfo>>? pendingPushes,
+    Observable<List<JobInfo>>? failedPushes,
+    Observable<JobInfo?>? periodicSync,
     Future<SyncResult> Function()? sync,
+    Future<PushOutcome> Function({required TaskId taskId, required String idempotencyKey})? push,
+    Future<void> Function()? retryFailed,
+    Future<void> Function(int tasks)? finish,
     Future<void> Function(bool isAllowed)? setMeteredSyncAllowed,
   }) : _lastSyncedAt = lastSyncedAt,
        _isSyncing = isSyncing,
-       _pendingChanges = pendingChanges,
        _isMeteredSyncAllowed = isMeteredSyncAllowed,
+       _sentTasks = sentTasks,
+       _pendingChanges = pendingChanges,
+       _pendingPushes = pendingPushes,
+       _failedPushes = failedPushes,
+       _periodicSync = periodicSync,
        _sync = sync,
+       _push = push,
+       _retryFailed = retryFailed,
+       _finish = finish,
        _setMeteredSyncAllowed = setMeteredSyncAllowed;
 
   @override
@@ -67,15 +470,46 @@ final class FakeSyncService implements SyncService {
       _isSyncing ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'isSyncing'));
 
   @override
-  Observable<int> get pendingChanges =>
-      _pendingChanges ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'pendingChanges'));
-
-  @override
   Observable<bool> get isMeteredSyncAllowed =>
       _isMeteredSyncAllowed ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'isMeteredSyncAllowed'));
 
   @override
+  Observable<int> get sentTasks =>
+      _sentTasks ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'sentTasks'));
+
+  @override
+  Observable<int> get pendingChanges =>
+      _pendingChanges ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'pendingChanges'));
+
+  @override
+  Observable<List<JobInfo>> get pendingPushes =>
+      _pendingPushes ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'pendingPushes'));
+
+  @override
+  Observable<List<JobInfo>> get failedPushes =>
+      _failedPushes ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'failedPushes'));
+
+  @override
+  Observable<JobInfo?> get periodicSync =>
+      _periodicSync ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'periodicSync'));
+
+  @override
   Future<SyncResult> sync() => (_sync ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'sync')))();
+
+  @override
+  Future<PushOutcome> push({required TaskId taskId, required String idempotencyKey}) =>
+      (_push ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'push')))(
+        taskId: taskId,
+        idempotencyKey: idempotencyKey,
+      );
+
+  @override
+  Future<void> retryFailed() =>
+      (_retryFailed ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'retryFailed')))();
+
+  @override
+  Future<void> finish(int tasks) =>
+      (_finish ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'finish')))(tasks);
 
   @override
   Future<void> setMeteredSyncAllowed(bool isAllowed) =>
@@ -90,74 +524,248 @@ final class FakeSyncService implements SyncService {
 /// `null` reads `null` when it is not given.
 final class FakeTaskService implements TaskService {
   final Observable<List<Task>>? _tasks;
+  final Observable<List<Task>>? _trashed;
+  final Observable<List<Project>>? _projects;
   final Observable<bool>? _isDoneShown;
+  final Observable<TaskSort>? _sort;
   final Observable<Cost>? _budget;
+  final Observable<double>? _budgetAlertRatio;
   final Observable<Cost>? _openTotal;
+  final Observable<bool>? _isOverBudget;
+  final Observable<List<String>>? _recentSearches;
+  final Observable<int>? _completedThisWeek;
+  final Observable<FunnelReport>? _completionFunnel;
+  final Observable<Duration?>? _timeToFirstCompletion;
+  final List<Task> Function(String text)? _search;
+  final Task? Function(TaskId id)? _taskOf;
   final List<Task> Function(DateTime? since)? _changedSince;
-  final Task Function({required String title, required Cost cost})? _add;
+  final TaskSnapshot? Function(TaskId id)? _snapshotOf;
+  final List<TaskSnapshot> Function()? _snapshot;
+  final Task Function(TaskDraft draft)? _add;
+  final ProjectId Function({required String name, required ProjectColor color})? _addProject;
+  final void Function({required TaskId id, required TaskDraft draft})? _edit;
   final void Function(TaskId id)? _toggle;
-  final void Function(TaskId id)? _remove;
+  final Future<void> Function(TaskId id)? _trash;
+  final Future<void> Function(TaskId id)? _restore;
+  final void Function(TaskId id)? _purge;
+  final void Function(List<TaskSnapshot> tasks)? _replace;
   final Future<void> Function(bool isShown)? _setDoneShown;
+  final Future<void> Function(TaskSort order)? _setSort;
+  final Future<void> Function(Cost cost)? _setBudget;
+  final Future<void> Function(double ratio)? _setBudgetAlertRatio;
+  final Future<void> Function()? _clearRecentSearches;
 
   /// A [TaskService] made of the members the test gives.
   FakeTaskService({
     Observable<List<Task>>? tasks,
+    Observable<List<Task>>? trashed,
+    Observable<List<Project>>? projects,
     Observable<bool>? isDoneShown,
+    Observable<TaskSort>? sort,
     Observable<Cost>? budget,
+    Observable<double>? budgetAlertRatio,
     Observable<Cost>? openTotal,
+    Observable<bool>? isOverBudget,
+    Observable<List<String>>? recentSearches,
+    Observable<int>? completedThisWeek,
+    Observable<FunnelReport>? completionFunnel,
+    Observable<Duration?>? timeToFirstCompletion,
+    List<Task> Function(String text)? search,
+    Task? Function(TaskId id)? taskOf,
     List<Task> Function(DateTime? since)? changedSince,
-    Task Function({required String title, required Cost cost})? add,
+    TaskSnapshot? Function(TaskId id)? snapshotOf,
+    List<TaskSnapshot> Function()? snapshot,
+    Task Function(TaskDraft draft)? add,
+    ProjectId Function({required String name, required ProjectColor color})? addProject,
+    void Function({required TaskId id, required TaskDraft draft})? edit,
     void Function(TaskId id)? toggle,
-    void Function(TaskId id)? remove,
+    Future<void> Function(TaskId id)? trash,
+    Future<void> Function(TaskId id)? restore,
+    void Function(TaskId id)? purge,
+    void Function(List<TaskSnapshot> tasks)? replace,
     Future<void> Function(bool isShown)? setDoneShown,
+    Future<void> Function(TaskSort order)? setSort,
+    Future<void> Function(Cost cost)? setBudget,
+    Future<void> Function(double ratio)? setBudgetAlertRatio,
+    Future<void> Function()? clearRecentSearches,
   }) : _tasks = tasks,
+       _trashed = trashed,
+       _projects = projects,
        _isDoneShown = isDoneShown,
+       _sort = sort,
        _budget = budget,
+       _budgetAlertRatio = budgetAlertRatio,
        _openTotal = openTotal,
+       _isOverBudget = isOverBudget,
+       _recentSearches = recentSearches,
+       _completedThisWeek = completedThisWeek,
+       _completionFunnel = completionFunnel,
+       _timeToFirstCompletion = timeToFirstCompletion,
+       _search = search,
+       _taskOf = taskOf,
        _changedSince = changedSince,
+       _snapshotOf = snapshotOf,
+       _snapshot = snapshot,
        _add = add,
+       _addProject = addProject,
+       _edit = edit,
        _toggle = toggle,
-       _remove = remove,
-       _setDoneShown = setDoneShown;
+       _trash = trash,
+       _restore = restore,
+       _purge = purge,
+       _replace = replace,
+       _setDoneShown = setDoneShown,
+       _setSort = setSort,
+       _setBudget = setBudget,
+       _setBudgetAlertRatio = setBudgetAlertRatio,
+       _clearRecentSearches = clearRecentSearches;
 
   @override
   Observable<List<Task>> get tasks =>
       _tasks ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'tasks'));
 
   @override
+  Observable<List<Task>> get trashed =>
+      _trashed ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'trashed'));
+
+  @override
+  Observable<List<Project>> get projects =>
+      _projects ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'projects'));
+
+  @override
   Observable<bool> get isDoneShown =>
       _isDoneShown ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'isDoneShown'));
 
   @override
+  Observable<TaskSort> get sort => _sort ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'sort'));
+
+  @override
   Observable<Cost> get budget => _budget ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'budget'));
+
+  @override
+  Observable<double> get budgetAlertRatio =>
+      _budgetAlertRatio ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'budgetAlertRatio'));
 
   @override
   Observable<Cost> get openTotal =>
       _openTotal ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'openTotal'));
 
   @override
+  Observable<bool> get isOverBudget =>
+      _isOverBudget ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'isOverBudget'));
+
+  @override
+  Observable<List<String>> get recentSearches =>
+      _recentSearches ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'recentSearches'));
+
+  @override
+  Observable<int> get completedThisWeek =>
+      _completedThisWeek ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'completedThisWeek'));
+
+  @override
+  Observable<FunnelReport> get completionFunnel =>
+      _completionFunnel ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'completionFunnel'));
+
+  @override
+  Observable<Duration?> get timeToFirstCompletion =>
+      _timeToFirstCompletion ??
+      (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'timeToFirstCompletion'));
+
+  @override
+  List<Task> search(String text) =>
+      (_search ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'search')))(text);
+
+  @override
+  Task? taskOf(TaskId id) => (_taskOf ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'taskOf')))(id);
+
+  @override
   List<Task> changedSince(DateTime? since) =>
       (_changedSince ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'changedSince')))(since);
 
   @override
-  Task add({required String title, required Cost cost}) =>
-      (_add ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'add')))(title: title, cost: cost);
+  TaskSnapshot? snapshotOf(TaskId id) =>
+      (_snapshotOf ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'snapshotOf')))(id);
+
+  @override
+  List<TaskSnapshot> snapshot() =>
+      (_snapshot ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'snapshot')))();
+
+  @override
+  Task add(TaskDraft draft) => (_add ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'add')))(draft);
+
+  @override
+  ProjectId addProject({required String name, required ProjectColor color}) =>
+      (_addProject ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'addProject')))(
+        name: name,
+        color: color,
+      );
+
+  @override
+  void edit({required TaskId id, required TaskDraft draft}) =>
+      (_edit ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'edit')))(id: id, draft: draft);
 
   @override
   void toggle(TaskId id) => (_toggle ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'toggle')))(id);
 
   @override
-  void remove(TaskId id) => (_remove ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'remove')))(id);
+  Future<void> trash(TaskId id) =>
+      (_trash ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'trash')))(id);
+
+  @override
+  Future<void> restore(TaskId id) =>
+      (_restore ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'restore')))(id);
+
+  @override
+  void purge(TaskId id) => (_purge ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'purge')))(id);
+
+  @override
+  void replace(List<TaskSnapshot> tasks) =>
+      (_replace ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'replace')))(tasks);
 
   @override
   Future<void> setDoneShown(bool isShown) =>
       (_setDoneShown ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'setDoneShown')))(isShown);
+
+  @override
+  Future<void> setSort(TaskSort order) =>
+      (_setSort ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'setSort')))(order);
+
+  @override
+  Future<void> setBudget(Cost cost) =>
+      (_setBudget ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'setBudget')))(cost);
+
+  @override
+  Future<void> setBudgetAlertRatio(double ratio) =>
+      (_setBudgetAlertRatio ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'setBudgetAlertRatio')))(
+        ratio,
+      );
+
+  @override
+  Future<void> clearRecentSearches() =>
+      (_clearRecentSearches ??
+      (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'clearRecentSearches')))();
 }
 
 /// The events of the services, for a test: `send` plays the service that
 /// sends an event, `record` lists the events the services sent.
 abstract final class FakeEvents {
+  static FakeCloudEvents get cloud => const FakeCloudEvents._();
+  static FakeDeviceEvents get device => const FakeDeviceEvents._();
   static FakeTasksEvents get tasks => const FakeTasksEvents._();
+}
+
+/// The events of the folder cloud, for a test.
+final class FakeCloudEvents {
+  const FakeCloudEvents._();
+
+  FakeEventStream<SyncFinished> get syncFinished => const FakeEventStream<SyncFinished>(EventName('sync_finished'));
+}
+
+/// The events of the folder device, for a test.
+final class FakeDeviceEvents {
+  const FakeDeviceEvents._();
+
+  FakeEventStream<DeviceWoke> get deviceWoke => const FakeEventStream<DeviceWoke>(EventName('device_woke'));
 }
 
 /// The events of the folder tasks, for a test.

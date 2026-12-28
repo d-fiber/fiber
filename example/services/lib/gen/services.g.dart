@@ -20,19 +20,42 @@ import 'package:fiber_services/fiber_services.dart'
         PreferencesStorage,
         ServiceNotRegistrableError;
 import 'package:fiber_services/generated.dart'
-    show ServiceScope, ServiceSlot, ServicesStartup, registerPreferenceObjectCodec;
+    show PermissionKind, ServiceScope, ServiceSlot, ServicesStartup, registerPreferenceObjectCodec, runBackgroundJobs;
 import 'package:fiber_services/testing.dart' show FiberServicesTestBed, MemoryPreferencesStorage, WidgetTester;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:services/init.dart' as $init;
-import 'package:services/models/tasks/cost.dart' as $model0;
+import 'package:services/models/backup/backup_shelf.dart' as $model0;
+import 'package:services/models/tasks/cost.dart' as $model1;
+import 'package:services/src/backup/backup_service.dart' as $jobs0;
+import 'package:services/src/backup/backup_service.dart';
 import 'package:services/src/clock/clock_service.dart';
+import 'package:services/src/cloud/remote_service.dart';
+import 'package:services/src/cloud/sync_service.dart' as $jobs1;
 import 'package:services/src/cloud/sync_service.dart';
+import 'package:services/src/device/device_service.dart';
+import 'package:services/src/insights/insight_service.dart' as $jobs2;
+import 'package:services/src/insights/insight_service.dart';
+import 'package:services/src/storage/storage_service.dart' as $jobs3;
+import 'package:services/src/storage/storage_service.dart';
+import 'package:services/src/tasks/task_service.dart' as $jobs4;
 import 'package:services/src/tasks/task_service.dart';
 
-import 'traced.g.dart' show TracedClockService, TracedSyncService, TracedTaskService;
+import 'traced.g.dart'
+    show
+        TracedBackupService,
+        TracedDeviceService,
+        TracedInsightService,
+        TracedRemoteService,
+        TracedStorageService,
+        TracedSyncService,
+        TracedTaskService;
 
-import 'package:services/src/cloud/sync_service.dart' as $analytika0;
-import 'package:services/src/tasks/task_service.dart' as $analytika1;
+import 'package:services/src/backup/backup_service.dart' as $analytika0;
+import 'package:services/src/cloud/sync_service.dart' as $analytika1;
+import 'package:services/src/device/device_service.dart' as $analytika2;
+import 'package:services/src/insights/insight_service.dart' as $analytika3;
+import 'package:services/src/storage/storage_service.dart' as $analytika4;
+import 'package:services/src/tasks/task_service.dart' as $analytika5;
 
 /// Every service of the app, read through one getter each.
 ///
@@ -43,8 +66,13 @@ import 'package:services/src/tasks/task_service.dart' as $analytika1;
 abstract final class Services {
   static final ServiceScope _scope = ServiceScope();
 
+  static final ServiceSlot<DeviceService> _deviceDevice = _scope.slot();
   static final ServiceSlot<ClockService> _clockClock = _scope.slot();
   static final ServiceSlot<TaskService> _tasksTask = _scope.slot();
+  static final ServiceSlot<BackupService> _backupBackup = _scope.slot();
+  static final ServiceSlot<InsightService> _insightsInsight = _scope.slot();
+  static final ServiceSlot<RemoteService> _cloudRemote = _scope.slot();
+  static final ServiceSlot<StorageService> _storageStorage = _scope.slot();
   static final ServiceSlot<SyncService> _cloudSync = _scope.slot();
 
   /// Creates every service of the app, so that each getter is ready to read.
@@ -78,8 +106,29 @@ abstract final class Services {
       member: const ChronoMember(service: 'Initialize', method: 'initializeAnalytika'),
       call: () async => $init.initializeAnalytika(),
     );
+    _insightsInsight.setLazy(create: () => InsightServiceImpl(_clockClock.service), wrap: TracedInsightService.new);
+    final $deviceDevice = DeviceServiceImpl();
+    await _deviceDevice.start(
+      service: TracedDeviceService($deviceDevice),
+      implementation: $deviceDevice,
+      timing: (initialize) => Chrono.timeFuture<void>(
+        member: const ChronoMember(service: 'DeviceService', method: 'initialize'),
+        call: initialize,
+      ),
+    );
     final $clockClock = ClockServiceImpl();
-    _clockClock.fill(service: TracedClockService($clockClock), implementation: $clockClock);
+    final $cloudRemote = RemoteServiceImpl();
+    final $storageStorage = StorageServiceImpl();
+    _clockClock.fill(service: $clockClock, implementation: $clockClock);
+    _cloudRemote.fill(service: TracedRemoteService($cloudRemote), implementation: $cloudRemote);
+    await _storageStorage.start(
+      service: TracedStorageService($storageStorage),
+      implementation: $storageStorage,
+      timing: (initialize) => Chrono.timeFuture<void>(
+        member: const ChronoMember(service: 'StorageService', method: 'initialize'),
+        call: initialize,
+      ),
+    );
     final $tasksTask = TaskServiceImpl(_clockClock.service);
     await _tasksTask.start(
       service: TracedTaskService($tasksTask),
@@ -89,7 +138,13 @@ abstract final class Services {
         call: initialize,
       ),
     );
-    final $cloudSync = SyncServiceImpl(clock: _clockClock.service, task: _tasksTask.service);
+    final $backupBackup = BackupServiceImpl(clock: _clockClock.service, task: _tasksTask.service);
+    final $cloudSync = SyncServiceImpl(
+      clock: _clockClock.service,
+      remote: _cloudRemote.service,
+      task: _tasksTask.service,
+    );
+    _backupBackup.fill(service: TracedBackupService($backupBackup), implementation: $backupBackup);
     await _cloudSync.start(
       service: TracedSyncService($cloudSync),
       implementation: $cloudSync,
@@ -147,6 +202,10 @@ abstract final class Services {
   /// and a [ServiceAlreadyRegisteredError] when the service read as [T] is
   /// already there.
   static void register<T extends Object>({required T service}) {
+    if (T == DeviceService) {
+      _deviceDevice.set(service as DeviceService);
+      return;
+    }
     if (T == ClockService) {
       _clockClock.set(service as ClockService);
       return;
@@ -155,12 +214,40 @@ abstract final class Services {
       _tasksTask.set(service as TaskService);
       return;
     }
+    if (T == BackupService) {
+      _backupBackup.set(service as BackupService);
+      return;
+    }
+    if (T == InsightService) {
+      _insightsInsight.set(service as InsightService);
+      return;
+    }
+    if (T == RemoteService) {
+      _cloudRemote.set(service as RemoteService);
+      return;
+    }
+    if (T == StorageService) {
+      _storageStorage.set(service as StorageService);
+      return;
+    }
     if (T == SyncService) {
       _cloudSync.set(service as SyncService);
       return;
     }
     throw ServiceNotRegistrableError(T);
   }
+
+  /// The services in the folder `backup`.
+  static const BackupServices backup = BackupServices._();
+
+  /// The services in the folder `device`.
+  static const DeviceServices device = DeviceServices._();
+
+  /// The services in the folder `insights`.
+  static const InsightsServices insights = InsightsServices._();
+
+  /// The services in the folder `storage`.
+  static const StorageServices storage = StorageServices._();
 
   /// The services in the folder `cloud`.
   static const CloudServices cloud = CloudServices._();
@@ -175,11 +262,67 @@ abstract final class Services {
 final class ServicesAnalytika {
   const ServicesAnalytika._();
 
+  /// The events of `BackupAnalytics`.
+  $analytika0.BackupAnalyticsTracks get backup => const AnalytikaWriter().backup;
+
+  /// The events of `DeviceAnalytics`.
+  $analytika2.DeviceAnalyticsTracks get device => const AnalytikaWriter().device;
+
+  /// The events of `InsightAnalytics`.
+  $analytika3.InsightAnalyticsTracks get insight => const AnalytikaWriter().insight;
+
+  /// The events of `StorageAnalytics`.
+  $analytika4.StorageAnalyticsTracks get storage => const AnalytikaWriter().storage;
+
   /// The events of `SyncAnalytics`.
-  $analytika0.SyncAnalyticsTracks get sync => const AnalytikaWriter().sync;
+  $analytika1.SyncAnalyticsTracks get sync => const AnalytikaWriter().sync;
 
   /// The events of `TaskAnalytics`.
-  $analytika1.TaskAnalyticsTracks get task => const AnalytikaWriter().task;
+  $analytika5.TaskAnalyticsTracks get task => const AnalytikaWriter().task;
+}
+
+/// The services in the folder `backup`.
+final class BackupServices {
+  const BackupServices._();
+
+  /// The [BackupService] of the app, a [BackupServiceImpl] created by `Services.initialize()`.
+  ///
+  /// Throws a `NotInitializedError` when read before
+  /// `Services.initialize()`.
+  BackupService get backup => Services._backupBackup.service;
+}
+
+/// The services in the folder `device`.
+final class DeviceServices {
+  const DeviceServices._();
+
+  /// The [DeviceService] of the app, a [DeviceServiceImpl] created by `Services.initialize()`.
+  ///
+  /// Throws a `NotInitializedError` when read before
+  /// `Services.initialize()`.
+  DeviceService get device => Services._deviceDevice.service;
+}
+
+/// The services in the folder `insights`.
+final class InsightsServices {
+  const InsightsServices._();
+
+  /// The [InsightService] of the app, a [InsightServiceImpl] created on the first read.
+  ///
+  /// Throws a `NotInitializedError` when read before
+  /// `Services.initialize()`.
+  InsightService get insight => Services._insightsInsight.service;
+}
+
+/// The services in the folder `storage`.
+final class StorageServices {
+  const StorageServices._();
+
+  /// The [StorageService] of the app, a [StorageServiceImpl] created by `Services.initialize()`.
+  ///
+  /// Throws a `NotInitializedError` when read before
+  /// `Services.initialize()`.
+  StorageService get storage => Services._storageStorage.service;
 }
 
 /// The services in the folder `cloud`.
@@ -229,7 +372,18 @@ abstract final class FiberServices {
   /// ```dart
   /// setUp(() => startJobsForTest(registry: FiberServices.jobRegistry));
   /// ```
-  static const JobRegistry jobRegistry = JobRegistry.empty;
+  static const JobRegistry jobRegistry = JobRegistry([
+    $jobs0.autoBackupJobType,
+    $jobs1.finishSyncJobType,
+    $jobs4.purgeTaskJobType,
+    $jobs1.pushTaskJobType,
+    $jobs0.storeBackupJobType,
+    $jobs1.syncSoonJobType,
+    $jobs1.syncTasksJobType,
+    $jobs2.trimInsightsJobType,
+    $jobs3.trimMediaJobType,
+    $jobs0.verifyBackupJobType,
+  ]);
 
   /// The service a job reads with `context.service`, read as [type]: the
   /// one of the file of the job, the same object the app uses, or the fake
@@ -246,6 +400,11 @@ abstract final class FiberServices {
   ///
   /// Throws an [ArgumentError] for a type no job reads.
   static Object jobService(Type type) {
+    if (type == BackupService) return Services._backupBackup.service;
+    if (type == InsightService) return Services._insightsInsight.service;
+    if (type == StorageService) return Services._storageStorage.service;
+    if (type == SyncService) return Services._cloudSync.service;
+    if (type == TaskService) return Services._tasksTask.service;
     throw ArgumentError.value(type, 'type', 'No job reads a service of this type.');
   }
 
@@ -295,7 +454,11 @@ abstract final class FiberServices {
     @visibleForTesting LogDeviceSource? logDevice,
     @visibleForTesting PreferencesStorage? preferences,
   }) {
-    registerPreferenceObjectCodec<$model0.Cost>(toJson: (value) => value.toJson(), fromJson: $model0.Cost.fromJson);
+    registerPreferenceObjectCodec<$model0.BackupShelf>(
+      toJson: (value) => value.toJson(),
+      fromJson: $model0.BackupShelf.fromJson,
+    );
+    registerPreferenceObjectCodec<$model1.Cost>(toJson: (value) => value.toJson(), fromJson: $model1.Cost.fromJson);
     return ServicesStartup.initialize(
       createServices: Services.initialize,
       resetServices: Services.reset,
@@ -305,10 +468,12 @@ abstract final class FiberServices {
       blackbox: blackbox,
       jobRegistry: jobRegistry,
       jobServices: jobService,
+      backgroundJobsLibrary: 'package:services/gen/services.g.dart',
       database: database,
       keys: keys,
       logDevice: logDevice,
       preferences: preferences,
+      permissions: const [PermissionKind.notifications],
     );
   }
 
@@ -386,3 +551,9 @@ abstract final class FiberServices {
     jobs: jobs,
   );
 }
+
+/// Runs the background jobs of [FiberServices.jobRegistry] when the system
+/// wakes the app for them, without a screen: the plugin starts this
+/// function in an engine of its own. Nothing calls it from the app.
+@pragma('vm:entry-point')
+Future<void> fiberBackgroundJobs() => runBackgroundJobs(FiberServices.jobRegistry);

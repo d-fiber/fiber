@@ -1,0 +1,9 @@
+{
+  "written": [
+    {
+      "file": "android/app/src/main/AndroidManifest.xml",
+      "key": "android.permission.POST_NOTIFICATIONS",
+      "value": "<uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\"/>"
+    }
+  ]
+}

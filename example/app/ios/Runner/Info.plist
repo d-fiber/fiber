@@ -64,5 +64,15 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>processing</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).fiber.jobs.refresh</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).fiber.jobs.processing</string>
+	</array>
 </dict>
 </plist>

@@ -33,14 +33,14 @@ import 'package:web_app/gen/app/strings.g.dart';
 import 'package:web_app/src/features/tasks/add_task/add_task_provider.dart';
 
 import '../../support/fake_services.dart';
-import '../../support/fake_task_service.dart';
+import '../../support/task_board.dart';
 
 final BuildContext _form = const SizedBox().createElement();
 
 void main() {
   setUp(resetProviderStats);
 
-  final empty = FakeTaskService();
+  final empty = TaskBoard();
   notifierTest<AddTaskProvider>(
     'a blank title is refused once and nothing is added',
     build: () => withFakes(tasks: empty, build: AddTaskProvider.new),
@@ -58,7 +58,7 @@ void main() {
 
   notifierTest<AddTaskProvider>(
     'a cost that is not an amount is refused',
-    build: () => withFakes(tasks: FakeTaskService(), build: AddTaskProvider.new),
+    build: () => withFakes(tasks: TaskBoard(), build: AddTaskProvider.new),
     act: (provider) async {
       provider
         ..setTitle('Buy bread')
@@ -71,7 +71,7 @@ void main() {
 
   notifierTest<AddTaskProvider>(
     'a negative cost is refused',
-    build: () => withFakes(tasks: FakeTaskService(), build: AddTaskProvider.new),
+    build: () => withFakes(tasks: TaskBoard(), build: AddTaskProvider.new),
     act: (provider) async {
       provider
         ..setTitle('Buy bread')
@@ -83,7 +83,7 @@ void main() {
 
   notifierTest<AddTaskProvider>(
     'typing in the field at fault clears its error',
-    build: () => withFakes(tasks: FakeTaskService(), build: AddTaskProvider.new),
+    build: () => withFakes(tasks: TaskBoard(), build: AddTaskProvider.new),
     act: (provider) async {
       await provider.save(_form);
       provider.setTitle('Buy bread');
