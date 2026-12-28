@@ -29,6 +29,21 @@
 
 library;
 
+export 'package:fiber_services/fiber_services.dart'
+    show
+        AppInfo,
+        CrashGroup,
+        DeviceBattery,
+        DeviceMemory,
+        DeviceNetwork,
+        FunnelReport,
+        JobInfo,
+        MediaKind,
+        MediaUsage,
+        MethodTiming,
+        PermissionStatus,
+        ServiceCall,
+        ThermalState;
 export 'package:services/gen/services.g.dart';
 export 'package:services/models/backup/backup.dart';
 export 'package:services/models/backup/backup_corrupted_error.dart';
