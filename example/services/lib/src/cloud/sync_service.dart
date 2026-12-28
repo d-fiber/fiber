@@ -188,7 +188,7 @@ final class SyncFinished {
 }
 
 /// Sends the changed tasks to the server through the jobs: half a minute after a change, every six hours, when the
-/// device comes back online or wakes up, and when asked.
+/// device wakes up, and when asked. The jobs wait for the network, so a change made offline goes once it is back.
 abstract interface class SyncService {
   /// When the last sync completed, in UTC, or null before the first one.
   Observable<DateTime?> get lastSyncedAt;
@@ -299,7 +299,6 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   Future<void> initialize() async {
     listenToTaskChanged();
     listenToDeviceWoke();
-    listenToNetwork();
   }
 }
 
@@ -409,8 +408,4 @@ extension on SyncServiceImpl {
   }
 
   void listenToDeviceWoke() => events.device.deviceWoke.listen((_) => unawaited(sync()));
-
-  void listenToNetwork() => daemon.network.stream
-      .where((network) => network.isOnline && isInitialized.value)
-      .listen((_) => unawaited(sync()));
 }

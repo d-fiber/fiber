@@ -56,10 +56,4 @@ Future<void> goOnline(DeviceNetwork network) async {
   reportNetwork(network);
   await pumpEventQueue();
   await Jobs.idle;
-  await settleSync();
-}
-
-Future<void> settleSync() async {
-  await Services.cloud.sync.isSyncing.stream.firstWhere((isSyncing) => !isSyncing);
-  await Jobs.idle;
 }

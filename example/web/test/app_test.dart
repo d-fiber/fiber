@@ -39,10 +39,12 @@ import 'package:web_app/gen/widgets/widgets.g.dart' show Bounceable, Pressable, 
 import 'package:web_app/src/features/tasks/tasks/widgets/total_tile.dart';
 
 import 'support/app_harness.dart';
-import 'support/fake_sync_service.dart';
-import 'support/fake_task_service.dart';
+import 'support/sync_desk.dart';
+import 'support/task_board.dart';
 
 Finder _markOf(IconGlyph icon) => find.byWidgetPredicate((widget) => widget is RawIcon && widget.icon == icon);
+
+const Duration _serverAnswer = Duration(milliseconds: 600);
 
 void main() {
   testWidgets('the app opens on an empty list with its services ready', (tester) async {
@@ -216,20 +218,24 @@ void main() {
     expect(find.text('${S.tasks.openTotal}: €0.00'), findsOneWidget);
   });
 
-  testWidgets('an online sync from the settings tells what it sent', (tester) async {
+  testWidgets('the task goes with the first sync once online, and a sync from the settings finds nothing left', (
+    tester,
+  ) async {
     await startApp(tester);
     Daemon.instance.debugNetwork(DeviceNetwork.testWifi);
     await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
     await tester.tap(iconButtonWith(S.common.settings));
+    await tester.runAsync(() => Future<void>.delayed(_serverAnswer));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(S.settings.syncNow));
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.runAsync(() => Future<void>.delayed(_serverAnswer));
     await tester.pumpAndSettle();
 
-    expect(find.text('${S.settings.sent}: 1'), findsOneWidget);
+    expect(Logan.logs.messagesOfCurrentRun, contains('Task 1 pushed, revision 1.'));
+    expect(find.text('${S.settings.sent}: 0'), findsOneWidget);
     expect(find.textContaining(S.settings.lastSynced), findsOneWidget);
-    expect(Logan.logs.messagesOfCurrentRun, contains('Tasks synced.'));
+    expect(Logan.logs.messagesOfCurrentRun, contains('Sync asked from the settings.'));
   });
 
   testWidgets('an offline sync from the settings asks to try again later', (tester) async {
@@ -247,8 +253,8 @@ void main() {
   });
 
   testWidgets('the app shows fake services put behind the real getters', (tester) async {
-    Services.register<TaskService>(service: FakeTaskService(<Task>[taskNamed(title: 'Water the plants', id: 1)]));
-    Services.register<SyncService>(service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)));
+    Services.register<TaskService>(service: TaskBoard(<Task>[taskNamed(title: 'Water the plants', id: 1)]).service);
+    Services.register<SyncService>(service: SyncDesk(const SyncSkipped(SyncSkipReason.offline)).service);
     addTearDown(Services.reset);
 
     await tester.pumpWidget(buildApp());
@@ -270,8 +276,8 @@ void main() {
   });
 
   testWidgets('the app starts on fakes without the services', (tester) async {
-    Services.register<TaskService>(service: FakeTaskService());
-    Services.register<SyncService>(service: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)));
+    Services.register<TaskService>(service: TaskBoard().service);
+    Services.register<SyncService>(service: SyncDesk(const SyncSkipped(SyncSkipReason.offline)).service);
     addTearDown(Services.reset);
 
     await tester.pumpApp(buildApp());

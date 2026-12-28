@@ -33,7 +33,7 @@ import 'package:fiber_app/testing.dart';
 import 'package:services/services.dart';
 
 import '../../support/fake_services.dart';
-import '../../support/fake_task_service.dart';
+import '../../support/task_board.dart';
 
 void main() {
   setUp(resetProviderStats);
@@ -41,7 +41,7 @@ void main() {
   notifierTest<TasksProvider>(
     'the provider starts on the tasks of the service',
     build: () => withFakes(
-      tasks: FakeTaskService(<Task>[taskNamed(title: 'Buy bread', id: 1)]),
+      tasks: TaskBoard(<Task>[taskNamed(title: 'Buy bread', id: 1)]),
       build: TasksProvider.new,
     ),
     expectNotifies: 0,
@@ -52,22 +52,25 @@ void main() {
     },
   );
 
-  final service = FakeTaskService();
+  final board = TaskBoard();
   notifierTest<TasksProvider>(
     'a new task in the service notifies once with the new total',
-    build: () => withFakes(tasks: service, build: TasksProvider.new),
+    build: () => withFakes(tasks: board, build: TasksProvider.new),
     act: (_) async {
-      service.add(
-        title: 'Buy flowers',
-        cost: const Cost(minorUnits: 1200, currencyCode: 'EUR'),
-      );
+      board.tasks.value = <Task>[
+        taskNamed(
+          title: 'Buy flowers',
+          id: 1,
+          cost: const Cost(minorUnits: 1200, currencyCode: 'EUR'),
+        ),
+      ];
       await pumpEventQueue();
     },
     expectNotifies: 1,
     verify: (provider) => expect(provider.state.openTotal, const Money.minor(minorUnits: 1200, currency: Currency.eur)),
   );
 
-  final hiding = FakeTaskService(<Task>[
+  final hiding = TaskBoard(<Task>[
     taskNamed(title: 'Buy bread', id: 1, isDone: true),
     taskNamed(title: 'Buy flowers', id: 2),
   ]);
@@ -82,7 +85,7 @@ void main() {
     verify: (provider) => expect(provider.state.visibleTasks.map((task) => task.title), <String>['Buy flowers']),
   );
 
-  final overBudget = FakeTaskService(<Task>[
+  final overBudget = TaskBoard(<Task>[
     taskNamed(
       title: 'Buy a bike',
       id: 1,
@@ -96,7 +99,7 @@ void main() {
     verify: (provider) => expect(provider.state.isOverBudget, isTrue),
   );
 
-  final raised = FakeTaskService(<Task>[
+  final raised = TaskBoard(<Task>[
     taskNamed(
       title: 'Buy a bike',
       id: 1,
@@ -107,19 +110,19 @@ void main() {
     'a raised budget notifies once and ends the overrun',
     build: () => withFakes(tasks: raised, build: TasksProvider.new),
     act: (_) async {
-      raised.storedBudget.value = const Cost(minorUnits: 50000, currencyCode: 'EUR');
+      raised.budget.value = const Cost(minorUnits: 50000, currencyCode: 'EUR');
       await pumpEventQueue();
     },
     expectNotifies: 1,
     verify: (provider) => expect(provider.state.isOverBudget, isFalse),
   );
 
-  final same = FakeTaskService(<Task>[taskNamed(title: 'Buy bread', id: 1)]);
+  final same = TaskBoard(<Task>[taskNamed(title: 'Buy bread', id: 1)]);
   notifierTest<TasksProvider>(
     'the same tasks read again do not notify',
     build: () => withFakes(tasks: same, build: TasksProvider.new),
     act: (_) async {
-      same.storedTasks.value = <Task>[taskNamed(title: 'Buy bread', id: 1)];
+      same.tasks.value = <Task>[taskNamed(title: 'Buy bread', id: 1)];
       await pumpEventQueue();
     },
     expectNotifies: 0,

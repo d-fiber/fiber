@@ -33,34 +33,28 @@ import 'package:web_app/gen/app/strings.g.dart';
 import 'package:web_app/src/features/settings/settings_provider.dart';
 
 import '../support/fake_services.dart';
-import '../support/fake_sync_service.dart';
+import '../support/sync_desk.dart';
 
 void main() {
   setUp(resetProviderStats);
 
-  final completedAt = DateTime.utc(2026, 11, 28, 10);
-
   notifierTest<SettingsProvider>(
     'a sync that sends the tasks shows how many were sent',
-    build: () => withFakes(
-      sync: FakeSyncService(SyncDone(sentTasks: 3, completedAt: completedAt)),
-      build: SettingsProvider.new,
-    ),
+    build: () => withFakes(sync: SyncDesk(const SyncQueued(3)), build: SettingsProvider.new),
     act: (provider) async {
       await provider.onSyncNow!();
       await pumpEventQueue();
     },
     expectNotifies: 2,
     verify: (provider) {
-      expect((provider.state.lastResult! as SyncDone).sentTasks, 3);
+      expect((provider.state.lastResult! as SyncQueued).tasks, 3);
       expect(provider.state.lastSyncedText, isNot(S.settings.neverSynced));
     },
   );
 
   notifierTest<SettingsProvider>(
     'a skipped sync shows its reason and keeps the last time',
-    build: () =>
-        withFakes(sync: FakeSyncService(const SyncSkipped(SyncSkipReason.offline)), build: SettingsProvider.new),
+    build: () => withFakes(sync: SyncDesk(const SyncSkipped(SyncSkipReason.offline)), build: SettingsProvider.new),
     act: (provider) async => provider.onSyncNow!(),
     expectNotifies: 1,
     verify: (provider) {
@@ -69,7 +63,7 @@ void main() {
     },
   );
 
-  final metered = FakeSyncService(const SyncSkipped(SyncSkipReason.offline));
+  final metered = SyncDesk(const SyncSkipped(SyncSkipReason.offline));
   notifierTest<SettingsProvider>(
     'allowing the metered networks notifies once',
     build: () => withFakes(sync: metered, build: SettingsProvider.new),

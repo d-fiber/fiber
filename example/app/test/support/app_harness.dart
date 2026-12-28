@@ -35,7 +35,7 @@ import 'package:fiber_app/mobile.dart';
 import 'package:fiber_app/testing.dart';
 import 'package:services/services.dart';
 import 'package:services/testing.dart'
-    show Analytika, AnalytikaInteraction, DeviceNetwork, FiberServicesTestBed, NetworkKind;
+    show Analytika, AnalytikaInteraction, DeviceNetwork, FiberServicesTestBed, NetworkKind, NetworkMediaStore;
 
 Finder iconButtonWith(String tooltip) =>
     find.byWidgetPredicate((widget) => widget is IconButton && widget.tooltip == tooltip);
@@ -46,6 +46,7 @@ App buildApp() {
 
 Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
   final bed = await FiberServices.startForTest(tester: tester);
+  addTearDown(NetworkMediaStore.dispose);
   await tester.pumpApp(buildApp());
   await tester.pumpAndSettle();
   return bed;

@@ -31,7 +31,7 @@ import 'package:fiber_app/testing.dart';
 import 'package:fiber_app/web.dart';
 import 'package:services/services.dart';
 import 'package:services/testing.dart'
-    show Analytika, AnalytikaInteraction, DeviceNetwork, FiberServicesTestBed, NetworkKind;
+    show Analytika, AnalytikaInteraction, DeviceNetwork, FiberServicesTestBed, NetworkKind, NetworkMediaStore;
 import 'package:web_app/gen/app/routes.g.dart';
 import 'package:web_app/gen/app/strings.g.dart';
 import 'package:web_app/gen/theme/theme.g.dart';
@@ -46,6 +46,7 @@ Web buildApp() {
 
 Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
   final bed = await FiberServices.startForTest(tester: tester);
+  addTearDown(NetworkMediaStore.dispose);
   await tester.pumpApp(buildApp());
   await tester.pumpAndSettle();
   return bed;

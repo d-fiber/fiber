@@ -76,8 +76,8 @@ final class SettingsProvider extends ProviderNotifier<SettingsState> {
     final result = await _sync.sync();
     if (isDisposed) return;
     switch (result) {
-      case SyncDone(:final sentTasks):
-        log.settings.syncAsked(sent: sentTasks);
+      case SyncQueued(:final tasks):
+        log.settings.syncAsked(sent: tasks);
       case SyncSkipped(:final reason):
         log.settings.syncSkipped(reason: reason);
     }

@@ -27,40 +27,33 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_app/mobile.dart';
+import 'package:fiber_app/web.dart';
+import 'package:services/gen/fakes.g.dart';
 import 'package:services/services.dart';
 
-final class FakeSyncService implements SyncService {
-  SyncResult nextResult;
+final class SyncDesk {
+  final SyncResult nextResult;
+  final DateTime syncedAt = DateTime.utc(2026, 11, 28, 10);
+  final ObservableObjectOrNull<DateTime> lastSyncedAt = ObservableObjectOrNull<DateTime>();
+  final ObservableBoolean isMeteredSyncAllowed = ObservableBoolean();
   int syncs = 0;
-  final ObservableObjectOrNull<DateTime> _lastSyncedAt = ObservableObjectOrNull<DateTime>();
-  final ObservableBoolean _isSyncing = ObservableBoolean();
-  final ObservableBoolean _isMeteredSyncAllowed = ObservableBoolean();
 
-  FakeSyncService(this.nextResult);
+  SyncDesk(this.nextResult);
 
-  @override
-  Observable<DateTime?> get lastSyncedAt => _lastSyncedAt.observable();
+  SyncService get service => FakeSyncService(
+    lastSyncedAt: lastSyncedAt.observable(),
+    isSyncing: const Observable<bool>.constant(false),
+    isMeteredSyncAllowed: isMeteredSyncAllowed.observable(),
+    pendingChanges: const Observable<int>.constant(0),
+    sync: _sync,
+    setMeteredSyncAllowed: (isAllowed) async => isMeteredSyncAllowed.value = isAllowed,
+  );
 
-  @override
-  Observable<bool> get isSyncing => _isSyncing.observable();
-
-  @override
-  Observable<int> get pendingChanges => const Observable<int>.constant(0);
-
-  @override
-  Observable<bool> get isMeteredSyncAllowed => _isMeteredSyncAllowed.observable();
-
-  @override
-  Future<SyncResult> sync() async {
+  Future<SyncResult> _sync() async {
     syncs++;
-    final result = nextResult;
-    if (result is SyncDone) {
-      _lastSyncedAt.value = result.completedAt;
+    if (nextResult is SyncQueued) {
+      lastSyncedAt.value = syncedAt;
     }
-    return result;
+    return nextResult;
   }
-
-  @override
-  Future<void> setMeteredSyncAllowed(bool isAllowed) async => _isMeteredSyncAllowed.value = isAllowed;
 }
