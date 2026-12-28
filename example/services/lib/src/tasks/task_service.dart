@@ -206,6 +206,9 @@ abstract interface class TaskService {
   /// The tasks changed after [since], or every task when [since] is null.
   List<Task> changedSince(DateTime? since);
 
+  /// The task [id] as plain values, to send it, or null when it is gone.
+  TaskSnapshot? snapshotOf(TaskId id);
+
   /// Every task out of the trash as plain values, to back them up or send them.
   List<TaskSnapshot> snapshot();
 
@@ -315,6 +318,9 @@ final class TaskServiceImpl extends ServiceImpl implements TaskService {
 
   @override
   List<Task> changedSince(DateTime? since) => readChangedSince(since);
+
+  @override
+  TaskSnapshot? snapshotOf(TaskId id) => readSnapshotOf(id);
 
   @override
   List<TaskSnapshot> snapshot() => readSnapshot();
@@ -475,9 +481,9 @@ extension on TaskServiceImpl {
     return rows.map(taskOfRow).toList();
   }
 
-  List<TaskSnapshot> readSnapshot() {
-    final rows = _database.items.where((o) => o.isTrashed.eq(false)).order(column: (o) => o.id).get();
-    return rows.map(snapshotOfRow).toList();
+  TaskSnapshot? readSnapshotOf(TaskId id) {
+    final row = findRow(id);
+    return row == null ? null : snapshotOfRow(row);
   }
 
   TaskSnapshot snapshotOfRow(TaskRow row) => TaskSnapshot(
@@ -490,6 +496,11 @@ extension on TaskServiceImpl {
     isDone: row.isDone,
     createdAt: row.createdAt,
   );
+
+  List<TaskSnapshot> readSnapshot() {
+    final rows = _database.items.where((o) => o.isTrashed.eq(false)).order(column: (o) => o.id).get();
+    return rows.map(snapshotOfRow).toList();
+  }
 
   TaskRow insertRow({required String title, required TaskDraft draft}) {
     final now = _clock.now();

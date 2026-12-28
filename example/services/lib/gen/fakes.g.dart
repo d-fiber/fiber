@@ -5,8 +5,25 @@
 
 import 'dart:async' show Future;
 
-import 'package:fiber_services/fiber_services.dart' show EventName, FunnelReport, Observable;
+import 'package:fiber_services/fiber_services.dart'
+    show
+        AppInfo,
+        DeviceBattery,
+        DeviceHardware,
+        DeviceMemory,
+        DeviceNetwork,
+        DeviceRegion,
+        DeviceStorage,
+        EventName,
+        FunnelReport,
+        JobInfo,
+        Observable,
+        PermissionStatus,
+        ThermalState;
 import 'package:fiber_services/testing.dart' show FakeEventStream, FakeMemberMissingError;
+import 'package:services/models/cloud/push_outcome.dart' show PushOutcome;
+import 'package:services/models/cloud/remote_answer.dart' show RemoteAnswer;
+import 'package:services/models/cloud/sync_result.dart' show SyncResult;
 import 'package:services/models/tasks/cost.dart' show Cost;
 import 'package:services/models/tasks/project.dart' show Project;
 import 'package:services/models/tasks/project_color.dart' show ProjectColor;
@@ -17,6 +34,9 @@ import 'package:services/models/tasks/task_id.dart' show TaskId;
 import 'package:services/models/tasks/task_snapshot.dart' show TaskSnapshot;
 import 'package:services/models/tasks/task_sort.dart' show TaskSort;
 import 'package:services/src/clock/clock_service.dart' show ClockService;
+import 'package:services/src/cloud/remote_service.dart' show RemoteService;
+import 'package:services/src/cloud/sync_service.dart' show SyncFinished, SyncService;
+import 'package:services/src/device/device_service.dart' show DeviceService, DeviceWoke;
 import 'package:services/src/tasks/task_service.dart' show TaskChanged, TaskService;
 
 /// A fake [ClockService] for a test.
@@ -32,6 +52,257 @@ final class FakeClockService implements ClockService {
 
   @override
   DateTime now() => (_now ?? (throw FakeMemberMissingError(fake: 'FakeClockService', member: 'now')))();
+}
+
+/// A fake [DeviceService] for a test.
+///
+/// It answers with the members given to its constructor, and throws a
+/// `FakeMemberMissingError` naming any other. A getter whose type allows
+/// `null` reads `null` when it is not given.
+final class FakeDeviceService implements DeviceService {
+  final Observable<DeviceNetwork?>? _network;
+  final Observable<DeviceBattery?>? _battery;
+  final Observable<DeviceStorage?>? _storage;
+  final Observable<DeviceMemory?>? _memory;
+  final Observable<ThermalState?>? _thermal;
+  final Observable<DeviceRegion?>? _region;
+  final Observable<AppInfo?>? _app;
+  final Observable<DeviceHardware?>? _hardware;
+  final Observable<PermissionStatus>? _notifications;
+  final Observable<bool>? _isNotificationsRationaleNeeded;
+  final Observable<bool>? _isFeedbackAsked;
+  final Observable<int>? _launches;
+  final Future<PermissionStatus> Function()? _allowNotifications;
+  final Future<void> Function()? _showNotificationSettings;
+  final void Function()? _dismissFeedback;
+
+  /// A [DeviceService] made of the members the test gives.
+  FakeDeviceService({
+    Observable<DeviceNetwork?>? network,
+    Observable<DeviceBattery?>? battery,
+    Observable<DeviceStorage?>? storage,
+    Observable<DeviceMemory?>? memory,
+    Observable<ThermalState?>? thermal,
+    Observable<DeviceRegion?>? region,
+    Observable<AppInfo?>? app,
+    Observable<DeviceHardware?>? hardware,
+    Observable<PermissionStatus>? notifications,
+    Observable<bool>? isNotificationsRationaleNeeded,
+    Observable<bool>? isFeedbackAsked,
+    Observable<int>? launches,
+    Future<PermissionStatus> Function()? allowNotifications,
+    Future<void> Function()? showNotificationSettings,
+    void Function()? dismissFeedback,
+  }) : _network = network,
+       _battery = battery,
+       _storage = storage,
+       _memory = memory,
+       _thermal = thermal,
+       _region = region,
+       _app = app,
+       _hardware = hardware,
+       _notifications = notifications,
+       _isNotificationsRationaleNeeded = isNotificationsRationaleNeeded,
+       _isFeedbackAsked = isFeedbackAsked,
+       _launches = launches,
+       _allowNotifications = allowNotifications,
+       _showNotificationSettings = showNotificationSettings,
+       _dismissFeedback = dismissFeedback;
+
+  @override
+  Observable<DeviceNetwork?> get network =>
+      _network ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'network'));
+
+  @override
+  Observable<DeviceBattery?> get battery =>
+      _battery ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'battery'));
+
+  @override
+  Observable<DeviceStorage?> get storage =>
+      _storage ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'storage'));
+
+  @override
+  Observable<DeviceMemory?> get memory =>
+      _memory ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'memory'));
+
+  @override
+  Observable<ThermalState?> get thermal =>
+      _thermal ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'thermal'));
+
+  @override
+  Observable<DeviceRegion?> get region =>
+      _region ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'region'));
+
+  @override
+  Observable<AppInfo?> get app => _app ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'app'));
+
+  @override
+  Observable<DeviceHardware?> get hardware =>
+      _hardware ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'hardware'));
+
+  @override
+  Observable<PermissionStatus> get notifications =>
+      _notifications ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'notifications'));
+
+  @override
+  Observable<bool> get isNotificationsRationaleNeeded =>
+      _isNotificationsRationaleNeeded ??
+      (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'isNotificationsRationaleNeeded'));
+
+  @override
+  Observable<bool> get isFeedbackAsked =>
+      _isFeedbackAsked ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'isFeedbackAsked'));
+
+  @override
+  Observable<int> get launches =>
+      _launches ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'launches'));
+
+  @override
+  Future<PermissionStatus> allowNotifications() =>
+      (_allowNotifications ??
+      (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'allowNotifications')))();
+
+  @override
+  Future<void> showNotificationSettings() =>
+      (_showNotificationSettings ??
+      (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'showNotificationSettings')))();
+
+  @override
+  void dismissFeedback() =>
+      (_dismissFeedback ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'dismissFeedback')))();
+}
+
+/// A fake [RemoteService] for a test.
+///
+/// It answers with the members given to its constructor, and throws a
+/// `FakeMemberMissingError` naming any other. A getter whose type allows
+/// `null` reads `null` when it is not given.
+final class FakeRemoteService implements RemoteService {
+  final Future<String> Function()? _register;
+  final Future<RemoteAnswer> Function({
+    required TaskSnapshot task,
+    required String token,
+    required String idempotencyKey,
+  })?
+  _push;
+
+  /// A [RemoteService] made of the members the test gives.
+  FakeRemoteService({
+    Future<String> Function()? register,
+    Future<RemoteAnswer> Function({required TaskSnapshot task, required String token, required String idempotencyKey})?
+    push,
+  }) : _register = register,
+       _push = push;
+
+  @override
+  Future<String> register() =>
+      (_register ?? (throw FakeMemberMissingError(fake: 'FakeRemoteService', member: 'register')))();
+
+  @override
+  Future<RemoteAnswer> push({required TaskSnapshot task, required String token, required String idempotencyKey}) =>
+      (_push ?? (throw FakeMemberMissingError(fake: 'FakeRemoteService', member: 'push')))(
+        task: task,
+        token: token,
+        idempotencyKey: idempotencyKey,
+      );
+}
+
+/// A fake [SyncService] for a test.
+///
+/// It answers with the members given to its constructor, and throws a
+/// `FakeMemberMissingError` naming any other. A getter whose type allows
+/// `null` reads `null` when it is not given.
+final class FakeSyncService implements SyncService {
+  final Observable<DateTime?>? _lastSyncedAt;
+  final Observable<bool>? _isSyncing;
+  final Observable<bool>? _isMeteredSyncAllowed;
+  final Observable<int>? _sentTasks;
+  final Observable<List<JobInfo>>? _pendingPushes;
+  final Observable<List<JobInfo>>? _failedPushes;
+  final Observable<JobInfo?>? _periodicSync;
+  final Future<SyncResult> Function()? _sync;
+  final Future<PushOutcome> Function({required TaskId taskId, required String idempotencyKey})? _push;
+  final Future<void> Function()? _retryFailed;
+  final Future<void> Function(int tasks)? _finish;
+  final Future<void> Function(bool isAllowed)? _setMeteredSyncAllowed;
+
+  /// A [SyncService] made of the members the test gives.
+  FakeSyncService({
+    Observable<DateTime?>? lastSyncedAt,
+    Observable<bool>? isSyncing,
+    Observable<bool>? isMeteredSyncAllowed,
+    Observable<int>? sentTasks,
+    Observable<List<JobInfo>>? pendingPushes,
+    Observable<List<JobInfo>>? failedPushes,
+    Observable<JobInfo?>? periodicSync,
+    Future<SyncResult> Function()? sync,
+    Future<PushOutcome> Function({required TaskId taskId, required String idempotencyKey})? push,
+    Future<void> Function()? retryFailed,
+    Future<void> Function(int tasks)? finish,
+    Future<void> Function(bool isAllowed)? setMeteredSyncAllowed,
+  }) : _lastSyncedAt = lastSyncedAt,
+       _isSyncing = isSyncing,
+       _isMeteredSyncAllowed = isMeteredSyncAllowed,
+       _sentTasks = sentTasks,
+       _pendingPushes = pendingPushes,
+       _failedPushes = failedPushes,
+       _periodicSync = periodicSync,
+       _sync = sync,
+       _push = push,
+       _retryFailed = retryFailed,
+       _finish = finish,
+       _setMeteredSyncAllowed = setMeteredSyncAllowed;
+
+  @override
+  Observable<DateTime?> get lastSyncedAt =>
+      _lastSyncedAt ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'lastSyncedAt'));
+
+  @override
+  Observable<bool> get isSyncing =>
+      _isSyncing ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'isSyncing'));
+
+  @override
+  Observable<bool> get isMeteredSyncAllowed =>
+      _isMeteredSyncAllowed ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'isMeteredSyncAllowed'));
+
+  @override
+  Observable<int> get sentTasks =>
+      _sentTasks ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'sentTasks'));
+
+  @override
+  Observable<List<JobInfo>> get pendingPushes =>
+      _pendingPushes ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'pendingPushes'));
+
+  @override
+  Observable<List<JobInfo>> get failedPushes =>
+      _failedPushes ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'failedPushes'));
+
+  @override
+  Observable<JobInfo?> get periodicSync =>
+      _periodicSync ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'periodicSync'));
+
+  @override
+  Future<SyncResult> sync() => (_sync ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'sync')))();
+
+  @override
+  Future<PushOutcome> push({required TaskId taskId, required String idempotencyKey}) =>
+      (_push ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'push')))(
+        taskId: taskId,
+        idempotencyKey: idempotencyKey,
+      );
+
+  @override
+  Future<void> retryFailed() =>
+      (_retryFailed ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'retryFailed')))();
+
+  @override
+  Future<void> finish(int tasks) =>
+      (_finish ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'finish')))(tasks);
+
+  @override
+  Future<void> setMeteredSyncAllowed(bool isAllowed) =>
+      (_setMeteredSyncAllowed ??
+      (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'setMeteredSyncAllowed')))(isAllowed);
 }
 
 /// A fake [TaskService] for a test.
@@ -56,6 +327,7 @@ final class FakeTaskService implements TaskService {
   final List<Task> Function(String text)? _search;
   final Task? Function(TaskId id)? _taskOf;
   final List<Task> Function(DateTime? since)? _changedSince;
+  final TaskSnapshot? Function(TaskId id)? _snapshotOf;
   final List<TaskSnapshot> Function()? _snapshot;
   final Task Function(TaskDraft draft)? _add;
   final ProjectId Function({required String name, required ProjectColor color})? _addProject;
@@ -89,6 +361,7 @@ final class FakeTaskService implements TaskService {
     List<Task> Function(String text)? search,
     Task? Function(TaskId id)? taskOf,
     List<Task> Function(DateTime? since)? changedSince,
+    TaskSnapshot? Function(TaskId id)? snapshotOf,
     List<TaskSnapshot> Function()? snapshot,
     Task Function(TaskDraft draft)? add,
     ProjectId Function({required String name, required ProjectColor color})? addProject,
@@ -119,6 +392,7 @@ final class FakeTaskService implements TaskService {
        _search = search,
        _taskOf = taskOf,
        _changedSince = changedSince,
+       _snapshotOf = snapshotOf,
        _snapshot = snapshot,
        _add = add,
        _addProject = addProject,
@@ -197,6 +471,10 @@ final class FakeTaskService implements TaskService {
       (_changedSince ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'changedSince')))(since);
 
   @override
+  TaskSnapshot? snapshotOf(TaskId id) =>
+      (_snapshotOf ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'snapshotOf')))(id);
+
+  @override
   List<TaskSnapshot> snapshot() =>
       (_snapshot ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'snapshot')))();
 
@@ -259,7 +537,23 @@ final class FakeTaskService implements TaskService {
 /// The events of the services, for a test: `send` plays the service that
 /// sends an event, `record` lists the events the services sent.
 abstract final class FakeEvents {
+  static FakeCloudEvents get cloud => const FakeCloudEvents._();
+  static FakeDeviceEvents get device => const FakeDeviceEvents._();
   static FakeTasksEvents get tasks => const FakeTasksEvents._();
+}
+
+/// The events of the folder cloud, for a test.
+final class FakeCloudEvents {
+  const FakeCloudEvents._();
+
+  FakeEventStream<SyncFinished> get syncFinished => const FakeEventStream<SyncFinished>(EventName('sync_finished'));
+}
+
+/// The events of the folder device, for a test.
+final class FakeDeviceEvents {
+  const FakeDeviceEvents._();
+
+  FakeEventStream<DeviceWoke> get deviceWoke => const FakeEventStream<DeviceWoke>(EventName('device_woke'));
 }
 
 /// The events of the folder tasks, for a test.

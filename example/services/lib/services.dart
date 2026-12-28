@@ -30,6 +30,10 @@
 library;
 
 export 'package:services/gen/services.g.dart';
+export 'package:services/models/cloud/push_outcome.dart';
+export 'package:services/models/cloud/remote_rejection.dart';
+export 'package:services/models/cloud/sync_result.dart';
+export 'package:services/models/cloud/sync_skip_reason.dart';
 export 'package:services/models/tasks/cost.dart';
 export 'package:services/models/tasks/project.dart';
 export 'package:services/models/tasks/project_color.dart';
@@ -41,4 +45,6 @@ export 'package:services/models/tasks/task_priority.dart';
 export 'package:services/models/tasks/task_snapshot.dart';
 export 'package:services/models/tasks/task_sort.dart';
 export 'package:services/models/tasks/task_title_empty_error.dart';
+export 'package:services/src/cloud/sync_service.dart' show SyncService;
+export 'package:services/src/device/device_service.dart' show DeviceService;
 export 'package:services/src/tasks/task_service.dart' show TaskService;

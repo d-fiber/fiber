@@ -5,7 +5,25 @@
 
 import 'dart:async' show Future;
 
-import 'package:fiber_services/fiber_services.dart' show Chrono, ChronoMember, FunnelReport, Observable;
+import 'package:fiber_services/fiber_services.dart'
+    show
+        AppInfo,
+        Chrono,
+        ChronoMember,
+        DeviceBattery,
+        DeviceHardware,
+        DeviceMemory,
+        DeviceNetwork,
+        DeviceRegion,
+        DeviceStorage,
+        FunnelReport,
+        JobInfo,
+        Observable,
+        PermissionStatus,
+        ThermalState;
+import 'package:services/models/cloud/push_outcome.dart' show PushOutcome;
+import 'package:services/models/cloud/remote_answer.dart' show RemoteAnswer;
+import 'package:services/models/cloud/sync_result.dart' show SyncResult;
 import 'package:services/models/tasks/cost.dart' show Cost;
 import 'package:services/models/tasks/project.dart' show Project;
 import 'package:services/models/tasks/project_color.dart' show ProjectColor;
@@ -15,7 +33,165 @@ import 'package:services/models/tasks/task_draft.dart' show TaskDraft;
 import 'package:services/models/tasks/task_id.dart' show TaskId;
 import 'package:services/models/tasks/task_snapshot.dart' show TaskSnapshot;
 import 'package:services/models/tasks/task_sort.dart' show TaskSort;
+import 'package:services/src/cloud/remote_service.dart' show RemoteService;
+import 'package:services/src/cloud/sync_service.dart' show SyncService;
+import 'package:services/src/device/device_service.dart' show DeviceService;
 import 'package:services/src/tasks/task_service.dart' show TaskService;
+
+/// The [DeviceService] of the app, each call of a sync or `Future` method timed
+/// by `Chrono`.
+///
+/// The generated `Services` creates it around the service; nothing else
+/// does.
+final class TracedDeviceService implements DeviceService {
+  static const ChronoMember _allowNotificationsMember = ChronoMember(
+    service: 'DeviceService',
+    method: 'allowNotifications',
+  );
+  static const ChronoMember _showNotificationSettingsMember = ChronoMember(
+    service: 'DeviceService',
+    method: 'showNotificationSettings',
+  );
+  static const ChronoMember _dismissFeedbackMember = ChronoMember(service: 'DeviceService', method: 'dismissFeedback');
+
+  final DeviceService _service;
+
+  /// The [DeviceService] [_service], timed.
+  TracedDeviceService(this._service);
+
+  @override
+  Observable<DeviceNetwork?> get network => _service.network;
+
+  @override
+  Observable<DeviceBattery?> get battery => _service.battery;
+
+  @override
+  Observable<DeviceStorage?> get storage => _service.storage;
+
+  @override
+  Observable<DeviceMemory?> get memory => _service.memory;
+
+  @override
+  Observable<ThermalState?> get thermal => _service.thermal;
+
+  @override
+  Observable<DeviceRegion?> get region => _service.region;
+
+  @override
+  Observable<AppInfo?> get app => _service.app;
+
+  @override
+  Observable<DeviceHardware?> get hardware => _service.hardware;
+
+  @override
+  Observable<PermissionStatus> get notifications => _service.notifications;
+
+  @override
+  Observable<bool> get isNotificationsRationaleNeeded => _service.isNotificationsRationaleNeeded;
+
+  @override
+  Observable<bool> get isFeedbackAsked => _service.isFeedbackAsked;
+
+  @override
+  Observable<int> get launches => _service.launches;
+
+  @override
+  Future<PermissionStatus> allowNotifications() =>
+      Chrono.timeFuture(member: _allowNotificationsMember, call: () => _service.allowNotifications());
+
+  @override
+  Future<void> showNotificationSettings() =>
+      Chrono.timeFuture(member: _showNotificationSettingsMember, call: () => _service.showNotificationSettings());
+
+  @override
+  void dismissFeedback() => Chrono.timeCall(member: _dismissFeedbackMember, call: () => _service.dismissFeedback());
+}
+
+/// The [RemoteService] of the app, each call of a sync or `Future` method timed
+/// by `Chrono`.
+///
+/// The generated `Services` creates it around the service; nothing else
+/// does.
+final class TracedRemoteService implements RemoteService {
+  static const ChronoMember _registerMember = ChronoMember(service: 'RemoteService', method: 'register');
+  static const ChronoMember _pushMember = ChronoMember(service: 'RemoteService', method: 'push');
+
+  final RemoteService _service;
+
+  /// The [RemoteService] [_service], timed.
+  TracedRemoteService(this._service);
+
+  @override
+  Future<String> register() => Chrono.timeFuture(member: _registerMember, call: () => _service.register());
+
+  @override
+  Future<RemoteAnswer> push({required TaskSnapshot task, required String token, required String idempotencyKey}) =>
+      Chrono.timeFuture(
+        member: _pushMember,
+        call: () => _service.push(task: task, token: token, idempotencyKey: idempotencyKey),
+      );
+}
+
+/// The [SyncService] of the app, each call of a sync or `Future` method timed
+/// by `Chrono`.
+///
+/// The generated `Services` creates it around the service; nothing else
+/// does.
+final class TracedSyncService implements SyncService {
+  static const ChronoMember _syncMember = ChronoMember(service: 'SyncService', method: 'sync');
+  static const ChronoMember _pushMember = ChronoMember(service: 'SyncService', method: 'push');
+  static const ChronoMember _retryFailedMember = ChronoMember(service: 'SyncService', method: 'retryFailed');
+  static const ChronoMember _finishMember = ChronoMember(service: 'SyncService', method: 'finish');
+  static const ChronoMember _setMeteredSyncAllowedMember = ChronoMember(
+    service: 'SyncService',
+    method: 'setMeteredSyncAllowed',
+  );
+
+  final SyncService _service;
+
+  /// The [SyncService] [_service], timed.
+  TracedSyncService(this._service);
+
+  @override
+  Observable<DateTime?> get lastSyncedAt => _service.lastSyncedAt;
+
+  @override
+  Observable<bool> get isSyncing => _service.isSyncing;
+
+  @override
+  Observable<bool> get isMeteredSyncAllowed => _service.isMeteredSyncAllowed;
+
+  @override
+  Observable<int> get sentTasks => _service.sentTasks;
+
+  @override
+  Observable<List<JobInfo>> get pendingPushes => _service.pendingPushes;
+
+  @override
+  Observable<List<JobInfo>> get failedPushes => _service.failedPushes;
+
+  @override
+  Observable<JobInfo?> get periodicSync => _service.periodicSync;
+
+  @override
+  Future<SyncResult> sync() => Chrono.timeFuture(member: _syncMember, call: () => _service.sync());
+
+  @override
+  Future<PushOutcome> push({required TaskId taskId, required String idempotencyKey}) => Chrono.timeFuture(
+    member: _pushMember,
+    call: () => _service.push(taskId: taskId, idempotencyKey: idempotencyKey),
+  );
+
+  @override
+  Future<void> retryFailed() => Chrono.timeFuture(member: _retryFailedMember, call: () => _service.retryFailed());
+
+  @override
+  Future<void> finish(int tasks) => Chrono.timeFuture(member: _finishMember, call: () => _service.finish(tasks));
+
+  @override
+  Future<void> setMeteredSyncAllowed(bool isAllowed) =>
+      Chrono.timeFuture(member: _setMeteredSyncAllowedMember, call: () => _service.setMeteredSyncAllowed(isAllowed));
+}
 
 /// The [TaskService] of the app, each call of a sync or `Future` method timed
 /// by `Chrono`.
@@ -26,6 +202,7 @@ final class TracedTaskService implements TaskService {
   static const ChronoMember _searchMember = ChronoMember(service: 'TaskService', method: 'search');
   static const ChronoMember _taskOfMember = ChronoMember(service: 'TaskService', method: 'taskOf');
   static const ChronoMember _changedSinceMember = ChronoMember(service: 'TaskService', method: 'changedSince');
+  static const ChronoMember _snapshotOfMember = ChronoMember(service: 'TaskService', method: 'snapshotOf');
   static const ChronoMember _snapshotMember = ChronoMember(service: 'TaskService', method: 'snapshot');
   static const ChronoMember _addMember = ChronoMember(service: 'TaskService', method: 'add');
   static const ChronoMember _addProjectMember = ChronoMember(service: 'TaskService', method: 'addProject');
@@ -100,6 +277,10 @@ final class TracedTaskService implements TaskService {
   @override
   List<Task> changedSince(DateTime? since) =>
       Chrono.timeCall(member: _changedSinceMember, call: () => _service.changedSince(since));
+
+  @override
+  TaskSnapshot? snapshotOf(TaskId id) =>
+      Chrono.timeCall(member: _snapshotOfMember, call: () => _service.snapshotOf(id));
 
   @override
   List<TaskSnapshot> snapshot() => Chrono.timeCall(member: _snapshotMember, call: () => _service.snapshot());
