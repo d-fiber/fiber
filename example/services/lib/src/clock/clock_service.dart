@@ -35,12 +35,12 @@ abstract interface class ClockService {
   DateTime now();
 }
 
-@Service(isInternal: true)
+@Service(isInternal: true, isTraced: false)
 final class ClockServiceImpl extends ServiceImpl implements ClockService {
   @override
-  DateTime now() => nowInUtc();
+  DateTime now() => toUtcNow();
 }
 
 extension on ClockServiceImpl {
-  DateTime nowInUtc() => DateTime.now().toUtc();
+  DateTime toUtcNow() => DateTime.now().toUtc();
 }

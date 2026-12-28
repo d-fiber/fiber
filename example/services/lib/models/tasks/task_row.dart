@@ -29,15 +29,29 @@
 
 import 'package:fiber_services/fiber_services.dart';
 
+import 'project_row.dart';
 import 'task_id.dart';
+import 'task_priority.dart';
 
 @Table(name: 'items')
 final class TaskRow {
   final TaskId id;
+  @Searchable()
+  @TextLength(min: 1, max: 120)
   final String title;
+  @Searchable()
+  @Default.value('')
+  final String note;
   final int costMinorUnits;
   final String costCurrency;
+  @Default.value(TaskPriority.normal)
+  final TaskPriority priority;
+  @References(onDelete: OnChange.setNull)
+  final ProjectRow? project;
+  final DateTime? dueAt;
   final bool isDone;
+  @Default.value(false)
+  final bool isTrashed;
   final DateTime createdAt;
   @Indexed()
   final DateTime updatedAt;
@@ -49,6 +63,11 @@ final class TaskRow {
     required this.costCurrency,
     required this.createdAt,
     required this.updatedAt,
+    required this.note,
+    required this.priority,
+    this.project,
+    this.dueAt,
     this.isDone = false,
+    required this.isTrashed,
   });
 }

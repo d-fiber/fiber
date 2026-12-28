@@ -27,17 +27,32 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services/testing.dart';
-import 'package:services/services.dart';
-import 'package:services/src/tasks/task_service.dart';
+import 'package:fiber_services/fiber_services.dart';
 
-import 'support/services_bed.dart';
+import 'cost.dart';
+import 'project_color.dart';
+import 'project_id.dart';
 
-void main() => test('the analytics record from the start of the services', () async {
-  await FiberServices.startForTest();
+final class Project with Parity {
+  final ProjectId id;
+  final String name;
+  final ProjectColor color;
+  final int openTasks;
+  final Cost openCost;
 
-  Services.tasks.task.add(title: 'Buy bread', cost: bread);
+  const Project({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.openTasks,
+    required this.openCost,
+  });
 
-  expect(Analytika.isInitialized.value, isTrue);
-  expect(Services.analytika.task.added.sent, [const TaskAddedSent(costMinorUnits: 250)]);
-});
+  @override
+  void props(ParityProps props) => props
+    ..value(name: 'id', value: id)
+    ..value(name: 'name', value: name)
+    ..value(name: 'color', value: color)
+    ..value(name: 'openTasks', value: openTasks)
+    ..value(name: 'openCost', value: openCost);
+}

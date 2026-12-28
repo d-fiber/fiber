@@ -5,14 +5,18 @@
 
 import 'dart:async' show Future;
 
-import 'package:fiber_services/fiber_services.dart' show EventName, Observable;
+import 'package:fiber_services/fiber_services.dart' show EventName, FunnelReport, Observable;
 import 'package:fiber_services/testing.dart' show FakeEventStream, FakeMemberMissingError;
-import 'package:services/models/cloud/sync_result.dart' show SyncResult;
 import 'package:services/models/tasks/cost.dart' show Cost;
+import 'package:services/models/tasks/project.dart' show Project;
+import 'package:services/models/tasks/project_color.dart' show ProjectColor;
+import 'package:services/models/tasks/project_id.dart' show ProjectId;
 import 'package:services/models/tasks/task.dart' show Task;
+import 'package:services/models/tasks/task_draft.dart' show TaskDraft;
 import 'package:services/models/tasks/task_id.dart' show TaskId;
+import 'package:services/models/tasks/task_snapshot.dart' show TaskSnapshot;
+import 'package:services/models/tasks/task_sort.dart' show TaskSort;
 import 'package:services/src/clock/clock_service.dart' show ClockService;
-import 'package:services/src/cloud/sync_service.dart' show SyncService;
 import 'package:services/src/tasks/task_service.dart' show TaskChanged, TaskService;
 
 /// A fake [ClockService] for a test.
@@ -30,59 +34,6 @@ final class FakeClockService implements ClockService {
   DateTime now() => (_now ?? (throw FakeMemberMissingError(fake: 'FakeClockService', member: 'now')))();
 }
 
-/// A fake [SyncService] for a test.
-///
-/// It answers with the members given to its constructor, and throws a
-/// `FakeMemberMissingError` naming any other. A getter whose type allows
-/// `null` reads `null` when it is not given.
-final class FakeSyncService implements SyncService {
-  final Observable<DateTime?>? _lastSyncedAt;
-  final Observable<bool>? _isSyncing;
-  final Observable<int>? _pendingChanges;
-  final Observable<bool>? _isMeteredSyncAllowed;
-  final Future<SyncResult> Function()? _sync;
-  final Future<void> Function(bool isAllowed)? _setMeteredSyncAllowed;
-
-  /// A [SyncService] made of the members the test gives.
-  FakeSyncService({
-    Observable<DateTime?>? lastSyncedAt,
-    Observable<bool>? isSyncing,
-    Observable<int>? pendingChanges,
-    Observable<bool>? isMeteredSyncAllowed,
-    Future<SyncResult> Function()? sync,
-    Future<void> Function(bool isAllowed)? setMeteredSyncAllowed,
-  }) : _lastSyncedAt = lastSyncedAt,
-       _isSyncing = isSyncing,
-       _pendingChanges = pendingChanges,
-       _isMeteredSyncAllowed = isMeteredSyncAllowed,
-       _sync = sync,
-       _setMeteredSyncAllowed = setMeteredSyncAllowed;
-
-  @override
-  Observable<DateTime?> get lastSyncedAt =>
-      _lastSyncedAt ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'lastSyncedAt'));
-
-  @override
-  Observable<bool> get isSyncing =>
-      _isSyncing ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'isSyncing'));
-
-  @override
-  Observable<int> get pendingChanges =>
-      _pendingChanges ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'pendingChanges'));
-
-  @override
-  Observable<bool> get isMeteredSyncAllowed =>
-      _isMeteredSyncAllowed ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'isMeteredSyncAllowed'));
-
-  @override
-  Future<SyncResult> sync() => (_sync ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'sync')))();
-
-  @override
-  Future<void> setMeteredSyncAllowed(bool isAllowed) =>
-      (_setMeteredSyncAllowed ??
-      (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'setMeteredSyncAllowed')))(isAllowed);
-}
-
 /// A fake [TaskService] for a test.
 ///
 /// It answers with the members given to its constructor, and throws a
@@ -90,68 +41,219 @@ final class FakeSyncService implements SyncService {
 /// `null` reads `null` when it is not given.
 final class FakeTaskService implements TaskService {
   final Observable<List<Task>>? _tasks;
+  final Observable<List<Task>>? _trashed;
+  final Observable<List<Project>>? _projects;
   final Observable<bool>? _isDoneShown;
+  final Observable<TaskSort>? _sort;
   final Observable<Cost>? _budget;
+  final Observable<double>? _budgetAlertRatio;
   final Observable<Cost>? _openTotal;
+  final Observable<bool>? _isOverBudget;
+  final Observable<List<String>>? _recentSearches;
+  final Observable<int>? _completedThisWeek;
+  final Observable<FunnelReport>? _completionFunnel;
+  final Observable<Duration?>? _timeToFirstCompletion;
+  final List<Task> Function(String text)? _search;
+  final Task? Function(TaskId id)? _taskOf;
   final List<Task> Function(DateTime? since)? _changedSince;
-  final Task Function({required String title, required Cost cost})? _add;
+  final List<TaskSnapshot> Function()? _snapshot;
+  final Task Function(TaskDraft draft)? _add;
+  final ProjectId Function({required String name, required ProjectColor color})? _addProject;
+  final void Function({required TaskId id, required TaskDraft draft})? _edit;
   final void Function(TaskId id)? _toggle;
-  final void Function(TaskId id)? _remove;
+  final Future<void> Function(TaskId id)? _trash;
+  final Future<void> Function(TaskId id)? _restore;
+  final void Function(TaskId id)? _purge;
+  final void Function(List<TaskSnapshot> tasks)? _replace;
   final Future<void> Function(bool isShown)? _setDoneShown;
+  final Future<void> Function(TaskSort order)? _setSort;
+  final Future<void> Function(Cost cost)? _setBudget;
+  final Future<void> Function(double ratio)? _setBudgetAlertRatio;
+  final Future<void> Function()? _clearRecentSearches;
 
   /// A [TaskService] made of the members the test gives.
   FakeTaskService({
     Observable<List<Task>>? tasks,
+    Observable<List<Task>>? trashed,
+    Observable<List<Project>>? projects,
     Observable<bool>? isDoneShown,
+    Observable<TaskSort>? sort,
     Observable<Cost>? budget,
+    Observable<double>? budgetAlertRatio,
     Observable<Cost>? openTotal,
+    Observable<bool>? isOverBudget,
+    Observable<List<String>>? recentSearches,
+    Observable<int>? completedThisWeek,
+    Observable<FunnelReport>? completionFunnel,
+    Observable<Duration?>? timeToFirstCompletion,
+    List<Task> Function(String text)? search,
+    Task? Function(TaskId id)? taskOf,
     List<Task> Function(DateTime? since)? changedSince,
-    Task Function({required String title, required Cost cost})? add,
+    List<TaskSnapshot> Function()? snapshot,
+    Task Function(TaskDraft draft)? add,
+    ProjectId Function({required String name, required ProjectColor color})? addProject,
+    void Function({required TaskId id, required TaskDraft draft})? edit,
     void Function(TaskId id)? toggle,
-    void Function(TaskId id)? remove,
+    Future<void> Function(TaskId id)? trash,
+    Future<void> Function(TaskId id)? restore,
+    void Function(TaskId id)? purge,
+    void Function(List<TaskSnapshot> tasks)? replace,
     Future<void> Function(bool isShown)? setDoneShown,
+    Future<void> Function(TaskSort order)? setSort,
+    Future<void> Function(Cost cost)? setBudget,
+    Future<void> Function(double ratio)? setBudgetAlertRatio,
+    Future<void> Function()? clearRecentSearches,
   }) : _tasks = tasks,
+       _trashed = trashed,
+       _projects = projects,
        _isDoneShown = isDoneShown,
+       _sort = sort,
        _budget = budget,
+       _budgetAlertRatio = budgetAlertRatio,
        _openTotal = openTotal,
+       _isOverBudget = isOverBudget,
+       _recentSearches = recentSearches,
+       _completedThisWeek = completedThisWeek,
+       _completionFunnel = completionFunnel,
+       _timeToFirstCompletion = timeToFirstCompletion,
+       _search = search,
+       _taskOf = taskOf,
        _changedSince = changedSince,
+       _snapshot = snapshot,
        _add = add,
+       _addProject = addProject,
+       _edit = edit,
        _toggle = toggle,
-       _remove = remove,
-       _setDoneShown = setDoneShown;
+       _trash = trash,
+       _restore = restore,
+       _purge = purge,
+       _replace = replace,
+       _setDoneShown = setDoneShown,
+       _setSort = setSort,
+       _setBudget = setBudget,
+       _setBudgetAlertRatio = setBudgetAlertRatio,
+       _clearRecentSearches = clearRecentSearches;
 
   @override
   Observable<List<Task>> get tasks =>
       _tasks ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'tasks'));
 
   @override
+  Observable<List<Task>> get trashed =>
+      _trashed ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'trashed'));
+
+  @override
+  Observable<List<Project>> get projects =>
+      _projects ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'projects'));
+
+  @override
   Observable<bool> get isDoneShown =>
       _isDoneShown ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'isDoneShown'));
 
   @override
+  Observable<TaskSort> get sort => _sort ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'sort'));
+
+  @override
   Observable<Cost> get budget => _budget ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'budget'));
+
+  @override
+  Observable<double> get budgetAlertRatio =>
+      _budgetAlertRatio ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'budgetAlertRatio'));
 
   @override
   Observable<Cost> get openTotal =>
       _openTotal ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'openTotal'));
 
   @override
+  Observable<bool> get isOverBudget =>
+      _isOverBudget ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'isOverBudget'));
+
+  @override
+  Observable<List<String>> get recentSearches =>
+      _recentSearches ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'recentSearches'));
+
+  @override
+  Observable<int> get completedThisWeek =>
+      _completedThisWeek ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'completedThisWeek'));
+
+  @override
+  Observable<FunnelReport> get completionFunnel =>
+      _completionFunnel ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'completionFunnel'));
+
+  @override
+  Observable<Duration?> get timeToFirstCompletion =>
+      _timeToFirstCompletion ??
+      (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'timeToFirstCompletion'));
+
+  @override
+  List<Task> search(String text) =>
+      (_search ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'search')))(text);
+
+  @override
+  Task? taskOf(TaskId id) => (_taskOf ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'taskOf')))(id);
+
+  @override
   List<Task> changedSince(DateTime? since) =>
       (_changedSince ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'changedSince')))(since);
 
   @override
-  Task add({required String title, required Cost cost}) =>
-      (_add ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'add')))(title: title, cost: cost);
+  List<TaskSnapshot> snapshot() =>
+      (_snapshot ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'snapshot')))();
+
+  @override
+  Task add(TaskDraft draft) => (_add ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'add')))(draft);
+
+  @override
+  ProjectId addProject({required String name, required ProjectColor color}) =>
+      (_addProject ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'addProject')))(
+        name: name,
+        color: color,
+      );
+
+  @override
+  void edit({required TaskId id, required TaskDraft draft}) =>
+      (_edit ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'edit')))(id: id, draft: draft);
 
   @override
   void toggle(TaskId id) => (_toggle ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'toggle')))(id);
 
   @override
-  void remove(TaskId id) => (_remove ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'remove')))(id);
+  Future<void> trash(TaskId id) =>
+      (_trash ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'trash')))(id);
+
+  @override
+  Future<void> restore(TaskId id) =>
+      (_restore ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'restore')))(id);
+
+  @override
+  void purge(TaskId id) => (_purge ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'purge')))(id);
+
+  @override
+  void replace(List<TaskSnapshot> tasks) =>
+      (_replace ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'replace')))(tasks);
 
   @override
   Future<void> setDoneShown(bool isShown) =>
       (_setDoneShown ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'setDoneShown')))(isShown);
+
+  @override
+  Future<void> setSort(TaskSort order) =>
+      (_setSort ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'setSort')))(order);
+
+  @override
+  Future<void> setBudget(Cost cost) =>
+      (_setBudget ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'setBudget')))(cost);
+
+  @override
+  Future<void> setBudgetAlertRatio(double ratio) =>
+      (_setBudgetAlertRatio ?? (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'setBudgetAlertRatio')))(
+        ratio,
+      );
+
+  @override
+  Future<void> clearRecentSearches() =>
+      (_clearRecentSearches ??
+      (throw FakeMemberMissingError(fake: 'FakeTaskService', member: 'clearRecentSearches')))();
 }
 
 /// The events of the services, for a test: `send` plays the service that

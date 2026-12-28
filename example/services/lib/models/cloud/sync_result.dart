@@ -35,16 +35,13 @@ sealed class SyncResult with Parity {
   const SyncResult();
 }
 
-final class SyncDone extends SyncResult {
-  final int sentTasks;
-  final DateTime completedAt;
+final class SyncQueued extends SyncResult {
+  final int tasks;
 
-  const SyncDone({required this.sentTasks, required this.completedAt});
+  const SyncQueued(this.tasks);
 
   @override
-  void props(ParityProps props) => props
-    ..value(name: 'sentTasks', value: sentTasks)
-    ..value(name: 'completedAt', value: completedAt);
+  void props(ParityProps props) => props.value(name: 'tasks', value: tasks);
 }
 
 final class SyncSkipped extends SyncResult {

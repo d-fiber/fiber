@@ -5,7 +5,14 @@
 
 import 'package:fiber_database/fiber_database.dart' as db;
 import 'package:fiber_database/generated.dart' as gen;
+import 'package:sqlite3/common.dart' as sql;
+import 'package:services/models/tasks/default_projects.dart';
+import 'package:services/models/tasks/project_color.dart';
+import 'package:services/models/tasks/project_id.dart';
+import 'package:services/models/tasks/project_row.dart';
+import 'package:services/models/tasks/project_total_row.dart';
 import 'package:services/models/tasks/task_id.dart';
+import 'package:services/models/tasks/task_priority.dart';
 import 'package:services/models/tasks/task_row.dart';
 
 /// The tables of this package: await [initialize] once, then read and write each table through its getter.
@@ -26,15 +33,25 @@ final class ServicesTables extends db.ModuleDatabase {
   static const db.DatabaseModule module = _ServicesModule();
 
   @override
-  List<String> get tableNames => const ['services_items'];
+  List<String> get tableNames => const ['services_projects', 'services_items'];
 
   @override
-  List<db.NodeShape<Object>> get tableShapes => const [_taskRowShape];
+  List<db.NodeShape<Object>> get tableShapes => const [_projectRowShape, _taskRowShape];
+
+  /// The table of [ProjectRow].
+  late final db.TableClient<ProjectRow, ProjectId, ProjectRowWhere, ProjectRowUpdates, ProjectRowDraft> projects =
+      db.TableClient(database: this, shape: _projectRowShape);
 
   /// The table of [TaskRow].
   late final db.TableClient<TaskRow, TaskId, TaskRowWhere, TaskRowUpdates, TaskRowDraft> items = db.TableClient(
     database: this,
     shape: _taskRowShape,
+  );
+
+  /// The view of [ProjectTotalRow].
+  late final db.ViewClient<ProjectTotalRow, ProjectTotalRowWhere> projectTotals = db.ViewClient(
+    database: this,
+    shape: _projectTotalRowView,
   );
 }
 
@@ -51,25 +68,269 @@ final class _ServicesModule extends db.DatabaseModule {
       'CREATE TABLE "services_items" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "title" TEXT NOT NULL, "cost_minor_units" INTEGER NOT NULL, "cost_currency" TEXT NOT NULL, "is_done" INTEGER NOT NULL DEFAULT 0, "created_at" INTEGER NOT NULL, "updated_at" INTEGER NOT NULL) STRICT',
       'CREATE INDEX "services_items_updated_at_index" ON "services_items" ("updated_at")',
     ]),
+    db.DatabaseMigration.seeded(
+      step: db.DatabaseMigration.sql([
+        'CREATE TABLE "services_projects" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "name" TEXT NOT NULL, "color" TEXT NOT NULL) STRICT',
+        'CREATE UNIQUE INDEX "services_projects_name_unique" ON "services_projects" ("name")',
+        'ALTER TABLE "services_items" ADD COLUMN "note" TEXT NOT NULL DEFAULT \'\'',
+        'ALTER TABLE "services_items" ADD COLUMN "priority" TEXT NOT NULL DEFAULT \'normal\'',
+        'ALTER TABLE "services_items" ADD COLUMN "project_id" INTEGER REFERENCES "services_projects" ("id") ON DELETE SET NULL',
+        'CREATE INDEX "services_items_project_id_index" ON "services_items" ("project_id")',
+        'ALTER TABLE "services_items" ADD COLUMN "due_at" INTEGER',
+        'ALTER TABLE "services_items" ADD COLUMN "is_trashed" INTEGER NOT NULL DEFAULT 0',
+        'CREATE VIRTUAL TABLE "services_items_search" USING fts5("title", "note", content="services_items", content_rowid=\'rowid\', tokenize=\'unicode61 remove_diacritics 2\')',
+        'CREATE TRIGGER "services_items_search_insert" AFTER INSERT ON "services_items" BEGIN INSERT INTO "services_items_search" (rowid, "title", "note") VALUES (new.rowid, new."title", new."note"); END',
+        'CREATE TRIGGER "services_items_search_delete" AFTER DELETE ON "services_items" BEGIN INSERT INTO "services_items_search" ("services_items_search", rowid, "title", "note") VALUES (\'delete\', old.rowid, old."title", old."note"); END',
+        'CREATE TRIGGER "services_items_search_update" AFTER UPDATE ON "services_items" BEGIN INSERT INTO "services_items_search" ("services_items_search", rowid, "title", "note") VALUES (\'delete\', old.rowid, old."title", old."note"); INSERT INTO "services_items_search" (rowid, "title", "note") VALUES (new.rowid, new."title", new."note"); END',
+        'INSERT INTO "services_items_search" ("services_items_search") VALUES (\'rebuild\')',
+        'CREATE VIEW "services_project_totals" AS SELECT p.id AS project_id, count(i.id) AS open_tasks, coalesce(sum(i.cost_minor_units), 0) AS open_minor_units FROM services_projects p LEFT JOIN services_items i ON i.project_id = p.id AND i.is_done = 0 AND i.is_trashed = 0 GROUP BY p.id',
+      ]),
+      seeds: _seedsOf2,
+    ),
   ];
+}
+
+/// The seeds of version 2, inserted once the last missing step ran.
+void _seedsOf2(sql.CommonDatabase database) {
+  db.seedRows(database: database, shape: _projectRowShape, drafts: defaultProjects());
+}
+
+/// The shape of the table of [ProjectRow].
+const db.TableShape<ProjectRow, ProjectId, ProjectRowWhere, ProjectRowUpdates, ProjectRowDraft> _projectRowShape =
+    db.TableShape(
+      name: 'services_projects',
+      columns: ['id', 'name', 'color'],
+      key: 'id',
+      keyGeneration: db.KeyGeneration.autoIncrement,
+      draftColumns: ['name', 'color'],
+      rules: [db.ColumnRule(column: 'name', field: 'name', rule: db.TextLength(min: 1, max: 40))],
+      uniqueGroups: [
+        ['name'],
+      ],
+      fields: {'id': 'id', 'name': 'name', 'color': 'color'},
+      cascades: ['services_items'],
+      read: _readProjectRow,
+      write: _writeProjectRow,
+      writeDraft: _writeProjectRowDraft,
+      stored: _storedProjectRow,
+      storedDraft: _storedProjectRowDraft,
+      keyOf: _keyOfProjectRow,
+      encodeKey: _encodeProjectRowKey,
+      where: ProjectRowWhere.new,
+      updates: ProjectRowUpdates.new,
+    );
+
+/// The rows of [TaskRow] whose [TaskRow.project] is a [ProjectRow].
+const db.ReverseShape<TaskRow> _projectRowItemsReverse = db.ReverseShape(
+  source: _taskRowShape,
+  column: 'project_id',
+  ownerKey: 'id',
+);
+
+ProjectRow _readProjectRow(db.RowValues row, int at, db.Loaded loaded) => ProjectRow(
+  id: ProjectId(row.integer(at)),
+  name: row.text(at + 1),
+  color: row.enumeration(index: at + 2, choices: ProjectColor.values),
+);
+
+ProjectRow _storedProjectRow(db.RowValues row, ProjectRow source) => ProjectRow(
+  id: ProjectId(row.integer(0)),
+  name: row.text(1),
+  color: row.enumeration(index: 2, choices: ProjectColor.values),
+);
+
+List<Object?> _writeProjectRow(ProjectRow value) => [value.id.value, value.name, db.SqlValues.enumeration(value.color)];
+
+ProjectRow _storedProjectRowDraft(db.RowValues row, ProjectRowDraft source) => ProjectRow(
+  id: ProjectId(row.integer(0)),
+  name: row.text(1),
+  color: row.enumeration(index: 2, choices: ProjectColor.values),
+);
+
+List<Object?> _writeProjectRowDraft(ProjectRowDraft value) => [value.name, db.SqlValues.enumeration(value.color)];
+
+ProjectId _keyOfProjectRow(ProjectRow value) => value.id;
+
+List<Object> _encodeProjectRowKey(ProjectId value) => [value.value];
+
+/// The typed columns of [ProjectRow], to write the conditions of a query.
+base class ProjectRowColumns<R extends Object> extends db.Columns<R> {
+  /// The columns of [scope].
+  ProjectRowColumns(super.scope);
+
+  /// The column of [ProjectRow.id].
+  late final db.OrderedField<R, ProjectId> id = orderedField(
+    name: 'id',
+    encode: (ProjectId value) => value.value,
+    decode: (db.RowValues row) => ProjectId(row.integer(0)),
+  );
+
+  /// The column of [ProjectRow.name].
+  late final db.StringField<R, String> name = stringField(
+    name: 'name',
+    encode: (String value) => value,
+    decode: (db.RowValues row) => row.text(0),
+  );
+
+  /// The column of [ProjectRow.color].
+  late final db.Field<R, ProjectColor> color = equalityField(
+    name: 'color',
+    encode: (ProjectColor value) => db.SqlValues.enumeration(value),
+    decode: (db.RowValues row) => row.enumeration(index: 0, choices: ProjectColor.values),
+  );
+}
+
+/// The typed columns of an optional [ProjectRow], with the checks of its absence: each of them reads null on a row that holds none.
+final class NullableProjectRowColumns<R extends Object> extends db.Columns<R> with db.NullableRelation<R> {
+  /// The columns of [scope].
+  NullableProjectRowColumns(super.scope);
+
+  /// The column of [ProjectRow.id].
+  late final db.NullableOrderedField<R, ProjectId> id = nullableOrderedField(
+    name: 'id',
+    encode: (ProjectId? value) => value?.value,
+    decode: (db.RowValues row) => switch (row.nullableInteger(0)) {
+      null => null,
+      final value => ProjectId(value),
+    },
+  );
+
+  /// The column of [ProjectRow.name].
+  late final db.NullableStringField<R, String> name = nullableStringField(
+    name: 'name',
+    encode: (String? value) => value,
+    decode: (db.RowValues row) => row.nullableText(0),
+  );
+
+  /// The column of [ProjectRow.color].
+  late final db.NullableField<R, ProjectColor> color = nullableEqualityField(
+    name: 'color',
+    encode: (ProjectColor? value) => db.SqlValues.nullableEnumeration(value),
+    decode: (db.RowValues row) => row.nullableEnumeration(index: 0, choices: ProjectColor.values),
+  );
+}
+
+/// The typed columns of the table of [ProjectRow], to write the conditions of a query.
+final class ProjectRowWhere extends ProjectRowColumns<ProjectRowWhere> with db.Where<ProjectRowWhere> {
+  /// The columns of the table called [alias] in the query.
+  ProjectRowWhere(String alias) : super(db.ColumnScope(alias));
+
+  @override
+  ProjectRowWhere fresh() => ProjectRowWhere(columnScope.alias);
+
+  /// The rows of [TaskRow] whose [TaskRow.project] is this row.
+  late final db.ReverseColumn<ProjectRowWhere, TaskRowWhere, TaskRow> items = db.ReverseColumn(
+    scope: columnScope,
+    reverse: _projectRowItemsReverse,
+    create: TaskRowWhere.new,
+  );
+}
+
+/// The values an update of [ProjectRow] sets, one setter per field but the key, the lists and the fields the table keeps.
+final class ProjectRowUpdates extends db.Updates<ProjectRowUpdates> {
+  /// The values of an update, empty.
+  ProjectRowUpdates();
+
+  /// Sets [ProjectRow.name] to [value].
+  ProjectRowUpdates name(String value) => assign(name: 'name', value: value);
+
+  /// Sets [ProjectRow.color] to [value].
+  ProjectRowUpdates color(ProjectColor value) => assign(name: 'color', value: db.SqlValues.enumeration(value));
+}
+
+/// A new [ProjectRow], before the table gives its id: what an insert takes.
+final class ProjectRowDraft {
+  /// A new row with these values.
+  const ProjectRowDraft({required this.name, required this.color});
+
+  /// The value of [ProjectRow.name].
+  final String name;
+
+  /// The value of [ProjectRow.color].
+  final ProjectColor color;
+}
+
+/// The queries the relations and the search of [ProjectRow] add to its table.
+extension ProjectRowTableExtension
+    on db.TableClient<ProjectRow, ProjectId, ProjectRowWhere, ProjectRowUpdates, ProjectRowDraft> {
+  ServicesTables get _tables => tables as ServicesTables;
+
+  /// The rows of [TaskRow] whose [TaskRow.project] is [projectRow].
+  db.FilteredQuery<TaskRow, TaskRowWhere, TaskRowUpdates> itemsOf(ProjectRow projectRow) =>
+      _tables.items.where((o) => o.project.id.eq(projectRow.id));
+}
+
+/// The copies of a [ProjectRow].
+extension ProjectRowCopyExtension on ProjectRow {
+  /// A copy of this row with the given values; a nullable field takes a function, `() => null` to clear it.
+  ProjectRow copyWith({ProjectId? id, String? name, ProjectColor? color}) =>
+      ProjectRow(id: id ?? this.id, name: name ?? this.name, color: color ?? this.color);
+}
+
+/// The equality of a [ProjectRow] by the values of its fields, which the model takes with `with ProjectRowEquality`.
+base mixin ProjectRowEquality {
+  @override
+  bool operator ==(Object other) {
+    final self = this as ProjectRow;
+    return other is ProjectRow && self.id == other.id && self.name == other.name && self.color == other.color;
+  }
+
+  @override
+  int get hashCode {
+    final self = this as ProjectRow;
+    return Object.hashAll([self.id, self.name, self.color]);
+  }
 }
 
 /// The shape of the table of [TaskRow].
 const db.TableShape<TaskRow, TaskId, TaskRowWhere, TaskRowUpdates, TaskRowDraft> _taskRowShape = db.TableShape(
   name: 'services_items',
-  columns: ['id', 'title', 'cost_minor_units', 'cost_currency', 'is_done', 'created_at', 'updated_at'],
+  columns: [
+    'id',
+    'title',
+    'note',
+    'cost_minor_units',
+    'cost_currency',
+    'priority',
+    'project_id',
+    'due_at',
+    'is_done',
+    'is_trashed',
+    'created_at',
+    'updated_at',
+  ],
   key: 'id',
   keyGeneration: db.KeyGeneration.autoIncrement,
-  draftColumns: ['title', 'cost_minor_units', 'cost_currency', 'is_done', 'created_at', 'updated_at'],
+  draftColumns: [
+    'title',
+    'note',
+    'cost_minor_units',
+    'cost_currency',
+    'priority',
+    'project_id',
+    'due_at',
+    'is_done',
+    'is_trashed',
+    'created_at',
+    'updated_at',
+  ],
+  rules: [db.ColumnRule(column: 'title', field: 'title', rule: db.TextLength(min: 1, max: 120))],
   fields: {
     'id': 'id',
     'title': 'title',
+    'note': 'note',
     'cost_minor_units': 'costMinorUnits',
     'cost_currency': 'costCurrency',
+    'priority': 'priority',
+    'project_id': 'project',
+    'due_at': 'dueAt',
     'is_done': 'isDone',
+    'is_trashed': 'isTrashed',
     'created_at': 'createdAt',
     'updated_at': 'updatedAt',
   },
+  search: 'services_items_search',
+  relations: [db.RelationShape(segment: 'project', column: 'project_id', target: _projectRowShape, isNullable: true)],
   read: _readTaskRow,
   write: _writeTaskRow,
   writeDraft: _writeTaskRowDraft,
@@ -84,29 +345,44 @@ const db.TableShape<TaskRow, TaskId, TaskRowWhere, TaskRowUpdates, TaskRowDraft>
 TaskRow _readTaskRow(db.RowValues row, int at, db.Loaded loaded) => TaskRow(
   id: TaskId(row.integer(at)),
   title: row.text(at + 1),
-  costMinorUnits: row.integer(at + 2),
-  costCurrency: row.text(at + 3),
-  isDone: row.boolean(at + 4),
-  createdAt: row.dateTime(at + 5),
-  updatedAt: row.dateTime(at + 6),
+  note: row.text(at + 2),
+  costMinorUnits: row.integer(at + 3),
+  costCurrency: row.text(at + 4),
+  priority: row.enumeration(index: at + 5, choices: TaskPriority.values),
+  project: row.isNull(at + 6) ? null : _projectRowShape.read(row, at + 12, loaded),
+  dueAt: row.nullableDateTime(at + 7),
+  isDone: row.boolean(at + 8),
+  isTrashed: row.boolean(at + 9),
+  createdAt: row.dateTime(at + 10),
+  updatedAt: row.dateTime(at + 11),
 );
 
 TaskRow _storedTaskRow(db.RowValues row, TaskRow source) => TaskRow(
   id: TaskId(row.integer(0)),
   title: row.text(1),
-  costMinorUnits: row.integer(2),
-  costCurrency: row.text(3),
-  isDone: row.boolean(4),
-  createdAt: row.dateTime(5),
-  updatedAt: row.dateTime(6),
+  note: row.text(2),
+  costMinorUnits: row.integer(3),
+  costCurrency: row.text(4),
+  priority: row.enumeration(index: 5, choices: TaskPriority.values),
+  project: source.project,
+  dueAt: row.nullableDateTime(7),
+  isDone: row.boolean(8),
+  isTrashed: row.boolean(9),
+  createdAt: row.dateTime(10),
+  updatedAt: row.dateTime(11),
 );
 
 List<Object?> _writeTaskRow(TaskRow value) => [
   value.id.value,
   value.title,
+  value.note,
   value.costMinorUnits,
   value.costCurrency,
+  db.SqlValues.enumeration(value.priority),
+  value.project?.id.value,
+  db.SqlValues.nullableDateTime(value.dueAt),
   db.SqlValues.boolean(value.isDone),
+  db.SqlValues.boolean(value.isTrashed),
   db.SqlValues.dateTime(value.createdAt),
   db.SqlValues.dateTime(value.updatedAt),
 ];
@@ -114,18 +390,28 @@ List<Object?> _writeTaskRow(TaskRow value) => [
 TaskRow _storedTaskRowDraft(db.RowValues row, TaskRowDraft source) => TaskRow(
   id: TaskId(row.integer(0)),
   title: row.text(1),
-  costMinorUnits: row.integer(2),
-  costCurrency: row.text(3),
-  isDone: row.boolean(4),
-  createdAt: row.dateTime(5),
-  updatedAt: row.dateTime(6),
+  note: row.text(2),
+  costMinorUnits: row.integer(3),
+  costCurrency: row.text(4),
+  priority: row.enumeration(index: 5, choices: TaskPriority.values),
+  project: source.project,
+  dueAt: row.nullableDateTime(7),
+  isDone: row.boolean(8),
+  isTrashed: row.boolean(9),
+  createdAt: row.dateTime(10),
+  updatedAt: row.dateTime(11),
 );
 
 List<Object?> _writeTaskRowDraft(TaskRowDraft value) => [
   value.title,
+  value.note,
   value.costMinorUnits,
   value.costCurrency,
+  db.SqlValues.enumeration(value.priority),
+  value.project?.id.value,
+  db.SqlValues.nullableDateTime(value.dueAt),
   db.SqlValues.boolean(value.isDone),
+  db.SqlValues.boolean(value.isTrashed),
   db.SqlValues.dateTime(value.createdAt),
   db.SqlValues.dateTime(value.updatedAt),
 ];
@@ -153,6 +439,13 @@ base class TaskRowColumns<R extends Object> extends db.Columns<R> {
     decode: (db.RowValues row) => row.text(0),
   );
 
+  /// The column of [TaskRow.note].
+  late final db.StringField<R, String> note = stringField(
+    name: 'note',
+    encode: (String value) => value,
+    decode: (db.RowValues row) => row.text(0),
+  );
+
   /// The column of [TaskRow.costMinorUnits].
   late final db.OrderedField<R, int> costMinorUnits = orderedField(
     name: 'cost_minor_units',
@@ -167,9 +460,35 @@ base class TaskRowColumns<R extends Object> extends db.Columns<R> {
     decode: (db.RowValues row) => row.text(0),
   );
 
+  /// The column of [TaskRow.priority].
+  late final db.Field<R, TaskPriority> priority = equalityField(
+    name: 'priority',
+    encode: (TaskPriority value) => db.SqlValues.enumeration(value),
+    decode: (db.RowValues row) => row.enumeration(index: 0, choices: TaskPriority.values),
+  );
+
+  /// The columns of the row [TaskRow.project] relates to.
+  late final NullableProjectRowColumns<R> project = NullableProjectRowColumns(
+    columnScope.joinedScope(segment: 'project', column: 'project_id', key: 'id'),
+  );
+
+  /// The column of [TaskRow.dueAt].
+  late final db.NullableOrderedField<R, DateTime> dueAt = nullableOrderedField(
+    name: 'due_at',
+    encode: (DateTime? value) => db.SqlValues.nullableDateTime(value),
+    decode: (db.RowValues row) => row.nullableDateTime(0),
+  );
+
   /// The column of [TaskRow.isDone].
   late final db.Field<R, bool> isDone = equalityField(
     name: 'is_done',
+    encode: (bool value) => db.SqlValues.boolean(value),
+    decode: (db.RowValues row) => row.boolean(0),
+  );
+
+  /// The column of [TaskRow.isTrashed].
+  late final db.Field<R, bool> isTrashed = equalityField(
+    name: 'is_trashed',
     encode: (bool value) => db.SqlValues.boolean(value),
     decode: (db.RowValues row) => row.boolean(0),
   );
@@ -206,6 +525,9 @@ final class TaskRowUpdates extends db.Updates<TaskRowUpdates> {
   /// Sets [TaskRow.title] to [value].
   TaskRowUpdates title(String value) => assign(name: 'title', value: value);
 
+  /// Sets [TaskRow.note] to [value].
+  TaskRowUpdates note(String value) => assign(name: 'note', value: value);
+
   /// Sets [TaskRow.costMinorUnits] to [value].
   TaskRowUpdates costMinorUnits(int value) => assign(name: 'cost_minor_units', value: value);
 
@@ -215,8 +537,20 @@ final class TaskRowUpdates extends db.Updates<TaskRowUpdates> {
   /// Sets [TaskRow.costCurrency] to [value].
   TaskRowUpdates costCurrency(String value) => assign(name: 'cost_currency', value: value);
 
+  /// Sets [TaskRow.priority] to [value].
+  TaskRowUpdates priority(TaskPriority value) => assign(name: 'priority', value: db.SqlValues.enumeration(value));
+
+  /// Sets [TaskRow.project] to [value].
+  TaskRowUpdates project(ProjectRow? value) => assign(name: 'project_id', value: value?.id.value);
+
+  /// Sets [TaskRow.dueAt] to [value].
+  TaskRowUpdates dueAt(DateTime? value) => assign(name: 'due_at', value: db.SqlValues.nullableDateTime(value));
+
   /// Sets [TaskRow.isDone] to [value].
   TaskRowUpdates isDone(bool value) => assign(name: 'is_done', value: db.SqlValues.boolean(value));
+
+  /// Sets [TaskRow.isTrashed] to [value].
+  TaskRowUpdates isTrashed(bool value) => assign(name: 'is_trashed', value: db.SqlValues.boolean(value));
 
   /// Sets [TaskRow.createdAt] to [value].
   TaskRowUpdates createdAt(DateTime value) => assign(name: 'created_at', value: db.SqlValues.dateTime(value));
@@ -230,9 +564,14 @@ final class TaskRowDraft {
   /// A new row with these values.
   const TaskRowDraft({
     required this.title,
+    this.note = '',
     required this.costMinorUnits,
     required this.costCurrency,
+    this.priority = TaskPriority.normal,
+    this.project,
+    this.dueAt,
     this.isDone = false,
+    this.isTrashed = false,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -240,14 +579,29 @@ final class TaskRowDraft {
   /// The value of [TaskRow.title].
   final String title;
 
+  /// The value of [TaskRow.note].
+  final String note;
+
   /// The value of [TaskRow.costMinorUnits].
   final int costMinorUnits;
 
   /// The value of [TaskRow.costCurrency].
   final String costCurrency;
 
+  /// The value of [TaskRow.priority].
+  final TaskPriority priority;
+
+  /// The value of [TaskRow.project].
+  final ProjectRow? project;
+
+  /// The value of [TaskRow.dueAt].
+  final DateTime? dueAt;
+
   /// The value of [TaskRow.isDone].
   final bool isDone;
+
+  /// The value of [TaskRow.isTrashed].
+  final bool isTrashed;
 
   /// The value of [TaskRow.createdAt].
   final DateTime createdAt;
@@ -256,23 +610,39 @@ final class TaskRowDraft {
   final DateTime updatedAt;
 }
 
+/// The queries the relations and the search of [TaskRow] add to its table.
+extension TaskRowTableExtension on db.TableClient<TaskRow, TaskId, TaskRowWhere, TaskRowUpdates, TaskRowDraft> {
+  /// The rows whose searchable fields match [text], the most relevant first.
+  db.SearchQuery<TaskRow, TaskRowWhere> search(String text) => matching(text);
+}
+
 /// The copies of a [TaskRow].
 extension TaskRowCopyExtension on TaskRow {
   /// A copy of this row with the given values; a nullable field takes a function, `() => null` to clear it.
   TaskRow copyWith({
     TaskId? id,
     String? title,
+    String? note,
     int? costMinorUnits,
     String? costCurrency,
+    TaskPriority? priority,
+    ProjectRow? Function()? project,
+    DateTime? Function()? dueAt,
     bool? isDone,
+    bool? isTrashed,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => TaskRow(
     id: id ?? this.id,
     title: title ?? this.title,
+    note: note ?? this.note,
     costMinorUnits: costMinorUnits ?? this.costMinorUnits,
     costCurrency: costCurrency ?? this.costCurrency,
+    priority: priority ?? this.priority,
+    project: project == null ? this.project : project(),
+    dueAt: dueAt == null ? this.dueAt : dueAt(),
     isDone: isDone ?? this.isDone,
+    isTrashed: isTrashed ?? this.isTrashed,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -286,9 +656,14 @@ base mixin TaskRowEquality {
     return other is TaskRow &&
         self.id == other.id &&
         self.title == other.title &&
+        self.note == other.note &&
         self.costMinorUnits == other.costMinorUnits &&
         self.costCurrency == other.costCurrency &&
+        self.priority == other.priority &&
+        self.project == other.project &&
+        self.dueAt == other.dueAt &&
         self.isDone == other.isDone &&
+        self.isTrashed == other.isTrashed &&
         self.createdAt == other.createdAt &&
         self.updatedAt == other.updatedAt;
   }
@@ -299,11 +674,58 @@ base mixin TaskRowEquality {
     return Object.hashAll([
       self.id,
       self.title,
+      self.note,
       self.costMinorUnits,
       self.costCurrency,
+      self.priority,
+      self.project,
+      self.dueAt,
       self.isDone,
+      self.isTrashed,
       self.createdAt,
       self.updatedAt,
     ]);
   }
+}
+
+/// The shape of the view of [ProjectTotalRow].
+const db.ViewShape<ProjectTotalRow, ProjectTotalRowWhere> _projectTotalRowView = db.ViewShape(
+  name: 'services_project_totals',
+  columns: ['project_id', 'open_tasks', 'open_minor_units'],
+  read: _readProjectTotalRow,
+  where: ProjectTotalRowWhere.new,
+  tables: {'services_items', 'services_projects'},
+);
+
+ProjectTotalRow _readProjectTotalRow(db.RowValues row, int at, db.Loaded loaded) =>
+    ProjectTotalRow(projectId: row.integer(at), openTasks: row.integer(at + 1), openMinorUnits: row.integer(at + 2));
+
+/// The typed columns of the view of [ProjectTotalRow], to write the conditions of a query.
+final class ProjectTotalRowWhere extends db.Columns<ProjectTotalRowWhere> with db.Where<ProjectTotalRowWhere> {
+  /// The columns of the view called [alias] in the query.
+  ProjectTotalRowWhere(String alias) : super(db.ColumnScope(alias));
+
+  @override
+  ProjectTotalRowWhere fresh() => ProjectTotalRowWhere(columnScope.alias);
+
+  /// The column of [ProjectTotalRow.projectId].
+  late final db.OrderedField<ProjectTotalRowWhere, int> projectId = orderedField(
+    name: 'project_id',
+    encode: (int value) => value,
+    decode: (db.RowValues row) => row.integer(0),
+  );
+
+  /// The column of [ProjectTotalRow.openTasks].
+  late final db.OrderedField<ProjectTotalRowWhere, int> openTasks = orderedField(
+    name: 'open_tasks',
+    encode: (int value) => value,
+    decode: (db.RowValues row) => row.integer(0),
+  );
+
+  /// The column of [ProjectTotalRow.openMinorUnits].
+  late final db.OrderedField<ProjectTotalRowWhere, int> openMinorUnits = orderedField(
+    name: 'open_minor_units',
+    encode: (int value) => value,
+    decode: (db.RowValues row) => row.integer(0),
+  );
 }

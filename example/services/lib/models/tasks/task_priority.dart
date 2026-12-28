@@ -27,11 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:flutter_test/flutter_test.dart';
-import 'package:services/src/clock/clock_service.dart';
+import 'package:fiber_services/fiber_services.dart';
 
-void main() => test('the clock reads the time in UTC', () {
-  final now = ClockServiceImpl().now();
-
-  expect(now.isUtc, isTrue);
-});
+enum TaskPriority {
+  low,
+  normal,
+  high,
+  @JsonFallback()
+  unknown,
+}

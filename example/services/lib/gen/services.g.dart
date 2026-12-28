@@ -20,19 +20,18 @@ import 'package:fiber_services/fiber_services.dart'
         PreferencesStorage,
         ServiceNotRegistrableError;
 import 'package:fiber_services/generated.dart'
-    show ServiceScope, ServiceSlot, ServicesStartup, registerPreferenceObjectCodec;
+    show ServiceScope, ServiceSlot, ServicesStartup, registerPreferenceObjectCodec, runBackgroundJobs;
 import 'package:fiber_services/testing.dart' show FiberServicesTestBed, MemoryPreferencesStorage, WidgetTester;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:services/init.dart' as $init;
 import 'package:services/models/tasks/cost.dart' as $model0;
 import 'package:services/src/clock/clock_service.dart';
-import 'package:services/src/cloud/sync_service.dart';
+import 'package:services/src/tasks/task_service.dart' as $jobs0;
 import 'package:services/src/tasks/task_service.dart';
 
-import 'traced.g.dart' show TracedClockService, TracedSyncService, TracedTaskService;
+import 'traced.g.dart' show TracedTaskService;
 
-import 'package:services/src/cloud/sync_service.dart' as $analytika0;
-import 'package:services/src/tasks/task_service.dart' as $analytika1;
+import 'package:services/src/tasks/task_service.dart' as $analytika0;
 
 /// Every service of the app, read through one getter each.
 ///
@@ -45,7 +44,6 @@ abstract final class Services {
 
   static final ServiceSlot<ClockService> _clockClock = _scope.slot();
   static final ServiceSlot<TaskService> _tasksTask = _scope.slot();
-  static final ServiceSlot<SyncService> _cloudSync = _scope.slot();
 
   /// Creates every service of the app, so that each getter is ready to read.
   ///
@@ -79,22 +77,13 @@ abstract final class Services {
       call: () async => $init.initializeAnalytika(),
     );
     final $clockClock = ClockServiceImpl();
-    _clockClock.fill(service: TracedClockService($clockClock), implementation: $clockClock);
+    _clockClock.fill(service: $clockClock, implementation: $clockClock);
     final $tasksTask = TaskServiceImpl(_clockClock.service);
     await _tasksTask.start(
       service: TracedTaskService($tasksTask),
       implementation: $tasksTask,
       timing: (initialize) => Chrono.timeFuture<void>(
         member: const ChronoMember(service: 'TaskService', method: 'initialize'),
-        call: initialize,
-      ),
-    );
-    final $cloudSync = SyncServiceImpl(clock: _clockClock.service, task: _tasksTask.service);
-    await _cloudSync.start(
-      service: TracedSyncService($cloudSync),
-      implementation: $cloudSync,
-      timing: (initialize) => Chrono.timeFuture<void>(
-        member: const ChronoMember(service: 'SyncService', method: 'initialize'),
         call: initialize,
       ),
     );
@@ -155,15 +144,8 @@ abstract final class Services {
       _tasksTask.set(service as TaskService);
       return;
     }
-    if (T == SyncService) {
-      _cloudSync.set(service as SyncService);
-      return;
-    }
     throw ServiceNotRegistrableError(T);
   }
-
-  /// The services in the folder `cloud`.
-  static const CloudServices cloud = CloudServices._();
 
   /// The services in the folder `tasks`.
   static const TasksServices tasks = TasksServices._();
@@ -175,22 +157,8 @@ abstract final class Services {
 final class ServicesAnalytika {
   const ServicesAnalytika._();
 
-  /// The events of `SyncAnalytics`.
-  $analytika0.SyncAnalyticsTracks get sync => const AnalytikaWriter().sync;
-
   /// The events of `TaskAnalytics`.
-  $analytika1.TaskAnalyticsTracks get task => const AnalytikaWriter().task;
-}
-
-/// The services in the folder `cloud`.
-final class CloudServices {
-  const CloudServices._();
-
-  /// The [SyncService] of the app, a [SyncServiceImpl] created by `Services.initialize()`.
-  ///
-  /// Throws a `NotInitializedError` when read before
-  /// `Services.initialize()`.
-  SyncService get sync => Services._cloudSync.service;
+  $analytika0.TaskAnalyticsTracks get task => const AnalytikaWriter().task;
 }
 
 /// The services in the folder `tasks`.
@@ -229,7 +197,7 @@ abstract final class FiberServices {
   /// ```dart
   /// setUp(() => startJobsForTest(registry: FiberServices.jobRegistry));
   /// ```
-  static const JobRegistry jobRegistry = JobRegistry.empty;
+  static const JobRegistry jobRegistry = JobRegistry([$jobs0.purgeTaskJobType]);
 
   /// The service a job reads with `context.service`, read as [type]: the
   /// one of the file of the job, the same object the app uses, or the fake
@@ -246,6 +214,7 @@ abstract final class FiberServices {
   ///
   /// Throws an [ArgumentError] for a type no job reads.
   static Object jobService(Type type) {
+    if (type == TaskService) return Services._tasksTask.service;
     throw ArgumentError.value(type, 'type', 'No job reads a service of this type.');
   }
 
@@ -305,6 +274,7 @@ abstract final class FiberServices {
       blackbox: blackbox,
       jobRegistry: jobRegistry,
       jobServices: jobService,
+      backgroundJobsLibrary: 'package:services/gen/services.g.dart',
       database: database,
       keys: keys,
       logDevice: logDevice,
@@ -386,3 +356,9 @@ abstract final class FiberServices {
     jobs: jobs,
   );
 }
+
+/// Runs the background jobs of [FiberServices.jobRegistry] when the system
+/// wakes the app for them, without a screen: the plugin starts this
+/// function in an engine of its own. Nothing calls it from the app.
+@pragma('vm:entry-point')
+Future<void> fiberBackgroundJobs() => runBackgroundJobs(FiberServices.jobRegistry);
