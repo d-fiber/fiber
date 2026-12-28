@@ -32,14 +32,14 @@ Each call keeps what the device was like when it started: whether it was online,
 
 ## Reading the calls
 
-A service reads the calls through `Chrono.instance`. Each read is an `Observable` that follows the table:
+A service reads the calls on `Chrono` itself, whose members are static since `fiber_services` 12. Each read is an `Observable` that follows the table:
 
 ```dart
-final slowest = Chrono.instance.slowest(20);
-final today = Chrono.instance.between(start: startOfDay, end: DateTime.now());
-final failures = Chrono.instance.failures;
-final offline = Chrono.instance.offline;
-final loads = Chrono.instance.method(service: 'CartService', method: 'load');
+final slowest = Chrono.slowest(20);
+final today = Chrono.between(start: startOfDay, end: DateTime.now());
+final failures = Chrono.failures;
+final offline = Chrono.offline;
+final loads = Chrono.method(service: 'CartService', method: 'load');
 ```
 
 `all`, `latest`, `after` and `before` read by time; `failures` and `offline` read the calls that threw, or ran without a network or behind a captive portal. `service` and `method` read one service or one method. `where(CallQuery(...))` combines everything: a time range, services, a method, origins, a minimum duration, failures only, reachabilities, power saving, a maximum battery level, the foreground, an order and a limit. `key(id)` reads one call, and `key(id).tree` reads a call with every call made inside it.
@@ -47,8 +47,8 @@ final loads = Chrono.instance.method(service: 'CartService', method: 'load');
 Each read has its delete, with the same filter. It returns how many calls it deleted:
 
 ```dart
-Chrono.instance.before(DateTime.now().subtract(const Duration(days: 7))).delete();
-Chrono.instance.service('CartService').delete();
+Chrono.before(DateTime.now().subtract(const Duration(days: 7))).delete();
+Chrono.service('CartService').delete();
 ```
 
 The app does not read or delete the calls: it has no access to them, and only `fiber_services` writes them.

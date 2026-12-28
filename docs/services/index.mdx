@@ -87,7 +87,7 @@ environment:
   sdk: ">=3.13.0 <4.0.0"
 
 dependencies:
-  fiber_services: ^11.0.2
+  fiber_services: ^12.0.0
 
 hooks:
   user_defines:
@@ -99,7 +99,7 @@ hooks:
 
 ```yaml
 dependencies:
-  fiber_app: ^11.0.2
+  fiber_app: ^12.0.0
   flutter:
     sdk: flutter
   services:
@@ -215,10 +215,10 @@ The app only records the analytics of its screens. A custom event, an error show
 import 'package:fiber_services/fiber_services.dart';
 
 @Initialize()
-Future<void> initializeAnalytika() => Analytika.initialize();
+Future<void> initializeAnalytika() => Analytika.initialize(device: const DaemonAnalytikaDevice());
 ```
 
-`FiberServices.initialize()` gives the analytics the device, so the call needs no argument; it takes `retentionDays` (30 days at most, the default), `sessionTimeout` and the `sender` of `Analytika.share.send()`. To turn the analytics off, for the GDPR or any other reason, remove that function: nothing is recorded, and the app runs the same. See [log](https://pub.dev/packages/fiber_log) and [fiber_services_analytika](https://pub.dev/packages/fiber_services_analytika).
+`DaemonAnalytikaDevice` gives the analytics the device `Daemon` reads, so each run records the version of the app, the network, the battery and the CPU. Left out, the analytics still record, on a device that reports nothing. The call also takes `retentionDays` (30 days at most, the default), `sessionTimeout` and the `sender` of `Analytika.share.send()`. To turn the analytics off, for the GDPR or any other reason, remove that function: nothing is recorded, and the app runs the same. See [log](https://pub.dev/packages/fiber_log) and [fiber_services_analytika](https://pub.dev/packages/fiber_services_analytika).
 
 ## Reading the device
 
@@ -297,11 +297,11 @@ The logs, the analytics, the measures of Chrono and the crashes of Blackbox are 
 await FiberServices.initialize(log: const LogOptions(keepFor: Duration(days: 7)));
 ```
 
-A longer time, such as `keepFor: Duration(days: 90)` or `Analytika.initialize(retentionDays: 90)`, does not stop the app: it is cut down to 30 days when the app runs, with a warning. `retention_at_most_thirty_days` reports it while you write it, and its quick fix removes the argument so the default of 30 days applies. The user can read and delete this data at any time, through `Logan.logs`, `Analytika.sessions`, [`Chrono.instance`](/services/chrono) and [`Blackbox.instance`](/services/blackbox).
+A longer time, such as `keepFor: Duration(days: 90)` or `Analytika.initialize(retentionDays: 90)`, does not stop the app: it is cut down to 30 days when the app runs, with a warning. `retention_at_most_thirty_days` reports it while you write it, and its quick fix removes the argument so the default of 30 days applies. The user can read and delete this data at any time, through `Logan.logs`, `Analytika.sessions`, [`Chrono`](/services/chrono) and [`Blackbox`](/services/blackbox).
 
 Calling `initialize` again returns the future of the first call. When it throws, what it started is reset and a later call tries again. It throws the `DatabaseSetupError` of the database, the `LogException`, `JobsException`, `ChronoException` or `BlackboxException` of an invalid option, or what the `initialize()` of a service threw, such as an `AnalytikaException`.
 
-The services live as long as the app: there is nothing to stop, and a service has no `dispose()` to write. `FiberServices.isInitialized` is an `Observable<bool>`, `true` once `initialize` completed, and each service tells the same of itself with its own `isInitialized`. A test starts from scratch with `FiberServices.reset()`, which forgets every service and stops the jobs, the preferences, the analytics and the logs.
+The services live as long as the app: there is nothing to stop, and a service has no `dispose()` to write. `FiberServices.isInitialized` is an `Observable<bool>`, `true` once `initialize` completed, and each service tells the same of itself with its own `isInitialized`. A test starts from scratch with `FiberServices.reset()`, which forgets every service, stops the jobs, the preferences, the analytics and the logs, and closes the database with `Database.dispose()`. Disposing of one part alone, such as `Logan.dispose()`, leaves the database open for the others.
 
 ## Testing
 
@@ -343,7 +343,7 @@ addTearDown(Services.reset);
 
 A member the test did not give throws a `FakeMemberMissingError` that names it.
 
-`testing.dart` also exports `inMemoryDatabase()`, `MemoryKeyStore`, `LogDeviceSource.none()` and `AnalytikaDeviceSource.none()` for a test that calls `FiberServices.initialize` itself, and `startJobsForTest`, `JobsTestClock` and `FakeJobRequirements` for a test of the queue. See [Testing](/services/service-core#testing) and the [example app tests](https://github.com/d-fiber/fiber/tree/main/example/app/test).
+`testing.dart` also exports `MemoryKeyStore` and `LogDeviceSource.none()` for a test that calls `FiberServices.initialize` itself, after `await Database.initialize(isInMemory: true)` set up a database in memory, and `startJobsForTest`, `JobsTestClock` and `FakeJobRequirements` for a test of the queue. See [Testing](/services/service-core#testing) and the [example app tests](https://github.com/d-fiber/fiber/tree/main/example/app/test).
 
 ## What the import gives you
 

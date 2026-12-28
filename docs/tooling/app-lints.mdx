@@ -43,6 +43,8 @@ final class CounterView extends StatelessWidget {
 warning - counter_view.dart:13:24 - 'provider.state.count' is read in Provider.builder, which is built only once: the UI will not update when it changes. Read it in the builder of a ProviderBuilder whose select returns it, or, for a value read once, keep it in a final field of the provider. - stale_provider_read
 ```
 
+fiber_app_lints 7, which comes with fiber_app 12, also turns on the five rules of the naming guide from fiber_lint 2: `no_watch_word`, `no_scoped_verb`, `root_selectors`, `initialized_flag` and `no_open_word`. An app that was clean on fiber_app 11 can get new findings: rename what they report, such as a provider method `openAddTask` that becomes `showAddTask`.
+
 The [lints guide](/app/lints) lists every rule, with what it reports and what to write instead.
 
 ## Running the rules
@@ -81,13 +83,13 @@ include: package:fiber_app/lints.yaml
 
 plugins:
   fiber_app_lints:
-    version: ^6.0.2
+    version: ^7.0.0
     diagnostics:
       unguarded_notify: true
       unremoved_listener: true
 ```
 
-The plugin comes from [pub.dev](https://pub.dev/packages/fiber_app_lints): give it the version range `package:fiber_app/lints.yaml` uses, `^6.0.2`. This is the only case where your app names the plugin.
+The plugin comes from [pub.dev](https://pub.dev/packages/fiber_app_lints): give it the version range `package:fiber_app/lints.yaml` uses, `^7.0.0`. This is the only case where your app names the plugin.
 
 Under `diagnostics:`, `false` turns a rule off and `error`, `warning` or `info` changes its severity, such as `raw_widget_in_app: error`. The `errors:` of `analyzer:` only reach the codes of Dart itself: it calls a rule of the plugin an unknown code.
 
@@ -106,6 +108,6 @@ dart run fiber_app:fix lib/src/features/tasks
 
 ## Seeing it work
 
-[example/lib](https://github.com/d-fiber/fiber_app/blob/main/example/lints/lib/stale_provider_read.dart) holds one file per rule about provider. Run `flutter pub get`, then `dart analyze` in `example/`: it reports one diagnostic per rule, the opt-in ones included.
+[.corpus/lints](https://github.com/d-fiber/fiber_app/tree/main/.corpus/lints/lib) of fiber_app holds code that breaks the rules about provider on purpose, such as `prefer_provider_select.dart` and `select_builder_mismatch.dart`. It is a package of its own, left out of the published archive and analyzed without the plugin, so the repository stays clean: copy one of its files into an app that includes `package:fiber_app/lints.yaml`, then run `dart analyze` there to see its diagnostics.
 
 To change this package, see [fiber_app_lints internals](/contributing/tooling/app-lints).

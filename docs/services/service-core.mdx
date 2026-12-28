@@ -31,7 +31,7 @@ environment:
   sdk: ">=3.13.0 <4.0.0"
 
 dependencies:
-  fiber_services: ^11.0.2
+  fiber_services: ^12.0.0
 
 hooks:
   user_defines:
@@ -108,20 +108,20 @@ Future<void> main() async {
 }
 ```
 
-`FiberServices.initialize()` makes sure the Flutter binding exists, sets up the shared database, starts `Logan` and the preferences together, gives `Analytika` the device, starts the queue of the jobs paused, and then creates your services. So every service can log, read its preferences and enqueue jobs already in its `initialize()`. The analytics start in the `@Initialize()` function of `lib/init.dart` that calls `Analytika.initialize()`, before the first service; an event recorded before waits in memory and is written once they start. Once every service is created, the jobs start to run, so that no task reads a service that does not exist yet.
+`FiberServices.initialize()` makes sure the Flutter binding exists, sets up the shared database with `Database.initialize`, starts `Logan` and the preferences together, starts the queue of the jobs paused, and then creates your services. So every service can log, read its preferences and enqueue jobs already in its `initialize()`. The analytics start in the `@Initialize()` function of `lib/init.dart` that calls `Analytika.initialize(device: const DaemonAnalytikaDevice())`, before the first service, and record the device `Daemon` reads; an event recorded before waits in memory and is written once they start. Once every service is created, the jobs start to run, so that no task reads a service that does not exist yet.
 
 Calling it a second time gives you the future of the first call. If it throws, what it started is reset and a later call tries again. `FiberServices.isInitialized` is an `Observable<bool>`: `false` before the start, `true` once it completes, and `false` again after a failed start.
 
-The services live as long as the app: there is nothing to stop and nothing to release. The process ends with them. A test starts the services again from scratch with `FiberServices.reset()`, which forgets every service and stops the jobs, the preferences, the analytics and the logs (see [Testing](#testing)).
+The services live as long as the app: there is nothing to stop and nothing to release. The process ends with them. A test starts the services again from scratch with `FiberServices.reset()`, which forgets every service, stops the jobs, the preferences, the analytics and the logs, and closes the database with `Database.dispose()` (see [Testing](#testing)).
 
-`FiberServices.initialize()` also takes `log` (`LogOptions`) and `jobs` (`JobsOptions`: how many jobs run at once, the default retry policy, the timeout of an attempt, how long finished jobs are kept, how many worker isolates run the `isBackground: true` tasks and what each runs first). The options of the analytics, the retention, the session timeout and the `AnalytikaSender` that sends them to a server you choose, are given to `Analytika.initialize()` in the `@Initialize()` function that starts them:
+`FiberServices.initialize()` also takes `log` (`LogOptions`) and `jobs` (`JobsOptions`: how many jobs run at once, the default retry policy, the timeout of an attempt, how long finished jobs are kept, how many worker isolates run the `isBackground: true` tasks and what each runs first). The options of the analytics, the retention, the session timeout and the `AnalytikaSender` that sends them to a server you choose, are given to `Analytika.initialize` in the `@Initialize()` function that starts them, next to its device:
 
 ```dart
 // file: lib/init.dart
 import 'package:fiber_services/fiber_services.dart';
 
 @Initialize()
-Future<void> initializeAnalytika() => Analytika.initialize(retentionDays: 14);
+Future<void> initializeAnalytika() => Analytika.initialize(device: const DaemonAnalytikaDevice(), retentionDays: 14);
 ```
 
 `retentionDays` keeps the sessions 30 days when left out, and never more: a higher number is cut down to 30 with a warning, and `retention_at_most_thirty_days` reports it. `LogOptions.keepFor` follows the same rule for the logs (see [Keeping the logs and the analytics](/services#keeping-the-logs-and-the-analytics)).
@@ -162,7 +162,7 @@ extension on VersionServiceImpl {
 
 Every form returns `Future<void>`: write `Future<void> initialize() async => listenToNetwork();` when nothing is awaited, `Future<void> initialize() => loadVersion();` for one step that is, and `Future<void> initialize() async { ... }` for several steps that await. A service with nothing to start has no `initialize()`.
 
-`ServiceImpl` mixes in the `Initializable` of [observable](https://pub.dev/packages/fiber_observable), so every service tells when it is ready with `isInitialized`, an `Observable<bool>`: `false` until its `initialize()` completes, `true` after, and `false` again after `Services.reset()`. The constructor of an implementation is therefore never `const`.
+`ServiceImpl` keeps the state of its own start, so every service tells when it is ready with `isInitialized`, an `Observable<bool>` of [observable](https://pub.dev/packages/fiber_observable): `false` until its `initialize()` completes, `true` after, and `false` again after `Services.reset()`. The constructor of an implementation is therefore never `const`.
 
 A service has no `dispose()` to write. It is a singleton: its subscriptions, timers and observables live as long as the app, which is as long as the service. A subscription started once is therefore never cancelled and kept in no field; a field `StreamSubscription<T>? _<what>Sub` only exists to cancel a subscription before starting it again (see [The shape of a service](/services/shape#the-extension)). A test that must not keep them replaces the service with a fake (see [Testing](#testing)).
 
@@ -216,7 +216,7 @@ The constructor takes nothing else: a parameter that is not a service, or one th
 | Getter | What it is |
 |---|---|
 | `log` | Writes the typed messages of the `@Log` group of the file to the logs of the app, `log.cart.synced(items: 3)`, never a free text, which `dart run fiber_services:build` writes in `lib/gen/log/`, in the tree of `lib/src/` (`lib/src/cart/cart_service.dart`, which declares the group above its contract, gets `lib/gen/log/cart/cart_service.g.dart`; see [log messages](https://pub.dev/packages/fiber_log)). |
-| `analytika` | Sends the events of the `@Analytics` group of the file and reads their counts: `analytika.cart.paid(items: 3, method: PaymentMethod.card)`, `analytika.cart.paid.count`. Nothing is recorded until `Analytika.initialize()` runs, in an `@Initialize()` function of `lib/init.dart`. |
+| `analytika` | Sends the events of the `@Analytics` group of the file and reads their counts: `analytika.cart.paid(items: 3, method: PaymentMethod.card)`, `analytika.cart.paid.count`. Nothing is recorded until `Analytika.initialize(device: const DaemonAnalytikaDevice())` runs, in an `@Initialize()` function of `lib/init.dart`. |
 | `events` | Sends the `@Event` classes of the file and listens to those of any service: `events.payments.paymentSucceeded.send(...)`. See [Events](/services/events). |
 | `daemon` | The device: network, battery, memory, window and the other parts of `Daemon`. |
 
@@ -400,7 +400,7 @@ void main() {
 }
 ```
 
-`preferences: MemoryPreferencesStorage({'launches': '4'})` starts with stored preferences; without it, the preferences go to the database in memory, which the bed hands back as `bed.database`. A test that calls `FiberServices.initialize()` itself finds every double in `testing.dart`: `inMemoryDatabase()`, `MemoryKeyStore()`, `MemoryPreferencesStorage()`, `LogDeviceSource.none()` and `AnalytikaDeviceSource.none()`.
+`preferences: MemoryPreferencesStorage({'launches': '4'})` starts with stored preferences; without it, the preferences go to the database in memory, which the bed hands back as `bed.database`. A test that calls `FiberServices.initialize()` itself sets up a database in memory first, with `await Database.initialize(isInMemory: true)`, and finds every other double in `testing.dart`: `MemoryKeyStore()`, `MemoryPreferencesStorage()` and `LogDeviceSource.none()`. `FiberServices.reset()` closes that database at the end, as it closes the one of the bed.
 
 **Replace one service with a fake.** `Services.register<T>(service: fake)` puts your fake in place of the service read as `T`, so the code under test reads it through the very same getter as the app. A service that keeps a timer or a subscription for the life of the app is replaced this way in the tests that must not keep them.
 
@@ -443,7 +443,7 @@ await Services.initialize();
 addTearDown(Services.reset);
 ```
 
-The `MemoryKeyStore` keeps the key of the encrypted preferences in memory; `FiberServicesTestBed` gives one already.
+The `MemoryKeyStore` keeps the key of the encrypted preferences in memory; `FiberServicesTestBed` gives one already. A service that has tables of its own needs the database too: `await Database.initialize(isInMemory: true)` before `Services.initialize()`, and `addTearDown(Database.dispose)`, since only `Database.dispose()` closes it.
 
 ## Daemon
 
@@ -1333,7 +1333,7 @@ also generates the code of the jobs and starts the queue in `FiberServices.initi
 
 ```yaml
 dependencies:
-  fiber_services: ^11.0.2
+  fiber_services: ^12.0.0
 ```
 
 ```dart
@@ -2044,14 +2044,14 @@ is indexed on `(state, priority, next_run_at)` for the pick and on `(state, next
 for the next wake-up, so neither sorts the queue.
 
 `JobsDao` is the only class that touches the tables. It is internal: an app reads the jobs
-through `Jobs`, never through the DAO. It is built empty, `JobsDao()`, then set up with
-`initialize`, and groups its members in four parts: `reads`, `writes`, `attempts` and
+through `Jobs`, never through the DAO. `await JobsDao.initialize()` gives one ready to use,
+once `Database.initialize` set the database up, and it groups its members in four parts: `reads`, `writes`, `attempts` and
 `leases`. Every read and write is synchronous, as the database is, and decides nothing: the
 queue says what to write, and the DAO how.
 
 | Method | What it does |
 |---|---|
-| `JobsDao()`, then `initialize({database, keys})` | Sets the tables up in the database of the app, and the database first when no other package did. |
+| `JobsDao.initialize()` | Brings the tables up to date in the database of the app, which `Database.initialize` set up first, and gives the DAO. |
 | `transaction(action)` | Runs reads and writes together, all kept or none. |
 | `writes.insert({draft, after})` | Inserts a job and the jobs it waits for, and answers its id. A key held by a queued or running job refuses it. |
 | `writes.addDependencies({job, after})` | Makes a job wait for more jobs. |
@@ -2069,11 +2069,11 @@ queue says what to write, and the DAO how.
 | `reads.periodic`, `reads.running` | The periodic jobs that hold their key; the jobs a killed launch left running. |
 | `writes.before(time).purge()` | Deletes the jobs ended before a time, and the attempts started before it. |
 | `leases.renew`, `leases.isLeasedTo` | The lease of a running job, held by the worker that runs it. |
-| `dispose()` | Releases the lease of the database. |
+| `dispose()`, `isDisposed` | Releases the lease of the database and leaves it open: only `Database.dispose()` closes it. |
 
-A write the tables refuse throws a `DatabaseWriteRejectedError`, a read or a write before
-`initialize` completes, or after `dispose()`, a `NotInitializedError`, and `initialize` the
-`DatabaseSetupError`s of the database as they are.
+A write the tables refuse throws a `DatabaseWriteRejectedError`, a read or a write after
+`dispose()` a `NotInitializedError`, and `JobsDao.initialize()` a `NotInitializedError` before
+`Database.initialize`, or the `DatabaseSetupError`s of the database as they are.
 
 After a change of a model, run `dart run build_runner build` in this folder and commit
 `lib/gen/database/jobs.tables.g.dart` and `lib/gen/database/jobs.schema.g.dart`. The second file is the
@@ -2098,7 +2098,10 @@ setUp(() => startJobsForTest(
   clock: clock,
   requirements: requirements,
 ));
-tearDown(Jobs.dispose);
+tearDown(() async {
+  await Jobs.dispose();
+  await Database.dispose();
+});
 
 test('an upload waits for the network, then retries after its wait', () async {
   final id = await Jobs.enqueue(task: UploadPhoto(const PhotoId(1)));
@@ -2116,7 +2119,9 @@ A test adds a job with `Jobs.enqueue`, since it is no service. `services:` gives
 the service of its file, the one the test started or the fake it registered with
 `Services.register<T>(service: fake)`; without it, `context.service` throws
 `serviceUnavailable`. `Jobs.idle` completes once no attempt runs and nothing more is
-ready. A periodic kind of the registry is scheduled by `startJobsForTest` too, as by
+ready. `startJobsForTest` sets the database up in memory, or on the `database` it is given, and
+`Jobs.dispose()` leaves it open: the tear-down closes it with `Database.dispose()`, so that the
+next test keeps nothing. A periodic kind of the registry is scheduled by `startJobsForTest` too, as by
 `Jobs.initialize`.
 
 A background task runs in real time, outside the fake time of a widget test. In a `test`,
@@ -2551,7 +2556,7 @@ Future<void> signOut() async {
 
 ### Where the values are kept
 
-Each value is kept as JSON text in the `preferences_values` table of the encrypted database the whole app shares, so the preferences, the logs and the analytics live in one file with one key. `Preferences.initialize()` sets that database up when no other package did yet.
+Each value is kept as JSON text in the `preferences_values` table of the encrypted database the whole app shares, so the preferences, the logs and the analytics live in one file with one key. `Preferences.initialize()` sets that database up with `Database.initialize` when no other package did yet, and `Preferences.dispose()` leaves it open for the others: only `Database.dispose()` closes it. Since fiber_services 12, `Preferences.initialize` takes no `database`; a test that gave one sets it up first, with `await Database.initialize(database: d, keys: k)`, then calls `Preferences.initialize(keys: k)`.
 
 A stored value that cannot be read any more (after a change of type, for example) gives back the default value instead of failing.
 
@@ -2895,6 +2900,7 @@ No, and there is nothing to dispose of: a service lives as long as the app, and 
 | `ServiceImpl` | The base of every service: `initialize()`, `isInitialized`, and the `log`, `analytika`, `jobs`, `events` and `daemon` getters. |
 | `Services` (generated) | `initialize()`, `reset()` for tests, `register<T>()`, `isInitialized` (an `Observable<bool>`), and one group per folder. |
 | `FiberServices` (generated) | `initialize()`, `startForTest()` and `reset()` for tests, and `isInitialized`, an `Observable<bool>`, for the whole service layer. |
+| `DaemonAnalytikaDevice` | The device as `Daemon` reads it, given to `Analytika.initialize(device: const DaemonAnalytikaDevice())` so that each run of the analytics records the version of the app, the network, the battery and the CPU. |
 | `Preference<T>` and its subclasses | Typed, observable preferences stored in database: see [Preferences](#preferences). |
 | `Preferences` | `initialize()` and `dispose()` of the preferences alone, for tests. |
 | `PreferencesStore` | Every preference at once, from `Preferences.store`. |

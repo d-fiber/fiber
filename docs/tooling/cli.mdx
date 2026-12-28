@@ -181,12 +181,12 @@ Run it first on a project you just cloned or set up by hand. It prints one line 
 | `<app>/lib/src/common/strings/strings.csv` | the CSV of the texts of each app is at its place | fails when it is missing |
 | `<app>/lib/gen/theme` | the theme of each app has its fifteen files: `borders.g.dart`, `colors.g.dart`, `durations.g.dart`, `easings.g.dart`, `fonts.g.dart`, `interaction.g.dart`, `layout.g.dart`, `opacities.g.dart`, `radii.g.dart`, `shadows.g.dart`, `sizes.g.dart`, `spacing.g.dart`, `springs.g.dart`, `theme.g.dart` and `transitions.g.dart` | fails, names the missing files and tells you to run `fiber widgets`; fails with `fiber migrate` to run when the app still holds a theme in `lib/src/common/theme/` or styles in `lib/gen/widgets/styles/` |
 | `<app>/lib/gen/widgets` | in a project with a design, the design and the written widgets follow the widget catalogue this `fiber` ships, and no update of the catalogue waits | warns when the design follows an older catalogue, or the widgets were written from an older one, with `fiber widgets` to run, and when updates wait in fiber forge, with their count |
-| `services/lib/gen/services.g.dart`, and for each app `lib/gen/app/routes.g.dart`, `lib/gen/app/strings.g.dart`, `lib/gen/app/assets.g.dart` | each generated file exists and is newer than what it is generated from | fails when it is missing, warns when it is older, and names the command to run |
+| `services/lib/gen/services.g.dart`, and for each app `lib/gen/app/routes.g.dart`, `lib/gen/app/strings.g.dart`, `lib/gen/app/assets.g.dart` | each generated file exists, and its sources hold what they held when `fiber` last built it | fails when it is missing, warns when a source changed since, and names the command to run |
 | `tables`, `services/lib/gen/database/schema.g.dart` | a services package with a `@Table` model has the history of its tables and `lib/gen/database/tables.g.dart` | fails when either is missing |
 | `<app> native permissions` | the native files of each app hold what the permissions of the services need, with a text in every language of the strings | fails when a file lacks something, and names `fiber build`; fails on a missing text, a permission removed with `tools:node="remove"` or an entitlement set to false; warns on a missing translation |
 | `service tests`, `services/lib/src/<path>/<name>_service.dart` | each service of `services/lib/src/` has its test at the same path under `services/test/`, `test/<path>/<name>_service_test.dart` | warns for each service without its test, and names the file to add |
 
-Each app gets its own lines, labelled with its folder, such as `desktop family: made for desktop.` or `app/lib/gen/widgets: 2 updates of the widget catalogue 2026.12.2 wait in fiber forge: run fiber forge to accept or refuse each.` `fiber doctor` exits with 1 when a check fails, so a pipeline can run it first; warnings keep the exit code at 0. The age of a generated file is judged by its modification time, so right after a clone, take a warning on it as a hint.
+Each app gets its own lines, labelled with its folder, such as `desktop family: made for desktop.` or `app/lib/gen/widgets: 2 updates of the widget catalogue 2026.12.2 wait in fiber forge: run fiber forge to accept or refuse each.` `fiber doctor` exits with 1 when a check fails, so a pipeline can run it first; warnings keep the exit code at 0. A generated file is judged by its content, not by its modification time: each build `fiber` runs (`fiber build`, `fiber strings`, `fiber assets`, `fiber create`, `fiber migrate`, `fiber check`, `fiber feature`, `fiber service` and `fiber watch`) records the digests of the file and of its sources in `.dart_tool/fiber/generated.json` of the package. A build that writes a file the same as it was keeps it up to date. A file no build of `fiber` recorded on this machine, such as one in a fresh clone, is reported until the next build.
 
 ## Working on several apps
 
@@ -324,7 +324,7 @@ fiber forge --port 8686 --no-open
 
 `fiber forge` serves the design of the project, the file `<name>.forge` at its root, on `localhost`, one app at a time: the theme, and for each widget the facets its catalogue lets you change, such as its corners or its border, per platform of the family. It writes `lib/gen/theme/` of each app, then its `lib/gen/widgets/`, at each change, and shows the updates of a newer catalogue for you to accept or refuse. A project without a design gets one from its apps the first time. From then on the design owns those files ([fiber forge](/forge/forge-command)).
 
-## Moving a project to Fiber 11
+## Moving a project to Fiber 12
 
 ### fiber migrate
 
@@ -333,13 +333,13 @@ fiber migrate --dry-run           # lists what would change, and changes nothing
 fiber migrate
 ```
 
-`fiber migrate` moves a project made by an earlier `fiber`, on Fiber 7, 8, 9 or 10, to Fiber 11, at its root or from any folder of it. Run `--dry-run` first: it prints one line per file it would write or delete, with why, and changes nothing. Then, in this order, it:
+`fiber migrate` moves a project made by an earlier `fiber`, on Fiber 7, 8, 9, 10 or 11, to Fiber 12, at its root or from any folder of it. Run `--dry-run` first: it prints one line per file it would write or delete, with why, and changes nothing. Then, in this order, it:
 
 1. rewrites the code of each app: `package:fiber_app/fiber_app.dart` and `package:fiber_app/theme/<family>.dart` become the entry library of the family the `pubspec.yaml` of the app names under `fiber: family:`, such as `package:fiber_app/web.dart`; `AppRoot` becomes `App`, `Desktop` or `Web`, `pumpAppRoot` becomes `pumpApp`, and `Surface` becomes `RawSurface`, those built with `const` too; a `ThemeFont` becomes a `Font`, a `MobileValue<Font>` or a `DesktopValue<Font>`, and a `ThemeIcon` or a `FamilyIcon` an `IconGlyph`, a `MobileValue<IconGlyph>` or a `DesktopValue<IconGlyph>`;
 2. moves the theme from `lib/src/common/theme/` to `lib/gen/theme/`, and removes `lib/gen/widgets/styles/`;
 3. moves the analytics events of the services, classes that extend `AnalytikaEvent`, to `@Track()` methods of the `@Analytics` group of the service that sends them, and `analytika.track(Event(...))` to `analytika.<group>.<event>(...)` (see [logging and recording analytics](/services#logging-and-recording-analytics));
-4. rewrites the public names the releases of Fiber 11 renamed after the naming guide, in the Dart files of the services and of each app under `lib/`, `test/` and `integration_test/`, outside the files a builder or fiber forge writes again (see [the names Fiber 11 renamed](#the-names-fiber-11-renamed));
-5. takes the versions of Fiber 11 in every `pubspec.yaml`, then the latest version of every other dependency, with `flutter pub upgrade --major-versions`;
+4. rewrites the public names the releases of Fiber 11 renamed after the naming guide, and the setup Fiber 12 moved to statics, in the Dart files of the services and of each app under `lib/`, `test/` and `integration_test/`, outside the files a builder or fiber forge writes again (see [the names Fiber 11 renamed](#the-names-fiber-11-renamed) and [what Fiber 12 moved](#what-fiber-12-moved));
+5. takes the versions of Fiber 12 in every `pubspec.yaml`, `fiber_app` ^12.0.0, `fiber_services` ^12.0.0, and `fiber_app_lints` ^7.0.0, `fiber_services_lints` ^7.0.1 and `fiber_lint` ^2.0.2 where a pubspec names them, then the latest version of every other dependency, with `flutter pub upgrade --major-versions`;
 6. builds the services, and runs `dart fix --apply` in each app; a `Spinner` becomes `Spinner.standard`, the one fiber forge writes for the app;
 7. keeps every value of the theme of each app in the design, `<name>.forge`, made from the apps when the project has none, seeds its widgets from the catalogue of each family, which look as the widgets of Fiber 7 did, then writes `lib/gen/theme/` and `lib/gen/widgets/`, the strings and the routes.
 
@@ -391,7 +391,29 @@ rename by hand at services/lib/models/counter/counter_state.dart:16: write value
 
 Rename it by hand. A run on a project already renamed changes nothing, and lists those calls again until they are renamed.
 
-Run it on a migrated project and it says `The project is already on Fiber 11: nothing to migrate.`, after the switches and the calls still to complete, so it is safe to run twice. Check the change with `git diff`, then run `fiber doctor` and `fiber check`.
+### What Fiber 12 moved
+
+Fiber 12 sets up once, through the class, what lives once per process, and gives what has several instances ready from a static `initialize`: the database of the app is set up with `Database.initialize` and closed only by `Database.dispose()`. `fiber migrate` rewrites:
+
+| Package | Before | After |
+| --- | --- | --- |
+| `fiber_database` 4 | `final tables = ServicesTables();` then `await tables.initialize(database: d, keys: k, clock: c)` | `await Database.initialize(database: d, keys: k);` then `final tables = await ServicesTables.initialize(clock: c);` |
+| `fiber_database` 4 | `final lease = await Database.open(module: m, database: d, clock: c)` | `await Database.initialize(database: d);` then `final lease = Database.lease(m, clock: c);` |
+| `fiber_database` 4 | `Database.reset()`, `Database.initialize(database: inMemoryDatabase())`, `package:fiber_database/testing.dart` | `Database.dispose()`, `Database.initialize(isInMemory: true)`, `package:fiber_database/fiber_database.dart` |
+| `fiber_log` 6 | `startLogForTest(database: sqlite3.openInMemory())`, `await startLogForTest(database: d)` | `startLogForTest()`, `await Database.initialize(database: d);` then `await startLogForTest();` |
+| `fiber_services_chrono` 4, `fiber_services_blackbox` 4 | `Chrono.instance.slowest(10)`, `await Chrono.instance.initialize(options: o, database: d, keys: k)`, the same for `Blackbox` | `Chrono.slowest(10)`, `await Database.initialize(database: d, keys: k);` then `await Chrono.initialize(options: o);` |
+| `fiber_services_network_media` 3 | `final store = NetworkMediaStore();`, `store.initialize()`, `store.all.get()`, `NetworkMediaStore.of(files)` | `NetworkMediaStore.initialize()`, `NetworkMediaStore.all.get()`, `await NetworkMediaStore.initializeForTest(files: files)` |
+| `fiber_services_analytika` 7 | `Analytika.defaultDevice = device;` then `Analytika.initialize()` | `Analytika.initialize(device: device)` |
+| `fiber_services` 12 | `Analytika.initialize()`, `FiberServices.initialize(analytikaDevice: d)`, `await Preferences.initialize(database: d, keys: k)` | `Analytika.initialize(device: const DaemonAnalytikaDevice())`, the argument removed, `await Database.initialize(database: d, keys: k);` then `await Preferences.initialize(keys: k);` |
+| every release above, `fiber_app` 12 | `tearDown(Logan.dispose)`, and the same for `Chrono`, `Blackbox`, `NetworkMediaStore`, `Analytika`, `Jobs`, `Preferences` and `NetworkImageCache` | `tearDown(() async { await Logan.dispose(); await Database.dispose(); })` |
+
+The database now stays open until `Database.dispose()`, since `fiber_database` 4 no longer closes it with its last lease, and `fiber migrate`, with or without `--dry-run`, says so: a test that sets it up calls `await Database.dispose()` in its tear-down. `DaemonAnalytikaDevice` gives the analytics the device `Daemon` reads, so the runs report the version of the app, the network, the battery and the CPU.
+
+It leaves for you, with the file and the line, what it cannot rewrite without guessing: a class that mixes in `Initializable`, which `fiber_observable` 5 removes, and the `initializing`, `disposing` and `checkInitialized` a service read; tables built outside a pair of statements, and `isInitialized` of the tables; an `inMemoryDatabase()` passed anywhere but `Database.initialize`; a `Database.open`, `Chrono.initialize`, `Blackbox.initialize`, `Preferences.initialize` or `startLogForTest` that moves the database but is not awaited as a statement of its own; a store passed as a parameter; a default device of the analytics in a file with no `Analytika.initialize`, or several; a device of your own given as `analytikaDevice:`, and `bed.analytikaDevice`; and a tear-down block that disposes of one of those parts but is not `async`.
+
+The lints of Fiber 12, `fiber_app_lints` 7 and `fiber_services_lints` 7, turn on the five rules of the naming guide: `no_watch_word`, `no_scoped_verb`, `root_selectors`, `initialized_flag` and `no_open_word`. `fiber migrate` renames none of what they report. A provider method `openAddTask` that shows a screen becomes `showAddTask`, for example: run `fiber check` after the migration, and rename what is left.
+
+Run it on a migrated project and it says `The project is already on Fiber 12: nothing to migrate.`, after the switches and the calls still to complete, so it is safe to run twice. Check the change with `git diff`, then run `fiber doctor` and `fiber check`.
 
 ## Adding and removing a screen with fiber feature
 
@@ -425,13 +447,13 @@ The files it writes pass every rule, and `fiber fix` changes nothing in them.
 
 ```sh
 $ fiber version
-fiber_cli 10.0.1
+fiber_cli 11.0.0
 Dart 3.14.3
-fiber_services: hosted ^11.0.2
-fiber_app in app/: hosted ^11.0.2
+fiber_services: hosted ^12.0.0
+fiber_app in app/: hosted ^12.0.0
 
 $ fiber upgrade                   # the newest release
-$ fiber upgrade --ref fiber_cli-v10.0.1
+$ fiber upgrade --ref fiber_cli-v11.0.0
 ```
 
 `fiber --version` prints the version alone. A new project takes `fiber_app` and `fiber_services` from pub.dev, at the versions of `FiberPackage.version` in the `fiber` that creates it. To move a project to newer versions, raise the constraints of the pubspecs or run `flutter pub upgrade` in each package, then `fiber build --all`. A package taken from its repository by git, such as while working on it, is a warning of `fiber doctor` and `fiber version`. Until you do, the commands keep running the version the project pins.
@@ -463,9 +485,9 @@ When a project command fails, `fiber` exits with that command's code, so `fiber 
 
 Every command except `create`, `doctor`, `version` and `upgrade` looks for the first folder, going up from where you are, that holds `services/pubspec.yaml` and the `pubspec.yaml` of at least one app, `app/`, `desktop/` or `web/`. Run it from inside the project, from the root as well as from `app/lib/src`, `desktop/test` or `services/test`. A project set up by hand works too, as long as it has those files; run `fiber doctor` to see what differs from what `fiber` expects.
 
-### older than a file it is generated from: run fiber build.
+### a file it is generated from changed since fiber last built it: run fiber build.
 
-A source changed after the generated file was written, or the clone gave every file a new time. Run the command the line names, or `fiber build --all` to write everything again.
+A source changed after `fiber` last built the generated file, or no build of `fiber` ran on this machine yet, as right after a clone. Run the command the line names, or `fiber build --all` to write everything again.
 
 ### the history of the typed tables is missing
 
