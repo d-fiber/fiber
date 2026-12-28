@@ -30,6 +30,9 @@
 library;
 
 export 'package:services/gen/services.g.dart';
+export 'package:services/models/backup/backup.dart';
+export 'package:services/models/backup/backup_corrupted_error.dart';
+export 'package:services/models/backup/backup_missing_error.dart';
 export 'package:services/models/cloud/push_outcome.dart';
 export 'package:services/models/cloud/remote_rejection.dart';
 export 'package:services/models/cloud/sync_result.dart';
@@ -45,6 +48,9 @@ export 'package:services/models/tasks/task_priority.dart';
 export 'package:services/models/tasks/task_snapshot.dart';
 export 'package:services/models/tasks/task_sort.dart';
 export 'package:services/models/tasks/task_title_empty_error.dart';
+export 'package:services/src/backup/backup_service.dart' show BackupService;
 export 'package:services/src/cloud/sync_service.dart' show SyncService;
 export 'package:services/src/device/device_service.dart' show DeviceService;
+export 'package:services/src/insights/insight_service.dart' show InsightService;
+export 'package:services/src/storage/storage_service.dart' show StorageService;
 export 'package:services/src/tasks/task_service.dart' show TaskService;

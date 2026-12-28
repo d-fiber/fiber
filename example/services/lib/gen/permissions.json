@@ -8,25 +8,25 @@
         {
           "service": "DeviceServiceImpl",
           "file": "lib/src/device/device_service.dart",
-          "line": 153,
+          "line": 204,
           "variants": []
         },
         {
           "service": "DeviceServiceImpl",
           "file": "lib/src/device/device_service.dart",
-          "line": 156,
+          "line": 206,
           "variants": []
         },
         {
           "service": "DeviceServiceImpl",
           "file": "lib/src/device/device_service.dart",
-          "line": 166,
+          "line": 208,
           "variants": []
         },
         {
           "service": "DeviceServiceImpl",
           "file": "lib/src/device/device_service.dart",
-          "line": 173,
+          "line": 215,
           "variants": []
         }
       ],

@@ -7,7 +7,9 @@ import 'dart:async' show Future;
 
 import 'package:fiber_services/fiber_services.dart'
     show
+        AnalytikaSession,
         AppInfo,
+        CrashGroup,
         DeviceBattery,
         DeviceHardware,
         DeviceMemory,
@@ -17,10 +19,15 @@ import 'package:fiber_services/fiber_services.dart'
         EventName,
         FunnelReport,
         JobInfo,
+        MediaKind,
+        MediaUsage,
+        MethodTiming,
         Observable,
         PermissionStatus,
+        ServiceCall,
         ThermalState;
 import 'package:fiber_services/testing.dart' show FakeEventStream, FakeMemberMissingError;
+import 'package:services/models/backup/backup.dart' show Backup;
 import 'package:services/models/cloud/push_outcome.dart' show PushOutcome;
 import 'package:services/models/cloud/remote_answer.dart' show RemoteAnswer;
 import 'package:services/models/cloud/sync_result.dart' show SyncResult;
@@ -33,11 +40,84 @@ import 'package:services/models/tasks/task_draft.dart' show TaskDraft;
 import 'package:services/models/tasks/task_id.dart' show TaskId;
 import 'package:services/models/tasks/task_snapshot.dart' show TaskSnapshot;
 import 'package:services/models/tasks/task_sort.dart' show TaskSort;
+import 'package:services/src/backup/backup_service.dart' show BackupService;
 import 'package:services/src/clock/clock_service.dart' show ClockService;
 import 'package:services/src/cloud/remote_service.dart' show RemoteService;
 import 'package:services/src/cloud/sync_service.dart' show SyncFinished, SyncService;
 import 'package:services/src/device/device_service.dart' show DeviceService, DeviceWoke;
+import 'package:services/src/insights/insight_service.dart' show InsightService;
+import 'package:services/src/storage/storage_service.dart' show StorageService;
 import 'package:services/src/tasks/task_service.dart' show TaskChanged, TaskService;
+
+/// A fake [BackupService] for a test.
+///
+/// It answers with the members given to its constructor, and throws a
+/// `FakeMemberMissingError` naming any other. A getter whose type allows
+/// `null` reads `null` when it is not given.
+final class FakeBackupService implements BackupService {
+  final Observable<List<Backup>>? _backups;
+  final Observable<JobInfo?>? _lastBackup;
+  final Observable<int>? _backupsKept;
+  final Future<void> Function()? _backUp;
+  final Future<void> Function({required String payload, required int checksum, required int tasks})? _keep;
+  final void Function(int id)? _restore;
+  final Future<void> Function(int id)? _delete;
+  final Future<void> Function(int count)? _setBackupsKept;
+
+  /// A [BackupService] made of the members the test gives.
+  FakeBackupService({
+    Observable<List<Backup>>? backups,
+    Observable<JobInfo?>? lastBackup,
+    Observable<int>? backupsKept,
+    Future<void> Function()? backUp,
+    Future<void> Function({required String payload, required int checksum, required int tasks})? keep,
+    void Function(int id)? restore,
+    Future<void> Function(int id)? delete,
+    Future<void> Function(int count)? setBackupsKept,
+  }) : _backups = backups,
+       _lastBackup = lastBackup,
+       _backupsKept = backupsKept,
+       _backUp = backUp,
+       _keep = keep,
+       _restore = restore,
+       _delete = delete,
+       _setBackupsKept = setBackupsKept;
+
+  @override
+  Observable<List<Backup>> get backups =>
+      _backups ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'backups'));
+
+  @override
+  Observable<JobInfo?> get lastBackup =>
+      _lastBackup ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'lastBackup'));
+
+  @override
+  Observable<int> get backupsKept =>
+      _backupsKept ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'backupsKept'));
+
+  @override
+  Future<void> backUp() => (_backUp ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'backUp')))();
+
+  @override
+  Future<void> keep({required String payload, required int checksum, required int tasks}) =>
+      (_keep ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'keep')))(
+        payload: payload,
+        checksum: checksum,
+        tasks: tasks,
+      );
+
+  @override
+  void restore(int id) =>
+      (_restore ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'restore')))(id);
+
+  @override
+  Future<void> delete(int id) =>
+      (_delete ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'delete')))(id);
+
+  @override
+  Future<void> setBackupsKept(int count) =>
+      (_setBackupsKept ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'setBackupsKept')))(count);
+}
 
 /// A fake [ClockService] for a test.
 ///
@@ -172,6 +252,71 @@ final class FakeDeviceService implements DeviceService {
       (_dismissFeedback ?? (throw FakeMemberMissingError(fake: 'FakeDeviceService', member: 'dismissFeedback')))();
 }
 
+/// A fake [InsightService] for a test.
+///
+/// It answers with the members given to its constructor, and throws a
+/// `FakeMemberMissingError` naming any other. A getter whose type allows
+/// `null` reads `null` when it is not given.
+final class FakeInsightService implements InsightService {
+  final Observable<List<ServiceCall>>? _slowestCalls;
+  final Observable<List<ServiceCall>>? _failedCalls;
+  final Observable<List<MethodTiming>>? _timings;
+  final Observable<List<CrashGroup>>? _crashes;
+  final Observable<int>? _sessions;
+  final Observable<AnalytikaSession?>? _currentSession;
+  final int Function()? _clear;
+  final int Function()? _trim;
+
+  /// A [InsightService] made of the members the test gives.
+  FakeInsightService({
+    Observable<List<ServiceCall>>? slowestCalls,
+    Observable<List<ServiceCall>>? failedCalls,
+    Observable<List<MethodTiming>>? timings,
+    Observable<List<CrashGroup>>? crashes,
+    Observable<int>? sessions,
+    Observable<AnalytikaSession?>? currentSession,
+    int Function()? clear,
+    int Function()? trim,
+  }) : _slowestCalls = slowestCalls,
+       _failedCalls = failedCalls,
+       _timings = timings,
+       _crashes = crashes,
+       _sessions = sessions,
+       _currentSession = currentSession,
+       _clear = clear,
+       _trim = trim;
+
+  @override
+  Observable<List<ServiceCall>> get slowestCalls =>
+      _slowestCalls ?? (throw FakeMemberMissingError(fake: 'FakeInsightService', member: 'slowestCalls'));
+
+  @override
+  Observable<List<ServiceCall>> get failedCalls =>
+      _failedCalls ?? (throw FakeMemberMissingError(fake: 'FakeInsightService', member: 'failedCalls'));
+
+  @override
+  Observable<List<MethodTiming>> get timings =>
+      _timings ?? (throw FakeMemberMissingError(fake: 'FakeInsightService', member: 'timings'));
+
+  @override
+  Observable<List<CrashGroup>> get crashes =>
+      _crashes ?? (throw FakeMemberMissingError(fake: 'FakeInsightService', member: 'crashes'));
+
+  @override
+  Observable<int> get sessions =>
+      _sessions ?? (throw FakeMemberMissingError(fake: 'FakeInsightService', member: 'sessions'));
+
+  @override
+  Observable<AnalytikaSession?> get currentSession =>
+      _currentSession ?? (throw FakeMemberMissingError(fake: 'FakeInsightService', member: 'currentSession'));
+
+  @override
+  int clear() => (_clear ?? (throw FakeMemberMissingError(fake: 'FakeInsightService', member: 'clear')))();
+
+  @override
+  int trim() => (_trim ?? (throw FakeMemberMissingError(fake: 'FakeInsightService', member: 'trim')))();
+}
+
 /// A fake [RemoteService] for a test.
 ///
 /// It answers with the members given to its constructor, and throws a
@@ -205,6 +350,66 @@ final class FakeRemoteService implements RemoteService {
         token: token,
         idempotencyKey: idempotencyKey,
       );
+}
+
+/// A fake [StorageService] for a test.
+///
+/// It answers with the members given to its constructor, and throws a
+/// `FakeMemberMissingError` naming any other. A getter whose type allows
+/// `null` reads `null` when it is not given.
+final class FakeStorageService implements StorageService {
+  final Observable<List<MediaUsage>>? _usage;
+  final Observable<int>? _mediaBudgetBytes;
+  final Observable<Duration>? _mediaMaxAge;
+  final Future<void> Function(MediaKind kind)? _clear;
+  final Future<void> Function()? _trim;
+  final Future<void> Function(int bytes)? _setMediaBudgetBytes;
+  final Future<void> Function(Duration age)? _setMediaMaxAge;
+
+  /// A [StorageService] made of the members the test gives.
+  FakeStorageService({
+    Observable<List<MediaUsage>>? usage,
+    Observable<int>? mediaBudgetBytes,
+    Observable<Duration>? mediaMaxAge,
+    Future<void> Function(MediaKind kind)? clear,
+    Future<void> Function()? trim,
+    Future<void> Function(int bytes)? setMediaBudgetBytes,
+    Future<void> Function(Duration age)? setMediaMaxAge,
+  }) : _usage = usage,
+       _mediaBudgetBytes = mediaBudgetBytes,
+       _mediaMaxAge = mediaMaxAge,
+       _clear = clear,
+       _trim = trim,
+       _setMediaBudgetBytes = setMediaBudgetBytes,
+       _setMediaMaxAge = setMediaMaxAge;
+
+  @override
+  Observable<List<MediaUsage>> get usage =>
+      _usage ?? (throw FakeMemberMissingError(fake: 'FakeStorageService', member: 'usage'));
+
+  @override
+  Observable<int> get mediaBudgetBytes =>
+      _mediaBudgetBytes ?? (throw FakeMemberMissingError(fake: 'FakeStorageService', member: 'mediaBudgetBytes'));
+
+  @override
+  Observable<Duration> get mediaMaxAge =>
+      _mediaMaxAge ?? (throw FakeMemberMissingError(fake: 'FakeStorageService', member: 'mediaMaxAge'));
+
+  @override
+  Future<void> clear(MediaKind kind) =>
+      (_clear ?? (throw FakeMemberMissingError(fake: 'FakeStorageService', member: 'clear')))(kind);
+
+  @override
+  Future<void> trim() => (_trim ?? (throw FakeMemberMissingError(fake: 'FakeStorageService', member: 'trim')))();
+
+  @override
+  Future<void> setMediaBudgetBytes(int bytes) =>
+      (_setMediaBudgetBytes ??
+      (throw FakeMemberMissingError(fake: 'FakeStorageService', member: 'setMediaBudgetBytes')))(bytes);
+
+  @override
+  Future<void> setMediaMaxAge(Duration age) =>
+      (_setMediaMaxAge ?? (throw FakeMemberMissingError(fake: 'FakeStorageService', member: 'setMediaMaxAge')))(age);
 }
 
 /// A fake [SyncService] for a test.
