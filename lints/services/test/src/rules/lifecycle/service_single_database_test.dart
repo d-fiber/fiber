@@ -39,7 +39,9 @@ final class ServiceSingleDatabaseTest extends ServicesRuleTest {
   static const String _file = 'src/tasks/task_service.dart';
   static const String _tables =
       'final class ServicesTables {\n'
-      '  Future<void> initialize() async {}\n'
+      '  ServicesTables._();\n'
+      '\n'
+      '  static Future<ServicesTables> initialize() async => ServicesTables._();\n'
       '}\n';
 
   @override
@@ -48,7 +50,7 @@ final class ServiceSingleDatabaseTest extends ServicesRuleTest {
     super.setUp();
     write(
       file: 'gen/database/tables.g.dart',
-      code: '${_tables}Future<void> again() => ServicesTables().initialize();\n',
+      code: '${_tables}Future<ServicesTables> again() => ServicesTables.initialize();\n',
     );
   }
 
@@ -60,10 +62,12 @@ final class ServiceSingleDatabaseTest extends ServicesRuleTest {
       '\n'
       '@Service()\n'
       'final class ${name}ServiceImpl extends ServiceImpl implements ${name}Service {\n'
-      '  final ServicesTables _database = ServicesTables();\n'
+      '  late final ServicesTables _database;\n'
       '\n'
       '  @override\n'
-      '  Future<void> initialize() => _database.initialize();\n'
+      '  Future<void> initialize() async {\n'
+      '    _database = await ServicesTables.initialize();\n'
+      '  }\n'
       '}\n';
 
   Future<void> test_oneInitialization() async {
@@ -76,6 +80,21 @@ final class ServiceSingleDatabaseTest extends ServicesRuleTest {
     write(file: 'src/drafts/draft_service.dart', code: _serviceOf('Draft'));
 
     // Assert
-    await assertInFile(file: _file, code: _serviceOf('Task'), at: <String>['= ^ServicesTables()^;']);
+    await assertInFile(
+      file: _file,
+      code: _serviceOf('Task'),
+      at: <String>['_database = await ^ServicesTables.initialize()^;'],
+    );
+  }
+
+  Future<void> test_tablesOnlyNamedInAnotherFile() async {
+    // Arrange
+    write(
+      file: 'src/drafts/draft_service.dart',
+      code: "import 'package:test/gen/database/tables.g.dart';\n\nvoid load(ServicesTables tables) {}\n",
+    );
+
+    // Assert
+    await assertInFile(file: _file, code: _serviceOf('Task'));
   }
 }

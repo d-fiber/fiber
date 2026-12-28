@@ -50,7 +50,7 @@ import 'package:fiber_services_lints/src/analysis/types/stream_types.dart';
 ///
 ///   TaskServiceImpl(this._clock); // ImplementationPart.constructor
 ///
-///   final ServicesTables _database = ServicesTables(); // ImplementationPart.field
+///   late final ServicesTables _database; // ImplementationPart.field
 ///
 ///   @override
 ///   Observable<List<Task>> get tasks => ...; // ImplementationPart.contract

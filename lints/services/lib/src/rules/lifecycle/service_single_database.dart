@@ -36,50 +36,47 @@ import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_lint/rule_kit.dart';
 import 'package:fiber_services_lints/src/analysis/services/service_source.dart';
 
-/// A warning on a service that builds the tables of the package, with
-/// `ServicesTables()`, when another file of the package builds them too:
-/// each one, once initialized, is its own connection to the same file, whose
-/// writes and streams the other one does not see, and both write at once.
+/// A warning on a service that sets up the tables of the package, with
+/// `ServicesTables.initialize()`, when another file of the package sets them
+/// up too: each call takes its own lease of the same tables, so the data of
+/// the package gets two owners that write it without each other's rules, and
+/// the tables stay leased until both are disposed.
 ///
 /// Bad:
 ///
 /// ```dart
 /// // lib/src/tasks/task_service.dart
-/// final ServicesTables _database = ServicesTables();
-/// Future<void> initializeDatabase() => _database.initialize();
+/// final ServicesTables database = await ServicesTables.initialize();
 ///
 /// // lib/src/drafts/draft_service.dart
-/// final ServicesTables _database = ServicesTables();
-/// Future<void> initializeDatabase() => _database.initialize();
+/// final ServicesTables database = await ServicesTables.initialize();
 /// ```
 ///
 /// Good:
 ///
 /// ```dart
 /// // lib/src/tasks/task_service.dart
-/// final ServicesTables _database = ServicesTables();
-/// Future<void> initializeDatabase() => _database.initialize();
+/// final ServicesTables database = await ServicesTables.initialize();
 ///
 /// // lib/src/drafts/draft_service.dart
 /// final TaskService _tasks; // reads and writes the drafts through the service that owns the tables
 /// ```
 ///
 /// The other files of `lib/` are read as text, the generated ones left out,
-/// so tables built in another file are seen once that file is saved.
+/// so tables set up in another file are seen once that file is saved.
 final class ServiceSingleDatabase extends CodeRule {
-  /// The diagnostic: `{0}` is the other files that build the tables.
+  /// The diagnostic: `{0}` is the other files that set up the tables.
   static const LintCode code = LintCode(
     'service_single_database',
-    'The tables of the package are built here and in {0}: each one, once initialized, is its own connection to the '
-        'same file, whose writes and streams the other does not see.',
+    'The tables of the package are set up here and in {0}: each one takes its own lease of the same tables, so '
+        'their data has two owners.',
     correctionMessage:
-        'Build and initialize them in one service that owns the tables, and read them through its contract '
-        'everywhere else.',
+        'Initialize them in one service that owns the tables, and read them through its contract everywhere else.',
     severity: DiagnosticSeverity.WARNING,
   );
 
-  /// `ServicesTables()`, as text.
-  static final RegExp _construction = RegExp(r'\bServicesTables\s*\(\s*\)');
+  /// `ServicesTables.initialize(`, as text.
+  static final RegExp _initialization = RegExp(r'\bServicesTables\s*\.\s*initialize\s*\(');
 
   /// The rule, as the plugin registers it.
   ServiceSingleDatabase() : super(code: code, description: 'One service of the package initializes its database.');
@@ -89,7 +86,7 @@ final class ServiceSingleDatabase extends CodeRule {
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// The paths, relative to `lib/`, of the hand-written files of the
-  /// package of [file] other than [file] that build the tables.
+  /// package of [file] other than [file] that set up the tables.
   static List<String> otherInitializationsOf(File file) {
     var folder = file.parent;
     while (!folder.getFile('pubspec.yaml').exists) {
@@ -107,7 +104,7 @@ final class ServiceSingleDatabase extends CodeRule {
             child.path != file.path &&
             child.path.endsWith('.dart') &&
             !child.path.endsWith('.g.dart') &&
-            _construction.hasMatch(child.readAsStringSync())) {
+            _initialization.hasMatch(child.readAsStringSync())) {
           found.add(child.path.substring(lib.path.length + 1).replaceAll(r'\', '/'));
         }
       }
@@ -118,7 +115,7 @@ final class ServiceSingleDatabase extends CodeRule {
   }
 }
 
-/// Reports the tables built against [ServiceSingleDatabase].
+/// Reports the tables set up against [ServiceSingleDatabase].
 final class _Visitor extends RuleVisitor<ServiceSingleDatabase> {
   _Visitor({required super.rule, required super.context});
 
@@ -128,26 +125,26 @@ final class _Visitor extends RuleVisitor<ServiceSingleDatabase> {
     if (ServiceSource.of(node) == null || file == null) return;
     final initializations = _Initializations();
     node.accept(initializations);
-    if (initializations.constructions.isEmpty) return;
+    if (initializations.calls.isEmpty) return;
     final others = ServiceSingleDatabase.otherInitializationsOf(file);
     if (others.isEmpty) return;
-    for (final construction in initializations.constructions) {
-      rule.reportAtNode(construction, arguments: <Object>[others.map((other) => "'lib/$other'").join(', ')]);
+    for (final call in initializations.calls) {
+      rule.reportAtNode(call, arguments: <Object>[others.map((other) => "'lib/$other'").join(', ')]);
     }
   }
 }
 
-/// Collects the constructions of `ServicesTables()`, each the start of a
-/// connection once initialized.
+/// Collects the calls of `ServicesTables.initialize()`, each a lease of the
+/// tables.
 final class _Initializations extends RecursiveAstVisitor<void> {
-  final List<InstanceCreationExpression> constructions = <InstanceCreationExpression>[];
+  final List<MethodInvocation> calls = <MethodInvocation>[];
 
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    final type = node.constructorName.type;
-    if (type.importPrefix == null && type.name.lexeme == 'ServicesTables' && node.argumentList.arguments.isEmpty) {
-      constructions.add(node);
+  void visitMethodInvocation(MethodInvocation node) {
+    final target = node.target;
+    if (target is SimpleIdentifier && target.name == 'ServicesTables' && node.methodName.name == 'initialize') {
+      calls.add(node);
     }
-    super.visitInstanceCreationExpression(node);
+    super.visitMethodInvocation(node);
   }
 }

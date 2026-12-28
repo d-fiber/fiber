@@ -1,3 +1,10 @@
+## 7.0.2
+
+### Fixes
+
+* `service_single_database` reports `ServicesTables.initialize()` again. fiber_database 4 made the `ServicesTables()` constructor private, so the rule matched a call no package could write and never fired.
+* The docs of `service_single_database` and `service_impl_member_order` show the tables of fiber_database 4, set up with `await ServicesTables.initialize()`.
+
 ## 7.0.1
 
 * The description and the README name fiber_services 12, the version the rules follow.

@@ -56,7 +56,7 @@ import 'package:fiber_services_lints/src/analysis/services/service_source.dart';
 ///
 /// @Service()
 /// final class TaskServiceImpl extends ServiceImpl implements TaskService {
-///   final ServicesTables _database = ServicesTables();
+///   late final ServicesTables _database;
 ///
 ///   TaskServiceImpl(this._clock);
 ///
@@ -82,7 +82,7 @@ import 'package:fiber_services_lints/src/analysis/services/service_source.dart';
 ///
 ///   TaskServiceImpl(this._clock);
 ///
-///   final ServicesTables _database = ServicesTables();
+///   late final ServicesTables _database;
 ///
 ///   @override
 ///   Observable<List<Task>> get tasks => ...;
