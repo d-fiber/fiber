@@ -258,10 +258,7 @@ extension on TaskServiceImpl {
 
   Future<bool> saveIsDoneShown(bool isShown) => _isDoneShown.set(isShown);
 
-  Future<void> initializeDatabase() async {
-    _database = ServicesTables();
-    await _database.initialize();
-  }
+  Future<void> initializeDatabase() async => _database = await ServicesTables.initialize();
 
   void logLoaded() => log.task.loaded(count: _tasks.value.length);
 }

@@ -31,4 +31,4 @@ import 'package:fiber_services/fiber_services.dart';
 
 /// Starts the analytics before the services, so every launch, session and screen is recorded on the device.
 @Initialize()
-Future<void> initializeAnalytika() => Analytika.initialize();
+Future<void> initializeAnalytika() => Analytika.initialize(device: const DaemonAnalytikaDevice());

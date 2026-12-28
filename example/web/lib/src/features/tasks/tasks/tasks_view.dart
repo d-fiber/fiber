@@ -111,7 +111,7 @@ final class TasksView extends StatelessWidget {
             child: IconButton.filled(
               icon: const Icon.add(),
               tooltip: S.tasks.add,
-              onTap: () => provider.openAddTask(context),
+              onTap: () => provider.showAddTask(context),
             ),
           ),
         );
