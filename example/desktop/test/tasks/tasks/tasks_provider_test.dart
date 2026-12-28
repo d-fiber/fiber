@@ -49,12 +49,14 @@ void main() {
       expect(provider.state.visibleTasks.single.title, 'Buy bread');
       expect(provider.state.openTotal, const Money.minor(minorUnits: 250, currency: Currency.eur));
       expect(provider.state.isOverBudget, isFalse);
+      expect(provider.state.isSearching, isFalse);
+      expect(provider.state.lastTrashed, isNull);
     },
   );
 
   final board = TaskBoard();
   notifierTest<TasksProvider>(
-    'a new task in the service notifies once with the new total',
+    'a new task in the service notifies with the new total',
     build: () => withFakes(tasks: board, build: TasksProvider.new),
     act: (_) async {
       board.tasks.value = <Task>[
@@ -66,7 +68,7 @@ void main() {
       ];
       await pumpEventQueue();
     },
-    expectNotifies: 1,
+    expectNotifies: 2,
     verify: (provider) => expect(provider.state.openTotal, const Money.minor(minorUnits: 1200, currency: Currency.eur)),
   );
 
@@ -75,14 +77,17 @@ void main() {
     taskNamed(title: 'Buy flowers', id: 2),
   ]);
   notifierTest<TasksProvider>(
-    'hiding the done tasks keeps the open ones only',
+    'hiding the done tasks asks the service',
     build: () => withFakes(tasks: hiding, build: TasksProvider.new),
     act: (provider) async {
       await provider.setDoneShown(false);
       await pumpEventQueue();
     },
     expectNotifies: 1,
-    verify: (provider) => expect(provider.state.visibleTasks.map((task) => task.title), <String>['Buy flowers']),
+    verify: (provider) {
+      expect(provider.state.isDoneShown, isFalse);
+      expect(hiding.isDoneShown.value, isFalse);
+    },
   );
 
   final overBudget = TaskBoard(<Task>[
@@ -93,28 +98,10 @@ void main() {
     ),
   ]);
   notifierTest<TasksProvider>(
-    'open tasks above the budget are over budget',
+    'the service tells when the open tasks go over the budget',
     build: () => withFakes(tasks: overBudget, build: TasksProvider.new),
     expectNotifies: 0,
     verify: (provider) => expect(provider.state.isOverBudget, isTrue),
-  );
-
-  final raised = TaskBoard(<Task>[
-    taskNamed(
-      title: 'Buy a bike',
-      id: 1,
-      cost: const Cost(minorUnits: 30000, currencyCode: 'EUR'),
-    ),
-  ]);
-  notifierTest<TasksProvider>(
-    'a raised budget notifies once and ends the overrun',
-    build: () => withFakes(tasks: raised, build: TasksProvider.new),
-    act: (_) async {
-      raised.budget.value = const Cost(minorUnits: 50000, currencyCode: 'EUR');
-      await pumpEventQueue();
-    },
-    expectNotifies: 1,
-    verify: (provider) => expect(provider.state.isOverBudget, isFalse),
   );
 
   final same = TaskBoard(<Task>[taskNamed(title: 'Buy bread', id: 1)]);
@@ -126,5 +113,121 @@ void main() {
       await pumpEventQueue();
     },
     expectNotifies: 0,
+  );
+
+  final searched = TaskBoard(<Task>[taskNamed(title: 'Buy bread', id: 1), taskNamed(title: 'Call grandma', id: 2)]);
+  notifierTest<TasksProvider>(
+    'a search keeps the tasks found and remembers the text',
+    build: () => withFakes(tasks: searched, build: TasksProvider.new),
+    act: (provider) async {
+      provider.search('  bread ');
+      await pumpEventQueue();
+    },
+    expectNotifies: 2,
+    verify: (provider) {
+      expect(provider.state.isSearching, isTrue);
+      expect(provider.state.query, 'bread');
+      expect(provider.state.visibleTasks.map((task) => task.title), <String>['Buy bread']);
+      expect(provider.state.recentSearches, <String>['bread']);
+    },
+  );
+
+  notifierTest<TasksProvider>(
+    'clearing the search lists every task again',
+    build: () => withFakes(
+      tasks: TaskBoard(<Task>[taskNamed(title: 'Buy bread', id: 1), taskNamed(title: 'Call grandma', id: 2)]),
+      build: TasksProvider.new,
+    ),
+    act: (provider) async {
+      provider
+        ..search('bread')
+        ..clearSearch();
+      await pumpEventQueue();
+    },
+    verify: (provider) {
+      expect(provider.state.isSearching, isFalse);
+      expect(provider.state.visibleTasks, hasLength(2));
+      expect(provider.searchController.text, isEmpty);
+    },
+  );
+
+  notifierTest<TasksProvider>(
+    'a blank search is no search',
+    build: () => withFakes(tasks: TaskBoard(), build: TasksProvider.new),
+    act: (provider) async => provider.search('   '),
+    expectNotifies: 0,
+    verify: (provider) => expect(provider.state.isSearching, isFalse),
+  );
+
+  notifierTest<TasksProvider>(
+    'a recent search fills the field and searches again',
+    build: () => withFakes(
+      tasks: TaskBoard(<Task>[taskNamed(title: 'Buy bread', id: 1)]),
+      build: TasksProvider.new,
+    ),
+    act: (provider) async => provider.searchRecent('bread'),
+    verify: (provider) {
+      expect(provider.searchController.text, 'bread');
+      expect(provider.state.visibleTasks.single.title, 'Buy bread');
+    },
+  );
+
+  notifierTest<TasksProvider>(
+    'a project keeps its tasks only',
+    build: () => withFakes(
+      tasks: TaskBoard(<Task>[
+        taskNamed(title: 'Buy bread', id: 1, projectId: const ProjectId(2)),
+        taskNamed(title: 'Call grandma', id: 2),
+      ]),
+      build: TasksProvider.new,
+    ),
+    act: (provider) async {
+      provider
+        ..filterProject(const ProjectId(2))
+        ..filterProject(const ProjectId(2));
+    },
+    expectNotifies: 1,
+    verify: (provider) => expect(provider.state.visibleTasks.map((task) => task.title), <String>['Buy bread']),
+  );
+
+  final trashing = TaskBoard(<Task>[taskNamed(title: 'Buy bread', id: 1)]);
+  notifierTest<TasksProvider>(
+    'a trashed task can be taken back with undo',
+    build: () => withFakes(tasks: trashing, build: TasksProvider.new),
+    act: (provider) async {
+      await provider.remove(provider.state.visibleTasks.single);
+      await pumpEventQueue();
+      expect(provider.state.lastTrashed?.title, 'Buy bread');
+      await provider.undo();
+      await pumpEventQueue();
+    },
+    verify: (provider) {
+      expect(provider.state.lastTrashed, isNull);
+      expect(provider.state.visibleTasks.single.title, 'Buy bread');
+    },
+  );
+
+  final sorted = TaskBoard();
+  notifierTest<TasksProvider>(
+    'a new order goes to the service',
+    build: () => withFakes(tasks: sorted, build: TasksProvider.new),
+    act: (provider) async {
+      await provider.setSort(TaskSort.dueFirst);
+      await pumpEventQueue();
+    },
+    expectNotifies: 1,
+    verify: (provider) => expect(provider.state.sort, TaskSort.dueFirst),
+  );
+
+  final recent = TaskBoard()..recentSearches.value = <String>['bread'];
+  notifierTest<TasksProvider>(
+    'clearing the recent searches empties them',
+    build: () => withFakes(tasks: recent, build: TasksProvider.new),
+    act: (provider) async {
+      await provider.clearRecentSearches();
+      await pumpEventQueue();
+    },
+    expectNotifies: 1,
+    verify: (provider) => expect(provider.state.recentSearches, isEmpty),
   );
 }

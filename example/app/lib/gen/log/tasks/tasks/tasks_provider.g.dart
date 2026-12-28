@@ -17,4 +17,13 @@ final class _$TaskListLogs extends LogGroupWriter implements TaskListLogs {
 
   @override
   void doneHidden() => super.writeInfo(message: 'Done tasks hidden.');
+
+  @override
+  void searched({required length, required found}) => super.writeInfo(
+    message: 'Search for ${length} characters found ${found} tasks.',
+    data: <String, Object?>{'length': length, 'found': found},
+  );
+
+  @override
+  void undone() => super.writeInfo(message: 'Task taken back from the trash.');
 }

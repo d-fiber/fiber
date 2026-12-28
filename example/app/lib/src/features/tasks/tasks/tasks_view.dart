@@ -32,9 +32,14 @@ import 'package:fiber_app/mobile.dart';
 import '../../../../gen/app/strings.g.dart';
 import '../../../../gen/theme/theme.g.dart';
 import '../../../../gen/widgets/widgets.g.dart';
+import '../../../common/widgets/project_chips.dart';
 import 'tasks_provider.dart';
+import 'widgets/recent_searches.dart';
+import 'widgets/search_field.dart';
+import 'widgets/sort_control.dart';
 import 'widgets/task_list.dart';
 import 'widgets/total_tile.dart';
+import 'widgets/undo_banner.dart';
 
 @NavigatorView(name: 'tasks', isInitial: true)
 final class TasksView extends StatelessWidget {
@@ -62,13 +67,59 @@ final class TasksView extends StatelessWidget {
           body: Column(
             children: [
               ProviderBuilder<TasksProvider>(
-                select: (provider) => [provider.state.openTotal, provider.state.budget, provider.state.isOverBudget],
+                select: (provider) => [
+                  provider.state.openTotal,
+                  provider.state.budget,
+                  provider.state.isOverBudget,
+                  provider.state.completedThisWeek,
+                ],
                 builder: (provider) {
                   return TotalTile(
                     openTotal: provider.state.openTotal,
                     budget: provider.state.budget,
                     isOverBudget: provider.state.isOverBudget,
+                    completedThisWeek: provider.state.completedThisWeek,
                   );
+                },
+              ),
+              ProviderBuilder<TasksProvider>(
+                select: (provider) => provider.state.isSearching,
+                builder: (provider) {
+                  return SearchField(
+                    controller: provider.searchController,
+                    isSearching: provider.state.isSearching,
+                    onSearch: provider.search,
+                    onClear: provider.clearSearch,
+                  );
+                },
+              ),
+              const Gap.extraSmall(),
+              ProviderBuilder<TasksProvider>(
+                select: (provider) => provider.state.recentSearches,
+                builder: (provider) {
+                  return RecentSearches(
+                    searches: provider.state.recentSearches,
+                    onSearch: provider.searchRecent,
+                    onClear: provider.clearRecentSearches,
+                  );
+                },
+              ),
+              ProviderBuilder<TasksProvider>(
+                select: (provider) => [provider.state.projects, provider.state.projectFilter],
+                builder: (provider) {
+                  return ProjectChips(
+                    projects: provider.state.projects,
+                    selected: provider.state.projectFilter,
+                    noneLabel: S.tasks.allProjects,
+                    onSelected: provider.filterProject,
+                  );
+                },
+              ),
+              const Gap.extraSmall(),
+              ProviderBuilder<TasksProvider>(
+                select: (provider) => provider.state.sort,
+                builder: (provider) {
+                  return SortControl(sort: provider.state.sort, onSort: provider.setSort);
                 },
               ),
               ProviderBuilder<TasksProvider>(
@@ -89,14 +140,23 @@ final class TasksView extends StatelessWidget {
                   );
                 },
               ),
+              ProviderBuilder<TasksProvider>(
+                select: (provider) => provider.state.lastTrashed,
+                builder: (provider) {
+                  return UndoBanner(trashed: provider.state.lastTrashed, onUndo: provider.undo);
+                },
+              ),
               Expanded(
                 child: ProviderBuilder<TasksProvider>(
-                  select: (provider) => provider.state.visibleTasks,
+                  select: (provider) => [provider.state.visibleTasks, provider.state.projects, provider.state.query],
                   builder: (provider) {
                     return TaskList(
                       tasks: provider.state.visibleTasks,
-                      onToggle: (task) => provider.toggle(task),
-                      onRemove: (task) => provider.remove(task),
+                      projects: provider.state.projects,
+                      emptyText: provider.state.query.isEmpty ? S.tasks.empty : S.tasks.noMatch,
+                      onToggle: provider.toggle,
+                      onEdit: (task) => provider.editTask(context: context, task: task),
+                      onRemove: provider.remove,
                     );
                   },
                 ),

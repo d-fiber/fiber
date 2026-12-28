@@ -37,8 +37,15 @@ final class TotalTile extends StatelessWidget {
   final Money openTotal;
   final Money budget;
   final bool isOverBudget;
+  final int completedThisWeek;
 
-  const TotalTile({required this.openTotal, required this.budget, required this.isOverBudget, super.key});
+  const TotalTile({
+    required this.openTotal,
+    required this.budget,
+    required this.isOverBudget,
+    required this.completedThisWeek,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -49,10 +56,12 @@ final class TotalTile extends StatelessWidget {
           : Icon.checkmarkCircle(color: Theme.colors.feedback.success, animation: flip, animateOn: isOverBudget),
       title: Text.body1(
         data: '${S.tasks.openTotal}: ${Format.currency.format(money: openTotal)}',
-        color: Theme.colors.action.primary,
+        color: isOverBudget ? Theme.colors.feedback.error : Theme.colors.text.primary,
       ),
       subtitle: Text.caption1(
-        data: '${S.tasks.budget}: ${Format.currency.format(money: budget)}',
+        data:
+            '${S.tasks.budget}: ${Format.currency.format(money: budget)} · '
+            '${S.tasks.doneThisWeek}: $completedThisWeek',
         color: Theme.colors.text.secondary,
       ),
       trailing: isOverBudget ? Text.caption1Strong(data: S.tasks.overBudget, color: Theme.colors.feedback.error) : null,

@@ -29,11 +29,11 @@
 
 import 'package:desktop_app/gen/app/strings.g.dart';
 import 'package:desktop_app/gen/theme/theme.g.dart';
-import 'package:desktop_app/gen/widgets/widgets.g.dart' show Bounceable, Pressable, Switch;
+import 'package:desktop_app/gen/widgets/widgets.g.dart' show Bounceable, Pressable, Switch, Text;
 import 'package:desktop_app/src/features/tasks/tasks/widgets/total_tile.dart';
 import 'package:fiber_app/desktop.dart';
 import 'package:fiber_app/testing.dart';
-import 'package:material_ui/material_ui.dart' show Brightness, Locale, TextInputAction, Title;
+import 'package:material_ui/material_ui.dart' show Brightness, Locale, Scrollable, TextInputAction, Title;
 import 'package:services/services.dart';
 import 'package:services/testing.dart'
     show Analytika, Daemon, DeviceNetwork, LogBookTestingExtension, Logan, ScreenArrival, TapInteraction;
@@ -44,7 +44,9 @@ import 'support/task_board.dart';
 
 Finder _markOf(IconGlyph icon) => find.byWidgetPredicate((widget) => widget is RawIcon && widget.icon == icon);
 
-const Duration _serverAnswer = Duration(milliseconds: 600);
+Color? _totalColorOf(WidgetTester tester) => tester
+    .widget<Text>(find.byWidgetPredicate((widget) => widget is Text && widget.data.startsWith(S.tasks.openTotal)))
+    .color;
 
 void main() {
   testWidgets('the app opens on an empty list with its services ready', (tester) async {
@@ -52,7 +54,7 @@ void main() {
 
     expect(find.text(S.tasks.empty), findsOneWidget);
     expect(find.text('${S.tasks.openTotal}: €0.00'), findsOneWidget);
-    expect(find.text('${S.tasks.budget}: €50.00'), findsOneWidget);
+    expect(find.text('${S.tasks.budget}: €50.00 · ${S.tasks.doneThisWeek}: 0'), findsOneWidget);
     expect(FiberServices.isInitialized.value, isTrue);
     expect(AnalytikaApp.isRunning.value, isTrue);
   });
@@ -92,7 +94,7 @@ void main() {
     expect(Theme.colors.action.primary, const Color(0xFFFA062B));
     expect(Theme.colors.feedback.warning, const Color(0xFFFD7F2B));
     final total = tester.widget<RawText>(find.widgetWithText(RawText, '${S.tasks.openTotal}: €0.00'));
-    expect(total.color, Theme.colors.action.primary);
+    expect(total.color, Theme.colors.text.primary);
   });
 
   testWidgets('a task added through the form is listed, priced and stored', (tester) async {
@@ -111,8 +113,11 @@ void main() {
   testWidgets('a task over the budget flips the mark of the total to a warning', (tester) async {
     await startApp(tester);
     expect(_markOf(FamilyIcons.checkmarkCircle.current), findsOneWidget);
+    expect(_totalColorOf(tester), Theme.colors.text.primary);
 
     await addTaskThroughForm(tester: tester, title: 'Buy a bike', cost: '60');
+
+    expect(_totalColorOf(tester), Theme.colors.feedback.error);
 
     expect(_markOf(FamilyIcons.exclamationmarkCircle.current), findsOneWidget);
     expect(_markOf(FamilyIcons.checkmarkCircle.current), findsNothing);
@@ -126,15 +131,6 @@ void main() {
 
     expect(find.text('Buy bread'), findsOneWidget);
     expect(find.text('€2.50'), findsOneWidget);
-  });
-
-  testWidgets('an empty cost adds a task that costs nothing', (tester) async {
-    await startApp(tester);
-
-    await addTaskThroughForm(tester: tester, title: 'Call grandma', cost: '');
-
-    expect(find.text('Call grandma'), findsOneWidget);
-    expect(find.text('€0.00'), findsOneWidget);
   });
 
   testWidgets('Enter in the form saves the task, as on a computer', (tester) async {
@@ -164,15 +160,24 @@ void main() {
     expect(tester.getCenter(find.byType(TotalTile)).dx, 960);
   });
 
+  testWidgets('an empty cost adds a task that costs nothing', (tester) async {
+    await startApp(tester);
+
+    await addTaskThroughForm(tester: tester, title: 'Call grandma', cost: '');
+
+    expect(find.text('Call grandma'), findsOneWidget);
+    expect(find.text('€0.00'), findsOneWidget);
+  });
+
   testWidgets('a form without a title shows its error and logs it', (tester) async {
     await startApp(tester);
     await tester.tap(iconButtonWith(S.tasks.add));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(S.add.save));
+    await tester.tap(find.text(S.taskForm.save));
     await tester.pumpAndSettle();
 
-    expect(find.text(S.add.emptyTitle), findsOneWidget);
+    expect(find.text(S.taskForm.emptyTitle), findsOneWidget);
     expect(Logan.logs.messagesOfCurrentRun, contains('Task form refused.'));
   });
 
@@ -224,32 +229,176 @@ void main() {
     await startApp(tester);
     Daemon.instance.debugNetwork(DeviceNetwork.testWifi);
     await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
-    await tester.tap(iconButtonWith(S.common.settings));
-    await tester.runAsync(() => Future<void>.delayed(_serverAnswer));
-    await tester.pumpAndSettle();
+    await openSettings(tester: tester, section: S.syncStatus.title);
+    await waitForServices(tester);
 
-    await tester.tap(find.text(S.settings.syncNow));
-    await tester.runAsync(() => Future<void>.delayed(_serverAnswer));
-    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.syncStatus.syncNow));
+    await waitForServices(tester);
 
     expect(Logan.logs.messagesOfCurrentRun, contains('Task 1 pushed, revision 1.'));
-    expect(find.text('${S.settings.sent}: 0'), findsOneWidget);
-    expect(find.textContaining(S.settings.lastSynced), findsOneWidget);
+    expect(find.text('${S.syncStatus.queued}: 0'), findsOneWidget);
+    expect(find.textContaining(S.syncStatus.lastSynced), findsOneWidget);
     expect(Logan.logs.messagesOfCurrentRun, contains('Sync asked from the settings.'));
   });
 
   testWidgets('an offline sync from the settings asks to try again later', (tester) async {
     await startApp(tester);
     Daemon.instance.debugNetwork(offline);
-    await tester.tap(iconButtonWith(S.common.settings));
-    await tester.pumpAndSettle();
+    await openSettings(tester: tester, section: S.syncStatus.title);
 
-    await tester.tap(find.text(S.settings.syncNow));
+    await tester.tap(find.text(S.syncStatus.syncNow));
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
 
-    expect(find.text(S.settings.offline), findsOneWidget);
-    expect(find.text(S.settings.neverSynced), findsOneWidget);
+    expect(find.text(S.syncStatus.offline), findsOneWidget);
+    expect(find.text(S.syncStatus.neverSynced), findsOneWidget);
+  });
+
+  testWidgets('a task the server refuses is listed with the failed pushes and can be retried', (tester) async {
+    await startApp(tester);
+    Daemon.instance.debugNetwork(DeviceNetwork.testWifi);
+    await addTaskThroughForm(tester: tester, title: 'A title far too long for the server ' * 3, cost: '1');
+    await openSettings(tester: tester, section: S.syncStatus.title);
+
+    await tester.tap(find.text(S.syncStatus.syncNow));
+    await waitForServices(tester);
+
+    expect(find.text('${S.syncStatus.failedPushes} (1)'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text(S.syncStatus.retryFailed),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text(S.syncStatus.retryFailed));
+    await tester.pump();
+    await tester.tap(find.text(S.syncStatus.retryFailed));
+    await waitForServices(tester);
+
+    expect(Logan.logs.messagesOfCurrentRun, contains('Failed pushes retried from the settings.'));
+    expect(Logan.logs.messagesOfCurrentRun, contains('1 failed pushes queued again.'));
+  });
+
+  testWidgets('a task edited through the form keeps its new title, cost and priority', (tester) async {
+    await startApp(tester);
+    await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
+
+    await tester.tap(iconButtonWith(S.tasks.edit));
+    await tester.pumpAndSettle();
+    expect(find.text(S.taskForm.editTitle), findsOneWidget);
+    expect(find.text('2.50'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey<String>('title')), 'Buy two breads');
+    await tester.enterText(find.byKey(const ValueKey<String>('cost')), '5');
+    await tester.tap(find.text(S.common.priorityHigh));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.taskForm.save));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buy bread'), findsNothing);
+    expect(find.text('Buy two breads'), findsOneWidget);
+    expect(find.text('€5.00 · ${S.common.priorityHigh}'), findsOneWidget);
+    expect(Logan.logs.messagesOfCurrentRun, contains('Task edited.'));
+  });
+
+  testWidgets('a search finds the task, keeps the text among the recent ones and clears', (tester) async {
+    await startApp(tester);
+    await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
+    await addTaskThroughForm(tester: tester, title: 'Call grandma', cost: '');
+
+    await tester.enterText(find.byKey(const ValueKey<String>('search')), 'bread');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buy bread'), findsOneWidget);
+    expect(find.text('Call grandma'), findsNothing);
+    expect(find.byKey(const ValueKey<String>('recent:bread')), findsOneWidget);
+
+    await tester.tap(iconButtonWith(S.tasks.clearSearch));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Call grandma'), findsOneWidget);
+  });
+
+  testWidgets('a trashed task comes back with undo before it is deleted for good', (tester) async {
+    await startApp(tester);
+    await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
+    await tester.tap(find.byType(Bounceable));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+    expect(find.text('${S.tasks.trashed}: Buy bread'), findsOneWidget);
+
+    await tester.tap(find.text(S.tasks.undo));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buy bread'), findsOneWidget);
+    expect(find.text('${S.tasks.trashed}: Buy bread'), findsNothing);
+    expect(find.text('${S.tasks.openTotal}: €2.50'), findsOneWidget);
+  });
+
+  testWidgets('a project chosen above the list keeps its tasks only', (tester) async {
+    await startApp(tester);
+    await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
+
+    await tester.tap(find.text('Work'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buy bread'), findsNothing);
+    expect(find.text(S.tasks.empty), findsOneWidget);
+  });
+
+  testWidgets('every section of the settings opens on its own screen', (tester) async {
+    await startApp(tester);
+    await tester.tap(iconButtonWith(S.common.settings));
+    await tester.pumpAndSettle();
+
+    for (final title in <String>[
+      S.syncStatus.title,
+      S.backups.title,
+      S.insights.title,
+      S.storage.title,
+      S.device.title,
+    ]) {
+      await tester.tap(find.text(title));
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, title), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text(S.settings.deviceSummary), findsOneWidget);
+  });
+
+  testWidgets('a backup asked from the settings is checked, then kept', (tester) async {
+    await startApp(tester);
+    await addTaskThroughForm(tester: tester, title: 'Buy bread', cost: '2.50');
+    await openSettings(tester: tester, section: S.backups.title);
+
+    await tester.tap(find.text(S.backups.backUp));
+    await waitForServices(tester);
+
+    expect(find.text(S.backups.queued), findsOneWidget);
+    expect(find.textContaining(S.backups.lastKept), findsOneWidget);
+    expect(find.text('${S.common.tasks}: 1'), findsOneWidget);
+  });
+
+  testWidgets('the device screen reads the launches and the storage screen keeps nothing yet', (tester) async {
+    await startApp(tester);
+    await openSettings(tester: tester, section: S.device.title);
+
+    expect(find.text(S.device.launches), findsOneWidget);
+    expect(find.text(S.device.notifications), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.storage.title));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.storage.empty), findsOneWidget);
   });
 
   testWidgets('the app shows fake services put behind the real getters', (tester) async {

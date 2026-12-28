@@ -36,6 +36,7 @@ final class SyncDesk {
   final DateTime syncedAt = DateTime.utc(2026, 11, 28, 10);
   final ObservableObjectOrNull<DateTime> lastSyncedAt = ObservableObjectOrNull<DateTime>();
   final ObservableBoolean isMeteredSyncAllowed = ObservableBoolean();
+  final ObservableInt sentTasks = ObservableInt(value: 0);
   int syncs = 0;
 
   SyncDesk(this.nextResult);
@@ -44,15 +45,20 @@ final class SyncDesk {
     lastSyncedAt: lastSyncedAt.observable(),
     isSyncing: const Observable<bool>.constant(false),
     isMeteredSyncAllowed: isMeteredSyncAllowed.observable(),
+    sentTasks: sentTasks.observable(),
     pendingChanges: const Observable<int>.constant(0),
+    pendingPushes: const Observable<List<JobInfo>>.constant(<JobInfo>[]),
+    failedPushes: const Observable<List<JobInfo>>.constant(<JobInfo>[]),
+    periodicSync: const Observable<JobInfo?>.constant(null),
     sync: _sync,
     setMeteredSyncAllowed: (isAllowed) async => isMeteredSyncAllowed.value = isAllowed,
   );
 
   Future<SyncResult> _sync() async {
     syncs++;
-    if (nextResult is SyncQueued) {
+    if (nextResult case SyncQueued(:final tasks)) {
       lastSyncedAt.value = syncedAt;
+      sentTasks.value += tasks;
     }
     return nextResult;
   }

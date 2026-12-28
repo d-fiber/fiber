@@ -43,7 +43,6 @@ const DeviceNetwork wifi = DeviceNetwork(
 
 Future<FiberServicesTestBed> startServices({MemoryPreferencesStorage? preferences}) async {
   final bed = await FiberServices.startForTest(preferences: preferences);
-  addTearDown(NetworkMediaStore.dispose);
   return bed;
 }
 
