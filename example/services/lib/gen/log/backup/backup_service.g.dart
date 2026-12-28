@@ -23,6 +23,9 @@ final class _$BackupLogs extends LogGroupWriter implements BackupLogs {
   );
 
   @override
+  void unchanged() => super.writeDebug(message: 'No change since the newest backup: none queued.');
+
+  @override
   void dropped({required count}) =>
       super.writeDebug(message: '${count} old backups dropped.', data: <String, Object?>{'count': count});
 

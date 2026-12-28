@@ -59,6 +59,7 @@ final class FakeBackupService implements BackupService {
   final Observable<JobInfo?>? _lastBackup;
   final Observable<int>? _backupsKept;
   final Future<void> Function()? _backUp;
+  final Future<void> Function()? _backUpChanges;
   final Future<void> Function({required String payload, required int checksum, required int tasks})? _keep;
   final void Function(int id)? _restore;
   final Future<void> Function(int id)? _delete;
@@ -70,6 +71,7 @@ final class FakeBackupService implements BackupService {
     Observable<JobInfo?>? lastBackup,
     Observable<int>? backupsKept,
     Future<void> Function()? backUp,
+    Future<void> Function()? backUpChanges,
     Future<void> Function({required String payload, required int checksum, required int tasks})? keep,
     void Function(int id)? restore,
     Future<void> Function(int id)? delete,
@@ -78,6 +80,7 @@ final class FakeBackupService implements BackupService {
        _lastBackup = lastBackup,
        _backupsKept = backupsKept,
        _backUp = backUp,
+       _backUpChanges = backUpChanges,
        _keep = keep,
        _restore = restore,
        _delete = delete,
@@ -97,6 +100,10 @@ final class FakeBackupService implements BackupService {
 
   @override
   Future<void> backUp() => (_backUp ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'backUp')))();
+
+  @override
+  Future<void> backUpChanges() =>
+      (_backUpChanges ?? (throw FakeMemberMissingError(fake: 'FakeBackupService', member: 'backUpChanges')))();
 
   @override
   Future<void> keep({required String payload, required int checksum, required int tasks}) =>
