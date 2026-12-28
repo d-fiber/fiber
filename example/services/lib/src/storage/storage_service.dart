@@ -180,5 +180,5 @@ extension on StorageServiceImpl {
 
   Future<void> initializeStore() => NetworkMediaStore.initialize();
 
-  void listenToStorage() => daemon.storage.stream.where((_) => isInitialized.value).listen((_) => refreshUsage());
+  void listenToStorage() => daemon.storage.stream.listen((_) => refreshUsage());
 }
