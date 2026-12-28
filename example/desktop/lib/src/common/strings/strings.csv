@@ -2,24 +2,151 @@ group;id;en;fr
 common;name;Tasks;Tasks
 common;tasks;Tasks;Tâches
 common;settings;Settings;Réglages
+common;none;None;Aucun
+common;priority;Priority;Priorité
+common;priority_low;Low;Basse
+common;priority_normal;Normal;Normale
+common;priority_high;High;Haute
 tasks;empty;Nothing to do yet.;Rien à faire pour l'instant.
+tasks;no_match;No task matches.;Aucune tâche ne correspond.
 tasks;open_total;Open tasks;Tâches ouvertes
 tasks;budget;Budget;Budget
 tasks;over_budget;Over budget;Budget dépassé
+tasks;done_this_week;Done this week;Faites cette semaine
 tasks;show_done;Show done tasks;Afficher les tâches faites
 tasks;add;Add a task;Ajouter une tâche
+tasks;edit;Edit;Modifier
 tasks;remove;Remove;Supprimer
-add;title;New task;Nouvelle tâche
-add;name;Title;Titre
-add;cost;Cost;Coût
-add;save;Save;Enregistrer
-add;empty_title;Write a title.;Écrivez un titre.
-add;invalid_cost;Write a cost such as 2.50.;Écrivez un coût comme 2.50.
-settings;sync_now;Sync now;Synchroniser
-settings;never_synced;Never synced;Jamais synchronisé
-settings;last_synced;Last sync;Dernière synchronisation
-settings;sent;Tasks sent;Tâches envoyées
-settings;offline;No internet, try again later.;Pas d'internet, réessayez plus tard.
-settings;metered;Waiting for a network that is not metered.;En attente d'un réseau non facturé au volume.
-settings;already_running;A sync is already running.;Une synchronisation est déjà en cours.
-settings;sync_on_metered;Sync on mobile data;Synchroniser sur les données mobiles
+tasks;search;Search the tasks;Chercher dans les tâches
+tasks;clear_search;Clear the search;Effacer la recherche
+tasks;clear_recent;Clear;Effacer
+tasks;all_projects;All;Tous
+tasks;open_count;open;ouvertes
+tasks;sort;Order;Ordre
+tasks;sort_oldest;Oldest;Anciennes
+tasks;sort_newest;Newest;Récentes
+tasks;sort_due;Due;Échéance
+tasks;due;Due;Pour le
+tasks;trashed;In the trash;À la corbeille
+tasks;undo;Undo;Annuler
+task_form;title;New task;Nouvelle tâche
+task_form;edit_title;Edit the task;Modifier la tâche
+task_form;name;Title;Titre
+task_form;cost;Cost;Coût
+task_form;note;Note;Note
+task_form;project;Project;Projet
+task_form;due;Due date;Échéance
+task_form;due_none;None;Aucune
+task_form;due_today;Today;Aujourd'hui
+task_form;due_tomorrow;Tomorrow;Demain
+task_form;due_next_week;In a week;Dans 7 jours
+task_form;save;Save;Enregistrer
+task_form;empty_title;Write a title.;Écrivez un titre.
+task_form;long_title;Keep the title under 120 characters.;Gardez le titre sous 120 caractères.
+task_form;invalid_cost;Write a cost such as 2.50.;Écrivez un coût comme 2.50.
+settings;sync_summary;What waits for the server, and what it refused;Ce qui attend le serveur, et ce qu'il a refusé
+settings;backups_summary;Back up the tasks and bring them back;Sauvegarder les tâches et les restaurer
+settings;insights_summary;Slow calls, crashes and sessions on this device;Appels lents, plantages et sessions sur cet appareil
+settings;storage_summary;The media kept from the network;Les médias gardés depuis le réseau
+settings;device_summary;Network, battery, app and notifications;Réseau, batterie, appli et notifications
+sync_status;title;Sync;Synchronisation
+sync_status;sync_now;Sync now;Synchroniser
+sync_status;syncing;Sending the changes…;Envoi des modifications…
+sync_status;never_synced;Never synced;Jamais synchronisé
+sync_status;last_synced;Last sync;Dernière synchronisation
+sync_status;status;Status;État
+sync_status;pending_changes;Changes waiting;Modifications en attente
+sync_status;sent;Tasks sent;Tâches envoyées
+sync_status;next_sync;Next automatic sync;Prochaine synchronisation automatique
+sync_status;not_scheduled;Not planned yet;Pas encore prévue
+sync_status;queued;Tasks queued for the server;Tâches prêtes pour le serveur
+sync_status;queued_at;Queued at;En attente depuis
+sync_status;attempts;Attempts;Essais
+sync_status;next_try;next try at;prochain essai à
+sync_status;pending_pushes;Waiting to be sent;En attente d'envoi
+sync_status;failed_pushes;Refused or given up;Refusées ou abandonnées
+sync_status;retry_failed;Retry the failed ones;Réessayer les échecs
+sync_status;offline;No internet, try again later.;Pas d'internet, réessayez plus tard.
+sync_status;metered;Waiting for a network that is not metered.;En attente d'un réseau non facturé au volume.
+sync_status;already_running;A sync is already running.;Une synchronisation est déjà en cours.
+sync_status;sync_on_metered;Sync on mobile data;Synchroniser sur les données mobiles
+backups;title;Backups;Sauvegardes
+backups;back_up;Back up now;Sauvegarder
+backups;none_yet;No backup asked yet;Aucune sauvegarde demandée
+backups;checking;Checking the backup…;Vérification de la sauvegarde…
+backups;last_kept;Last backup kept;Dernière sauvegarde gardée
+backups;refused;Backup refused;Sauvegarde refusée
+backups;queued;Backup queued, it is checked before it is kept.;Sauvegarde lancée, elle est vérifiée avant d'être gardée.
+backups;restored;Tasks restored from the backup.;Tâches restaurées depuis la sauvegarde.
+backups;missing;This backup is no longer kept.;Cette sauvegarde n'est plus gardée.
+backups;corrupted;This backup does not read back: pick another one.;Cette sauvegarde est illisible : choisissez-en une autre.
+backups;deleted;Backup deleted.;Sauvegarde supprimée.
+backups;kept;Backups kept;Sauvegardes gardées
+backups;keep_fewer;Keep fewer;En garder moins
+backups;keep_more;Keep more;En garder plus
+backups;list;Kept backups;Sauvegardes gardées
+backups;empty;No backup yet.;Aucune sauvegarde pour l'instant.
+backups;restore;Restore;Restaurer
+backups;delete;Delete;Supprimer
+insights;title;Insights;Statistiques
+insights;usage;Usage;Utilisation
+insights;sessions;Sessions;Sessions
+insights;funnel;Tasks done out of tasks added;Tâches faites sur tâches ajoutées
+insights;no_funnel;No task added yet;Aucune tâche ajoutée
+insights;first_completion;Time to the first task done;Délai avant la première tâche faite
+insights;no_completion;No task done yet;Aucune tâche faite
+insights;slowest;Slowest calls;Appels les plus lents
+insights;failed;Failed calls;Appels en échec
+insights;no_calls;Nothing recorded;Rien d'enregistré
+insights;milliseconds;ms;ms
+insights;crashes;Crashes;Plantages
+insights;fatal;fatal;fatals
+insights;clear;Clear the insights;Effacer les statistiques
+insights;cleared;Entries deleted;Entrées supprimées
+storage;title;Storage;Stockage
+storage;used;Used;Utilisé
+storage;empty;Nothing kept from the network.;Rien de gardé depuis le réseau.
+storage;images;Images;Images
+storage;videos;Videos;Vidéos
+storage;audio;Audio;Audio
+storage;documents;Documents;Documents
+storage;other;Other files;Autres fichiers
+storage;clear;Clear;Vider
+storage;budget;Room for the media;Place pour les médias
+storage;max_age;Keep unused media for;Garder les médias inutilisés
+storage;trim;Trim now;Nettoyer maintenant
+device;title;Device;Appareil
+device;now;Right now;En ce moment
+device;network;Network;Réseau
+device;battery;Battery;Batterie
+device;thermal;Temperature;Température
+device;memory;Memory;Mémoire
+device;app;App;Appli
+device;version;Version;Version
+device;launches;Launches;Lancements
+device;notifications;Notifications;Notifications
+device;notifications_why;Notifications tell you when a sync fails.;Les notifications signalent une synchronisation en échec.
+device;allow;Allow;Autoriser
+device;open_settings;Open the settings;Ouvrir les réglages
+device;allowed;Allowed;Autorisées
+device;denied;Refused;Refusées
+device;blocked;Blocked in the system settings;Bloquées dans les réglages du système
+device;restricted;Restricted on this device;Limitées sur cet appareil
+device;not_asked;Not asked yet;Pas encore demandées
+device;unknown;Unknown;Inconnu
+device;offline;Offline;Hors ligne
+device;wifi;Wi-Fi;Wi-Fi
+device;cellular;Mobile data;Données mobiles
+device;other_network;Connected;Connecté
+device;metered;metered;facturé au volume
+device;no_battery;No battery;Pas de batterie
+device;charging;charging;en charge
+device;power_saving;power saving;économie d'énergie
+device;thermal_nominal;Nominal;Nominale
+device;thermal_fair;Warm;Tiède
+device;thermal_serious;Hot;Chaude
+device;thermal_critical;Too hot;Trop chaude
+device;free;free;libre
+device;feedback_title;Something to tell us?;Quelque chose à nous dire ?
+device;feedback_body;Tell us what went wrong.;Dites-nous ce qui ne va pas.
+device;dismiss;Dismiss;Fermer

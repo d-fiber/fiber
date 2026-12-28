@@ -30,17 +30,27 @@
 import 'package:fiber_app/desktop.dart';
 import 'package:services/services.dart';
 
-import '../../../../../gen/app/assets.g.dart';
-import '../../../../../gen/app/strings.g.dart';
+import '../../../../../gen/theme/theme.g.dart';
 import '../../../../../gen/widgets/widgets.g.dart';
 import 'task_tile.dart';
 
 final class TaskList extends StatelessWidget {
   final List<Task> tasks;
+  final List<Project> projects;
+  final String emptyText;
   final void Function(Task task) onToggle;
+  final void Function(Task task) onEdit;
   final void Function(Task task) onRemove;
 
-  const TaskList({required this.tasks, required this.onToggle, required this.onRemove, super.key});
+  const TaskList({
+    required this.tasks,
+    required this.projects,
+    required this.emptyText,
+    required this.onToggle,
+    required this.onEdit,
+    required this.onRemove,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -49,9 +59,9 @@ final class TaskList extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Assets.images.emptyTasks.image(height: 96),
+            Icon.docOnClipboard(size: Theme.sizes.icon.large, color: Theme.colors.text.secondary),
             const Gap.medium(),
-            Text.body1(data: S.tasks.empty),
+            Text.body1(data: emptyText),
           ],
         ),
       );
@@ -63,7 +73,9 @@ final class TaskList extends StatelessWidget {
         return TaskTile(
           key: ValueKey<TaskId>(task.id),
           task: task,
+          project: projects.where((project) => project.id == task.projectId).firstOrNull,
           onToggle: () => onToggle(task),
+          onEdit: () => onEdit(task),
           onRemove: () => onRemove(task),
         );
       },

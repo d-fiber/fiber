@@ -30,15 +30,36 @@
 import 'package:fiber_app/testing.dart';
 import 'package:services/services.dart';
 
+import 'backup_vault.dart';
 import 'sync_desk.dart';
 import 'task_board.dart';
 
-T withFakes<T>({required T Function() build, TaskBoard? tasks, SyncDesk? sync}) {
+T withFakes<T>({
+  required T Function() build,
+  TaskBoard? tasks,
+  SyncDesk? sync,
+  BackupVault? backups,
+  InsightService? insight,
+  StorageService? storage,
+  DeviceService? device,
+}) {
   if (tasks != null) {
     Services.register<TaskService>(service: tasks.service);
   }
   if (sync != null) {
     Services.register<SyncService>(service: sync.service);
+  }
+  if (backups != null) {
+    Services.register<BackupService>(service: backups.service);
+  }
+  if (insight != null) {
+    Services.register<InsightService>(service: insight);
+  }
+  if (storage != null) {
+    Services.register<StorageService>(service: storage);
+  }
+  if (device != null) {
+    Services.register<DeviceService>(service: device);
   }
   addTearDown(Services.reset);
   return build();
