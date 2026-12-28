@@ -1,3 +1,9 @@
+## 7.0.1
+
+* The description and the README name fiber_services 12, the version the rules follow.
+* The convergence corpus runs on fiber_services 12.0.0.
+* Requires `fiber_lint` 2.0.2 or later, its latest version.
+
 ## 7.0.0
 
 The plugin registers the rules of fiber_lint 2, whose five rules of the naming guide are now on with the plugin. A services package that was clean on 6.0.2 can get new findings.

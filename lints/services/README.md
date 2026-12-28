@@ -1,7 +1,7 @@
 <h1 align="center">fiber_services_lints</h1>
 
 <p align="center">
-  <strong>The analyzer plugin for fiber_services 11, with a quick fix for most of its rules.</strong>
+  <strong>The analyzer plugin for fiber_services 12, with a quick fix for most of its rules.</strong>
 </p>
 
 <p align="center">
