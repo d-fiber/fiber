@@ -80,22 +80,30 @@ final class AnalysisStep {
   ///
   /// A package with no Dart folder of its own is not analyzed itself, and
   /// its example is analyzed when it has one. A package is analyzed whole,
-  /// `.`, when no other project is nested in it: `dart analyze` given a
+  /// `.`, when no other project is nested in it, or when its analysis options
+  /// turn on an analyzer plugin, [isPluginTurnedOn]: `dart analyze` given a
   /// folder below the root of a package reports none of the rules of the
-  /// analyzer plugins. A package that holds other projects, such as its
-  /// example, keeps its Dart folders, so it does not analyze them before
-  /// they are fetched.
-  static List<AnalysisStep> of({required Package package, required Set<String> files}) {
+  /// plugins. A package with a plugin that holds other projects, such as
+  /// `fiber_app` with its example and `.corpus/lints`, fetches them first,
+  /// so that the analysis resolves them. Without a plugin, it keeps its Dart
+  /// folders, and its example is analyzed on its own.
+  static List<AnalysisStep> of({required Package package, required Set<String> files, bool isPluginTurnedOn = false}) {
     final example = package.example;
     final folders = <String>[
       for (final folder in _dartFolders)
         if (files.any((file) => file.startsWith('${package.path}/$folder/') && file.endsWith('.dart'))) folder,
     ];
-    final paths = folders.isEmpty || _projectsIn(files: files, folder: package.path).isNotEmpty
-        ? folders
-        : const <String>['.'];
+    final nested = _projectsIn(files: files, folder: package.path);
+    final isWhole = nested.isEmpty || isPluginTurnedOn;
+    final paths = folders.isEmpty || !isWhole ? folders : const <String>['.'];
     return <AnalysisStep>[
-      if (paths.isNotEmpty) AnalysisStep(directory: package.path, kind: PackageKind.of(package.pubspec), paths: paths),
+      if (paths.isNotEmpty)
+        AnalysisStep(
+          directory: package.path,
+          kind: PackageKind.of(package.pubspec),
+          paths: paths,
+          projects: isPluginTurnedOn ? nested : const <String>[],
+        ),
       if (example != null)
         AnalysisStep(
           directory: example.directory,
