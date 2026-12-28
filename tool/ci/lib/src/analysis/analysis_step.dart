@@ -29,6 +29,7 @@
 
 import 'package:caleb_ci/src/analysis/example_diagnostics.dart';
 import 'package:caleb_ci/src/analysis/package_kind.dart';
+import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 import 'package:path/path.dart' as p;
 
@@ -149,14 +150,21 @@ final class AnalysisStep {
   ///
   /// A project without a Dart file, such as a fixture whose code a test
   /// writes into it, resolves nothing and gives the analysis nothing to
-  /// read, so it needs no fetch and leaves its package analyzed whole.
+  /// read, so it needs no fetch and leaves its package analyzed whole. A
+  /// project of another clone mounted below [folder], such as
+  /// `fiber_app_lints` at `fiber/app/lints`, is not on disk in [folder]: the
+  /// analysis of [folder] never reaches it, and it is analyzed on its own.
   static List<String> _projectsIn({required Set<String> files, required String folder}) {
     final prefix = '$folder/';
+    final otherClones = <String>[
+      for (final mount in Repository.packageClones.keys)
+        if (mount.startsWith(prefix)) mount,
+    ];
     return <String>[
       for (final file in files)
         if (file.startsWith(prefix) && p.posix.basename(file) == 'pubspec.yaml' && p.posix.dirname(file) != folder)
           if (files.any((dart) => dart.startsWith('${p.posix.dirname(file)}/') && dart.endsWith('.dart')))
-            p.posix.dirname(file).substring(prefix.length),
+            if (!otherClones.any((mount) => file.startsWith('$mount/'))) p.posix.dirname(file).substring(prefix.length),
     ]..sort();
   }
 }
