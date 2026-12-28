@@ -5,17 +5,38 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:fiber_app/mobile.dart';
+import 'package:fiber_app/generated.dart';
 
-import 'package:app/src/features/settings/settings_view.dart' as _i0;
-import 'package:app/src/features/tasks/add_task/add_task_view.dart' as _i1;
-import 'package:app/src/features/tasks/tasks/tasks_view.dart' as _i2;
+import 'package:app/src/features/settings/backups/backups_view.dart' as _i0;
+import 'package:app/src/features/settings/device/device_view.dart' as _i1;
+import 'package:app/src/features/settings/insights/insights_view.dart' as _i2;
+import 'package:app/src/features/settings/settings/settings_view.dart' as _i3;
+import 'package:app/src/features/settings/storage/storage_view.dart' as _i4;
+import 'package:app/src/features/settings/sync_status/sync_status_view.dart' as _i5;
+import 'package:app/src/features/tasks/task_form/task_form_view.dart' as _i6;
+import 'package:app/src/features/tasks/tasks/tasks_view.dart' as _i7;
+import 'package:services/models/tasks/task_id.dart' as _i8;
 
 /// Every screen of the app, one per `@NavigatorView`, the most
 /// precise paths first (`/store/map` before `/store/:storeId`).
 final List<ViewRoute> _appRoutes = [
-  ViewRoute(path: '/settings', view: _i0.SettingsView, build: ($state) => _i0.SettingsView()),
-  ViewRoute(path: '/tasks/add-task', view: _i1.AddTaskView, build: ($state) => _i1.AddTaskView()),
-  ViewRoute(path: '/tasks/tasks', view: _i2.TasksView, build: ($state) => _i2.TasksView()),
+  ViewRoute(path: '/settings/backups', view: _i0.BackupsView, build: ($state) => _i0.BackupsView()),
+  ViewRoute(path: '/settings/device', view: _i1.DeviceView, build: ($state) => _i1.DeviceView()),
+  ViewRoute(path: '/settings/insights', view: _i2.InsightsView, build: ($state) => _i2.InsightsView()),
+  ViewRoute(path: '/settings/settings', view: _i3.SettingsView, build: ($state) => _i3.SettingsView()),
+  ViewRoute(path: '/settings/storage', view: _i4.StorageView, build: ($state) => _i4.StorageView()),
+  ViewRoute(path: '/settings/sync-status', view: _i5.SyncStatusView, build: ($state) => _i5.SyncStatusView()),
+  ViewRoute(
+    path: '/tasks/task-form',
+    view: _i6.TaskFormView,
+    build: ($state) => _i6.TaskFormView(
+      taskId: switch (parseRouteInt($state.query('taskId'))) {
+        final $value? => _i8.TaskId($value),
+        null => null,
+      },
+    ),
+  ),
+  ViewRoute(path: '/tasks/tasks', view: _i7.TasksView, build: ($state) => _i7.TasksView()),
 ];
 
 /// The location the app starts on.
@@ -121,9 +142,89 @@ final class AppNavigatorSettings {
 
   final RouteNavigation _nav;
 
-  /// Opens [SettingsView] (`/settings`), and completes
+  /// The screens of the folder backups.
+  AppNavigatorSettingsBackups get backups => AppNavigatorSettingsBackups._(_nav);
+
+  /// The screens of the folder device.
+  AppNavigatorSettingsDevice get device => AppNavigatorSettingsDevice._(_nav);
+
+  /// The screens of the folder insights.
+  AppNavigatorSettingsInsights get insights => AppNavigatorSettingsInsights._(_nav);
+
+  /// The screens of the folder settings.
+  AppNavigatorSettingsSettings get settings => AppNavigatorSettingsSettings._(_nav);
+
+  /// The screens of the folder storage.
+  AppNavigatorSettingsStorage get storage => AppNavigatorSettingsStorage._(_nav);
+
+  /// The screens of the folder sync_status.
+  AppNavigatorSettingsSyncStatus get syncStatus => AppNavigatorSettingsSyncStatus._(_nav);
+}
+
+/// The screens of the folder settings/backups.
+final class AppNavigatorSettingsBackups {
+  const AppNavigatorSettingsBackups._(this._nav);
+
+  final RouteNavigation _nav;
+
+  /// Opens [BackupsView] (`/settings/backups`), and completes
   /// with the result it is closed with.
-  Future<T?> call<T extends Object?>() => _nav.open<T>(routeLocation(path: '/settings', query: const {}));
+  Future<T?> call<T extends Object?>() => _nav.open<T>(routeLocation(path: '/settings/backups', query: const {}));
+}
+
+/// The screens of the folder settings/device.
+final class AppNavigatorSettingsDevice {
+  const AppNavigatorSettingsDevice._(this._nav);
+
+  final RouteNavigation _nav;
+
+  /// Opens [DeviceView] (`/settings/device`), and completes
+  /// with the result it is closed with.
+  Future<T?> call<T extends Object?>() => _nav.open<T>(routeLocation(path: '/settings/device', query: const {}));
+}
+
+/// The screens of the folder settings/insights.
+final class AppNavigatorSettingsInsights {
+  const AppNavigatorSettingsInsights._(this._nav);
+
+  final RouteNavigation _nav;
+
+  /// Opens [InsightsView] (`/settings/insights`), and completes
+  /// with the result it is closed with.
+  Future<T?> call<T extends Object?>() => _nav.open<T>(routeLocation(path: '/settings/insights', query: const {}));
+}
+
+/// The screens of the folder settings/settings.
+final class AppNavigatorSettingsSettings {
+  const AppNavigatorSettingsSettings._(this._nav);
+
+  final RouteNavigation _nav;
+
+  /// Opens [SettingsView] (`/settings/settings`), and completes
+  /// with the result it is closed with.
+  Future<T?> call<T extends Object?>() => _nav.open<T>(routeLocation(path: '/settings/settings', query: const {}));
+}
+
+/// The screens of the folder settings/storage.
+final class AppNavigatorSettingsStorage {
+  const AppNavigatorSettingsStorage._(this._nav);
+
+  final RouteNavigation _nav;
+
+  /// Opens [StorageView] (`/settings/storage`), and completes
+  /// with the result it is closed with.
+  Future<T?> call<T extends Object?>() => _nav.open<T>(routeLocation(path: '/settings/storage', query: const {}));
+}
+
+/// The screens of the folder settings/sync_status.
+final class AppNavigatorSettingsSyncStatus {
+  const AppNavigatorSettingsSyncStatus._(this._nav);
+
+  final RouteNavigation _nav;
+
+  /// Opens [SyncStatusView] (`/settings/sync-status`), and completes
+  /// with the result it is closed with.
+  Future<T?> call<T extends Object?>() => _nav.open<T>(routeLocation(path: '/settings/sync-status', query: const {}));
 }
 
 /// The screens of the folder tasks.
@@ -132,22 +233,23 @@ final class AppNavigatorTasks {
 
   final RouteNavigation _nav;
 
-  /// The screens of the folder add_task.
-  AppNavigatorTasksAddTask get addTask => AppNavigatorTasksAddTask._(_nav);
+  /// The screens of the folder task_form.
+  AppNavigatorTasksTaskForm get taskForm => AppNavigatorTasksTaskForm._(_nav);
 
   /// The screens of the folder tasks.
   AppNavigatorTasksTasks get tasks => AppNavigatorTasksTasks._(_nav);
 }
 
-/// The screens of the folder tasks/add_task.
-final class AppNavigatorTasksAddTask {
-  const AppNavigatorTasksAddTask._(this._nav);
+/// The screens of the folder tasks/task_form.
+final class AppNavigatorTasksTaskForm {
+  const AppNavigatorTasksTaskForm._(this._nav);
 
   final RouteNavigation _nav;
 
-  /// Opens [AddTaskView] (`/tasks/add-task`), and completes
+  /// Opens [TaskFormView] (`/tasks/task-form`), and completes
   /// with the result it is closed with.
-  Future<T?> call<T extends Object?>() => _nav.open<T>(routeLocation(path: '/tasks/add-task', query: const {}));
+  Future<T?> call<T extends Object?>([_i8.TaskId? taskId]) =>
+      _nav.open<T>(routeLocation(path: '/tasks/task-form', query: {'taskId': encodeRouteValue(taskId?.value)}));
 }
 
 /// The screens of the folder tasks/tasks.
@@ -175,27 +277,91 @@ abstract final class AppLocations {
 final class AppLocationsSettings extends RouteFolder {
   const AppLocationsSettings._() : super('/settings');
 
-  /// The location of [SettingsView] (`/settings`).
-  String call() => routeLocation(path: '/settings', query: const {});
+  /// The folder settings/backups.
+  AppLocationsSettingsBackups get backups => const AppLocationsSettingsBackups._();
+
+  /// The folder settings/device.
+  AppLocationsSettingsDevice get device => const AppLocationsSettingsDevice._();
+
+  /// The folder settings/insights.
+  AppLocationsSettingsInsights get insights => const AppLocationsSettingsInsights._();
+
+  /// The folder settings/settings.
+  AppLocationsSettingsSettings get settings => const AppLocationsSettingsSettings._();
+
+  /// The folder settings/storage.
+  AppLocationsSettingsStorage get storage => const AppLocationsSettingsStorage._();
+
+  /// The folder settings/sync_status.
+  AppLocationsSettingsSyncStatus get syncStatus => const AppLocationsSettingsSyncStatus._();
+}
+
+/// The locations of the folder settings/backups.
+final class AppLocationsSettingsBackups extends RouteFolder {
+  const AppLocationsSettingsBackups._() : super('/settings/backups');
+
+  /// The location of [BackupsView] (`/settings/backups`).
+  String call() => routeLocation(path: '/settings/backups', query: const {});
+}
+
+/// The locations of the folder settings/device.
+final class AppLocationsSettingsDevice extends RouteFolder {
+  const AppLocationsSettingsDevice._() : super('/settings/device');
+
+  /// The location of [DeviceView] (`/settings/device`).
+  String call() => routeLocation(path: '/settings/device', query: const {});
+}
+
+/// The locations of the folder settings/insights.
+final class AppLocationsSettingsInsights extends RouteFolder {
+  const AppLocationsSettingsInsights._() : super('/settings/insights');
+
+  /// The location of [InsightsView] (`/settings/insights`).
+  String call() => routeLocation(path: '/settings/insights', query: const {});
+}
+
+/// The locations of the folder settings/settings.
+final class AppLocationsSettingsSettings extends RouteFolder {
+  const AppLocationsSettingsSettings._() : super('/settings/settings');
+
+  /// The location of [SettingsView] (`/settings/settings`).
+  String call() => routeLocation(path: '/settings/settings', query: const {});
+}
+
+/// The locations of the folder settings/storage.
+final class AppLocationsSettingsStorage extends RouteFolder {
+  const AppLocationsSettingsStorage._() : super('/settings/storage');
+
+  /// The location of [StorageView] (`/settings/storage`).
+  String call() => routeLocation(path: '/settings/storage', query: const {});
+}
+
+/// The locations of the folder settings/sync_status.
+final class AppLocationsSettingsSyncStatus extends RouteFolder {
+  const AppLocationsSettingsSyncStatus._() : super('/settings/sync-status');
+
+  /// The location of [SyncStatusView] (`/settings/sync-status`).
+  String call() => routeLocation(path: '/settings/sync-status', query: const {});
 }
 
 /// The locations of the folder tasks.
 final class AppLocationsTasks extends RouteFolder {
   const AppLocationsTasks._() : super('/tasks');
 
-  /// The folder tasks/add_task.
-  AppLocationsTasksAddTask get addTask => const AppLocationsTasksAddTask._();
+  /// The folder tasks/task_form.
+  AppLocationsTasksTaskForm get taskForm => const AppLocationsTasksTaskForm._();
 
   /// The folder tasks/tasks.
   AppLocationsTasksTasks get tasks => const AppLocationsTasksTasks._();
 }
 
-/// The locations of the folder tasks/add_task.
-final class AppLocationsTasksAddTask extends RouteFolder {
-  const AppLocationsTasksAddTask._() : super('/tasks/add-task');
+/// The locations of the folder tasks/task_form.
+final class AppLocationsTasksTaskForm extends RouteFolder {
+  const AppLocationsTasksTaskForm._() : super('/tasks/task-form');
 
-  /// The location of [AddTaskView] (`/tasks/add-task`).
-  String call() => routeLocation(path: '/tasks/add-task', query: const {});
+  /// The location of [TaskFormView] (`/tasks/task-form`).
+  String call([_i8.TaskId? taskId]) =>
+      routeLocation(path: '/tasks/task-form', query: {'taskId': encodeRouteValue(taskId?.value)});
 }
 
 /// The locations of the folder tasks/tasks.

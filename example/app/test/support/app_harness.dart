@@ -57,9 +57,24 @@ Future<void> addTaskThroughForm({required WidgetTester tester, required String t
   await tester.pumpAndSettle();
   await tester.enterText(find.byKey(const ValueKey<String>('title')), title);
   await tester.enterText(find.byKey(const ValueKey<String>('cost')), cost);
-  await tester.tap(find.text(S.add.save));
+  await tester.tap(find.text(S.taskForm.save));
   await tester.runAsync(() => Future<void>.delayed(Duration.zero));
   await tester.pumpAndSettle();
+}
+
+const Duration serverAnswer = Duration(milliseconds: 600);
+
+Future<void> openSettings({required WidgetTester tester, required String section}) async {
+  await tester.tap(iconButtonWith(S.common.settings));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(section));
+  await waitForServices(tester);
+}
+
+Future<void> waitForServices(WidgetTester tester) async {
+  await tester.runAsync(() => Future<void>.delayed(serverAnswer));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
 }
 
 const DeviceNetwork offline = DeviceNetwork(kind: NetworkKind.wifi, isOnline: false, isMetered: false);

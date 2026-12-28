@@ -84,11 +84,26 @@ final class S {
   /// The strings of the group tasks.
   static const _Tasks tasks = _Tasks._(null);
 
-  /// The strings of the group add.
-  static const _Add add = _Add._(null);
+  /// The strings of the group taskForm.
+  static const _TaskForm taskForm = _TaskForm._(null);
 
   /// The strings of the group settings.
   static const _Settings settings = _Settings._(null);
+
+  /// The strings of the group syncStatus.
+  static const _SyncStatus syncStatus = _SyncStatus._(null);
+
+  /// The strings of the group backups.
+  static const _Backups backups = _Backups._(null);
+
+  /// The strings of the group insights.
+  static const _Insights insights = _Insights._(null);
+
+  /// The strings of the group storage.
+  static const _Storage storage = _Storage._(null);
+
+  /// The strings of the group device.
+  static const _Device device = _Device._(null);
 
   /// The language of the strings closest to [locale], `null` when none
   /// has its language code. The same script counts more than the same
@@ -200,11 +215,26 @@ final class StringsIn {
   /// The strings of the group tasks.
   _Tasks get tasks => _Tasks._(_language);
 
-  /// The strings of the group add.
-  _Add get add => _Add._(_language);
+  /// The strings of the group taskForm.
+  _TaskForm get taskForm => _TaskForm._(_language);
 
   /// The strings of the group settings.
   _Settings get settings => _Settings._(_language);
+
+  /// The strings of the group syncStatus.
+  _SyncStatus get syncStatus => _SyncStatus._(_language);
+
+  /// The strings of the group backups.
+  _Backups get backups => _Backups._(_language);
+
+  /// The strings of the group insights.
+  _Insights get insights => _Insights._(_language);
+
+  /// The strings of the group storage.
+  _Storage get storage => _Storage._(_language);
+
+  /// The strings of the group device.
+  _Device get device => _Device._(_language);
 }
 
 /// The strings of the group common.
@@ -227,6 +257,36 @@ final class _Common {
     Language.fr => 'Réglages',
     _ => 'Settings',
   };
+
+  /// None
+  String get none => switch (_language ?? S.current) {
+    Language.fr => 'Aucun',
+    _ => 'None',
+  };
+
+  /// Priority
+  String get priority => switch (_language ?? S.current) {
+    Language.fr => 'Priorité',
+    _ => 'Priority',
+  };
+
+  /// Low
+  String get priorityLow => switch (_language ?? S.current) {
+    Language.fr => 'Basse',
+    _ => 'Low',
+  };
+
+  /// Normal
+  String get priorityNormal => switch (_language ?? S.current) {
+    Language.fr => 'Normale',
+    _ => 'Normal',
+  };
+
+  /// High
+  String get priorityHigh => switch (_language ?? S.current) {
+    Language.fr => 'Haute',
+    _ => 'High',
+  };
 }
 
 /// The strings of the group tasks.
@@ -239,6 +299,12 @@ final class _Tasks {
   String get empty => switch (_language ?? S.current) {
     Language.fr => 'Rien à faire pour l\'instant.',
     _ => 'Nothing to do yet.',
+  };
+
+  /// No task matches.
+  String get noMatch => switch (_language ?? S.current) {
+    Language.fr => 'Aucune tâche ne correspond.',
+    _ => 'No task matches.',
   };
 
   /// Open tasks
@@ -256,6 +322,12 @@ final class _Tasks {
     _ => 'Over budget',
   };
 
+  /// Done this week
+  String get doneThisWeek => switch (_language ?? S.current) {
+    Language.fr => 'Faites cette semaine',
+    _ => 'Done this week',
+  };
+
   /// Show done tasks
   String get showDone => switch (_language ?? S.current) {
     Language.fr => 'Afficher les tâches faites',
@@ -268,23 +340,107 @@ final class _Tasks {
     _ => 'Add a task',
   };
 
+  /// Edit
+  String get edit => switch (_language ?? S.current) {
+    Language.fr => 'Modifier',
+    _ => 'Edit',
+  };
+
   /// Remove
   String get remove => switch (_language ?? S.current) {
     Language.fr => 'Supprimer',
     _ => 'Remove',
   };
+
+  /// Search the tasks
+  String get search => switch (_language ?? S.current) {
+    Language.fr => 'Chercher dans les tâches',
+    _ => 'Search the tasks',
+  };
+
+  /// Clear the search
+  String get clearSearch => switch (_language ?? S.current) {
+    Language.fr => 'Effacer la recherche',
+    _ => 'Clear the search',
+  };
+
+  /// Clear
+  String get clearRecent => switch (_language ?? S.current) {
+    Language.fr => 'Effacer',
+    _ => 'Clear',
+  };
+
+  /// All
+  String get allProjects => switch (_language ?? S.current) {
+    Language.fr => 'Tous',
+    _ => 'All',
+  };
+
+  /// open
+  String get openCount => switch (_language ?? S.current) {
+    Language.fr => 'ouvertes',
+    _ => 'open',
+  };
+
+  /// Order
+  String get sort => switch (_language ?? S.current) {
+    Language.fr => 'Ordre',
+    _ => 'Order',
+  };
+
+  /// Oldest
+  String get sortOldest => switch (_language ?? S.current) {
+    Language.fr => 'Anciennes',
+    _ => 'Oldest',
+  };
+
+  /// Newest
+  String get sortNewest => switch (_language ?? S.current) {
+    Language.fr => 'Récentes',
+    _ => 'Newest',
+  };
+
+  /// Due
+  String get sortDue => switch (_language ?? S.current) {
+    Language.fr => 'Échéance',
+    _ => 'Due',
+  };
+
+  /// Due
+  String get due => switch (_language ?? S.current) {
+    Language.fr => 'Pour le',
+    _ => 'Due',
+  };
+
+  /// In the trash
+  String get trashed => switch (_language ?? S.current) {
+    Language.fr => 'À la corbeille',
+    _ => 'In the trash',
+  };
+
+  /// Undo
+  String get undo => switch (_language ?? S.current) {
+    Language.fr => 'Annuler',
+    _ => 'Undo',
+  };
 }
 
-/// The strings of the group add.
-final class _Add {
+/// The strings of the group taskForm.
+final class _TaskForm {
   final Language? _language;
 
-  const _Add._(this._language);
+  const _TaskForm._(this._language);
 
   /// New task
   String get title => switch (_language ?? S.current) {
     Language.fr => 'Nouvelle tâche',
     _ => 'New task',
+  };
+
+  /// Edit the task
+  String get editTitle => switch (_language ?? S.current) {
+    Language.fr => 'Modifier la tâche',
+    _ => 'Edit the task',
   };
 
   /// Title
@@ -299,6 +455,45 @@ final class _Add {
     _ => 'Cost',
   };
 
+  /// Note
+  String get note => 'Note';
+
+  /// Project
+  String get project => switch (_language ?? S.current) {
+    Language.fr => 'Projet',
+    _ => 'Project',
+  };
+
+  /// Due date
+  String get due => switch (_language ?? S.current) {
+    Language.fr => 'Échéance',
+    _ => 'Due date',
+  };
+
+  /// None
+  String get dueNone => switch (_language ?? S.current) {
+    Language.fr => 'Aucune',
+    _ => 'None',
+  };
+
+  /// Today
+  String get dueToday => switch (_language ?? S.current) {
+    Language.fr => 'Aujourd\'hui',
+    _ => 'Today',
+  };
+
+  /// Tomorrow
+  String get dueTomorrow => switch (_language ?? S.current) {
+    Language.fr => 'Demain',
+    _ => 'Tomorrow',
+  };
+
+  /// In a week
+  String get dueNextWeek => switch (_language ?? S.current) {
+    Language.fr => 'Dans 7 jours',
+    _ => 'In a week',
+  };
+
   /// Save
   String get save => switch (_language ?? S.current) {
     Language.fr => 'Enregistrer',
@@ -309,6 +504,12 @@ final class _Add {
   String get emptyTitle => switch (_language ?? S.current) {
     Language.fr => 'Écrivez un titre.',
     _ => 'Write a title.',
+  };
+
+  /// Keep the title under 120 characters.
+  String get longTitle => switch (_language ?? S.current) {
+    Language.fr => 'Gardez le titre sous 120 caractères.',
+    _ => 'Keep the title under 120 characters.',
   };
 
   /// Write a cost such as 2.50.
@@ -324,10 +525,59 @@ final class _Settings {
 
   const _Settings._(this._language);
 
+  /// What waits for the server, and what it refused
+  String get syncSummary => switch (_language ?? S.current) {
+    Language.fr => 'Ce qui attend le serveur, et ce qu\'il a refusé',
+    _ => 'What waits for the server, and what it refused',
+  };
+
+  /// Back up the tasks and bring them back
+  String get backupsSummary => switch (_language ?? S.current) {
+    Language.fr => 'Sauvegarder les tâches et les restaurer',
+    _ => 'Back up the tasks and bring them back',
+  };
+
+  /// Slow calls, crashes and sessions on this device
+  String get insightsSummary => switch (_language ?? S.current) {
+    Language.fr => 'Appels lents, plantages et sessions sur cet appareil',
+    _ => 'Slow calls, crashes and sessions on this device',
+  };
+
+  /// The media kept from the network
+  String get storageSummary => switch (_language ?? S.current) {
+    Language.fr => 'Les médias gardés depuis le réseau',
+    _ => 'The media kept from the network',
+  };
+
+  /// Network, battery, app and notifications
+  String get deviceSummary => switch (_language ?? S.current) {
+    Language.fr => 'Réseau, batterie, appli et notifications',
+    _ => 'Network, battery, app and notifications',
+  };
+}
+
+/// The strings of the group syncStatus.
+final class _SyncStatus {
+  final Language? _language;
+
+  const _SyncStatus._(this._language);
+
+  /// Sync
+  String get title => switch (_language ?? S.current) {
+    Language.fr => 'Synchronisation',
+    _ => 'Sync',
+  };
+
   /// Sync now
   String get syncNow => switch (_language ?? S.current) {
     Language.fr => 'Synchroniser',
     _ => 'Sync now',
+  };
+
+  /// Sending the changes…
+  String get syncing => switch (_language ?? S.current) {
+    Language.fr => 'Envoi des modifications…',
+    _ => 'Sending the changes…',
   };
 
   /// Never synced
@@ -342,10 +592,76 @@ final class _Settings {
     _ => 'Last sync',
   };
 
+  /// Status
+  String get status => switch (_language ?? S.current) {
+    Language.fr => 'État',
+    _ => 'Status',
+  };
+
+  /// Changes waiting
+  String get pendingChanges => switch (_language ?? S.current) {
+    Language.fr => 'Modifications en attente',
+    _ => 'Changes waiting',
+  };
+
   /// Tasks sent
   String get sent => switch (_language ?? S.current) {
     Language.fr => 'Tâches envoyées',
     _ => 'Tasks sent',
+  };
+
+  /// Next automatic sync
+  String get nextSync => switch (_language ?? S.current) {
+    Language.fr => 'Prochaine synchronisation automatique',
+    _ => 'Next automatic sync',
+  };
+
+  /// Not planned yet
+  String get notScheduled => switch (_language ?? S.current) {
+    Language.fr => 'Pas encore prévue',
+    _ => 'Not planned yet',
+  };
+
+  /// Tasks queued for the server
+  String get queued => switch (_language ?? S.current) {
+    Language.fr => 'Tâches prêtes pour le serveur',
+    _ => 'Tasks queued for the server',
+  };
+
+  /// Queued at
+  String get queuedAt => switch (_language ?? S.current) {
+    Language.fr => 'En attente depuis',
+    _ => 'Queued at',
+  };
+
+  /// Attempts
+  String get attempts => switch (_language ?? S.current) {
+    Language.fr => 'Essais',
+    _ => 'Attempts',
+  };
+
+  /// next try at
+  String get nextTry => switch (_language ?? S.current) {
+    Language.fr => 'prochain essai à',
+    _ => 'next try at',
+  };
+
+  /// Waiting to be sent
+  String get pendingPushes => switch (_language ?? S.current) {
+    Language.fr => 'En attente d\'envoi',
+    _ => 'Waiting to be sent',
+  };
+
+  /// Refused or given up
+  String get failedPushes => switch (_language ?? S.current) {
+    Language.fr => 'Refusées ou abandonnées',
+    _ => 'Refused or given up',
+  };
+
+  /// Retry the failed ones
+  String get retryFailed => switch (_language ?? S.current) {
+    Language.fr => 'Réessayer les échecs',
+    _ => 'Retry the failed ones',
   };
 
   /// No internet, try again later.
@@ -370,5 +686,489 @@ final class _Settings {
   String get syncOnMetered => switch (_language ?? S.current) {
     Language.fr => 'Synchroniser sur les données mobiles',
     _ => 'Sync on mobile data',
+  };
+}
+
+/// The strings of the group backups.
+final class _Backups {
+  final Language? _language;
+
+  const _Backups._(this._language);
+
+  /// Backups
+  String get title => switch (_language ?? S.current) {
+    Language.fr => 'Sauvegardes',
+    _ => 'Backups',
+  };
+
+  /// Back up now
+  String get backUp => switch (_language ?? S.current) {
+    Language.fr => 'Sauvegarder',
+    _ => 'Back up now',
+  };
+
+  /// No backup asked yet
+  String get noneYet => switch (_language ?? S.current) {
+    Language.fr => 'Aucune sauvegarde demandée',
+    _ => 'No backup asked yet',
+  };
+
+  /// Checking the backup…
+  String get checking => switch (_language ?? S.current) {
+    Language.fr => 'Vérification de la sauvegarde…',
+    _ => 'Checking the backup…',
+  };
+
+  /// Last backup kept
+  String get lastKept => switch (_language ?? S.current) {
+    Language.fr => 'Dernière sauvegarde gardée',
+    _ => 'Last backup kept',
+  };
+
+  /// Backup refused
+  String get refused => switch (_language ?? S.current) {
+    Language.fr => 'Sauvegarde refusée',
+    _ => 'Backup refused',
+  };
+
+  /// Backup queued, it is checked before it is kept.
+  String get queued => switch (_language ?? S.current) {
+    Language.fr => 'Sauvegarde lancée, elle est vérifiée avant d\'être gardée.',
+    _ => 'Backup queued, it is checked before it is kept.',
+  };
+
+  /// Tasks restored from the backup.
+  String get restored => switch (_language ?? S.current) {
+    Language.fr => 'Tâches restaurées depuis la sauvegarde.',
+    _ => 'Tasks restored from the backup.',
+  };
+
+  /// This backup is no longer kept.
+  String get missing => switch (_language ?? S.current) {
+    Language.fr => 'Cette sauvegarde n\'est plus gardée.',
+    _ => 'This backup is no longer kept.',
+  };
+
+  /// This backup does not read back: pick another one.
+  String get corrupted => switch (_language ?? S.current) {
+    Language.fr => 'Cette sauvegarde est illisible : choisissez-en une autre.',
+    _ => 'This backup does not read back: pick another one.',
+  };
+
+  /// Backup deleted.
+  String get deleted => switch (_language ?? S.current) {
+    Language.fr => 'Sauvegarde supprimée.',
+    _ => 'Backup deleted.',
+  };
+
+  /// Backups kept
+  String get kept => switch (_language ?? S.current) {
+    Language.fr => 'Sauvegardes gardées',
+    _ => 'Backups kept',
+  };
+
+  /// Keep fewer
+  String get keepFewer => switch (_language ?? S.current) {
+    Language.fr => 'En garder moins',
+    _ => 'Keep fewer',
+  };
+
+  /// Keep more
+  String get keepMore => switch (_language ?? S.current) {
+    Language.fr => 'En garder plus',
+    _ => 'Keep more',
+  };
+
+  /// Kept backups
+  String get list => switch (_language ?? S.current) {
+    Language.fr => 'Sauvegardes gardées',
+    _ => 'Kept backups',
+  };
+
+  /// No backup yet.
+  String get empty => switch (_language ?? S.current) {
+    Language.fr => 'Aucune sauvegarde pour l\'instant.',
+    _ => 'No backup yet.',
+  };
+
+  /// Restore
+  String get restore => switch (_language ?? S.current) {
+    Language.fr => 'Restaurer',
+    _ => 'Restore',
+  };
+
+  /// Delete
+  String get delete => switch (_language ?? S.current) {
+    Language.fr => 'Supprimer',
+    _ => 'Delete',
+  };
+}
+
+/// The strings of the group insights.
+final class _Insights {
+  final Language? _language;
+
+  const _Insights._(this._language);
+
+  /// Insights
+  String get title => switch (_language ?? S.current) {
+    Language.fr => 'Statistiques',
+    _ => 'Insights',
+  };
+
+  /// Usage
+  String get usage => switch (_language ?? S.current) {
+    Language.fr => 'Utilisation',
+    _ => 'Usage',
+  };
+
+  /// Sessions
+  String get sessions => 'Sessions';
+
+  /// Tasks done out of tasks added
+  String get funnel => switch (_language ?? S.current) {
+    Language.fr => 'Tâches faites sur tâches ajoutées',
+    _ => 'Tasks done out of tasks added',
+  };
+
+  /// No task added yet
+  String get noFunnel => switch (_language ?? S.current) {
+    Language.fr => 'Aucune tâche ajoutée',
+    _ => 'No task added yet',
+  };
+
+  /// Time to the first task done
+  String get firstCompletion => switch (_language ?? S.current) {
+    Language.fr => 'Délai avant la première tâche faite',
+    _ => 'Time to the first task done',
+  };
+
+  /// No task done yet
+  String get noCompletion => switch (_language ?? S.current) {
+    Language.fr => 'Aucune tâche faite',
+    _ => 'No task done yet',
+  };
+
+  /// Slowest calls
+  String get slowest => switch (_language ?? S.current) {
+    Language.fr => 'Appels les plus lents',
+    _ => 'Slowest calls',
+  };
+
+  /// Failed calls
+  String get failed => switch (_language ?? S.current) {
+    Language.fr => 'Appels en échec',
+    _ => 'Failed calls',
+  };
+
+  /// Nothing recorded
+  String get noCalls => switch (_language ?? S.current) {
+    Language.fr => 'Rien d\'enregistré',
+    _ => 'Nothing recorded',
+  };
+
+  /// ms
+  String get milliseconds => 'ms';
+
+  /// Crashes
+  String get crashes => switch (_language ?? S.current) {
+    Language.fr => 'Plantages',
+    _ => 'Crashes',
+  };
+
+  /// fatal
+  String get fatal => switch (_language ?? S.current) {
+    Language.fr => 'fatals',
+    _ => 'fatal',
+  };
+
+  /// Clear the insights
+  String get clear => switch (_language ?? S.current) {
+    Language.fr => 'Effacer les statistiques',
+    _ => 'Clear the insights',
+  };
+
+  /// Entries deleted
+  String get cleared => switch (_language ?? S.current) {
+    Language.fr => 'Entrées supprimées',
+    _ => 'Entries deleted',
+  };
+}
+
+/// The strings of the group storage.
+final class _Storage {
+  final Language? _language;
+
+  const _Storage._(this._language);
+
+  /// Storage
+  String get title => switch (_language ?? S.current) {
+    Language.fr => 'Stockage',
+    _ => 'Storage',
+  };
+
+  /// Used
+  String get used => switch (_language ?? S.current) {
+    Language.fr => 'Utilisé',
+    _ => 'Used',
+  };
+
+  /// Nothing kept from the network.
+  String get empty => switch (_language ?? S.current) {
+    Language.fr => 'Rien de gardé depuis le réseau.',
+    _ => 'Nothing kept from the network.',
+  };
+
+  /// Images
+  String get images => 'Images';
+
+  /// Videos
+  String get videos => switch (_language ?? S.current) {
+    Language.fr => 'Vidéos',
+    _ => 'Videos',
+  };
+
+  /// Audio
+  String get audio => 'Audio';
+
+  /// Documents
+  String get documents => 'Documents';
+
+  /// Other files
+  String get other => switch (_language ?? S.current) {
+    Language.fr => 'Autres fichiers',
+    _ => 'Other files',
+  };
+
+  /// Clear
+  String get clear => switch (_language ?? S.current) {
+    Language.fr => 'Vider',
+    _ => 'Clear',
+  };
+
+  /// Room for the media
+  String get budget => switch (_language ?? S.current) {
+    Language.fr => 'Place pour les médias',
+    _ => 'Room for the media',
+  };
+
+  /// Keep unused media for
+  String get maxAge => switch (_language ?? S.current) {
+    Language.fr => 'Garder les médias inutilisés',
+    _ => 'Keep unused media for',
+  };
+
+  /// Trim now
+  String get trim => switch (_language ?? S.current) {
+    Language.fr => 'Nettoyer maintenant',
+    _ => 'Trim now',
+  };
+}
+
+/// The strings of the group device.
+final class _Device {
+  final Language? _language;
+
+  const _Device._(this._language);
+
+  /// Device
+  String get title => switch (_language ?? S.current) {
+    Language.fr => 'Appareil',
+    _ => 'Device',
+  };
+
+  /// Right now
+  String get now => switch (_language ?? S.current) {
+    Language.fr => 'En ce moment',
+    _ => 'Right now',
+  };
+
+  /// Network
+  String get network => switch (_language ?? S.current) {
+    Language.fr => 'Réseau',
+    _ => 'Network',
+  };
+
+  /// Battery
+  String get battery => switch (_language ?? S.current) {
+    Language.fr => 'Batterie',
+    _ => 'Battery',
+  };
+
+  /// Temperature
+  String get thermal => switch (_language ?? S.current) {
+    Language.fr => 'Température',
+    _ => 'Temperature',
+  };
+
+  /// Memory
+  String get memory => switch (_language ?? S.current) {
+    Language.fr => 'Mémoire',
+    _ => 'Memory',
+  };
+
+  /// App
+  String get app => switch (_language ?? S.current) {
+    Language.fr => 'Appli',
+    _ => 'App',
+  };
+
+  /// Version
+  String get version => 'Version';
+
+  /// Launches
+  String get launches => switch (_language ?? S.current) {
+    Language.fr => 'Lancements',
+    _ => 'Launches',
+  };
+
+  /// Notifications
+  String get notifications => 'Notifications';
+
+  /// Notifications tell you when a sync fails.
+  String get notificationsWhy => switch (_language ?? S.current) {
+    Language.fr => 'Les notifications signalent une synchronisation en échec.',
+    _ => 'Notifications tell you when a sync fails.',
+  };
+
+  /// Allow
+  String get allow => switch (_language ?? S.current) {
+    Language.fr => 'Autoriser',
+    _ => 'Allow',
+  };
+
+  /// Open the settings
+  String get openSettings => switch (_language ?? S.current) {
+    Language.fr => 'Ouvrir les réglages',
+    _ => 'Open the settings',
+  };
+
+  /// Allowed
+  String get allowed => switch (_language ?? S.current) {
+    Language.fr => 'Autorisées',
+    _ => 'Allowed',
+  };
+
+  /// Refused
+  String get denied => switch (_language ?? S.current) {
+    Language.fr => 'Refusées',
+    _ => 'Refused',
+  };
+
+  /// Blocked in the system settings
+  String get blocked => switch (_language ?? S.current) {
+    Language.fr => 'Bloquées dans les réglages du système',
+    _ => 'Blocked in the system settings',
+  };
+
+  /// Restricted on this device
+  String get restricted => switch (_language ?? S.current) {
+    Language.fr => 'Limitées sur cet appareil',
+    _ => 'Restricted on this device',
+  };
+
+  /// Not asked yet
+  String get notAsked => switch (_language ?? S.current) {
+    Language.fr => 'Pas encore demandées',
+    _ => 'Not asked yet',
+  };
+
+  /// Unknown
+  String get unknown => switch (_language ?? S.current) {
+    Language.fr => 'Inconnu',
+    _ => 'Unknown',
+  };
+
+  /// Offline
+  String get offline => switch (_language ?? S.current) {
+    Language.fr => 'Hors ligne',
+    _ => 'Offline',
+  };
+
+  /// Wi-Fi
+  String get wifi => 'Wi-Fi';
+
+  /// Mobile data
+  String get cellular => switch (_language ?? S.current) {
+    Language.fr => 'Données mobiles',
+    _ => 'Mobile data',
+  };
+
+  /// Connected
+  String get otherNetwork => switch (_language ?? S.current) {
+    Language.fr => 'Connecté',
+    _ => 'Connected',
+  };
+
+  /// metered
+  String get metered => switch (_language ?? S.current) {
+    Language.fr => 'facturé au volume',
+    _ => 'metered',
+  };
+
+  /// No battery
+  String get noBattery => switch (_language ?? S.current) {
+    Language.fr => 'Pas de batterie',
+    _ => 'No battery',
+  };
+
+  /// charging
+  String get charging => switch (_language ?? S.current) {
+    Language.fr => 'en charge',
+    _ => 'charging',
+  };
+
+  /// power saving
+  String get powerSaving => switch (_language ?? S.current) {
+    Language.fr => 'économie d\'énergie',
+    _ => 'power saving',
+  };
+
+  /// Nominal
+  String get thermalNominal => switch (_language ?? S.current) {
+    Language.fr => 'Nominale',
+    _ => 'Nominal',
+  };
+
+  /// Warm
+  String get thermalFair => switch (_language ?? S.current) {
+    Language.fr => 'Tiède',
+    _ => 'Warm',
+  };
+
+  /// Hot
+  String get thermalSerious => switch (_language ?? S.current) {
+    Language.fr => 'Chaude',
+    _ => 'Hot',
+  };
+
+  /// Too hot
+  String get thermalCritical => switch (_language ?? S.current) {
+    Language.fr => 'Trop chaude',
+    _ => 'Too hot',
+  };
+
+  /// free
+  String get free => switch (_language ?? S.current) {
+    Language.fr => 'libre',
+    _ => 'free',
+  };
+
+  /// Something to tell us?
+  String get feedbackTitle => switch (_language ?? S.current) {
+    Language.fr => 'Quelque chose à nous dire ?',
+    _ => 'Something to tell us?',
+  };
+
+  /// You shook the phone: tell us what went wrong.
+  String get feedbackBody => switch (_language ?? S.current) {
+    Language.fr => 'Vous avez secoué le téléphone : dites-nous ce qui ne va pas.',
+    _ => 'You shook the phone: tell us what went wrong.',
+  };
+
+  /// Dismiss
+  String get dismiss => switch (_language ?? S.current) {
+    Language.fr => 'Fermer',
+    _ => 'Dismiss',
   };
 }
