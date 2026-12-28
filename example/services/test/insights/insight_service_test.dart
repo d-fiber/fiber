@@ -1,0 +1,115 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:fiber_services/fiber_services.dart';
+import 'package:fiber_services/testing.dart';
+import 'package:services/services.dart';
+import 'package:services/src/insights/insight_service.dart';
+
+import '../support/services_bed.dart';
+
+void main() {
+  test('the start of the services is timed, method by method', () async {
+    // Arrange
+    await startServices();
+
+    // Act
+    Chrono.flush();
+
+    // Assert
+    final timings = Services.insights.insight.timings.value;
+    expect(timings.map((timing) => timing.service), contains('TaskService'));
+    expect(Services.insights.insight.slowestCalls.value, isNotEmpty);
+  });
+
+  test('a call that throws is kept as a failed call', () async {
+    // Arrange
+    await startServices();
+
+    // Act
+    expect(() => Services.backup.backup.restore(404), throwsA(isA<BackupMissingError>()));
+    Chrono.flush();
+
+    // Assert
+    final failed = Services.insights.insight.failedCalls.value.first;
+    expect(failed.service, 'BackupService');
+    expect(failed.errorType, 'BackupMissingError');
+  });
+
+  test('a crash kept by Blackbox is gathered with the same ones', () async {
+    // Arrange
+    await startServices();
+
+    // Act
+    Blackbox.record(error: StateError('one'), stackTrace: StackTrace.current);
+    Blackbox.record(error: StateError('two'), stackTrace: StackTrace.current);
+
+    // Assert
+    final group = Services.insights.insight.crashes.value.single;
+    expect(group.type, 'StateError');
+    expect(group.crashes, 2);
+  });
+
+  test('clearing deletes the calls and the crashes, then records how many', () async {
+    // Arrange
+    await startServices();
+    Blackbox.record(error: StateError('one'), stackTrace: StackTrace.current);
+    Chrono.flush();
+
+    // Act
+    final deleted = Services.insights.insight.clear();
+
+    // Assert
+    expect(deleted, greaterThan(1));
+    expect(Services.insights.insight.crashes.value, isEmpty);
+    expect(Services.analytika.insight.cleared.sent.single.crashes, 1);
+  });
+
+  test('the sessions are counted from the first launch', () async {
+    // Act
+    await startServices();
+
+    // Assert
+    expect(Services.insights.insight.sessions.value, 1);
+    expect(Services.insights.insight.currentSession.value, isNotNull);
+  });
+
+  test('the trim every day keeps the calls of the last week', () async {
+    // Arrange
+    await startServices();
+    Chrono.flush();
+
+    // Act
+    final trimmed = Services.insights.insight.trim();
+
+    // Assert
+    expect(trimmed, 0);
+    expect(const TrimInsights().every, const Duration(days: 1));
+  });
+}

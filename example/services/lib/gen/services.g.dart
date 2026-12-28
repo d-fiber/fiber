@@ -144,24 +144,15 @@ abstract final class Services {
       remote: _cloudRemote.service,
       task: _tasksTask.service,
     );
-    await Future.wait([
-      _backupBackup.start(
-        service: TracedBackupService($backupBackup),
-        implementation: $backupBackup,
-        timing: (initialize) => Chrono.timeFuture<void>(
-          member: const ChronoMember(service: 'BackupService', method: 'initialize'),
-          call: initialize,
-        ),
+    _backupBackup.fill(service: TracedBackupService($backupBackup), implementation: $backupBackup);
+    await _cloudSync.start(
+      service: TracedSyncService($cloudSync),
+      implementation: $cloudSync,
+      timing: (initialize) => Chrono.timeFuture<void>(
+        member: const ChronoMember(service: 'SyncService', method: 'initialize'),
+        call: initialize,
       ),
-      _cloudSync.start(
-        service: TracedSyncService($cloudSync),
-        implementation: $cloudSync,
-        timing: (initialize) => Chrono.timeFuture<void>(
-          member: const ChronoMember(service: 'SyncService', method: 'initialize'),
-          call: initialize,
-        ),
-      ),
-    ]);
+    );
   }
 
   /// Forgets every service and every fake of [register], so that the next
@@ -387,6 +378,7 @@ abstract final class FiberServices {
     $jobs4.purgeTaskJobType,
     $jobs1.pushTaskJobType,
     $jobs0.storeBackupJobType,
+    $jobs1.syncSoonJobType,
     $jobs1.syncTasksJobType,
     $jobs2.trimInsightsJobType,
     $jobs3.trimMediaJobType,

@@ -225,19 +225,21 @@ extension on DeviceServiceImpl {
     analytika.device.launched(isUpdate: isUpdate);
   }
 
-  void listenToShakes() => daemon.shakes.stream.listen((_) {
+  void listenToShakes() => daemon.shakes.stream.where((_) => isInitialized.value).listen((_) {
     _isFeedbackAsked.set(true);
     analytika.device.shaken();
   });
 
-  void listenToWakes() => daemon.wakes.stream.listen((_) => events.device.deviceWoke.send(const DeviceWoke()));
+  void listenToWakes() => daemon.wakes.stream
+      .where((_) => isInitialized.value)
+      .listen((_) => events.device.deviceWoke.send(const DeviceWoke()));
 
-  void listenToMemory() => daemon.memory.stream.listen((reading) {
+  void listenToMemory() => daemon.memory.stream.where((_) => isInitialized.value).listen((reading) {
     final pressure = reading.pressure;
     if (pressure != null && pressure != MemoryPressure.normal) log.device.memoryPressured(pressure: pressure);
   });
 
-  void listenToThermal() => daemon.thermal.stream.listen((state) {
+  void listenToThermal() => daemon.thermal.stream.where((_) => isInitialized.value).listen((state) {
     if (state.isHot) log.device.heated(state: state);
   });
 }

@@ -303,6 +303,9 @@ final class TracedSyncService implements SyncService {
   Observable<int> get sentTasks => _service.sentTasks;
 
   @override
+  Observable<int> get pendingChanges => _service.pendingChanges;
+
+  @override
   Observable<List<JobInfo>> get pendingPushes => _service.pendingPushes;
 
   @override

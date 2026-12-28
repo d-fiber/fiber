@@ -18,6 +18,18 @@ JobParams _$encodeSyncTasks(SyncTasks task) => JobParams({});
 
 SyncTasks _$decodeSyncTasks(JobParams params) => SyncTasks();
 
+/// The kind of job of [SyncSoon], which the queue needs to save and run it.
+const JobType<SyncSoon> syncSoonJobType = JobType<SyncSoon>(
+  name: JobName('sync_soon'),
+  encode: _$encodeSyncSoon,
+  decode: _$decodeSyncSoon,
+  serviceType: SyncService,
+);
+
+JobParams _$encodeSyncSoon(SyncSoon task) => JobParams({});
+
+SyncSoon _$decodeSyncSoon(JobParams params) => SyncSoon();
+
 /// The kind of job of [PushTask], which the queue needs to save and run it.
 const JobType<PushTask> pushTaskJobType = JobType<PushTask>(
   name: JobName('push_task'),
@@ -50,6 +62,7 @@ final class _$CloudJobs {
   const _$CloudJobs();
 
   PeriodicJob<SyncTasks> get syncTasks => const PeriodicJob<SyncTasks>.internal(JobKey('sync_tasks'));
+  JobQueue<SyncSoon> get syncSoon => const JobQueue<SyncSoon>.internal();
   JobQueue<PushTask> get pushTask => const JobQueue<PushTask>.internal();
   JobQueue<FinishSync> get finishSync => const JobQueue<FinishSync>.internal();
 }

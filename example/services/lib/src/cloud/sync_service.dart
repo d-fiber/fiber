@@ -37,7 +37,6 @@ import '../../models/cloud/remote_answer.dart';
 import '../../models/cloud/remote_rejection.dart';
 import '../../models/cloud/sync_result.dart';
 import '../../models/cloud/sync_skip_reason.dart';
-import '../../models/tasks/task_change.dart';
 import '../../models/tasks/task_id.dart';
 import '../clock/clock_service.dart';
 import '../device/device_service.dart';
@@ -52,6 +51,7 @@ part '../../gen/log/cloud/sync_service.g.dart';
 const Duration _syncPeriod = Duration(hours: 6);
 const Duration _meteredWait = Duration(minutes: 15);
 const Duration _pushTimeout = Duration(seconds: 30);
+const Duration _syncDelay = Duration(seconds: 30);
 const String _pushJob = 'push_task';
 
 final PreferenceBoolean _isMeteredSyncAllowed = PreferenceBoolean(key: 'metered_sync_allowed');
@@ -118,6 +118,23 @@ final class SyncTasks extends JobTask {
   }
 }
 
+@Job(name: 'sync_soon')
+final class SyncSoon extends JobTask {
+  const SyncSoon();
+
+  @override
+  List<JobRequirement> get requires => const <JobRequirement>[JobRequirement.network];
+
+  @override
+  JobKey get unique => const JobKey('sync_soon');
+
+  @override
+  Future<JobOutcome> run(JobContext context) async {
+    await context.service<SyncService>().sync();
+    return const JobOutcome.done();
+  }
+}
+
 @Job(name: _pushJob)
 final class PushTask extends JobTask {
   final TaskId taskId;
@@ -170,8 +187,8 @@ final class SyncFinished {
   const SyncFinished(this.sentTasks);
 }
 
-/// Sends the changed tasks to the server through the jobs: each change at once when the network allows it, every
-/// six hours, when the device comes back online or wakes up, and when asked.
+/// Sends the changed tasks to the server through the jobs: half a minute after a change, every six hours, when the
+/// device comes back online or wakes up, and when asked.
 abstract interface class SyncService {
   /// When the last sync completed, in UTC, or null before the first one.
   Observable<DateTime?> get lastSyncedAt;
@@ -184,6 +201,9 @@ abstract interface class SyncService {
 
   /// How many tasks the server accepted since the first launch.
   Observable<int> get sentTasks;
+
+  /// How many changes of the tasks wait for the next sync.
+  Observable<int> get pendingChanges;
 
   /// The pushes waiting for the network, for their time or for the jobs before them.
   Observable<List<JobInfo>> get pendingPushes;
@@ -219,8 +239,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   SyncServiceImpl({required this._clock, required this._remote, required this._task});
 
   final ObservableBoolean _isSyncing = ObservableBoolean();
-  late final Observable<List<JobInfo>> _pendingPushes;
-  late final Observable<List<JobInfo>> _failedPushes;
+  final ObservableInt _pendingChanges = ObservableInt(value: 0);
 
   @override
   Observable<DateTime?> get lastSyncedAt => _lastSyncedAt.observable();
@@ -235,10 +254,13 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   Observable<int> get sentTasks => _sentTasks.observable();
 
   @override
-  Observable<List<JobInfo>> get pendingPushes => _pendingPushes;
+  Observable<int> get pendingChanges => _pendingChanges.observable();
 
   @override
-  Observable<List<JobInfo>> get failedPushes => _failedPushes;
+  Observable<List<JobInfo>> get pendingPushes => readPendingPushes();
+
+  @override
+  Observable<List<JobInfo>> get failedPushes => readFailedPushes();
 
   @override
   Observable<JobInfo?> get periodicSync => readPeriodicSync();
@@ -264,6 +286,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
   Future<void> finish(int tasks) async {
     await saveSync(tasks);
     _isSyncing.set(false);
+    setPendingChanges(0);
     log.sync.finished(sentTasks: tasks);
     trackFinished(tasks);
     sendSyncFinished(tasks);
@@ -274,7 +297,6 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 
   @override
   Future<void> initialize() async {
-    followPushes();
     listenToTaskChanged();
     listenToDeviceWoke();
     listenToNetwork();
@@ -282,6 +304,12 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 }
 
 extension on SyncServiceImpl {
+  ObservableDerived<List<JobInfo>> readPendingPushes() => jobs.pending.map((infos) => infos.where(isPush).toList());
+
+  bool isPush(JobInfo info) => info.name.value == _pushJob;
+
+  ObservableDerived<List<JobInfo>> readFailedPushes() => jobs.failed.map((infos) => infos.where(isPush).toList());
+
   JobsObservable<JobInfo?> readPeriodicSync() => jobs.cloud.syncTasks.info;
 
   Future<SyncSkipReason?> skipReasonOf() async {
@@ -300,11 +328,21 @@ extension on SyncServiceImpl {
 
   Future<SyncResult> queueChanges() async {
     _isSyncing.set(true);
+    await readToken();
     final changed = _task.changedSince(_lastSyncedAt.value);
     final ids = <JobId>[for (final task in changed) await enqueuePushTask(task.id)];
     await enqueueFinishSync(ids);
     log.sync.queued(tasks: changed.length);
     return SyncQueued(changed.length);
+  }
+
+  Future<String> readToken() async {
+    final token = _token.value;
+    if (token != null) return token;
+    final issued = await _remote.register();
+    await _token.set(issued);
+    log.sync.registered();
+    return issued;
   }
 
   Future<JobId> enqueuePushTask(TaskId id) => jobs.cloud.pushTask.add(task: PushTask(id));
@@ -319,15 +357,6 @@ extension on SyncServiceImpl {
     return outcomeOf(taskId: taskId, answer: answer);
   }
 
-  Future<String> readToken() async {
-    final token = _token.value;
-    if (token != null) return token;
-    final issued = await _remote.register();
-    await _token.set(issued);
-    log.sync.registered();
-    return issued;
-  }
-
   Future<PushOutcome> outcomeOf({required TaskId taskId, required RemoteAnswer answer}) async {
     switch (answer) {
       case RemoteAccepted(:final revision):
@@ -337,8 +366,10 @@ extension on SyncServiceImpl {
         log.sync.delayed(id: taskId, seconds: retryAfterSeconds);
         analytika.sync.delayed();
         return PushDelayed(Duration(seconds: retryAfterSeconds));
+      case RemoteRejected(reason: RemoteRejection.unauthorized):
+        await _token.reset();
+        return const PushDelayed(Duration.zero);
       case RemoteRejected(:final reason):
-        await forgetToken(reason);
         log.sync.refused(id: taskId, reason: reason);
         analytika.sync.refused(reason: reason);
         return PushRefused(reason);
@@ -347,12 +378,8 @@ extension on SyncServiceImpl {
     }
   }
 
-  Future<void> forgetToken(RemoteRejection reason) async {
-    if (reason == RemoteRejection.unauthorized) await _token.reset();
-  }
-
   Future<List<JobId>> retryFailedPushes() async {
-    final failed = _failedPushes.value;
+    final failed = readFailedPushes().value;
     for (final push in failed) {
       await jobs.retry(push.id);
     }
@@ -366,26 +393,24 @@ extension on SyncServiceImpl {
     await _sentTasks.update((count) => count + tasks);
   }
 
+  void setPendingChanges(int pendingChanges) => _pendingChanges.value = pendingChanges;
+
   void trackFinished(int tasks) => analytika.sync.finished(sentTasks: tasks);
 
   void sendSyncFinished(int tasks) => events.cloud.syncFinished.send(SyncFinished(tasks));
 
   Future<bool> saveIsMeteredSyncAllowed(bool isAllowed) => _isMeteredSyncAllowed.set(isAllowed);
 
-  void followPushes() {
-    _pendingPushes = jobs.pending.map((infos) => infos.where(isPush).toList());
-    _failedPushes = jobs.failed.map((infos) => infos.where(isPush).toList());
+  void listenToTaskChanged() => events.tasks.taskChanged.listen((_) => unawaited(onTaskChanged()));
+
+  Future<void> onTaskChanged() async {
+    _pendingChanges.increment();
+    await jobs.cloud.syncSoon.add(task: const SyncSoon(), runAt: _clock.now().add(_syncDelay));
   }
-
-  bool isPush(JobInfo info) => info.name.value == _pushJob;
-
-  void listenToTaskChanged() => events.tasks.taskChanged
-      .where((changed) => changed.change != TaskChange.purged)
-      .listen((changed) => unawaited(enqueuePushTask(changed.id)));
 
   void listenToDeviceWoke() => events.device.deviceWoke.listen((_) => unawaited(sync()));
 
-  void listenToNetwork() => daemon.network.stream.listen((network) {
-    if (network.isOnline) unawaited(sync());
-  });
+  void listenToNetwork() => daemon.network.stream
+      .where((network) => network.isOnline && isInitialized.value)
+      .listen((_) => unawaited(sync()));
 }

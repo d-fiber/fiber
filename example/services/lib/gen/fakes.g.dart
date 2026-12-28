@@ -422,6 +422,7 @@ final class FakeSyncService implements SyncService {
   final Observable<bool>? _isSyncing;
   final Observable<bool>? _isMeteredSyncAllowed;
   final Observable<int>? _sentTasks;
+  final Observable<int>? _pendingChanges;
   final Observable<List<JobInfo>>? _pendingPushes;
   final Observable<List<JobInfo>>? _failedPushes;
   final Observable<JobInfo?>? _periodicSync;
@@ -437,6 +438,7 @@ final class FakeSyncService implements SyncService {
     Observable<bool>? isSyncing,
     Observable<bool>? isMeteredSyncAllowed,
     Observable<int>? sentTasks,
+    Observable<int>? pendingChanges,
     Observable<List<JobInfo>>? pendingPushes,
     Observable<List<JobInfo>>? failedPushes,
     Observable<JobInfo?>? periodicSync,
@@ -449,6 +451,7 @@ final class FakeSyncService implements SyncService {
        _isSyncing = isSyncing,
        _isMeteredSyncAllowed = isMeteredSyncAllowed,
        _sentTasks = sentTasks,
+       _pendingChanges = pendingChanges,
        _pendingPushes = pendingPushes,
        _failedPushes = failedPushes,
        _periodicSync = periodicSync,
@@ -473,6 +476,10 @@ final class FakeSyncService implements SyncService {
   @override
   Observable<int> get sentTasks =>
       _sentTasks ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'sentTasks'));
+
+  @override
+  Observable<int> get pendingChanges =>
+      _pendingChanges ?? (throw FakeMemberMissingError(fake: 'FakeSyncService', member: 'pendingChanges'));
 
   @override
   Observable<List<JobInfo>> get pendingPushes =>

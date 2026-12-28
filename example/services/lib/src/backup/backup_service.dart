@@ -184,10 +184,8 @@ final class BackupServiceImpl extends ServiceImpl implements BackupService {
 
   BackupServiceImpl({required this._clock, required this._task});
 
-  late final Observable<List<Backup>> _backups;
-
   @override
-  Observable<List<Backup>> get backups => _backups;
+  Observable<List<Backup>> get backups => readBackups();
 
   @override
   Observable<JobInfo?> get lastBackup => readLastBackup();
@@ -224,12 +222,11 @@ final class BackupServiceImpl extends ServiceImpl implements BackupService {
 
   @override
   Future<void> setBackupsKept(int count) => saveBackupsKept(count);
-
-  @override
-  Future<void> initialize() async => followShelf();
 }
 
 extension on BackupServiceImpl {
+  ObservableDerived<List<Backup>> readBackups() => _shelf.observable().map((shelf) => shelf.backups);
+
   JobsObservable<JobInfo?> readLastBackup() => jobs.latest(_storeKey);
 
   List<TaskSnapshot> snapshotSnapshots() => _task.snapshot();
@@ -286,6 +283,4 @@ extension on BackupServiceImpl {
       _shelf.update((shelf) => BackupShelf(backups: shelf.backups.where((backup) => backup.id != id).toList()));
 
   Future<bool> saveBackupsKept(int count) => _backupsKept.set(count);
-
-  void followShelf() => _backups = _shelf.observable().map((shelf) => shelf.backups);
 }

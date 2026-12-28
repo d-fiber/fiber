@@ -40,6 +40,7 @@ part '../../gen/log/cloud/remote_service.g.dart';
 
 const Duration _latency = Duration(milliseconds: Configuration.remoteLatencyMs);
 const int _busyRetrySeconds = 5;
+const int _titleLimit = 80;
 
 @Log(tag: 'remote')
 abstract final class RemoteLogs {
@@ -51,7 +52,8 @@ abstract final class RemoteLogs {
 }
 
 /// The server of the example, simulated on the device so that the app runs without a backend: it answers after
-/// `REMOTE_LATENCY_MS` of the `.env`, and asks to retry later every `REMOTE_BUSY_EVERY` requests.
+/// `REMOTE_LATENCY_MS` of the `.env`, asks to retry later every `REMOTE_BUSY_EVERY` requests, and refuses a title
+/// longer than 80 characters.
 abstract interface class RemoteService {
   /// Registers the device, and gives the token its next requests carry.
   Future<String> register();
@@ -73,11 +75,7 @@ final class RemoteServiceImpl extends ServiceImpl implements RemoteService {
   }
 
   @override
-  Future<RemoteAnswer> push({
-    required TaskSnapshot task,
-    required String token,
-    required String idempotencyKey,
-  }) async {
+  Future<RemoteAnswer> push({required TaskSnapshot task, required String token, required String idempotencyKey}) async {
     final number = await sendRequest();
     final body = answerOf(task: task, token: token, idempotencyKey: idempotencyKey, number: number);
     return readAnswer(body);
@@ -108,7 +106,7 @@ extension on RemoteServiceImpl {
     final known = _revisions.value[idempotencyKey];
     if (known != null) return jsonEncode(RemoteAccepted(known).toJson());
     if (token != _token.value) return jsonEncode(const RemoteRejected(RemoteRejection.unauthorized).toJson());
-    if (task.title.trim().isEmpty) return jsonEncode(const RemoteRejected(RemoteRejection.invalidTask).toJson());
+    if (task.title.length > _titleLimit) return jsonEncode(const RemoteRejected(RemoteRejection.invalidTask).toJson());
     if (Configuration.remoteBusyEvery > 0 && number % Configuration.remoteBusyEvery == 0) {
       return jsonEncode(const RemoteRetryLater(_busyRetrySeconds).toJson());
     }
