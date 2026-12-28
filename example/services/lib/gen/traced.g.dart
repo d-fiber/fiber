@@ -28,7 +28,7 @@ final class TracedClockService implements ClockService {
   TracedClockService(this._service);
 
   @override
-  DateTime now() => Chrono.instance.timeCall(member: _nowMember, call: () => _service.now());
+  DateTime now() => Chrono.timeCall(member: _nowMember, call: () => _service.now());
 }
 
 /// The [SyncService] of the app, each call of a sync or `Future` method timed
@@ -61,13 +61,11 @@ final class TracedSyncService implements SyncService {
   Observable<bool> get isMeteredSyncAllowed => _service.isMeteredSyncAllowed;
 
   @override
-  Future<SyncResult> sync() => Chrono.instance.timeFuture(member: _syncMember, call: () => _service.sync());
+  Future<SyncResult> sync() => Chrono.timeFuture(member: _syncMember, call: () => _service.sync());
 
   @override
-  Future<void> setMeteredSyncAllowed(bool isAllowed) => Chrono.instance.timeFuture(
-    member: _setMeteredSyncAllowedMember,
-    call: () => _service.setMeteredSyncAllowed(isAllowed),
-  );
+  Future<void> setMeteredSyncAllowed(bool isAllowed) =>
+      Chrono.timeFuture(member: _setMeteredSyncAllowedMember, call: () => _service.setMeteredSyncAllowed(isAllowed));
 }
 
 /// The [TaskService] of the app, each call of a sync or `Future` method timed
@@ -101,21 +99,21 @@ final class TracedTaskService implements TaskService {
 
   @override
   List<Task> changedSince(DateTime? since) =>
-      Chrono.instance.timeCall(member: _changedSinceMember, call: () => _service.changedSince(since));
+      Chrono.timeCall(member: _changedSinceMember, call: () => _service.changedSince(since));
 
   @override
-  Task add({required String title, required Cost cost}) => Chrono.instance.timeCall(
+  Task add({required String title, required Cost cost}) => Chrono.timeCall(
     member: _addMember,
     call: () => _service.add(title: title, cost: cost),
   );
 
   @override
-  void toggle(TaskId id) => Chrono.instance.timeCall(member: _toggleMember, call: () => _service.toggle(id));
+  void toggle(TaskId id) => Chrono.timeCall(member: _toggleMember, call: () => _service.toggle(id));
 
   @override
-  void remove(TaskId id) => Chrono.instance.timeCall(member: _removeMember, call: () => _service.remove(id));
+  void remove(TaskId id) => Chrono.timeCall(member: _removeMember, call: () => _service.remove(id));
 
   @override
   Future<void> setDoneShown(bool isShown) =>
-      Chrono.instance.timeFuture(member: _setDoneShownMember, call: () => _service.setDoneShown(isShown));
+      Chrono.timeFuture(member: _setDoneShownMember, call: () => _service.setDoneShown(isShown));
 }

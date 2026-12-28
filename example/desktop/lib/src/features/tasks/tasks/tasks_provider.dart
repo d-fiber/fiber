@@ -79,7 +79,7 @@ final class TasksProvider extends ProviderNotifier<TasksState> {
     _tasks.budget.stream.listen(_onBudget).store(this);
   }
 
-  Future<void> openAddTask(BuildContext context) => context.navigator.tasks.addTask();
+  Future<void> showAddTask(BuildContext context) => context.navigator.tasks.addTask();
 
   Future<void> openSettings(BuildContext context) => context.navigator.settings();
 

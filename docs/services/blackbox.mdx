@@ -25,14 +25,14 @@ Each crash keeps the same state of the device as a call of Chrono: the network a
 
 ## Reading the crashes
 
-A service reads the crashes through `Blackbox.instance`. Each read is an `Observable` that follows the table:
+A service reads the crashes on `Blackbox` itself, whose members are static since `fiber_services` 12. Each read is an `Observable` that follows the table:
 
 ```dart
-final latest = Blackbox.instance.latest(20);
-final fatal = Blackbox.instance.fatal;
-final signals = Blackbox.instance.kind(CrashKind.signal);
-final week = Blackbox.instance.after(DateTime.now().subtract(const Duration(days: 7)));
-final cart = Blackbox.instance.service('CartService');
+final latest = Blackbox.latest(20);
+final fatal = Blackbox.fatal;
+final signals = Blackbox.kind(CrashKind.signal);
+final week = Blackbox.after(DateTime.now().subtract(const Duration(days: 7)));
+final cart = Blackbox.service('CartService');
 ```
 
 `all`, `between` and `before` read by time; `fatal` reads the crashes that ended the app. `type`, `method` and `offline` narrow it down. `where(CrashQuery(...))` combines everything: a time range, kinds, types, fatal or not, services, a method, reachabilities, power saving, a maximum battery level, the foreground, an order and a limit. `key(id)` reads one crash. `groups` of a read gathers its crashes by kind and type, with how many are fatal and the first and the last time each happened.
@@ -40,11 +40,11 @@ final cart = Blackbox.instance.service('CartService');
 Each read has its delete, with the same filter. It returns how many crashes it deleted:
 
 ```dart
-Blackbox.instance.before(DateTime.now().subtract(const Duration(days: 7))).delete();
-Blackbox.instance.kind(CrashKind.flutter).delete();
+Blackbox.before(DateTime.now().subtract(const Duration(days: 7))).delete();
+Blackbox.kind(CrashKind.flutter).delete();
 ```
 
-A service keeps an error it caught itself with `Blackbox.instance.record(error: error, stackTrace: stackTrace)`. The app does not read or delete the crashes: only `fiber_app` and `fiber_services` write them.
+A service keeps an error it caught itself with `Blackbox.record(error: error, stackTrace: stackTrace)`. The app does not read or delete the crashes: only `fiber_app` and `fiber_services` write them.
 
 ## Options and retention
 

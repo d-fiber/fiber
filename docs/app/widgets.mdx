@@ -457,7 +457,7 @@ A tap too short for the press to show still bounces once, a long press bounces w
 ```dart
 Button.primary(label: S.add.save, onTap: () => provider.save(context));
 Button.text(label: S.common.cancel, onTap: () => provider.close(context), leading: const Icon.xmark());
-IconButton.filled(icon: const Icon.add(), tooltip: S.tasks.add, onTap: () => provider.openAddTask(context));
+IconButton.filled(icon: const Icon.add(), tooltip: S.tasks.add, onTap: () => provider.showAddTask(context));
 ```
 
 The label of a `Button` is its first argument; `leading` and `trailing` sit on each side of it. An `IconButton` has no text, so its `tooltip` is what a screen reader reads, and it shows next to the button while the mouse rests on it, on a computer and in a browser. When `onTap` returns a future, the button ignores the next taps and shows its loader until the future ends, as the `activation` of its style says, and keeps its size; an error of the action is not caught. The loader is a `Spinner` drawn from the `indicator` facet, in the color of the foreground, unless `loader` gives another widget, and `isLoading: true` shows it whatever the action does, such as while a form sends. With no action, or with `isEnabled: false`, it is drawn as its style says once disabled and does not answer. Like a `Pressable`, each facet is a parameter merged over the variant.

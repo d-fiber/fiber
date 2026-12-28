@@ -52,7 +52,8 @@ lib/src/project/
   scaffolds/                what fiber create (template/), fiber feature, fiber service and AGENTS.md write
   design/                   the widget catalogues fiber ships and the design of fiber forge
   migrate/                  what fiber migrate changes: the apps, the analytics, the names, the pubspecs
-  sources/                  the Fiber header, the generated files and their sources, for fiber doctor
+  sources/                  the Fiber header, and in generated/ the generated files, their sources and the digests
+                            each build records in .dart_tool/fiber/generated.json, for fiber doctor
   follow/                   ResourceFollower and ResourceKind, behind fiber watch
 lib/src/native/             what the services ask of the native files of each app: background jobs, permissions
 ```
@@ -71,7 +72,7 @@ UPDATE_GOLDENS=1 dart test test/src/project/template/project_template_test.dart
 
 `DoctorCommand` runs `ToolsCheck` everywhere, then, inside a project, `LayoutCheck`, `InnerPackagesCheck`, `AppDependenciesCheck`, `FiberRefCheck`, `HooksCheck`, `FamilyCheck`, `StringsCheck`, `ThemeCheck`, `WidgetsCheck`, `NativePermissionsCheck`, `GeneratedFilesCheck`, `TableHistoryCheck` and `ServiceTestsCheck`, in that order. Each returns one `CheckResult` per line: `Passed`, `Warned` or `Failed`. Only `Failed` changes the exit code.
 
-Each check of an app runs once per app, its lines labelled with the folder of the app. `ThemeCheck` reads the names of the theme files from `ProjectApp.themeFiles`, and the lint rule `theme_files_in_common_theme` holds its own copy; a test of the template checks that `fiber create` writes exactly those files.
+`GeneratedFilesCheck` judges a generated file by content: `GeneratedRecord` keeps, in `.dart_tool/fiber/generated.json` of each package, the digests of each file and its sources that the last build of `fiber` saw, and `GeneratedOutput.state` is `upToDate` while the sources hold the same, or once the file was written again since, `stale` once one changed or when no build recorded the file, and `missing` without the file. Each check of an app runs once per app, its lines labelled with the folder of the app. `ThemeCheck` reads the names of the theme files from `ProjectApp.themeFiles`, and the lint rule `theme_files_in_common_theme` holds its own copy; a test of the template checks that `fiber create` writes exactly those files.
 
 A pubspec that does not read is reported once, by `LayoutCheck`; the other checks skip it. A package reported by `InnerPackagesCheck` or `LayoutCheck` is not reported again by `AppDependenciesCheck`.
 
