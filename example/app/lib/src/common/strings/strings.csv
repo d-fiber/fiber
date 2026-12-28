@@ -23,9 +23,9 @@ tasks;clear_recent;Clear;Effacer
 tasks;all_projects;All;Tous
 tasks;open_count;open;ouvertes
 tasks;sort;Order;Ordre
-tasks;sort_oldest;Oldest;Anciennes
-tasks;sort_newest;Newest;Récentes
-tasks;sort_due;Due;Échéance
+tasks;sort_oldest;Oldest;Ancien
+tasks;sort_newest;Newest;Récent
+tasks;sort_due;Due;Date
 tasks;due;Due;Pour le
 tasks;trashed;In the trash;À la corbeille
 tasks;undo;Undo;Annuler

@@ -390,19 +390,19 @@ final class _Tasks {
 
   /// Oldest
   String get sortOldest => switch (_language ?? S.current) {
-    Language.fr => 'Anciennes',
+    Language.fr => 'Ancien',
     _ => 'Oldest',
   };
 
   /// Newest
   String get sortNewest => switch (_language ?? S.current) {
-    Language.fr => 'Récentes',
+    Language.fr => 'Récent',
     _ => 'Newest',
   };
 
   /// Due
   String get sortDue => switch (_language ?? S.current) {
-    Language.fr => 'Échéance',
+    Language.fr => 'Date',
     _ => 'Due',
   };
 
