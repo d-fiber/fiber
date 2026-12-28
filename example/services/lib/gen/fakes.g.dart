@@ -370,6 +370,7 @@ final class FakeStorageService implements StorageService {
   final Observable<Duration>? _mediaMaxAge;
   final Future<void> Function(MediaKind kind)? _clear;
   final Future<void> Function()? _trim;
+  final Future<void> Function()? _trimWhenUsed;
   final Future<void> Function(int bytes)? _setMediaBudgetBytes;
   final Future<void> Function(Duration age)? _setMediaMaxAge;
 
@@ -380,6 +381,7 @@ final class FakeStorageService implements StorageService {
     Observable<Duration>? mediaMaxAge,
     Future<void> Function(MediaKind kind)? clear,
     Future<void> Function()? trim,
+    Future<void> Function()? trimWhenUsed,
     Future<void> Function(int bytes)? setMediaBudgetBytes,
     Future<void> Function(Duration age)? setMediaMaxAge,
   }) : _usage = usage,
@@ -387,6 +389,7 @@ final class FakeStorageService implements StorageService {
        _mediaMaxAge = mediaMaxAge,
        _clear = clear,
        _trim = trim,
+       _trimWhenUsed = trimWhenUsed,
        _setMediaBudgetBytes = setMediaBudgetBytes,
        _setMediaMaxAge = setMediaMaxAge;
 
@@ -408,6 +411,10 @@ final class FakeStorageService implements StorageService {
 
   @override
   Future<void> trim() => (_trim ?? (throw FakeMemberMissingError(fake: 'FakeStorageService', member: 'trim')))();
+
+  @override
+  Future<void> trimWhenUsed() =>
+      (_trimWhenUsed ?? (throw FakeMemberMissingError(fake: 'FakeStorageService', member: 'trimWhenUsed')))();
 
   @override
   Future<void> setMediaBudgetBytes(int bytes) =>

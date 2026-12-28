@@ -56,6 +56,9 @@ abstract final class StorageLogs {
 
   @InfoLog('The media kept from the network trimmed from {before} to {after} bytes.')
   void trimmed({required int before, required int after});
+
+  @DebugLog('The media store is not in use yet: nothing to trim.')
+  void trimSkipped();
 }
 
 @Analytics(tag: 'storage')
@@ -79,7 +82,7 @@ final class TrimMedia extends JobTask {
 
   @override
   Future<JobOutcome> run(JobContext context) async {
-    await context.service<StorageService>().trim();
+    await context.service<StorageService>().trimWhenUsed();
     return const JobOutcome.done();
   }
 }
@@ -102,6 +105,10 @@ abstract interface class StorageService {
 
   /// Deletes the media older than [mediaMaxAge], then the least used until they fit in [mediaBudgetBytes].
   Future<void> trim();
+
+  /// Trims like [trim] once the store is in use, as the job every twelve hours asks: a run of the app that never
+  /// shows the media adds none, so the media past their age wait for the next run that does.
+  Future<void> trimWhenUsed();
 
   /// Changes the room the media may take, as [mediaBudgetBytes] reads.
   Future<void> setMediaBudgetBytes(int bytes);
@@ -143,6 +150,15 @@ final class StorageServiceImpl extends ServiceImpl implements StorageService {
   }
 
   @override
+  Future<void> trimWhenUsed() async {
+    if (!readIsInitialized()) {
+      log.storage.trimSkipped();
+      return;
+    }
+    await trim();
+  }
+
+  @override
   Future<void> setMediaBudgetBytes(int bytes) => saveMediaBudgetBytes(bytes);
 
   @override
@@ -181,6 +197,8 @@ extension on StorageServiceImpl {
     log.storage.trimmed(before: before, after: after);
     analytika.storage.trimmed(freedBytes: before - after);
   }
+
+  bool readIsInitialized() => NetworkMediaStore.isInitialized.value;
 
   Future<bool> saveMediaBudgetBytes(int bytes) => _mediaBudgetBytes.set(bytes);
 

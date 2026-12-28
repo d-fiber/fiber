@@ -239,6 +239,7 @@ final class TracedRemoteService implements RemoteService {
 final class TracedStorageService implements StorageService {
   static const ChronoMember _clearMember = ChronoMember(service: 'StorageService', method: 'clear');
   static const ChronoMember _trimMember = ChronoMember(service: 'StorageService', method: 'trim');
+  static const ChronoMember _trimWhenUsedMember = ChronoMember(service: 'StorageService', method: 'trimWhenUsed');
   static const ChronoMember _setMediaBudgetBytesMember = ChronoMember(
     service: 'StorageService',
     method: 'setMediaBudgetBytes',
@@ -264,6 +265,9 @@ final class TracedStorageService implements StorageService {
 
   @override
   Future<void> trim() => Chrono.timeFuture(member: _trimMember, call: () => _service.trim());
+
+  @override
+  Future<void> trimWhenUsed() => Chrono.timeFuture(member: _trimWhenUsedMember, call: () => _service.trimWhenUsed());
 
   @override
   Future<void> setMediaBudgetBytes(int bytes) =>

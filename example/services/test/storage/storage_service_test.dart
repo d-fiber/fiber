@@ -109,4 +109,16 @@ void main() {
     expect(isInitializedOnRead, isTrue);
     expect(usage.value.every((kind) => kind.bytes == 0), isTrue);
   });
+
+  test('the trim job leaves the store closed while nothing reads the media', () async {
+    // Arrange
+    await startServices();
+
+    // Act
+    await Services.storage.storage.trimWhenUsed();
+
+    // Assert
+    expect(NetworkMediaStore.isInitialized.value, isFalse);
+    expect(Logan.logs.messagesOfCurrentRun, contains('The media store is not in use yet: nothing to trim.'));
+  });
 }
