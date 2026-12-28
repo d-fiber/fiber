@@ -83,7 +83,7 @@ final class DeviceView extends StatelessWidget {
                 select: (provider) => provider.state.thermalText,
                 builder: (provider) {
                   return ValueTile(
-                    leading: const Icon.thermometer(),
+                    leading: const Icon.sunMax(),
                     label: S.device.thermal,
                     value: provider.state.thermalText,
                   );
@@ -93,7 +93,7 @@ final class DeviceView extends StatelessWidget {
                 select: (provider) => provider.state.memoryText,
                 builder: (provider) {
                   return ValueTile(
-                    leading: const Icon.gauge(),
+                    leading: const Icon.squareGrid2x2(),
                     label: S.device.memory,
                     value: provider.state.memoryText,
                   );

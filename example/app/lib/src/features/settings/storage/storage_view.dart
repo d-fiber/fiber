@@ -55,7 +55,7 @@ final class StorageView extends StatelessWidget {
                 select: (provider) => provider.state.totalText,
                 builder: (provider) {
                   return ListTile(
-                    leading: const Icon.tray2(),
+                    leading: const Icon.tray(),
                     title: Text.body1(data: provider.state.totalText),
                   );
                 },

@@ -58,7 +58,7 @@ final class PushList extends StatelessWidget {
               leading: error == null
                   ? Icon.clock(color: Theme.colors.text.secondary)
                   : Icon.exclamationmarkCircle(color: Theme.colors.feedback.error),
-              title: Text.body2(data: '${S.syncStatus.queuedAt} ${Format.date.time(push.queuedAt.toLocal())}'),
+              title: Text.caption1(data: '${S.syncStatus.queuedAt} ${Format.date.time(push.queuedAt.toLocal())}'),
               subtitle: Text.caption1(
                 data: [
                   '${S.syncStatus.attempts}: ${push.attempts}/${push.maxAttempts}',

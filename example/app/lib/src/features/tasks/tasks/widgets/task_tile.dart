@@ -70,9 +70,9 @@ final class TaskTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (task.priority == TaskPriority.high)
-              Icon.flagFill(color: Theme.colors.feedback.error, semanticLabel: task.priority.label),
+              Icon.flag(color: Theme.colors.feedback.error, semanticLabel: task.priority.label),
             if (project case final project?)
-              Icon.circleFill(color: project.color.color, size: Theme.sizes.icon.small, semanticLabel: project.name),
+              Icon.circle(color: project.color.color, size: Theme.sizes.icon.small, semanticLabel: project.name),
             Tracked(
               id: TasksAction.editTask.analytikaId,
               child: IconButton.plain(icon: const Icon.pencil(), tooltip: S.tasks.edit, onTap: onEdit),

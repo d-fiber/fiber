@@ -51,7 +51,7 @@ final class BackupList extends StatelessWidget {
         final backup = backups[index];
         return ListTile(
           key: ValueKey<int>(backup.id),
-          leading: const Icon.archivebox(),
+          leading: const Icon.floppyDisk(),
           title: Text.body1(data: Format.date.dateTime(backup.createdAt.toLocal())),
           subtitle: Text.caption1(data: '${S.common.tasks}: ${backup.taskCount}', color: Theme.colors.text.secondary),
           trailing: Row(

@@ -59,7 +59,7 @@ final class CallsSection extends StatelessWidget {
             final call = calls[index];
             final error = call.errorType;
             return ListTile(
-              title: Text.body2(data: '${call.service}.${call.method}'),
+              title: Text.caption1(data: '${call.service}.${call.method}'),
               subtitle: Text.caption1(
                 data: [
                   '${Format.number.integer(call.duration.inMilliseconds)} ${S.insights.milliseconds}',

@@ -47,7 +47,7 @@ final class UndoBanner extends StatelessWidget {
     if (task == null) return const SizedBox.shrink();
     return ListTile(
       leading: Icon.trash(color: Theme.colors.text.secondary),
-      title: Text.body2(data: '${S.tasks.trashed}: ${task.title}'),
+      title: Text.caption1(data: '${S.tasks.trashed}: ${task.title}'),
       trailing: Tracked(
         id: TasksAction.undoTrash.analytikaId,
         child: Button.text(label: S.tasks.undo, onTap: onUndo),

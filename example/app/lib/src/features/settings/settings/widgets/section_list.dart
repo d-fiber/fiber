@@ -52,10 +52,10 @@ final class SectionList extends StatelessWidget {
             onTap: () => onSelected(section),
             child: ListTile(
               leading: switch (section) {
-                SettingsSection.sync => const Icon.cloudUpload(),
-                SettingsSection.backups => const Icon.archivebox(),
-                SettingsSection.insights => const Icon.chartBarFill(),
-                SettingsSection.storage => const Icon.tray2(),
+                SettingsSection.sync => const Icon.cloud(),
+                SettingsSection.backups => const Icon.floppyDisk(),
+                SettingsSection.insights => const Icon.lightbulb(),
+                SettingsSection.storage => const Icon.tray(),
                 SettingsSection.device => const Icon.devicePhonePortrait(),
               },
               title: Text.body1(

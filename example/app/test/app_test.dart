@@ -242,6 +242,8 @@ void main() {
       100,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(find.text(S.syncStatus.retryFailed));
+    await tester.pump();
     await tester.tap(find.text(S.syncStatus.retryFailed));
     await waitForServices(tester);
 

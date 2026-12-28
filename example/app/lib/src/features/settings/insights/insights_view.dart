@@ -92,7 +92,7 @@ final class InsightsView extends StatelessWidget {
                 select: (provider) => provider.state.clearedText,
                 builder: (provider) {
                   final text = provider.state.clearedText;
-                  return text == null ? const SizedBox.shrink() : ListTile(title: Text.body2(data: text));
+                  return text == null ? const SizedBox.shrink() : ListTile(title: Text.caption1(data: text));
                 },
               ),
               Padding(

@@ -55,7 +55,7 @@ final class BackupsView extends StatelessWidget {
                   return ListTile(
                     leading: provider.state.isBackingUp
                         ? Spinner.standard(semanticLabel: S.backups.checking)
-                        : const Icon.checkmarkShield(),
+                        : const Icon.shield(),
                     title: Text.body1(data: provider.state.lastBackupText),
                   );
                 },
@@ -69,7 +69,7 @@ final class BackupsView extends StatelessWidget {
                     leading: provider.state.isNoticeBad
                         ? Icon.exclamationmarkTriangle(color: Theme.colors.feedback.error)
                         : Icon.infoCircle(color: Theme.colors.feedback.info),
-                    title: Text.body2(data: text),
+                    title: Text.caption1(data: text),
                   );
                 },
               ),

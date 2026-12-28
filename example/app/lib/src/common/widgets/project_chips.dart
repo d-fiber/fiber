@@ -71,7 +71,7 @@ final class ProjectChips extends StatelessWidget {
               key: ValueKey<ProjectId>(project.id),
               label: project.name,
               tooltip: '${project.name}: ${project.openTasks} ${S.tasks.openCount}',
-              leading: Icon.circleFill(color: project.color.color, size: Theme.sizes.icon.small),
+              leading: Icon.circle(color: project.color.color, size: Theme.sizes.icon.small),
               isSelected: selected == project.id,
               onTap: () => onSelected(project.id),
             ),

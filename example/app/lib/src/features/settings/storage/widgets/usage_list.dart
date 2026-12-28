@@ -57,7 +57,7 @@ final class UsageList extends StatelessWidget {
           key: ValueKey<MediaKind>(kind.kind),
           leading: switch (kind.kind) {
             MediaKind.image => const Icon.photo(),
-            MediaKind.video => const Icon.film(),
+            MediaKind.video => const Icon.videocam(),
             MediaKind.audio => const Icon.musicNote(),
             MediaKind.document => const Icon.doc(),
             MediaKind.other => const Icon.folder(),

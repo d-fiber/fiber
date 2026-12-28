@@ -57,8 +57,8 @@ final class CrashSection extends StatelessWidget {
           itemBuilder: (_, index) {
             final crash = crashes[index];
             return ListTile(
-              leading: Icon.exclamationmarkOctagon(color: Theme.colors.feedback.error),
-              title: Text.body2(data: crash.type),
+              leading: Icon.exclamationmarkTriangle(color: Theme.colors.feedback.error),
+              title: Text.caption1(data: crash.type),
               subtitle: Text.caption1(
                 data:
                     '${crash.crashes} · ${S.insights.fatal}: ${crash.fatal} · '
