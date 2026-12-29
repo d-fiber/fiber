@@ -96,8 +96,8 @@ final class BackgroundJobAccess extends CodeRule {
   static const Map<String, List<String>> singletons = <String, List<String>>{
     'Logan': <String>['package:fiber_log/'],
     'Analytika': <String>['package:fiber_services_analytika/', 'package:fiber_analytika/'],
-    'Jobs': <String>['package:fiber_services/', 'package:fiber_web_services/'],
-    'EventHub': <String>['package:fiber_services/'],
+    'Jobs': <String>['package:fiber_services/', 'package:fiber_web_services/', 'package:fiber_app_services/'],
+    'EventHub': <String>['package:fiber_services/', 'package:fiber_app_services/'],
   };
 
   /// The layers of Flutter that draw the screens.

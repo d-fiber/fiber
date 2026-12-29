@@ -37,11 +37,21 @@ void main() => defineReflectiveSuite(() => defineReflectiveTests(ServiceContract
 @reflectiveTest
 final class ServiceContractTypesTest extends ServicesRuleTest {
   static const String _file = 'src/tasks/task_service.dart';
+  static const String _backendImport = "import 'package:fiber_backend_services/fiber_backend_services.dart';\n\n";
 
   @override
   void setUp() {
     rule = ServiceContractTypes();
+    newPackage('fiber_backend_services').addFile(
+      'lib/fiber_backend_services.dart',
+      'final class Service {\n  const Service();\n}\n\nabstract base class ServiceImpl {\n  const ServiceImpl();\n}\n',
+    );
     super.setUp();
+    write(
+      file: 'gen/capabilities/database.dart',
+      code: 'final class Todo {}\n\nextension type const TodoId(String value) {}\n',
+    );
+    write(file: 'models/todos/todo_draft.g.dart', code: 'final class TodoDraftData {}\n');
     write(file: 'models/tasks/task.dart', code: 'final class Task {}\n');
     write(
       file: 'models/tasks/task_row.dart',
@@ -56,6 +66,14 @@ final class ServiceContractTypesTest extends ServicesRuleTest {
     );
     write(file: 'gen/database/tables.g.dart', code: 'final class ServicesTables {}\n');
   }
+
+  /// A file of a backend service whose contract has [members], after
+  /// [imports].
+  static String _backendFileOf({required String members, String imports = ''}) =>
+      '$_backendImport$imports'
+      'abstract interface class TodoService {\n$members}\n\n'
+      '@Service()\n'
+      'abstract base class TodoServiceImpl extends ServiceImpl implements TodoService {}\n';
 
   /// A file whose contract has [members], after [imports].
   static String _fileOf({required String members, String imports = ''}) =>
@@ -168,5 +186,55 @@ final class ServiceContractTypesTest extends ServicesRuleTest {
 
     // Assert
     await assertInFile(file: _file, code: code, at: <String>['Stream<^TaskAdded^>']);
+  }
+
+  Future<void> test_appServiceRefusesARowOfGen() async {
+    // Arrange
+    final code = _fileOf(
+      imports: "import 'package:test/gen/capabilities/database.dart';\n\n",
+      members: '  Future<Todo> add(TodoId id);\n',
+    );
+
+    // Assert
+    await assertInFile(file: _file, code: code, at: <String>['^Todo^>', '^TodoId^ id']);
+  }
+
+  Future<void> test_backendServiceExposesTheTypesOfGen() async {
+    // Arrange
+    final code = _backendFileOf(
+      imports: "import 'package:test/gen/capabilities/database.dart';\n\n",
+      members: '  Future<Todo> add(TodoId id);\n',
+    );
+
+    // Assert
+    await assertInFile(file: 'src/todos/todo_service.dart', code: code);
+  }
+
+  Future<void> test_backendServiceRefusesTheOtherTypes() async {
+    // Arrange
+    final code =
+        '$_backendImport'
+        "import 'package:test/models/todos/todo_draft.g.dart';\n\n"
+        'abstract interface class TodoService {\n'
+        '  TodoDraftData get draft;\n'
+        '\n'
+        '  TodoServiceImpl get self;\n'
+        '}\n'
+        '\n'
+        '@Service()\n'
+        'final class TodoServiceImpl extends ServiceImpl implements TodoService {\n'
+        '  @override\n'
+        '  TodoDraftData get draft => TodoDraftData();\n'
+        '\n'
+        '  @override\n'
+        '  TodoServiceImpl get self => this;\n'
+        '}\n';
+
+    // Assert
+    await assertInFile(
+      file: 'src/todos/todo_service.dart',
+      code: code,
+      at: <String>['^TodoDraftData^ get draft;', '^TodoServiceImpl^ get self;'],
+    );
   }
 }

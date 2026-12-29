@@ -1,3 +1,12 @@
+## 7.1.0
+
+### Features
+
+* The rules read the `@Service`, `ServiceImpl`, `@Job` and `@Initialize` of `fiber_app_services` and of `fiber_backend_services`, the two packages `fiber_services` is split into, as those of `fiber_services`. Before, a service of either package was not read as a service, so the rules about services stayed silent on it and `model_in_models_folder` reported its class as a model.
+* The preferences, `Jobs` and `EventHub` of `fiber_app_services` are read as those of `fiber_services`.
+* `only_service_files_in_src` leaves alone a file of `lib/src/` that a generated file of `lib/gen/` imports: the generator wires its top-level functions, such as the handlers of the crons, the queues and the mail that scribe_cli writes into `lib/gen/capabilities/`.
+* `service_contract_types` lets a service of `fiber_backend_services` expose the types its package declares in `lib/gen/`, such as the row and the id of a table that scribe_cli generates from the schema: on a scribe server the schema is the public contract, which the routes read and send as it is. The types of `lib/gen/` stay refused for the services of the apps, and the other types for every service.
+
 ## 7.0.2
 
 ### Fixes

@@ -60,9 +60,21 @@ final class ServiceDeclaration {
   /// such as fiber forge, which these rules read alike.
   static const String fiberWebServices = 'fiber_web_services';
 
+  /// The package that declares them for the apps once `fiber_services` is
+  /// split, the successor of `fiber_services`.
+  static const String fiberAppServices = 'fiber_app_services';
+
+  /// The package that declares them for the server of a scribe project.
+  static const String fiberBackendServices = 'fiber_backend_services';
+
   /// The packages whose `@Service`, `ServiceImpl`, `@Job` and
   /// `@Initialize` the rules read.
-  static const List<String> servicePackages = <String>[fiberServices, fiberWebServices];
+  static const List<String> servicePackages = <String>[
+    fiberServices,
+    fiberWebServices,
+    fiberAppServices,
+    fiberBackendServices,
+  ];
 
   /// The declaration of the service.
   final ClassDeclaration node;
@@ -117,6 +129,13 @@ final class ServiceDeclaration {
   /// implements `ServiceImpl`.
   static bool isServiceElement(ClassElement element) =>
       _annotationOf(element) != null || (!element.isAbstract && element.allSupertypes.any(_isServiceImpl));
+
+  /// Whether the service [element] is one of the server of a scribe
+  /// project: its `@Service` or its `ServiceImpl` comes from
+  /// `fiber_backend_services`.
+  static bool isBackendService(ClassElement element) =>
+      _isFromBackend(_annotationOf(element)?.element) ||
+      element.allSupertypes.any((type) => _isServiceImpl(type) && _isFromBackend(type.element));
 
   /// Whether the service [element] is annotated with
   /// `@Service(isInternal: true)`, which keeps it out of `Services`.
@@ -195,6 +214,11 @@ final class ServiceDeclaration {
         if (!_isServiceImpl(interface)) interface,
     ];
     return interfaces.length == 1 ? interfaces.first.element : null;
+  }
+
+  static bool _isFromBackend(Element? element) {
+    final uri = element?.library?.uri;
+    return uri != null && uri.isScheme('package') && uri.pathSegments.first == fiberBackendServices;
   }
 
   static bool _isServiceImpl(InterfaceType type) =>

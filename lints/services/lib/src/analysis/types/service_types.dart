@@ -46,8 +46,9 @@ abstract final class ServiceTypes {
   /// The package of `Observable` and `MutableObservable`.
   static const String observablePackage = 'fiber_observable';
 
-  /// The package of the preferences.
-  static const String preferencesPackage = 'fiber_services';
+  /// The packages of the preferences: `fiber_services` and its successor
+  /// for the apps, `fiber_app_services`.
+  static const List<String> preferencesPackages = <String>['fiber_services', 'fiber_app_services'];
 
   /// The package of the `@Table` annotation.
   static const String databasePackage = 'fiber_database';
@@ -92,7 +93,8 @@ abstract final class ServiceTypes {
 
   /// Whether [type] is a `Preference` of `fiber_services` or one of its
   /// subclasses.
-  static bool isPreference(DartType? type) => _isOrExtends(type: type, name: 'Preference', package: preferencesPackage);
+  static bool isPreference(DartType? type) =>
+      preferencesPackages.any((package) => _isOrExtends(type: type, name: 'Preference', package: package));
 
   /// The type of the values of the observable [type], as written, such as
   /// `bool` for an `ObservableBoolean`, or null when [type] is not an

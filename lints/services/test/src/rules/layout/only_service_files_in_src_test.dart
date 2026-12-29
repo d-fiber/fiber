@@ -103,4 +103,43 @@ final class OnlyServiceFilesInSrcTest extends ServicesRuleTest {
     // Assert
     await assertInFile(file: 'models/tasks/task_cost.dart', code: code);
   }
+
+  Future<void> test_importedByAGeneratedFile() async {
+    // Arrange
+    write(
+      file: 'gen/capabilities/cron.dart',
+      code: "import 'package:test/src/todos/purge_done.dart' as src_todos_purge_done_lib;\n",
+    );
+    const code = 'Future<void> purgeDone(Object run) async {}\n';
+
+    // Assert
+    await assertInFile(file: 'src/todos/purge_done.dart', code: code);
+  }
+
+  Future<void> test_importedRelativelyByAGeneratedFile() async {
+    // Arrange
+    write(file: 'gen/capabilities/queue.dart', code: "import '../../src/reminders/deliver_reminder.dart';\n");
+    const code = 'Future<void> deliverReminder(Object message) async {}\n';
+
+    // Assert
+    await assertInFile(file: 'src/reminders/deliver_reminder.dart', code: code);
+  }
+
+  Future<void> test_importedOutsideTheGeneratedFiles() async {
+    // Arrange
+    write(file: 'models/todos/todo.dart', code: "import 'package:test/src/todos/purge_done.dart';\n");
+    const code = 'Future<void> purgeDone(Object run) async {}\n';
+
+    // Assert
+    await assertInFile(file: 'src/todos/purge_done.dart', code: code, at: <String>['^purgeDone^']);
+  }
+
+  Future<void> test_anotherFileImportedByAGeneratedFile() async {
+    // Arrange
+    write(file: 'gen/capabilities/cron.dart', code: "import 'package:test/src/todos/purge_done.dart';\n");
+    const code = 'int costOf(int value) => value;\n';
+
+    // Assert
+    await assertInFile(file: 'src/tasks/task_cost.dart', code: code, at: <String>['^costOf^']);
+  }
 }

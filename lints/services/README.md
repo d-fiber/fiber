@@ -40,6 +40,8 @@ You never declare this package: it comes with [fiber_services](https://github.co
 include: package:fiber_services/lints.yaml
 ```
 
+The services of an app on `fiber_app_services` include `package:fiber_app_services/lints.yaml`, and those of a scribe server on `fiber_backend_services` include `package:fiber_backend_services/lints.yaml`.
+
 List no other plugin next to it, fiber_lint included: this plugin already registers the rules of fiber_lint, and when two plugins depend on versions of fiber_lint that disagree, none of them runs and `dart analyze` says nothing.
 
 ## Quick start

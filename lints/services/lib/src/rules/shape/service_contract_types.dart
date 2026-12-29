@@ -70,6 +70,21 @@ import 'package:fiber_services_lints/src/analysis/types/service_types.dart';
 /// as `Observable` or `Money`, the other contracts of the package, and the
 /// models of its `lib/models/`. Every type is checked, those in the type
 /// arguments and the function types included.
+///
+/// A service of the server of a scribe project, whose `@Service` comes from
+/// `fiber_backend_services`, also exposes the types its package declares in
+/// `lib/gen/`. There the schema of the database is the public contract:
+/// scribe_cli generates the row and the id of each table, such as `Todo`
+/// and `TodoId`, from it, the routes read and send them as they are, and a
+/// model written by hand would only copy them. Its other types are checked
+/// as above.
+///
+/// ```dart
+/// // a scribe server, lib/src/todos/todo_service.dart
+/// abstract interface class TodoService {
+///   Future<Todo> add(String title); // Todo lives in lib/gen/capabilities/database.dart
+/// }
+/// ```
 final class ServiceContractTypes extends CodeRule {
   /// The diagnostic: `{0}` is the member, `{1}` the contract, `{2}` the type,
   /// `{3}` what the type is.
@@ -95,8 +110,9 @@ final class ServiceContractTypes extends CodeRule {
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// What [element], named by a contract of [source], is when the contract
-  /// may not expose it, or null when it may.
-  static String? issueOf({required Element element, required ServiceSource source}) {
+  /// may not expose it, or null when it may. A contract of a backend
+  /// service, [isBackend], may expose the types of `lib/gen/`.
+  static String? issueOf({required Element element, required ServiceSource source, bool isBackend = false}) {
     if (element is TypeParameterElement) return null;
     final uri = element.library?.uri;
     if (uri == null || !uri.isScheme('package') || uri.pathSegments.first != source.uri.pathSegments.first) return null;
@@ -104,8 +120,9 @@ final class ServiceContractTypes extends CodeRule {
     final name = element.name ?? '';
     if (name.startsWith('_')) return 'a private type';
     final segments = uri.pathSegments;
-    final isGenerated = segments.last.endsWith('.g.dart') || (segments.length > 2 && segments[1] == 'gen');
-    if (isGenerated) return 'a generated type';
+    final isInGen = segments.length > 2 && segments[1] == 'gen';
+    if (isInGen && isBackend) return null;
+    if (isInGen || segments.last.endsWith('.g.dart')) return 'a generated type';
     if (ServiceTypes.isTableRow(element)) return 'a row of a table';
     if (ServiceTypes.isPreferenceHolder(element)) return 'a class of preferences';
     if (element is ClassElement && ServiceDeclaration.isServiceElement(element)) return 'an implementation';
@@ -129,13 +146,14 @@ final class _Visitor extends RuleVisitor<ServiceContractTypes> {
     final source = ServiceSource.of(node);
     if (source == null) return;
     for (final contract in ContractDeclaration.inUnit(node)) {
+      final isBackend = contract.services.any((service) => ServiceDeclaration.isBackendService(service.element));
       for (final member in contract.members) {
         final names = ContractDeclaration.namesOf(member);
         if (names.isEmpty) continue;
         for (final type in ContractDeclaration.typesOf(member)) {
           final element = type.element;
           if (element == null) continue;
-          final issue = ServiceContractTypes.issueOf(element: element, source: source);
+          final issue = ServiceContractTypes.issueOf(element: element, source: source, isBackend: isBackend);
           if (issue == null) continue;
           rule.reportAtToken(
             type.name,

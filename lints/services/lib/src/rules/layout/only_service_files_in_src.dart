@@ -32,6 +32,7 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:fiber_lint/rule_kit.dart';
+import 'package:fiber_services_lints/src/analysis/layout/generated_imports.dart';
 import 'package:fiber_services_lints/src/analysis/services/service_declaration.dart';
 import 'package:fiber_services_lints/src/analysis/services/service_source.dart';
 
@@ -61,6 +62,16 @@ import 'package:fiber_services_lints/src/analysis/services/service_source.dart';
 /// extension on BackupServiceImpl {
 ///   String archiveNameOf(DateTime at) => 'backup_${at.millisecondsSinceEpoch}.zip';
 /// }
+/// ```
+///
+/// A file that a generated file of `lib/gen/` imports is left alone: the
+/// generator wires its top-level functions, such as the handlers of the
+/// crons, the queues and the mail that scribe_cli writes into
+/// `lib/gen/capabilities/`, and reads them in that file.
+///
+/// ```dart
+/// // lib/src/todos/purge_done.dart, imported by lib/gen/capabilities/cron.dart
+/// Future<void> purgeDone(CronRun run) async { ... }
 /// ```
 ///
 /// The diagnostic goes on the `part of` directive, or on the first function
@@ -96,6 +107,7 @@ final class _Visitor extends RuleVisitor<OnlyServiceFilesInSrc> {
     final source = ServiceSource.of(node);
     if (source == null || !source.isInSrc) return;
     if (ServiceDeclaration.inUnit(node).isNotEmpty) return;
+    if (GeneratedImports.isImported(context: context, uri: source.uri)) return;
     final name = source.uri.pathSegments.last;
     final partOf = node.directives.whereType<PartOfDirective>().firstOrNull;
     if (partOf != null) {
