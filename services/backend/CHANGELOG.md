@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 13.0.0
+
+The first release from its own repository, d-fiber/fiber_backend_services, where the package sits at
+the root: a project takes it by git at the tag `fiber_backend_services-v13.0.0`, without a `path:`.
+It follows fiber_scribe_services 10.0.1; the version jumps to 13.0.0 to line up with fiber_app_services
+13.0.0.
 
 One major: the package is laid out by capability, imports itself with `package:` URIs, and passes
 fiber_lint 2.0.2 with no finding, its public API included. The entry points (`backend.dart`,
