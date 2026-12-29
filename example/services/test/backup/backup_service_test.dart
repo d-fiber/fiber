@@ -146,4 +146,45 @@ void main() {
     // Assert
     expect(Services.backup.backup.backups.value.where((kept) => kept.id == backup.id), isEmpty);
   });
+
+  test('the daily backup queues none at a first launch without tasks', () async {
+    // Arrange
+    await startServices();
+
+    // Act
+    await Jobs.idle;
+
+    // Assert
+    expect(Services.backup.backup.backups.value, isEmpty);
+    expect(Logan.logs.messagesOfCurrentRun, contains('No change since the newest backup: none queued.'));
+  });
+
+  test('the daily backup queues none when the tasks did not change', () async {
+    // Arrange
+    await startServices();
+    Services.tasks.task.add(const TaskDraft(title: 'Buy bread', cost: bread));
+    await _backUp();
+
+    // Act
+    await Services.backup.backup.backUpChanges();
+    await Jobs.idle;
+
+    // Assert
+    expect(Services.backup.backup.backups.value, hasLength(1));
+  });
+
+  test('the daily backup queues one once a task changed', () async {
+    // Arrange
+    await startServices();
+    Services.tasks.task.add(const TaskDraft(title: 'Buy bread', cost: bread));
+    await _backUp();
+    Services.tasks.task.add(const TaskDraft(title: 'Buy flowers', cost: flowers));
+
+    // Act
+    await Services.backup.backup.backUpChanges();
+    await Jobs.idle;
+
+    // Assert
+    expect(Services.backup.backup.backups.value.first.taskCount, 2);
+  });
 }

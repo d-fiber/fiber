@@ -62,6 +62,9 @@ abstract final class BackupLogs {
   @InfoLog('Backup {id} of {tasks} tasks kept.')
   void kept({required int id, required int tasks});
 
+  @DebugLog('No change since the newest backup: none queued.')
+  void unchanged();
+
   @DebugLog('{count} old backups dropped.')
   void dropped({required int count});
 
@@ -143,7 +146,7 @@ final class AutoBackup extends JobTask {
 
   @override
   Future<JobOutcome> run(JobContext context) async {
-    await context.service<BackupService>().backUp();
+    await context.service<BackupService>().backUpChanges();
     return const JobOutcome.done();
   }
 }
@@ -162,6 +165,10 @@ abstract interface class BackupService {
 
   /// Queues a backup of every task: it is checked in the background, then kept.
   Future<void> backUp();
+
+  /// Queues a backup like [backUp] only when the tasks changed since the newest backup, as the daily job asks: a first
+  /// launch without tasks, or a day without changes, costs no backup.
+  Future<void> backUpChanges();
 
   /// Keeps the backup of [tasks] tasks held in [payload], as the job that stores a checked backup asks.
   Future<void> keep({required String payload, required int checksum, required int tasks});
@@ -197,6 +204,18 @@ final class BackupServiceImpl extends ServiceImpl implements BackupService {
   Future<void> backUp() async {
     final snapshots = snapshotSnapshots();
     final payload = jsonEncode(snapshots);
+    await enqueueBackup(payload: payload, tasks: snapshots.length);
+    log.backup.queued(tasks: snapshots.length);
+  }
+
+  @override
+  Future<void> backUpChanges() async {
+    final snapshots = snapshotSnapshots();
+    final payload = jsonEncode(snapshots);
+    if (isUnchanged(payload: payload, tasks: snapshots.length)) {
+      log.backup.unchanged();
+      return;
+    }
     await enqueueBackup(payload: payload, tasks: snapshots.length);
     log.backup.queued(tasks: snapshots.length);
   }
@@ -240,6 +259,12 @@ extension on BackupServiceImpl {
       task: StoreBackup(payload: payload, checksum: checksum, tasks: tasks),
       after: <JobId>[verified],
     );
+  }
+
+  bool isUnchanged({required String payload, required int tasks}) {
+    final newest = _shelf.value.backups.firstOrNull;
+    if (newest == null) return tasks == 0;
+    return newest.checksum == VerifyBackup.checksumOf(payload);
   }
 
   Future<void> saveBackup({required String payload, required int checksum, required int tasks}) async {

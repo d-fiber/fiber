@@ -351,6 +351,7 @@ void main() {
 
   testWidgets('every section of the settings opens on its own screen', (tester) async {
     await startApp(tester);
+    await useMediaStore(tester);
     await tester.tap(iconButtonWith(S.common.settings));
     await tester.pumpAndSettle();
 
@@ -387,6 +388,7 @@ void main() {
 
   testWidgets('the device screen reads the launches and the storage screen keeps nothing yet', (tester) async {
     await startApp(tester);
+    await useMediaStore(tester);
     await openSettings(tester: tester, section: S.device.title);
 
     expect(find.text(S.device.launches), findsOneWidget);

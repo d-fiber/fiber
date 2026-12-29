@@ -27,6 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:async';
+
 import 'package:fiber_services/fiber_services.dart';
 
 part '../../gen/analytika/storage/storage_service.g.dart';
@@ -54,6 +56,9 @@ abstract final class StorageLogs {
 
   @InfoLog('The media kept from the network trimmed from {before} to {after} bytes.')
   void trimmed({required int before, required int after});
+
+  @DebugLog('The media store is not in use yet: nothing to trim.')
+  void trimSkipped();
 }
 
 @Analytics(tag: 'storage')
@@ -77,13 +82,14 @@ final class TrimMedia extends JobTask {
 
   @override
   Future<JobOutcome> run(JobContext context) async {
-    await context.service<StorageService>().trim();
+    await context.service<StorageService>().trimWhenUsed();
     return const JobOutcome.done();
   }
 }
 
 /// The images and the videos the screens keep from the network: how much room each kind takes, and how it is kept
-/// under a budget, every twelve hours and when asked.
+/// under a budget, every twelve hours and when asked. The store opens on its first use rather than at the start of
+/// the app, so a launch that never shows or trims the media does not pay for it.
 abstract interface class StorageService {
   /// How many files of each kind are kept, and how many bytes they take.
   Observable<List<MediaUsage>> get usage;
@@ -100,6 +106,10 @@ abstract interface class StorageService {
   /// Deletes the media older than [mediaMaxAge], then the least used until they fit in [mediaBudgetBytes].
   Future<void> trim();
 
+  /// Trims like [trim] once the store is in use, as the job every twelve hours asks: a run of the app that never
+  /// shows the media adds none, so the media past their age wait for the next run that does.
+  Future<void> trimWhenUsed();
+
   /// Changes the room the media may take, as [mediaBudgetBytes] reads.
   Future<void> setMediaBudgetBytes(int bytes);
 
@@ -112,7 +122,7 @@ final class StorageServiceImpl extends ServiceImpl implements StorageService {
   final ObservableObject<List<MediaUsage>> _usage = ObservableObject<List<MediaUsage>>(value: const <MediaUsage>[]);
 
   @override
-  Observable<List<MediaUsage>> get usage => _usage.observable();
+  Observable<List<MediaUsage>> get usage => readUsage();
 
   @override
   Observable<int> get mediaBudgetBytes => _mediaBudgetBytes.observable();
@@ -122,6 +132,7 @@ final class StorageServiceImpl extends ServiceImpl implements StorageService {
 
   @override
   Future<void> clear(MediaKind kind) async {
+    await initializeStore();
     final bytes = readBytesOf(kind);
     await deleteKind(kind);
     refreshUsage();
@@ -131,10 +142,20 @@ final class StorageServiceImpl extends ServiceImpl implements StorageService {
 
   @override
   Future<void> trim() async {
+    await initializeStore();
     final before = readTotalBytes();
     await deleteOverBudget();
     refreshUsage();
     logTrimmed(before);
+  }
+
+  @override
+  Future<void> trimWhenUsed() async {
+    if (!readIsInitialized()) {
+      log.storage.trimSkipped();
+      return;
+    }
+    await trim();
   }
 
   @override
@@ -144,19 +165,22 @@ final class StorageServiceImpl extends ServiceImpl implements StorageService {
   Future<void> setMediaMaxAge(Duration age) => saveMediaMaxAge(age);
 
   @override
-  Future<void> initialize() async {
-    await initializeStore();
-    refreshUsage();
-    listenToStorage();
-  }
+  Future<void> initialize() async => listenToStorage();
 }
 
 extension on StorageServiceImpl {
+  Observable<List<MediaUsage>> readUsage() {
+    if (!NetworkMediaStore.isInitialized.value) unawaited(initializeStore().then((_) => refreshUsage()));
+    return _usage.observable();
+  }
+
+  Future<void> initializeStore() => NetworkMediaStore.initialize();
+
+  void refreshUsage() => _usage.value = List<MediaUsage>.unmodifiable(NetworkMediaStore.usage());
+
   int readBytesOf(MediaKind kind) => NetworkMediaStore.kind(kind).totalBytes();
 
   Future<void> deleteKind(MediaKind kind) => NetworkMediaStore.kind(kind).delete();
-
-  void refreshUsage() => _usage.value = List<MediaUsage>.unmodifiable(NetworkMediaStore.usage());
 
   void trackCleared({required MediaKind kind, required int bytes}) =>
       analytika.storage.cleared(kind: kind, bytes: bytes);
@@ -174,11 +198,12 @@ extension on StorageServiceImpl {
     analytika.storage.trimmed(freedBytes: before - after);
   }
 
+  bool readIsInitialized() => NetworkMediaStore.isInitialized.value;
+
   Future<bool> saveMediaBudgetBytes(int bytes) => _mediaBudgetBytes.set(bytes);
 
   Future<bool> saveMediaMaxAge(Duration age) => _mediaMaxAge.set(age);
 
-  Future<void> initializeStore() => NetworkMediaStore.initialize();
-
-  void listenToStorage() => daemon.storage.stream.listen((_) => refreshUsage());
+  void listenToStorage() =>
+      daemon.storage.stream.where((_) => NetworkMediaStore.isInitialized.value).listen((_) => refreshUsage());
 }

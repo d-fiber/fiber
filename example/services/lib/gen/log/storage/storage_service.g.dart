@@ -23,4 +23,7 @@ final class _$StorageLogs extends LogGroupWriter implements StorageLogs {
     message: 'The media kept from the network trimmed from ${before} to ${after} bytes.',
     data: <String, Object?>{'before': before, 'after': after},
   );
+
+  @override
+  void trimSkipped() => super.writeDebug(message: 'The media store is not in use yet: nothing to trim.');
 }

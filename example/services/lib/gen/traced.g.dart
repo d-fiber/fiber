@@ -55,6 +55,7 @@ import 'package:services/src/tasks/task_service.dart' show TaskService;
 /// does.
 final class TracedBackupService implements BackupService {
   static const ChronoMember _backUpMember = ChronoMember(service: 'BackupService', method: 'backUp');
+  static const ChronoMember _backUpChangesMember = ChronoMember(service: 'BackupService', method: 'backUpChanges');
   static const ChronoMember _keepMember = ChronoMember(service: 'BackupService', method: 'keep');
   static const ChronoMember _restoreMember = ChronoMember(service: 'BackupService', method: 'restore');
   static const ChronoMember _deleteMember = ChronoMember(service: 'BackupService', method: 'delete');
@@ -76,6 +77,9 @@ final class TracedBackupService implements BackupService {
 
   @override
   Future<void> backUp() => Chrono.timeFuture(member: _backUpMember, call: () => _service.backUp());
+
+  @override
+  Future<void> backUpChanges() => Chrono.timeFuture(member: _backUpChangesMember, call: () => _service.backUpChanges());
 
   @override
   Future<void> keep({required String payload, required int checksum, required int tasks}) => Chrono.timeFuture(
@@ -235,6 +239,7 @@ final class TracedRemoteService implements RemoteService {
 final class TracedStorageService implements StorageService {
   static const ChronoMember _clearMember = ChronoMember(service: 'StorageService', method: 'clear');
   static const ChronoMember _trimMember = ChronoMember(service: 'StorageService', method: 'trim');
+  static const ChronoMember _trimWhenUsedMember = ChronoMember(service: 'StorageService', method: 'trimWhenUsed');
   static const ChronoMember _setMediaBudgetBytesMember = ChronoMember(
     service: 'StorageService',
     method: 'setMediaBudgetBytes',
@@ -260,6 +265,9 @@ final class TracedStorageService implements StorageService {
 
   @override
   Future<void> trim() => Chrono.timeFuture(member: _trimMember, call: () => _service.trim());
+
+  @override
+  Future<void> trimWhenUsed() => Chrono.timeFuture(member: _trimWhenUsedMember, call: () => _service.trimWhenUsed());
 
   @override
   Future<void> setMediaBudgetBytes(int bytes) =>

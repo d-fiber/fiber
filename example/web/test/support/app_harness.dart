@@ -51,6 +51,8 @@ Future<FiberServicesTestBed> startApp(WidgetTester tester) async {
   return bed;
 }
 
+Future<void> useMediaStore(WidgetTester tester) => tester.runAsync(Services.storage.storage.trim);
+
 Future<void> addTaskThroughForm({required WidgetTester tester, required String title, required String cost}) async {
   await tester.tap(iconButtonWith(S.tasks.add));
   await tester.pumpAndSettle();

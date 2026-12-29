@@ -92,4 +92,33 @@ void main() {
     // Assert
     expect(Services.analytika.storage.trimmed.sent.last, const StorageTrimmedSent(freedBytes: 0));
   });
+
+  test('the media store waits for its first use, and the usage reads it then', () async {
+    // Arrange
+    await startServices();
+    final isInitializedAtStart = NetworkMediaStore.isInitialized.value;
+
+    // Act
+    final usage = Services.storage.storage.usage;
+    final isInitializedOnRead = await NetworkMediaStore.isInitialized.stream.firstWhere(
+      (isInitialized) => isInitialized,
+    );
+
+    // Assert
+    expect(isInitializedAtStart, isFalse);
+    expect(isInitializedOnRead, isTrue);
+    expect(usage.value.every((kind) => kind.bytes == 0), isTrue);
+  });
+
+  test('the trim job leaves the store closed while nothing reads the media', () async {
+    // Arrange
+    await startServices();
+
+    // Act
+    await Services.storage.storage.trimWhenUsed();
+
+    // Assert
+    expect(NetworkMediaStore.isInitialized.value, isFalse);
+    expect(Logan.logs.messagesOfCurrentRun, contains('The media store is not in use yet: nothing to trim.'));
+  });
 }
