@@ -88,7 +88,7 @@ Inside the body, every read sees what the body wrote already, and the saves of i
 
 git is how several people, or several machines of one person, share a tree: commit the folder, push, pull, merge, rebase and branch as with any code. opaldb gives git no conflict to solve: each clone writes journals of its own, which only grow, and the files of `.assets/` never change, so every merge takes each file whole from the side that changed it, and opaldb merges the journals when it reads them. Two clones that change the same field keep the later change; two clones that add entries to a list keep both; two clones that create the same file at once keep what both wrote, field by field down to the models of its object fields. Two clones that put a model at once in the object field of a file that already exists keep the later one whole.
 
-What to commit: the whole folder of the tree. opaldb writes, with the first write of a tree, a `.gitignore` and a `.gitattributes` in `.nodes/` and in `.assets/`, which you commit too. They keep out the temporary files and the previews each clone makes again, and mark every journal and file as binary, so that git never merges, diffs or converts the ends of their lines, even with `core.autocrlf`. The public keys of a tree that seals, in `.opaldb/keys/`, are committed too. What stays on the machine lives in `.opaldb/local/`, which ignores itself: the locks of the programs that write, and which journal this clone writes. Never commit it, and never copy it to another clone.
+What to commit: the whole folder of the tree. opaldb writes, with the first write of a tree, a `.gitignore` and a `.gitattributes` in `.nodes/` and in `.assets/`, which you commit too, and puts back at the next write one that went missing. They keep out the temporary files and the previews each clone makes again, and mark every journal and file as binary, so that git never merges, diffs or converts the ends of their lines, even with `core.autocrlf`. The public keys of a tree that seals, in `.opaldb/keys/`, are committed too. What stays on the machine lives in `.opaldb/local/`, which ignores itself: the locks of the programs that write, and which journal this clone writes. Never commit it, and never copy it to another clone.
 
 ```dart
 await library.flush(); // every save, and every file of .assets, on the disk
@@ -149,13 +149,21 @@ final project = await Project.initialize(
 final theme = await Theme.initialize(path: 'design.forge', writer: writer, storage: const OdbStorage.file(section: 'theme'));
 ```
 
-The first write in a git repository adds `/design.forge merge=union text eol=lf` to the `.gitattributes` next to the file, which you commit; `OdbTreeFile.writeGitAttributes('design.forge')` writes it on demand. What stays on the machine, the lock and which writer this clone is, lives in the git folder of the clone, or in the cache folder of the system outside of git (the cache folder of the app on Android and iOS, or `OdbTreeFile.stateRoot` when you set it), so `git clean -fdx` loses nothing and nothing lies beside the file. A line cut short or changed by hand is left out, never a crash; `OdbTreeFile.inspect('design.forge')` names it. The assets of the tree go in the file too, as lines of base64 named by their SHA-256, each kept once however many saves, sections or clones add it, up to 32 MiB each; `dart run fiber_opaldb:sweep design.forge` takes out those nothing names any more, and one a clone still names comes back from the history of git.
+The first write in a git repository adds `/design.forge merge=union text eol=lf` to the `.gitattributes` next to the file, which you commit; every later write puts it back if a checkout, a tool or a hand removed it, at the cost of one `stat` when it is in place. `OdbTreeFile.writeGitAttributes('design.forge')` writes it on demand. What stays on the machine, the lock and which writer this clone is, lives in the git folder of the clone, or in the cache folder of the system outside of git (the cache folder of the app on Android and iOS, or `OdbTreeFile.stateRoot` when you set it), so `git clean -fdx` loses nothing and nothing lies beside the file. A line cut short or changed by hand is left out, never a crash; `OdbTreeFile.inspect('design.forge')` names it. The assets of the tree go in the file too, as lines of base64 named by their SHA-256, each kept once however many saves, sections or clones add it, up to 32 MiB each; `dart run fiber_opaldb:sweep design.forge` takes out those nothing names any more, and one a clone still names comes back from the history of git.
 
 A tree kept in a folder moves into a section of a file with `OdbTreeFile.fromFolder`, its documents, keys and assets included; remove the folder once it returns, and commit. Every value keeps its stamp, so the copies two clones make of the folder, each before it pulls the other, merge with no conflict:
 
 ```dart
 await OdbTreeFile.fromFolder(folder: 'shop.library', file: 'design.forge', section: 'shop');
 Directory('shop.library').deleteSync(recursive: true);
+```
+
+`OdbTreeFile.delete` removes a tree file, every section of it, with its line of `.gitattributes`, every other line kept and the file removed once empty, and the state the clone keeps of it in the git folder or the cache folder. It throws an `OdbDeleteRefused` while a tree on the file is open in the program, so dispose of every tree on it first, and waits for a write of another program to end:
+
+```dart
+await project.dispose();
+await theme.dispose();
+await OdbTreeFile.delete('design.forge');
 ```
 
 Under `merge=union`, `git revert` of an older commit changes nothing: git cannot take out the lines of one commit from a file that keeps the lines of both sides. Revert it the way opaldb can, which takes back what the commit wrote and keeps what came after:

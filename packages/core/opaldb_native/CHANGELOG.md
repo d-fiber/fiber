@@ -1,3 +1,8 @@
+## 3.1.0
+
+* Takes `fiber_opaldb_dart` 3.1.0, at `^3.1.0`. Every write puts back the line of a tree file in `.gitattributes`, and the `.gitignore` and `.gitattributes` of `.nodes/` and `.assets/` of a folder tree, when a checkout, a tool or a hand removed them while the tree was open, at the cost of one `stat` each when they are in place. `OdbTreeFile.delete(path)` removes a tree file with its line of `.gitattributes` and the state the clone keeps of it, and throws an `OdbDeleteRefused` while a tree on the file is open. The [CHANGELOG of `fiber_opaldb_dart` 3.1.0](https://github.com/d-fiber/fiber_opaldb_dart/blob/main/CHANGELOG.md#310) has the details.
+* The guide describes both.
+
 ## 3.0.0
 
 * Takes `fiber_opaldb_dart` 3.0.0, at `^3.0.0`, which follows the naming guide of Fiber. A tree is built by the static `initialize` of its class and handed over ready, a private key it refuses throws an `OdbKeyRefusedError`, and `FilesOdb` and `FoldersOdb` select what they work on: `key(k)` for one entry, `all` and `keys([...])` for several. The code the builder writes changes with it: a root declares `static const initialize = $Library.initialize;` in place of `factory Library() = $Library;`, and the builder refuses the old form.
