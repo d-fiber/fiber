@@ -5,14 +5,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/d-fiber/fiber_analytika/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_analytika/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/d-fiber/fiber_analytika/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/d-fiber/fiber_analytika/tree/main/app">App side</a> |
-  <a href="https://github.com/d-fiber/fiber_analytika/tree/main/services">Services side</a> |
-  <a href="https://github.com/d-fiber/fiber_analytika/tree/main/foundation">Foundation</a>
+  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/app">App side</a> |
+  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/services">Services side</a> |
+  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/foundation">Foundation</a>
 </p>
 
 Sessions, screens, taps, journeys, funnels and replays, recorded on the device in an encrypted database. The package has no network code and no tracking id: what was recorded leaves the device only when your app sends it.
@@ -29,9 +29,9 @@ Sessions, screens, taps, journeys, funnels and replays, recorded on the device i
 
 | Package | pub.dev | What it does |
 | --- | --- | --- |
-| [`fiber_app_analytika`](https://github.com/d-fiber/fiber_analytika/tree/main/app) | [![pub package](https://img.shields.io/pub/v/fiber_app_analytika.svg)](https://pub.dev/packages/fiber_app_analytika) | The app side: screens, sections, taps, scrolls and forms recorded with no code. |
-| [`fiber_services_analytika`](https://github.com/d-fiber/fiber_analytika/tree/main/services) | [![pub package](https://img.shields.io/pub/v/fiber_services_analytika.svg)](https://pub.dev/packages/fiber_services_analytika) | The services side: sessions, runs, typed events, reports, sending and deletion. |
-| [`fiber_analytika`](https://github.com/d-fiber/fiber_analytika/tree/main/foundation) | [![pub package](https://img.shields.io/pub/v/fiber_analytika.svg)](https://pub.dev/packages/fiber_analytika) | The tables, DAOs and shared values both sides build on. |
+| [`fiber_app_analytika`](https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/app) | [![pub package](https://img.shields.io/pub/v/fiber_app_analytika.svg)](https://pub.dev/packages/fiber_app_analytika) | The app side: screens, sections, taps, scrolls and forms recorded with no code. |
+| [`fiber_services_analytika`](https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/services) | [![pub package](https://img.shields.io/pub/v/fiber_services_analytika.svg)](https://pub.dev/packages/fiber_services_analytika) | The services side: sessions, runs, typed events, reports, sending and deletion. |
+| [`fiber_analytika`](https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/foundation) | [![pub package](https://img.shields.io/pub/v/fiber_analytika.svg)](https://pub.dev/packages/fiber_analytika) | The tables, DAOs and shared values both sides build on. |
 
 ## Installation
 
@@ -68,11 +68,11 @@ final indicators = Analytika.reports.indicators.value;
 
 ## Documentation
 
-- [fiber_app_analytika](https://github.com/d-fiber/fiber_analytika/tree/main/app) and its [example](https://github.com/d-fiber/fiber_analytika/blob/main/app/example/lib/main.dart): a small shop whose screens, taps, sections and checkout form are recorded.
-- [fiber_services_analytika](https://github.com/d-fiber/fiber_analytika/tree/main/services) and its [example](https://github.com/d-fiber/fiber_analytika/blob/main/services/example/lib/main.dart): a custom event, a funnel and the sending of the analytics of a shop.
-- [fiber_analytika](https://github.com/d-fiber/fiber_analytika/tree/main/foundation) and its [example](https://github.com/d-fiber/fiber_analytika/blob/main/foundation/example/lib/main.dart): sessions written and read back through the DAOs.
+- [fiber_app_analytika](https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/app) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/app/example/lib/main.dart): a small shop whose screens, taps, sections and checkout form are recorded.
+- [fiber_services_analytika](https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/services) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/services/example/lib/main.dart): a custom event, a funnel and the sending of the analytics of a shop.
+- [fiber_analytika](https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/foundation) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/foundation/example/lib/main.dart): sessions written and read back through the DAOs.
 - The API reference of each package on pub.dev: [app](https://pub.dev/documentation/fiber_app_analytika/latest/), [services](https://pub.dev/documentation/fiber_services_analytika/latest/), [foundation](https://pub.dev/documentation/fiber_analytika/latest/).
 
 ## License
 
-Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_analytika/blob/main/LICENSE).
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/LICENSE).

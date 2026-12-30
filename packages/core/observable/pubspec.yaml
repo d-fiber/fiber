@@ -3,7 +3,8 @@ description: >-
   Values to read now and follow after, changed through methods: typed values,
   lists, maps and sets that notify only when they really change.
 version: 5.0.0
-repository: https://github.com/d-fiber/fiber_observable
+repository: https://github.com/d-fiber/fiber/tree/main/packages/core/observable
+issue_tracker: https://github.com/d-fiber/fiber/issues
 
 environment:
   sdk: ">=3.13.0 <4.0.0"

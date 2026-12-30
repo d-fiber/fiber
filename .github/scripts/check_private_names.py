@@ -37,7 +37,7 @@ PRIVATE = {
     "f15cb75deffba4ec02fbe59872bf67c7c930ed3ba817a56ff766b98d879cfee1",
 }
 
-PUBLIC = ["fiber_opaldb_dart"]
+PUBLIC = ["fiber_opaldb_dart", "fiber_scribe_services", "fiber_scribe_backend"]
 
 WORD = re.compile(r"[a-z0-9_]+")
 QUALIFIED = re.compile(r"d-fiber/([a-z0-9_.-]+)")

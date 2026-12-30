@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/d-fiber/fiber_chrono/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_chrono/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/d-fiber/fiber_chrono/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/chrono/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 ## Features
@@ -20,9 +20,9 @@
 
 | Package | Version | What it is |
 |---|---|---|
-| [`fiber_services_chrono`](https://github.com/d-fiber/fiber_chrono/tree/main/services) | [![pub package](https://img.shields.io/pub/v/fiber_services_chrono.svg)](https://pub.dev/packages/fiber_services_chrono) | The services side: `Chrono`, its reads, deletes and measures. |
-| [`fiber_app_chrono`](https://github.com/d-fiber/fiber_chrono/tree/main/app) | [![pub package](https://img.shields.io/pub/v/fiber_app_chrono.svg)](https://pub.dev/packages/fiber_app_chrono) | The app side: the measures `fiber_app` writes. |
-| [`fiber_chrono`](https://github.com/d-fiber/fiber_chrono/tree/main/foundation) | [![pub package](https://img.shields.io/pub/v/fiber_chrono.svg)](https://pub.dev/packages/fiber_chrono) | The table, the records, the device context and the hot path both sides build on. |
+| [`fiber_services_chrono`](https://github.com/d-fiber/fiber/tree/main/packages/shared/chrono/services) | [![pub package](https://img.shields.io/pub/v/fiber_services_chrono.svg)](https://pub.dev/packages/fiber_services_chrono) | The services side: `Chrono`, its reads, deletes and measures. |
+| [`fiber_app_chrono`](https://github.com/d-fiber/fiber/tree/main/packages/shared/chrono/app) | [![pub package](https://img.shields.io/pub/v/fiber_app_chrono.svg)](https://pub.dev/packages/fiber_app_chrono) | The app side: the measures `fiber_app` writes. |
+| [`fiber_chrono`](https://github.com/d-fiber/fiber/tree/main/packages/shared/chrono/foundation) | [![pub package](https://img.shields.io/pub/v/fiber_chrono.svg)](https://pub.dev/packages/fiber_chrono) | The table, the records, the device context and the hot path both sides build on. |
 
 ## Documentation
 
@@ -30,4 +30,4 @@ The API reference of each package is on pub.dev: [services](https://pub.dev/docu
 
 ## License
 
-Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_chrono/blob/main/LICENSE).
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber/blob/main/packages/shared/chrono/LICENSE).

@@ -6,15 +6,15 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/fiber_json"><img src="https://img.shields.io/pub/v/fiber_json.svg" alt="pub version"></a>
-  <a href="https://github.com/d-fiber/fiber_json/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_json/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_json/score"><img src="https://img.shields.io/pub/points/fiber_json" alt="pub points"></a>
-  <a href="https://github.com/d-fiber/fiber_json/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/json/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
   <a href="https://pub.dev/documentation/fiber_json/latest/">API reference</a> |
-  <a href="https://github.com/d-fiber/fiber_json/blob/main/example/bin/main.dart">Example</a> |
-  <a href="https://github.com/d-fiber/fiber_json/blob/main/CHANGELOG.md">Changelog</a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/json/example/bin/main.dart">Example</a> |
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/json/CHANGELOG.md">Changelog</a>
 </p>
 
 You annotate a class with `@Json()`, and a builder writes its `fromJson` and `toJson`. When a server sends something that doesn't fit, you get a `JsonException` that says exactly where:
@@ -101,8 +101,8 @@ Future<void> main() async {
 ## Documentation
 
 - [API reference](https://pub.dev/documentation/fiber_json/latest/) for every annotation, converter and error code.
-- [Example](https://github.com/d-fiber/fiber_json/blob/main/example/bin/main.dart) for a board of nested tasks, read, written back, then read from broken bodies.
-- [Changelog](https://github.com/d-fiber/fiber_json/blob/main/CHANGELOG.md) for the changes of each version.
+- [Example](https://github.com/d-fiber/fiber/blob/main/packages/core/json/example/bin/main.dart) for a board of nested tasks, read, written back, then read from broken bodies.
+- [Changelog](https://github.com/d-fiber/fiber/blob/main/packages/core/json/CHANGELOG.md) for the changes of each version.
 
 ## Testing
 
@@ -114,4 +114,4 @@ dart test --run-skipped --tags fuzz
 
 ## License
 
-Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_json/blob/main/LICENSE).
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber/blob/main/packages/core/json/LICENSE).
