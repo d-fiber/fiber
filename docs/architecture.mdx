@@ -18,7 +18,7 @@ d-fiber/fiber
   lints/
     core/                     fiber_lint, the default lint rules of Fiber projects, on pub.dev
     services/                 fiber_services_lints, the analyzer plugin of the services side, on pub.dev
-    target/app/               fiber_app_lints, the analyzer plugin of the app side, on pub.dev
+    targets/app/              fiber_app_lints, the analyzer plugin of the app side, on pub.dev
   example/
     services/                 the services of the example, on fiber_app_services alone
     app/                      the mobile example app, on fiber_app and ../services
@@ -43,7 +43,7 @@ fiber/
   spec/             d-fiber/fiber_app_spec
 ```
 
-`bash tool/dev/clone.sh` makes this layout and points each package at the clones it depends on, such as `fiber_app` at `../hub/lints/target/app`. The scripts of `tool/ci` read the clones at these folders, and still at a folder named like the repository, such as `../fiber_app`, for a machine that kept the former layout.
+`bash tool/dev/clone.sh` makes this layout and points each package at the clones it depends on, such as `fiber_app` at `../hub/lints/targets/app`. The scripts of `tool/ci` read the clones at these folders, and still at a folder named like the repository, such as `../fiber_app`, for a machine that kept the former layout.
 
 ## Only the umbrellas are declared
 
