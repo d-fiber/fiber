@@ -42,7 +42,7 @@ void main() {
 
   final repository = <String, String>{
     'fiber/services/pubspec.yaml': pubspec(name: 'fiber_app_services', extra: '  fiber_json: ^1.0.0\n'),
-    'fiber/app/pubspec.yaml': pubspec(name: 'fiber_app', extra: '  fiber_database: ^1.0.0\n'),
+    'targets/app/pubspec.yaml': pubspec(name: 'fiber_app', extra: '  fiber_database: ^1.0.0\n'),
   };
 
   test('the services alone that declare json pass', () {
@@ -57,9 +57,9 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/app/pubspec.yaml': pubspec(name: 'fiber_app', extra: 'dev_dependencies:\n  fiber_json: ^1.0.0\n'),
-      'fiber/app/lints/pubspec.yaml': pubspec(name: 'fiber_app_lints', extra: '  fiber_json: ^1.0.0\n'),
-      'fiber/app/example/assets/pubspec.yaml': pubspec(name: 'assets_example', extra: '  fiber_json: ^1.0.0\n'),
+      'targets/app/pubspec.yaml': pubspec(name: 'fiber_app', extra: 'dev_dependencies:\n  fiber_json: ^1.0.0\n'),
+      'targets/app/lints/pubspec.yaml': pubspec(name: 'fiber_app_lints', extra: '  fiber_json: ^1.0.0\n'),
+      'targets/app/example/assets/pubspec.yaml': pubspec(name: 'assets_example', extra: '  fiber_json: ^1.0.0\n'),
     };
 
     // Act
@@ -68,15 +68,15 @@ void main() {
     // Assert
     expect(findings, <Matcher>[
       equals(
-        'fiber/app/pubspec.yaml: dev_dependencies declares fiber_json, which '
+        'targets/app/pubspec.yaml: dev_dependencies declares fiber_json, which '
         'only the services use: the @Json models live in the services, '
         'and the app gets them from there.',
       ),
       startsWith(
-        'fiber/app/example/assets/pubspec.yaml: dependencies declares '
+        'targets/app/example/assets/pubspec.yaml: dependencies declares '
         'fiber_json,',
       ),
-      startsWith('fiber/app/lints/pubspec.yaml: dependencies declares fiber_json,'),
+      startsWith('targets/app/lints/pubspec.yaml: dependencies declares fiber_json,'),
     ]);
   });
 }

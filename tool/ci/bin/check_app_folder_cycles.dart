@@ -31,7 +31,7 @@ import 'dart:io';
 
 import 'package:caleb_ci/src/checks/check_runner.dart';
 
-/// Checks that no folder of `fiber/app/lib/src` reaches itself again through
+/// Checks that no folder of `targets/app/lib/src` reaches itself again through
 /// its imports.
 ///
 /// Exits with 1 when the rule is broken, after printing each cycle with the

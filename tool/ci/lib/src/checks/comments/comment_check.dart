@@ -211,7 +211,7 @@ final class CommentCheck implements RepositoryCheck {
   /// at least one of the [platformFolders].
   ///
   /// `example/app`, `fiber/services/example` and
-  /// `fiber/app/example/navigator` are example apps; `fiber/app/example`,
+  /// `targets/app/example/navigator` are example apps; `targets/app/example`,
   /// whose packages have no platform folder, is not.
   static List<String> exampleApps(Iterable<String> files) {
     final paths = files.toList();

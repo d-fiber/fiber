@@ -31,9 +31,9 @@ import 'dart:io';
 
 import 'package:caleb_ci/src/checks/check_runner.dart';
 
-/// Checks that only `fiber_app` and `fiber_app_services` declare the inner
-/// packages they are made of, and that the list of those packages in the
-/// CLI matches them.
+/// Checks that only `fiber_app`, `fiber_app_services` and `fiber_backend`
+/// declare the inner packages they are made of, and that the list of those
+/// packages in the CLI matches them.
 ///
 /// Exits with 1 when the rule is broken, after printing each place.
 ///
