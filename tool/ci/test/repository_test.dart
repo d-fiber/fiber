@@ -60,7 +60,7 @@ void main() {
     final root = _workingTree(parent: parent, path: 'hub');
     _clone(parent: parent, path: 'app');
     _clone(parent: parent, path: 'lints/app');
-    _clone(parent: parent, path: 'forge');
+    _clone(parent: parent, path: 'services');
 
     // Act
     final repository = Repository.locate(root);
@@ -69,7 +69,7 @@ void main() {
     expect(repository.mounts, <String, String>{
       'fiber/app': p.join(parent.path, 'app'),
       'fiber/app/lints': p.join(parent.path, 'lints', 'app'),
-      'fiber/forge': p.join(parent.path, 'forge'),
+      'fiber/services': p.join(parent.path, 'services'),
     });
   });
 
@@ -109,13 +109,13 @@ void main() {
     // Arrange
     final parent = _temporaryFolder();
     final root = _workingTree(parent: parent, path: 'hub');
-    _clone(parent: parent, path: 'cli');
-    _clone(parent: parent, path: 'fiber_cli');
+    _clone(parent: parent, path: 'app');
+    _clone(parent: parent, path: 'fiber_app');
 
     // Act
     final repository = Repository.locate(root);
 
     // Assert
-    expect(repository.mounts, <String, String>{'fiber/cli': p.join(parent.path, 'cli')});
+    expect(repository.mounts, <String, String>{'fiber/app': p.join(parent.path, 'app')});
   });
 }

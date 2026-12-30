@@ -4,4 +4,3 @@ pubspec.lock
 pubspec_overrides.yaml
 .DS_Store
 coverage/
-.claude/

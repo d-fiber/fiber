@@ -24,11 +24,6 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555
-        with:
-          ssh-private-key: |
-            ${{ secrets.DEPLOY_KEY_FIBER_CLI }}
-            ${{ secrets.DEPLOY_KEY_FIBER_FORGE }}
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -36,7 +31,7 @@ jobs:
           cache: true
       - name: Clone the repositories of the packages beside this one
         run: |
-          for entry in fiber_app:app fiber_app_lints:lints/app fiber_services:services fiber_services_lints:lints/services fiber_cli:cli fiber_forge:forge; do
+          for entry in fiber_app:app fiber_app_lints:lints/app fiber_services:services fiber_services_lints:lints/services; do
             git clone --depth 1 "https://github.com/d-fiber/${entry%%:*}.git" "../${entry#*:}"
           done
       - working-directory: tool/ci
@@ -53,11 +48,6 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555
-        with:
-          ssh-private-key: |
-            ${{ secrets.DEPLOY_KEY_FIBER_CLI }}
-            ${{ secrets.DEPLOY_KEY_FIBER_FORGE }}
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -82,6 +72,14 @@ jobs:
       - run: |
           bash -n install
           bash -n tool/dev/clone.sh
+
+  private-names:
+    name: No private repository named
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: python3 .github/scripts/check_private_names.py
 
   pull-request-title:
     name: Pull request title
@@ -114,11 +112,6 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555
-        with:
-          ssh-private-key: |
-            ${{ secrets.DEPLOY_KEY_FIBER_CLI }}
-            ${{ secrets.DEPLOY_KEY_FIBER_FORGE }}
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -137,7 +130,7 @@ jobs:
   ci-passed:
     name: CI passed
     if: always()
-    needs: [rules, example, scripts, pull-request-title, commits, audit]
+    needs: [rules, example, scripts, private-names, pull-request-title, commits, audit]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

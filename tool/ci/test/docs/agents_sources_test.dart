@@ -31,7 +31,7 @@ import 'package:caleb_ci/src/repository.dart';
 import 'package:test/test.dart';
 
 /// The parts of the docs that `fiber create` copies into the AGENTS.md of a
-/// new project: renaming one of them breaks the generator of fiber_cli, so
+/// new project: renaming one of them breaks the generator of the fiber command, so
 /// it fails here first.
 void main() {
   final repository = Repository.locate();

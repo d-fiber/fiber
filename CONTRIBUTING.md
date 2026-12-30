@@ -33,8 +33,6 @@ example project and the checks between the packages:
 | `d-fiber/fiber_services` | `fiber_services` and its example | public |
 | `d-fiber/fiber_services_lints` | `fiber_services_lints`, the analyzer plugin of the services | public |
 | `d-fiber/fiber_app_spec` | `fiber_app_spec`, the one description of the widgets, facets and theme parts that `fiber_app`, fiber forge and the command read | public |
-| `d-fiber/fiber_cli` | the `fiber` command | private |
-| `d-fiber/fiber_forge` | fiber forge: its sdk, its server, its services and its site | private |
 | `d-fiber/fiber` | the docs, `example/`, `tool/ci`, `install` and `tool/dev` | private |
 
 Each repository is cloned once, in a short folder named after what it holds, with the
@@ -46,14 +44,12 @@ fiber/
   app/              d-fiber/fiber_app
   services/         d-fiber/fiber_services
   spec/             d-fiber/fiber_app_spec
-  forge/            d-fiber/fiber_forge
-  cli/              d-fiber/fiber_cli
   lints/
     app/            d-fiber/fiber_app_lints
     services/       d-fiber/fiber_services_lints
 ```
 
-`tool/dev/clone.sh` clones the seven others beside this one, in those folders, then writes
+`tool/dev/clone.sh` clones the public others beside this one, in those folders, then writes
 an uncommitted `pubspec_overrides.yaml` in each package that depends on another one, so a
 change is seen everywhere at once:
 
@@ -63,7 +59,7 @@ bash tool/dev/clone.sh
 
 Each repository has its own CI, its own releases and its own `CHANGELOG.md`. A change
 that spans several repositories is one pull request in each, merged from the bottom up:
-the lints, then `fiber_app` and `fiber_services`, then `fiber_forge`, then `fiber_cli`,
+the lints, then `fiber_app` and `fiber_services`, then the tools of the team,
 then this repository, each one taking the new commit or tag of the ones below.
 
 `tool/ci/bin/check_all.dart` runs every `tool/ci/bin/check_*.dart` script: the license
@@ -71,7 +67,7 @@ header, no comments in YAML and JSON files nor in the native files of the plugin
 of the example apps (their platform folders and `.gitignore`; the files that Xcode and
 the Flutter tool write again, such as `project.pbxproj`, are left out), no records,
 versions that match their CHANGELOG, the rules of [Architecture](https://docs.page/d-fiber/fiber/architecture)
-and the docs site, over this repository and the clones of the six package repositories
+and the docs site, over this repository and the clones of the package repositories
 beside it. Each script also runs alone from `tool/ci`,
 such as `dart run bin/check_layers.dart`.
 
@@ -176,11 +172,11 @@ the pages with the rules of docs.page. Once pushed, a branch is shown at
 
 Each package is released from its own repository, on its own version, as its README
 and its CHANGELOG say: a version with its section at the top of `CHANGELOG.md`, merged
-into `main`, then tagged `<package>-v<version>`, such as `fiber_cli-v1.1.0`. For `fiber_cli`, its CI creates the tag and the
-GitHub Release, and `dart run tool/deliver.dart`, run by hand on the tag, attaches the
-compiled `fiber` of each machine, since each macOS target needs a Mac of its own processor. `fiber create` takes
-`fiber_app` and `fiber_services` from pub.dev at the versions of `FiberPackage.version`
-in fiber_cli, so a release of one of them reaches new projects within that constraint.
+into `main`, then tagged `<package>-v<version>`, such as `fiber_lint-v2.0.2`. The `fiber` command is
+released from a private repository, with the compiled `fiber` of each machine attached to
+its GitHub Release. `fiber create` takes `fiber_app` and `fiber_services` from pub.dev at
+the versions of `FiberPackage.version` in the command, so a release of one of them
+reaches new projects within that constraint.
 
 `tool/ci/bin/check_versions.dart` checks, over the clones, that every version has its
 section in its CHANGELOG. This repository has no release of its own.

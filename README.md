@@ -29,11 +29,11 @@ This private repository gathers what spans every package of Fiber: the documenta
 ## Getting started
 
 ```sh
-bash install
+FIBER_RELEASES_REPOSITORY=<owner>/<name> bash install
 fiber create my_app
 ```
 
-`install` checks Flutter, Dart and the GitHub CLI, then installs the compiled `fiber` from the releases of `d-fiber/fiber_cli`, which `gh` reads with your account.
+`install` checks Flutter, Dart and the GitHub CLI, then installs the compiled `fiber` from the private repository of its releases, which `FIBER_RELEASES_REPOSITORY` names and `gh` reads with your account.
 
 A project declares only `fiber_app` and `fiber_services`, from pub.dev, at the versions `fiber create` writes. They bring every other package at the version they were tested with. The encrypted database needs a `hooks` block in each pubspec, without which the app cannot open it. On the web, the database and the preferences are kept unencrypted.
 
@@ -49,8 +49,6 @@ A project declares only `fiber_app` and `fiber_services`, from pub.dev, at the v
 | [d-fiber/fiber_app_lints](https://github.com/d-fiber/fiber_app_lints) | `fiber_app_lints` | The analyzer plugin of the app side, on pub.dev, turned on by `package:fiber_app/lints.yaml` |
 | [d-fiber/fiber_services](https://github.com/d-fiber/fiber_services) | `fiber_services` | The services side: `@Service` classes, the device, the jobs, the preferences and the test bed |
 | [d-fiber/fiber_services_lints](https://github.com/d-fiber/fiber_services_lints) | `fiber_services_lints` | The analyzer plugin of the services side, on pub.dev, turned on by `package:fiber_services/lints.yaml` |
-| [d-fiber/fiber_cli](https://github.com/d-fiber/fiber_cli) | `fiber_cli` | The `fiber` command: creates a project and runs its commands from any folder (private) |
-| [d-fiber/fiber_forge](https://github.com/d-fiber/fiber_forge) | `fiber_forge` | fiber forge, the design of the apps in the browser, which `fiber forge` serves (private) |
 
 ## In this repository
 
