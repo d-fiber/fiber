@@ -5,13 +5,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/d-fiber/fiber_app_services/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_app_services/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/d-fiber/fiber_app_services/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/services/app/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/d-fiber/fiber_app_services/tree/main/example">Example</a> |
-  <a href="https://github.com/d-fiber/fiber_app_services/blob/main/CHANGELOG.md">Changelog</a> |
+  <a href="https://github.com/d-fiber/fiber/tree/main/services/app/example">Example</a> |
+  <a href="https://github.com/d-fiber/fiber/blob/main/services/app/CHANGELOG.md">Changelog</a> |
   <a href="https://github.com/d-fiber/fiber_app">fiber_app</a>
 </p>
 
@@ -73,9 +73,9 @@ A service sets itself up in `initialize()`, which the services run once, in orde
 
 ## Documentation
 
-- [Example](https://github.com/d-fiber/fiber_app_services/tree/main/example) for three small services, a few preferences, the device, a few jobs and a page of preferences.
-- [Changelog](https://github.com/d-fiber/fiber_app_services/blob/main/CHANGELOG.md) for everything the package offers and the changes of each version.
+- [Example](https://github.com/d-fiber/fiber/tree/main/services/app/example) for three small services, a few preferences, the device, a few jobs and a page of preferences.
+- [Changelog](https://github.com/d-fiber/fiber/blob/main/services/app/CHANGELOG.md) for everything the package offers and the changes of each version.
 
 ## License
 
-Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_app_services/blob/main/LICENSE).
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber/blob/main/services/app/LICENSE).
