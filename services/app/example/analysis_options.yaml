@@ -1,0 +1,17 @@
+include: package:fiber_app_services/core_lints.yaml
+
+plugins:
+  fiber_lint: ^2.0.2
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - windows/**
+    - macos/**
+    - linux/**
+
+linter:
+  rules:
+    public_member_api_docs: false
