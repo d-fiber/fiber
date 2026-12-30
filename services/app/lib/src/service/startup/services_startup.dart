@@ -1,0 +1,287 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:fiber_app_services/src/device/adapters/daemon_log_device.dart';
+import 'package:fiber_app_services/src/device/daemon.dart';
+import 'package:fiber_app_services/src/diagnostics/device_snapshot_feed.dart';
+import 'package:fiber_app_services/src/diagnostics/native_crash_bridge.dart';
+import 'package:fiber_app_services/src/jobs/access/jobs.dart';
+import 'package:fiber_app_services/src/jobs/definition/options/jobs_options.dart';
+import 'package:fiber_app_services/src/jobs/definition/registry/job_registry.dart';
+import 'package:fiber_app_services/src/jobs/definition/task/job_context.dart';
+import 'package:fiber_app_services/src/jobs/scheduling/wake_diagnostics.dart';
+import 'package:fiber_app_services/src/permissions/models/permission_kind.dart';
+import 'package:fiber_app_services/src/permissions/permissions.dart';
+import 'package:fiber_app_services/src/preferences/encryption/preference_encryption_issue.dart';
+import 'package:fiber_app_services/src/preferences/preferences.dart';
+import 'package:fiber_app_services/src/preferences/storage/preferences_storage.dart';
+import 'package:fiber_app_services/src/service/startup/bridges/analytika_breadcrumbs_provider.dart';
+import 'package:fiber_app_services/src/service/startup/bridges/daemon_job_requirements.dart';
+import 'package:fiber_app_services/src/service/startup/startup_plan.dart';
+import 'package:fiber_core_services/generated.dart' show CreateServices, DisposeServices, release;
+import 'package:fiber_database/fiber_database.dart';
+import 'package:fiber_log/fiber_log.dart';
+import 'package:fiber_observable/fiber_observable.dart';
+import 'package:fiber_services_analytika/fiber_services_analytika.dart';
+import 'package:fiber_services_blackbox/fiber_services_blackbox.dart';
+import 'package:fiber_services_chrono/fiber_services_chrono.dart';
+import 'package:fiber_services_network_media/fiber_services_network_media.dart';
+import 'package:flutter/widgets.dart';
+import 'package:sqlite3/common.dart';
+
+/// What the generated `FiberServices` runs: the start of the database,
+/// `Logan`, the preferences, the jobs and the services, and, for a test, their
+/// disposal in the reverse order, `Analytika` included when a service started
+/// it.
+final class ServicesStartup {
+  /// The [initialize] running or completed, `null` before it and once
+  /// [dispose] started.
+  static Future<void>? _initializing;
+
+  /// The [dispose] running, `null` when none is.
+  static Future<void>? _disposing;
+
+  /// The member the start of the services is timed as, the root of the
+  /// calls it makes.
+  static const ChronoMember _servicesStart = ChronoMember(service: 'Services', method: 'initialize');
+
+  /// The native side of the crashes.
+  static final NativeCrashBridge _nativeCrashes = NativeCrashBridge();
+
+  /// What keeps the device context of the timings and the crashes.
+  static final DeviceSnapshotFeed _snapshots = DeviceSnapshotFeed(daemon: Daemon.instance, native: _nativeCrashes);
+
+  /// What [isInitialized] shows.
+  static final ObservableBoolean _isInitialized = ObservableBoolean();
+
+  /// Whether [initialize] completed and [dispose] was not called since, now
+  /// and as it changes; a failed [initialize] leaves it `false`.
+  static final Observable<bool> isInitialized = _isInitialized.observable();
+
+  const ServicesStartup._();
+
+  /// Opens the database, starts `Logan` and the preferences, starts the jobs of [jobRegistry] paused, their
+  /// tasks reading their service through [jobServices] and run by the
+  /// system through `fiberBackgroundJobs` of [backgroundJobsLibrary], runs
+  /// [createServices] once the statuses of [permissions] are read, then
+  /// resumes the jobs.
+  ///
+  /// `Analytika` is not started here: a service of the app starts it with
+  /// `await Analytika.initialize(device: const DaemonAnalytikaDevice())`,
+  /// so that removing that line turns the analytics off.
+  ///
+  /// Logan and the jobs read the device through interfaces of their own;
+  /// this is where they get `Daemon`, which no other package reaches.
+  ///
+  /// The jobs are paused so that a service can enqueue some in its `initialize()`
+  /// without one running before every service is created.
+  ///
+  /// Calling it again while it runs or once it ran gives the future of the
+  /// first call. Called while a [dispose] runs, it starts once that [dispose]
+  /// completed. When it throws, what it started is stopped, the services
+  /// are disposed of with [disposeServices], and a later call tries again.
+  static Future<void> initialize({
+    required CreateServices createServices,
+    required DisposeServices disposeServices,
+    required LogOptions log,
+    required JobsOptions jobs,
+    required JobRegistry jobRegistry,
+    ChronoOptions chrono = const ChronoOptions(),
+    BlackboxOptions blackbox = const BlackboxOptions(),
+    required CommonDatabase? database,
+    required DatabaseKeyStore keys,
+    required LogDeviceSource? logDevice,
+    required PreferencesStorage? preferences,
+    JobServiceLookup? jobServices,
+    String? backgroundJobsLibrary,
+    List<PermissionKind> permissions = const <PermissionKind>[],
+  }) {
+    if (_initializing case final running?) return running;
+    final plan = StartupPlan(
+      createServices: createServices,
+      log: log,
+      jobs: jobs,
+      chrono: chrono,
+      blackbox: blackbox,
+      jobRegistry: jobRegistry,
+      database: database,
+      keys: keys,
+      logDevice: logDevice,
+      preferences: preferences,
+      jobServices: jobServices,
+      backgroundJobsLibrary: backgroundJobsLibrary,
+      permissions: permissions,
+    );
+    late final Future<void> started;
+    started = _startAfterDispose(plan).catchError((Object error, StackTrace stackTrace) async {
+      if (identical(_initializing, started)) {
+        _initializing = null;
+      }
+      try {
+        await _stop(disposeServices);
+      } on Object {
+        // The error of the start explains more than one of the release.
+      }
+      Error.throwWithStackTrace(error, stackTrace);
+    });
+    return _initializing = started;
+  }
+
+  /// Puts everything [initialize] started back as before it, for a test:
+  /// stops the jobs, disposes of the services with [disposeServices], stops
+  /// `NetworkMediaStore`, the preferences, `Analytika` and `Logan`, then
+  /// forgets what the device reported and closes the database, with every
+  /// lease a service still holds.
+  ///
+  /// Each service is disposed of through its `dispose()`, the last created
+  /// first, so a service closes the timers and the sockets it opened.
+  ///
+  /// Each step runs even when one before it throws, and the first error is
+  /// thrown once they all ran. Does nothing before [initialize]. Calling it
+  /// again while it runs gives the future of the first call. It waits for
+  /// an [initialize] still running, and does not wait for one that
+  /// completed, so that it also completes in the fake time of another
+  /// widget test.
+  static Future<void> dispose(DisposeServices disposeServices) {
+    final initializing = _initializing;
+    if (initializing == null) return _disposing ?? Future<void>.value();
+    _initializing = null;
+    late final Future<void> disposing;
+    disposing = _disposeAfter(initializing: initializing, disposeServices: disposeServices).whenComplete(() {
+      if (identical(_disposing, disposing)) {
+        _disposing = null;
+      }
+    });
+    return _disposing = disposing;
+  }
+
+  /// Waits for a [dispose] still running, then starts what [plan] asks.
+  static Future<void> _startAfterDispose(StartupPlan plan) async {
+    if (_disposing case final disposing?) {
+      await disposing.then<void>((_) {}, onError: (Object _) {});
+    }
+    await _start(plan);
+  }
+
+  /// Starts what [plan] asks, each step once the ones it needs are ready.
+  static Future<void> _start(StartupPlan plan) async {
+    WidgetsFlutterBinding.ensureInitialized();
+    await Database.initialize(database: plan.database, keys: plan.keys);
+    await Future.wait([_startLog(plan), Preferences.initialize(storage: plan.preferences, keys: plan.keys)]);
+    Logan.contextProviders.add(const AnalytikaBreadcrumbsProvider());
+    Preferences.store.issues.forEach(_report);
+    await _startDiagnostics(plan);
+    await Jobs.initializePaused(
+      registry: plan.jobRegistry,
+      options: plan.jobs,
+      requirements: const DaemonJobRequirements.platform(),
+      services: plan.jobServices,
+      backgroundLibrary: plan.database == null ? plan.backgroundJobsLibrary : null,
+      diagnostics: WakeDiagnostics(log: plan.log, chrono: plan.chrono, blackbox: plan.blackbox),
+    );
+    await Permissions.instance.start(plan.permissions);
+    await Chrono.timeRoot(member: _servicesStart, origin: CallOrigin.startup, call: () async => plan.createServices());
+    Jobs.resume();
+    _isInitialized.set(true);
+  }
+
+  /// Starts the capture of the crashes, writes those the native side wrote
+  /// as the last launch died, starts the timings of the service calls, and,
+  /// out of a test, follows the device for the context of both.
+  static Future<void> _startDiagnostics(StartupPlan plan) async {
+    await Blackbox.initialize(options: plan.blackbox);
+    if (await _nativeCrashes.takePending() case final pending?) {
+      Blackbox.ingest(pending);
+    }
+    await Chrono.initialize(options: plan.chrono);
+    if (plan.logDevice == null) {
+      await _snapshots.start();
+    }
+  }
+
+  /// Starts `Logan` with the options of [plan], on the device a test
+  /// describes when it gives one, and on the device read through `daemon`
+  /// otherwise.
+  static Future<void> _startLog(StartupPlan plan) => Logan.initialize(
+    device: plan.logDevice ?? const DaemonLogDevice(),
+    keepFor: plan.log.keepFor,
+    isPrintingToConsole: plan.log.isPrintingToConsole,
+  );
+
+  /// Writes [issue] to the logs; it names keys of preferences, never their
+  /// values.
+  static void _report(PreferenceEncryptionIssue issue) =>
+      Logan.warning(message: issue.message, data: {'issue': issue.name});
+
+  /// Waits for [initializing] when it has not completed, then stops what
+  /// it started, disposes of the services with [disposeServices], the device and
+  /// the database; when it failed, it stopped what it started itself, and
+  /// only the device and the database are left to forget.
+  static Future<void> _disposeAfter({
+    required Future<void> initializing,
+    required DisposeServices disposeServices,
+  }) async {
+    if (!_isInitialized.value) {
+      try {
+        await initializing;
+      } on Object {
+        return release([_forgetDevice, _forgetDatabase]);
+      }
+    }
+    return release([() => _stop(disposeServices), _forgetDevice, _forgetDatabase]);
+  }
+
+  /// Stops the jobs, disposes of the services with [disposeServices], then stops
+  /// `NetworkMediaStore` when a service started it, the preferences,
+  /// `Analytika` when a service started it, and `Logan`, each one even when
+  /// one before it throws.
+  static Future<void> _stop(DisposeServices disposeServices) {
+    _isInitialized.set(false);
+    Logan.contextProviders.remove(const AnalytikaBreadcrumbsProvider());
+    return release([
+      Jobs.dispose,
+      disposeServices,
+      NetworkMediaStore.dispose,
+      Chrono.dispose,
+      _snapshots.stop,
+      Blackbox.dispose,
+      Preferences.dispose,
+      Analytika.dispose,
+      Logan.dispose,
+    ]);
+  }
+
+  /// Forgets the overrides and the values of the device, so that what a
+  /// service of a test follows reads nothing of the next test.
+  static Future<void> _forgetDevice() async => Daemon.instance.debugReset();
+
+  /// Closes the database and forgets the leases the services still hold,
+  /// so that the next test sets up its own.
+  static Future<void> _forgetDatabase() => Database.dispose();
+}

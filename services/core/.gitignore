@@ -1,0 +1,9 @@
+.dart_tool/
+.DS_Store
+.idea/
+*.iml
+/build/
+/coverage/
+/doc/api/
+pubspec.lock
+pubspec_overrides.yaml
