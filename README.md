@@ -49,7 +49,7 @@ Each package keeps its own `pubspec.yaml`, version and `CHANGELOG.md`, and is pu
 | --- | --- | --- |
 | [![fiber_lint](https://img.shields.io/pub/v/fiber_lint.svg?label=fiber_lint)](https://pub.dev/packages/fiber_lint) | [lints/core](lints/core) | The default lint rules of Fiber projects, with their quick fixes |
 | [![fiber_services_lints](https://img.shields.io/pub/v/fiber_services_lints.svg?label=fiber_services_lints)](https://pub.dev/packages/fiber_services_lints) | [lints/services](lints/services) | The analyzer plugin of the services side, turned on by `package:fiber_app_services/lints.yaml` |
-| [![fiber_app_lints](https://img.shields.io/pub/v/fiber_app_lints.svg?label=fiber_app_lints)](https://pub.dev/packages/fiber_app_lints) | [lints/target/app](lints/target/app) | The analyzer plugin of the app side, turned on by `package:fiber_app/lints.yaml` |
+| [![fiber_app_lints](https://img.shields.io/pub/v/fiber_app_lints.svg?label=fiber_app_lints)](https://pub.dev/packages/fiber_app_lints) | [lints/targets/app](lints/targets/app) | The analyzer plugin of the app side, turned on by `package:fiber_app/lints.yaml` |
 
 ## The family
 
@@ -62,7 +62,7 @@ Each package keeps its own `pubspec.yaml`, version and `CHANGELOG.md`, and is pu
 
 | Folder | What it holds |
 | --- | --- |
-| [lints](lints) | The analyzer plugins: `core` is fiber_lint, `services` is fiber_services_lints, `target/app` is fiber_app_lints. |
+| [lints](lints) | The analyzer plugins: `core` is fiber_lint, `services` is fiber_services_lints, `targets/app` is fiber_app_lints. |
 | [docs](docs) and `docs.json` | The documentation, written for docs.page. Start with `docs/getting-started.mdx`, and read `docs/architecture.mdx` for the rules every package follows. |
 | [example](example) | A complete project, a small task app for mobile, desktop and the web on one services package, with tests on both sides. |
 | [tool/ci](tool/ci) | The checks between the packages, run over this repository and the clones beside it. |
