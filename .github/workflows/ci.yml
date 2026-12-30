@@ -121,8 +121,11 @@ jobs:
       - run: ${{ matrix.package.tool }} pub get
       - run: ${{ matrix.package.tool }} test
       - if: matrix.package.chrome && matrix.sdk == 'stable'
-        name: Test on Chrome the tests tagged chrome
-        run: flutter test --platform chrome --tags chrome
+        name: Test on Chrome the test files tagged chrome
+        run: |
+          mapfile -t files < <(grep -rlF "@Tags(<String>['chrome'])" test)
+          [[ "${#files[@]}" -gt 0 ]] || { echo "dart_test.yaml declares the tag chrome, but no test file has it." >&2; exit 1; }
+          flutter test --platform chrome "${files[@]}"
       - if: matrix.package.example
         working-directory: ${{ matrix.package.folder }}/example
         run: |
