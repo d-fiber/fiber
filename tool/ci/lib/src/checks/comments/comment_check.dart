@@ -210,7 +210,7 @@ final class CommentCheck implements RepositoryCheck {
   /// `pubspec.yaml`, inside an `example` folder or named `example`, that hold
   /// at least one of the [platformFolders].
   ///
-  /// `example/app`, `fiber/services/example` and
+  /// `example/app`, `services/app/example` and
   /// `fiber/app/example/navigator` are example apps; `fiber/app/example`,
   /// whose packages have no platform folder, is not.
   static List<String> exampleApps(Iterable<String> files) {

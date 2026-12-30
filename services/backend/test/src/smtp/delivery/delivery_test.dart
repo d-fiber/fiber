@@ -26,6 +26,7 @@
 // Unauthorized copying or reproduction of this script, in whole or in part,
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
+
 import 'package:fiber_backend_services/capabilities.dart';
 import 'package:fiber_backend_services/src/smtp/delivery/delivery.dart';
 import 'package:fiber_backend_services/src/smtp/delivery/delivery_callbacks.dart';

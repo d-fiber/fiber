@@ -52,11 +52,11 @@ void main() {
   );
 
   final repository = <String, String>{
-    'fiber/services/pubspec.yaml': plugin(
+    'services/app/pubspec.yaml': plugin(
       name: 'fiber_app_services',
       platforms: <String>['android', 'ios', 'macos', 'windows', 'linux'],
     ),
-    'fiber/services/example/pubspec.yaml': pubspec(
+    'services/app/example/pubspec.yaml': pubspec(
       name: 'fiber_services_example',
       paths: <String, String>{'fiber_app_services': '../'},
     ),

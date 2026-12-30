@@ -147,6 +147,38 @@ void main() {
     expect(findings, isEmpty);
   });
 
+  test('a services package and its example declare one', () {
+    // Arrange
+    final files = <String, String>{
+      ...repository,
+      'services/core/pubspec.yaml': pubspec(name: 'core_services', extra: '  log: ^1.0.0\n'),
+      'services/backend/pubspec.yaml': pubspec(name: 'backend_services', extra: '  log: ^1.0.0\n'),
+      'services/backend/example/services/pubspec.yaml': pubspec(name: 'backend_example', extra: '  log: ^1.0.0\n'),
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(findings, isEmpty);
+  });
+
+  test('the example of the umbrella in services/ that declares one fails', () {
+    // Arrange
+    final files = <String, String>{
+      for (final MapEntry(:key, :value) in repository.entries)
+        if (!key.startsWith('fiber_app_services/')) key: value,
+      'services/app/pubspec.yaml': pubspec(name: 'fiber_app_services', extra: '  log: ^1.0.0\n'),
+      'services/app/example/pubspec.yaml': pubspec(name: 'fiber_services_example', extra: '  log: ^1.0.0\n'),
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(findings.single, startsWith('services/app/example/pubspec.yaml: dependencies declares log'));
+  });
+
   test('the example of an umbrella that declares one fails', () {
     // Arrange
     final files = <String, String>{

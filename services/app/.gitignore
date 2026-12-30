@@ -14,3 +14,5 @@ pubspec.lock
 migrate_working_dir/
 
 pubspec_overrides.yaml
+!/lib/src/tooling/commands/build/
+!/test/src/tooling/commands/build/

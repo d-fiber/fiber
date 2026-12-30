@@ -59,16 +59,12 @@ void main() {
     final parent = _temporaryFolder();
     final root = _workingTree(parent: parent, path: 'hub');
     _clone(parent: parent, path: 'app');
-    _clone(parent: parent, path: 'services');
 
     // Act
     final repository = Repository.locate(root);
 
     // Assert
-    expect(repository.mounts, <String, String>{
-      'fiber/app': p.join(parent.path, 'app'),
-      'fiber/services': p.join(parent.path, 'services'),
-    });
+    expect(repository.mounts, <String, String>{'fiber/app': p.join(parent.path, 'app')});
   });
 
   test('locate still mounts the clones named like their repository', () {
@@ -76,23 +72,19 @@ void main() {
     final parent = _temporaryFolder();
     final root = _workingTree(parent: parent, path: 'fiber');
     _clone(parent: parent, path: 'fiber_app');
-    _clone(parent: parent, path: 'fiber_app_services');
 
     // Act
     final repository = Repository.locate(root);
 
     // Assert
-    expect(repository.mounts, <String, String>{
-      'fiber/app': p.join(parent.path, 'fiber_app'),
-      'fiber/services': p.join(parent.path, 'fiber_app_services'),
-    });
+    expect(repository.mounts, <String, String>{'fiber/app': p.join(parent.path, 'fiber_app')});
   });
 
   test('locate mounts a git worktree, whose .git is a file', () {
     // Arrange
     final parent = _temporaryFolder();
     final root = _workingTree(parent: parent, path: 'hub');
-    File(p.join(parent.path, 'services', '.git'))
+    File(p.join(parent.path, 'app', '.git'))
       ..createSync(recursive: true)
       ..writeAsStringSync('gitdir: /elsewhere\n');
 
@@ -100,7 +92,7 @@ void main() {
     final repository = Repository.locate(root);
 
     // Assert
-    expect(repository.mounts, <String, String>{'fiber/services': p.join(parent.path, 'services')});
+    expect(repository.mounts, <String, String>{'fiber/app': p.join(parent.path, 'app')});
   });
 
   test('locate prefers the short folder when both clones are there', () {

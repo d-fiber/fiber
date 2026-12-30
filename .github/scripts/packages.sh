@@ -3,15 +3,24 @@ set -euo pipefail
 
 # The published packages of the repository, and what the workflows need to know about them.
 #
-#   packages.sh list                 the folder of each package, one per line
+#   packages.sh list                 the folder of each published package, one per line
+#   packages.sh all                  the folder of each package, published or not, one per line
 #   packages.sh matrix <base> <head> the packages a change touches, and the packages that depend on them, as JSON
 #   packages.sh link <folder>        writes the pubspec_overrides.yaml that makes a package use the folders of the
 #                                    packages of the repository it depends on
 #   packages.sh tag <tag>            the folder and the version of the package of a tag <package>-v<version>
 #   packages.sh dependabot           the folder each package is updated from by dependabot, one per line
 #
-# A package is a folder with a tracked pubspec.yaml and CHANGELOG.md whose pubspec has no publish_to. Every package is
-# checked when a change touches the files the workflows share, or when there is no previous commit to compare with.
+# A package is a folder with a tracked pubspec.yaml and CHANGELOG.md. It is published to pub.dev when its pubspec has no
+# publish_to. With `publish_to: none`, it is released as a git tag <package>-v<version> that projects take by git, and it
+# is checked like the others but neither scored, documented nor published; a folder inside another package, such as a
+# DevTools app, is not one. Every package is checked when a change touches the files the workflows share, or when there
+# is no previous commit to compare with.
+#
+# The workflows also read, in the folder of a package: example/ and example/<name>/, the examples analyzed and tested
+# with it; tool/dev/compose.yaml and tool/dev/compose.env, the services its tests reach and their addresses;
+# native/prebuilt/<target>/manifest.json, a compiled library that must match its manifest; and
+# example/integration_test/native_crash_app.dart, the app the native crash jobs build and crash.
 #
 # A package with `resolution: workspace` belongs to the pub workspace of the closest folder above it whose pubspec lists
 # `workspace:`. Its dependencies resolve, and are overridden and updated, at the root of that workspace.
@@ -23,12 +32,59 @@ field() {
   sed -n "s/^$2:[[:space:]]*\([^[:space:]]*\).*/\1/p" "$1/pubspec.yaml" | head -n 1
 }
 
-list() {
+# The packages whose generated files carry the Fiber header too, which check_headers.sh checks.
+strict_headers=(services/backend services/core)
+
+# The coverage minimum of a package below the 95 % of ci.yml, measured without its generated files (`gen/` folders and
+# `.g.dart` files), as its former repository measured it.
+coverage_minimums=(services/backend=90)
+
+coverage_minimum() {
+  local entry
+  for entry in "${coverage_minimums[@]}"; do
+    if [[ "${entry%=*}" == "$1" ]]; then
+      echo "${entry#*=}"
+      return
+    fi
+  done
+}
+
+with_changelog() {
   git ls-files '*pubspec.yaml' 'pubspec.yaml' | while read -r pubspec; do
     folder="$(dirname "$pubspec")"
-    if [[ -n "$(git ls-files "$folder/CHANGELOG.md")" ]] && ! grep -q '^publish_to:' "$pubspec"; then
+    if [[ -n "$(git ls-files "$folder/CHANGELOG.md")" ]]; then
       echo "$folder"
     fi
+  done | sort
+}
+
+list() {
+  with_changelog | while read -r folder; do
+    grep -q '^publish_to:' "$folder/pubspec.yaml" || echo "$folder"
+  done
+}
+
+unpublished() {
+  local published=()
+  while read -r folder; do published+=("$folder"); done < <(list)
+  with_changelog | while read -r folder; do
+    grep -q '^publish_to:[[:space:]]*none' "$folder/pubspec.yaml" || continue
+    local inside=false
+    for other in "${published[@]-}"; do
+      [[ -n "$other" && "$folder" == "$other/"* ]] && inside=true
+    done
+    [[ "$inside" == false ]] && echo "$folder"
+  done
+}
+
+all() {
+  { list; unpublished; } | sort
+}
+
+examples() {
+  git ls-files -- "$1/example/pubspec.yaml" "$1/example/*/pubspec.yaml" | while read -r pubspec; do
+    folder="$(dirname "$pubspec")"
+    echo "${folder#"$1"/}"
   done | sort
 }
 
@@ -41,7 +97,7 @@ dependencies_of() {
 }
 
 minimum_sdk() {
-  sed -n 's/^[[:space:]]*sdk:[[:space:]]*["'\'']*>=\([0-9][0-9.]*\).*/\1/p' "$1/pubspec.yaml" | head -n 1
+  sed -E -n 's/^[[:space:]]*sdk:[[:space:]]*["'\'']*(>=|\^)([0-9][0-9.]*).*/\2/p' "$1/pubspec.yaml" | head -n 1
 }
 
 minimum_flutter() {
@@ -92,15 +148,24 @@ describe() {
     --argjson example "$([[ -f "$folder/example/pubspec.yaml" ]] && echo true || echo false)" \
     --argjson run_example "$([[ -f "$folder/example/bin/main.dart" ]] && echo true || echo false)" \
     --argjson convergence "$([[ -d "$folder/test/convergence" ]] && echo true || echo false)" \
+    --argjson published "$(grep -q '^publish_to:' "$folder/pubspec.yaml" && echo false || echo true)" \
+    --argjson examples "$(examples "$folder" | jq -R . | jq -s -c .)" \
+    --argjson compose "$([[ -f "$folder/tool/dev/compose.yaml" ]] && echo true || echo false)" \
+    --argjson prebuilt "$([[ -d "$folder/native/prebuilt" ]] && echo true || echo false)" \
+    --argjson strict_headers "$([[ " ${strict_headers[*]} " == *" $folder "* ]] && echo true || echo false)" \
+    --arg minimum_coverage "$(coverage_minimum "$folder")" \
+    --argjson native_crash "$([[ -f "$folder/example/integration_test/native_crash_app.dart" ]] && echo true || echo false)" \
     '{folder: $folder, name: $name, tool: (if $flutter then "flutter" else "dart" end), flutter: $flutter,
-      minimum_sdk: $sdk, minimum_flutter: $minimum_flutter, example: $example, run_example: $run_example,
-      convergence: $convergence, devtools: $devtools, chrome: $chrome}'
+      minimum_sdk: $sdk, minimum_flutter: $minimum_flutter, example: $example, examples: $examples,
+      run_example: $run_example, convergence: $convergence, devtools: $devtools, chrome: $chrome,
+      published: $published, compose: $compose, prebuilt: $prebuilt, strict_headers: $strict_headers, minimum_coverage: $minimum_coverage,
+      native_crash: $native_crash}'
 }
 
 matrix() {
   local base="$1" head="$2"
   local packages=() selected=()
-  while read -r folder; do packages+=("$folder"); done < <(list)
+  while read -r folder; do packages+=("$folder"); done < <(all)
 
   local changed=()
   if [[ -z "$base" || "$base" =~ ^0+$ ]] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
@@ -158,7 +223,7 @@ link() {
       if [[ "$(field "$other" name)" == "$dependency" ]]; then
         lines+=("  $dependency:" "    path: $(python3 -c 'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "$other" "$root")")
       fi
-    done < <(list)
+    done < <(all)
   done
   if [[ "${#lines[@]}" -eq 0 ]]; then
     echo "$root depends on no package of the repository."
@@ -178,7 +243,7 @@ workspace_members_or_self() {
 }
 
 dependabot() {
-  list | while read -r folder; do
+  all | while read -r folder; do
     workspace_root "$folder"
   done | sort -u
 }
@@ -210,12 +275,13 @@ tag() {
 command="${1:-}"
 case "$command" in
   list) list ;;
+  all) all ;;
   matrix) matrix "${2:-}" "${3:-HEAD}" ;;
   link) link "$2" ;;
   tag) tag "$2" ;;
   dependabot) dependabot ;;
   *)
-    echo "Usage: packages.sh list | matrix <base> <head> | link <folder> | tag <tag> | dependabot" >&2
+    echo "Usage: packages.sh list | all | matrix <base> <head> | link <folder> | tag <tag> | dependabot" >&2
     exit 64
     ;;
 esac

@@ -12,37 +12,32 @@ To release, bump the version in `pubspec.yaml` and put a section for that versio
 
 ## The license header
 
-Every Dart file starts with the license header of Fiber, copied verbatim from `.github/header.txt` and followed by an empty line. Run `bash .github/scripts/check_headers.sh` to check it. YAML and JSON files carry no comment.
+Every Dart file starts with the license header of Fiber, copied verbatim from `tool/ci/data/fiber_header.txt` at the root of the repository and followed by an empty line. Run `bash ../../.github/scripts/check_headers.sh services/backend` to check it. YAML and JSON files carry no comment.
 
 ## Analysis
 
-Run `bash .github/scripts/analyze.sh`. Do not run a bare `dart analyze` at the root. A run over several roots, such as the package with its nested example, can drop the diagnostics of the analyzer plugins and still pass (d-fiber/fiber_lint#94). The script avoids this by running one `dart analyze --fatal-infos` per folder and per nested package.
+Run `bash ../../.github/scripts/analyze.sh .` in this folder. Do not run a bare `dart analyze` at the root. A run over several roots, such as the package with its nested example, can drop the diagnostics of the analyzer plugins and still pass (d-fiber/fiber_lint#94). The script avoids this by running one `dart analyze --fatal-infos` per folder and per nested package.
 
 ## Tests
 
 
-Some of the tests reach Postgres, Valkey, an SMTP server, S3, Cloud Storage, SQS and Pub/Sub. To start them, run `docker compose -f tool/dev/compose.yaml up -d --wait` at the root. The workflow `ci.yml` starts the same stack. The tests read the addresses from these variables:
+Some of the tests reach Postgres, Valkey, an SMTP server, S3, Cloud Storage, SQS and Pub/Sub. To start them, run `docker compose -f tool/dev/compose.yaml up -d --wait` in this folder. The workflow `ci.yml` of the repository starts the same stack. The tests read the addresses from the variables of `tool/dev/compose.env`:
 
 ```sh
-export DATABASE_TEST_URL='postgres://backend_app:backend@localhost:55432/backend?sslmode=disable'
-export VALKEY_TEST_URL='valkey://:backend@localhost:56379'
-export SQS_TEST_URL='sqs://us-east-1?endpoint=http://localhost:59400&create=true'
-export PUBSUB_TEST_URL='pubsub://fiber-test?emulator=localhost:59401&create=true'
-export S3_TEST_URL='s3://backend:backend-secret@fiber-test?endpoint=http://127.0.0.1:59402'
-export GCS_TEST_URL='gs://fiber-test?emulator=127.0.0.1:59403'
-export SMTP_TEST_URL='smtp://tester:secret@localhost:59425'
-export MAILPIT_TEST_URL='http://127.0.0.1:59426'
+set -a
+. tool/dev/compose.env
+set +a
 ```
 
-Then run the checks from the root:
+Then run the checks from this folder:
 
 ```sh
 dart pub get
 (cd example/services && dart pub get)
 dart format --page-width 120 --set-exit-if-changed .
-bash .github/scripts/analyze.sh
-bash .github/scripts/check_headers.sh
-bash .github/scripts/check_prebuilt.sh
+bash ../../.github/scripts/analyze.sh .
+bash ../../.github/scripts/check_headers.sh services/backend
+bash ../../.github/scripts/check_prebuilt.sh
 dart test
 (cd example/services && dart test)
 ```
@@ -51,7 +46,7 @@ dart test
 
 ### Coverage
 
-The workflow measures the tests of the package and fails below its minimum, `MINIMUM_COVERAGE` in `ci.yml`. The minimum applies only to hand-written code, so the measure leaves out the `gen/` folders and the `*.g.dart` files.
+The workflow measures the tests of the package and fails below its minimum, 90 %, set by `coverage_minimums` in `.github/scripts/packages.sh` at the root of the repository. The minimum applies only to hand-written code, so the measure leaves out the `gen/` folders and the `*.g.dart` files.
 
 - `coverage/lcov.info` holds every line.
 - `coverage/handwritten.info` holds the hand-written lines.
@@ -61,7 +56,7 @@ To measure it locally:
 ```sh
 dart test --coverage-path=coverage/lcov.info --coverage-package=fiber_backend_services
 awk '/^SF:/ { skip = ($0 ~ /\/gen\// || $0 ~ /\.g\.dart$/) } !skip' coverage/lcov.info > coverage/handwritten.info
-bash .github/scripts/check_coverage.sh coverage/handwritten.info 90
+bash ../../.github/scripts/check_coverage.sh coverage/handwritten.info 90
 ```
 
 ## The engine

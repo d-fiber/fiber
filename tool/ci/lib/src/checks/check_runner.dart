@@ -90,7 +90,7 @@ enum RepositoryRule {
   /// imports.
   appFolderCycles,
 
-  /// `fiber/services/lib/src` holds only its family folders, at most three
+  /// `services/app/lib/src` holds only its family folders, at most three
   /// levels deep, and no runtime family imports `tooling`.
   servicesSources,
 
