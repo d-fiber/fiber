@@ -1,0 +1,124 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/token.dart';
+import 'package:analyzer/dart/element/type.dart';
+import 'package:fiber_lint/src/analysis/members/inherited_member.dart';
+import 'package:fiber_lint/src/analysis/members/serialized_field.dart';
+import 'package:fiber_lint/src/analysis/names/boolean_name.dart';
+import 'package:fiber_lint/src/analysis/names/declared_name.dart';
+
+/// The wildcard, a name that is not read.
+const String _wildcard = '_';
+
+/// The name of the boolean that [node] declares, when it is not named
+/// with `is` in the affirmative, or `null`, as `boolean_name_is` reads it.
+///
+/// A value is named: a field, a variable, a getter or a parameter of type
+/// `bool`, or one that holds a `bool` that changes, such as
+/// `Observable<bool>`. A function or a method that takes parameters asks a
+/// question or does something, as `contains(task)`, and is left alone.
+///
+/// A name chosen elsewhere is left alone too: a member that overrides
+/// another one and its parameters, an `external` member, a setter's
+/// parameter, a parameter of a closure whose type the call gives, the
+/// classes of a Pigeon file, which the native code reads under their names,
+/// and the fields of a `@Json` model, a `@Table`, a `@DatabaseView` or a
+/// `@Job`, whose names are the keys of the data they write.
+///
+/// ```dart
+/// final name = misnamedBoolean(node);
+/// if (name != null) rule.reportAtToken(name);
+/// ```
+Token? misnamedBoolean(AstNode node) {
+  final name = _name(node);
+  if (name == null || name.lexeme == _wildcard || BooleanName(name.lexeme).isWellNamed) {
+    return null;
+  }
+  return name;
+}
+
+/// Whether [unit] describes a native API for Pigeon, whose names the
+/// native code reads.
+bool isPigeonInput(CompilationUnit unit) => unit.directives.any(
+  (directive) => directive is ImportDirective && (directive.uri.stringValue ?? '').startsWith('package:pigeon/'),
+);
+
+Token? _name(AstNode node) => switch (node) {
+  VariableDeclaration() => _variable(node),
+  DeclaredIdentifier() => _typed(name: node.name, type: node.declaredFragment?.element.type),
+  DeclaredVariablePattern() when !isGetterShorthand(node) => _typed(
+    name: node.name,
+    type: node.declaredFragment?.element.type,
+  ),
+  RegularFormalParameter() => _parameter(node),
+  MethodDeclaration() when node.isGetter && node.externalKeyword == null => _member(node),
+  FunctionDeclaration() when node.isGetter && node.externalKeyword == null => _typed(
+    name: node.name,
+    type: node.declaredFragment?.element.returnType,
+  ),
+  _ => null,
+};
+
+Token? _variable(VariableDeclaration node) {
+  final element = node.declaredFragment?.element;
+  final declaration = node.parent?.parent;
+  final isExternal = switch (declaration) {
+    FieldDeclaration() => declaration.externalKeyword != null,
+    TopLevelVariableDeclaration() => declaration.externalKeyword != null,
+    _ => false,
+  };
+  if (isExternal || overridesInherited(element) || isSerializedField(element)) return null;
+  return _typed(name: node.name, type: element?.type);
+}
+
+Token? _member(MethodDeclaration node) {
+  final element = node.declaredFragment?.element;
+  if (overridesInherited(element)) return null;
+  return _typed(name: node.name, type: element?.returnType);
+}
+
+Token? _parameter(RegularFormalParameter node) {
+  final name = node.name;
+  if (name == null || node.functionTypedSuffix != null) return null;
+  final owner = node.thisOrAncestorOfType<FormalParameterList>()?.parent;
+  final isImposed = switch (owner) {
+    FunctionExpression(:final parent) when parent is FunctionDeclaration => parent.externalKeyword != null,
+    FunctionExpression() => node.type == null,
+    MethodDeclaration() =>
+      owner.isSetter || owner.externalKeyword != null || overridesInherited(owner.declaredFragment?.element),
+    ConstructorDeclaration() => owner.externalKeyword != null,
+    _ => false,
+  };
+  if (isImposed) return null;
+  return _typed(name: name, type: node.declaredFragment?.element.type);
+}
+
+Token? _typed({required Token name, required DartType? type}) => BooleanName.holdsBoolean(type) ? name : null;
