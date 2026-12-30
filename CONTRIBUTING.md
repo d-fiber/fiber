@@ -178,8 +178,7 @@ Each package is released from its own repository, on its own version, as its REA
 and its CHANGELOG say: a version with its section at the top of `CHANGELOG.md`, merged
 into `main`, then tagged `<package>-v<version>`, such as `fiber_cli-v1.1.0`. For `fiber_cli`, its CI creates the tag and the
 GitHub Release, and `dart run tool/deliver.dart`, run by hand on the tag, attaches the
-compiled `fiber` of each machine: the build hook of opaldb needs its private repository
-and Rust, and each macOS target needs a Mac of its own processor. `fiber create` takes
+compiled `fiber` of each machine, since each macOS target needs a Mac of its own processor. `fiber create` takes
 `fiber_app` and `fiber_services` from pub.dev at the versions of `FiberPackage.version`
 in fiber_cli, so a release of one of them reaches new projects within that constraint.
 
