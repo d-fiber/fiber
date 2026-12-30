@@ -1,0 +1,21 @@
+name: fiber_chrono_workspace
+publish_to: none
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+
+workspace:
+  - foundation
+  - foundation/example
+  - app
+  - app/example
+  - services
+  - services/example
+
+dev_dependencies:
+  fiber_lint: ^2.0.2
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
