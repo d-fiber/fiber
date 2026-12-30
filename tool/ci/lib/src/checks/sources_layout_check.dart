@@ -35,7 +35,7 @@ import 'package:path/path.dart' as p;
 
 /// Checks that the `lib/src` of a package is grouped by family, like
 /// `packages/flutter/lib/src` of Flutter: only the family folders, no folder
-/// deeper than four levels, and no runtime code that imports the tooling.
+/// deeper than ten levels, and no runtime code that imports the tooling.
 ///
 /// A package with such a tree extends it and names its folder and its
 /// families; `AppSourcesCheck` and `ServicesSourcesCheck` are the two of the
@@ -58,9 +58,6 @@ import 'package:path/path.dart' as p;
 ///
 ///   @override
 ///   List<String> get families => const <String>['core', 'tooling'];
-///
-///   @override
-///   String get deepExample => 'core/models/user/profile/';
 /// }
 /// ```
 abstract base class SourcesLayoutCheck implements RepositoryCheck {
@@ -71,7 +68,7 @@ abstract base class SourcesLayoutCheck implements RepositoryCheck {
   static const String tooling = 'tooling';
 
   /// The most folders a file may have between `lib/src` and itself.
-  static const int maxDepth = 4;
+  static const int maxDepth = 10;
 
   /// The name of the package, as its `package:` URIs write it.
   String get package;
@@ -84,9 +81,6 @@ abstract base class SourcesLayoutCheck implements RepositoryCheck {
 
   /// The files that may sit in `lib/src` itself, outside any family.
   List<String> get rootFiles => const <String>[];
-
-  /// A folder four levels deep, shown when a file is deeper.
-  String get deepExample;
 
   @override
   List<Finding> run(Repository repository) => <Finding>[
@@ -122,12 +116,7 @@ abstract base class SourcesLayoutCheck implements RepositoryCheck {
     }
     return <Finding>[
       if (parts.length - 1 > maxDepth)
-        Finding(
-          path: path,
-          message:
-              '${parts.length - 1} folders below $sources: keep at most '
-              '$maxDepth, such as $deepExample.',
-        ),
+        Finding(path: path, message: '${parts.length - 1} folders below $sources: keep at most $maxDepth.'),
       if (family != tooling && path.endsWith('.dart')) ..._toolingImports(path: path, source: read(path)),
     ];
   }

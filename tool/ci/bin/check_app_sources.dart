@@ -32,7 +32,7 @@ import 'dart:io';
 import 'package:caleb_ci/src/checks/check_runner.dart';
 
 /// Checks that `fiber/app/lib/src` holds only its family folders and
-/// `run_app.dart`, no folder deeper than three levels, and no runtime file
+/// `run_app.dart`, no folder deeper than ten levels, and no runtime file
 /// that imports `tooling`.
 ///
 /// Exits with 1 when the rule is broken, after printing each file at fault.

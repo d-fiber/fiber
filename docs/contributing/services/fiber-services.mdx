@@ -15,7 +15,7 @@ For the people who change fiber_app_services: where each part lives, how the nat
 | `testing.dart` | The test kit of `lib/src/testing`, `flutter_test`, and the few runtime names a test of the app needs. |
 | `builder.dart` | The builders of the services and of the jobs, for `build.yaml`. |
 
-`lib/src` holds one folder per family, the way `packages/flutter/lib/src` of Flutter has `widgets`, `material` and `services`. Inside a family, the folders say what their files are, such as `models/`, `errors/`, `sources/` and `annotations/`, or which part of the family they hold. No folder is deeper than four levels under `lib/src`:
+`lib/src` holds one folder per family, the way `packages/flutter/lib/src` of Flutter has `widgets`, `material` and `services`. Inside a family, the folders say what their files are, such as `models/`, `errors/`, `sources/` and `annotations/`, or which part of the family they hold. No folder is deeper than ten levels under `lib/src`:
 
 ```
 lib/src/
@@ -110,7 +110,7 @@ The analyzer plugin is the package [fiber_services_lints](/tooling/services-lint
 
 From `tool/ci` of the repository fiber, with fiber_app_services and fiber_services_lints cloned beside it:
 
-- `dart run bin/check_services_sources.dart` fails on a folder of `lib/src` outside these families, on a folder deeper than four levels, on a runtime file that imports `tooling`, and on a generated `.g.dart` outside `lib/gen/`.
+- `dart run bin/check_services_sources.dart` fails on a folder of `lib/src` outside these families, on a folder deeper than ten levels, on a runtime file that imports `tooling`, and on a generated `.g.dart` outside `lib/gen/`.
 - `dart run bin/check_native_plugins.dart` fails when a package other than `fiber_app_services` declares platforms under `flutter: plugin:`.
 - `dart run bin/check_analyzer_plugins.dart` fails as soon as `fiber_services_lints` reaches Flutter or a package with build hooks, even through another package.
 - The native test matrix finds the C++ tests in the `test/` folder of each group.

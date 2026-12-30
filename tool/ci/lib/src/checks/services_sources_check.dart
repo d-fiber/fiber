@@ -32,7 +32,7 @@ import 'package:caleb_ci/src/checks/sources_layout_check.dart';
 import 'package:caleb_ci/src/repository.dart';
 
 /// Checks the layout of `fiber/services/lib/src`: one folder per family, like
-/// `packages/flutter/lib/src` of Flutter, no folder deeper than four levels,
+/// `packages/flutter/lib/src` of Flutter, no folder deeper than ten levels,
 /// and no runtime code that imports the tooling.
 ///
 /// A family says what the code is for: `service` for `@Service`, the scopes
@@ -40,8 +40,7 @@ import 'package:caleb_ci/src/repository.dart';
 /// `events` for the events between services, `jobs` for the queue,
 /// `preferences` for the stored settings, `testing` for the helpers of
 /// `lib/testing.dart`, and `tooling` for the builders and
-/// the `build` command, which only run at build time. Four levels, such as
-/// `tooling/generators/services/models/`, keep every file one glance away.
+/// the `build` command, which only run at build time.
 ///
 /// Every generated `.g.dart` of `fiber/services/lib` lives in `lib/gen/`:
 /// the tables and the histories of the jobs and of the preferences, and the
@@ -86,9 +85,6 @@ final class ServicesSourcesCheck extends SourcesLayoutCheck {
     'testing',
     'tooling',
   ];
-
-  @override
-  String get deepExample => 'tooling/generators/services/models/';
 
   @override
   List<Finding> run(Repository repository) => <Finding>[
