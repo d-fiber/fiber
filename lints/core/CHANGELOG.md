@@ -1,3 +1,7 @@
+## 2.0.3
+
+* fiber_services 13.0.0 is renamed `fiber_app_services`, and its `@Service` and `ServiceImpl` come from `fiber_core_services`. `fields_first` leaves alone the services of `fiber_core_services` too, as it does those of `fiber_services`: the services lints order their members. `import_through_umbrella` counts `fiber_app_services` among the umbrella packages and `fiber_core_services` among the inner ones.
+
 ## 2.0.2
 
 * `check` and `fix` honour the `analyzer: exclude` globs of the package, as `dart analyze` does: a folder with its own `analysis_options.yaml`, as `test_fixes/`, or a package it holds, under an excluded glob, is no longer reported (its own excludes still apply inside a held package).

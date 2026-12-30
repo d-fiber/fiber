@@ -77,7 +77,7 @@ import 'package:fiber_lint/src/base/rule/rule_visitor.dart';
 /// ```
 ///
 /// The constructor of a `@Service` class is left alone: the builder of
-/// fiber_services creates the service with its dependencies in order. A
+/// fiber_app_services creates the service with its dependencies in order. A
 /// `super.` parameter follows the constructor it passes to, which is
 /// reported in its place.
 ///

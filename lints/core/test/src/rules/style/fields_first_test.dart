@@ -50,6 +50,10 @@ final class FieldsFirstTest extends AnalysisRuleTest {
       'lib/fiber_services.dart',
       'final class Service {\n  const Service();\n}\n\nabstract class ServiceImpl {\n  const ServiceImpl();\n}\n',
     );
+    newPackage('fiber_core_services').addFile(
+      'lib/fiber_core_services.dart',
+      'final class Service {\n  const Service();\n}\n\nabstract base class ServiceImpl {\n  ServiceImpl();\n}\n',
+    );
     newPackage('fiber_web_services').addFile(
       'lib/fiber_web_services.dart',
       'final class Service {\n  const Service();\n}\n\nabstract class ServiceImpl {\n  const ServiceImpl();\n}\n',
@@ -139,6 +143,27 @@ mixin Counting {
     // Arrange
     const code = '''
 import 'package:fiber_services/fiber_services.dart';
+
+@Service()
+final class CounterServiceImpl extends ServiceImpl {
+  final int _step;
+
+  CounterServiceImpl(this._step);
+
+  int _count = 0;
+
+  void increment() => _count += _step;
+}
+''';
+
+    // Assert
+    await assertNoDiagnostics(code);
+  }
+
+  Future<void> test_coreServiceLeftToServicesLints() async {
+    // Arrange
+    const code = '''
+import 'package:fiber_core_services/fiber_core_services.dart';
 
 @Service()
 final class CounterServiceImpl extends ServiceImpl {

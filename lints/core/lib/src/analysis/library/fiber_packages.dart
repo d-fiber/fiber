@@ -34,7 +34,7 @@ import 'package:analyzer/file_system/file_system.dart';
 import 'package:fiber_lint/src/analysis/library/package_names.dart';
 
 /// The packages inside Fiber, which a project reaches through its umbrella
-/// packages only: every package fiber_app and fiber_services depend on,
+/// packages only: every package fiber_app and fiber_app_services depend on,
 /// directly or through each other, and the parts that pair with them. The
 /// analyzer plugins of the umbrella packages, fiber_app_lints,
 /// fiber_services_lints and fiber_web_app_lints, are among them: they build
@@ -48,6 +48,7 @@ const List<String> fiberInnerPackages = <String>[
   'fiber_app_network_media',
   'fiber_blackbox',
   'fiber_chrono',
+  'fiber_core_services',
   'fiber_database',
   'fiber_database_devtools',
   'fiber_env',
@@ -66,13 +67,15 @@ const List<String> fiberInnerPackages = <String>[
 ];
 
 /// The packages a project may import directly: the umbrella packages,
-/// fiber_app and fiber_services and their web kits fiber_web_app and
-/// fiber_web_services, which bring the packages of [fiberInnerPackages], set
-/// them up and export what a project may use of them, and fiber_app_spec,
-/// the spec that fiber_app, Forge and the command line share. Their own files, and those of their
-/// `example/` package, import the inner packages.
+/// fiber_app and fiber_app_services, fiber_services before its rename, and
+/// their web kits fiber_web_app and fiber_web_services, which bring the
+/// packages of [fiberInnerPackages], set them up and export what a project
+/// may use of them, and fiber_app_spec, the spec that fiber_app, Forge and
+/// the command line share. Their own files, and those of their `example/`
+/// package, import the inner packages.
 const List<String> fiberUmbrellaPackages = <String>[
   'fiber_app',
+  'fiber_app_services',
   'fiber_app_spec',
   'fiber_services',
   'fiber_web_app',
