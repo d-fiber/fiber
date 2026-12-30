@@ -1,0 +1,4 @@
+include: package:fiber_backend_services/core_lints.yaml
+
+plugins:
+  fiber_lint: ^2.0.2
