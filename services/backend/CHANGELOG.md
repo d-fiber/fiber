@@ -7,10 +7,21 @@ the root: a project takes it by git at the tag `fiber_backend_services-v13.0.0`,
 It follows fiber_scribe_services 10.0.1; the version jumps to 13.0.0 to line up with fiber_app_services
 13.0.0.
 
-One major: the package is laid out by capability, imports itself with `package:` URIs, and passes
-fiber_lint 2.0.2 with no finding, its public API included. The entry points (`backend.dart`,
-`capabilities.dart`, `http.dart`, `process.dart`, `registry.dart`, `server.dart`, `testing.dart`,
-`types.dart`, `generated.dart`) are unchanged; only `lib/src` moved.
+- **Breaking**: the routes and the server move to their own package,
+  [fiber_backend](https://github.com/d-fiber/fiber_backend), which depends on this one.
+  `package:fiber_backend_services/server.dart` becomes `package:fiber_backend/server.dart`, and
+  `http.dart` becomes `package:fiber_backend/http.dart`. `TestRequestContext`, the `Result` matchers
+  (`isOk`, `hasStatus`, ...), `expectBody`, `expectJsonBody` and `expectNotAllowedMethods` move to
+  `package:fiber_backend/testing.dart`, which re-exports `package:fiber_backend_services/testing.dart`.
+  This package keeps the services, the capabilities and the engine.
+- `package:fiber_backend_services/engine.dart` is new: what the server of fiber_backend reads of the
+  engine, and the parsers of the settings (`DatabaseUrl`, `SmsUrl`, `ColumnKeys`, `SearchKey`) a
+  deployment checks before it starts. Like `backend.dart`, it is not for a project.
+
+The package is also laid out by capability, imports itself with `package:` URIs, and passes
+fiber_lint 2.0.2 with no finding, its public API included. Apart from `server.dart` and `http.dart`,
+the entry points (`backend.dart`, `capabilities.dart`, `process.dart`, `registry.dart`,
+`testing.dart`, `types.dart`, `generated.dart`) are unchanged; only `lib/src` moved.
 
 - **Breaking**: `lib/src` is grouped by capability (`auth/`, `bucket/`, `cache/`, `cron/`, `database/`,
   `queue/`, `rate_limit/`, `realtime/`, `sms/`, `smtp/`, `service/`, ...) instead of `capabilities/`,
@@ -945,8 +956,8 @@ Takes `engine` 4.0.0, which fixes old rules the move to Rust kept as they were. 
   `TestDatabase`, `FixedClock`, `LogRecorder` and the conformity suites.
 - `AuthCapability.isOpen`; the middleware that proves the bearer of an access token
   stays in `fiber_scribe_backend`.
-- The package depends on `engine`, the binding of the compiled engine, from the private
-  scribe workspace.
+- The package depends on `engine`, the binding of the compiled engine, from a private
+  repository.
 
 ## 1.0.0
 

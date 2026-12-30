@@ -90,7 +90,7 @@ final class RealtimeBus {
   /// The presences the sockets of this instance hold, and the changes of
   /// who is on each topic.
   ///
-  /// The server of this package (`server.dart`) reads it; a project does not.
+  /// The server of fiber_backend reads it; a project does not.
   late final PresenceBoard presence;
 
   /// The largest event, once encoded, 64 KiB: a realtime event says what
@@ -281,7 +281,7 @@ final class RealtimeBus {
   /// A `RealtimeClient` declared with `replay` registers its family, and
   /// the realtime of a table declared with `replay:` its own.
   ///
-  /// The server of this package (`server.dart`) reads it; a project does not.
+  /// The server of fiber_backend reads it; a project does not.
   static void keepFor({required String name, required Duration keep}) => _keeps[name] = keep;
 
   /// How long the family [name] keeps its events, or null when it keeps
@@ -331,14 +331,14 @@ final class RealtimeBus {
   /// one: the event on the bus carries the key of the row alone, and each
   /// socket sends what its caller reads of the row now, or nothing.
   ///
-  /// The server of this package (`server.dart`) reads it; a project does not.
+  /// The server of fiber_backend reads it; a project does not.
   static void viewWith({required String name, required TopicView view}) => _views[name] = view;
 
   /// The view of the family of the topic [topicId], such as `todos` for
   /// `todos:7`, or null for a family whose events every follower receives
   /// as they are.
   ///
-  /// The server of this package (`server.dart`) reads it; a project does not.
+  /// The server of fiber_backend reads it; a project does not.
   static TopicView? viewOf(String topicId) => _views[topicId.split(':').first];
 
   /// Makes [prepare] what a socket that follows a topic named [name]
@@ -348,7 +348,7 @@ final class RealtimeBus {
   /// read the state of the table once its socket opened would otherwise
   /// miss a change made in between.
   ///
-  /// The server of this package (`server.dart`) reads it; a project does not.
+  /// The server of fiber_backend reads it; a project does not.
   static void prepareWith(String name, Future<void> Function() prepare) => _preparations[name] = prepare;
 
   /// Runs what each family of [topics] waits for before its events reach
@@ -388,7 +388,7 @@ final class RealtimeBus {
   /// The realtime of a table calls it when the capture of its changes
   /// lapsed: its followers would otherwise wait for events nothing sends.
   ///
-  /// The server of this package (`server.dart`) reads it; a project does not.
+  /// The server of fiber_backend reads it; a project does not.
   void endFollowersOf(String name) {
     final ended = <StreamController<RealtimeEvent>>{};
     for (final MapEntry(key: id, value: listeners) in _listeners.entries) {

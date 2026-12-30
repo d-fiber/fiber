@@ -40,7 +40,7 @@
 ///
 /// A person working on the engine turns the other mode on explicitly, in
 /// the `pubspec.yaml` of the package they run, with the path of a local
-/// clone of the engine repository:
+/// clone of the source of the engine:
 ///
 /// ```yaml
 /// hooks:

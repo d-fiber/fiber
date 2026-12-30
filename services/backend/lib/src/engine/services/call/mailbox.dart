@@ -42,7 +42,7 @@ import 'package:fiber_backend_services/src/engine/native.dart';
 import 'package:fiber_backend_services/src/engine/wire.dart';
 
 /// The mailbox of this isolate, through which the services of
-/// the engine services answer the calls that wait on the network.
+/// the services of the engine answer the calls that wait on the network.
 ///
 /// A command to Valkey takes a round trip, which the isolate spends
 /// serving other requests: the call runs as a task in Rust, and its answer

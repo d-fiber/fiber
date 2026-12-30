@@ -122,7 +122,7 @@ final class AwsCredentialSet {
 }
 
 /// The AWS credentials of the process, run in Rust by
-/// the engine services: `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`,
+/// the services of the engine: `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`,
 /// with `AWS_SESSION_TOKEN`, or the credentials endpoint of the container
 /// (`AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` or `_FULL_URI`, with its
 /// authorization token), renewed five minutes before they expire.

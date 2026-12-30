@@ -94,7 +94,7 @@ abstract final class Metrics {
   ///
   /// The function answers null once its text is no longer there, such as
   /// the metrics of an engine that stopped, and must not throw for it. The
-  /// server of this package (`server.dart`) sets it; a project does not.
+  /// server of fiber_backend sets it; a project does not.
   static String? Function()? appended;
 
   /// The metrics this isolate reached, by the handle of the kit, so that a

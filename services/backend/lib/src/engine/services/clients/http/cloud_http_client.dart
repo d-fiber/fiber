@@ -107,7 +107,7 @@ final class CloudHttpAnswer {
 }
 
 /// The HTTP client of the calls to the clouds, run in Rust by
-/// the engine services, each call through the mailbox of the isolate.
+/// the services of the engine, each call through the mailbox of the isolate.
 ///
 /// It holds a pool of connections per host, capped at [maxPerHost], and a
 /// second pool, uncapped, for the calls that wait on purpose ([send] with

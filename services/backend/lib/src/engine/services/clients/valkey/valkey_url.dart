@@ -74,7 +74,7 @@ enum ValkeyTopology {
 }
 
 /// The address of Valkey, read from `VALKEY_URL` by the client in Rust of
-/// the engine services, the one that connects to it.
+/// the services of the engine, the one that connects to it.
 ///
 /// ```text
 /// valkey://:password@host:6379/0?pool=4&timeout_ms=2000

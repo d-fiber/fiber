@@ -127,7 +127,7 @@ abstract final class ServicesStartup {
 
   /// Releases the services the last [initialize] started and disposes of
   /// the capabilities, as [dispose] does, without the generated `Services`: the
-  /// server of this package (`server.dart`) calls it once it stopped serving.
+  /// server of fiber_backend calls it once it stopped serving.
   ///
   /// It only disposes of the capabilities when [initialize] never ran.
   static Future<void> disposeCurrent() => _disposeAs(isServer: true, disposeServices: _disposeServices);

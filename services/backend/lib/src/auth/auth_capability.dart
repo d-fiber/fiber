@@ -74,7 +74,7 @@ const Logger _log = Logger('auth');
 /// A project writes none of the setup: once it declares a role,
 /// `Services.initialize()` calls [initialize] with every role and the settings of
 /// the environment, before the migrations, which then create the tables, and
-/// adds [sweep] to the crons. The server of this package (`server.dart`) then puts
+/// adds [sweep] to the crons. The server of fiber_backend then puts
 /// its authentication, which reads [callerOf], around the routes, so a route
 /// that sets `AllowedCaller.authenticated` admits the bearer of a valid
 /// access token. A project without a role reads none of the variables of

@@ -31,7 +31,7 @@
 /// target in `native/prebuilt/<target>/`, each beside a `manifest.json`
 /// that pins its SHA-256.
 ///
-/// `deliver/prebuilt.sh` of the engine repository builds them and
+/// `deliver/prebuilt.sh` of the engine's source builds them and
 /// commits them here; the build hook takes the one of its target from the
 /// disk and checks it, and never downloads nor compiles anything.
 library;

@@ -1,7 +1,7 @@
 <h1 align="center">fiber_backend_services</h1>
 
 <p align="center">
-  <strong>The server of a scribe project in one dependency: its routes, its services and the capabilities they read, served by the compiled engine.</strong>
+  <strong>The services of a scribe project and the capabilities they read, on the compiled engine it carries.</strong>
 </p>
 
 <p align="center">
@@ -15,16 +15,14 @@
   <a href="https://github.com/d-fiber/fiber_backend_services/blob/main/CONTRIBUTING.md">Contributing</a>
 </p>
 
-The routes live in `backend/lib/`, one file per path. The services are interfaces that the routes read, implemented by classes marked `@Service()`. `scribe generate` creates the services in the order their constructors give, starts and stops them, and hands each one out through a typed getter, such as `Services.billing.invoice`. Before the first service starts, `Services.initialize()` initializes, from the environment, the capabilities the services read. The engine of scribe, compiled for each target and carried by the package, serves it all.
+The services are interfaces that the routes of a project read, implemented by classes marked `@Service()`. The routes and the server that serves them are in [fiber_backend](https://github.com/d-fiber/fiber_backend), which builds on this package. `scribe generate` creates the services in the order their constructors give, starts and stops them, and hands each one out through a typed getter, such as `Services.billing.invoice`. Before the first service starts, `Services.initialize()` initializes, from the environment, the capabilities the services read. The engine of scribe, compiled for each target, ships with the package.
 
 ## Features
 
-- **Routes as files.** Each file of `backend/lib/` answers one path, and each HTTP method is a class: `Get`, `Post` and the others, up to `Subscription`. A route returns a `Result`, such as `Ok`.
-- **Middlewares per folder.** A middleware wraps every route of its folder. Authentication, WebSockets and subscriptions sit next to the HTTP routes.
 - **Services in order.** Each service is created after the services its constructor takes, and is reached through one typed getter.
 - **Capabilities included.** The tables of Postgres, the cache, the queues, the crons, the stored files, the mail, the SMS, the accounts and the realtime families.
 - **The engine on board.** The compiled engine ships for Linux (x64, arm64), macOS (x64, arm64) and Windows (x64). The build hook picks the library for the target and checks its sha256, so nothing else needs installing.
-- **Doubles for tests.** `package:fiber_backend_services/testing.dart` starts the services for a test, gives a double of each capability, and calls a route without a server.
+- **Doubles for tests.** `package:fiber_backend_services/testing.dart` starts the services for a test and gives a double of each capability.
 
 ## Installation
 
@@ -52,13 +50,12 @@ final class InvoiceServiceImpl extends ServiceImpl implements InvoiceService {
 | Import | What it brings |
 | --- | --- |
 | `package:fiber_backend_services/fiber_backend_services.dart` | `@Service`, `ServiceImpl` and every capability, in one import |
-| `package:fiber_backend_services/server.dart` | the whole runtime of scribe in one import: the services, the capabilities, the process and the routes |
-| `package:fiber_backend_services/http.dart` | what a route receives and answers, the router, the middlewares, the authentication, the WebSockets and `serve` |
 | `package:fiber_backend_services/capabilities.dart` | the tables, the cache, the queues, the crons, the files, the mail, the SMS, the accounts |
 | `package:fiber_backend_services/process.dart` | the environment, the journal, the trace, the metrics |
 | `package:fiber_backend_services/types.dart` | the refusals, the values, the pagination, the models |
 | `package:fiber_backend_services/registry.dart` | what the generated `Services` reads |
-| `package:fiber_backend_services/testing.dart` | `package:test`, `startServicesForTest`, `TestRequestContext` and the doubles of the capabilities |
+| `package:fiber_backend_services/backend.dart` and `engine.dart` | what the server of fiber_backend reads of the capabilities and of the engine; not for a project |
+| `package:fiber_backend_services/testing.dart` | `package:test`, `startServicesForTest` and the doubles of the capabilities |
 | `package:fiber_backend_services/lints.yaml` | the analysis rules of a services package, with the `fiber_services_lints` plugin |
 
 ## Documentation

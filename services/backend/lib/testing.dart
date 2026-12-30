@@ -44,11 +44,9 @@
 ///   the code logged.
 /// - `brokerConformity`, `cacheStoreConformity` and `objectStoreConformity`
 ///   check that a driver behaves like the others.
-/// - `TestRequestContext` calls a route without a server and provides the
-///   doubles of what it reads; `isOk`, `isNotFound`, `hasStatus` and their
-///   siblings match the status of a `Result`; `expectBody` and
-///   `expectJsonBody` check a body; `expectNotAllowedMethods` checks the
-///   methods a route refuses.
+/// - The doubles of a route, `TestRequestContext` and the matchers of a
+///   `Result`, are in `package:fiber_backend/testing.dart`, which
+///   re-exports this library.
 ///
 /// ```dart
 /// import 'package:fiber_backend_services/testing.dart';
@@ -73,13 +71,9 @@ export 'package:fiber_backend_services/src/testing/bucket/memory_object_store.da
 export 'package:fiber_backend_services/src/testing/bucket/object_store_conformity.dart' show objectStoreConformity;
 export 'package:fiber_backend_services/src/testing/cache/cache_store_conformity.dart' show cacheStoreConformity;
 export 'package:fiber_backend_services/src/testing/cache/memory_cache_store.dart' show MemoryCacheStore;
-export 'package:fiber_backend_services/src/testing/context_double.dart' show TestRequestContext;
 export 'package:fiber_backend_services/src/testing/database/test_database.dart' show TestDatabase;
 export 'package:fiber_backend_services/src/testing/doubles/fixed_clock.dart' show FixedClock;
 export 'package:fiber_backend_services/src/testing/doubles/log_recorder.dart' show LogRecorder;
-export 'package:fiber_backend_services/src/testing/matchers/body.dart' show expectBody, expectJsonBody;
-export 'package:fiber_backend_services/src/testing/matchers/methods.dart' show expectNotAllowedMethods;
-export 'package:fiber_backend_services/src/testing/matchers/status.dart';
 export 'package:fiber_backend_services/src/testing/queue/broker_conformity.dart' show brokerConformity;
 export 'package:fiber_backend_services/src/testing/queue/memory_broker.dart' show MemoryBroker;
 export 'package:fiber_backend_services/src/testing/smtp/memory_mailer.dart' show MemoryMailer;

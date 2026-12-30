@@ -121,7 +121,7 @@ final class ObjectEntry {
   const ObjectEntry({required this.key, required this.changed});
 }
 
-/// The object store of a bucket, run in Rust by the engine services: S3
+/// The object store of a bucket, run in Rust by the services of the engine: S3
 /// or Cloud Storage, its public and private buckets, written once for every
 /// language.
 ///

@@ -88,7 +88,7 @@ final class SmtpSendUnavailable implements Exception {
   String toString() => 'SmtpSendUnavailable: $message';
 }
 
-/// The mailer of an SMTP server, run in Rust by the engine services:
+/// The mailer of an SMTP server, run in Rust by the services of the engine:
 /// the dialogue of an email, `STARTTLS`, the bounded reading of a reply
 /// and the sessions kept between two emails, written once for every
 /// language.

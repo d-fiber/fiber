@@ -52,7 +52,7 @@ import 'package:meta/meta.dart';
 /// server is compiled.
 ///
 /// It is plain data, built at compile time by the generated code. The SQL
-/// it implies is written by the engine kit, the same for every
+/// it implies is written by the kit of the engine, the same for every
 /// language a project is written in: [createSql] for a migration,
 /// [rowSecuritySql] for the policies of an owned, shared or granted table,
 /// [auditSql] for the history trigger, and [softCascades] for the soft

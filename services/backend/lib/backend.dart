@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// What the server of this package (`server.dart`) reads of the capabilities, and
+/// What the server of fiber_backend reads of the capabilities, and
 /// nothing a project imports: the clients of Valkey and Postgres, the bus of
 /// the realtime families, the uploads in progress, the limits of the routes
 /// and the process.

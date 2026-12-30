@@ -43,7 +43,7 @@ const int valkeySlotCount = 16384;
 /// whatever the servers behind its address: one server, the master a group
 /// of Sentinels names, or a cluster.
 ///
-/// The client runs in Rust (the engine services): it pipelines the
+/// The client runs in Rust (the services of the engine): it pipelines the
 /// commands on a small pool of connections, follows the Sentinels to the
 /// master, sends each command of a cluster to the node of its slot and
 /// follows `MOVED` and `ASK`, and reads the bytes of Valkey as those of a

@@ -28,7 +28,7 @@
 // in legal action.
 
 /// The clients of the services a scribe project talks to, run in Rust by
-/// the engine services and reached here through the mailbox of each
+/// the services of the engine and reached here through the mailbox of each
 /// isolate: Valkey first.
 ///
 /// A call that waits on the network runs as a task in Rust and answers

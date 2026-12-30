@@ -1,5 +1,5 @@
 name: fiber_backend_services
-description: The server of a scribe project in one dependency, the routes, the services and the capabilities they read, served by the compiled engine it carries for each target.
+description: The services of a scribe project and the capabilities they read, on the compiled engine it carries for each target.
 version: 13.0.0
 repository: https://github.com/d-fiber/fiber_backend_services
 publish_to: none

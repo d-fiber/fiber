@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// The build of the engine from a local clone of the engine repository,
+/// The build of the engine from a local clone of its source,
 /// the mode a person working on the engine and on scribe at once turns on.
 library;
 

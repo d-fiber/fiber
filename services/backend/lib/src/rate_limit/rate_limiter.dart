@@ -190,7 +190,7 @@ abstract final class RateLimiter {
   /// The counter of the engine the admission of a call counts on: that of
   /// the last driver [initialize], [useMemory] or [useLimiter] put in place, or
   /// the memory of the process before, or once a test set [port] back to
-  /// null. The server of this package (`server.dart`) reads it; a project does
+  /// null. The server of fiber_backend reads it; a project does
   /// not.
   static RateCounter get counter => _counter ?? _local.counter;
 

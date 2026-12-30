@@ -57,7 +57,7 @@ abstract final class _Op {
 }
 
 /// The driver of a provider of text messages, run in Rust by
-/// the engine services: Twilio, Vonage, Brevo, OVHcloud or Amazon SNS,
+/// the services of the engine: Twilio, Vonage, Brevo, OVHcloud or Amazon SNS,
 /// written once for every language.
 ///
 /// A send fails as the signed calls do: a 429, a 5xx or a provider that

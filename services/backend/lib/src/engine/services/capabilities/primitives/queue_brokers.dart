@@ -111,7 +111,7 @@ final class BrokerMessage {
   const BrokerMessage({required this.body, required this.redeliveries, required this.receipt});
 }
 
-/// The broker of a queue on a cloud, run in Rust by the engine services:
+/// The broker of a queue on a cloud, run in Rust by the services of the engine:
 /// SQS or Pub/Sub, written once for every language.
 ///
 /// Every call carries the time the host gives. A failure throws as the

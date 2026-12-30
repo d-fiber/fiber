@@ -295,7 +295,7 @@ final class PostgresAnswer extends UnmodifiableListView<PostgresRow> {
   PostgresAnswer({required this.affectedRows, required this.columns, required List<PostgresRow> rows}) : super(rows);
 }
 
-/// A pool of connections to Postgres, run in Rust by the engine services:
+/// A pool of connections to Postgres, run in Rust by the services of the engine:
 /// the first host of its address that answers with the kind of session it
 /// asks for, its connections kept and checked, written once for every
 /// language.

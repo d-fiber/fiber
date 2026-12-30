@@ -78,7 +78,7 @@ final class TraceContext {
   /// TraceContext.start().traceparent; // 00-<32 hex>-<16 hex>-00
   /// ```
   ///
-  /// The server of this package (`server.dart`) reads it; a project does not.
+  /// The server of fiber_backend reads it; a project does not.
   factory TraceContext.start() => TraceContext._(TraceSpan.start());
 
   /// The trace of [span], the one the engine opened for a request it
@@ -90,7 +90,7 @@ final class TraceContext {
   /// final trace = TraceContext.of(head.trace!);
   /// ```
   ///
-  /// The server of this package (`server.dart`) reads it; a project does not.
+  /// The server of fiber_backend reads it; a project does not.
   factory TraceContext.of(TraceSpan span) => TraceContext._(span);
 
   /// A new span of this server in the trace [traceparent] names, carrying
@@ -112,7 +112,7 @@ final class TraceContext {
   /// )?.traceId; // 4bf92f3577b34da6a3ce929d0e0e4736
   /// ```
   ///
-  /// The server of this package (`server.dart`) reads it; a project does not.
+  /// The server of fiber_backend reads it; a project does not.
   static TraceContext? continuing(String? traceparent, String? tracestate) {
     if (traceparent == null) return null;
     final span = TraceSpan.continuing(traceparent, tracestate);
@@ -140,7 +140,7 @@ final class TraceContext {
 
   /// Runs [body] inside [trace], and returns what it returns.
   ///
-  /// The server of this package (`server.dart`) reads it; a project does not.
+  /// The server of fiber_backend reads it; a project does not.
   static R run<R>({required TraceContext trace, required R Function() body}) =>
       runZoned(body, zoneValues: {_key: trace});
 }

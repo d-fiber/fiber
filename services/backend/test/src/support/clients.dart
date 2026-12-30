@@ -33,7 +33,7 @@
 ///
 /// `package:fiber_backend_services` keeps them internal, so that a project reaches a service
 /// only through its capability; the tests of scribe exercise the clients
-/// themselves, and import this library beside `package:fiber_backend_services/server.dart`.
+/// themselves, and import this library beside the entry they test.
 library;
 
 export 'package:fiber_backend_services/src/cache/drivers/valkey_cache_store.dart' show ValkeyCacheStore;

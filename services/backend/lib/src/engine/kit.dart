@@ -28,7 +28,7 @@
 // in legal action.
 
 /// The work every host language of scribe does the same way, computed once
-/// in Rust by the engine kit and reached here through one
+/// in Rust by the kit of the engine and reached here through one
 /// call.
 ///
 /// A value one instance encrypts must open on every instance reading the

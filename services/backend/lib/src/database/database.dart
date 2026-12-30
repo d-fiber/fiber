@@ -98,7 +98,7 @@ abstract final class Postgres {
   /// The session queries run on, the transaction of the current zone or the
   /// pool, as [DatabaseStatements.session] says.
   ///
-  /// The server of this package (`server.dart`) reads it; a project does not.
+  /// The server of fiber_backend reads it; a project does not.
   static DatabaseSession get session => DatabaseStatements.session;
 
   /// Runs [statement], the SQL [sql] on [table] or raw when null, and
@@ -302,7 +302,7 @@ abstract final class Postgres {
 
   /// The session a read runs on, as [DatabaseStatements.readSession] says.
   ///
-  /// The server of this package (`server.dart`) reads it; a project does not.
+  /// The server of fiber_backend reads it; a project does not.
   static DatabaseSession readSession(bool isFromReplica) => DatabaseStatements.readSession(isFromReplica);
 
   /// Creates the tables of scribe, those of the driver itself, `database`

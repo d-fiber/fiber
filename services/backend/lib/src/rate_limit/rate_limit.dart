@@ -110,14 +110,14 @@ final class RateLimit {
   ///     .check(); // throws
   /// ```
   ///
-  /// The server of this package (`server.dart`) reads it; a project does not.
+  /// The server of fiber_backend reads it; a project does not.
   void check() {
     if (counted.refusal case final refused?) throw refused;
   }
 
   /// This limit as the engine counts it, a count below zero read as zero.
   ///
-  /// The server of this package (`server.dart`) hands it to the admission of a
+  /// The server of fiber_backend hands it to the admission of a
   /// call; a project does not read it.
   CountedRule get counted => CountedRule(
     key: key,
