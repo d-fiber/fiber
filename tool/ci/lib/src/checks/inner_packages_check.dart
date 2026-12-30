@@ -46,7 +46,9 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// declare them too. The example of the umbrella may not: it shows a
 /// project. The packages of fiber forge, in `fiber/forge/`, may declare
 /// them as well: they make the tool that designs a project, which no
-/// project depends on.
+/// project depends on. So may the analyzer plugins in `lints/` and their
+/// examples: they are built on fiber_lint, and a project turns them on
+/// through the umbrellas, never as a dependency.
 ///
 /// `fiber doctor` checks the pubspecs of a project with its own copy of the
 /// list, since it cannot read this repository: this check keeps the copy in
@@ -69,6 +71,10 @@ final class InnerPackagesCheck implements RepositoryCheck {
   /// The folder of the packages of the tools, which may declare an inner
   /// package and which no project depends on.
   static const String toolsFolder = 'fiber/forge';
+
+  /// The folder of the analyzer plugins, which may declare an inner package
+  /// and which a project turns on through the umbrellas.
+  static const String pluginsFolder = 'lints';
 
   /// The name of the list in each of [listFiles].
   static const String listName = 'fiberInnerPackages';
@@ -134,7 +140,9 @@ final class InnerPackagesCheck implements RepositoryCheck {
 
   List<Finding> _declarations({required Pubspec pubspec, required Set<String> inner}) {
     final directory = pubspec.directory;
-    if (directory.startsWith('$toolsFolder/') || umbrellas.contains(pubspec.name)) {
+    if (directory.startsWith('$toolsFolder/') ||
+        directory.startsWith('$pluginsFolder/') ||
+        umbrellas.contains(pubspec.name)) {
       return const <Finding>[];
     }
     return <Finding>[

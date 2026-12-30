@@ -116,6 +116,21 @@ void main() {
     expect(findings, isEmpty);
   });
 
+  test('an analyzer plugin of lints and its example declare one', () {
+    // Arrange
+    final files = <String, String>{
+      ...repository,
+      'lints/target/app/pubspec.yaml': pubspec(name: 'app_lints', extra: '  parity: ^1.0.0\n'),
+      'lints/core/example/pubspec.yaml': pubspec(name: 'lint_example', extra: '  log: ^1.0.0\n'),
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(findings, isEmpty);
+  });
+
   test('the example of an umbrella that declares one fails', () {
     // Arrange
     final files = <String, String>{
