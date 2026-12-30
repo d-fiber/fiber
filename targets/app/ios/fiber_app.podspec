@@ -6,7 +6,7 @@ Pod::Spec.new do |s|
 Plays the haptics of each kind the widgets of fiber_app name, and the sound
 files of the assets of the app, through a Pigeon bridge.
                        DESC
-  s.homepage         = 'https://github.com/d-fiber/fiber_app'
+  s.homepage         = 'https://github.com/d-fiber/fiber/tree/main/targets/app'
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'Fiber' => 'https://github.com/d-fiber' }
   s.source           = { :path => '.' }

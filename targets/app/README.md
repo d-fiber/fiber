@@ -6,19 +6,19 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/fiber_app"><img src="https://img.shields.io/pub/v/fiber_app.svg" alt="pub version"></a>
-  <a href="https://github.com/d-fiber/fiber_app/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_app/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_app/score"><img src="https://img.shields.io/pub/points/fiber_app" alt="pub points"></a>
-  <a href="https://github.com/d-fiber/fiber_app/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/targets/app/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
   <a href="https://pub.dev/documentation/fiber_app/latest/">API reference</a> |
-  <a href="https://github.com/d-fiber/fiber_app/tree/main/example">Examples</a> |
-  <a href="https://github.com/d-fiber/fiber_app/blob/main/CHANGELOG.md">Changelog</a> |
-  <a href="https://github.com/d-fiber/fiber_services">fiber_services</a>
+  <a href="https://github.com/d-fiber/fiber/tree/main/targets/app/example">Examples</a> |
+  <a href="https://github.com/d-fiber/fiber/blob/main/targets/app/CHANGELOG.md">Changelog</a> |
+  <a href="https://github.com/d-fiber/fiber/tree/main/services/app">fiber_services</a>
 </p>
 
-Screens and their state, routes, texts, assets, dates and prices, the analytics of the screens, and the tools that generate, check and test them. Your app imports the library of its family of devices, `package:fiber_app/mobile.dart`, `package:fiber_app/desktop.dart` or `package:fiber_app/web.dart`, and nothing else, not even `package:flutter`. It always comes with its sibling, [fiber_services](https://github.com/d-fiber/fiber_services), and `main` starts the services before the app.
+Screens and their state, routes, texts, assets, dates and prices, the analytics of the screens, and the tools that generate, check and test them. Your app imports the library of its family of devices, `package:fiber_app/mobile.dart`, `package:fiber_app/desktop.dart` or `package:fiber_app/web.dart`, and nothing else, not even `package:flutter`. It always comes with its sibling, [fiber_services](https://github.com/d-fiber/fiber/tree/main/services/app), and `main` starts the services before the app.
 
 |             | Android | iOS   | Linux | macOS  | Web | Windows |
 |-------------|---------|-------|-------|--------|-----|---------|
@@ -66,9 +66,9 @@ A computer app imports `package:fiber_app/desktop.dart` and starts a `Desktop`, 
 ## Documentation
 
 - [API reference](https://pub.dev/documentation/fiber_app/latest/) for every class and command.
-- [Examples](https://github.com/d-fiber/fiber_app/tree/main/example) for the root widget, the navigator, the typed assets and the strings, each on a screen or two.
-- [Changelog](https://github.com/d-fiber/fiber_app/blob/main/CHANGELOG.md) for everything the package offers and the changes of each version.
+- [Examples](https://github.com/d-fiber/fiber/tree/main/targets/app/example) for the root widget, the navigator, the typed assets and the strings, each on a screen or two.
+- [Changelog](https://github.com/d-fiber/fiber/blob/main/targets/app/CHANGELOG.md) for everything the package offers and the changes of each version.
 
 ## License
 
-Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_app/blob/main/LICENSE).
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber/blob/main/targets/app/LICENSE).

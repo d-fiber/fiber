@@ -10,12 +10,12 @@ Work lands on `main` through a pull request, merged by squash. The title of the 
 
 To release, bump the version in `pubspec.yaml` and put a section for that version at the top of `CHANGELOG.md`. The package is not on pub.dev (`publish_to: none`). Its tag, `fiber_backend-v<version>`, is pushed by hand once the change is on `main`.
 
-The package takes `fiber_backend_services` by git, at a tag of that repository. To work on both at once, point it at a local clone in a `pubspec_overrides.yaml`, which git ignores:
+The package takes `fiber_backend_services` by git, at a tag `fiber_backend_services-v<version>` of this repository, from `services/backend`. To work on both at once, point it at that folder in a `pubspec_overrides.yaml`, which git ignores:
 
 ```yaml
 dependency_overrides:
   fiber_backend_services:
-    path: ../fiber_backend_services
+    path: ../../services/backend
 ```
 
 ## The license header
