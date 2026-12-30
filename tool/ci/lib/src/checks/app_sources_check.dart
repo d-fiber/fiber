@@ -30,15 +30,15 @@
 import 'package:caleb_ci/src/checks/sources_layout_check.dart';
 
 /// Checks the layout of `fiber/app/lib/src`: one folder per family, like
-/// `packages/flutter/lib/src` of Flutter, no folder deeper than three levels,
+/// `packages/flutter/lib/src` of Flutter, no folder deeper than four levels,
 /// and no runtime code that imports the tooling.
 ///
 /// A family is what a reader looks for first: `state` for provider, `values`
 /// for format, measure and money, `widgets` for the unstyled widgets the
 /// generated ones of an app build on, `tooling` for what only runs at build
 /// time, such as the builder of the routes and the commands of the assets.
-/// Three levels, such as `values/format/cldr/`, keep every file one glance
-/// away.
+/// Four levels, such as `navigation/router/intents/navigation_intents/`, keep
+/// every file one glance away.
 ///
 /// ```dart
 /// const check = AppSourcesCheck();
@@ -74,5 +74,5 @@ final class AppSourcesCheck extends SourcesLayoutCheck {
   List<String> get rootFiles => const <String>['run_app.dart'];
 
   @override
-  String get deepExample => 'values/format/cldr/';
+  String get deepExample => 'navigation/router/intents/navigation_intents/';
 }
