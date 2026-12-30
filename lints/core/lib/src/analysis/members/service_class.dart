@@ -30,9 +30,10 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 
-/// The packages that declare `@Service` and `ServiceImpl`: for the apps, and
-/// for the services of the web projects.
-const List<String> _servicePackages = <String>['fiber_services', 'fiber_web_services'];
+/// The packages that declare `@Service` and `ServiceImpl`: fiber_core_services,
+/// which fiber_app_services exports to the apps, fiber_services before its
+/// rename, and the services of the web projects.
+const List<String> _servicePackages = <String>['fiber_core_services', 'fiber_services', 'fiber_web_services'];
 
 /// Whether [node] is the implementation of a service: a class marked
 /// `@Service()`, or extending `ServiceImpl`.
