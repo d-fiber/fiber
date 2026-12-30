@@ -36,7 +36,7 @@ overrides() {
 }
 
 hub="$(basename "$here")"
-overrides "$parent/app" fiber_app_lints "../$hub/lints/target/app"
+overrides "$parent/app" fiber_app_lints "../$hub/lints/targets/app"
 overrides "$parent/services" fiber_services_lints "../$hub/lints/services"
 for app in app desktop web; do
   overrides "$here/example/$app" fiber_app ../../../app

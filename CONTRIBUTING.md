@@ -37,7 +37,7 @@ of their own:
 | `d-fiber/fiber_app` | `fiber_app`, its DevTools app and its examples | public |
 | `d-fiber/fiber_app_services` | `fiber_app_services` and its example | public |
 | `d-fiber/fiber_app_spec` | `fiber_app_spec`, the one description of the widgets, facets and theme parts that `fiber_app`, fiber forge and the command read | public |
-| `d-fiber/fiber` | `lints/core` (fiber_lint), `lints/services` (fiber_services_lints), `lints/target/app` (fiber_app_lints), the docs, `example/`, `tool/ci`, `install` and `tool/dev` | public |
+| `d-fiber/fiber` | `lints/core` (fiber_lint), `lints/services` (fiber_services_lints), `lints/targets/app` (fiber_app_lints), the docs, `example/`, `tool/ci`, `install` and `tool/dev` | public |
 
 Each repository is cloned once, in a short folder named after what it holds. This one is
 `hub`:

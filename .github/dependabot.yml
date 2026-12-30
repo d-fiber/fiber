@@ -5,7 +5,7 @@ updates:
       - /lints/core
       - /lints/core/example
       - /lints/services
-      - /lints/target/app
+      - /lints/targets/app
     schedule:
       interval: weekly
     commit-message:
