@@ -84,7 +84,44 @@ void main() {
     expect(
       findings.single,
       'example/services/pubspec.yaml: dependencies declares log, an inner '
-      'package that only fiber_app and fiber_app_services declare.',
+      'package that only fiber_app, fiber_app_services and fiber_backend declare.',
+    );
+  });
+
+  test('the backend umbrella declares them', () {
+    // Arrange
+    final files = <String, String>{
+      ...repository,
+      'targets/backend/pubspec.yaml': pubspec(name: 'fiber_backend', extra: '  log: ^1.0.0\n  parity: ^1.0.0\n'),
+      'targets/backend/tool/lints/backend_project/pubspec.yaml': pubspec(
+        name: 'backend_project',
+        extra: '  log: ^1.0.0\n',
+      ),
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(findings, isEmpty);
+  });
+
+  test('a backend beside the backend umbrella that declares one fails', () {
+    // Arrange
+    final files = <String, String>{
+      ...repository,
+      'targets/backend/pubspec.yaml': pubspec(name: 'fiber_backend', extra: '  log: ^1.0.0\n'),
+      'example/backend/pubspec.yaml': pubspec(name: 'backend', extra: '  parity: ^1.0.0\n'),
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(
+      findings.single,
+      'example/backend/pubspec.yaml: dependencies declares parity, an inner '
+      'package that only fiber_app, fiber_app_services and fiber_backend declare.',
     );
   });
 

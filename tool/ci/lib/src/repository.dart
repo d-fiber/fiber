@@ -34,14 +34,15 @@ import 'package:path/path.dart' as p;
 /// A git working tree whose files the CI scripts read, with the clones of
 /// the packages of Fiber mounted in it.
 ///
-/// The analyzer plugins live in this repository, under `lints/`, and the
-/// inner packages under `packages/`. The other
-/// packages of Fiber live in repositories of their own, cloned beside this
-/// one by `tool/dev/clone.sh` under a short folder, such as `app` for
-/// `fiber_app`. [mounts] puts each
-/// clone back at the folder the rules know it by, such as `fiber_app` at
-/// `fiber/app`, so that one rule reads every package at once. A clone still
-/// at the folder named like its repository, such as `fiber_app`, is read too.
+/// The analyzer plugins live in this repository, under `lints/`, the inner
+/// packages under `packages/`, and `fiber_app` and `fiber_backend` under
+/// `targets/`. The other packages of Fiber live in repositories of their own,
+/// cloned beside this one by `tool/dev/clone.sh` under a short folder, such
+/// as `services` for `fiber_app_services`. [mounts] puts each clone back at
+/// the folder the rules know it by, such as `fiber_app_services` at
+/// `fiber/services`, so that one rule reads every package at once. A clone
+/// still at the folder named like its repository, such as
+/// `fiber_app_services`, is read too.
 ///
 /// Every path this class takes or returns is relative to [root] and uses
 /// forward slashes, on Windows too, so that it can be compared with the paths
@@ -56,17 +57,11 @@ import 'package:path/path.dart' as p;
 final class Repository {
   /// The folder each clone of a package of Fiber is mounted at, from
   /// [root], and the name of its repository, cloned beside [root].
-  static const Map<String, String> packageClones = <String, String>{
-    'fiber/app': 'fiber_app',
-    'fiber/services': 'fiber_app_services',
-  };
+  static const Map<String, String> packageClones = <String, String>{'fiber/services': 'fiber_app_services'};
 
   /// The folder each repository of [packageClones] is cloned at, from the
   /// folder that holds this repository.
-  static const Map<String, String> cloneFolders = <String, String>{
-    'fiber_app': 'app',
-    'fiber_app_services': 'services',
-  };
+  static const Map<String, String> cloneFolders = <String, String>{'fiber_app_services': 'services'};
 
   /// The absolute directory of the working tree.
   final String root;

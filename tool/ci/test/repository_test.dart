@@ -58,34 +58,40 @@ void main() {
     // Arrange
     final parent = _temporaryFolder();
     final root = _workingTree(parent: parent, path: 'hub');
-    _clone(parent: parent, path: 'app');
     _clone(parent: parent, path: 'services');
 
     // Act
     final repository = Repository.locate(root);
 
     // Assert
-    expect(repository.mounts, <String, String>{
-      'fiber/app': p.join(parent.path, 'app'),
-      'fiber/services': p.join(parent.path, 'services'),
-    });
+    expect(repository.mounts, <String, String>{'fiber/services': p.join(parent.path, 'services')});
+  });
+
+  test('locate mounts no clone of fiber_app, which lives in targets/app', () {
+    // Arrange
+    final parent = _temporaryFolder();
+    final root = _workingTree(parent: parent, path: 'hub');
+    _clone(parent: parent, path: 'app');
+    _clone(parent: parent, path: 'fiber_app');
+
+    // Act
+    final repository = Repository.locate(root);
+
+    // Assert
+    expect(repository.mounts, isEmpty);
   });
 
   test('locate still mounts the clones named like their repository', () {
     // Arrange
     final parent = _temporaryFolder();
     final root = _workingTree(parent: parent, path: 'fiber');
-    _clone(parent: parent, path: 'fiber_app');
     _clone(parent: parent, path: 'fiber_app_services');
 
     // Act
     final repository = Repository.locate(root);
 
     // Assert
-    expect(repository.mounts, <String, String>{
-      'fiber/app': p.join(parent.path, 'fiber_app'),
-      'fiber/services': p.join(parent.path, 'fiber_app_services'),
-    });
+    expect(repository.mounts, <String, String>{'fiber/services': p.join(parent.path, 'fiber_app_services')});
   });
 
   test('locate mounts a git worktree, whose .git is a file', () {
@@ -107,13 +113,13 @@ void main() {
     // Arrange
     final parent = _temporaryFolder();
     final root = _workingTree(parent: parent, path: 'hub');
-    _clone(parent: parent, path: 'app');
-    _clone(parent: parent, path: 'fiber_app');
+    _clone(parent: parent, path: 'services');
+    _clone(parent: parent, path: 'fiber_app_services');
 
     // Act
     final repository = Repository.locate(root);
 
     // Assert
-    expect(repository.mounts, <String, String>{'fiber/app': p.join(parent.path, 'app')});
+    expect(repository.mounts, <String, String>{'fiber/services': p.join(parent.path, 'services')});
   });
 }
