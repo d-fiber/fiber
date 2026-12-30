@@ -131,6 +131,22 @@ void main() {
     expect(findings, isEmpty);
   });
 
+  test('an inner package, its example and its fixtures declare one', () {
+    // Arrange
+    final files = <String, String>{
+      ...repository,
+      'packages/core/log/pubspec.yaml': pubspec(name: 'log', extra: '  parity: ^1.0.0\n'),
+      'packages/core/log/example/pubspec.yaml': pubspec(name: 'log_example', extra: '  log: ^1.0.0\n'),
+      'packages/core/parity/.fixtures/pubspec.yaml': pubspec(name: 'parity_fixtures', extra: '  parity: ^1.0.0\n'),
+    };
+
+    // Act
+    final findings = run(files);
+
+    // Assert
+    expect(findings, isEmpty);
+  });
+
   test('the example of an umbrella that declares one fails', () {
     // Arrange
     final files = <String, String>{

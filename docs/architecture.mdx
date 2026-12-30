@@ -7,7 +7,7 @@ This page explains how the packages of Fiber are laid out, the rules that keep t
 
 ## The repositories
 
-The analyzer plugins live in this repository, `d-fiber/fiber`, with the docs, the example and the checks between the packages. The other packages live in repositories of their own, the `fiber` command and fiber forge in private ones:
+The analyzer plugins and the packages the umbrellas are made of live in this repository, `d-fiber/fiber`, with the docs, the example and the checks between the packages. The umbrellas and `fiber_app_spec` live in repositories of their own, the `fiber` command and fiber forge in private ones:
 
 ```
 d-fiber/fiber_app             fiber_app, the app side
@@ -19,6 +19,19 @@ d-fiber/fiber
     core/                     fiber_lint, the default lint rules of Fiber projects, on pub.dev
     services/                 fiber_services_lints, the analyzer plugin of the services side, on pub.dev
     targets/app/              fiber_app_lints, the analyzer plugin of the app side, on pub.dev
+  packages/
+    core/
+      env/                    fiber_env, the typed environment generated from .env files, on pub.dev
+      json/                   fiber_json, the JSON code generator, on pub.dev
+      log/                    fiber_log, the logs written to the database, on pub.dev
+      observable/             fiber_observable, the observable values, on pub.dev
+      parity/                 fiber_parity, the value equality, on pub.dev
+    database/                 fiber_database, the encrypted database, with its DevTools extension, on pub.dev
+    shared/
+      analytika/              fiber_analytika, fiber_app_analytika and fiber_services_analytika, on pub.dev
+      blackbox/               fiber_blackbox, fiber_app_blackbox and fiber_services_blackbox, on pub.dev
+      chrono/                 fiber_chrono, fiber_app_chrono and fiber_services_chrono, on pub.dev
+      network_media/          fiber_network_media, fiber_app_network_media and fiber_services_network_media, on pub.dev
   example/
     services/                 the services of the example, on fiber_app_services alone
     app/                      the mobile example app, on fiber_app and ../services
@@ -61,7 +74,7 @@ A package may depend on a package of any other folder, as long as no dependency 
 
 ## Shared packages: foundation, app, services
 
-A data feature that the app records and the services manage is three packages, published together from a repository of its own:
+A data feature that the app records and the services manage is three packages, in one folder of `packages/shared`, one pub workspace:
 
 - `foundation` holds what is stored: the tables, the models and the files. Both sides use it, and it brings its tables up to date when it opens, whichever side opens it first.
 - `app` holds what the app needs, the widgets included, and only writes. `fiber_app` exports it.
