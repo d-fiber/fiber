@@ -14,4 +14,3 @@ pubspec.lock
 migrate_working_dir/
 
 pubspec_overrides.yaml
-.claude/
