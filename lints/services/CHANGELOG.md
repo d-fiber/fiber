@@ -1,3 +1,11 @@
+## 7.2.0
+
+### Features
+
+* The rules read the `@Service` and `ServiceImpl` of `fiber_core_services`, which `fiber_app_services` and `fiber_backend_services` now export from it, as those of `fiber_services`. Before, a service built on them was not read as a service, and `model_in_models_folder` reported its class as a model.
+* A service is one of a scribe server when its library imports `fiber_backend_services`. Its `@Service` and its `ServiceImpl` come from `fiber_core_services` on both sides, so they no longer tell; `service_contract_types` reads the import to let a backend service expose the types of `lib/gen/`.
+* `permission_request_in_initialize` reads the `permissions` of `ServiceToolsExtension`, the extension on `ServiceImpl` through which `fiber_app_services` gives a service its tools, as the getter of `ServiceImpl`.
+
 ## 7.1.0
 
 ### Features

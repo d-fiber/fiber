@@ -64,8 +64,14 @@ final class ServiceDeclaration {
   /// split, the successor of `fiber_services`.
   static const String fiberAppServices = 'fiber_app_services';
 
-  /// The package that declares them for the server of a scribe project.
+  /// The package that declares the services of the server of a scribe
+  /// project, which exports `@Service` and `ServiceImpl` from
+  /// `fiber_core_services`.
   static const String fiberBackendServices = 'fiber_backend_services';
+
+  /// The package that declares `@Service` and `ServiceImpl` for both
+  /// `fiber_app_services` and `fiber_backend_services`, which export them.
+  static const String fiberCoreServices = 'fiber_core_services';
 
   /// The packages whose `@Service`, `ServiceImpl`, `@Job` and
   /// `@Initialize` the rules read.
@@ -74,6 +80,7 @@ final class ServiceDeclaration {
     fiberWebServices,
     fiberAppServices,
     fiberBackendServices,
+    fiberCoreServices,
   ];
 
   /// The declaration of the service.
@@ -131,11 +138,14 @@ final class ServiceDeclaration {
       _annotationOf(element) != null || (!element.isAbstract && element.allSupertypes.any(_isServiceImpl));
 
   /// Whether the service [element] is one of the server of a scribe
-  /// project: its `@Service` or its `ServiceImpl` comes from
-  /// `fiber_backend_services`.
-  static bool isBackendService(ClassElement element) =>
-      _isFromBackend(_annotationOf(element)?.element) ||
-      element.allSupertypes.any((type) => _isServiceImpl(type) && _isFromBackend(type.element));
+  /// project: its library imports `fiber_backend_services`.
+  ///
+  /// Its `@Service` and its `ServiceImpl` come from `fiber_core_services`
+  /// on both sides, so they cannot tell an app from a server; the import
+  /// the service is written with does.
+  static bool isBackendService(ClassElement element) => element.library.fragments.any(
+    (fragment) => fragment.libraryImports.any((import) => _isFromBackend(import.importedLibrary)),
+  );
 
   /// Whether the service [element] is annotated with
   /// `@Service(isInternal: true)`, which keeps it out of `Services`.

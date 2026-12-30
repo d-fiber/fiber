@@ -97,7 +97,7 @@ final class PermissionRequestInInitialize extends CodeRule {
   static bool _isGetter(Element? element) =>
       element is GetterElement &&
       element.name == 'permissions' &&
-      element.enclosingElement.name == 'ServiceImpl' &&
+      const <String>['ServiceImpl', 'ServiceToolsExtension'].contains(element.enclosingElement.name) &&
       ServiceDeclaration.isFromFiberServices(element);
 }
 
