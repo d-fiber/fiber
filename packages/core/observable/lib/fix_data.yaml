@@ -1,0 +1,116 @@
+version: 1
+transforms:
+  - title: "Replace 'setTrue()' with 'set(true)'"
+    date: 2026-12-21
+    element:
+      uris:
+        - 'package:fiber_observable/fiber_observable.dart'
+        - 'package:fiber_app/mobile.dart'
+        - 'package:fiber_app/desktop.dart'
+        - 'package:fiber_app/web.dart'
+        - 'package:fiber_services/fiber_services.dart'
+        - 'package:fiber_web_app/fiber_web_app.dart'
+        - 'package:fiber_web_services/fiber_web_services.dart'
+        - 'package:fiber_scribe_services/fiber_scribe_services.dart'
+        - 'package:fiber_scribe_backend/fiber_scribe_backend.dart'
+      method: 'setTrue'
+      inClass: 'ObservableBoolean'
+    changes:
+      - kind: 'rename'
+        newName: 'set'
+      - kind: 'addParameter'
+        index: 0
+        name: 'isTrue'
+        style: required_positional
+        argumentValue:
+          expression: 'true'
+  - title: "Replace 'setFalse()' with 'set(false)'"
+    date: 2026-12-21
+    element:
+      uris:
+        - 'package:fiber_observable/fiber_observable.dart'
+        - 'package:fiber_app/mobile.dart'
+        - 'package:fiber_app/desktop.dart'
+        - 'package:fiber_app/web.dart'
+        - 'package:fiber_services/fiber_services.dart'
+        - 'package:fiber_web_app/fiber_web_app.dart'
+        - 'package:fiber_web_services/fiber_web_services.dart'
+        - 'package:fiber_scribe_services/fiber_scribe_services.dart'
+        - 'package:fiber_scribe_backend/fiber_scribe_backend.dart'
+      method: 'setFalse'
+      inClass: 'ObservableBoolean'
+    changes:
+      - kind: 'rename'
+        newName: 'set'
+      - kind: 'addParameter'
+        index: 0
+        name: 'isTrue'
+        style: required_positional
+        argumentValue:
+          expression: 'false'
+  - title: "Replace 'setTrue()' with 'set(true)'"
+    date: 2026-12-21
+    element:
+      uris:
+        - 'package:fiber_observable/fiber_observable.dart'
+        - 'package:fiber_app/mobile.dart'
+        - 'package:fiber_app/desktop.dart'
+        - 'package:fiber_app/web.dart'
+        - 'package:fiber_services/fiber_services.dart'
+        - 'package:fiber_web_app/fiber_web_app.dart'
+        - 'package:fiber_web_services/fiber_web_services.dart'
+        - 'package:fiber_scribe_services/fiber_scribe_services.dart'
+        - 'package:fiber_scribe_backend/fiber_scribe_backend.dart'
+      method: 'setTrue'
+      inClass: 'ObservableBooleanOrNull'
+    changes:
+      - kind: 'rename'
+        newName: 'set'
+      - kind: 'addParameter'
+        index: 0
+        name: 'isTrue'
+        style: required_positional
+        argumentValue:
+          expression: 'true'
+  - title: "Replace 'setFalse()' with 'set(false)'"
+    date: 2026-12-21
+    element:
+      uris:
+        - 'package:fiber_observable/fiber_observable.dart'
+        - 'package:fiber_app/mobile.dart'
+        - 'package:fiber_app/desktop.dart'
+        - 'package:fiber_app/web.dart'
+        - 'package:fiber_services/fiber_services.dart'
+        - 'package:fiber_web_app/fiber_web_app.dart'
+        - 'package:fiber_web_services/fiber_web_services.dart'
+        - 'package:fiber_scribe_services/fiber_scribe_services.dart'
+        - 'package:fiber_scribe_backend/fiber_scribe_backend.dart'
+      method: 'setFalse'
+      inClass: 'ObservableBooleanOrNull'
+    changes:
+      - kind: 'rename'
+        newName: 'set'
+      - kind: 'addParameter'
+        index: 0
+        name: 'isTrue'
+        style: required_positional
+        argumentValue:
+          expression: 'false'
+  - title: "Rename 'watch' to 'key'"
+    date: 2026-12-26
+    element:
+      uris:
+        - 'package:fiber_observable/fiber_observable.dart'
+        - 'package:fiber_app/mobile.dart'
+        - 'package:fiber_app/desktop.dart'
+        - 'package:fiber_app/web.dart'
+        - 'package:fiber_services/fiber_services.dart'
+        - 'package:fiber_web_app/fiber_web_app.dart'
+        - 'package:fiber_web_services/fiber_web_services.dart'
+        - 'package:fiber_scribe_services/fiber_scribe_services.dart'
+        - 'package:fiber_scribe_backend/fiber_scribe_backend.dart'
+      method: 'watch'
+      inClass: 'ObservableMap'
+    changes:
+      - kind: 'rename'
+        newName: 'key'
