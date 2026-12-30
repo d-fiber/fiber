@@ -39,7 +39,7 @@ void main() {
     return check.run(repository).map((finding) => finding.toString()).toList();
   }
 
-  const src = 'fiber/services/lib/src';
+  const src = 'services/app/lib/src';
 
   final layout = <String, String>{
     '$src/service/service_impl.dart': 'abstract class ServiceImpl {}\n',
@@ -51,7 +51,7 @@ void main() {
     '$src/testing/in_memory_database.dart': 'void openInMemoryDatabase() {}\n',
     '$src/tooling/services/writing/services_writer.dart':
         "import 'package:fiber_app_services/src/service/service_impl.dart';\n",
-    'fiber/services/test/src/device/models/network/deep/x_test.dart': 'void main() {}\n',
+    'services/app/test/src/device/models/network/deep/x_test.dart': 'void main() {}\n',
   };
 
   test('the families and ten levels pass', () {
@@ -124,9 +124,9 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...layout,
-      'fiber/services/lib/gen/database/jobs.tables.g.dart': 'class A {}\n',
-      'fiber/services/lib/gen/bridge/daemon/battery.g.dart': 'class B {}\n',
-      'fiber/services/test/gen/jobs/support/jobs/tasks/scripted_task.g.dart': 'class C {}\n',
+      'services/app/lib/gen/database/jobs.tables.g.dart': 'class A {}\n',
+      'services/app/lib/gen/bridge/daemon/battery.g.dart': 'class B {}\n',
+      'services/app/test/gen/jobs/support/jobs/tasks/scripted_task.g.dart': 'class C {}\n',
     };
 
     // Act
@@ -140,7 +140,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...layout,
-      'fiber/services/lib/database/jobs.schema.g.dart': 'const a = 1;\n',
+      'services/app/lib/database/jobs.schema.g.dart': 'const a = 1;\n',
       '$src/device/native/bridge/battery.g.dart': 'class B {}\n',
     };
 
@@ -152,12 +152,12 @@ void main() {
       findings,
       unorderedEquals(<Matcher>[
         startsWith(
-          'fiber/services/lib/database/jobs.schema.g.dart: a generated file '
-          'outside fiber/services/lib/gen:',
+          'services/app/lib/database/jobs.schema.g.dart: a generated file '
+          'outside services/app/lib/gen:',
         ),
         startsWith(
           '$src/device/native/bridge/battery.g.dart: a generated file '
-          'outside fiber/services/lib/gen:',
+          'outside services/app/lib/gen:',
         ),
       ]),
     );

@@ -26,6 +26,7 @@
 // Unauthorized copying or reproduction of this script, in whole or in part,
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
+
 /// The order of the checks of a change of an account, as the kit decides
 /// it, the same in every language: the caller and its session, the account
 /// of the session, then what the change asks before it acts (a session
