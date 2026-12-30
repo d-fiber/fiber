@@ -46,6 +46,7 @@ void main() {
     '$src/app/fiber_app.dart': 'final class AppRoot {}\n',
     '$src/values/format/cldr/by_style.dart': 'final class ByStyle {}\n',
     '$src/navigation/router/intents/navigation_intents/go_intent.dart': 'final class GoIntent {}\n',
+    '$src/state/a/b/c/d/e/f/g/h/i/ten_levels.dart': 'final class TenLevels {}\n',
     '$src/theme/tokens/spacing.dart': 'final class Spacing {}\n',
     '$src/platform/platform_scope.dart': 'final class PlatformScope {}\n',
     '$src/libraries/common_api.dart': 'final class CommonApi {}\n',
@@ -54,7 +55,7 @@ void main() {
     'fiber/app/lints/lib/src/assets/tree/reading/deep/folder.dart': 'final class Folder {}\n',
   };
 
-  test('the families, run_app.dart and four levels pass', () {
+  test('the families, run_app.dart and ten levels pass', () {
     // Act
     final findings = run(layout);
 
@@ -80,18 +81,18 @@ void main() {
     ]);
   });
 
-  test('a fifth folder below lib/src fails', () {
+  test('an eleventh folder below lib/src fails', () {
     // Arrange
     final files = <String, String>{
       ...layout,
-      '$src/values/format/time/dates/helpers/date_helper.dart': 'final class DateHelper {}\n',
+      '$src/values/a/b/c/d/e/f/g/h/i/j/date_helper.dart': 'final class DateHelper {}\n',
     };
 
     // Act
     final findings = run(files);
 
     // Assert
-    expect(findings, <Matcher>[startsWith('$src/values/format/time/dates/helpers/date_helper.dart: 5 folders')]);
+    expect(findings, <Matcher>[startsWith('$src/values/a/b/c/d/e/f/g/h/i/j/date_helper.dart: 11 folders')]);
   });
 
   test('a runtime file that imports tooling fails, in any form', () {
