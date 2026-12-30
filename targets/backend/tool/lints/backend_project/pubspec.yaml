@@ -1,0 +1,10 @@
+name: backend_project
+description: A backend of scribe as a project writes one, routes and their helpers, analyzed with the rules of fiber_backend.
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  fiber_backend:
+    path: ../../..
