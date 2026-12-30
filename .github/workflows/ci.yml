@@ -63,7 +63,7 @@ jobs:
           path: ~/.pub-cache
           key: pub-stable-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
       - name: Use the packages of the repository it depends on
-        run: bash .github/scripts/packages.sh link "${{ matrix.package.folder }}"
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
       - run: dart pub get
       - run: dart format --page-width 120 --set-exit-if-changed .
       - run: dart analyze --fatal-infos .
@@ -98,7 +98,7 @@ jobs:
           path: ~/.pub-cache
           key: pub-${{ matrix.sdk }}-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
       - name: Use the packages of the repository it depends on
-        run: bash .github/scripts/packages.sh link "${{ matrix.package.folder }}"
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
       - run: dart pub get
       - run: dart test
       - if: matrix.package.example
@@ -129,7 +129,7 @@ jobs:
         with:
           channel: stable
       - name: Use the packages of the repository it depends on
-        run: bash .github/scripts/packages.sh link "${{ matrix.package.folder }}"
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
       - run: dart pub get
       - run: dart test -P convergence test/convergence
 
@@ -179,7 +179,7 @@ jobs:
           path: ~/.pub-cache
           key: pub-stable-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
       - name: Use the packages of the repository it depends on
-        run: bash .github/scripts/packages.sh link "${{ matrix.package.folder }}"
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
       - run: dart pub get
       - run: dart test --coverage-path=coverage/lcov.info --coverage-package="${{ matrix.package.name }}"
       - run: bash "$GITHUB_WORKSPACE/.github/scripts/check_coverage.sh" coverage/lcov.info "$MINIMUM_COVERAGE"
