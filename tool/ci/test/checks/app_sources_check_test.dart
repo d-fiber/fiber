@@ -46,6 +46,9 @@ void main() {
     '$src/app/fiber_app.dart': 'final class AppRoot {}\n',
     '$src/values/format/cldr/by_style.dart': 'final class ByStyle {}\n',
     '$src/navigation/router/intents/navigation_intents/go_intent.dart': 'final class GoIntent {}\n',
+    '$src/theme/tokens/spacing.dart': 'final class Spacing {}\n',
+    '$src/platform/platform_scope.dart': 'final class PlatformScope {}\n',
+    '$src/libraries/common_api.dart': 'final class CommonApi {}\n',
     '$src/tooling/format/writing/locales_file.dart':
         "import 'package:fiber_app/src/values/format/cldr/by_style.dart';\n",
     'fiber/app/lints/lib/src/assets/tree/reading/deep/folder.dart': 'final class Folder {}\n',

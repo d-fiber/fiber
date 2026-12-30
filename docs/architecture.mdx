@@ -82,7 +82,7 @@ The device is read by the native code of `fiber_services`, the one Flutter plugi
 
 ## Sources kept by family
 
-Inside `fiber_app`, `lib/src` holds one folder per family, like `packages/flutter/lib/src` of Flutter: `app`, `state`, `navigation`, `media`, `values`, `testing`, `tooling` and `flutter`, with `run_app.dart` beside them. `check_app_sources.dart` fails on any other folder or file there, on a folder deeper than four levels under `lib/src`, and on a runtime family that imports `tooling`, the code that only runs at build time. `check_app_folder_cycles.dart` fails when a folder of `lib/src` reaches itself again through its imports, so every folder reads and tests on top of the folders it imports.
+Inside `fiber_app`, `lib/src` holds one folder per family, like `packages/flutter/lib/src` of Flutter: `app`, `state`, `navigation`, `media`, `values`, `widgets`, `theme`, `platform`, `libraries`, `testing`, `tooling` and `flutter`, with `run_app.dart` beside them. `check_app_sources.dart` fails on any other folder or file there, on a folder deeper than four levels under `lib/src`, and on a runtime family that imports `tooling`, the code that only runs at build time. `check_app_folder_cycles.dart` fails when a folder of `lib/src` reaches itself again through its imports, so every folder reads and tests on top of the folders it imports.
 
 `fiber_services` is grouped the same way: `service`, `device`, `jobs`, `preferences`, `testing` and `tooling`, with no file beside them. `check_services_sources.dart` checks it with the same rules.
 
