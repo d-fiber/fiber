@@ -1,0 +1,81 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
+import 'package:fiber_lint/rule_kit.dart';
+import 'package:fiber_services_lints/src/analysis/members/dependency_order.dart';
+import 'package:fiber_services_lints/src/analysis/members/implementation_members.dart';
+import 'package:fiber_services_lints/src/analysis/services/service_declaration.dart';
+import 'package:fiber_services_lints/src/analysis/text/member_source.dart';
+
+/// The quick fix of `service_dependency_order`: sorts the fields the
+/// constructor sets by the name of their type, with their comments, and
+/// the parameters of each constructor that set them.
+final class SortServiceDependencies extends SingleLocationFix with FileEdits {
+  /// The fix kind.
+  static const kind = FixKind(
+    'fiber.fix.sortServiceDependencies',
+    DartFixKindPriority.standard,
+    'Sort the dependencies of the service',
+  );
+
+  /// The fix for the diagnostic of [context].
+  SortServiceDependencies({required super.context}) : super(fixKind: kind);
+
+  @override
+  List<TextEdit> get edits {
+    final declaration = node.thisOrAncestorOfType<ClassDeclaration>();
+    final service = declaration == null ? null : ServiceDeclaration.of(declaration);
+    final members = service == null ? null : ImplementationMembers.of(service: service, unit: unitResult.unit);
+    if (members == null || DependencyOrder.misplacedIn(members).isEmpty) return const <TextEdit>[];
+    final source = MemberSource(unitResult.content);
+    return <TextEdit>[
+      ..._sorted(written: DependencyOrder.fieldsOf(members), startOf: (node) => source.startOf(node as ClassMember)),
+      for (final group in DependencyOrder.parametersOf(members))
+        ..._sorted(written: group, startOf: (node) => node.offset),
+    ];
+  }
+
+  /// The edits that write in the place of each of [written] the one that
+  /// comes there once they are sorted, from [startOf] to its end.
+  List<TextEdit> _sorted({required List<Dependency> written, required int Function(AstNode) startOf}) {
+    final sorted = DependencyOrder.sorted(written);
+    return <TextEdit>[
+      for (var index = 0; index < written.length; index++)
+        if (written[index].node != sorted[index].node)
+          Replacement.between(
+            offset: startOf(written[index].node),
+            end: written[index].node.end,
+            text: unitResult.content.substring(startOf(sorted[index].node), sorted[index].node.end),
+          ),
+    ];
+  }
+}
