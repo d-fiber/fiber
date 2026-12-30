@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://github.com/d-fiber/fiber">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-white.png">
+      <img src="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-dark.png" alt="Fiber" width="220">
+    </picture>
+  </a>
+</p>
+
 <h1 align="center">fiber_backend</h1>
 
 <p align="center">
@@ -10,11 +19,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/d-fiber/fiber/blob/main/targets/backend/CHANGELOG.md">Changelog</a> |
-  <a href="https://github.com/d-fiber/fiber/blob/main/targets/backend/CONTRIBUTING.md">Contributing</a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/targets/backend/CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/d-fiber/fiber/blob/main/targets/backend/CONTRIBUTING.md">Contributing</a> ·
+  <a href="https://github.com/d-fiber/fiber">Fiber</a>
 </p>
 
 The routes live in `backend/lib/`, one file per path. `scribe dev` and `scribe build` generate the server that puts them together and starts it, on the engine of scribe that [fiber_backend_services](https://github.com/d-fiber/fiber/tree/main/services/backend) carries with the services and the capabilities the routes read.
+
+> `fiber_backend` is part of [Fiber](https://github.com/d-fiber/fiber). It is the route side of a Fiber backend, on the services of [fiber_backend_services](https://github.com/d-fiber/fiber/tree/main/services/backend).
 
 ## Features
 
@@ -61,6 +73,10 @@ class HelloGet extends Get<void> {
 
 - The guide is the Routes page of the scribe documentation.
 - [CHANGELOG.md](https://github.com/d-fiber/fiber/blob/main/targets/backend/CHANGELOG.md) lists what each release brings.
+
+## Contributing
+
+Issues and pull requests go to [d-fiber/fiber](https://github.com/d-fiber/fiber), as [CONTRIBUTING.md](https://github.com/d-fiber/fiber/blob/main/CONTRIBUTING.md) explains. Report a vulnerability privately, as [SECURITY.md](https://github.com/d-fiber/fiber/blob/main/SECURITY.md) explains.
 
 ## License
 
