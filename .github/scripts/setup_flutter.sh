@@ -46,10 +46,11 @@ sha256="$(jq -r .sha256 <<<"$release")"
 download="$RUNNER_TEMP/${archive##*/}"
 curl -fsSL --retry 3 -o "$download" "$base/$archive"
 
+# Read from stdin: with a file name that holds a backslash, as on Windows, sha256sum escapes its output.
 if command -v sha256sum >/dev/null; then
-  actual="$(sha256sum "$download" | cut -d' ' -f1)"
+  actual="$(sha256sum <"$download" | cut -d' ' -f1)"
 else
-  actual="$(shasum -a 256 "$download" | cut -d' ' -f1)"
+  actual="$(shasum -a 256 <"$download" | cut -d' ' -f1)"
 fi
 if [[ "$actual" != "$sha256" ]]; then
   echo "The archive $archive has the SHA-256 $actual, not the $sha256 of the release list." >&2
