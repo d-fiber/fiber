@@ -103,7 +103,7 @@ final class SnippetPackage {
   /// package.
   ///
   /// The `pubspec_overrides.yaml` of [template], written by
-  /// `tool/dev/clone.sh` to read the clone of `fiber_app_services`, is written
+  /// `tool/dev/clone.sh` to read `fiber_app_services` from `services/app`, is written
   /// too, its paths made absolute, so the page is checked against the same
   /// `fiber_app_services` as the example.
   void writeTo({required String directory, required String template}) {

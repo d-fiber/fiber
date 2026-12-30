@@ -43,6 +43,7 @@ Directory _temporaryFolder() {
 /// Makes [path], under [parent], look like a git clone.
 void _clone({required Directory parent, required String path}) {
   Directory(p.join(parent.path, path, '.git')).createSync(recursive: true);
+  File(p.join(parent.path, path, 'pubspec.yaml')).writeAsStringSync('name: beside\n');
 }
 
 /// A git working tree at [path] under [parent].
@@ -54,72 +55,42 @@ String _workingTree({required Directory parent, required String path}) {
 }
 
 void main() {
-  test('locate mounts the clones at their short folders', () {
+  test('locate finds the root of the working tree from a folder inside it', () {
     // Arrange
     final parent = _temporaryFolder();
     final root = _workingTree(parent: parent, path: 'hub');
-    _clone(parent: parent, path: 'services');
+    final inside = Directory(p.join(root, 'tool', 'ci'))..createSync(recursive: true);
 
     // Act
-    final repository = Repository.locate(root);
+    final repository = Repository.locate(inside.path);
 
     // Assert
-    expect(repository.mounts, <String, String>{'fiber/services': p.join(parent.path, 'services')});
+    expect(repository.root, root);
   });
 
-  test('locate mounts no clone of fiber_app, which lives in targets/app', () {
+  test('the files leave out a clone beside the repository', () {
     // Arrange
     final parent = _temporaryFolder();
     final root = _workingTree(parent: parent, path: 'hub');
+    File(p.join(root, 'pubspec.yaml')).writeAsStringSync('name: hub\n');
     _clone(parent: parent, path: 'app');
-    _clone(parent: parent, path: 'fiber_app');
-
-    // Act
-    final repository = Repository.locate(root);
-
-    // Assert
-    expect(repository.mounts, isEmpty);
-  });
-
-  test('locate still mounts the clones named like their repository', () {
-    // Arrange
-    final parent = _temporaryFolder();
-    final root = _workingTree(parent: parent, path: 'fiber');
-    _clone(parent: parent, path: 'fiber_app_services');
-
-    // Act
-    final repository = Repository.locate(root);
-
-    // Assert
-    expect(repository.mounts, <String, String>{'fiber/services': p.join(parent.path, 'fiber_app_services')});
-  });
-
-  test('locate mounts a git worktree, whose .git is a file', () {
-    // Arrange
-    final parent = _temporaryFolder();
-    final root = _workingTree(parent: parent, path: 'hub');
-    File(p.join(parent.path, 'services', '.git'))
-      ..createSync(recursive: true)
-      ..writeAsStringSync('gitdir: /elsewhere\n');
-
-    // Act
-    final repository = Repository.locate(root);
-
-    // Assert
-    expect(repository.mounts, <String, String>{'fiber/services': p.join(parent.path, 'services')});
-  });
-
-  test('locate prefers the short folder when both clones are there', () {
-    // Arrange
-    final parent = _temporaryFolder();
-    final root = _workingTree(parent: parent, path: 'hub');
     _clone(parent: parent, path: 'services');
-    _clone(parent: parent, path: 'fiber_app_services');
 
     // Act
-    final repository = Repository.locate(root);
+    final files = Repository.locate(root).files();
 
     // Assert
-    expect(repository.mounts, <String, String>{'fiber/services': p.join(parent.path, 'services')});
+    expect(files, <String>['pubspec.yaml']);
+  });
+
+  test('locate fails outside a git working tree', () {
+    // Arrange
+    final parent = _temporaryFolder();
+
+    // Act
+    void locate() => Repository.locate(parent.path);
+
+    // Assert
+    expect(locate, throwsStateError);
   });
 }

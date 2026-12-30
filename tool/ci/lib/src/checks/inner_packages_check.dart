@@ -51,7 +51,10 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// examples: they are built on fiber_lint, and a project turns them on
 /// through the umbrellas, never as a dependency. So may the inner packages
 /// themselves, in `packages/`, with their examples and test fixtures: they
-/// build on each other, and the umbrellas bring them to a project.
+/// build on each other, and the umbrellas bring them to a project. So may
+/// the services packages in `services/` and their examples, but for the
+/// example of the umbrella `fiber_app_services`: they are packages of the
+/// framework, built on the inner packages, not projects.
 ///
 /// `fiber doctor` checks the pubspecs of a project with its own copy of the
 /// list, since it cannot read this repository: this check keeps the copy in
@@ -81,6 +84,10 @@ final class InnerPackagesCheck implements RepositoryCheck {
 
   /// The folder of the inner packages, which build on each other.
   static const String innerFolder = 'packages';
+
+  /// The folder of the services packages, which build on the inner
+  /// packages, as `fiber_app_services` does.
+  static const String servicesFolder = 'services';
 
   /// The name of the list in each of [listFiles].
   static const String listName = 'fiberInnerPackages';
@@ -120,7 +127,7 @@ final class InnerPackagesCheck implements RepositoryCheck {
       for (final package in workspace.packages)
         if (!_shippedByUmbrella(package: package, umbrellaPaths: umbrellaPaths))
           for (final pubspec in <Pubspec>[package.pubspec, ?package.example])
-            ..._declarations(pubspec: pubspec, inner: names),
+            ..._declarations(pubspec: pubspec, inner: names, umbrellaPaths: umbrellaPaths),
       for (final path in listFiles)
         if (repository.isFile(path)) ...listFindings(path: path, source: repository.read(path), inner: names),
     ];
@@ -144,11 +151,17 @@ final class InnerPackagesCheck implements RepositoryCheck {
   static bool _shippedByUmbrella({required Package package, required List<String> umbrellaPaths}) =>
       umbrellaPaths.any((path) => package.path.startsWith('$path/'));
 
-  List<Finding> _declarations({required Pubspec pubspec, required Set<String> inner}) {
+  List<Finding> _declarations({
+    required Pubspec pubspec,
+    required Set<String> inner,
+    required List<String> umbrellaPaths,
+  }) {
     final directory = pubspec.directory;
+    final isUmbrellaExample = umbrellaPaths.any((path) => directory.startsWith('$path/'));
     if (directory.startsWith('$toolsFolder/') ||
         directory.startsWith('$pluginsFolder/') ||
         directory.startsWith('$innerFolder/') ||
+        (directory.startsWith('$servicesFolder/') && !isUmbrellaExample) ||
         umbrellas.contains(pubspec.name)) {
       return const <Finding>[];
     }

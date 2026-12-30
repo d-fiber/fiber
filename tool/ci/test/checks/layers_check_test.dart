@@ -41,7 +41,7 @@ void main() {
   }
 
   final repository = <String, String>{
-    'fiber/services/pubspec.yaml': pubspec(name: 'fiber_app_services', extra: '  fiber_json: ^1.0.0\n'),
+    'services/app/pubspec.yaml': pubspec(name: 'fiber_app_services', extra: '  fiber_json: ^1.0.0\n'),
     'targets/app/pubspec.yaml': pubspec(name: 'fiber_app', extra: '  fiber_database: ^1.0.0\n'),
   };
 

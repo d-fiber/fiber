@@ -14,21 +14,21 @@ This package is the base of `fiber_app_services` and `fiber_backend_services`. A
 
 ## The license header
 
-Every Dart file starts with the license header of Fiber, copied verbatim from `.github/header.txt` and followed by an empty line. Run `bash .github/scripts/check_headers.sh` to check it. YAML and JSON files carry no comment.
+Every Dart file starts with the license header of Fiber, copied verbatim from `tool/ci/data/fiber_header.txt` at the root of the repository and followed by an empty line. Run `bash ../../.github/scripts/check_headers.sh services/core` to check it. YAML and JSON files carry no comment.
 
 ## Checks
 
 ```sh
 dart pub get
 dart format --page-width 120 --set-exit-if-changed .
-bash .github/scripts/analyze.sh .
-bash .github/scripts/check_headers.sh
+bash ../../.github/scripts/analyze.sh .
+bash ../../.github/scripts/check_headers.sh services/core
 dart test --coverage-path=coverage/lcov.info --coverage-package=fiber_core_services
-bash .github/scripts/check_coverage.sh coverage/lcov.info 95
+bash ../../.github/scripts/check_coverage.sh coverage/lcov.info 95
 dart doc --validate-links --output /tmp/fiber_core_services_doc
 dart pub publish --dry-run
 ```
 
-Run `bash .github/scripts/analyze.sh .`, not a bare `dart analyze`: a run over several roots can drop the diagnostics of the analyzer plugins and still pass (d-fiber/fiber_lint#94).
+Run `bash ../../.github/scripts/analyze.sh .`, not a bare `dart analyze`: a run over several roots can drop the diagnostics of the analyzer plugins and still pass (d-fiber/fiber_lint#94).
 
 Tests follow Arrange / Act / Assert, and the package itself depends on nothing but `fiber_observable` and `meta`: no Flutter, so that a server uses it.

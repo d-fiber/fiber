@@ -31,7 +31,7 @@ import 'package:caleb_ci/src/checks/finding.dart';
 import 'package:caleb_ci/src/checks/sources_layout_check.dart';
 import 'package:caleb_ci/src/repository.dart';
 
-/// Checks the layout of `fiber/services/lib/src`: one folder per family, like
+/// Checks the layout of `services/app/lib/src`: one folder per family, like
 /// `packages/flutter/lib/src` of Flutter, no folder deeper than ten levels,
 /// and no runtime code that imports the tooling.
 ///
@@ -42,7 +42,7 @@ import 'package:caleb_ci/src/repository.dart';
 /// `lib/testing.dart`, and `tooling` for the builders and
 /// the `build` command, which only run at build time.
 ///
-/// Every generated `.g.dart` of `fiber/services/lib` lives in `lib/gen/`:
+/// Every generated `.g.dart` of `services/app/lib` lives in `lib/gen/`:
 /// the tables and the histories of the jobs and of the preferences, and the
 /// Dart side of the native bridges, one folder per group of native code
 /// (`lib/gen/bridge/daemon/`). Code written by hand and code written by
@@ -59,7 +59,7 @@ final class ServicesSourcesCheck extends SourcesLayoutCheck {
 
   /// The folder of the library of fiber_app_services, relative to the
   /// repository root.
-  static const String library = 'fiber/services/lib';
+  static const String library = 'services/app/lib';
 
   /// The folder of every generated file of [library].
   static const String generated = '$library/gen';
@@ -71,7 +71,7 @@ final class ServicesSourcesCheck extends SourcesLayoutCheck {
   String get package => 'fiber_app_services';
 
   @override
-  String get sources => 'fiber/services/lib/src';
+  String get sources => 'services/app/lib/src';
 
   @override
   List<String> get families => const <String>[

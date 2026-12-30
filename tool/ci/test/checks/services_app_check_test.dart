@@ -43,7 +43,7 @@ void main() {
   final repository = <String, String>{
     'targets/app/pubspec.yaml': pubspec(name: 'fiber_app', extra: '  fiber_log: ^1.0.0\n'),
     'example/app/pubspec.yaml': pubspec(name: 'app', paths: <String, String>{'fiber_app': '../../targets/app'}),
-    'fiber/services/pubspec.yaml': pubspec(name: 'fiber_app_services', extra: '  fiber_log: ^1.0.0\n'),
+    'services/app/pubspec.yaml': pubspec(name: 'fiber_app_services', extra: '  fiber_log: ^1.0.0\n'),
   };
 
   test('only the app side declares fiber_app', () {
@@ -58,10 +58,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/services/pubspec.yaml': pubspec(
-        name: 'fiber_app_services',
-        paths: <String, String>{'fiber_app': '../app'},
-      ),
+      'services/app/pubspec.yaml': pubspec(name: 'fiber_app_services', paths: <String, String>{'fiber_app': '../app'}),
     };
 
     // Act
@@ -70,7 +67,7 @@ void main() {
     // Assert
     expect(
       findings.single,
-      'fiber/services/pubspec.yaml: dependencies declares fiber_app, the app '
+      'services/app/pubspec.yaml: dependencies declares fiber_app, the app '
       'side: keep an amount or a measure in plain fields on the services '
       'side, and let the app turn it into its type.',
     );

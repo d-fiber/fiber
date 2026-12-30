@@ -3,14 +3,13 @@ title: "Architecture"
 description: "This page explains how the packages of Fiber are laid out, the rules that keep them apart, and the script of tool/ci/bin that enforces each rule."
 ---
 
-This page explains how the packages of Fiber are laid out, the rules that keep them apart, and the script of `tool/ci/bin` that enforces each rule. Every script runs from the root of this repository, over the clones of the packages beside it, and `dart run tool/ci/bin/check_all.dart` runs them all.
+This page explains how the packages of Fiber are laid out, the rules that keep them apart, and the script of `tool/ci/bin` that enforces each rule. Every script runs from the root of this repository, over every package in it, and `dart run tool/ci/bin/check_all.dart` runs them all.
 
 ## The repositories
 
-The analyzer plugins and the packages the umbrellas are made of live in this repository, `d-fiber/fiber`, with the docs, the example and the checks between the packages. `fiber_app` and `fiber_backend` live here too, under `targets/`. The other umbrellas and `fiber_app_spec` live in repositories of their own, the `fiber` command and fiber forge in private ones:
+The analyzer plugins, the packages the umbrellas are made of, the services packages and the targets, `fiber_app` and `fiber_backend`, live in this repository, `d-fiber/fiber`, with the docs, the example and the checks between the packages. `fiber_app_spec` lives in a repository of its own, the `fiber` command and fiber forge in private ones:
 
 ```
-d-fiber/fiber_app_services        fiber_app_services, the services side and its native code
 d-fiber/fiber_app_spec        fiber_app_spec, the description of the widgets, facets and theme parts, on pub.dev
 d-fiber/fiber
   lints/
@@ -30,6 +29,10 @@ d-fiber/fiber
       blackbox/               fiber_blackbox, fiber_app_blackbox and fiber_services_blackbox, on pub.dev
       chrono/                 fiber_chrono, fiber_app_chrono and fiber_services_chrono, on pub.dev
       network_media/          fiber_network_media, fiber_app_network_media and fiber_services_network_media, on pub.dev
+  services/
+    app/                      fiber_app_services, the services side and its native code, on pub.dev
+    core/                     fiber_core_services, the service annotation, base class and scope, on pub.dev
+    backend/                  fiber_backend_services, the services of a scribe project, by git at its tag
   targets/
     app/                      fiber_app, the app side, on pub.dev
       devtools/               fiber_provider_devtools, the provider tab of DevTools
@@ -44,20 +47,19 @@ d-fiber/fiber
 
 The names say nothing of the side that uses a package: the umbrellas do, by what they export. A DevTools extension is a package nested in the package that ships it. An analyzer plugin is a package of its own, published on pub.dev, because the analysis server cannot compile the umbrella that turns it on.
 
-A package takes another one from pub.dev once it is published there, and by git at a commit until then: the example takes `fiber_app` and `fiber_app_services` at the commits `fiber create` writes, and the `fiber` command takes the sdk and the server of fiber forge the same way. Both umbrellas will move to pub.dev. `bash tool/dev/clone.sh` clones every repository beside this one and writes the `pubspec_overrides.yaml` that make them use each other, so a change is seen everywhere at once on your machine. The scripts of `tool/ci` read those clones. The packages `fiber_app` and `fiber_app_services` are made of are published on their own and come from pub.dev: [fiber_database](https://pub.dev/packages/fiber_database), [fiber_log](https://pub.dev/packages/fiber_log), [fiber_env](https://pub.dev/packages/fiber_env), [fiber_json](https://pub.dev/packages/fiber_json), [fiber_observable](https://pub.dev/packages/fiber_observable), [fiber_parity](https://pub.dev/packages/fiber_parity), [fiber_lint](https://pub.dev/packages/fiber_lint), and the shared features below.
+A package takes another one from pub.dev once it is published there, and by git at a commit until then: the example takes `fiber_app` and `fiber_app_services` at the commits `fiber create` writes, and the `fiber` command takes the sdk and the server of fiber forge the same way. Both umbrellas will move to pub.dev. `bash tool/dev/clone.sh` clones `fiber_app_spec` beside this repository and writes the `pubspec_overrides.yaml` that make the packages use each other, so a change is seen everywhere at once on your machine. The packages `fiber_app` and `fiber_app_services` are made of are published on their own and come from pub.dev: [fiber_database](https://pub.dev/packages/fiber_database), [fiber_log](https://pub.dev/packages/fiber_log), [fiber_env](https://pub.dev/packages/fiber_env), [fiber_json](https://pub.dev/packages/fiber_json), [fiber_observable](https://pub.dev/packages/fiber_observable), [fiber_parity](https://pub.dev/packages/fiber_parity), [fiber_lint](https://pub.dev/packages/fiber_lint), and the shared features below.
 
 ## The clones
 
-Each repository is cloned once, in a short folder named after what it holds, beside `hub`, the clone of this repository. The two analyzer plugins go under `lints/`:
+Each repository is cloned once, in a short folder named after what it holds, beside `hub`, the clone of this repository:
 
 ```
 fiber/
   hub/              d-fiber/fiber
-  services/         d-fiber/fiber_app_services
   spec/             d-fiber/fiber_app_spec
 ```
 
-`bash tool/dev/clone.sh` makes this layout and points each package at the clones it depends on, such as `fiber_app_services` at `../hub/lints/services`, and the example at `targets/app`. The scripts of `tool/ci` read the clones at these folders, and still at a folder named like the repository, such as `../fiber_app`, for a machine that kept the former layout.
+`bash tool/dev/clone.sh` makes this layout and points each package at the folders of the packages it depends on, such as `services/app` at `lints/services`, and the example at `targets/app`.
 
 ## Only the umbrellas are declared
 

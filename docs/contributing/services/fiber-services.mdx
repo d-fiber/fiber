@@ -91,7 +91,7 @@ windows/
                                                   events/, bridge/ (generated), test/
 ```
 
-Flutter registers one plugin class per platform, `FiberServicesPlugin` (`FiberServicesPluginCApi` on Windows), which only starts each group: today `DaemonPlugin`. The C and C++ files include each other from the root of their platform, as `#include "daemon/parts/battery/battery_bridge.h"`, so two groups may both have a `core/`. The Pigeon channels are named `dev.flutter.pigeon.daemon.*`. The Swift unit tests are in `ios/RunnerTests/` and `macos/RunnerTests/` of the [example](https://github.com/d-fiber/fiber_app_services/tree/main/example), whose `integration_test/` reads the real device on each platform.
+Flutter registers one plugin class per platform, `FiberServicesPlugin` (`FiberServicesPluginCApi` on Windows), which only starts each group: today `DaemonPlugin`. The C and C++ files include each other from the root of their platform, as `#include "daemon/parts/battery/battery_bridge.h"`, so two groups may both have a `core/`. The Pigeon channels are named `dev.flutter.pigeon.daemon.*`. The Swift unit tests are in `ios/RunnerTests/` and `macos/RunnerTests/` of the [example](https://github.com/d-fiber/fiber/tree/main/services/app/example), whose `integration_test/` reads the real device on each platform.
 
 To add a group, `camera` here:
 
@@ -108,7 +108,7 @@ The analyzer plugin is the package [fiber_services_lints](/tooling/services-lint
 
 ## What the CI checks
 
-From `tool/ci` of the repository fiber, with fiber_app_services and fiber_services_lints cloned beside it:
+From `tool/ci` of the repository fiber, which holds fiber_app_services in `services/app` and fiber_services_lints in `lints/services`:
 
 - `dart run bin/check_services_sources.dart` fails on a folder of `lib/src` outside these families, on a folder deeper than ten levels, on a runtime file that imports `tooling`, and on a generated `.g.dart` outside `lib/gen/`.
 - `dart run bin/check_native_plugins.dart` fails when a package other than `fiber_app_services` declares platforms under `flutter: plugin:`.

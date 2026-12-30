@@ -99,6 +99,11 @@ final class DocsSite {
   /// follows to open a file or a folder.
   static const String githubUrl = 'https://github.com/d-fiber/';
 
+  /// The repository the checks read the files of, among those [githubUrl]
+  /// leads to: this one. A link to another repository, such as a published
+  /// package, is not checked.
+  static const String repositoryName = 'fiber';
+
   /// The files docs.page may read the page of [route] from: `<route>.mdx`,
   /// or the `index.mdx` of the folder `<route>`, which is how `/` is
   /// `docs/index.mdx`.

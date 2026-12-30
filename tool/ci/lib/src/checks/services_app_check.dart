@@ -52,7 +52,7 @@ final class ServicesAppCheck implements RepositoryCheck {
   static const String app = 'fiber_app';
 
   /// The directories of the services side, relative to the repository root.
-  static const List<String> servicesSide = <String>['example/services', 'fiber/services'];
+  static const List<String> servicesSide = <String>['example/services', 'services/app'];
 
   /// A check of [workspace].
   const ServicesAppCheck(this.workspace);

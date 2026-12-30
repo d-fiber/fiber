@@ -211,12 +211,12 @@ void main() {
   test('a project nested without a Dart file is neither fetched nor keeps its package from being analyzed whole', () {
     // Arrange
     final package = Package(
-      pubspec: Pubspec.parse(directory: 'fiber/services/lints', source: 'name: fiber_services_lints\n'),
+      pubspec: Pubspec.parse(directory: 'services/app/lints', source: 'name: fiber_services_lints\n'),
     );
     const files = <String>{
-      'fiber/services/lints/lib/lints.dart',
-      'fiber/services/lints/test/convergence/convergence_test.dart',
-      'fiber/services/lints/test/convergence/package/pubspec.yaml',
+      'services/app/lints/lib/lints.dart',
+      'services/app/lints/test/convergence/convergence_test.dart',
+      'services/app/lints/test/convergence/package/pubspec.yaml',
     };
 
     // Act

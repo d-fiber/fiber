@@ -23,6 +23,12 @@ updates:
       - /packages/shared/blackbox
       - /packages/shared/chrono
       - /packages/shared/network_media
+      - /services/app
+      - /services/app/example
+      - /services/app/example/services
+      - /services/backend
+      - /services/backend/example/services
+      - /services/core
       - /targets/app
       - /targets/app/devtools
       - /targets/app/example
