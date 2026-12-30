@@ -193,7 +193,7 @@ published by hand.
 
 The `fiber` command is
 released from a private repository, with the compiled `fiber` of each machine attached to
-its GitHub Release. `fiber create` takes `fiber_app` and `fiber_services` from pub.dev at
+its GitHub Release. `fiber create` takes `fiber_app` and `fiber_app_services` from pub.dev at
 the versions of `FiberPackage.version` in the command, so a release of one of them
 reaches new projects within that constraint.
 

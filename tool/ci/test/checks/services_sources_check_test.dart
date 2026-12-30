@@ -44,6 +44,7 @@ void main() {
   final layout = <String, String>{
     '$src/service/service_impl.dart': 'abstract class ServiceImpl {}\n',
     '$src/device/models/network/device_network.dart': 'final class DeviceNetwork {}\n',
+    '$src/device/platforms/log/android/android_log.dart': 'final class AndroidLog {}\n',
     '$src/jobs/jobs.dart': "import 'package:fiber_app_services/src/device/daemon.dart';\n",
     '$src/preferences/preferences.dart': 'final class Preferences {}\n',
     '$src/testing/in_memory_database.dart': 'void openInMemoryDatabase() {}\n',
@@ -52,7 +53,7 @@ void main() {
     'fiber/services/test/src/device/models/network/deep/x_test.dart': 'void main() {}\n',
   };
 
-  test('the families and three levels pass', () {
+  test('the families and four levels pass', () {
     // Act
     final findings = run(layout);
 
@@ -78,15 +79,18 @@ void main() {
     ]);
   });
 
-  test('a fourth folder below lib/src fails', () {
+  test('a fifth folder below lib/src fails', () {
     // Arrange
-    final files = <String, String>{...layout, '$src/jobs/host/worker/isolate/run_worker.dart': 'void runWorker() {}\n'};
+    final files = <String, String>{
+      ...layout,
+      '$src/jobs/host/worker/isolate/entry/run_worker.dart': 'void runWorker() {}\n',
+    };
 
     // Act
     final findings = run(files);
 
     // Assert
-    expect(findings, <Matcher>[startsWith('$src/jobs/host/worker/isolate/run_worker.dart: 4 folders')]);
+    expect(findings, <Matcher>[startsWith('$src/jobs/host/worker/isolate/entry/run_worker.dart: 5 folders')]);
   });
 
   test('a runtime file that imports tooling fails, in any form', () {

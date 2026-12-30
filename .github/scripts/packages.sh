@@ -93,7 +93,9 @@ matrix() {
 
   {
     for folder in "${selected[@]-}"; do
-      [[ -n "$folder" ]] && describe "$folder"
+      if [[ -n "$folder" ]]; then
+        describe "$folder"
+      fi
     done
   } | jq -s -c 'sort_by(.folder)'
 }
