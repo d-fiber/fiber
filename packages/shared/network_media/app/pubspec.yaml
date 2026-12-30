@@ -1,0 +1,28 @@
+name: fiber_app_network_media
+description: "Images of URLs for Flutter apps, downloaded once, kept on the device under a budget, and drawn with their blurhash by NetworkImageView."
+version: 3.0.0
+repository: https://github.com/d-fiber/fiber_network_media
+issue_tracker: https://github.com/d-fiber/fiber_network_media/issues
+
+resolution: workspace
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+dependencies:
+  clock: ^1.1.3
+  fiber_database: ^4.0.1
+  fiber_network_media: ^4.0.0
+  fiber_observable: ^5.0.0
+  fiber_parity: ^3.0.0
+  flutter:
+    sdk: flutter
+  http: ^1.7.0
+  http_parser: ^4.1.3
+  meta: ^1.19.0
+
+dev_dependencies:
+  fiber_lint: ^2.0.2
+  flutter_test:
+    sdk: flutter
