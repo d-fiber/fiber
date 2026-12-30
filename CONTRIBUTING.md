@@ -28,16 +28,15 @@ pull request from it.
 
 ## Working on the repositories
 
-This repository holds the analyzer plugins, under `lints/`, and the packages the umbrellas
-are made of, under `packages/`, with the docs, the example project and the checks between
-the packages. The other packages still have a repository of their own:
+This repository holds the analyzer plugins, under `lints/`, the packages the umbrellas
+are made of, under `packages/`, and `fiber_app` and `fiber_backend`, under `targets/`, with
+the docs, the example project and the checks between the packages. The other packages still have a repository of their own:
 
 | Repository | What it holds | Visibility |
 | --- | --- | --- |
-| `d-fiber/fiber_app` | `fiber_app`, its DevTools app and its examples | public |
 | `d-fiber/fiber_app_services` | `fiber_app_services` and its example | public |
 | `d-fiber/fiber_app_spec` | `fiber_app_spec`, the one description of the widgets, facets and theme parts that `fiber_app`, fiber forge and the command read | public |
-| `d-fiber/fiber` | `lints/core` (fiber_lint), `lints/services` (fiber_services_lints), `lints/targets/app` (fiber_app_lints), `packages/` (the core packages, fiber_database and the shared features), the docs, `example/`, `tool/ci`, `install` and `tool/dev` | public |
+| `d-fiber/fiber` | `lints/core` (fiber_lint), `lints/services` (fiber_services_lints), `lints/targets/app` (fiber_app_lints), `packages/` (the core packages, fiber_database and the shared features), `targets/app` (fiber_app, its DevTools app and its examples), `targets/backend` (fiber_backend), the docs, `example/`, `tool/ci`, `install` and `tool/dev` | public |
 
 Each repository is cloned once, in a short folder named after what it holds. This one is
 `hub`:
@@ -45,7 +44,6 @@ Each repository is cloned once, in a short folder named after what it holds. Thi
 ```
 fiber/
   hub/              d-fiber/fiber
-  app/              d-fiber/fiber_app
   services/         d-fiber/fiber_app_services
   spec/             d-fiber/fiber_app_spec
 ```
