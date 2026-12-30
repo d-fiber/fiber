@@ -85,6 +85,10 @@ final class ImportThroughUmbrellaTest extends AnalysisRuleTest {
       )
       ..addFile('lib/src/logs.dart', "export 'package:fiber_log/log.dart' hide log;\n")
       ..addFile('lib/src/preferences/preferences.dart', 'const int preferences = 1;\n');
+    newPackage('fiber_app_services').addFile(
+      'lib/fiber_app_services.dart',
+      "export 'package:fiber_log/log.dart' hide log;\nconst int appServices = 1;\n",
+    );
     for (final name in _publishedParts) {
       newPackage(name).addFile('lib/$name.dart', 'const int part = 1;\n');
     }
@@ -245,6 +249,16 @@ const int value = preferences;
 
     // Assert
     await assertNoDiagnostics(code);
+  }
+
+  Future<void> test_appServicesIsAnUmbrella() async {
+    // Arrange
+    _dependOn(test: this, umbrella: 'fiber_app_services');
+    const uri = "'package:fiber_log/log.dart'";
+    const code = 'import $uri;\n\nconst int value = log;\n';
+
+    // Assert
+    await _assertUri(code: code, uri: uri);
   }
 
   Future<void> test_importOfTheUmbrella() async {
