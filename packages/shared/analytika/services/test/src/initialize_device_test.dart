@@ -26,6 +26,7 @@
 // Unauthorized copying or reproduction of this script, in whole or in part,
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
+
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_analytika/testing.dart';

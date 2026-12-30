@@ -48,7 +48,9 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// them as well: they make the tool that designs a project, which no
 /// project depends on. So may the analyzer plugins in `lints/` and their
 /// examples: they are built on fiber_lint, and a project turns them on
-/// through the umbrellas, never as a dependency.
+/// through the umbrellas, never as a dependency. So may the inner packages
+/// themselves, in `packages/`, with their examples and test fixtures: they
+/// build on each other, and the umbrellas bring them to a project.
 ///
 /// `fiber doctor` checks the pubspecs of a project with its own copy of the
 /// list, since it cannot read this repository: this check keeps the copy in
@@ -75,6 +77,9 @@ final class InnerPackagesCheck implements RepositoryCheck {
   /// The folder of the analyzer plugins, which may declare an inner package
   /// and which a project turns on through the umbrellas.
   static const String pluginsFolder = 'lints';
+
+  /// The folder of the inner packages, which build on each other.
+  static const String innerFolder = 'packages';
 
   /// The name of the list in each of [listFiles].
   static const String listName = 'fiberInnerPackages';
@@ -142,6 +147,7 @@ final class InnerPackagesCheck implements RepositoryCheck {
     final directory = pubspec.directory;
     if (directory.startsWith('$toolsFolder/') ||
         directory.startsWith('$pluginsFolder/') ||
+        directory.startsWith('$innerFolder/') ||
         umbrellas.contains(pubspec.name)) {
       return const <Finding>[];
     }

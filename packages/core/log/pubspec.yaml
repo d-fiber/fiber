@@ -7,7 +7,7 @@ repository: https://github.com/d-fiber/fiber_log
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
-  flutter: ">=3.41.0"
+  flutter: ">=3.47.0"
 
 dependencies:
   analyzer: ^14.8.0

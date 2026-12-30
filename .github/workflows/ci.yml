@@ -25,6 +25,7 @@ jobs:
     outputs:
       packages: ${{ steps.packages.outputs.packages }}
       convergence: ${{ steps.packages.outputs.convergence }}
+      devtools: ${{ steps.packages.outputs.devtools }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -37,13 +38,14 @@ jobs:
           packages="$(bash .github/scripts/packages.sh matrix "$BASE" "$HEAD")"
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
           echo "convergence=$(jq -c 'map(select(.convergence))' <<< "$packages")" >> "$GITHUB_OUTPUT"
+          echo "devtools=$(jq -c 'map(select(.devtools))' <<< "$packages")" >> "$GITHUB_OUTPUT"
           echo "### Packages to check" >> "$GITHUB_STEP_SUMMARY"
-          jq -r '.[] | "- \(.name) (\(.folder))"' <<< "$packages" >> "$GITHUB_STEP_SUMMARY"
+          jq -r '.[] | "- \(.name) (\(.folder), \(.tool))"' <<< "$packages" >> "$GITHUB_STEP_SUMMARY"
 
   analyze:
     name: Format and analyze (${{ matrix.package.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     needs: changes
     if: needs.changes.outputs.packages != '[]'
     strategy:
@@ -55,28 +57,38 @@ jobs:
         working-directory: ${{ matrix.package.folder }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - if: ${{ !matrix.package.flutter }}
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
         with:
           sdk: stable
+      - if: matrix.package.flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          cache: true
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
           key: pub-stable-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
       - name: Use the packages of the repository it depends on
         run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
-      - run: dart pub get
+      - run: ${{ matrix.package.tool }} pub get
+      - if: matrix.package.example
+        working-directory: ${{ matrix.package.folder }}/example
+        run: ${{ matrix.package.tool }} pub get
+      - if: matrix.package.devtools
+        working-directory: ${{ matrix.package.folder }}/devtools
+        run: flutter pub get
       - run: dart format --page-width 120 --set-exit-if-changed .
       - run: dart analyze --fatal-infos .
       - if: matrix.package.example
         working-directory: ${{ matrix.package.folder }}/example
-        run: |
-          dart pub get
-          dart analyze --fatal-infos .
+        run: dart analyze --fatal-infos .
 
   test:
-    name: Test (${{ matrix.package.name }}, Dart ${{ matrix.sdk }})
+    name: Test (${{ matrix.package.name }}, ${{ matrix.package.flutter && 'Flutter' || 'Dart' }} ${{ matrix.sdk }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     continue-on-error: ${{ matrix.sdk == 'beta' }}
     needs: changes
     if: needs.changes.outputs.packages != '[]'
@@ -90,22 +102,32 @@ jobs:
         working-directory: ${{ matrix.package.folder }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - if: ${{ !matrix.package.flutter }}
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
         with:
           sdk: ${{ matrix.sdk == 'minimum' && matrix.package.minimum_sdk || matrix.sdk }}
+      - if: matrix.package.flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: ${{ matrix.sdk == 'beta' && 'beta' || 'stable' }}
+          flutter-version: ${{ matrix.sdk == 'minimum' && matrix.package.minimum_flutter || '' }}
+          cache: true
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
           key: pub-${{ matrix.sdk }}-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
       - name: Use the packages of the repository it depends on
         run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
-      - run: dart pub get
-      - run: dart test
+      - run: ${{ matrix.package.tool }} pub get
+      - run: ${{ matrix.package.tool }} test
+      - if: matrix.package.chrome && matrix.sdk == 'stable'
+        name: Test on Chrome the tests tagged chrome
+        run: flutter test --platform chrome --tags chrome
       - if: matrix.package.example
         working-directory: ${{ matrix.package.folder }}/example
         run: |
-          dart pub get
-          dart test
+          ${{ matrix.package.tool }} pub get
+          ${{ matrix.package.tool }} test
       - if: matrix.package.run_example
         working-directory: ${{ matrix.package.folder }}/example
         run: dart run bin/main.dart
@@ -133,6 +155,29 @@ jobs:
       - run: dart pub get
       - run: dart test -P convergence test/convergence
 
+  devtools:
+    name: DevTools extension (${{ matrix.package.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: changes
+    if: needs.changes.outputs.devtools != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.devtools) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.package.folder }}/devtools
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test
+      - run: dart run devtools_extensions validate --package=..
+
   downgrade:
     name: Lowest dependencies (${{ matrix.package.name }})
     runs-on: ubuntu-latest
@@ -148,16 +193,22 @@ jobs:
         working-directory: ${{ matrix.package.folder }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - if: ${{ !matrix.package.flutter }}
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
         with:
           sdk: stable
-      - run: dart pub downgrade
+      - if: matrix.package.flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          cache: true
+      - run: ${{ matrix.package.tool }} pub downgrade
       - run: dart analyze --fatal-infos lib
 
   coverage:
     name: Coverage (${{ matrix.package.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     env:
       MINIMUM_COVERAGE: "95"
     needs: changes
@@ -171,23 +222,36 @@ jobs:
         working-directory: ${{ matrix.package.folder }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - if: ${{ !matrix.package.flutter }}
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
         with:
           sdk: stable
+      - if: matrix.package.flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          cache: true
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
           key: pub-stable-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
       - name: Use the packages of the repository it depends on
         run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
-      - run: dart pub get
-      - run: dart test --coverage-path=coverage/lcov.info --coverage-package="${{ matrix.package.name }}"
+      - run: ${{ matrix.package.tool }} pub get
+      - if: ${{ !matrix.package.flutter }}
+        run: dart test --platform vm --coverage-path=coverage/lcov.info --coverage-package="${{ matrix.package.name }}"
+      - if: matrix.package.flutter
+        name: flutter test --coverage, without the generated files of lib/gen
+        run: |
+          flutter test --coverage
+          awk '/^SF:/ { skip = ($0 ~ /^SF:lib\/gen\//) } !skip' coverage/lcov.info > coverage/handwritten.info
+          mv coverage/handwritten.info coverage/lcov.info
       - run: bash "$GITHUB_WORKSPACE/.github/scripts/check_coverage.sh" coverage/lcov.info "$MINIMUM_COVERAGE"
 
   score:
     name: pub.dev score (${{ matrix.package.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       MAXIMUM_MISSING_POINTS: "10"
     needs: changes
@@ -198,16 +262,22 @@ jobs:
         package: ${{ fromJSON(needs.changes.outputs.packages) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - if: ${{ !matrix.package.flutter }}
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
         with:
           sdk: stable
+      - if: matrix.package.flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          cache: true
       - run: dart pub global activate pana
       - run: dart pub global run pana --no-warning --exit-code-threshold "$MAXIMUM_MISSING_POINTS" "${{ matrix.package.folder }}"
 
   docs:
     name: API documentation (${{ matrix.package.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     needs: changes
     if: needs.changes.outputs.packages != '[]'
     strategy:
@@ -219,16 +289,22 @@ jobs:
         working-directory: ${{ matrix.package.folder }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - if: ${{ !matrix.package.flutter }}
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
         with:
           sdk: stable
-      - run: dart pub get
+      - if: matrix.package.flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          cache: true
+      - run: ${{ matrix.package.tool }} pub get
       - run: dart doc --validate-links --output "$RUNNER_TEMP/doc"
 
   publish-dry-run:
     name: Publish dry run (${{ matrix.package.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     needs: changes
     if: needs.changes.outputs.packages != '[]'
     strategy:
@@ -240,11 +316,17 @@ jobs:
         working-directory: ${{ matrix.package.folder }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - if: ${{ !matrix.package.flutter }}
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
         with:
           sdk: stable
-      - run: dart pub get
-      - run: dart pub publish --dry-run
+      - if: matrix.package.flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          cache: true
+      - run: ${{ matrix.package.tool }} pub get
+      - run: ${{ matrix.package.tool }} pub publish --dry-run
 
   release-check:
     name: Version and changelog (${{ matrix.package.name }})
@@ -323,7 +405,7 @@ jobs:
           done
       - name: Dependabot updates every package
         run: |
-          for folder in $(bash .github/scripts/packages.sh list); do
+          for folder in $(bash .github/scripts/packages.sh dependabot); do
             grep -qx "      - /$folder" .github/dependabot.yml || { echo "$folder is missing from .github/dependabot.yml" >&2; exit 1; }
           done
 
@@ -389,6 +471,7 @@ jobs:
       - analyze
       - test
       - convergence
+      - devtools
       - downgrade
       - coverage
       - score

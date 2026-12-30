@@ -34,7 +34,8 @@ import 'package:path/path.dart' as p;
 /// A git working tree whose files the CI scripts read, with the clones of
 /// the packages of Fiber mounted in it.
 ///
-/// The analyzer plugins live in this repository, under `lints/`. The other
+/// The analyzer plugins live in this repository, under `lints/`, and the
+/// inner packages under `packages/`. The other
 /// packages of Fiber live in repositories of their own, cloned beside this
 /// one by `tool/dev/clone.sh` under a short folder, such as `app` for
 /// `fiber_app`. [mounts] puts each

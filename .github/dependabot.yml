@@ -6,6 +6,23 @@ updates:
       - /lints/core/example
       - /lints/services
       - /lints/targets/app
+      - /packages/core/env
+      - /packages/core/env/example
+      - /packages/core/json
+      - /packages/core/json/example
+      - /packages/core/log
+      - /packages/core/log/example
+      - /packages/core/observable
+      - /packages/core/observable/example
+      - /packages/core/parity
+      - /packages/core/parity/example
+      - /packages/database
+      - /packages/database/devtools
+      - /packages/database/example
+      - /packages/shared/analytika
+      - /packages/shared/blackbox
+      - /packages/shared/chrono
+      - /packages/shared/network_media
     schedule:
       interval: weekly
     commit-message:

@@ -8,9 +8,13 @@ set -euo pipefail
 #   packages.sh link <folder>        writes the pubspec_overrides.yaml that makes a package use the folders of the
 #                                    packages of the repository it depends on
 #   packages.sh tag <tag>            the folder and the version of the package of a tag <package>-v<version>
+#   packages.sh dependabot           the folder each package is updated from by dependabot, one per line
 #
 # A package is a folder with a tracked pubspec.yaml and CHANGELOG.md whose pubspec has no publish_to. Every package is
 # checked when a change touches the files the workflows share, or when there is no previous commit to compare with.
+#
+# A package with `resolution: workspace` belongs to the pub workspace of the closest folder above it whose pubspec lists
+# `workspace:`. Its dependencies resolve, and are overridden and updated, at the root of that workspace.
 
 root="$(git rev-parse --show-toplevel)"
 cd "$root"
@@ -40,16 +44,57 @@ minimum_sdk() {
   sed -n 's/^[[:space:]]*sdk:[[:space:]]*["'\'']*>=\([0-9][0-9.]*\).*/\1/p' "$1/pubspec.yaml" | head -n 1
 }
 
-describe() {
+minimum_flutter() {
+  sed -n '/^environment:/,/^[^[:space:]]/s/^[[:space:]]*flutter:[[:space:]]*["'\'']*>=\([0-9][0-9.]*\).*/\1/p' "$1/pubspec.yaml" | head -n 1
+}
+
+uses_flutter() {
+  grep -q '^[[:space:]]*sdk:[[:space:]]*flutter[[:space:]]*$' "$1/pubspec.yaml"
+}
+
+workspace_root() {
   local folder="$1"
+  if ! grep -q '^resolution:[[:space:]]*workspace' "$folder/pubspec.yaml"; then
+    echo "$folder"
+    return
+  fi
+  local parent="$folder"
+  while [[ "$parent" != "." ]]; do
+    parent="$(dirname "$parent")"
+    if [[ -f "$parent/pubspec.yaml" ]] && grep -q '^workspace:' "$parent/pubspec.yaml"; then
+      echo "$parent"
+      return
+    fi
+  done
+  echo "$folder has resolution: workspace but no workspace above it." >&2
+  exit 1
+}
+
+workspace_members() {
+  local root="$1"
+  echo "$root"
+  sed -n '/^workspace:/,/^[^[:space:]-]/s/^[[:space:]]*-[[:space:]]*\([^[:space:]]*\).*/\1/p' "$root/pubspec.yaml" | while read -r member; do
+    echo "$root/$member"
+  done
+}
+
+describe() {
+  local folder="$1" flutter=false
+  if uses_flutter "$folder"; then flutter=true; fi
   jq -n -c \
     --arg folder "$folder" \
     --arg name "$(field "$folder" name)" \
     --arg sdk "$(minimum_sdk "$folder")" \
+    --arg minimum_flutter "$(minimum_flutter "$folder")" \
+    --argjson flutter "$flutter" \
+    --argjson devtools "$([[ -f "$folder/devtools/pubspec.yaml" ]] && echo true || echo false)" \
+    --argjson chrome "$([[ "$flutter" == true ]] && grep -q '^  chrome:' "$folder/dart_test.yaml" 2>/dev/null && echo true || echo false)" \
     --argjson example "$([[ -f "$folder/example/pubspec.yaml" ]] && echo true || echo false)" \
     --argjson run_example "$([[ -f "$folder/example/bin/main.dart" ]] && echo true || echo false)" \
     --argjson convergence "$([[ -d "$folder/test/convergence" ]] && echo true || echo false)" \
-    '{folder: $folder, name: $name, minimum_sdk: $sdk, example: $example, run_example: $run_example, convergence: $convergence}'
+    '{folder: $folder, name: $name, tool: (if $flutter then "flutter" else "dart" end), flutter: $flutter,
+      minimum_sdk: $sdk, minimum_flutter: $minimum_flutter, example: $example, run_example: $run_example,
+      convergence: $convergence, devtools: $devtools, chrome: $chrome}'
 }
 
 matrix() {
@@ -101,21 +146,41 @@ matrix() {
 }
 
 link() {
-  local folder="$1" lines=()
-  for dependency in $(dependencies_of "$folder"); do
+  local root lines=() members=() names=() dependencies=()
+  root="$(workspace_root "$1")"
+  while read -r member; do members+=("$member"); names+=("$(field "$member" name)"); done < <(workspace_members_or_self "$root")
+  for member in "${members[@]}"; do
+    for dependency in $(dependencies_of "$member"); do dependencies+=("$dependency"); done
+  done
+  for dependency in $(printf '%s\n' "${dependencies[@]-}" | sort -u); do
+    [[ -z "$dependency" || " ${names[*]} " == *" $dependency "* ]] && continue
     while read -r other; do
-      if [[ "$other" != "$folder" && "$(field "$other" name)" == "$dependency" ]]; then
-        lines+=("  $dependency:" "    path: $(python3 -c 'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "$other" "$folder")")
+      if [[ "$(field "$other" name)" == "$dependency" ]]; then
+        lines+=("  $dependency:" "    path: $(python3 -c 'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "$other" "$root")")
       fi
     done < <(list)
   done
   if [[ "${#lines[@]}" -eq 0 ]]; then
-    echo "$folder depends on no package of the repository."
+    echo "$root depends on no package of the repository."
     return
   fi
-  printf '%s\n' "dependency_overrides:" "${lines[@]}" > "$folder/pubspec_overrides.yaml"
-  echo "$folder/pubspec_overrides.yaml:"
-  cat "$folder/pubspec_overrides.yaml"
+  printf '%s\n' "dependency_overrides:" "${lines[@]}" > "$root/pubspec_overrides.yaml"
+  echo "$root/pubspec_overrides.yaml:"
+  cat "$root/pubspec_overrides.yaml"
+}
+
+workspace_members_or_self() {
+  if grep -q '^workspace:' "$1/pubspec.yaml"; then
+    workspace_members "$1"
+  else
+    echo "$1"
+  fi
+}
+
+dependabot() {
+  list | while read -r folder; do
+    workspace_root "$folder"
+  done | sort -u
 }
 
 tag() {
@@ -134,6 +199,7 @@ tag() {
       echo "directory=$folder"
       echo "name=$name"
       echo "version=$version"
+      if uses_flutter "$folder"; then echo "tool=flutter"; else echo "tool=dart"; fi
       return
     fi
   done < <(list)
@@ -147,8 +213,9 @@ case "$command" in
   matrix) matrix "${2:-}" "${3:-HEAD}" ;;
   link) link "$2" ;;
   tag) tag "$2" ;;
+  dependabot) dependabot ;;
   *)
-    echo "Usage: packages.sh list | matrix <base> <head> | link <folder> | tag <tag>" >&2
+    echo "Usage: packages.sh list | matrix <base> <head> | link <folder> | tag <tag> | dependabot" >&2
     exit 64
     ;;
 esac
