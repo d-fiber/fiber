@@ -30,8 +30,7 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 import 'package:fiber_backend_services/fiber_backend_services.dart' show Observable, ServiceNotRegistrableError;
-import 'package:fiber_backend_services/registry.dart'
-    show CreatedService, ServiceDispose, ServiceScope, ServiceSlot, ServicesStartup;
+import 'package:fiber_backend_services/registry.dart' show Release, ServiceScope, ServiceSlot, ServicesStartup;
 
 import '../gen/project.dart' show projectCapabilities;
 import '../src/billing/invoice_service.dart';
@@ -90,32 +89,18 @@ abstract final class Services {
       );
 
   static Future<void> _create() async {
-    _greeting.setLazy(() {
-      final service = GreetingServiceImpl(_clockClock.service);
-      return CreatedService(service: service, dispose: service.dispose);
-    });
-    _reportReport.setLazy(() {
-      final service = ReportServiceImpl();
-      return CreatedService(service: service, dispose: service.dispose);
-    });
+    _greeting.setLazy(create: () => GreetingServiceImpl(_clockClock.service));
+    _reportReport.setLazy(create: ReportServiceImpl.new);
     final $clockClock = ClockServiceImpl();
-    await _clockClock.start(service: $clockClock, initialize: $clockClock.initialize, dispose: $clockClock.dispose);
+    await _clockClock.start(service: $clockClock, implementation: $clockClock);
     final $httpHttpClient = HttpClientImpl();
     final $billingTaxTax = TaxServiceImpl();
-    _billingTaxTax.set(service: $billingTaxTax);
-    await _httpHttpClient.start(
-      service: $httpHttpClient,
-      initialize: $httpHttpClient.initialize,
-      dispose: $httpHttpClient.dispose,
-    );
+    _billingTaxTax.fill(service: $billingTaxTax, implementation: $billingTaxTax);
+    await _httpHttpClient.start(service: $httpHttpClient, implementation: $httpHttpClient);
     final $billingPayment = PaymentServiceImpl(_httpHttpClient.service, _clockClock.service);
-    await _billingPayment.start(
-      service: $billingPayment,
-      initialize: $billingPayment.initialize,
-      dispose: $billingPayment.dispose,
-    );
+    await _billingPayment.start(service: $billingPayment, implementation: $billingPayment);
     final $billingInvoices = InvoiceServiceImpl(payments: _billingPayment.service, greeting: _greeting.service);
-    await _billingInvoices.start(service: $billingInvoices, initialize: $billingInvoices.initialize);
+    await _billingInvoices.start(service: $billingInvoices, implementation: $billingInvoices);
   }
 
   /// Releases every service, the last created first, so that a service can still use the services it needs in its
@@ -140,7 +125,7 @@ abstract final class Services {
   ///
   /// Throws a [ServiceNotRegistrableError] when no service is read as [T], and a
   /// `ServiceAlreadyRegisteredError` when the service read as [T] is already there.
-  static void register<T extends Object>({required T service, ServiceDispose? dispose}) {
+  static void register<T extends Object>({required T service, Release? dispose}) {
     if (T == InvoiceService) {
       _billingInvoices.set(service: service as InvoiceService, dispose: dispose);
       return;

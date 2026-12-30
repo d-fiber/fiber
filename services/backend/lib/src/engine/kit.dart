@@ -712,8 +712,6 @@ export 'package:fiber_backend_services/src/engine/kit/process/policy.dart'
         jobVerdict,
         policyTable,
         serializableRetry;
-export 'package:fiber_backend_services/src/engine/kit/service/scope.dart'
-    show ScopeJoin, ScopeLifecycle, ScopeRefused, ScopeRun, ScopeSettled, ScopeStart;
 export 'package:fiber_backend_services/src/engine/kit/service/startup.dart'
     show
         ServerStartup,

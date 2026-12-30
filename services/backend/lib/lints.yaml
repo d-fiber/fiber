@@ -1,4 +1,4 @@
 include: core_lints.yaml
 
 plugins:
-  fiber_services_lints: ^7.1.0
+  fiber_services_lints: ^7.2.0

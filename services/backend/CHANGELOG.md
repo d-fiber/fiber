@@ -17,6 +17,20 @@ It follows fiber_scribe_services 10.0.1; the version jumps to 13.0.0 to line up 
 - `package:fiber_backend_services/engine.dart` is new: what the server of fiber_backend reads of the
   engine, and the parsers of the settings (`DatabaseUrl`, `SmsUrl`, `ColumnKeys`, `SearchKey`) a
   deployment checks before it starts. Like `backend.dart`, it is not for a project.
+- **Breaking**: `@Service`, `ServiceImpl`, the `ServiceSetupError` errors, `ServiceScope`,
+  `ServiceSlot` and `release` come from the new package
+  [fiber_core_services](https://pub.dev/packages/fiber_core_services) 1.0.0, shared with
+  fiber_app_services. `fiber_backend_services.dart` and `registry.dart` re-export them, so a project's
+  imports do not change, but the generated `services.dart` has to be written again by a scribe CLI
+  on this version. The slots take everything by name: `start(service:, implementation:)`,
+  `fill(service:, implementation:)` for a service without its own `initialize()`, `set(service:,
+  dispose:)` for a fake, `setLazy(create:)`. `CreatedService` is gone.
+- **Breaking**: `ScopeLifecycle` and its `Scope*` types leave the engine kit: the scope is plain Dart in
+  fiber_core_services. The engine's `SCOPE_*` operations are no longer called.
+- A service with no `initialize()` of its own costs less to start and to dispose of than before:
+  11 µs instead of 21 µs for 50 services, measured by `benchmark/scope_bench.dart` of
+  fiber_core_services.
+- fiber_services_lints 7.2.0 or later, which reads the services of fiber_core_services.
 
 The package is also laid out by capability, imports itself with `package:` URIs, and passes
 fiber_lint 2.0.2 with no finding, its public API included. Apart from `server.dart` and `http.dart`,

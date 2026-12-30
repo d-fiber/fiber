@@ -36,9 +36,9 @@ import 'package:fiber_backend_services/src/engine/kit.dart'
         StartupJoin,
         StartupRun,
         StartupStep;
-import 'package:fiber_backend_services/src/service/scope/lifecycle_callbacks.dart';
 import 'package:fiber_backend_services/src/service/startup/capabilities/capabilities_startup.dart';
 import 'package:fiber_backend_services/src/service/startup/capabilities/project_capabilities.dart';
+import 'package:fiber_core_services/generated.dart' show CreateServices, DisposeServices;
 import 'package:fiber_observable/fiber_observable.dart';
 
 /// What the generated `Services.initialize()` and `Services.dispose()` run:

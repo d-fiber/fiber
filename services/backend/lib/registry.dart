@@ -36,9 +36,6 @@
 /// `package:fiber_backend_services/testing.dart`.
 library;
 
-export 'package:fiber_backend_services/src/service/scope/created_service.dart';
-export 'package:fiber_backend_services/src/service/scope/lifecycle_callbacks.dart';
-export 'package:fiber_backend_services/src/service/scope/service_scope.dart';
-export 'package:fiber_backend_services/src/service/scope/service_slot.dart';
 export 'package:fiber_backend_services/src/service/startup/capabilities/project_capabilities.dart';
 export 'package:fiber_backend_services/src/service/startup/services_startup.dart';
+export 'package:fiber_core_services/generated.dart';

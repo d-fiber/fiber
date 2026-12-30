@@ -30,7 +30,7 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 import 'package:fiber_backend_services/fiber_backend_services.dart' show Observable, ServiceNotRegistrableError;
-import 'package:fiber_backend_services/registry.dart' show ServiceDispose, ServiceScope, ServiceSlot, ServicesStartup;
+import 'package:fiber_backend_services/registry.dart' show Release, ServiceScope, ServiceSlot, ServicesStartup;
 import 'package:services_example_services/gen/project.dart' show projectCapabilities;
 import 'package:services_example_services/src/attachments/attachment_service.dart';
 import 'package:services_example_services/src/reminders/reminder_service.dart';
@@ -83,9 +83,9 @@ abstract final class Services {
     final $attachmentsAttachment = AttachmentServiceImpl();
     final $remindersReminder = ReminderServiceImpl();
     final $todosTodo = TodoServiceImpl();
-    _attachmentsAttachment.set(service: $attachmentsAttachment);
-    _remindersReminder.set(service: $remindersReminder);
-    _todosTodo.set(service: $todosTodo);
+    _attachmentsAttachment.fill(service: $attachmentsAttachment, implementation: $attachmentsAttachment);
+    _remindersReminder.fill(service: $remindersReminder, implementation: $remindersReminder);
+    _todosTodo.fill(service: $todosTodo, implementation: $todosTodo);
   }
 
   /// Releases every service, the last created first, so that a service can still use the services it needs in its
@@ -110,7 +110,7 @@ abstract final class Services {
   ///
   /// Throws a [ServiceNotRegistrableError] when no service is read as [T], and a
   /// `ServiceAlreadyRegisteredError` when the service read as [T] is already there.
-  static void register<T extends Object>({required T service, ServiceDispose? dispose}) {
+  static void register<T extends Object>({required T service, Release? dispose}) {
     if (T == AttachmentService) {
       _attachmentsAttachment.set(service: service as AttachmentService, dispose: dispose);
       return;

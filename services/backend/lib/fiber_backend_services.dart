@@ -67,8 +67,6 @@ library;
 
 export 'package:fiber_backend_services/capabilities.dart';
 export 'package:fiber_backend_services/process.dart';
-export 'package:fiber_backend_services/src/service/errors/service_setup_error.dart';
-export 'package:fiber_backend_services/src/service/service.dart';
-export 'package:fiber_backend_services/src/service/service_impl.dart' hide markServiceInitialized;
 export 'package:fiber_backend_services/types.dart';
+export 'package:fiber_core_services/fiber_core_services.dart';
 export 'package:fiber_observable/fiber_observable.dart';
