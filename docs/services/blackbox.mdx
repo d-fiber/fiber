@@ -3,7 +3,7 @@ title: "Blackbox"
 description: "Every crash of the app kept on the device, with the call that failed and the state of the device at that moment: what is caught, how to read it, how to delete it."
 ---
 
-From `fiber_services` 6.1.0, Blackbox keeps every crash of the app on its own. Nothing to set up: it starts with the services, and each crash is kept on the device, encrypted, with the state of the device at that moment. Nothing is sent anywhere.
+From `fiber_app_services` 6.1.0, Blackbox keeps every crash of the app on its own. Nothing to set up: it starts with the services, and each crash is kept on the device, encrypted, with the state of the device at that moment. Nothing is sent anywhere.
 
 ## What is caught
 
@@ -44,7 +44,7 @@ Blackbox.before(DateTime.now().subtract(const Duration(days: 7))).delete();
 Blackbox.kind(CrashKind.flutter).delete();
 ```
 
-A service keeps an error it caught itself with `Blackbox.record(error: error, stackTrace: stackTrace)`. The app does not read or delete the crashes: only `fiber_app` and `fiber_services` write them.
+A service keeps an error it caught itself with `Blackbox.record(error: error, stackTrace: stackTrace)`. The app does not read or delete the crashes: only `fiber_app` and `fiber_app_services` write them.
 
 ## Options and retention
 

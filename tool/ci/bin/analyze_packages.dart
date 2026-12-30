@@ -43,7 +43,7 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// `flutter pub get` or `dart pub get`, then runs `dart analyze` with
 /// `--fatal-infos` on the whole package when no other project is nested in
 /// it, or when its analysis options turn on an analyzer plugin, as
-/// `fiber_app` and `fiber_services` do: that reports the rules of the plugins
+/// `fiber_app` and `fiber_app_services` do: that reports the rules of the plugins
 /// that `flutter analyze` and the analysis of a sub-folder miss. So it passes
 /// on a fresh checkout, with no command to run by hand first. The example of a package that shows
 /// diagnostics on purpose may report warnings and infos, but no error, and

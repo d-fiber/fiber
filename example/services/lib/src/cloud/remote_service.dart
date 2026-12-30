@@ -29,7 +29,7 @@
 
 import 'dart:convert';
 
-import 'package:fiber_services/fiber_services.dart';
+import 'package:fiber_app_services/fiber_app_services.dart';
 
 import '../../models/cloud/remote_answer.dart';
 import '../../models/cloud/remote_rejection.dart';

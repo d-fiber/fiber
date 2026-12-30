@@ -277,7 +277,7 @@ jobs:
           cache: true
       - name: Clone the repositories of the packages beside this one
         run: |
-          for entry in fiber_app:app fiber_services:services; do
+          for entry in fiber_app:app fiber_app_services:services; do
             git clone --depth 1 "https://github.com/d-fiber/${entry%%:*}.git" "../${entry#*:}"
           done
       - working-directory: tool/ci

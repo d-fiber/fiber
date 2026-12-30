@@ -58,7 +58,7 @@ final class ServicesSourcesCheck extends SourcesLayoutCheck {
   /// The services sources check.
   const ServicesSourcesCheck();
 
-  /// The folder of the library of fiber_services, relative to the
+  /// The folder of the library of fiber_app_services, relative to the
   /// repository root.
   static const String library = 'fiber/services/lib';
 
@@ -66,10 +66,10 @@ final class ServicesSourcesCheck extends SourcesLayoutCheck {
   static const String generated = '$library/gen';
 
   @override
-  String get name => 'fiber_services keeps lib/src by family';
+  String get name => 'fiber_app_services keeps lib/src by family';
 
   @override
-  String get package => 'fiber_services';
+  String get package => 'fiber_app_services';
 
   @override
   String get sources => 'fiber/services/lib/src';

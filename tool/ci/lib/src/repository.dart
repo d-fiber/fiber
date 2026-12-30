@@ -57,12 +57,15 @@ final class Repository {
   /// [root], and the name of its repository, cloned beside [root].
   static const Map<String, String> packageClones = <String, String>{
     'fiber/app': 'fiber_app',
-    'fiber/services': 'fiber_services',
+    'fiber/services': 'fiber_app_services',
   };
 
   /// The folder each repository of [packageClones] is cloned at, from the
   /// folder that holds this repository.
-  static const Map<String, String> cloneFolders = <String, String>{'fiber_app': 'app', 'fiber_services': 'services'};
+  static const Map<String, String> cloneFolders = <String, String>{
+    'fiber_app': 'app',
+    'fiber_app_services': 'services',
+  };
 
   /// The absolute directory of the working tree.
   final String root;

@@ -47,7 +47,7 @@ void main() {
     ),
     'fiber/app/lib/src/capture.dart': "import 'package:fiber_analytika/recording.dart';\n",
     'fiber/services/pubspec.yaml': pubspec(
-      name: 'fiber_services',
+      name: 'fiber_app_services',
       extra: '  fiber_services_analytika: ^1.0.0\n  fiber_services_network_media: ^1.0.0\n',
     ),
   };
@@ -79,12 +79,12 @@ void main() {
     );
   });
 
-  test('fiber_services that declares the app side, even to test, fails', () {
+  test('fiber_app_services that declares the app side, even to test, fails', () {
     // Arrange
     final files = <String, String>{
       ...repository,
       'fiber/services/pubspec.yaml': pubspec(
-        name: 'fiber_services',
+        name: 'fiber_app_services',
         paths: <String, String>{'fiber_app': '../app'},
         extra: 'dev_dependencies:\n  fiber_app_analytika: ^1.0.0\n',
       ),
@@ -106,7 +106,7 @@ void main() {
       ...repository,
       'fiber/app/example/pubspec.yaml': pubspec(
         name: 'fiber_app_example',
-        paths: <String, String>{'fiber_app': '../', 'fiber_services': '../../services'},
+        paths: <String, String>{'fiber_app': '../', 'fiber_app_services': '../../services'},
       ),
     };
 
@@ -116,7 +116,7 @@ void main() {
     // Assert
     expect(
       findings.single,
-      startsWith('fiber/app/example/pubspec.yaml: dependencies declares fiber_services, of the services side'),
+      startsWith('fiber/app/example/pubspec.yaml: dependencies declares fiber_app_services, of the services side'),
     );
   });
 

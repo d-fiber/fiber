@@ -6,7 +6,7 @@ parent="$(dirname "$here")"
 organization="${FIBER_ORGANIZATION:-https://github.com/d-fiber}"
 repositories=(
   fiber_app:app
-  fiber_services:services
+  fiber_app_services:services
   fiber_app_spec:spec
 )
 
@@ -41,6 +41,6 @@ overrides "$parent/services" fiber_services_lints "../$hub/lints/services"
 for app in app desktop web; do
   overrides "$here/example/$app" fiber_app ../../../app
 done
-overrides "$here/example/services" fiber_services ../../../services
+overrides "$here/example/services" fiber_app_services ../../../services
 
 echo "Every repository of Fiber is in $parent. Remove a pubspec_overrides.yaml to go back to the released package."

@@ -34,15 +34,15 @@ import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/pubspec.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 
-/// Checks that `fiber_app` and `fiber_services` keep to their side of the
+/// Checks that `fiber_app` and `fiber_app_services` keep to their side of the
 /// shared features, analytika and network_media. Each one is published as
 /// three packages: a foundation used by both sides, an app package that
-/// `fiber_app` exports, and a services package that `fiber_services`
+/// `fiber_app` exports, and a services package that `fiber_app_services`
 /// exports.
 ///
 /// The app only sends what the user did; reading, changing, sending and
 /// deleting it is the services' job. So `fiber_app` declares no package of
-/// [servicesSide], and `fiber_services` none of [appSide]. Every section
+/// [servicesSide], and `fiber_app_services` none of [appSide]. Every section
 /// counts, `dev_dependencies` included, and the example of each too.
 ///
 /// A foundation listed in [appLibraries] is imported by the `lib/` of
@@ -66,7 +66,7 @@ final class SharedPackagesCheck implements RepositoryCheck {
   static const String app = 'fiber_app';
 
   /// The package of the services side.
-  static const String services = 'fiber_services';
+  static const String services = 'fiber_app_services';
 
   /// [app] and the app packages it exports.
   static const List<String> appSide = <String>[app, 'fiber_app_analytika', 'fiber_app_network_media'];

@@ -35,7 +35,7 @@ import 'package:caleb_ci/src/workspace/pubspec.dart';
 /// A package that depends on one of them, such as the services package or
 /// the app of a Fiber project, needs the Flutter SDK, even when its own
 /// pubspec lists neither `flutter` nor `flutter_test`.
-const List<String> umbrellaPackages = <String>['fiber_app', 'fiber_services'];
+const List<String> umbrellaPackages = <String>['fiber_app', 'fiber_app_services'];
 
 /// The SDK a package needs: its dependencies are fetched with it.
 ///

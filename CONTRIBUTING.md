@@ -35,7 +35,7 @@ of their own:
 | Repository | What it holds | Visibility |
 | --- | --- | --- |
 | `d-fiber/fiber_app` | `fiber_app`, its DevTools app and its examples | public |
-| `d-fiber/fiber_services` | `fiber_services` and its example | public |
+| `d-fiber/fiber_app_services` | `fiber_app_services` and its example | public |
 | `d-fiber/fiber_app_spec` | `fiber_app_spec`, the one description of the widgets, facets and theme parts that `fiber_app`, fiber forge and the command read | public |
 | `d-fiber/fiber` | `lints/core` (fiber_lint), `lints/services` (fiber_services_lints), `lints/target/app` (fiber_app_lints), the docs, `example/`, `tool/ci`, `install` and `tool/dev` | public |
 
@@ -46,7 +46,7 @@ Each repository is cloned once, in a short folder named after what it holds. Thi
 fiber/
   hub/              d-fiber/fiber
   app/              d-fiber/fiber_app
-  services/         d-fiber/fiber_services
+  services/         d-fiber/fiber_app_services
   spec/             d-fiber/fiber_app_spec
 ```
 
@@ -61,7 +61,7 @@ bash tool/dev/clone.sh
 Each package has its own releases and its own `CHANGELOG.md`. A change that spans
 several packages of this repository is one pull request. A change that also spans
 other repositories is one pull request in each, merged from the bottom up: the lints,
-then `fiber_app` and `fiber_services`, then the tools of the team, each one taking the
+then `fiber_app` and `fiber_app_services`, then the tools of the team, each one taking the
 new release of the ones below.
 
 In the CI, a package of this repository that depends on another one uses its folder,
@@ -83,7 +83,7 @@ The generated files are committed, and the CI fails when one is out of date. Aft
 change to a generator or to the example, write them again:
 
 ```sh
-(cd example/services && dart run fiber_services:build)
+(cd example/services && dart run fiber_app_services:build)
 for app in app desktop web; do
   (cd example/$app && dart run fiber_app:strings lib/src/common/strings/strings.csv)
   (cd example/$app && dart run fiber_app:assets && dart run fiber_app:build)
@@ -151,7 +151,7 @@ keeps a `doc/` folder. To change the documentation:
 
 4. A `dart` block whose first line is `// file: <path>`, such as
    `// file: lib/src/tasks/task_service.dart`, is a complete file of a services package,
-   and the rules of `fiber_services` check it. Write that line on every block a reader may
+   and the rules of `fiber_app_services` check it. Write that line on every block a reader may
    copy as a whole file, and leave it out of a fragment or of a form shown as wrong. Check
    the pages from the root:
 

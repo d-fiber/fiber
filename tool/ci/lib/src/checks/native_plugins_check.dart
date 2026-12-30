@@ -31,13 +31,13 @@ import 'package:caleb_ci/src/checks/finding.dart';
 import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 
-/// Checks that only `fiber_services` is a Flutter plugin, the one
+/// Checks that only `fiber_app_services` is a Flutter plugin, the one
 /// package with native code, apart from the [exceptions].
 ///
-/// The device is read in one place: the native code of fiber_services, which
+/// The device is read in one place: the native code of fiber_app_services, which
 /// a service reaches through the `daemon` getter of `ServiceImpl`. log,
 /// analytika and the jobs get what they need of it through an interface they
-/// own, which fiber_services fills when the services start. Another package
+/// own, which fiber_app_services fills when the services start. Another package
 /// with native code would read the device behind the back of the services,
 /// and would have to ship on Android, iOS, macOS, Windows and Linux on its
 /// own.
@@ -48,14 +48,14 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 ///
 /// ```dart
 /// final check = NativePluginsCheck(Workspace.load(repository: repository));
-/// check.run(repository); // empty while only fiber_services is a plugin
+/// check.run(repository); // empty while only fiber_app_services is a plugin
 /// ```
 final class NativePluginsCheck implements RepositoryCheck {
   /// The packages of the repository.
   final Workspace workspace;
 
   /// The only packages that may declare platforms under `flutter: plugin:`.
-  static const List<String> owners = <String>['fiber_services'];
+  static const List<String> owners = <String>['fiber_app_services'];
 
   /// The packages that may declare native code for a reason of the UI,
   /// on the platforms each one names and no other.
@@ -71,7 +71,7 @@ final class NativePluginsCheck implements RepositoryCheck {
   const NativePluginsCheck(this.workspace);
 
   @override
-  String get name => 'Only fiber_services has native code';
+  String get name => 'Only fiber_app_services has native code';
 
   @override
   List<Finding> run(Repository repository) => <Finding>[
@@ -85,7 +85,7 @@ final class NativePluginsCheck implements RepositoryCheck {
               'flutter: plugin: declares the platforms '
               '${package.pubspec.pluginPlatforms.join(', ')}, which only '
               '${owners.join(', ')} declares: read the device through the '
-              'native code of fiber_services.',
+              'native code of fiber_app_services.',
         ),
   ];
 

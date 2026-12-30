@@ -37,7 +37,7 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 /// `fiber_app` holds the app side, with the kits `format`, `money` and
 /// `measure`. A service keeps an amount or a measure in plain values, and
 /// the app turns them into `Money` or a measure to write them on screen.
-/// The services side is `fiber_services` and the services of the example,
+/// The services side is `fiber_app_services` and the services of the example,
 /// with their examples.
 ///
 /// ```dart

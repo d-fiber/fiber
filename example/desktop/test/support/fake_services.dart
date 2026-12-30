@@ -61,6 +61,6 @@ T withFakes<T>({
   if (device != null) {
     Services.register<DeviceService>(service: device);
   }
-  addTearDown(Services.reset);
+  addTearDown(Services.dispose);
   return build();
 }

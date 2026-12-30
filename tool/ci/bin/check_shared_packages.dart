@@ -32,7 +32,7 @@ import 'dart:io';
 import 'package:caleb_ci/src/checks/check_runner.dart';
 
 /// Checks that `fiber_app` declares no services package of the shared
-/// features, that `fiber_services` declares no app package, and that the
+/// features, that `fiber_app_services` declares no app package, and that the
 /// app reaches a foundation only through the libraries it opens to the app.
 ///
 /// Exits with 1 when the rule is broken, after printing each pubspec or

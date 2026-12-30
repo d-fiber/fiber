@@ -90,10 +90,10 @@ A file that imports two different entry libraries always imports one of another 
 An app built on `fiber_app` only writes logs, from its providers: `fiber_app` exports
 of log only what its log messages need, a provider writes them with the `log` getter of
 `ProviderNotifier`, and nothing in the app starts, reads, sends or clears the logs. Those belong to the services package of the app. The full libraries are
-still reachable, because log and fiber_services come in through the
+still reachable, because log and fiber_app_services come in through the
 services package, so the rule reports an app that imports or exports them.
 
-It reports every library of `fiber_services` (its preferences, jobs and device
+It reports every library of `fiber_app_services` (its preferences, jobs and device
 included), `log`, `database`, `daemon`, `analytika` and `analytika_d`, and
 `package:fiber_log/write.dart` too: a view or a helper that imports it to log on
 its own is reported. Of the analytics, an app gets only `AnalytikaApp` and its widgets,
@@ -105,7 +105,7 @@ shows. The list lives in
 `lib/src/rules/imports/services_only_import.dart`: add a package there to keep the app out of
 it too. Like every rule of the app, it only runs in a package that depends on
 `fiber_app`, so the services package and the Fiber packages are never reported. A test of
-the app that reads the logs gets `Logan` from `package:fiber_services/testing.dart`,
+the app that reads the logs gets `Logan` from `package:fiber_app_services/testing.dart`,
 through its services package.
 
 Bad:
@@ -208,7 +208,7 @@ Code of a view file or of a `widgets/` file outside a widget, such as a top-leve
 
 ### jobs_write_in_app
 
-An app only reads the jobs of fiber_services. Adding, cancelling or retrying a job is the work of the service that owns it, which writes through its `jobs`, so `Jobs.enqueue`, `Jobs.cancel`, `Jobs.retry`, `Jobs.pause`, `Jobs.resume`, the `initialize` calls and `Jobs.dispose` are reported outside the tests.
+An app only reads the jobs of fiber_app_services. Adding, cancelling or retrying a job is the work of the service that owns it, which writes through its `jobs`, so `Jobs.enqueue`, `Jobs.cancel`, `Jobs.retry`, `Jobs.pause`, `Jobs.resume`, the `initialize` calls and `Jobs.dispose` are reported outside the tests.
 
 ```dart
 // Reported
@@ -224,7 +224,7 @@ await Services.photos.photo.cancelUpload(id);
 
 ### events_in_app
 
-From `fiber_services` 6.0.0, an event goes from one service to the others, inside the services package. The app neither sends nor listens to them: it reads what the service that listens keeps in its contract. `@Event`, `events`, `EventStream`, `FakeEvents` and an import of `gen/events/` are reported outside the tests.
+From `fiber_app_services` 6.0.0, an event goes from one service to the others, inside the services package. The app neither sends nor listens to them: it reads what the service that listens keeps in its contract. `@Event`, `events`, `EventStream`, `FakeEvents` and an import of `gen/events/` are reported outside the tests.
 
 ```dart
 // Reported
@@ -632,7 +632,7 @@ extension CounterStateExtension on CounterState {
 - **The provider** reads `Services` itself: directly in the state it gives to `super`, since a field is not ready there, and everywhere else through a private final field such as `final _network = Services.network;`, written at the top of the class with the other fields (`fields_first` of [fiber_lint](https://pub.dev/packages/fiber_lint)). Streams, values and methods all go through it.
 - **A subscription** ends with `.store(this)`, checked by [unstored_subscription](#unstored_subscription).
 
-A view creates its provider without arguments, `create: (_) => CounterProvider()`, and a test puts its fakes behind `Services` first: `Services.register<NetworkService>(service: FakeNetworkService())`, released by `addTearDown(Services.reset)`.
+A view creates its provider without arguments, `create: (_) => CounterProvider()`, and a test puts its fakes behind `Services` first: `Services.register<NetworkService>(service: FakeNetworkService())`, released by `addTearDown(Services.dispose)`.
 
 ### Views
 

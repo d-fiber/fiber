@@ -3,7 +3,7 @@ title: "Events"
 description: "How a service tells the other services that something happened, without depending on them: @Event, send and listen."
 ---
 
-From `fiber_services` 6.0.0, an event tells the other services that something happened, without the service that sends it knowing who listens. The payments send `PaymentSucceeded`, and the orders mark the order as paid. Payments never call orders, and orders never ask payments.
+From `fiber_app_services` 6.0.0, an event tells the other services that something happened, without the service that sends it knowing who listens. The payments send `PaymentSucceeded`, and the orders mark the order as paid. Payments never call orders, and orders never ask payments.
 
 ## Why
 
@@ -18,7 +18,7 @@ Events live in memory. Nothing is saved, nothing waits for the next launch, and 
 An event is a class marked `@Event('<its name in snake_case>')`. It sits in the file of the service that sends it, above the contract. Its fields are `final`, and its constructor is `const`. The file declares the part the build writes, below its imports. It also imports `gen/events/events.g.dart`, which declares the folders under `events`:
 
 ```dart
-import 'package:fiber_services/fiber_services.dart';
+import 'package:fiber_app_services/fiber_app_services.dart';
 import 'package:services/gen/events/events.g.dart';
 
 part '../../gen/events/payments/payment_service.g.dart';
@@ -32,7 +32,7 @@ final class PaymentSucceeded {
 }
 ```
 
-The name is the class in snake_case and is unique in the app. It names the event in the logs and the errors. Nothing in Dart is generated from it: the member under `events` comes from the class, in lowerCamelCase. `dart run fiber_services:fix` adds the part and the import.
+The name is the class in snake_case and is unique in the app. It names the event in the logs and the errors. Nothing in Dart is generated from it: the member under `events` comes from the class, in lowerCamelCase. `dart run fiber_app_services:fix` adds the part and the import.
 
 ## Sending
 
@@ -67,7 +67,7 @@ Only that service sends the event. The build writes `send` for its file alone, s
 Any service listens to any event, once, from its `initialize()`. It imports the file of the event and the registry:
 
 ```dart
-import 'package:fiber_services/fiber_services.dart';
+import 'package:fiber_app_services/fiber_app_services.dart';
 import 'package:services/gen/events/events.g.dart';
 import 'package:services/src/payments/payment_service.dart';
 
@@ -125,7 +125,7 @@ An event has no `==`. A test reads its fields. The first use of `FakeEvents` in 
 
 ## What the build refuses
 
-`dart run fiber_services:build` stops on:
+`dart run fiber_app_services:build` stops on:
 
 - a file with an event that does not declare its part, or that is in a folder and does not import the registry;
 - a class that is private, abstract or generic, a field that is not `final`, or a class without a `const` constructor;

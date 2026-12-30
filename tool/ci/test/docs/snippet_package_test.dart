@@ -97,7 +97,7 @@ void main() {
       File(p.join(template, 'pubspec.yaml')).writeAsStringSync('name: services\n');
       File(p.join(template, 'analysis_options.yaml')).writeAsStringSync('include: a.yaml\n');
       File(p.join(template, 'pubspec_overrides.yaml'))
-          .writeAsStringSync('dependency_overrides:\n  fiber_services:\n    path: ../../services\n');
+          .writeAsStringSync('dependency_overrides:\n  fiber_app_services:\n    path: ../../services\n');
       final directory = p.join(root.path, 'out');
       const package = SnippetPackage(page: 'docs/a.mdx', snippets: <DocsSnippet>[clock]);
 

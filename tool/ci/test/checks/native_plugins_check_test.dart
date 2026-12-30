@@ -53,17 +53,17 @@ void main() {
 
   final repository = <String, String>{
     'fiber/services/pubspec.yaml': plugin(
-      name: 'fiber_services',
+      name: 'fiber_app_services',
       platforms: <String>['android', 'ios', 'macos', 'windows', 'linux'],
     ),
     'fiber/services/example/pubspec.yaml': pubspec(
       name: 'fiber_services_example',
-      paths: <String, String>{'fiber_services': '../'},
+      paths: <String, String>{'fiber_app_services': '../'},
     ),
     'packages/core/log/pubspec.yaml': pubspec(name: 'fiber_log'),
   };
 
-  test('fiber_services alone is a plugin', () {
+  test('fiber_app_services alone is a plugin', () {
     // Act
     final findings = run(repository);
 
@@ -85,8 +85,8 @@ void main() {
     expect(
       findings.single,
       'packages/core/log/pubspec.yaml: flutter: plugin: declares the '
-      'platforms android, ios, which only fiber_services declares: read the '
-      'device through the native code of fiber_services.',
+      'platforms android, ios, which only fiber_app_services declares: read the '
+      'device through the native code of fiber_app_services.',
     );
   });
 
@@ -132,8 +132,8 @@ void main() {
     expect(
       findings.single,
       'fiber/app/pubspec.yaml: flutter: plugin: declares the platforms '
-      'android, ios, macos, which only fiber_services declares: read the '
-      'device through the native code of fiber_services.',
+      'android, ios, macos, which only fiber_app_services declares: read the '
+      'device through the native code of fiber_app_services.',
     );
   });
 }

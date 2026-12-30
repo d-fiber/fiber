@@ -3,7 +3,7 @@ title: "Chrono"
 description: "How long each call of a service takes, kept on the device with the state of the device at that moment: what is timed, how to read it, how to delete it."
 ---
 
-From `fiber_services` 6.1.0, Chrono times every call of your services on its own. Nothing to write in a service: the build wraps each one, and each call is kept on the device, encrypted, with the state of the device at that moment. Nothing is sent anywhere.
+From `fiber_app_services` 6.1.0, Chrono times every call of your services on its own. Nothing to write in a service: the build wraps each one, and each call is kept on the device, encrypted, with the state of the device at that moment. Nothing is sent anywhere.
 
 ## Why
 
@@ -11,7 +11,7 @@ A slow screen is rarely slow everywhere. It is slow on a phone in power saving, 
 
 ## What is timed
 
-- Each sync and `Future` method of a service that has a contract. `dart run fiber_services:build` writes `lib/gen/traced.g.dart`, with a `Traced` class around each service, and the generated `Services` hands out the traced one. Getters, setters, `Stream` and `Observable` members are passed through: they are not one call with an end.
+- Each sync and `Future` method of a service that has a contract. `dart run fiber_app_services:build` writes `lib/gen/traced.g.dart`, with a `Traced` class around each service, and the generated `Services` hands out the traced one. Getters, setters, `Stream` and `Observable` members are passed through: they are not one call with an end.
 - The start of the services, as `Services.initialize`, each `initialize()` and each initializer.
 - Each run of a job, as `Job.<name>`, with the origin `job`: next to the screens, in a worker isolate, and in a wake of the system while the app is in the background or closed.
 
@@ -51,7 +51,7 @@ Chrono.before(DateTime.now().subtract(const Duration(days: 7))).delete();
 Chrono.service('CartService').delete();
 ```
 
-The app does not read or delete the calls: it has no access to them, and only `fiber_services` writes them.
+The app does not read or delete the calls: it has no access to them, and only `fiber_app_services` writes them.
 
 ## Options and retention
 

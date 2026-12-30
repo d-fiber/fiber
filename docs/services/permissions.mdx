@@ -3,7 +3,7 @@ title: "Permissions"
 description: "Read and ask the permissions of the device from a service, with nothing to declare: the build finds them, and fiber build writes Info.plist, AndroidManifest.xml and the entitlements."
 ---
 
-From `fiber_services` 8.0.0, a service reads and asks the permissions of the device through its `permissions` getter. There is nothing to declare: the use is the declaration. The build finds each `permissions.<permission>` of the services with its options, and `fiber build` writes what the native files of the app need.
+From `fiber_app_services` 8.0.0, a service reads and asks the permissions of the device through its `permissions` getter. There is nothing to declare: the use is the declaration. The build finds each `permissions.<permission>` of the services with its options, and `fiber build` writes what the native files of the app need.
 
 ## In a service
 
@@ -60,7 +60,7 @@ Never ask from `initialize()`: the dialog would show as the app starts. The scre
 
 ## What the build writes
 
-`dart run fiber_services:build` writes `lib/gen/permissions.json`: each permission the services use, where, and what the native files need. The build stops when `permissions` is kept in a variable or an option of `request` is not a constant, since it could not know what to write. `FiberServices.initialize` reads the status of each of these permissions before the first `initialize()`.
+`dart run fiber_app_services:build` writes `lib/gen/permissions.json`: each permission the services use, where, and what the native files need. The build stops when `permissions` is kept in a variable or an option of `request` is not a constant, since it could not know what to write. `FiberServices.initialize` reads the status of each of these permissions before the first `initialize()`.
 
 `fiber build` (`fiber` 8.1.0 or later) reads `services/lib/gen/permissions.json` and writes, in each app:
 
@@ -91,6 +91,6 @@ Setting `status` acts as a change in the settings; `isSetUp: false` makes the ne
 
 ## On each platform
 
-On iOS and macOS, `fiber_services` links none of the frameworks that need a usage key: it loads each one when a permission of it is first read, so an app that does not use the camera carries no reference to it. On Android, the background location is asked after the location while in use, as Android asks. On the web, the camera, the microphone, the location and the notifications go through the Permissions API of the browser. On Windows and Linux, a desktop app asks nothing, and every supported permission is granted.
+On iOS and macOS, `fiber_app_services` links none of the frameworks that need a usage key: it loads each one when a permission of it is first read, so an app that does not use the camera carries no reference to it. On Android, the background location is asked after the location while in use, as Android asks. On the web, the camera, the microphone, the location and the notifications go through the Permissions API of the browser. On Windows and Linux, a desktop app asks nothing, and every supported permission is granted.
 
 The lints of [services_lints](/tooling/services-lints) report `Permissions.instance` in a services package (`service_no_permissions_facade`), which the build does not see, and a request from `initialize()` (`permission_request_in_initialize`).

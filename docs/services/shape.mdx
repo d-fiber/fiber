@@ -5,7 +5,7 @@ description: "The one way to write a service of a Fiber app: the complete files 
 
 Every service of a Fiber app has the same shape. This page gives it once, complete, in the exact order of its file, with the rule that holds each block in place. Write a new service by copying these files and renaming, not from the shorter examples of the other pages: they show one feature each, and link back here for the rest.
 
-The rules come from three places. The builder, `dart run fiber_services:build`, stops on a service it cannot create. [fiber_services_lints](/tooling/services-lints) reports the rest in `dart analyze` and in your editor, and `dart run fiber_services:fix` applies the fixes it can. The rules of [fiber_lint](https://pub.dev/packages/fiber_lint), such as `named_parameters_from_two`, hold on both sides of the project.
+The rules come from three places. The builder, `dart run fiber_app_services:build`, stops on a service it cannot create. [fiber_services_lints](/tooling/services-lints) reports the rest in `dart analyze` and in your editor, and `dart run fiber_app_services:fix` applies the fixes it can. The rules of [fiber_lint](https://pub.dev/packages/fiber_lint), such as `named_parameters_from_two`, hold on both sides of the project.
 
 ## The files of a feature
 
@@ -36,7 +36,7 @@ The folder gives the group of the getter, and the contract without `Service` giv
 // file: lib/src/cloud/sync_service.dart
 import 'dart:async';
 
-import 'package:fiber_services/fiber_services.dart';
+import 'package:fiber_app_services/fiber_app_services.dart';
 
 import '../clock/clock_service.dart';
 import '../tasks/task_service.dart';
@@ -150,7 +150,7 @@ The services it needs, the model they exchange, and the library of the package:
 
 ```dart
 // file: lib/src/tasks/task_service.dart
-import 'package:fiber_services/fiber_services.dart';
+import 'package:fiber_app_services/fiber_app_services.dart';
 
 import '../../models/tasks/task.dart';
 import '../clock/clock_service.dart';
@@ -206,7 +206,7 @@ extension on TaskServiceImpl {
 
 ```dart
 // file: lib/src/clock/clock_service.dart
-import 'package:fiber_services/fiber_services.dart';
+import 'package:fiber_app_services/fiber_app_services.dart';
 
 /// The time of the device, read in one place so that a test can fix it.
 abstract interface class ClockService {
@@ -227,7 +227,7 @@ extension on ClockServiceImpl {
 
 ```dart
 // file: lib/models/tasks/task.dart
-import 'package:fiber_services/fiber_services.dart';
+import 'package:fiber_app_services/fiber_app_services.dart';
 
 final class Task with Parity {
   final String title;
@@ -256,7 +256,7 @@ And its test, one file per service:
 
 ```dart
 // file: test/cloud/sync_service_test.dart
-import 'package:fiber_services/testing.dart';
+import 'package:fiber_app_services/testing.dart';
 import 'package:services/services.dart';
 
 void main() {
@@ -292,7 +292,7 @@ The file of a service holds these blocks, in this order, and nothing else. `serv
 | # | Block | Write | Rule |
 | --- | --- | --- | --- |
 | 1 | Imports | `dart:` first, then the packages, then the files of the package by relative paths. | `directives_ordering`, `prefer_relative_imports` |
-| 2 | `part` | `part '../../gen/jobs/<feature>/<name>_service.g.dart';` when the file declares jobs, `part '../../gen/events/<feature>/<name>_service.g.dart';` when it declares events, and `part '../../gen/log/<feature>/<name>_service.g.dart';` when it declares log messages. The build writes those files. | `typed_log_messages_only`, whose fix writes the last; `dart run fiber_services:fix` adds the first two |
+| 2 | `part` | `part '../../gen/jobs/<feature>/<name>_service.g.dart';` when the file declares jobs, `part '../../gen/events/<feature>/<name>_service.g.dart';` when it declares events, and `part '../../gen/log/<feature>/<name>_service.g.dart';` when it declares log messages. The build writes those files. | `typed_log_messages_only`, whose fix writes the last; `dart run fiber_app_services:fix` adds the first two |
 | 3 | Constants | Private top-level `const`, such as `_syncPeriod`. A constant belongs to the service that reads it. | `service_private_constants` |
 | 4 | Preferences | Private top-level `final`, typed, with a literal key in snake_case, unique in the package. A `PreferenceBoolean` is named `_is<What>`. | `preference_in_service_file`, `preference_from_another_service`, `preference_key`, `boolean_name_is` |
 | 5 | Log messages | One `@Log(tag: '<name>')` group named `<Name>Logs`, where `<Name>` is the contract without `Service` and the tag its snake case. Each message is named after what just happened, with its values as named parameters. | `log_messages_in_service`, `log_group_name`, `typed_log_messages_only` |
@@ -397,8 +397,8 @@ Start a service with `fiber service add <feature>/<name>`, which writes it in th
 Without the CLI, from the services package, after each change:
 
 ```sh
-dart run fiber_services:fix
-dart run fiber_services:build
+dart run fiber_app_services:fix
+dart run fiber_app_services:build
 dart analyze
 ```
 

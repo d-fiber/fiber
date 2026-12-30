@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.page/schema.json",
   "name": "Fiber",
-  "description": "A Flutter framework in two dependencies: fiber_app for the screens and fiber_services for the data.",
+  "description": "A Flutter framework in two dependencies: fiber_app for the screens and fiber_app_services for the data.",
   "social": {
     "github": "d-fiber/fiber"
   },
@@ -124,7 +124,7 @@
       ]
     },
     {
-      "group": "fiber_services",
+      "group": "fiber_app_services",
       "tab": "services",
       "pages": [
         {
@@ -254,7 +254,7 @@
       "tab": "contributing",
       "pages": [
         {
-          "title": "fiber_services",
+          "title": "fiber_app_services",
           "href": "/contributing/services/fiber-services"
         }
       ]

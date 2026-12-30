@@ -12,7 +12,7 @@ The analyzer plugins live in this repository, `d-fiber/fiber`, with the docs, th
 ```
 d-fiber/fiber_app             fiber_app, the app side
   devtools/                   fiber_provider_devtools, the provider tab of DevTools
-d-fiber/fiber_services        fiber_services, the services side and its native code
+d-fiber/fiber_app_services        fiber_app_services, the services side and its native code
 d-fiber/fiber_app_spec        fiber_app_spec, the description of the widgets, facets and theme parts, on pub.dev
 d-fiber/fiber
   lints/
@@ -20,7 +20,7 @@ d-fiber/fiber
     services/                 fiber_services_lints, the analyzer plugin of the services side, on pub.dev
     target/app/               fiber_app_lints, the analyzer plugin of the app side, on pub.dev
   example/
-    services/                 the services of the example, on fiber_services alone
+    services/                 the services of the example, on fiber_app_services alone
     app/                      the mobile example app, on fiber_app and ../services
     desktop/                  the desktop example app, on the same services
     web/                      the web example app, on the same services
@@ -29,7 +29,7 @@ d-fiber/fiber
 
 The names say nothing of the side that uses a package: the umbrellas do, by what they export. A DevTools extension is a package nested in the package that ships it. An analyzer plugin is a package of its own, published on pub.dev, because the analysis server cannot compile the umbrella that turns it on.
 
-A package takes another one from pub.dev once it is published there, and by git at a commit until then: the example takes `fiber_app` and `fiber_services` at the commits `fiber create` writes, and the `fiber` command takes the sdk and the server of fiber forge the same way. Both umbrellas will move to pub.dev. `bash tool/dev/clone.sh` clones every repository beside this one and writes the `pubspec_overrides.yaml` that make them use each other, so a change is seen everywhere at once on your machine. The scripts of `tool/ci` read those clones. The packages `fiber_app` and `fiber_services` are made of are published on their own and come from pub.dev: [fiber_database](https://pub.dev/packages/fiber_database), [fiber_log](https://pub.dev/packages/fiber_log), [fiber_env](https://pub.dev/packages/fiber_env), [fiber_json](https://pub.dev/packages/fiber_json), [fiber_observable](https://pub.dev/packages/fiber_observable), [fiber_parity](https://pub.dev/packages/fiber_parity), [fiber_lint](https://pub.dev/packages/fiber_lint), and the shared features below.
+A package takes another one from pub.dev once it is published there, and by git at a commit until then: the example takes `fiber_app` and `fiber_app_services` at the commits `fiber create` writes, and the `fiber` command takes the sdk and the server of fiber forge the same way. Both umbrellas will move to pub.dev. `bash tool/dev/clone.sh` clones every repository beside this one and writes the `pubspec_overrides.yaml` that make them use each other, so a change is seen everywhere at once on your machine. The scripts of `tool/ci` read those clones. The packages `fiber_app` and `fiber_app_services` are made of are published on their own and come from pub.dev: [fiber_database](https://pub.dev/packages/fiber_database), [fiber_log](https://pub.dev/packages/fiber_log), [fiber_env](https://pub.dev/packages/fiber_env), [fiber_json](https://pub.dev/packages/fiber_json), [fiber_observable](https://pub.dev/packages/fiber_observable), [fiber_parity](https://pub.dev/packages/fiber_parity), [fiber_lint](https://pub.dev/packages/fiber_lint), and the shared features below.
 
 ## The clones
 
@@ -39,7 +39,7 @@ Each repository is cloned once, in a short folder named after what it holds, bes
 fiber/
   hub/              d-fiber/fiber
   app/              d-fiber/fiber_app
-  services/         d-fiber/fiber_services
+  services/         d-fiber/fiber_app_services
   spec/             d-fiber/fiber_app_spec
 ```
 
@@ -47,11 +47,11 @@ fiber/
 
 ## Only the umbrellas are declared
 
-A project, and the example, declares `fiber_app` and `fiber_services`, never one of the packages they are made of. The umbrellas bring them at the version they were tested with and export what each side may use. `check_inner_packages.dart` fails when a pubspec other than the umbrellas declares one.
+A project, and the example, declares `fiber_app` and `fiber_app_services`, never one of the packages they are made of. The umbrellas bring them at the version they were tested with and export what each side may use. `check_inner_packages.dart` fails when a pubspec other than the umbrellas declares one.
 
 ## The app side writes, the services side owns the data
 
-`fiber_app` holds the screens, the providers, and the kits only the app needs: format, money and measure. A service keeps an amount or a measure in plain values, which the app turns into `Money` or a measure. `check_services_app.dart` fails when `fiber_services` or the services of the example declare `fiber_app`.
+`fiber_app` holds the screens, the providers, and the kits only the app needs: format, money and measure. A service keeps an amount or a measure in plain values, which the app turns into `Money` or a measure. `check_services_app.dart` fails when `fiber_app_services` or the services of the example declare `fiber_app`.
 
 The `@Json` models live in the services of a project, so `fiber_app` and the packages nested in it never declare `fiber_json`. `check_layers.dart` checks it.
 
@@ -65,26 +65,26 @@ A data feature that the app records and the services manage is three packages, p
 
 - `foundation` holds what is stored: the tables, the models and the files. Both sides use it, and it brings its tables up to date when it opens, whichever side opens it first.
 - `app` holds what the app needs, the widgets included, and only writes. `fiber_app` exports it.
-- `services` lists, measures, sends and deletes what is stored. `fiber_services` exports it.
+- `services` lists, measures, sends and deletes what is stored. `fiber_app_services` exports it.
 
-`app` and `services` depend on `foundation`, never on each other, nor on `fiber_app` or `fiber_services`. In analytika, the sessions belong to the services and the screens to the app, so they meet through `AnalytikaLink` of the foundation, and the app writes only through `package:fiber_analytika/recording.dart`. A cache of the app is the one exception: the image cache of network_media reads, updates and deletes its own entries and files, because they are the housekeeping of a cache, not data the services own. It goes through `package:fiber_network_media/caching.dart` and `files.dart`, which find, store and evict its media, while what the services measure and announce, `MediaEntries`, `MediaUsage` and `NetworkMediaChanges`, stays in `fiber_network_media.dart`. The services open the link in `Analytika.initialize`: an app whose services never call it records nothing, and its screens write nothing and never fail.
+`app` and `services` depend on `foundation`, never on each other, nor on `fiber_app` or `fiber_app_services`. In analytika, the sessions belong to the services and the screens to the app, so they meet through `AnalytikaLink` of the foundation, and the app writes only through `package:fiber_analytika/recording.dart`. A cache of the app is the one exception: the image cache of network_media reads, updates and deletes its own entries and files, because they are the housekeeping of a cache, not data the services own. It goes through `package:fiber_network_media/caching.dart` and `files.dart`, which find, store and evict its media, while what the services measure and announce, `MediaEntries`, `MediaUsage` and `NetworkMediaChanges`, stays in `fiber_network_media.dart`. The services open the link in `Analytika.initialize`: an app whose services never call it records nothing, and its screens write nothing and never fail.
 
 | Feature | foundation | app | services |
 | --- | --- | --- | --- |
 | analytika | [fiber_analytika](https://pub.dev/packages/fiber_analytika) | [fiber_app_analytika](https://pub.dev/packages/fiber_app_analytika) | [fiber_services_analytika](https://pub.dev/packages/fiber_services_analytika) |
 | network_media | [fiber_network_media](https://pub.dev/packages/fiber_network_media) | [fiber_app_network_media](https://pub.dev/packages/fiber_app_network_media) | [fiber_services_network_media](https://pub.dev/packages/fiber_services_network_media) |
 
-`check_shared_packages.dart` fails when `fiber_app` declares a `services` package or `fiber_services`, when `fiber_services` declares an `app` package or `fiber_app`, `dev_dependencies` included, and when `fiber_app` imports a library that a foundation keeps for the services.
+`check_shared_packages.dart` fails when `fiber_app` declares a `services` package or `fiber_app_services`, when `fiber_app_services` declares an `app` package or `fiber_app`, `dev_dependencies` included, and when `fiber_app` imports a library that a foundation keeps for the services.
 
 ## Native code
 
-The device is read by the native code of `fiber_services`, the one Flutter plugin of Fiber. A service reads it through the `daemon` getter of `ServiceImpl`. log, analytika and the jobs declare what they need of the device in an interface of their own, which `fiber_services` fills at `FiberServices.initialize()`, so none of them points back up to the services. `check_native_plugins.dart` fails when another package declares native code, with one exception: `fiber_app` declares the haptic and sound feedback of the device on Android and iOS. The feedback of a tap or a switch is part of the UI, so it ships with the widgets that give it, and no service reads it.
+The device is read by the native code of `fiber_app_services`, the one Flutter plugin of Fiber. A service reads it through the `daemon` getter of `ServiceImpl`. log, analytika and the jobs declare what they need of the device in an interface of their own, which `fiber_app_services` fills at `FiberServices.initialize()`, so none of them points back up to the services. `check_native_plugins.dart` fails when another package declares native code, with one exception: `fiber_app` declares the haptic and sound feedback of the device on Android and iOS. The feedback of a tap or a switch is part of the UI, so it ships with the widgets that give it, and no service reads it.
 
 ## Sources kept by family
 
 Inside `fiber_app`, `lib/src` holds one folder per family, like `packages/flutter/lib/src` of Flutter: `app`, `state`, `navigation`, `media`, `values`, `testing`, `tooling` and `flutter`, with `run_app.dart` beside them. `check_app_sources.dart` fails on any other folder or file there, on a folder deeper than three levels under `lib/src`, and on a runtime family that imports `tooling`, the code that only runs at build time. `check_app_folder_cycles.dart` fails when a folder of `lib/src` reaches itself again through its imports, so every folder reads and tests on top of the folders it imports.
 
-`fiber_services` is grouped the same way: `service`, `device`, `jobs`, `preferences`, `testing` and `tooling`, with no file beside them. `check_services_sources.dart` checks it with the same rules.
+`fiber_app_services` is grouped the same way: `service`, `device`, `jobs`, `preferences`, `testing` and `tooling`, with no file beside them. `check_services_sources.dart` checks it with the same rules.
 
 ## The other checks
 
