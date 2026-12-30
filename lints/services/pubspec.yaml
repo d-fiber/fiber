@@ -3,7 +3,8 @@ description: >-
   The analyzer plugin for fiber_services 12: the rules of the services, the
   preferences and the library of a services package, with their quick fixes.
 version: 7.2.0
-repository: https://github.com/d-fiber/fiber_services_lints
+repository: https://github.com/d-fiber/fiber/tree/main/lints/services
+issue_tracker: https://github.com/d-fiber/fiber/issues
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
