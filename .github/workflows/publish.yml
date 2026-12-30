@@ -46,7 +46,6 @@ jobs:
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           channel: stable
-          cache: true
       - run: ${{ needs.package.outputs.tool }} pub get
       - run: ${{ needs.package.outputs.tool }} pub publish --force
 

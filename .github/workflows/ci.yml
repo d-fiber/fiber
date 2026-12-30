@@ -69,7 +69,6 @@ jobs:
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           channel: stable
-          cache: true
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
@@ -129,7 +128,6 @@ jobs:
         with:
           channel: ${{ matrix.sdk == 'beta' && 'beta' || 'stable' }}
           flutter-version: ${{ matrix.sdk == 'minimum' && matrix.package.minimum_flutter || '' }}
-          cache: true
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
@@ -201,7 +199,6 @@ jobs:
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           channel: stable
-          cache: true
       - run: flutter pub get
       - run: flutter test
       - run: dart run devtools_extensions validate --package=..
@@ -227,7 +224,6 @@ jobs:
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           channel: stable
-          cache: true
       - run: flutter build linux --release
       - run: flutter build linux --release --target integration_test/native_crash_app.dart
       - run: |
@@ -258,7 +254,6 @@ jobs:
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           channel: stable
-          cache: true
       - run: flutter build windows --release
       - run: flutter build windows --release --target integration_test/native_crash_app.dart
       - run: |
@@ -288,7 +283,6 @@ jobs:
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           channel: stable
-          cache: true
       - run: ${{ matrix.package.tool }} pub downgrade
       - run: dart analyze --fatal-infos lib
 
@@ -317,7 +311,6 @@ jobs:
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           channel: stable
-          cache: true
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
@@ -368,7 +361,6 @@ jobs:
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           channel: stable
-          cache: true
       - run: dart pub global activate pana
       - run: dart pub global run pana --no-warning --exit-code-threshold "$MAXIMUM_MISSING_POINTS" "${{ matrix.package.folder }}"
 
@@ -395,7 +387,6 @@ jobs:
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           channel: stable
-          cache: true
       - run: ${{ matrix.package.tool }} pub get
       - run: dart doc --validate-links --output "$RUNNER_TEMP/doc"
 
@@ -422,7 +413,6 @@ jobs:
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           channel: stable
-          cache: true
       - run: ${{ matrix.package.tool }} pub get
       - run: ${{ matrix.package.tool }} pub publish --dry-run
 
@@ -454,7 +444,6 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
-          cache: true
       - name: Clone the repositories of the packages beside this one
         run: |
           for entry in fiber_app:app; do
@@ -478,7 +467,6 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
-          cache: true
       - run: |
           for package in services app desktop web; do
             (cd "example/$package" && flutter pub get && dart analyze --fatal-infos && flutter test)
@@ -551,7 +539,6 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
-          cache: true
       - run: |
           for package in tool/ci example/services example/app example/desktop example/web $(bash .github/scripts/packages.sh all); do
             (cd "$package" && flutter pub get)
