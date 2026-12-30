@@ -1,12 +1,12 @@
 name: services
-description: The services of the example app, built on fiber_services alone.
+description: The services of the example app, built on fiber_app_services alone.
 publish_to: none
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
 
 dependencies:
-  fiber_services: ^12.0.2
+  fiber_app_services: ^13.0.0
 
 hooks:
   user_defines:

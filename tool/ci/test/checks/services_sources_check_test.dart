@@ -45,11 +45,11 @@ void main() {
     '$src/service/service_impl.dart': 'abstract class ServiceImpl {}\n',
     '$src/device/models/network/device_network.dart': 'final class DeviceNetwork {}\n',
     '$src/device/platforms/log/android/android_log.dart': 'final class AndroidLog {}\n',
-    '$src/jobs/jobs.dart': "import 'package:fiber_services/src/device/daemon.dart';\n",
+    '$src/jobs/jobs.dart': "import 'package:fiber_app_services/src/device/daemon.dart';\n",
     '$src/preferences/preferences.dart': 'final class Preferences {}\n',
     '$src/testing/in_memory_database.dart': 'void openInMemoryDatabase() {}\n',
     '$src/tooling/services/writing/services_writer.dart':
-        "import 'package:fiber_services/src/service/service_impl.dart';\n",
+        "import 'package:fiber_app_services/src/service/service_impl.dart';\n",
     'fiber/services/test/src/device/models/network/deep/x_test.dart': 'void main() {}\n',
   };
 
@@ -95,14 +95,14 @@ void main() {
 
   test('a runtime file that imports tooling fails, in any form', () {
     // Arrange
-    const writer = 'package:fiber_services/src/tooling/services/writing/services_writer.dart';
+    const writer = 'package:fiber_app_services/src/tooling/services/writing/services_writer.dart';
     final files = <String, String>{
       ...layout,
       '$src/testing/jobs/start_jobs_for_test.dart':
           "import '$writer';\n"
           "import '../../tooling/jobs/jobs_builder.dart';\n"
           "export 'jobs_test_clock.dart'\n"
-          "    if (dart.library.io) 'package:fiber_services/src/tooling/x.dart';\n",
+          "    if (dart.library.io) 'package:fiber_app_services/src/tooling/x.dart';\n",
     };
 
     // Act
@@ -117,7 +117,7 @@ void main() {
       ),
       startsWith(
         '$src/testing/jobs/start_jobs_for_test.dart:3: imports '
-        'package:fiber_services/src/tooling/x.dart,',
+        'package:fiber_app_services/src/tooling/x.dart,',
       ),
     ]);
   });

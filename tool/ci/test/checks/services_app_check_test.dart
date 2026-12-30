@@ -43,7 +43,7 @@ void main() {
   final repository = <String, String>{
     'fiber/app/pubspec.yaml': pubspec(name: 'fiber_app', extra: '  fiber_log: ^1.0.0\n'),
     'example/app/pubspec.yaml': pubspec(name: 'app', paths: <String, String>{'fiber_app': '../../fiber/app'}),
-    'fiber/services/pubspec.yaml': pubspec(name: 'fiber_services', extra: '  fiber_log: ^1.0.0\n'),
+    'fiber/services/pubspec.yaml': pubspec(name: 'fiber_app_services', extra: '  fiber_log: ^1.0.0\n'),
   };
 
   test('only the app side declares fiber_app', () {
@@ -54,11 +54,14 @@ void main() {
     expect(findings, isEmpty);
   });
 
-  test('fiber_services that declares fiber_app fails', () {
+  test('fiber_app_services that declares fiber_app fails', () {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/services/pubspec.yaml': pubspec(name: 'fiber_services', paths: <String, String>{'fiber_app': '../app'}),
+      'fiber/services/pubspec.yaml': pubspec(
+        name: 'fiber_app_services',
+        paths: <String, String>{'fiber_app': '../app'},
+      ),
     };
 
     // Act

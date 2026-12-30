@@ -29,7 +29,7 @@
 
 import 'dart:async';
 
-import 'package:fiber_services/fiber_services.dart';
+import 'package:fiber_app_services/fiber_app_services.dart';
 
 import '../../gen/events/events.g.dart';
 import '../../models/cloud/push_outcome.dart';

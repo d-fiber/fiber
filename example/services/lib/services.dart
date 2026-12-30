@@ -29,7 +29,7 @@
 
 library;
 
-export 'package:fiber_services/fiber_services.dart'
+export 'package:fiber_app_services/fiber_app_services.dart'
     show
         AppInfo,
         CrashGroup,

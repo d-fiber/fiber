@@ -62,7 +62,7 @@ void main() {
     // Arrange
     final pubspec = Pubspec.parse(
       directory: 'example/services',
-      source: 'name: services\ndependencies:\n  fiber_services:\n    path: ../../fiber_services\n',
+      source: 'name: services\ndependencies:\n  fiber_app_services:\n    path: ../../fiber_app_services\n',
     );
 
     // Act

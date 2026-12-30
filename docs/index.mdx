@@ -1,11 +1,11 @@
 ---
 title: "Introduction"
-description: "A Flutter framework in two dependencies: fiber_app for the screens and fiber_services for the data, built on shared core packages, an encrypted database, lint plugins and the fiber command."
+description: "A Flutter framework in two dependencies: fiber_app for the screens and fiber_app_services for the data, built on shared core packages, an encrypted database, lint plugins and the fiber command."
 ---
 
-A Flutter framework in two dependencies: `fiber_app` for the screens and `fiber_services` for the data, built on shared core packages, an encrypted database, lint plugins and the `fiber` command.
+A Flutter framework in two dependencies: `fiber_app` for the screens and `fiber_app_services` for the data, built on shared core packages, an encrypted database, lint plugins and the `fiber` command.
 
-A project takes `fiber_app` and `fiber_services` from pub.dev, at the versions `fiber create` writes, and never declares the inner packages they are made of. The encrypted database needs a `hooks` block in each pubspec, without which the app cannot open it. The device is read by the native code of `fiber_services`, and by the browser on the web, where the database and the preferences are kept unencrypted:
+A project takes `fiber_app` and `fiber_app_services` from pub.dev, at the versions `fiber create` writes, and never declares the inner packages they are made of. The encrypted database needs a `hooks` block in each pubspec, without which the app cannot open it. The device is read by the native code of `fiber_app_services`, and by the browser on the web, where the database and the preferences are kept unencrypted:
 
 |             | Android | iOS   | Linux | macOS  | Web | Windows |
 |-------------|---------|-------|-------|--------|-----|---------|
@@ -20,8 +20,8 @@ The repository fiber holds the analyzer plugins, the example and these docs, and
 | [fiber_app](/app) | `d-fiber/fiber_app` | The app side: provider, navigator, assets, strings, format with money and measure, the test kit and `runApp` |
 | [fiber_app_lints](/tooling/app-lints) | `lints/target/app` of `d-fiber/fiber` | The analyzer plugin of the app side, on pub.dev, turned on by `package:fiber_app/lints.yaml` |
 | [fiber_provider_devtools](/app/devtools) | `devtools/` of `d-fiber/fiber_app` | The DevTools tab of provider, shipped inside `fiber_app` |
-| [fiber_services](/services) | `d-fiber/fiber_services` | The services side: `@Service` classes, the device, the jobs, the preferences and the test bed |
-| [fiber_services_lints](/tooling/services-lints) | `lints/services` of `d-fiber/fiber` | The analyzer plugin of the services side, on pub.dev, turned on by `package:fiber_services/lints.yaml` |
+| [fiber_app_services](/services) | `d-fiber/fiber_app_services` | The services side: `@Service` classes, the device, the jobs, the preferences and the test bed |
+| [fiber_services_lints](/tooling/services-lints) | `lints/services` of `d-fiber/fiber` | The analyzer plugin of the services side, on pub.dev, turned on by `package:fiber_app_services/lints.yaml` |
 | [fiber](/tooling/cli) | private | The `fiber` command: creates a project and runs its commands from any folder |
 | fiber forge | private | The design of the apps in the browser, which `fiber forge` serves |
 | [app](https://github.com/d-fiber/fiber/blob/main/example/app/lib/main.dart) | `example/app` | The mobile example app |
@@ -29,15 +29,15 @@ The repository fiber holds the analyzer plugins, the example and these docs, and
 | [web_app](https://github.com/d-fiber/fiber/blob/main/example/web/lib/main.dart) | `example/web` | The web example app |
 | [services](https://github.com/d-fiber/fiber/blob/main/example/services/lib/services.dart) | `example/services` | The services the three example apps share |
 
-A project declares only `fiber_app` and `fiber_services`, by git at a commit until they are on pub.dev. They bring every other package at the version they were tested with, and export what each side may use.
+A project declares only `fiber_app` and `fiber_app_services`, by git at a commit until they are on pub.dev. They bring every other package at the version they were tested with, and export what each side may use.
 
 ## The rules
 
 A few rules shape every package, and the CI fails when one is broken:
 
-- **The app side writes, the services side owns the data.** `fiber_app` holds the UI and the providers, and only writes logs and analytics. `fiber_services` reads, updates and deletes what is stored. The services side never depends on `fiber_app`.
+- **The app side writes, the services side owns the data.** `fiber_app` holds the UI and the providers, and only writes logs and analytics. `fiber_app_services` reads, updates and deletes what is stored. The services side never depends on `fiber_app`.
 - **No dependency cycles.** A package may depend on a package of another folder, as long as nothing loops back. The core packages and the database never depend on the services side.
-- **A shared feature is three packages**, published on pub.dev: a `foundation` used by both sides, an `app` package for `fiber_app` and a `services` package for `fiber_services`, such as `fiber_analytika`, `fiber_app_analytika` and `fiber_services_analytika`. `app` and `services` never depend on each other.
-- **Native code lives in `fiber_services` alone**, the one Flutter plugin of the repository.
+- **A shared feature is three packages**, published on pub.dev: a `foundation` used by both sides, an `app` package for `fiber_app` and a `services` package for `fiber_app_services`, such as `fiber_analytika`, `fiber_app_analytika` and `fiber_services_analytika`. `app` and `services` never depend on each other.
+- **Native code lives in `fiber_app_services` alone**, the one Flutter plugin of the repository.
 
 [Architecture](/architecture) explains each rule and the check that enforces it.

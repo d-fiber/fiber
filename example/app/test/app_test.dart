@@ -378,7 +378,7 @@ void main() {
   testWidgets('the app shows fake services put behind the real getters', (tester) async {
     Services.register<TaskService>(service: TaskBoard(<Task>[taskNamed(title: 'Water the plants', id: 1)]).service);
     Services.register<SyncService>(service: SyncDesk(const SyncSkipped(SyncSkipReason.offline)).service);
-    addTearDown(Services.reset);
+    addTearDown(Services.dispose);
 
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
@@ -386,11 +386,11 @@ void main() {
     expect(find.text('Water the plants'), findsOneWidget);
   });
 
-  testWidgets('reset forgets the services and stops the logs and the analytics', (tester) async {
+  testWidgets('dispose disposes of the services and stops the logs and the analytics', (tester) async {
     await startApp(tester);
     await tester.pumpWidget(const SizedBox());
 
-    await tester.runAsync(FiberServices.reset);
+    await tester.runAsync(FiberServices.dispose);
 
     expect(FiberServices.isInitialized.value, isFalse);
     expect(() => Services.tasks.task, throwsA(isA<Error>()));
@@ -401,7 +401,7 @@ void main() {
   testWidgets('the app starts on fakes without the services', (tester) async {
     Services.register<TaskService>(service: TaskBoard().service);
     Services.register<SyncService>(service: SyncDesk(const SyncSkipped(SyncSkipReason.offline)).service);
-    addTearDown(Services.reset);
+    addTearDown(Services.dispose);
 
     await tester.pumpApp(buildApp());
     await tester.pumpAndSettle();

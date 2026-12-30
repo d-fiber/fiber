@@ -37,7 +37,7 @@ import 'package:caleb_ci/src/repository.dart';
 import 'package:path/path.dart' as p;
 
 /// Analyzes the complete files that the pages of the docs site write, with
-/// the rules of `fiber_services`, so that a page never shows a form the
+/// the rules of `fiber_app_services`, so that a page never shows a form the
 /// rules refuse.
 ///
 /// A `dart` block of a page is a complete file when its first line is
@@ -45,7 +45,7 @@ import 'package:path/path.dart' as p;
 /// The complete files of a page become a services package of their own, in
 /// a temporary folder, with the pubspec and the analysis options of
 /// `example/services`. The script fetches its dependencies, runs
-/// `dart run fiber_services:build`, then `dart analyze --fatal-infos`, and
+/// `dart run fiber_app_services:build`, then `dart analyze --fatal-infos`, and
 /// prints each diagnostic at its line of the page. The other blocks are
 /// fragments and are left alone. `--page` keeps only the pages named;
 /// `--keep` leaves the temporary packages on the disk to look into them.
@@ -108,7 +108,7 @@ List<SnippetFinding> _check({required SnippetPackage package, required String di
   package.writeTo(directory: directory, template: template);
   final steps = <List<String>>[
     <String>['flutter', 'pub', 'get'],
-    <String>['dart', 'run', 'fiber_services:build'],
+    <String>['dart', 'run', 'fiber_app_services:build'],
   ];
   for (final step in steps) {
     final result = _run(step, directory: directory);

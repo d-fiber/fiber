@@ -47,13 +47,13 @@ void main() {
   }
 
   final repository = <String, String>{
-    'fiber_services/pubspec.yaml': pubspec(
-      name: 'fiber_services',
+    'fiber_app_services/pubspec.yaml': pubspec(
+      name: 'fiber_app_services',
       extra: '  jobs: ^1.0.0\n  log: ^1.0.0\n  parity: ^1.0.0\n',
     ),
     'example/services/pubspec.yaml': pubspec(
       name: 'services',
-      paths: <String, String>{'fiber_services': '../../fiber_services'},
+      paths: <String, String>{'fiber_app_services': '../../fiber_app_services'},
     ),
     listFile: "const List<String> fiberInnerPackages = <String>['jobs', 'log', 'parity'];\n",
   };
@@ -72,7 +72,7 @@ void main() {
       ...repository,
       'example/services/pubspec.yaml': pubspec(
         name: 'services',
-        paths: <String, String>{'fiber_services': '../../fiber_services'},
+        paths: <String, String>{'fiber_app_services': '../../fiber_app_services'},
         extra: '  log: ^1.0.0\n',
       ),
     };
@@ -84,7 +84,7 @@ void main() {
     expect(
       findings.single,
       'example/services/pubspec.yaml: dependencies declares log, an inner '
-      'package that only fiber_app and fiber_services declare.',
+      'package that only fiber_app and fiber_app_services declare.',
     );
   });
 
@@ -92,7 +92,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber_services/devtools/pubspec.yaml': pubspec(name: 'services_devtools', extra: '  log: ^1.0.0\n'),
+      'fiber_app_services/devtools/pubspec.yaml': pubspec(name: 'services_devtools', extra: '  log: ^1.0.0\n'),
     };
 
     // Act
@@ -135,14 +135,14 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber_services/example/pubspec.yaml': pubspec(name: 'fiber_services_example', extra: '  log: ^1.0.0\n'),
+      'fiber_app_services/example/pubspec.yaml': pubspec(name: 'fiber_services_example', extra: '  log: ^1.0.0\n'),
     };
 
     // Act
     final findings = run(files);
 
     // Assert
-    expect(findings.single, startsWith('fiber_services/example/pubspec.yaml: dependencies declares'));
+    expect(findings.single, startsWith('fiber_app_services/example/pubspec.yaml: dependencies declares'));
   });
 
   test('a dev dependency on one fails too', () {

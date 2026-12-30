@@ -1,7 +1,7 @@
 <h1 align="center">Fiber</h1>
 
 <p align="center">
-  <strong>A Flutter framework in two dependencies: <code>fiber_app</code> for the screens and <code>fiber_services</code> for the data.</strong>
+  <strong>A Flutter framework in two dependencies: <code>fiber_app</code> for the screens and <code>fiber_app_services</code> for the data.</strong>
 </p>
 
 <p align="center">
@@ -35,7 +35,7 @@ fiber create my_app
 
 `install` checks Flutter, Dart and the GitHub CLI, then installs the compiled `fiber` from the private repository of its releases, which `FIBER_RELEASES_REPOSITORY` names and `gh` reads with your account.
 
-A project declares only `fiber_app` and `fiber_services`, from pub.dev, at the versions `fiber create` writes. They bring every other package at the version they were tested with. The encrypted database needs a `hooks` block in each pubspec, without which the app cannot open it. On the web, the database and the preferences are kept unencrypted.
+A project declares only `fiber_app` and `fiber_app_services`, from pub.dev, at the versions `fiber create` writes. They bring every other package at the version they were tested with. The encrypted database needs a `hooks` block in each pubspec, without which the app cannot open it. On the web, the database and the preferences are kept unencrypted.
 
 |             | Android | iOS   | Linux | macOS  | Web | Windows |
 |-------------|---------|-------|-------|--------|-----|---------|
@@ -48,7 +48,7 @@ Each package keeps its own `pubspec.yaml`, version and `CHANGELOG.md`, and is pu
 | Package | Folder | What it is |
 | --- | --- | --- |
 | [![fiber_lint](https://img.shields.io/pub/v/fiber_lint.svg?label=fiber_lint)](https://pub.dev/packages/fiber_lint) | [lints/core](lints/core) | The default lint rules of Fiber projects, with their quick fixes |
-| [![fiber_services_lints](https://img.shields.io/pub/v/fiber_services_lints.svg?label=fiber_services_lints)](https://pub.dev/packages/fiber_services_lints) | [lints/services](lints/services) | The analyzer plugin of the services side, turned on by `package:fiber_services/lints.yaml` |
+| [![fiber_services_lints](https://img.shields.io/pub/v/fiber_services_lints.svg?label=fiber_services_lints)](https://pub.dev/packages/fiber_services_lints) | [lints/services](lints/services) | The analyzer plugin of the services side, turned on by `package:fiber_app_services/lints.yaml` |
 | [![fiber_app_lints](https://img.shields.io/pub/v/fiber_app_lints.svg?label=fiber_app_lints)](https://pub.dev/packages/fiber_app_lints) | [lints/target/app](lints/target/app) | The analyzer plugin of the app side, turned on by `package:fiber_app/lints.yaml` |
 
 ## The family
@@ -56,7 +56,7 @@ Each package keeps its own `pubspec.yaml`, version and `CHANGELOG.md`, and is pu
 | Repository | Package | What it is |
 | --- | --- | --- |
 | [d-fiber/fiber_app](https://github.com/d-fiber/fiber_app) | `fiber_app` | The app side: provider, navigator, assets, strings, format with money and measure, the theme, the widgets, the test kit and `runApp`, with the DevTools tab of provider |
-| [d-fiber/fiber_services](https://github.com/d-fiber/fiber_services) | `fiber_services` | The services side: `@Service` classes, the device, the jobs, the preferences and the test bed |
+| [d-fiber/fiber_app_services](https://github.com/d-fiber/fiber_app_services) | `fiber_app_services` | The services side: `@Service` classes, the device, the jobs, the preferences and the test bed |
 
 ## In this repository
 

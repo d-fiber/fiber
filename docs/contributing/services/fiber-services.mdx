@@ -1,9 +1,9 @@
 ---
-title: "fiber_services internals"
-description: "For the people who change fiber_services: where each part lives, how the native code and the generators are organised, and what the CI checks."
+title: "fiber_app_services internals"
+description: "For the people who change fiber_app_services: where each part lives, how the native code and the generators are organised, and what the CI checks."
 ---
 
-For the people who change fiber_services: where each part lives, how the native code and the generators are organised, and what the CI checks. The page [fiber_services](/services) is for the people who use it.
+For the people who change fiber_app_services: where each part lives, how the native code and the generators are organised, and what the CI checks. The page [fiber_app_services](/services) is for the people who use it.
 
 ## How the code is organized
 
@@ -11,7 +11,7 @@ For the people who change fiber_services: where each part lives, how the native 
 
 | Library | What it exports |
 | --- | --- |
-| `fiber_services.dart` | Everything a service uses: the code of `lib/src` and the re-exported packages. |
+| `fiber_app_services.dart` | Everything a service uses: the code of `lib/src` and the re-exported packages. |
 | `testing.dart` | The test kit of `lib/src/testing`, `flutter_test`, and the few runtime names a test of the app needs. |
 | `builder.dart` | The builders of the services and of the jobs, for `build.yaml`. |
 
@@ -46,26 +46,26 @@ lib/gen/
 
 ## The generators
 
-`build.yaml` declares seven builders, all with `auto_apply: dependents`, so a services package gets them by depending on `fiber_services`:
+`build.yaml` declares seven builders, all with `auto_apply: dependents`, so a services package gets them by depending on `fiber_app_services`:
 
 | Builder | Writes | Runs before |
 | --- | --- | --- |
-| `fiber_services|tables` | `lib/gen/database/tables.g.dart` and `schema.g.dart`, from `package:fiber_database/builder.dart` | `services` |
-| `fiber_services|json` | `lib/gen/json/<path>.g.dart` for each file of `@Json` models, from `package:fiber_json/builder.dart` | `services` |
-| `fiber_services|log` | `lib/gen/log/<path>.g.dart` for each file of `@Log` groups, from `package:fiber_log/builder.dart` | `services` |
-| `fiber_services|env` | `lib/gen/env/<path>.g.dart` for each file of `@Env` classes, with the values of their `.env` file, from `package:fiber_env/builder.dart` | `services` |
-| `fiber_services|jobs` | `lib/gen/jobs/<path>.g.dart` for each file of `@Job` classes, the part with the `JobType` of each job and its member under `jobs`; `locator` gathers them in `FiberServices.jobRegistry` | `services`, `locator` |
-| `fiber_services|events` | `lib/gen/events/<path>.g.dart` for each file of `@Event` classes, the part with the `send` of each event and its member under `events`; `locator` writes `lib/gen/events/events.g.dart` for the folders | `services`, `locator` |
-| `fiber_services|services` | one `.service.json` per file, in the build cache | `locator` |
-| `fiber_services|locator` | `lib/gen/services.g.dart`, from every `.service.json` | |
+| `fiber_app_services|tables` | `lib/gen/database/tables.g.dart` and `schema.g.dart`, from `package:fiber_database/builder.dart` | `services` |
+| `fiber_app_services|json` | `lib/gen/json/<path>.g.dart` for each file of `@Json` models, from `package:fiber_json/builder.dart` | `services` |
+| `fiber_app_services|log` | `lib/gen/log/<path>.g.dart` for each file of `@Log` groups, from `package:fiber_log/builder.dart` | `services` |
+| `fiber_app_services|env` | `lib/gen/env/<path>.g.dart` for each file of `@Env` classes, with the values of their `.env` file, from `package:fiber_env/builder.dart` | `services` |
+| `fiber_app_services|jobs` | `lib/gen/jobs/<path>.g.dart` for each file of `@Job` classes, the part with the `JobType` of each job and its member under `jobs`; `locator` gathers them in `FiberServices.jobRegistry` | `services`, `locator` |
+| `fiber_app_services|events` | `lib/gen/events/<path>.g.dart` for each file of `@Event` classes, the part with the `send` of each event and its member under `events`; `locator` writes `lib/gen/events/events.g.dart` for the folders | `services`, `locator` |
+| `fiber_app_services|services` | one `.service.json` per file, in the build cache | `locator` |
+| `fiber_app_services|locator` | `lib/gen/services.g.dart`, from every `.service.json` | |
 
-`services` reads each `@Service` class into a `.service.json`, and `locator` reads them all, checks the graph and writes `Services` and `FiberServices`. Both live in `lib/src/tooling/generators/services/` (`reading/`, `graph/`, `models/`, `writing/`); the jobs builder in `lib/src/tooling/generators/jobs/` and the events builder in `lib/src/tooling/generators/events/`, with the same folders. `dart run fiber_services:build` and `watch` run build_runner from inside `fiber_services` (`lib/src/tooling/commands/build/`), so a services package does not list it. The files the builders write import what they need from `package:fiber_services/generated.dart`, never from `src/`, and start with the one line `// ignore_for_file: type=lint`.
+`services` reads each `@Service` class into a `.service.json`, and `locator` reads them all, checks the graph and writes `Services` and `FiberServices`. Both live in `lib/src/tooling/generators/services/` (`reading/`, `graph/`, `models/`, `writing/`); the jobs builder in `lib/src/tooling/generators/jobs/` and the events builder in `lib/src/tooling/generators/events/`, with the same folders. `dart run fiber_app_services:build` and `watch` run build_runner from inside `fiber_app_services` (`lib/src/tooling/commands/build/`), so a services package does not list it. The files the builders write import what they need from `package:fiber_app_services/generated.dart`, never from `src/`, and start with the one line `// ignore_for_file: type=lint`.
 
-For `fiber_services` itself, `fiber_json:json`, `fiber_log:log` and `fiber_env:env` are off, since the package has no `@Json` model, `@Log` group or `@Env` class, and `fiber_database:tables` gets the modules `jobs` (`lib/src/jobs/`) and `preferences` (`lib/src/preferences/`), which write the four files of `lib/gen/database/`. The schema files are the history of the tables of a device: never edit them by hand.
+For `fiber_app_services` itself, `fiber_json:json`, `fiber_log:log` and `fiber_env:env` are off, since the package has no `@Json` model, `@Log` group or `@Env` class, and `fiber_database:tables` gets the modules `jobs` (`lib/src/jobs/`) and `preferences` (`lib/src/preferences/`), which write the four files of `lib/gen/database/`. The schema files are the history of the tables of a device: never edit them by hand.
 
 ## Native code
 
-`fiber_services` is the one Flutter plugin of Fiber. Its native code and its Pigeon contracts are grouped by feature. Today there is one group, `daemon`, which reads the device. A new group, such as `camera`, sits next to it with the same shape, and never touches the daemon:
+`fiber_app_services` is the one Flutter plugin of Fiber. Its native code and its Pigeon contracts are grouped by feature. Today there is one group, `daemon`, which reads the device. A new group, such as `camera`, sits next to it with the same shape, and never touches the daemon:
 
 ```
 pigeons/daemon/                                   the contract of each part (battery.dart, network.dart...)
@@ -75,27 +75,27 @@ android/src/main/kotlin/dev/caleb/
   daemon/                                         package dev.caleb.daemon: DaemonPlugin, core/, identity/,
                                                   lifecycle/, parts/, events/, bridge/ (generated)
 android/src/test/kotlin/dev/caleb/daemon/         the Kotlin tests of the daemon
-darwin/fiber_services/Sources/fiber_services/
+darwin/fiber_app_services/Sources/fiber_app_services/
   FiberServicesPlugin.swift                       the plugin Flutter registers, on iOS and macOS
   daemon/                                         DaemonPlugin.swift, core/, identity/, parts/, events/,
                                                   bridge/ (generated)
 linux/
   fiber_services_plugin.cc                        the plugin Flutter registers
-  include/fiber_services/fiber_services_plugin.h
+  include/fiber_app_services/fiber_services_plugin.h
   daemon/                                         daemon_plugin.cc, core/, identity/, parts/, events/,
                                                   bridge/ (generated), test/
 windows/
   fiber_services_plugin_c_api.cpp                 the plugin Flutter registers
-  include/fiber_services/fiber_services_plugin_c_api.h
+  include/fiber_app_services/fiber_services_plugin_c_api.h
   daemon/                                         daemon_plugin.cpp, core/, identity/, lifecycle/, parts/,
                                                   events/, bridge/ (generated), test/
 ```
 
-Flutter registers one plugin class per platform, `FiberServicesPlugin` (`FiberServicesPluginCApi` on Windows), which only starts each group: today `DaemonPlugin`. The C and C++ files include each other from the root of their platform, as `#include "daemon/parts/battery/battery_bridge.h"`, so two groups may both have a `core/`. The Pigeon channels are named `dev.flutter.pigeon.daemon.*`. The Swift unit tests are in `ios/RunnerTests/` and `macos/RunnerTests/` of the [example](https://github.com/d-fiber/fiber_services/tree/main/example), whose `integration_test/` reads the real device on each platform.
+Flutter registers one plugin class per platform, `FiberServicesPlugin` (`FiberServicesPluginCApi` on Windows), which only starts each group: today `DaemonPlugin`. The C and C++ files include each other from the root of their platform, as `#include "daemon/parts/battery/battery_bridge.h"`, so two groups may both have a `core/`. The Pigeon channels are named `dev.flutter.pigeon.daemon.*`. The Swift unit tests are in `ios/RunnerTests/` and `macos/RunnerTests/` of the [example](https://github.com/d-fiber/fiber_app_services/tree/main/example), whose `integration_test/` reads the real device on each platform.
 
 To add a group, `camera` here:
 
-1. Write its contracts in `pigeons/camera/`, with the paths of the group: `lib/gen/bridge/camera/`, `android/src/main/kotlin/dev/caleb/camera/bridge/` (package `dev.caleb.camera.bridge`), `darwin/fiber_services/Sources/fiber_services/camera/bridge/`, `windows/camera/bridge/` and `linux/camera/bridge/`.
+1. Write its contracts in `pigeons/camera/`, with the paths of the group: `lib/gen/bridge/camera/`, `android/src/main/kotlin/dev/caleb/camera/bridge/` (package `dev.caleb.camera.bridge`), `darwin/fiber_app_services/Sources/fiber_app_services/camera/bridge/`, `windows/camera/bridge/` and `linux/camera/bridge/`.
 2. Run `dart run tool/generate_bridge.dart`: it finds every folder of `pigeons/` by itself. Never edit a generated bridge by hand.
 3. Write its native code in the `camera` folder of each platform, with a `CameraPlugin` that sets its bridges up. Add its sources to `linux/CMakeLists.txt` and `windows/CMakeLists.txt`, and its C++ tests to `linux/camera/test/` and `windows/camera/test/`.
 4. Start it from the plugin of each platform, next to the daemon: in `FiberServicesPlugin.kt` and `FiberServicesPlugin.swift`, keep it next to `daemon` and forward the attach and the detach to it; in `fiber_services_plugin.cc` and `fiber_services_plugin_c_api.cpp`, call its register function after the one of the daemon.
@@ -104,13 +104,13 @@ To add a group, `camera` here:
 
 ## The lints package
 
-The analyzer plugin is the package [fiber_services_lints](/tooling/services-lints), in the folder [lints/services](https://github.com/d-fiber/fiber/tree/main/lints/services) of the repository fiber, and on pub.dev. It is a package of its own because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks, and `fiber_services` needs both. `lib/lints.yaml` turns it on from pub.dev, `fiber_services_lints: ^7.0.0`, and `bin/fix.dart` applies its fixes. Its own [internals](/contributing/tooling/services-lints) say where a rule goes.
+The analyzer plugin is the package [fiber_services_lints](/tooling/services-lints), in the folder [lints/services](https://github.com/d-fiber/fiber/tree/main/lints/services) of the repository fiber, and on pub.dev. It is a package of its own because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks, and `fiber_app_services` needs both. `lib/lints.yaml` turns it on from pub.dev, `fiber_services_lints: ^7.0.0`, and `bin/fix.dart` applies its fixes. Its own [internals](/contributing/tooling/services-lints) say where a rule goes.
 
 ## What the CI checks
 
-From `tool/ci` of the repository fiber, with fiber_services and fiber_services_lints cloned beside it:
+From `tool/ci` of the repository fiber, with fiber_app_services and fiber_services_lints cloned beside it:
 
 - `dart run bin/check_services_sources.dart` fails on a folder of `lib/src` outside these families, on a folder deeper than four levels, on a runtime file that imports `tooling`, and on a generated `.g.dart` outside `lib/gen/`.
-- `dart run bin/check_native_plugins.dart` fails when a package other than `fiber_services` declares platforms under `flutter: plugin:`.
+- `dart run bin/check_native_plugins.dart` fails when a package other than `fiber_app_services` declares platforms under `flutter: plugin:`.
 - `dart run bin/check_analyzer_plugins.dart` fails as soon as `fiber_services_lints` reaches Flutter or a package with build hooks, even through another package.
 - The native test matrix finds the C++ tests in the `test/` folder of each group.

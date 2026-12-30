@@ -34,7 +34,7 @@ import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/pubspec.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 
-/// Checks that the inner packages, those `fiber_app` and `fiber_services`
+/// Checks that the inner packages, those `fiber_app` and `fiber_app_services`
 /// are made of, are declared only by the umbrellas, and that the lists of
 /// those packages written in Dart match [inner].
 ///
@@ -66,7 +66,7 @@ final class InnerPackagesCheck implements RepositoryCheck {
   final List<String> inner;
 
   /// The packages that may declare an inner package.
-  static const List<String> umbrellas = <String>['fiber_app', 'fiber_services'];
+  static const List<String> umbrellas = <String>['fiber_app', 'fiber_app_services'];
 
   /// The folder of the packages of the tools, which may declare an inner
   /// package and which no project depends on.
@@ -101,7 +101,7 @@ final class InnerPackagesCheck implements RepositoryCheck {
   });
 
   @override
-  String get name => 'Inner packages only in fiber_app and fiber_services';
+  String get name => 'Inner packages only in fiber_app and fiber_app_services';
 
   @override
   List<Finding> run(Repository repository) {
@@ -152,7 +152,7 @@ final class InnerPackagesCheck implements RepositoryCheck {
             path: '$directory/pubspec.yaml',
             message:
                 '${dependency.section.key} declares ${dependency.name}, an '
-                'inner package that only fiber_app and fiber_services '
+                'inner package that only fiber_app and fiber_app_services '
                 'declare.',
           ),
     ];

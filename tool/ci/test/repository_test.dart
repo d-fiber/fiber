@@ -76,7 +76,7 @@ void main() {
     final parent = _temporaryFolder();
     final root = _workingTree(parent: parent, path: 'fiber');
     _clone(parent: parent, path: 'fiber_app');
-    _clone(parent: parent, path: 'fiber_services');
+    _clone(parent: parent, path: 'fiber_app_services');
 
     // Act
     final repository = Repository.locate(root);
@@ -84,7 +84,7 @@ void main() {
     // Assert
     expect(repository.mounts, <String, String>{
       'fiber/app': p.join(parent.path, 'fiber_app'),
-      'fiber/services': p.join(parent.path, 'fiber_services'),
+      'fiber/services': p.join(parent.path, 'fiber_app_services'),
     });
   });
 
