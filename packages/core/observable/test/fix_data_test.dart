@@ -38,6 +38,9 @@ void main() {
   test('dart fix writes the new names of observable, imported directly or through an umbrella', () async {
     // Arrange
     final dart = Platform.resolvedExecutable;
+    // The fixture stands for fiber_app, so its pubspec.yaml is written for the test only: a tracked one would be a
+    // second fiber_app in the repository, and pana then fails to verify the repository of fiber_app.
+    File('.fixtures/reexport_app/pubspec_fixture.yaml').copySync('.fixtures/reexport_app/pubspec.yaml');
     final fixtures = await Process.run(dart, <String>['pub', 'get'], workingDirectory: '.fixtures');
     final services = await Process.run(dart, <String>['pub', 'get'], workingDirectory: '.fixtures/reexport');
     final app = await Process.run(dart, <String>['pub', 'get'], workingDirectory: '.fixtures/reexport_app');
