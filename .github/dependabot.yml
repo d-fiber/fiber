@@ -23,6 +23,10 @@ updates:
       - /packages/shared/blackbox
       - /packages/shared/chrono
       - /packages/shared/network_media
+      - /targets/app
+      - /targets/app/devtools
+      - /targets/app/example
+      - /targets/backend
     schedule:
       interval: weekly
     commit-message:

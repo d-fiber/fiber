@@ -68,12 +68,14 @@ Each package keeps its own `pubspec.yaml`, version and `CHANGELOG.md`, and is pu
 | [![fiber_network_media](https://img.shields.io/pub/v/fiber_network_media.svg?label=fiber_network_media)](https://pub.dev/packages/fiber_network_media) | [packages/shared/network_media/foundation](packages/shared/network_media/foundation) | The storage of the media fetched from the network, under a budget |
 | [![fiber_app_network_media](https://img.shields.io/pub/v/fiber_app_network_media.svg?label=fiber_app_network_media)](https://pub.dev/packages/fiber_app_network_media) | [packages/shared/network_media/app](packages/shared/network_media/app) | Images of URLs, kept on the device and drawn with their blurhash |
 | [![fiber_services_network_media](https://img.shields.io/pub/v/fiber_services_network_media.svg?label=fiber_services_network_media)](https://pub.dev/packages/fiber_services_network_media) | [packages/shared/network_media/services](packages/shared/network_media/services) | Lists, counts and deletes the media kept from the network |
+| [![fiber_app](https://img.shields.io/pub/v/fiber_app.svg?label=fiber_app)](https://pub.dev/packages/fiber_app) | [targets/app](targets/app) | The app side: provider, navigator, assets, strings, format with money and measure, the theme, the widgets, the test kit and `runApp`, with the DevTools tab of provider |
+
+`fiber_backend`, in [targets/backend](targets/backend), is not on pub.dev: a project takes it by git, at a tag `fiber_backend-v<version>` of this repository. It holds the routes, endpoints and middlewares of a backend, and the server that serves them, on `fiber_backend_services`.
 
 ## The family
 
 | Repository | Package | What it is |
 | --- | --- | --- |
-| [d-fiber/fiber_app](https://github.com/d-fiber/fiber_app) | `fiber_app` | The app side: provider, navigator, assets, strings, format with money and measure, the theme, the widgets, the test kit and `runApp`, with the DevTools tab of provider |
 | [d-fiber/fiber_app_services](https://github.com/d-fiber/fiber_app_services) | `fiber_app_services` | The services side: `@Service` classes, the device, the jobs, the preferences and the test bed |
 
 ## In this repository
@@ -82,6 +84,7 @@ Each package keeps its own `pubspec.yaml`, version and `CHANGELOG.md`, and is pu
 | --- | --- |
 | [lints](lints) | The analyzer plugins: `core` is fiber_lint, `services` is fiber_services_lints, `targets/app` is fiber_app_lints. |
 | [packages](packages) | The packages the umbrellas are made of: `core` for env, json, log, observable and parity, `database`, and `shared` for the features of three packages each, one pub workspace per feature. |
+| [targets](targets) | The umbrellas of a target: `app` is fiber_app, with its examples and its DevTools tab, `backend` is fiber_backend. |
 | [docs](docs) and `docs.json` | The documentation, written for docs.page. Start with `docs/getting-started.mdx`, and read `docs/architecture.mdx` for the rules every package follows. |
 | [example](example) | A complete project, a small task app for mobile, desktop and the web on one services package, with tests on both sides. |
 | [tool/ci](tool/ci) | The checks between the packages, run over this repository and the clones beside it. |

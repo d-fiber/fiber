@@ -7,11 +7,9 @@ This page explains how the packages of Fiber are laid out, the rules that keep t
 
 ## The repositories
 
-The analyzer plugins and the packages the umbrellas are made of live in this repository, `d-fiber/fiber`, with the docs, the example and the checks between the packages. The umbrellas and `fiber_app_spec` live in repositories of their own, the `fiber` command and fiber forge in private ones:
+The analyzer plugins and the packages the umbrellas are made of live in this repository, `d-fiber/fiber`, with the docs, the example and the checks between the packages. `fiber_app` and `fiber_backend` live here too, under `targets/`. The other umbrellas and `fiber_app_spec` live in repositories of their own, the `fiber` command and fiber forge in private ones:
 
 ```
-d-fiber/fiber_app             fiber_app, the app side
-  devtools/                   fiber_provider_devtools, the provider tab of DevTools
 d-fiber/fiber_app_services        fiber_app_services, the services side and its native code
 d-fiber/fiber_app_spec        fiber_app_spec, the description of the widgets, facets and theme parts, on pub.dev
 d-fiber/fiber
@@ -32,6 +30,10 @@ d-fiber/fiber
       blackbox/               fiber_blackbox, fiber_app_blackbox and fiber_services_blackbox, on pub.dev
       chrono/                 fiber_chrono, fiber_app_chrono and fiber_services_chrono, on pub.dev
       network_media/          fiber_network_media, fiber_app_network_media and fiber_services_network_media, on pub.dev
+  targets/
+    app/                      fiber_app, the app side, on pub.dev
+      devtools/               fiber_provider_devtools, the provider tab of DevTools
+    backend/                  fiber_backend, the routes and the server of a backend, by git at its tags
   example/
     services/                 the services of the example, on fiber_app_services alone
     app/                      the mobile example app, on fiber_app and ../services
@@ -51,16 +53,15 @@ Each repository is cloned once, in a short folder named after what it holds, bes
 ```
 fiber/
   hub/              d-fiber/fiber
-  app/              d-fiber/fiber_app
   services/         d-fiber/fiber_app_services
   spec/             d-fiber/fiber_app_spec
 ```
 
-`bash tool/dev/clone.sh` makes this layout and points each package at the clones it depends on, such as `fiber_app` at `../hub/lints/targets/app`. The scripts of `tool/ci` read the clones at these folders, and still at a folder named like the repository, such as `../fiber_app`, for a machine that kept the former layout.
+`bash tool/dev/clone.sh` makes this layout and points each package at the clones it depends on, such as `fiber_app_services` at `../hub/lints/services`, and the example at `targets/app`. The scripts of `tool/ci` read the clones at these folders, and still at a folder named like the repository, such as `../fiber_app`, for a machine that kept the former layout.
 
 ## Only the umbrellas are declared
 
-A project, and the example, declares `fiber_app` and `fiber_app_services`, never one of the packages they are made of. The umbrellas bring them at the version they were tested with and export what each side may use. `check_inner_packages.dart` fails when a pubspec other than the umbrellas declares one.
+A project, and the example, declares `fiber_app` and `fiber_app_services`, and its backend `fiber_backend`, never one of the packages they are made of. The umbrellas bring them at the version they were tested with and export what each side may use. `check_inner_packages.dart` fails when a pubspec other than the umbrellas declares one.
 
 ## The app side writes, the services side owns the data
 
