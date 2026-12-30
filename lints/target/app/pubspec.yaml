@@ -3,7 +3,8 @@ description: >-
   The analyzer plugin of fiber_app: the lint rules of a Fiber app and of provider,
   with their quick fixes, and the reading of assets and strings.
 version: 7.0.0
-repository: https://github.com/d-fiber/fiber_app_lints
+repository: https://github.com/d-fiber/fiber/tree/main/lints/target/app
+issue_tracker: https://github.com/d-fiber/fiber/issues
 
 environment:
   sdk: ">=3.13.0 <4.0.0"

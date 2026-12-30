@@ -83,7 +83,7 @@ The Yaru font lives in `fonts/yaru` with its licence, the Lucide licence in `fon
 
 `devtools/`, [fiber_provider_devtools](/app/devtools), is the one package nested in `fiber_app`, with its own pubspec: the Flutter web app of the provider tab of DevTools. It is built into `extension/devtools/`, which `fiber_app` ships, and its [internals](/contributing/app/devtools) say how.
 
-The analyzer plugin, [fiber_app_lints](/tooling/app-lints), lives in its own repository, [d-fiber/fiber_app_lints](https://github.com/d-fiber/fiber_app_lints), and comes from pub.dev. It is pure Dart because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks; `fiber_app` depends on it, never the other way round. Its [internals](/contributing/tooling/app-lints) say more.
+The analyzer plugin, [fiber_app_lints](/tooling/app-lints), lives in the folder [lints/target/app](https://github.com/d-fiber/fiber/tree/main/lints/target/app) of the repository fiber, and comes from pub.dev. It is pure Dart because the analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks; `fiber_app` depends on it, never the other way round. Its [internals](/contributing/tooling/app-lints) say more.
 
 ## The tests
 

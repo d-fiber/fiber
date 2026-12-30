@@ -6,15 +6,15 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/fiber_services_lints"><img src="https://img.shields.io/pub/v/fiber_services_lints.svg" alt="pub version"></a>
-  <a href="https://github.com/d-fiber/fiber_services_lints/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_services_lints/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_services_lints/score"><img src="https://img.shields.io/pub/points/fiber_services_lints" alt="pub points"></a>
-  <a href="https://github.com/d-fiber/fiber_services_lints/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/lints/services/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
   <a href="https://pub.dev/documentation/fiber_services_lints/latest/">API reference</a> |
-  <a href="https://github.com/d-fiber/fiber_services_lints/blob/main/example/example.md">Example</a> |
-  <a href="https://github.com/d-fiber/fiber_services_lints/blob/main/CHANGELOG.md">Changelog</a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/lints/services/example/example.md">Example</a> |
+  <a href="https://github.com/d-fiber/fiber/blob/main/lints/services/CHANGELOG.md">Changelog</a>
 </p>
 
 It reports, in `dart analyze` and in your editor, code of a services package that breaks the rules of Fiber. The rules shared with the app side come from [fiber_lint](https://pub.dev/packages/fiber_lint).
@@ -68,10 +68,10 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 
 ## Documentation
 
-- [Example](https://github.com/d-fiber/fiber_services_lints/blob/main/example/example.md) for a service reported by the rules and fixed.
-- [Changelog](https://github.com/d-fiber/fiber_services_lints/blob/main/CHANGELOG.md) for every rule and the changes of each version.
+- [Example](https://github.com/d-fiber/fiber/blob/main/lints/services/example/example.md) for a service reported by the rules and fixed.
+- [Changelog](https://github.com/d-fiber/fiber/blob/main/lints/services/CHANGELOG.md) for every rule and the changes of each version.
 - [API reference](https://pub.dev/documentation/fiber_services_lints/latest/) for `servicesLints`, which the fix command applies.
 
 ## License
 
-Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_services_lints/blob/main/LICENSE).
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber/blob/main/lints/services/LICENSE).

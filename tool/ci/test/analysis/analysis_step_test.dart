@@ -188,27 +188,6 @@ void main() {
     ]);
   });
 
-  test('a package with a plugin leaves out the projects of another clone mounted inside it', () {
-    // Arrange
-    final package = Package(
-      pubspec: Pubspec.parse(directory: 'fiber/app', source: 'name: fiber_app\n'),
-    );
-    const files = <String>{
-      'fiber/app/lib/fiber_app.dart',
-      'fiber/app/devtools/pubspec.yaml',
-      'fiber/app/devtools/lib/main.dart',
-      'fiber/app/lints/pubspec.yaml',
-      'fiber/app/lints/lib/lints.dart',
-    };
-
-    // Act
-    final steps = AnalysisStep.of(package: package, files: files, isPluginTurnedOn: true);
-
-    // Assert
-    expect(steps.single.paths, <String>['.']);
-    expect(steps.single.projects, <String>['devtools']);
-  });
-
   test('a package without a plugin keeps its Dart folders while it holds other projects', () {
     // Arrange
     final package = Package(
@@ -270,11 +249,7 @@ void main() {
                   if (path == '.') step.directory else '${step.directory}/$path',
               ];
         for (final project in pubspecs) {
-          final isOtherClone = Repository.packageClones.keys.any(
-            (mount) => mount.startsWith('${step.directory}/') && '$project/'.startsWith('$mount/'),
-          );
-          final isReached =
-              project != step.directory && !isOtherClone && folders.any((folder) => project.startsWith('$folder/'));
+          final isReached = project != step.directory && folders.any((folder) => project.startsWith('$folder/'));
           if (isReached && !step.projects.any((nested) => '${step.directory}/$nested' == project)) {
             unfetched.add('${step.directory}: $project');
           }

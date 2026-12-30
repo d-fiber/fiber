@@ -6,15 +6,15 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/fiber_lint"><img src="https://img.shields.io/pub/v/fiber_lint.svg" alt="pub version"></a>
-  <a href="https://github.com/d-fiber/fiber_lint/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_lint/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_lint/score"><img src="https://img.shields.io/pub/points/fiber_lint" alt="pub points"></a>
-  <a href="https://github.com/d-fiber/fiber_lint/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/lints/core/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
   <a href="https://pub.dev/documentation/fiber_lint/latest/">API reference</a> |
-  <a href="https://github.com/d-fiber/fiber_lint/blob/main/example/bin/main.dart">Example</a> |
-  <a href="https://github.com/d-fiber/fiber_lint/blob/main/CHANGELOG.md">Changelog</a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/lints/core/example/bin/main.dart">Example</a> |
+  <a href="https://github.com/d-fiber/fiber/blob/main/lints/core/CHANGELOG.md">Changelog</a>
 </p>
 
 A package turns the analyzer plugin on to get the rules, or a plugin of its own registers them next to its own rules. The package is pure Dart, as the analysis server needs to compile a plugin.
@@ -135,8 +135,8 @@ List one plugin only: this one, or a plugin that registers `commonLints`, as `fi
 ## Documentation
 
 - [API reference](https://pub.dev/documentation/fiber_lint/latest/) for `Lint`, `commonLints` and `package:fiber_lint/fixer.dart`.
-- [Example](https://github.com/d-fiber/fiber_lint/blob/main/example/bin/main.dart) for the list of the rules and the fix and check commands.
-- [Changelog](https://github.com/d-fiber/fiber_lint/blob/main/CHANGELOG.md) for every rule and the changes of each version.
+- [Example](https://github.com/d-fiber/fiber/blob/main/lints/core/example/bin/main.dart) for the list of the rules and the fix and check commands.
+- [Changelog](https://github.com/d-fiber/fiber/blob/main/lints/core/CHANGELOG.md) for every rule and the changes of each version.
 
 ## Testing
 
@@ -148,4 +148,4 @@ dart test --run-skipped --tags slow
 
 ## License
 
-Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_lint/blob/main/LICENSE).
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber/blob/main/lints/core/LICENSE).
