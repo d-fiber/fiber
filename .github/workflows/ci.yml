@@ -55,7 +55,7 @@ jobs:
         working-directory: ${{ matrix.package.folder }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
         with:
           sdk: stable
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -90,7 +90,7 @@ jobs:
         working-directory: ${{ matrix.package.folder }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
         with:
           sdk: ${{ matrix.sdk == 'minimum' && matrix.package.minimum_sdk || matrix.sdk }}
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -148,7 +148,7 @@ jobs:
         working-directory: ${{ matrix.package.folder }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
         with:
           sdk: stable
       - run: dart pub downgrade
@@ -171,7 +171,7 @@ jobs:
         working-directory: ${{ matrix.package.folder }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
         with:
           sdk: stable
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -198,7 +198,7 @@ jobs:
         package: ${{ fromJSON(needs.changes.outputs.packages) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
         with:
           sdk: stable
       - run: dart pub global activate pana
@@ -219,7 +219,7 @@ jobs:
         working-directory: ${{ matrix.package.folder }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
         with:
           sdk: stable
       - run: dart pub get
@@ -240,7 +240,7 @@ jobs:
         working-directory: ${{ matrix.package.folder }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
         with:
           sdk: stable
       - run: dart pub get
@@ -375,7 +375,7 @@ jobs:
           for package in tool/ci example/services example/app example/desktop example/web $(bash .github/scripts/packages.sh list); do
             (cd "$package" && flutter pub get)
           done
-      - uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932
+      - uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428
         with:
           scan-args: |-
             --recursive
