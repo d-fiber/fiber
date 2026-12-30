@@ -6,16 +6,16 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/fiber_blackbox"><img src="https://img.shields.io/pub/v/fiber_blackbox.svg" alt="pub version"></a>
-  <a href="https://github.com/d-fiber/fiber_blackbox/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_blackbox/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_blackbox/score"><img src="https://img.shields.io/pub/points/fiber_blackbox" alt="pub points"></a>
-  <a href="https://github.com/d-fiber/fiber_blackbox/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/blackbox/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
   <a href="https://pub.dev/documentation/fiber_blackbox/latest/">API reference</a> |
-  <a href="https://github.com/d-fiber/fiber_blackbox/blob/main/foundation/example/lib/main.dart">Example</a> |
-  <a href="https://github.com/d-fiber/fiber_blackbox/blob/main/foundation/CHANGELOG.md">Changelog</a> |
-  <a href="https://github.com/d-fiber/fiber_blackbox">All the fiber_blackbox packages</a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/blackbox/foundation/example/lib/main.dart">Example</a> |
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/blackbox/foundation/CHANGELOG.md">Changelog</a> |
+  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/blackbox">All the fiber_blackbox packages</a>
 </p>
 
 It is the part both sides of the crashes build on: [fiber_services_blackbox](https://pub.dev/packages/fiber_services_blackbox) captures every crash and reads and deletes them through it, and [fiber_app_blackbox](https://pub.dev/packages/fiber_app_blackbox) writes the errors `fiber_app` catches through it. Each crash is kept with the timed call it went out of and the `DeviceSnapshot` of [fiber_chrono](https://pub.dev/packages/fiber_chrono), in the encrypted table `blackbox_crashes`, 30 days at most. An app does not depend on it directly.
@@ -39,8 +39,8 @@ Future<void> main() async {
 }
 ```
 
-See [`example/lib/main.dart`](https://github.com/d-fiber/fiber_blackbox/blob/main/foundation/example/lib/main.dart) for a small screen built on it.
+See [`example/lib/main.dart`](https://github.com/d-fiber/fiber/blob/main/packages/shared/blackbox/foundation/example/lib/main.dart) for a small screen built on it.
 
 ## License
 
-Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_blackbox/blob/main/LICENSE).
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber/blob/main/packages/shared/blackbox/LICENSE).

@@ -1,8 +1,8 @@
 name: fiber_network_media
 description: "The storage of media fetched from the network for Flutter apps: an encrypted table of entries, files streamed to the disk, and eviction under a budget."
 version: 4.0.0
-repository: https://github.com/d-fiber/fiber_network_media
-issue_tracker: https://github.com/d-fiber/fiber_network_media/issues
+repository: https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/foundation
+issue_tracker: https://github.com/d-fiber/fiber/issues
 
 resolution: workspace
 

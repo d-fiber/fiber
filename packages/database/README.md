@@ -6,15 +6,15 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/fiber_database"><img src="https://img.shields.io/pub/v/fiber_database.svg" alt="pub version"></a>
-  <a href="https://github.com/d-fiber/fiber_database/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_database/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_database/score"><img src="https://img.shields.io/pub/points/fiber_database" alt="pub points"></a>
-  <a href="https://github.com/d-fiber/fiber_database/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/database/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
   <a href="https://pub.dev/documentation/fiber_database/latest/">API reference</a> |
-  <a href="https://github.com/d-fiber/fiber_database/blob/main/example/lib/main.dart">Example</a> |
-  <a href="https://github.com/d-fiber/fiber_database/blob/main/CHANGELOG.md">Changelog</a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/database/example/lib/main.dart">Example</a> |
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/database/CHANGELOG.md">Changelog</a>
 </p>
 
 You describe your tables as plain Dart classes marked `@Table`, and the builder writes their typed tables and their migrations, so you never write SQL. Every query is synchronous. The key never leaves the device, so a lost key means lost data: the database moves the unreadable file aside and starts empty, unless it is initialized with `isRecoveryAllowed: false`, as code woken in the background should.
@@ -100,9 +100,9 @@ extensions:
 ## Documentation
 
 - [API reference](https://pub.dev/documentation/fiber_database/latest/) for the annotations, the queries and the writes.
-- [Example](https://github.com/d-fiber/fiber_database/blob/main/example/lib/main.dart) for a notes screen with a relation, a search and a history of two versions.
-- [Changelog](https://github.com/d-fiber/fiber_database/blob/main/CHANGELOG.md) for the changes of each version.
+- [Example](https://github.com/d-fiber/fiber/blob/main/packages/database/example/lib/main.dart) for a notes screen with a relation, a search and a history of two versions.
+- [Changelog](https://github.com/d-fiber/fiber/blob/main/packages/database/CHANGELOG.md) for the changes of each version.
 
 ## License
 
-Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_database/blob/main/LICENSE).
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber/blob/main/packages/database/LICENSE).

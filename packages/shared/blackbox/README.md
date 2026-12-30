@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/d-fiber/fiber_blackbox/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_blackbox/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/d-fiber/fiber_blackbox/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/blackbox/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 ## Features
@@ -20,9 +20,9 @@
 
 | Package | Version | What it is |
 |---|---|---|
-| [`fiber_services_blackbox`](https://github.com/d-fiber/fiber_blackbox/tree/main/services) | [![pub package](https://img.shields.io/pub/v/fiber_services_blackbox.svg)](https://pub.dev/packages/fiber_services_blackbox) | The services side: `Blackbox`, its reads and deletes. |
-| [`fiber_app_blackbox`](https://github.com/d-fiber/fiber_blackbox/tree/main/app) | [![pub package](https://img.shields.io/pub/v/fiber_app_blackbox.svg)](https://pub.dev/packages/fiber_app_blackbox) | The app side: the errors `fiber_app` writes. |
-| [`fiber_blackbox`](https://github.com/d-fiber/fiber_blackbox/tree/main/foundation) | [![pub package](https://img.shields.io/pub/v/fiber_blackbox.svg)](https://pub.dev/packages/fiber_blackbox) | The table, the records and the capture both sides build on. |
+| [`fiber_services_blackbox`](https://github.com/d-fiber/fiber/tree/main/packages/shared/blackbox/services) | [![pub package](https://img.shields.io/pub/v/fiber_services_blackbox.svg)](https://pub.dev/packages/fiber_services_blackbox) | The services side: `Blackbox`, its reads and deletes. |
+| [`fiber_app_blackbox`](https://github.com/d-fiber/fiber/tree/main/packages/shared/blackbox/app) | [![pub package](https://img.shields.io/pub/v/fiber_app_blackbox.svg)](https://pub.dev/packages/fiber_app_blackbox) | The app side: the errors `fiber_app` writes. |
+| [`fiber_blackbox`](https://github.com/d-fiber/fiber/tree/main/packages/shared/blackbox/foundation) | [![pub package](https://img.shields.io/pub/v/fiber_blackbox.svg)](https://pub.dev/packages/fiber_blackbox) | The table, the records and the capture both sides build on. |
 
 ## Documentation
 
@@ -30,4 +30,4 @@ The API reference of each package is on pub.dev: [services](https://pub.dev/docu
 
 ## License
 
-Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_blackbox/blob/main/LICENSE).
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber/blob/main/packages/shared/blackbox/LICENSE).

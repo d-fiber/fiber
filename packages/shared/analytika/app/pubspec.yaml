@@ -1,8 +1,8 @@
 name: fiber_app_analytika
 description: "The app side of local-first analytics for Flutter apps: screens, sections, taps, scrolls and forms recorded with no code."
 version: 2.2.0
-repository: https://github.com/d-fiber/fiber_analytika
-issue_tracker: https://github.com/d-fiber/fiber_analytika/issues
+repository: https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/app
+issue_tracker: https://github.com/d-fiber/fiber/issues
 
 resolution: workspace
 

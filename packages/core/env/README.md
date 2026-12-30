@@ -6,15 +6,15 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/fiber_env"><img src="https://img.shields.io/pub/v/fiber_env.svg" alt="pub version"></a>
-  <a href="https://github.com/d-fiber/fiber_env/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_env/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_env/score"><img src="https://img.shields.io/pub/points/fiber_env" alt="pub points"></a>
-  <a href="https://github.com/d-fiber/fiber_env/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/env/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
   <a href="https://pub.dev/documentation/fiber_env/latest/">API reference</a> |
-  <a href="https://github.com/d-fiber/fiber_env/blob/main/example/lib/src/configuration.dart">Example</a> |
-  <a href="https://github.com/d-fiber/fiber_env/blob/main/CHANGELOG.md">Changelog</a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/env/example/lib/src/configuration.dart">Example</a> |
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/env/CHANGELOG.md">Changelog</a>
 </p>
 
 You annotate an `abstract final` class with `@Env` and each of its fields with `@EnvKey`, and a builder writes the values of the file as Dart constants, checked against the types of the fields.
@@ -70,9 +70,9 @@ The build writes `lib/gen/env/configuration.g.dart`, and `Configuration.apiUrl` 
 ## Documentation
 
 - [API reference](https://pub.dev/documentation/fiber_env/latest/) for `@Env`, `@EnvKey` and the syntax of the file.
-- [Example](https://github.com/d-fiber/fiber_env/blob/main/example/lib/src/configuration.dart) for every type, a default and a nullable field, run by [`example/bin/main.dart`](https://github.com/d-fiber/fiber_env/blob/main/example/bin/main.dart).
-- [Changelog](https://github.com/d-fiber/fiber_env/blob/main/CHANGELOG.md) for the changes of each version.
+- [Example](https://github.com/d-fiber/fiber/blob/main/packages/core/env/example/lib/src/configuration.dart) for every type, a default and a nullable field, run by [`example/bin/main.dart`](https://github.com/d-fiber/fiber/blob/main/packages/core/env/example/bin/main.dart).
+- [Changelog](https://github.com/d-fiber/fiber/blob/main/packages/core/env/CHANGELOG.md) for the changes of each version.
 
 ## License
 
-Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_env/blob/main/LICENSE).
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber/blob/main/packages/core/env/LICENSE).
