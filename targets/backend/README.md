@@ -1,0 +1,66 @@
+<h1 align="center">fiber_backend</h1>
+
+<p align="center">
+  <strong>The routes of a scribe project and the server that serves them, on the services and the engine of fiber_backend_services.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/d-fiber/fiber_backend/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_backend/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber_backend/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/d-fiber/fiber_backend/blob/main/CHANGELOG.md">Changelog</a> |
+  <a href="https://github.com/d-fiber/fiber_backend/blob/main/CONTRIBUTING.md">Contributing</a>
+</p>
+
+The routes live in `backend/lib/`, one file per path. `scribe dev` and `scribe build` generate the server that puts them together and starts it, on the engine of scribe that [fiber_backend_services](https://github.com/d-fiber/fiber_backend_services) carries with the services and the capabilities the routes read.
+
+## Features
+
+- **Routes as files.** Each file of `backend/lib/` answers one path, and each HTTP method is a class: `Get`, `Post` and the others, up to `Subscription`. A route returns a `Result`, such as `Ok`.
+- **Middlewares per folder.** A middleware wraps every route of its folder. Authentication, WebSockets and subscriptions sit next to the HTTP routes.
+- **One server for development and production.** `ScribeServer` runs in place with hot reload under `scribe dev`, and on one isolate per core behind one port in production, with health checks and metrics.
+- **Doubles for tests.** `package:fiber_backend/testing.dart` calls a route without a server, matches its `Result`, and brings the doubles of the services with it.
+
+## Installation
+
+The package is not on pub.dev. A project takes it by git, at a tag `fiber_backend-v<version>` of this repository:
+
+```yaml
+dependencies:
+  fiber_backend:
+    git:
+      url: https://github.com/d-fiber/fiber_backend.git
+      ref: fiber_backend-v<version>
+```
+
+## Quick start
+
+```dart
+// backend/lib/hello/[name].dart
+import 'package:fiber_backend/server.dart';
+
+class HelloGet extends Get<void> {
+  @override
+  Future<Result> call(RequestContext<void> context) async {
+    return Ok(value: {'hello': context.param('name')});
+  }
+}
+```
+
+| Import | What it brings |
+| --- | --- |
+| `package:fiber_backend/server.dart` | the whole runtime of scribe in one import: the routes, the server, the services and the capabilities |
+| `package:fiber_backend/http.dart` | what a route receives and answers, the router, the middlewares, the authentication, the WebSockets and `serve` |
+| `package:fiber_backend/testing.dart` | `TestRequestContext`, the matchers of a `Result`, and everything of `package:fiber_backend_services/testing.dart` |
+| `package:fiber_backend/lints.yaml` | the analysis rules of a backend package: the general rules of fiber_lint, without those of the layout of a services package |
+
+## Documentation
+
+- The guide is the Routes page of the scribe documentation.
+- [CHANGELOG.md](https://github.com/d-fiber/fiber_backend/blob/main/CHANGELOG.md) lists what each release brings.
+
+## License
+
+Copyright (C) 2026 Fiber. All rights reserved. fiber_backend is proprietary: using, copying or redistributing it needs the written permission of Fiber. The terms are in [LICENSE](https://github.com/d-fiber/fiber_backend/blob/main/LICENSE).

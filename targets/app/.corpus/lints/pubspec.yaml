@@ -1,0 +1,14 @@
+name: app_lints_example
+description: Code that breaks the provider rules of fiber_app_lints on purpose, a corpus of their diagnostics.
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  fiber_app:
+    path: ../..
