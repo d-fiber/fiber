@@ -5,16 +5,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/d-fiber/fiber_backend/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_backend/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/d-fiber/fiber_backend/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/targets/backend/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/d-fiber/fiber_backend/blob/main/CHANGELOG.md">Changelog</a> |
-  <a href="https://github.com/d-fiber/fiber_backend/blob/main/CONTRIBUTING.md">Contributing</a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/targets/backend/CHANGELOG.md">Changelog</a> |
+  <a href="https://github.com/d-fiber/fiber/blob/main/targets/backend/CONTRIBUTING.md">Contributing</a>
 </p>
 
-The routes live in `backend/lib/`, one file per path. `scribe dev` and `scribe build` generate the server that puts them together and starts it, on the engine of scribe that [fiber_backend_services](https://github.com/d-fiber/fiber_backend_services) carries with the services and the capabilities the routes read.
+The routes live in `backend/lib/`, one file per path. `scribe dev` and `scribe build` generate the server that puts them together and starts it, on the engine of scribe that [fiber_backend_services](https://github.com/d-fiber/fiber/tree/main/services/backend) carries with the services and the capabilities the routes read.
 
 ## Features
 
@@ -25,13 +25,14 @@ The routes live in `backend/lib/`, one file per path. `scribe dev` and `scribe b
 
 ## Installation
 
-The package is not on pub.dev. A project takes it by git, at a tag `fiber_backend-v<version>` of this repository:
+The package is not on pub.dev. A project takes it by git, at a tag `fiber_backend-v<version>` of this repository, from its `targets/backend` folder:
 
 ```yaml
 dependencies:
   fiber_backend:
     git:
-      url: https://github.com/d-fiber/fiber_backend.git
+      url: https://github.com/d-fiber/fiber.git
+      path: targets/backend
       ref: fiber_backend-v<version>
 ```
 
@@ -59,8 +60,8 @@ class HelloGet extends Get<void> {
 ## Documentation
 
 - The guide is the Routes page of the scribe documentation.
-- [CHANGELOG.md](https://github.com/d-fiber/fiber_backend/blob/main/CHANGELOG.md) lists what each release brings.
+- [CHANGELOG.md](https://github.com/d-fiber/fiber/blob/main/targets/backend/CHANGELOG.md) lists what each release brings.
 
 ## License
 
-Copyright (C) 2026 Fiber. All rights reserved. fiber_backend is proprietary: using, copying or redistributing it needs the written permission of Fiber. The terms are in [LICENSE](https://github.com/d-fiber/fiber_backend/blob/main/LICENSE).
+Copyright (C) 2026 Fiber. All rights reserved. fiber_backend is proprietary: using, copying or redistributing it needs the written permission of Fiber. The terms are in [LICENSE](https://github.com/d-fiber/fiber/blob/main/targets/backend/LICENSE).

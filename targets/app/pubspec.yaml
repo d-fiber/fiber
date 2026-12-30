@@ -3,7 +3,8 @@ description: >-
   The app side of a Fiber app in one dependency: provider, navigator, typed
   assets and strings, format, theme, widgets and the test kit.
 version: 12.0.2
-repository: https://github.com/d-fiber/fiber_app
+repository: https://github.com/d-fiber/fiber/tree/main/targets/app
+issue_tracker: https://github.com/d-fiber/fiber/issues
 
 environment:
   sdk: ">=3.13.0 <4.0.0"

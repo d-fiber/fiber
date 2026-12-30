@@ -73,4 +73,4 @@ abstract final class Services {
 
 ## License
 
-Proprietary, see [LICENSE](https://github.com/d-fiber/fiber_core_services/blob/main/LICENSE).
+Proprietary, see [LICENSE](https://github.com/d-fiber/fiber/blob/main/services/core/LICENSE).
