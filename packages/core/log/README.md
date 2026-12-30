@@ -6,15 +6,15 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/fiber_log"><img src="https://img.shields.io/pub/v/fiber_log.svg" alt="pub version"></a>
-  <a href="https://github.com/d-fiber/fiber_log/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_log/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_log/score"><img src="https://img.shields.io/pub/points/fiber_log" alt="pub points"></a>
-  <a href="https://github.com/d-fiber/fiber_log/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/log/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
   <a href="https://pub.dev/documentation/fiber_log/latest/">API reference</a> |
-  <a href="https://github.com/d-fiber/fiber_log/blob/main/example/lib/main.dart">Example</a> |
-  <a href="https://github.com/d-fiber/fiber_log/blob/main/CHANGELOG.md">Changelog</a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/log/example/lib/main.dart">Example</a> |
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/log/CHANGELOG.md">Changelog</a>
 </p>
 
 Each launch is a run that records the app and the device it ran on, and each entry records the context it was written in. Nothing leaves the device unless your app sends it.
@@ -81,9 +81,9 @@ Logan.logs.all.delete();
 ## Documentation
 
 - [API reference](https://pub.dev/documentation/fiber_log/latest/) for `Logan`, the levels, the tags and the export.
-- [Example](https://github.com/d-fiber/fiber_log/blob/main/example/lib/main.dart) for a screen that writes entries, lists them live and exports them.
-- [Changelog](https://github.com/d-fiber/fiber_log/blob/main/CHANGELOG.md) for the changes of each version.
+- [Example](https://github.com/d-fiber/fiber/blob/main/packages/core/log/example/lib/main.dart) for a screen that writes entries, lists them live and exports them.
+- [Changelog](https://github.com/d-fiber/fiber/blob/main/packages/core/log/CHANGELOG.md) for the changes of each version.
 
 ## License
 
-Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_log/blob/main/LICENSE).
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber/blob/main/packages/core/log/LICENSE).

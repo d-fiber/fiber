@@ -1,5 +1,5 @@
 name: fiber_database
-issueTracker: https://github.com/d-fiber/fiber_database/issues
+issueTracker: https://github.com/d-fiber/fiber/issues
 version: 1.0.0
 materialIconCodePoint: "0xe1db"
 requiresConnection: true

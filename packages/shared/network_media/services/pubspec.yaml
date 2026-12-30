@@ -1,8 +1,8 @@
 name: fiber_services_network_media
 description: "Lists, counts and deletes the media a Flutter app keeps from the network, kind by kind, for a storage screen or a cleanup job."
 version: 3.0.0
-repository: https://github.com/d-fiber/fiber_network_media
-issue_tracker: https://github.com/d-fiber/fiber_network_media/issues
+repository: https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/services
+issue_tracker: https://github.com/d-fiber/fiber/issues
 
 resolution: workspace
 

@@ -3,7 +3,8 @@ description: >-
   Logs of a Flutter app in an encrypted local database: one run per launch, each
   entry with the context it was written in, exported as JSON to replay a bug.
 version: 6.0.0
-repository: https://github.com/d-fiber/fiber_log
+repository: https://github.com/d-fiber/fiber/tree/main/packages/core/log
+issue_tracker: https://github.com/d-fiber/fiber/issues
 
 environment:
   sdk: ">=3.13.0 <4.0.0"

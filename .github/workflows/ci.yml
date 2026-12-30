@@ -333,6 +333,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: python3 -m unittest discover --start-directory .github/scripts --pattern 'check_*_test.py'
       - run: python3 .github/scripts/check_private_names.py
 
   pull-request-title:

@@ -6,15 +6,15 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/fiber_parity"><img src="https://img.shields.io/pub/v/fiber_parity.svg" alt="pub version"></a>
-  <a href="https://github.com/d-fiber/fiber_parity/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_parity/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_parity/score"><img src="https://img.shields.io/pub/points/fiber_parity" alt="pub points"></a>
-  <a href="https://github.com/d-fiber/fiber_parity/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/parity/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
   <a href="https://pub.dev/documentation/fiber_parity/latest/">API reference</a> |
-  <a href="https://github.com/d-fiber/fiber_parity/blob/main/example/bin/main.dart">Example</a> |
-  <a href="https://github.com/d-fiber/fiber_parity/blob/main/CHANGELOG.md">Changelog</a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/parity/example/bin/main.dart">Example</a> |
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/parity/CHANGELOG.md">Changelog</a>
 </p>
 
 A class mixes in `Parity` and names its fields in `props`. It then gets an `==` that compares those fields, a `hashCode` that agrees with it, and a `toString` that names each field. It is pure Dart and works on every platform.
@@ -63,8 +63,8 @@ A field left out of `props` on purpose is marked `@ParityIgnore()`, and a subcla
 ## Documentation
 
 - [API reference](https://pub.dev/documentation/fiber_parity/latest/) for `Parity`, `ParityProps`, `ParityIgnore` and `DeepEquality`.
-- [Example](https://github.com/d-fiber/fiber_parity/blob/main/example/bin/main.dart) for every case in one program: nested lists, subclasses, ignored fields and loops.
-- [Changelog](https://github.com/d-fiber/fiber_parity/blob/main/CHANGELOG.md) for the changes of each version.
+- [Example](https://github.com/d-fiber/fiber/blob/main/packages/core/parity/example/bin/main.dart) for every case in one program: nested lists, subclasses, ignored fields and loops.
+- [Changelog](https://github.com/d-fiber/fiber/blob/main/packages/core/parity/CHANGELOG.md) for the changes of each version.
 
 ## Testing
 
@@ -76,4 +76,4 @@ dart test --run-skipped --tags fuzz
 
 ## License
 
-Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_parity/blob/main/LICENSE).
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber/blob/main/packages/core/parity/LICENSE).

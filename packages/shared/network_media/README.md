@@ -5,14 +5,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/d-fiber/fiber_network_media/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_network_media/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/d-fiber/fiber_network_media/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/network_media/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/d-fiber/fiber_network_media/tree/main/app">App side</a> |
-  <a href="https://github.com/d-fiber/fiber_network_media/tree/main/services">Services side</a> |
-  <a href="https://github.com/d-fiber/fiber_network_media/tree/main/foundation">Foundation</a>
+  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/app">App side</a> |
+  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/services">Services side</a> |
+  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/foundation">Foundation</a>
 </p>
 
 Images drawn with their blurhash while they load, and files streamed to the disk and tracked in an encrypted table. The app downloads and draws, the services list, count and delete, and both read the same storage.
@@ -29,9 +29,9 @@ Images drawn with their blurhash while they load, and files streamed to the disk
 
 | Package | pub.dev | What it does |
 | --- | --- | --- |
-| [`fiber_app_network_media`](https://github.com/d-fiber/fiber_network_media/tree/main/app) | [![pub package](https://img.shields.io/pub/v/fiber_app_network_media.svg)](https://pub.dev/packages/fiber_app_network_media) | The app side: images downloaded once, cached and drawn with their blurhash. |
-| [`fiber_services_network_media`](https://github.com/d-fiber/fiber_network_media/tree/main/services) | [![pub package](https://img.shields.io/pub/v/fiber_services_network_media.svg)](https://pub.dev/packages/fiber_services_network_media) | The services side: what is stored, the room it takes and the deletions. |
-| [`fiber_network_media`](https://github.com/d-fiber/fiber_network_media/tree/main/foundation) | [![pub package](https://img.shields.io/pub/v/fiber_network_media.svg)](https://pub.dev/packages/fiber_network_media) | The storage both sides share: the table of entries, the files and the eviction. |
+| [`fiber_app_network_media`](https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/app) | [![pub package](https://img.shields.io/pub/v/fiber_app_network_media.svg)](https://pub.dev/packages/fiber_app_network_media) | The app side: images downloaded once, cached and drawn with their blurhash. |
+| [`fiber_services_network_media`](https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/services) | [![pub package](https://img.shields.io/pub/v/fiber_services_network_media.svg)](https://pub.dev/packages/fiber_services_network_media) | The services side: what is stored, the room it takes and the deletions. |
+| [`fiber_network_media`](https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/foundation) | [![pub package](https://img.shields.io/pub/v/fiber_network_media.svg)](https://pub.dev/packages/fiber_network_media) | The storage both sides share: the table of entries, the files and the eviction. |
 
 ## Installation
 
@@ -61,9 +61,9 @@ The files of the app side are not encrypted, so keep the images only the user ma
 
 ## Documentation
 
-- [fiber_app_network_media](https://github.com/d-fiber/fiber_network_media/tree/main/app) and its [example](https://github.com/d-fiber/fiber_network_media/blob/main/app/example/lib/main.dart): a time to live per image and a download the user starts, pauses and resumes.
-- [fiber_services_network_media](https://github.com/d-fiber/fiber_network_media/tree/main/services) and its [example](https://github.com/d-fiber/fiber_network_media/blob/main/services/example/lib/main.dart): a storage screen that counts and clears the media of each kind.
-- [fiber_network_media](https://github.com/d-fiber/fiber_network_media/tree/main/foundation) and its [example](https://github.com/d-fiber/fiber_network_media/blob/main/foundation/example/lib/main.dart): videos saved to watch offline under a budget.
+- [fiber_app_network_media](https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/app) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/network_media/app/example/lib/main.dart): a time to live per image and a download the user starts, pauses and resumes.
+- [fiber_services_network_media](https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/services) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/network_media/services/example/lib/main.dart): a storage screen that counts and clears the media of each kind.
+- [fiber_network_media](https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/foundation) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/network_media/foundation/example/lib/main.dart): videos saved to watch offline under a budget.
 - The API reference of each package on pub.dev: [app](https://pub.dev/documentation/fiber_app_network_media/latest/), [services](https://pub.dev/documentation/fiber_services_network_media/latest/), [foundation](https://pub.dev/documentation/fiber_network_media/latest/).
 
 ## Testing
@@ -82,4 +82,4 @@ cd app && flutter test --run-skipped --tags performance
 
 ## License
 
-Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_network_media/blob/main/LICENSE).
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber/blob/main/packages/shared/network_media/LICENSE).
