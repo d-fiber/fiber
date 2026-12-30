@@ -1,6 +1,6 @@
 name: fiber_backend
 description: The routes of a scribe project and the server that serves them, on the services and the engine of fiber_backend_services.
-version: 1.0.0
+version: 1.0.1
 repository: https://github.com/d-fiber/fiber_backend
 publish_to: none
 

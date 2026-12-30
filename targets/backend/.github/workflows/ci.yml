@@ -26,6 +26,7 @@ jobs:
           sdk: stable
       - run: dart pub get
       - run: dart format --page-width 120 --set-exit-if-changed .
+      - run: bash .github/scripts/check_lints.sh
       - run: bash .github/scripts/analyze.sh
       - run: bash .github/scripts/check_headers.sh
 

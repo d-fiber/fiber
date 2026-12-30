@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1
+
+- `package:fiber_backend/lints.yaml` includes `package:fiber_backend_services/core_lints.yaml` and the
+  general rules of `fiber_lint`, in place of `package:fiber_backend_services/lints.yaml`. That file turns on
+  `fiber_services_lints`, whose rules on the layout of a services package (`only_service_files_in_src`,
+  `model_in_models_folder`, `service_private_constants`, ...) flagged the helpers a backend keeps in
+  `lib/src/` for its routes, which have no service to go to. `tool/lints/backend_project`, a backend with
+  such helpers, analyzes with no issue in CI.
+
 ## 1.0.0
 
 - The routes and the server of scribe, moved out of fiber_backend_services 13.0.0 with their tests:

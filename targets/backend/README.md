@@ -54,7 +54,7 @@ class HelloGet extends Get<void> {
 | `package:fiber_backend/server.dart` | the whole runtime of scribe in one import: the routes, the server, the services and the capabilities |
 | `package:fiber_backend/http.dart` | what a route receives and answers, the router, the middlewares, the authentication, the WebSockets and `serve` |
 | `package:fiber_backend/testing.dart` | `TestRequestContext`, the matchers of a `Result`, and everything of `package:fiber_backend_services/testing.dart` |
-| `package:fiber_backend/lints.yaml` | the analysis rules of a backend package, those of the services |
+| `package:fiber_backend/lints.yaml` | the analysis rules of a backend package: the general rules of fiber_lint, without those of the layout of a services package |
 
 ## Documentation
 
