@@ -88,7 +88,13 @@ jobs:
         working-directory: ${{ matrix.package.folder }}/devtools
         run: flutter pub get
       - run: dart format --page-width 120 --set-exit-if-changed .
-      - name: dart analyze, once per folder and per nested package
+      - if: ${{ !matrix.package.folder_analysis }}
+        run: dart analyze --fatal-infos .
+      - if: ${{ !matrix.package.folder_analysis && matrix.package.example }}
+        working-directory: ${{ matrix.package.folder }}/example
+        run: dart analyze --fatal-infos .
+      - if: matrix.package.folder_analysis
+        name: dart analyze, once per folder and per nested package
         run: bash "$GITHUB_WORKSPACE/.github/scripts/analyze.sh" .
       - if: matrix.package.strict_headers
         name: The Fiber header on every Dart and Rust file, generated ones too

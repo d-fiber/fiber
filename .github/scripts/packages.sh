@@ -32,6 +32,10 @@ field() {
   sed -n "s/^$2:[[:space:]]*\([^[:space:]]*\).*/\1/p" "$1/pubspec.yaml" | head -n 1
 }
 
+# The packages analyzed by analyze.sh, one `dart analyze` per folder and per nested package, as their former
+# repositories analyzed them. The others run one `dart analyze` over their folder, then over example/.
+folder_analysis=(services/app services/backend services/core)
+
 # The packages whose generated files carry the Fiber header too, which check_headers.sh checks.
 strict_headers=(services/backend services/core)
 
@@ -152,13 +156,14 @@ describe() {
     --argjson examples "$(examples "$folder" | jq -R . | jq -s -c .)" \
     --argjson compose "$([[ -f "$folder/tool/dev/compose.yaml" ]] && echo true || echo false)" \
     --argjson prebuilt "$([[ -d "$folder/native/prebuilt" ]] && echo true || echo false)" \
+    --argjson folder_analysis "$([[ " ${folder_analysis[*]} " == *" $folder "* ]] && echo true || echo false)" \
     --argjson strict_headers "$([[ " ${strict_headers[*]} " == *" $folder "* ]] && echo true || echo false)" \
     --arg minimum_coverage "$(coverage_minimum "$folder")" \
     --argjson native_crash "$([[ -f "$folder/example/integration_test/native_crash_app.dart" ]] && echo true || echo false)" \
     '{folder: $folder, name: $name, tool: (if $flutter then "flutter" else "dart" end), flutter: $flutter,
       minimum_sdk: $sdk, minimum_flutter: $minimum_flutter, example: $example, examples: $examples,
       run_example: $run_example, convergence: $convergence, devtools: $devtools, chrome: $chrome,
-      published: $published, compose: $compose, prebuilt: $prebuilt, strict_headers: $strict_headers, minimum_coverage: $minimum_coverage,
+      published: $published, compose: $compose, prebuilt: $prebuilt, folder_analysis: $folder_analysis, strict_headers: $strict_headers, minimum_coverage: $minimum_coverage,
       native_crash: $native_crash}'
 }
 
