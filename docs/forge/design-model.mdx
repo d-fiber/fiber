@@ -1,9 +1,9 @@
 ---
 title: "Design model"
-description: "The model of fiber_forge_sdk, the design of a Fiber project as fiber forge edits it, cut into modules, the widget catalogue it is seeded from, and the generators that write the files of its apps."
+description: "The model of the forge sdk, the design of a Fiber project as fiber forge edits it, cut into modules, the widget catalogue it is seeded from, and the generators that write the files of its apps."
 ---
 
-The model of `fiber_forge_sdk`, `package:fiber_forge_sdk/model.dart`, holds the design of a Fiber project, the colors, fonts, spaces, radii, shadows, durations, springs and every other value of the theme of each app, and the look of each of its widgets, as data you can edit, check and save. It also writes the theme of an app, `lib/gen/theme/*.g.dart`, and its widgets, `lib/gen/widgets/`, from that data.
+The model of the forge sdk, its library `model.dart`, holds the design of a Fiber project, the colors, fonts, spaces, radii, shadows, durations, springs and every other value of the theme of each app, and the look of each of its widgets, as data you can edit, check and save. It also writes the theme of an app, `lib/gen/theme/*.g.dart`, and its widgets, `lib/gen/widgets/`, from that data.
 
 ## Why
 
@@ -82,8 +82,6 @@ writeStringsCsv(translated.stringsOf(DesignFamily.mobile)!); // group;id;en;fr\n
 `ProjectDesign.standard` gives the standard content of every module, the themes `fiber create` writes in a new project, value for value:
 
 ```dart
-import 'package:fiber_forge_sdk/model.dart';
-
 final design = ProjectDesign.standard(
   name: 'shop',
   families: <DesignFamily>[DesignFamily.mobile, DesignFamily.web],
@@ -156,12 +154,9 @@ Each file starts with `// GENERATED CODE - DO NOT MODIFY BY HAND` and `// ignore
 
 ### Import it from the apps
 
-`importDesign`, in `package:fiber_forge_server/server.dart`, the server side of the sdk, reads the design of a project from the code its apps already hold, the inverse of the generators: the theme files a design wrote import as that design. It reads the code without compiling it, through `AppSources`, which gives the files of each app; the command reads them from the disk, a test gives them with `InMemoryAppSources`:
+`importDesign`, in `server.dart` of the server, the server side of the sdk, reads the design of a project from the code its apps already hold, the inverse of the generators: the theme files a design wrote import as that design. It reads the code without compiling it, through `AppSources`, which gives the files of each app; the command reads them from the disk, a test gives them with `InMemoryAppSources`:
 
 ```dart
-import 'package:fiber_forge_sdk/model.dart';
-import 'package:fiber_forge_server/server.dart';
-
 final apps = InMemoryAppSources(<DesignFamily, Map<String, String>>{
   DesignFamily.mobile: designFilesOf(changed, family: DesignFamily.mobile),
 });
@@ -171,7 +166,7 @@ imported.skipped; // none
 imported.problems; // none
 ```
 
-A value written in a way the importer does not read keeps the standard value of the same name, or is left out when there is none, and is listed in `skipped` as a `SkippedValue` that names its family, its file, its name and its `SkipReason`. `problems` gives the problems of the imported design, kept as they are. Each module that can be imported has a `ModuleImporter` in `forgeImporters`, such as `themeImporter` and `stringsImporter`; the others start from their standard content. `fiber_forge_server` runs on the Dart VM only, so neither the services nor the site import it.
+A value written in a way the importer does not read keeps the standard value of the same name, or is left out when there is none, and is listed in `skipped` as a `SkippedValue` that names its family, its file, its name and its `SkipReason`. `problems` gives the problems of the imported design, kept as they are. Each module that can be imported has a `ModuleImporter` in `forgeImporters`, such as `themeImporter` and `stringsImporter`; the others start from their standard content. The server runs on the Dart VM only, so neither the services nor the site import it.
 
 ### Edit it from the site
 

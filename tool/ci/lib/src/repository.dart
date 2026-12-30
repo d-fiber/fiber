@@ -59,8 +59,6 @@ final class Repository {
     'fiber/app/lints': 'fiber_app_lints',
     'fiber/services': 'fiber_services',
     'fiber/services/lints': 'fiber_services_lints',
-    'fiber/cli': 'fiber_cli',
-    'fiber/forge': 'fiber_forge',
   };
 
   /// The folder each repository of [packageClones] is cloned at, from the
@@ -70,8 +68,6 @@ final class Repository {
     'fiber_app_lints': 'lints/app',
     'fiber_services': 'services',
     'fiber_services_lints': 'lints/services',
-    'fiber_cli': 'cli',
-    'fiber_forge': 'forge',
   };
 
   /// The absolute directory of the working tree.

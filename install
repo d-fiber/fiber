@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repository="${FIBER_RELEASES_REPOSITORY:-d-fiber/fiber_cli}"
+repository="${FIBER_RELEASES_REPOSITORY:-}"
 
 fail() {
   echo "install: $1" >&2
   exit 1
 }
+
+[ -n "$repository" ] || fail "FIBER_RELEASES_REPOSITORY is not set: set it to the repository of the releases the Fiber team gave you access to, as <owner>/<name>, then run this script again"
 
 command -v flutter >/dev/null || fail "Flutter is not on your PATH: install it from https://docs.flutter.dev/get-started/install, then run this script again"
 command -v dart >/dev/null || fail "Dart is not on your PATH: it comes with Flutter, add flutter/bin to your PATH, then run this script again"
@@ -25,5 +27,5 @@ script="$(mktemp)"
 trap 'rm -f "$script"' EXIT
 gh release download "$tag" --repo "$repository" --pattern install.sh --output "$script" --clobber ||
   fail "the release $tag of $repository holds no install.sh: the compiled fiber was not delivered for it yet"
-echo "Installing fiber ${tag#fiber_cli-v} from $repository..."
+echo "Installing fiber ${tag##*-v} from $repository..."
 FIBER_RELEASES_REPOSITORY="$repository" bash "$script"

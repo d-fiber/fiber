@@ -40,7 +40,7 @@ final class DisplayedEnumLiteralTest extends AppRuleTest {
   void setUp() {
     rule = DisplayedEnumLiteral();
     newFile('/package/services/lib/models/download_state.dart', 'enum DownloadState { running, paused }\n');
-    newPackage('fiber_forge_sdk').addFile(
+    newPackage('design_kit').addFile(
       'lib/curve.dart',
       "enum FlutterCurve {\n  easeIn('easeIn');\n\n  final String code;\n\n  const FlutterCurve(this.code);\n}\n",
     );
@@ -66,7 +66,7 @@ Widget label(DownloadState state) => Text(state.name);
   Future<void> test_enumOfAnotherPackageOrAComputedText() {
     // Arrange
     final code = source('''
-import 'package:fiber_forge_sdk/curve.dart';
+import 'package:design_kit/curve.dart';
 
 enum Source {
   google,

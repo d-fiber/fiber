@@ -62,7 +62,7 @@ Never ask from `initialize()`: the dialog would show as the app starts. The scre
 
 `dart run fiber_services:build` writes `lib/gen/permissions.json`: each permission the services use, where, and what the native files need. The build stops when `permissions` is kept in a variable or an option of `request` is not a constant, since it could not know what to write. `FiberServices.initialize` reads the status of each of these permissions before the first `initialize()`.
 
-`fiber build` (fiber_cli 8.1.0 or later) reads `services/lib/gen/permissions.json` and writes, in each app:
+`fiber build` (`fiber` 8.1.0 or later) reads `services/lib/gen/permissions.json` and writes, in each app:
 
 - the usage keys of `ios/Runner/Info.plist` and `macos/Runner/Info.plist`, such as `NSCameraUsageDescription`,
 - their translations, in `<language>.lproj/InfoPlist.strings`, or in `InfoPlist.xcstrings` when the app has one,

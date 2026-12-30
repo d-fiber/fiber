@@ -10,8 +10,6 @@ repositories=(
   fiber_app:app
   fiber_services:services
   fiber_app_spec:spec
-  fiber_forge:forge
-  fiber_cli:cli
 )
 
 for entry in "${repositories[@]}"; do
@@ -41,8 +39,6 @@ overrides() {
 
 overrides "$parent/app" fiber_app_lints ../lints/app
 overrides "$parent/services" fiber_services_lints ../lints/services
-overrides "$parent/forge/web" fiber_app ../../app
-overrides "$parent/cli" fiber_forge_sdk ../forge/sdk fiber_forge_server ../forge/sdk/server
 for app in app desktop web; do
   overrides "$here/example/$app" fiber_app ../../../app
 done

@@ -106,7 +106,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/forge/sdk/pubspec.yaml': pubspec(name: 'fiber_forge_sdk', extra: '  log: ^1.0.0\n'),
+      'fiber/forge/sdk/pubspec.yaml': pubspec(name: 'forge_sdk', extra: '  log: ^1.0.0\n'),
     };
 
     // Act
@@ -134,7 +134,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'cli/pubspec.yaml': pubspec(name: 'fiber_cli', extra: 'dev_dependencies:\n  jobs: ^1.0.0\n'),
+      'cli/pubspec.yaml': pubspec(name: 'fiber_command', extra: 'dev_dependencies:\n  jobs: ^1.0.0\n'),
     };
 
     // Act
