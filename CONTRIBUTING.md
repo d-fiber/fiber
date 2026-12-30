@@ -12,9 +12,14 @@ the maintainer, and only the maintainer merges.
 3. Keep the branch up to date with `git rebase origin/main`, never with a merge, and
    push it with `git push --force-with-lease`.
 4. Open a pull request against `main` and fill in the template.
-5. The CI must pass: its last job, **CI passed**, is the one `main` requires. It checks
-   the rules between the packages over the clones of their repositories, analyzes and
-   tests the example, and checks the scripts and the title of the pull request.
+5. The CI must pass: its last job, **CI passed**, is the one `main` requires. For each
+   package the change touches, and each package of this repository that depends on it,
+   it runs what that package needs: the format at 120 columns, the analysis, the tests
+   on its lowest Dart, stable and beta, the lowest dependencies, the coverage, the pub.dev
+   score, the API docs, a publish dry run and the check of its version and CHANGELOG. It
+   also checks the rules between the packages over the clones of the other repositories,
+   analyzes and tests the example, and checks the scripts, the commits and the title of
+   the pull request.
 6. The maintainer reviews and squash-merges. The title of the pull request becomes the
    commit on `main`, so it follows the same format as a commit.
 
@@ -23,20 +28,19 @@ pull request from it.
 
 ## Working on the repositories
 
-Fiber is split into one repository per package, and this one gathers the docs, the
-example project and the checks between the packages:
+This repository holds the analyzer plugins, under `lints/`, with the docs, the example
+project and the checks between the packages. The other packages still have a repository
+of their own:
 
 | Repository | What it holds | Visibility |
 | --- | --- | --- |
 | `d-fiber/fiber_app` | `fiber_app`, its DevTools app and its examples | public |
-| `d-fiber/fiber_app_lints` | `fiber_app_lints`, the analyzer plugin of the app | public |
 | `d-fiber/fiber_services` | `fiber_services` and its example | public |
-| `d-fiber/fiber_services_lints` | `fiber_services_lints`, the analyzer plugin of the services | public |
 | `d-fiber/fiber_app_spec` | `fiber_app_spec`, the one description of the widgets, facets and theme parts that `fiber_app`, fiber forge and the command read | public |
-| `d-fiber/fiber` | the docs, `example/`, `tool/ci`, `install` and `tool/dev` | private |
+| `d-fiber/fiber` | `lints/core` (fiber_lint), `lints/services` (fiber_services_lints), `lints/target/app` (fiber_app_lints), the docs, `example/`, `tool/ci`, `install` and `tool/dev` | public |
 
-Each repository is cloned once, in a short folder named after what it holds, with the
-two analyzer plugins under `lints/`. This one is `hub`:
+Each repository is cloned once, in a short folder named after what it holds. This one is
+`hub`:
 
 ```
 fiber/
@@ -44,9 +48,6 @@ fiber/
   app/              d-fiber/fiber_app
   services/         d-fiber/fiber_services
   spec/             d-fiber/fiber_app_spec
-  lints/
-    app/            d-fiber/fiber_app_lints
-    services/       d-fiber/fiber_services_lints
 ```
 
 `tool/dev/clone.sh` clones the public others beside this one, in those folders, then writes
@@ -57,10 +58,17 @@ change is seen everywhere at once:
 bash tool/dev/clone.sh
 ```
 
-Each repository has its own CI, its own releases and its own `CHANGELOG.md`. A change
-that spans several repositories is one pull request in each, merged from the bottom up:
-the lints, then `fiber_app` and `fiber_services`, then the tools of the team,
-then this repository, each one taking the new commit or tag of the ones below.
+Each package has its own releases and its own `CHANGELOG.md`. A change that spans
+several packages of this repository is one pull request. A change that also spans
+other repositories is one pull request in each, merged from the bottom up: the lints,
+then `fiber_app` and `fiber_services`, then the tools of the team, each one taking the
+new release of the ones below.
+
+In the CI, a package of this repository that depends on another one uses its folder,
+through a `pubspec_overrides.yaml` that `bash .github/scripts/packages.sh link <folder>`
+writes, for the analysis, the tests and the coverage. The lowest dependencies, the
+score and the publish dry run use the versions from pub.dev, as a published package
+does. Run the same command to work on two of them at once on your machine.
 
 `tool/ci/bin/check_all.dart` runs every `tool/ci/bin/check_*.dart` script: the license
 header, no comments in YAML and JSON files nor in the native files of the plugins and
@@ -92,7 +100,7 @@ clone the packages beside this repository with `bash tool/dev/clone.sh`, then ru
 
 ```sh
 (cd tool/ci && dart run bin/check_all.dart)
-(cd ../lints/services && dart analyze --fatal-infos . && dart test)
+(cd lints/services && dart analyze --fatal-infos . && dart test)
 ```
 
 `tool/ci/bin/analyze_packages.dart` analyzes every package and every example as the CI
@@ -106,8 +114,8 @@ the generated files are committed, and the CI checks they are up to date.
 dart run tool/ci/bin/analyze_packages.dart --package navigator_example
 ```
 
-Each package repository runs its own CI on its own pin of Flutter. To move to a newer
-Flutter, move the pin of each repository, this one included.
+Each other package repository runs its own CI on its own pin of Flutter. To move to a
+newer Flutter, move the pin of each repository, this one included.
 
 ## Changing the docs site
 
@@ -170,9 +178,20 @@ the pages with the rules of docs.page. Once pushed, a branch is shown at
 
 ## Releasing
 
-Each package is released from its own repository, on its own version, as its README
-and its CHANGELOG say: a version with its section at the top of `CHANGELOG.md`, merged
-into `main`, then tagged `<package>-v<version>`, such as `fiber_lint-v2.0.2`. The `fiber` command is
+Each package is released on its own version, as its README and its CHANGELOG say: a
+version with its section at the top of `CHANGELOG.md`, merged into `main`, then tagged
+`<package>-v<version>`, such as `fiber_lint-v2.0.2`.
+
+For a package of this repository, the tag and the publication follow the merge. Once
+the CI of `main` passes, `.github/scripts/release.sh` tags each package whose version the
+merge changed and that pub.dev does not have yet, then starts `publish.yml` on that tag.
+`publish.yml` finds the folder of the package from its tag, publishes it to pub.dev from
+the `pub.dev` environment with the OIDC token of GitHub Actions, then creates the GitHub
+Release from its section of `CHANGELOG.md`. To publish a tag again, start
+`publish.yml` on it from the Actions tab. The first version of a new package is
+published by hand.
+
+The `fiber` command is
 released from a private repository, with the compiled `fiber` of each machine attached to
 its GitHub Release. `fiber create` takes `fiber_app` and `fiber_services` from pub.dev at
 the versions of `FiberPackage.version` in the command, so a release of one of them

@@ -34,9 +34,10 @@ import 'package:path/path.dart' as p;
 /// A git working tree whose files the CI scripts read, with the clones of
 /// the packages of Fiber mounted in it.
 ///
-/// Each package of Fiber lives in a repository of its own, cloned beside
-/// this one by `tool/dev/clone.sh` under a short folder, such as `app` for
-/// `fiber_app` and `lints/app` for `fiber_app_lints`. [mounts] puts each
+/// The analyzer plugins live in this repository, under `lints/`. The other
+/// packages of Fiber live in repositories of their own, cloned beside this
+/// one by `tool/dev/clone.sh` under a short folder, such as `app` for
+/// `fiber_app`. [mounts] puts each
 /// clone back at the folder the rules know it by, such as `fiber_app` at
 /// `fiber/app`, so that one rule reads every package at once. A clone still
 /// at the folder named like its repository, such as `fiber_app`, is read too.
@@ -56,19 +57,12 @@ final class Repository {
   /// [root], and the name of its repository, cloned beside [root].
   static const Map<String, String> packageClones = <String, String>{
     'fiber/app': 'fiber_app',
-    'fiber/app/lints': 'fiber_app_lints',
     'fiber/services': 'fiber_services',
-    'fiber/services/lints': 'fiber_services_lints',
   };
 
   /// The folder each repository of [packageClones] is cloned at, from the
   /// folder that holds this repository.
-  static const Map<String, String> cloneFolders = <String, String>{
-    'fiber_app': 'app',
-    'fiber_app_lints': 'lints/app',
-    'fiber_services': 'services',
-    'fiber_services_lints': 'lints/services',
-  };
+  static const Map<String, String> cloneFolders = <String, String>{'fiber_app': 'app', 'fiber_services': 'services'};
 
   /// The absolute directory of the working tree.
   final String root;

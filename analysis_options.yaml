@@ -1,4 +1,4 @@
-include: all_lint_rules.yaml
+include: lints/core/all_lint_rules.yaml
 formatter:
   page_width: 120
 analyzer:

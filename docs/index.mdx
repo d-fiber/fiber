@@ -13,15 +13,15 @@ A project takes `fiber_app` and `fiber_services` from pub.dev, at the versions `
 
 ## The repositories
 
-Each package lives in a repository of its own, and the repository fiber holds the example and these docs.
+The repository fiber holds the analyzer plugins, the example and these docs, and the other packages live in repositories of their own.
 
 | Package | Repository or folder | What it is |
 | --- | --- | --- |
 | [fiber_app](/app) | `d-fiber/fiber_app` | The app side: provider, navigator, assets, strings, format with money and measure, the test kit and `runApp` |
-| [fiber_app_lints](/tooling/app-lints) | `d-fiber/fiber_app_lints` | The analyzer plugin of the app side, on pub.dev, turned on by `package:fiber_app/lints.yaml` |
+| [fiber_app_lints](/tooling/app-lints) | `lints/target/app` of `d-fiber/fiber` | The analyzer plugin of the app side, on pub.dev, turned on by `package:fiber_app/lints.yaml` |
 | [fiber_provider_devtools](/app/devtools) | `devtools/` of `d-fiber/fiber_app` | The DevTools tab of provider, shipped inside `fiber_app` |
 | [fiber_services](/services) | `d-fiber/fiber_services` | The services side: `@Service` classes, the device, the jobs, the preferences and the test bed |
-| [fiber_services_lints](/tooling/services-lints) | `d-fiber/fiber_services_lints` | The analyzer plugin of the services side, on pub.dev, turned on by `package:fiber_services/lints.yaml` |
+| [fiber_services_lints](/tooling/services-lints) | `lints/services` of `d-fiber/fiber` | The analyzer plugin of the services side, on pub.dev, turned on by `package:fiber_services/lints.yaml` |
 | [fiber](/tooling/cli) | private | The `fiber` command: creates a project and runs its commands from any folder |
 | fiber forge | private | The design of the apps in the browser, which `fiber forge` serves |
 | [app](https://github.com/d-fiber/fiber/blob/main/example/app/lib/main.dart) | `example/app` | The mobile example app |

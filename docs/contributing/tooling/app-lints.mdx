@@ -7,7 +7,7 @@ For the people who change fiber_app_lints: why it is a package of its own, what 
 
 ## Why a package of its own
 
-The analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks. `fiber_app` needs both: Flutter, and `sqlite3` through the logs and the analytics. So the plugin lives in a repository of its own, [d-fiber/fiber_app_lints](https://github.com/d-fiber/fiber_app_lints), in pure Dart, and is published on pub.dev. `fiber_app` depends on it, never the other way round.
+The analysis server compiles a plugin with `dart compile`, which refuses Flutter and any package with build hooks. `fiber_app` needs both: Flutter, and `sqlite3` through the logs and the analytics. So the plugin is a package of its own, in the folder [lints/target/app](https://github.com/d-fiber/fiber/tree/main/lints/target/app) of the repository fiber, in pure Dart, and is published on pub.dev. `fiber_app` depends on it, never the other way round.
 
 `dart run bin/check_analyzer_plugins.dart`, from `tool/ci` of the repository fiber, with fiber_app_lints cloned beside it, fails as soon as the plugin reaches Flutter or a package with build hooks, even through another package.
 

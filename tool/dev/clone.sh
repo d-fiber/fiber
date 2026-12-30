@@ -5,8 +5,6 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 parent="$(dirname "$here")"
 organization="${FIBER_ORGANIZATION:-https://github.com/d-fiber}"
 repositories=(
-  fiber_app_lints:lints/app
-  fiber_services_lints:lints/services
   fiber_app:app
   fiber_services:services
   fiber_app_spec:spec
@@ -37,8 +35,9 @@ overrides() {
   echo "wrote ${folder#"$parent"/}/pubspec_overrides.yaml"
 }
 
-overrides "$parent/app" fiber_app_lints ../lints/app
-overrides "$parent/services" fiber_services_lints ../lints/services
+hub="$(basename "$here")"
+overrides "$parent/app" fiber_app_lints "../$hub/lints/target/app"
+overrides "$parent/services" fiber_services_lints "../$hub/lints/services"
 for app in app desktop web; do
   overrides "$here/example/$app" fiber_app ../../../app
 done

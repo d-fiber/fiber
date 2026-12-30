@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/access-Fiber%20team-informational.svg" alt="Private to the Fiber team">
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
@@ -16,7 +16,7 @@
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-This private repository gathers what spans every package of Fiber: the documentation, the example project, the checks between the packages, the install of the `fiber` command and the scripts that set up a machine to work on Fiber. Each package lives in a repository of its own.
+This repository holds the packages of Fiber, each one released on its own, and what spans all of them: the documentation, the example project, the checks between the packages, the install of the `fiber` command and the scripts that set up a machine to work on Fiber. The packages move in step by step: the analyzer plugins are here, and the other packages still live in repositories of their own.
 
 ## What it gives you
 
@@ -41,22 +41,32 @@ A project declares only `fiber_app` and `fiber_services`, from pub.dev, at the v
 |-------------|---------|-------|-------|--------|-----|---------|
 | **Support** | SDK 24+ | 13.0+ | Any   | 10.15+ | Any | Any     |
 
+## The packages
+
+Each package keeps its own `pubspec.yaml`, version and `CHANGELOG.md`, and is published to pub.dev from the tag `<package>-v<version>`.
+
+| Package | Folder | What it is |
+| --- | --- | --- |
+| [![fiber_lint](https://img.shields.io/pub/v/fiber_lint.svg?label=fiber_lint)](https://pub.dev/packages/fiber_lint) | [lints/core](lints/core) | The default lint rules of Fiber projects, with their quick fixes |
+| [![fiber_services_lints](https://img.shields.io/pub/v/fiber_services_lints.svg?label=fiber_services_lints)](https://pub.dev/packages/fiber_services_lints) | [lints/services](lints/services) | The analyzer plugin of the services side, turned on by `package:fiber_services/lints.yaml` |
+| [![fiber_app_lints](https://img.shields.io/pub/v/fiber_app_lints.svg?label=fiber_app_lints)](https://pub.dev/packages/fiber_app_lints) | [lints/target/app](lints/target/app) | The analyzer plugin of the app side, turned on by `package:fiber_app/lints.yaml` |
+
 ## The family
 
 | Repository | Package | What it is |
 | --- | --- | --- |
 | [d-fiber/fiber_app](https://github.com/d-fiber/fiber_app) | `fiber_app` | The app side: provider, navigator, assets, strings, format with money and measure, the theme, the widgets, the test kit and `runApp`, with the DevTools tab of provider |
-| [d-fiber/fiber_app_lints](https://github.com/d-fiber/fiber_app_lints) | `fiber_app_lints` | The analyzer plugin of the app side, on pub.dev, turned on by `package:fiber_app/lints.yaml` |
 | [d-fiber/fiber_services](https://github.com/d-fiber/fiber_services) | `fiber_services` | The services side: `@Service` classes, the device, the jobs, the preferences and the test bed |
-| [d-fiber/fiber_services_lints](https://github.com/d-fiber/fiber_services_lints) | `fiber_services_lints` | The analyzer plugin of the services side, on pub.dev, turned on by `package:fiber_services/lints.yaml` |
 
 ## In this repository
 
 | Folder | What it holds |
 | --- | --- |
-| [docs](docs) and `docs.json` | The documentation, written for docs.page. Start with `docs/getting-started.mdx`, and read `docs/architecture.mdx` for the rules every package follows. docs.page only serves public repositories, so the site is not online while this repository is private. |
+| [lints](lints) | The analyzer plugins: `core` is fiber_lint, `services` is fiber_services_lints, `target/app` is fiber_app_lints. |
+| [docs](docs) and `docs.json` | The documentation, written for docs.page. Start with `docs/getting-started.mdx`, and read `docs/architecture.mdx` for the rules every package follows. |
 | [example](example) | A complete project, a small task app for mobile, desktop and the web on one services package, with tests on both sides. |
 | [tool/ci](tool/ci) | The checks between the packages, run over this repository and the clones beside it. |
+| [.github](.github) | One CI for every package, which checks the packages a change touches and those that depend on them, and the workflow that publishes a package from its tag. |
 | [tool/dev/clone.sh](tool/dev/clone.sh) | Clones every repository of Fiber beside this one and writes the `pubspec_overrides.yaml` that make them use each other. |
 
 ## Contributing

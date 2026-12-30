@@ -1,0 +1,61 @@
+name: Publish
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Package of the tag
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      directory: ${{ steps.package.outputs.directory }}
+      name: ${{ steps.package.outputs.name }}
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - id: package
+        env:
+          TAG: ${{ github.ref_name }}
+        run: bash .github/scripts/packages.sh tag "$TAG" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Publish to pub.dev
+    needs: package
+    permissions:
+      id-token: write
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@2286a0c042b44434fe26d292bbce8d34f7ec662b
+    with:
+      environment: pub.dev
+      working-directory: ${{ needs.package.outputs.directory }}
+
+  github-release:
+    name: GitHub release
+    needs: [package, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          DIRECTORY: ${{ needs.package.outputs.directory }}
+          NAME: ${{ needs.package.outputs.name }}
+          VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          awk -v heading="## $VERSION" '
+            $0 == heading { inside = 1; next }
+            inside && /^## / { exit }
+            inside { print }
+          ' "$DIRECTORY/CHANGELOG.md" > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --title "$NAME $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag

@@ -20,4 +20,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.pull_request.number }}
           REPOSITORY: ${{ github.repository }}
-        run: gh pr close "$NUMBER" --repo "$REPOSITORY" --comment "This package is maintained by the Fiber team only, so pull requests from outside the team are closed."
+        run: gh pr close "$NUMBER" --repo "$REPOSITORY" --comment "This repository is maintained by the Fiber team only, so pull requests from outside the team are closed."

@@ -18,6 +18,252 @@ env:
   FLUTTER_VERSION: "3.50.3"
 
 jobs:
+  changes:
+    name: Packages to check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      packages: ${{ steps.packages.outputs.packages }}
+      convergence: ${{ steps.packages.outputs.convergence }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - id: packages
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          packages="$(bash .github/scripts/packages.sh matrix "$BASE" "$HEAD")"
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+          echo "convergence=$(jq -c 'map(select(.convergence))' <<< "$packages")" >> "$GITHUB_OUTPUT"
+          echo "### Packages to check" >> "$GITHUB_STEP_SUMMARY"
+          jq -r '.[] | "- \(.name) (\(.folder))"' <<< "$packages" >> "$GITHUB_STEP_SUMMARY"
+
+  analyze:
+    name: Format and analyze (${{ matrix.package.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: changes
+    if: needs.changes.outputs.packages != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.packages) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.package.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        with:
+          sdk: stable
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.pub-cache
+          key: pub-stable-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
+      - name: Use the packages of the repository it depends on
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
+      - run: dart pub get
+      - run: dart format --page-width 120 --set-exit-if-changed .
+      - run: dart analyze --fatal-infos .
+      - if: matrix.package.example
+        working-directory: ${{ matrix.package.folder }}/example
+        run: |
+          dart pub get
+          dart analyze --fatal-infos .
+
+  test:
+    name: Test (${{ matrix.package.name }}, Dart ${{ matrix.sdk }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: ${{ matrix.sdk == 'beta' }}
+    needs: changes
+    if: needs.changes.outputs.packages != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.packages) }}
+        sdk: [minimum, stable, beta]
+    defaults:
+      run:
+        working-directory: ${{ matrix.package.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        with:
+          sdk: ${{ matrix.sdk == 'minimum' && matrix.package.minimum_sdk || matrix.sdk }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ matrix.sdk }}-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
+      - name: Use the packages of the repository it depends on
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
+      - run: dart pub get
+      - run: dart test
+      - if: matrix.package.example
+        working-directory: ${{ matrix.package.folder }}/example
+        run: |
+          dart pub get
+          dart test
+      - if: matrix.package.run_example
+        working-directory: ${{ matrix.package.folder }}/example
+        run: dart run bin/main.dart
+
+  convergence:
+    name: Fix convergence (${{ matrix.package.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: changes
+    if: needs.changes.outputs.convergence != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.convergence) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.package.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+      - name: Use the packages of the repository it depends on
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
+      - run: dart pub get
+      - run: dart test -P convergence test/convergence
+
+  downgrade:
+    name: Lowest dependencies (${{ matrix.package.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: changes
+    if: needs.changes.outputs.packages != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.packages) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.package.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        with:
+          sdk: stable
+      - run: dart pub downgrade
+      - run: dart analyze --fatal-infos lib
+
+  coverage:
+    name: Coverage (${{ matrix.package.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MINIMUM_COVERAGE: "95"
+    needs: changes
+    if: needs.changes.outputs.packages != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.packages) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.package.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        with:
+          sdk: stable
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.pub-cache
+          key: pub-stable-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
+      - name: Use the packages of the repository it depends on
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
+      - run: dart pub get
+      - run: dart test --coverage-path=coverage/lcov.info --coverage-package="${{ matrix.package.name }}"
+      - run: bash "$GITHUB_WORKSPACE/.github/scripts/check_coverage.sh" coverage/lcov.info "$MINIMUM_COVERAGE"
+
+  score:
+    name: pub.dev score (${{ matrix.package.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MAXIMUM_MISSING_POINTS: "10"
+    needs: changes
+    if: needs.changes.outputs.packages != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        with:
+          sdk: stable
+      - run: dart pub global activate pana
+      - run: dart pub global run pana --no-warning --exit-code-threshold "$MAXIMUM_MISSING_POINTS" "${{ matrix.package.folder }}"
+
+  docs:
+    name: API documentation (${{ matrix.package.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: changes
+    if: needs.changes.outputs.packages != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.packages) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.package.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        with:
+          sdk: stable
+      - run: dart pub get
+      - run: dart doc --validate-links --output "$RUNNER_TEMP/doc"
+
+  publish-dry-run:
+    name: Publish dry run (${{ matrix.package.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: changes
+    if: needs.changes.outputs.packages != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.packages) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.package.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        with:
+          sdk: stable
+      - run: dart pub get
+      - run: dart pub publish --dry-run
+
+  release-check:
+    name: Version and changelog (${{ matrix.package.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: changes
+    if: needs.changes.outputs.packages != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: bash .github/scripts/check_release.sh "${{ matrix.package.folder }}" "$BASE"
+
   rules:
     name: Rules between the packages
     runs-on: ubuntu-latest
@@ -31,7 +277,7 @@ jobs:
           cache: true
       - name: Clone the repositories of the packages beside this one
         run: |
-          for entry in fiber_app:app fiber_app_lints:lints/app fiber_services:services fiber_services_lints:lints/services; do
+          for entry in fiber_app:app fiber_services:services; do
             git clone --depth 1 "https://github.com/d-fiber/${entry%%:*}.git" "../${entry#*:}"
           done
       - working-directory: tool/ci
@@ -72,6 +318,14 @@ jobs:
       - run: |
           bash -n install
           bash -n tool/dev/clone.sh
+          for script in .github/scripts/*.sh; do
+            bash -n "$script"
+          done
+      - name: Dependabot updates every package
+        run: |
+          for folder in $(bash .github/scripts/packages.sh list); do
+            grep -qx "      - /$folder" .github/dependabot.yml || { echo "$folder is missing from .github/dependabot.yml" >&2; exit 1; }
+          done
 
   private-names:
     name: No private repository named
@@ -118,7 +372,7 @@ jobs:
           channel: stable
           cache: true
       - run: |
-          for package in tool/ci example/services example/app example/desktop example/web; do
+          for package in tool/ci example/services example/app example/desktop example/web $(bash .github/scripts/packages.sh list); do
             (cd "$package" && flutter pub get)
           done
       - uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932
@@ -130,7 +384,24 @@ jobs:
   ci-passed:
     name: CI passed
     if: always()
-    needs: [rules, example, scripts, private-names, pull-request-title, commits, audit]
+    needs:
+      - changes
+      - analyze
+      - test
+      - convergence
+      - downgrade
+      - coverage
+      - score
+      - docs
+      - publish-dry-run
+      - release-check
+      - rules
+      - example
+      - scripts
+      - private-names
+      - pull-request-title
+      - commits
+      - audit
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -144,3 +415,24 @@ jobs:
             fi
           done
           echo "Every required job passed."
+
+  release:
+    name: Tag and publish
+    needs: ci-passed
+    if: always() && github.event_name == 'push' && needs.ci-passed.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash .github/scripts/release.sh "$BEFORE"
