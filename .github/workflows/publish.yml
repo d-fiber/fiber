@@ -43,9 +43,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
       - if: needs.package.outputs.tool == 'flutter'
-        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
-        with:
-          channel: stable
+        name: Install Flutter
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
       - run: ${{ needs.package.outputs.tool }} pub get
       - run: ${{ needs.package.outputs.tool }} pub publish --force
 
