@@ -1,0 +1,91 @@
+// Copyright (C) 2026 Fiber
+//
+// All rights reserved. This script, including its code and logic, is the
+// exclusive property of Fiber. Redistribution, reproduction,
+// or modification of any part of this script is strictly prohibited
+// without prior written permission from Fiber.
+//
+// Conditions of use:
+// - The code may not be copied, duplicated, or used, in whole or in part,
+//   for any purpose without explicit authorization.
+// - Redistribution of this code, with or without modification, is not
+//   permitted unless expressly agreed upon by Fiber.
+// - The name "Fiber" and any associated branding, logos, or
+//   trademarks may not be used to endorse or promote derived products
+//   or services without prior written approval.
+//
+// Disclaimer:
+// THIS SCRIPT AND ITS CODE ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL
+// Fiber BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO LOSS OF USE,
+// DATA, PROFITS, OR BUSINESS INTERRUPTION) ARISING OUT OF OR RELATED TO THE USE
+// OR INABILITY TO USE THIS SCRIPT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// Unauthorized copying or reproduction of this script, in whole or in part,
+// is a violation of applicable intellectual property laws and will result
+// in legal action.
+
+import 'package:fiber_analytika/gen/database/tables.g.dart';
+import 'package:fiber_analytika/src/dao/analytika_dao.dart';
+import 'package:fiber_analytika/src/dao/event_filter.dart';
+import 'package:fiber_analytika/src/dao/event_line_selection.dart';
+import 'package:fiber_analytika/src/model/analytika_event_name.dart';
+import 'package:fiber_analytika/src/model/session_id.dart';
+import 'package:fiber_analytika/src/stored/json_object.dart';
+import 'package:fiber_analytika/src/stored/visit_id.dart';
+import 'package:fiber_database/fiber_database.dart';
+
+/// The reads and writes of the custom events, deleted with their session.
+///
+/// ```dart
+/// daos.events.insert(
+///   sessionId: session,
+///   visitId: null,
+///   at: DateTime.utc(2026, 11, 30),
+///   name: const AnalytikaEventName('paid'),
+///   fields: const {'items': 2},
+/// );
+/// daos.events.where(const EventFilter()).count(); // 1
+/// ```
+final class EventDao extends AnalytikaDao {
+  /// The DAO of the events of [tables].
+  EventDao(super.tables);
+
+  /// Adds the event [name] with its [fields] to the session [sessionId],
+  /// during the visit [visitId].
+  void insert({
+    required SessionId sessionId,
+    required VisitId? visitId,
+    required DateTime at,
+    required AnalytikaEventName name,
+    required Map<String, Object?> fields,
+  }) => tables.events
+      .insert(EventRowDraft(sessionId: sessionId, visitId: visitId, at: at, name: name, fields: JsonObject(fields)))
+      .orThrow();
+
+  /// The events [filter] takes, ordered by id as [EventFilter.isNewestFirst]
+  /// says.
+  ///
+  /// ```dart
+  /// daos.events.where(const EventFilter(isNewestFirst: true)).get(limit: 20);
+  /// ```
+  EventLineSelection where(EventFilter filter) => EventLineSelection(tables: tables, filter: filter);
+
+  /// The first time [name] was tracked in the sessions kept, `null` when
+  /// none of them tracked it.
+  DateTime? firstAt(AnalytikaEventName name) =>
+      tables.events.where((e) => e.name.eq(name)).order(column: (e) => e.at).limit(1).get().firstOrNull?.at;
+
+  /// How many events of each name are kept, in no order.
+  List<Group<AnalytikaEventName, int>> nameCounts() => tables.events.groupBy((e) => e.name).count().get();
+
+  /// The session, the time and the name of each event of [names], in no
+  /// order.
+  List<Selected3<SessionId, DateTime, AnalytikaEventName>> occurrences(Iterable<AnalytikaEventName> names) => tables
+      .events
+      .where((e) => e.name.isIn(names))
+      .select3(first: (e) => e.sessionId, second: (e) => e.at, third: (e) => e.name)
+      .get();
+}
