@@ -11,7 +11,8 @@ environment:
 dependencies:
   fiber_backend_services:
     git:
-      url: https://github.com/d-fiber/fiber_backend_services.git
+      url: https://github.com/d-fiber/fiber.git
+      path: services/backend
       ref: fiber_backend_services-v13.0.0
   fiber_lint: ^2.0.2
   fiber_observable: ^5.0.0
