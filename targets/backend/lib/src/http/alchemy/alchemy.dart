@@ -29,11 +29,11 @@
 
 import 'dart:io';
 
-import 'package:fiber_backend_services/src/http/messages/method.dart';
-import 'package:fiber_backend_services/src/http/routing/pipeline.dart';
-import 'package:fiber_backend_services/src/http/runtime.dart';
-import 'package:fiber_backend_services/src/http/web_socket/route_socket.dart';
-import 'package:fiber_backend_services/src/http/web_socket/upgrade.dart';
+import 'package:fiber_backend/src/http/messages/method.dart';
+import 'package:fiber_backend/src/http/routing/pipeline.dart';
+import 'package:fiber_backend/src/http/runtime.dart';
+import 'package:fiber_backend/src/http/web_socket/route_socket.dart';
+import 'package:fiber_backend/src/http/web_socket/upgrade.dart';
 import 'package:mime/mime.dart';
 import 'package:path/path.dart' as p;
 

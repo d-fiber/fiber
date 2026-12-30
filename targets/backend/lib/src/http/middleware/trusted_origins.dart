@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:fiber_backend_services/backend.dart';
-import 'package:fiber_backend_services/src/engine/engine.dart' show trustedOrigin;
+import 'package:fiber_backend_services/engine.dart' show trustedOrigin;
 
 /// The origins of the browser pages a project trusts to call it with the
 /// credentials of their user, read from `CORS_ORIGINS`.

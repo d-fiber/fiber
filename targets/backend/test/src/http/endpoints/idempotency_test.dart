@@ -33,12 +33,12 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:fiber_backend_services/server.dart';
-import 'package:fiber_backend_services/src/engine/engine.dart' show HeaderField;
-import 'package:fiber_backend_services/src/engine/services.dart' show IdempotencyKeys;
-import 'package:fiber_backend_services/testing.dart';
+import 'package:fiber_backend/server.dart';
+import 'package:fiber_backend/testing.dart';
+import 'package:fiber_backend_services/backend.dart';
+import 'package:fiber_backend_services/engine.dart' show HeaderField;
+import 'package:fiber_backend_services/engine.dart' show IdempotencyKeys;
 
-import '../../support/clients.dart';
 import '../../support/serving.dart';
 
 final class _Orders extends Post<String> {
@@ -233,7 +233,9 @@ void main() {
     final key = _newKey();
 
     final first = _post(route: route, body: 'milk', key: key);
-    await Future<void>.delayed(const Duration(milliseconds: 200));
+    while (route.runs == 0) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
     final second = await _post(route: route, body: 'milk', key: key);
     route.hold!.complete();
 

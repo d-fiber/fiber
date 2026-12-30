@@ -31,8 +31,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:fiber_backend_services/server.dart';
-import 'package:fiber_backend_services/src/http/alchemy/alchemy.dart';
+import 'package:fiber_backend/server.dart';
+import 'package:fiber_backend/src/http/alchemy/alchemy.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
@@ -40,46 +41,42 @@ import '../../support/serving.dart';
 
 final _site = p.join(Directory.current.path, 'test', 'src', 'http', 'alchemy', 'site');
 
-/// The body [handler] answers to a GET of [path] sent from an address of
-/// this machine that is not the loopback, so the request does not come
-/// from this machine as alchemy sees it.
+/// A connection from another machine: an address of the documentation
+/// range, which is never the loopback.
+final class _Peer implements HttpConnectionInfo {
+  @override
+  InternetAddress get remoteAddress => InternetAddress('192.0.2.7');
+
+  @override
+  int get remotePort => 50000;
+
+  @override
+  int get localPort => 8080;
+}
+
+/// A context whose request arrived on another connection than the
+/// loopback.
+final class _Context extends Mock implements RequestContext<Object?> {}
+
+/// The body [handler] answers to a GET of [path] for `localhost` that
+/// arrived from another machine, so the request does not come from this
+/// machine as alchemy sees it.
 ///
-/// The addresses of a machine come and go: a tethered or Wi-Fi interface
-/// loses its address for a few seconds as it reconnects, and the address
-/// of a VPN may take no connection. Each address is tried in turn, and the
-/// list is read again for up to 20 seconds until one of them reaches the
-/// server.
+/// The request is built with its connection, rather than sent from an
+/// address of this machine that is not the loopback, so the test needs no
+/// network.
 Future<String> _fetch({required Handler handler, required String path}) async {
-  final server = await serve(handler, address: InternetAddress.anyIPv4, port: 0);
-  final client = HttpClient()..connectionTimeout = const Duration(seconds: 2);
-  final deadline = DateTime.now().add(const Duration(seconds: 20));
-  var tried = <InternetAddress>[];
-  try {
-    while (DateTime.now().isBefore(deadline)) {
-      final interfaces = await NetworkInterface.list(type: InternetAddressType.IPv4);
-      tried = [
-        for (final interface in interfaces)
-          for (final address in interface.addresses)
-            if (!address.isLoopback) address,
-      ];
-      for (final address in tried) {
-        final HttpClientRequest request;
-        try {
-          request = await client.get(address.address, server.port, path);
-        } on SocketException {
-          continue;
-        }
-        request.headers.host = 'localhost';
-        final response = await request.close();
-        return await utf8.decodeStream(response);
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-    }
-    return fail('no network address of this machine reached the server in 20 seconds: $tried');
-  } finally {
-    client.close(force: true);
-    await server.close(force: true);
-  }
+  final context = _Context();
+  when(() => context.request).thenReturn(
+    Request(
+      method: 'GET',
+      uri: Uri.parse('http://localhost$path'),
+      headers: {'host': 'localhost'},
+      connectionInfo: _Peer(),
+    ),
+  );
+  final response = await handler(context);
+  return response.body();
 }
 
 void main() {

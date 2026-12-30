@@ -33,7 +33,7 @@ library;
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:fiber_backend_services/src/engine/engine.dart' as engine;
+import 'package:fiber_backend_services/engine.dart' as engine;
 import 'package:meta/meta.dart';
 
 /// A WebSocket open with one client: the messages it sends, what the route

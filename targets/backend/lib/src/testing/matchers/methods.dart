@@ -29,9 +29,9 @@
 
 import 'dart:async';
 
-import 'package:fiber_backend_services/server.dart';
-import 'package:fiber_backend_services/src/testing/context_double.dart';
-import 'package:fiber_backend_services/src/testing/matchers/status.dart';
+import 'package:fiber_backend/server.dart';
+import 'package:fiber_backend/src/testing/context_double.dart';
+import 'package:fiber_backend/src/testing/matchers/status.dart';
 import 'package:meta/meta.dart';
 import 'package:test/test.dart';
 

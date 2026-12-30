@@ -34,7 +34,7 @@
 /// per-request scope and `serve`.
 ///
 /// ```dart
-/// import 'package:fiber_backend_services/http.dart';
+/// import 'package:fiber_backend/http.dart';
 ///
 /// class Welcome extends Get<void> {
 ///   @override
@@ -44,17 +44,16 @@
 /// ```
 library;
 
-export 'package:fiber_backend_services/src/http/auth/authentication.dart'
+export 'package:fiber_backend/src/http/auth/authentication.dart'
     show Applies, basicAuthentication, bearerAuthentication, cookieAuthentication;
-export 'package:fiber_backend_services/src/http/endpoints/allowed_caller.dart' show AllowedCaller;
-export 'package:fiber_backend_services/src/http/endpoints/webhook/webhook_signature.dart' show WebhookSignature;
-export 'package:fiber_backend_services/src/http/messages/forms.dart' show FormData, UploadedFile;
-export 'package:fiber_backend_services/src/http/messages/method.dart' show HttpMethod;
-export 'package:fiber_backend_services/src/http/middleware/provider.dart' show provider;
-export 'package:fiber_backend_services/src/http/middleware/request_scope_middleware.dart' show requestScope;
-export 'package:fiber_backend_services/src/http/routing/pipeline.dart'
-    show Handler, HandlerExtension, Middleware, Pipeline;
-export 'package:fiber_backend_services/src/http/runtime.dart'
+export 'package:fiber_backend/src/http/endpoints/allowed_caller.dart' show AllowedCaller;
+export 'package:fiber_backend/src/http/endpoints/webhook/webhook_signature.dart' show WebhookSignature;
+export 'package:fiber_backend/src/http/messages/forms.dart' show FormData, UploadedFile;
+export 'package:fiber_backend/src/http/messages/method.dart' show HttpMethod;
+export 'package:fiber_backend/src/http/middleware/provider.dart' show provider;
+export 'package:fiber_backend/src/http/middleware/request_scope_middleware.dart' show requestScope;
+export 'package:fiber_backend/src/http/routing/pipeline.dart' show Handler, HandlerExtension, Middleware, Pipeline;
+export 'package:fiber_backend/src/http/runtime.dart'
     show
         Delete,
         Endpoint,
@@ -87,9 +86,9 @@ export 'package:fiber_backend_services/src/http/runtime.dart'
         defaultRequestDeadline,
         requestLogger,
         serve;
-export 'package:fiber_backend_services/src/http/web_socket/route_socket.dart' show RouteSocket;
-export 'package:fiber_backend_services/src/http/web_socket/upgrade.dart' show webSocketHandler;
-export 'package:fiber_backend_services/src/server/live_reload.dart' show hotReload;
-export 'package:fiber_backend_services/src/server/scribe_server.dart' show ScribeServer;
-export 'package:fiber_backend_services/src/server/server_mode.dart' show DevelopmentMode, ProductionMode, ServerMode;
-export 'package:fiber_backend_services/src/server/shutdown.dart' show shutDownOnSignal;
+export 'package:fiber_backend/src/http/web_socket/route_socket.dart' show RouteSocket;
+export 'package:fiber_backend/src/http/web_socket/upgrade.dart' show webSocketHandler;
+export 'package:fiber_backend/src/server/live_reload.dart' show hotReload;
+export 'package:fiber_backend/src/server/scribe_server.dart' show ScribeServer;
+export 'package:fiber_backend/src/server/server_mode.dart' show DevelopmentMode, ProductionMode, ServerMode;
+export 'package:fiber_backend/src/server/shutdown.dart' show shutDownOnSignal;

@@ -29,7 +29,7 @@
 
 import 'dart:convert';
 
-import 'package:fiber_backend_services/server.dart';
+import 'package:fiber_backend/server.dart';
 import 'package:test/test.dart';
 
 final _uri = Uri.parse('http://localhost/upload');

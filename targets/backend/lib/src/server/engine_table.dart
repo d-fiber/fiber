@@ -27,12 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/engine.dart' as engine;
-import 'package:fiber_backend_services/src/http/alchemy/alchemy.dart';
-import 'package:fiber_backend_services/src/http/messages/method.dart';
-import 'package:fiber_backend_services/src/http/runtime.dart';
-import 'package:fiber_backend_services/src/server/scribe_server.dart';
-import 'package:fiber_backend_services/src/server/server_boot.dart';
+import 'package:fiber_backend/src/http/alchemy/alchemy.dart';
+import 'package:fiber_backend/src/http/messages/method.dart';
+import 'package:fiber_backend/src/http/runtime.dart';
+import 'package:fiber_backend/src/server/scribe_server.dart';
+import 'package:fiber_backend/src/server/server_boot.dart';
+import 'package:fiber_backend_services/engine.dart' as engine;
 import 'package:meta/meta.dart';
 
 /// The table a [ScribeServer] serves on the engine: its routes, in the

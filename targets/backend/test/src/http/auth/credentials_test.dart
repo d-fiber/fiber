@@ -29,8 +29,8 @@
 
 import 'dart:convert';
 
-import 'package:fiber_backend_services/server.dart';
-import 'package:fiber_backend_services/src/http/auth/credentials.dart';
+import 'package:fiber_backend/server.dart';
+import 'package:fiber_backend/src/http/auth/credentials.dart';
 import 'package:test/test.dart';
 
 Request _request(Map<String, String> headers) => Request.get(uri: Uri.parse('http://localhost/'), headers: headers);

@@ -148,12 +148,24 @@ class Request with _MessageBody {
   /// [body] is a [String], a list of bytes or a byte stream, encoded with
   /// [encoding] when it is a string, UTF-8 by default. [method] may be any
   /// string, but [Request.method] throws for one outside [HttpMethod].
+  /// [connectionInfo] is the connection a test makes the request arrive on,
+  /// such as one from another machine; without it, [Request.connectionInfo]
+  /// throws, since no server received the request.
+  ///
+  /// ```dart
+  /// final request = Request(
+  ///   method: 'GET',
+  ///   uri: Uri.parse('http://localhost/'),
+  ///   connectionInfo: fromAnotherMachine,
+  /// );
+  /// ```
   Request({
     required String method,
     required Uri uri,
     Map<String, Object>? headers,
     Object? body,
     Encoding? encoding,
+    HttpConnectionInfo? connectionInfo,
   }) : this._(
          source: _MemorySource(
            method: method,
@@ -161,6 +173,7 @@ class Request with _MessageBody {
            headers: headers,
            body: body,
            encoding: encoding,
+           connectionInfo: connectionInfo,
          ),
        );
 
@@ -314,8 +327,8 @@ class Request with _MessageBody {
   /// The connection this request arrived on: the remote address and port,
   /// and the local port.
   ///
-  /// Only a request a server received has one; reading it on a request
-  /// built by a test throws.
+  /// A request a server received has one, and so does a request built
+  /// with one; reading it on any other request built by a test throws.
   HttpConnectionInfo get connectionInfo => _source.connectionInfo!;
 
   /// The part of the requested URL that the current handler sees: the path

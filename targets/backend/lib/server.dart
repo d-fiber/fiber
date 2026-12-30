@@ -51,7 +51,7 @@
 ///
 /// ```dart
 /// // backend/lib/hello/[name].dart
-/// import 'package:fiber_backend_services/server.dart';
+/// import 'package:fiber_backend/server.dart';
 ///
 /// class HelloGet extends Get<void> {
 ///   @override
@@ -62,6 +62,6 @@
 /// ```
 library;
 
+export 'package:fiber_backend/http.dart';
+export 'package:fiber_backend/src/server/server_boot.dart' show ServerBoot;
 export 'package:fiber_backend_services/fiber_backend_services.dart';
-
-export 'package:fiber_backend_services/http.dart';

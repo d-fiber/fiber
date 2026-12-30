@@ -29,8 +29,8 @@
 
 import 'dart:io';
 
-import 'package:fiber_backend_services/server.dart';
-import 'package:fiber_backend_services/src/server/isolate_count.dart';
+import 'package:fiber_backend/server.dart';
+import 'package:fiber_backend/src/server/isolate_count.dart';
 import 'package:test/test.dart';
 
 void main() {

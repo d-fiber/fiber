@@ -31,11 +31,11 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:fiber_backend/src/server/scribe_server.dart';
+import 'package:fiber_backend/src/server/server_boot.dart';
+import 'package:fiber_backend/src/server/server_mode.dart';
+import 'package:fiber_backend/src/server/shutdown.dart';
 import 'package:fiber_backend_services/backend.dart';
-import 'package:fiber_backend_services/src/server/scribe_server.dart';
-import 'package:fiber_backend_services/src/server/server_boot.dart';
-import 'package:fiber_backend_services/src/server/server_mode.dart';
-import 'package:fiber_backend_services/src/server/shutdown.dart';
 import 'package:meta/meta.dart';
 
 /// The log of the isolates of a server, whose lines carry the scope

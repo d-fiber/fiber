@@ -30,15 +30,14 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'package:fiber_backend/src/http/auth/account_authentication.dart';
+import 'package:fiber_backend/src/http/middleware/request_scope_middleware.dart';
+import 'package:fiber_backend/src/http/routing/pipeline.dart';
+import 'package:fiber_backend/src/http/runtime.dart';
+import 'package:fiber_backend/src/server/engine_table.dart';
+import 'package:fiber_backend/src/server/scribe_server.dart';
 import 'package:fiber_backend_services/backend.dart';
-import 'package:fiber_backend_services/src/engine/engine.dart' as engine;
-import 'package:fiber_backend_services/src/http/auth/account_authentication.dart';
-import 'package:fiber_backend_services/src/http/middleware/request_scope_middleware.dart';
-import 'package:fiber_backend_services/src/http/routing/pipeline.dart';
-import 'package:fiber_backend_services/src/http/runtime.dart';
-import 'package:fiber_backend_services/src/server/engine_table.dart';
-import 'package:fiber_backend_services/src/server/scribe_server.dart';
-import 'package:meta/meta.dart';
+import 'package:fiber_backend_services/engine.dart' as engine;
 
 /// What a [ScribeServer] does once [ScribeServer.run] is called: it sets
 /// the environment, initializes the services of an isolate, and starts, reloads
@@ -56,7 +55,6 @@ import 'package:meta/meta.dart';
 /// await boot.initializeServices(environment: environment, address: address, port: 8080, isolates: 1);
 /// final listening = await boot.start(address, port: 8080, isDevelopment: false);
 /// ```
-@internal
 final class ServerBoot {
   /// The server of the project, whose members say what it declares.
   final ScribeServer server;

@@ -118,9 +118,12 @@ final class _MemorySource extends _RequestSource {
 
   /// The body of this request.
   final _Body _body;
+  @override
+  final HttpConnectionInfo? connectionInfo;
 
   /// The request sent with [method] to [requestedUri], with [headers] and
-  /// [body], a text encoded with [encoding], bytes or a stream.
+  /// [body], a text encoded with [encoding], bytes or a stream, as if it
+  /// arrived on [connectionInfo].
   ///
   /// Throws an [ArgumentError] when [method] is empty or [requestedUri] is
   /// not an absolute URL without a fragment.
@@ -130,6 +133,7 @@ final class _MemorySource extends _RequestSource {
     Map<String, Object>? headers,
     Object? body,
     Encoding? encoding,
+    HttpConnectionInfo? connectionInfo,
   }) {
     final message = _Body(body: body, encoding: encoding);
     return _MemorySource._(
@@ -137,6 +141,7 @@ final class _MemorySource extends _RequestSource {
       requestedUri: _checkedUri(requestedUri),
       headers: _framed(_expandedHeaders(headers), body: message),
       body: message,
+      connectionInfo: connectionInfo,
     );
   }
 
@@ -146,6 +151,7 @@ final class _MemorySource extends _RequestSource {
     required this.requestedUri,
     required this._headers,
     required this._body,
+    this.connectionInfo,
   });
 
   @override
@@ -170,9 +176,6 @@ final class _MemorySource extends _RequestSource {
   Stream<List<int>> read() => _body.read();
 
   @override
-  HttpConnectionInfo? get connectionInfo => null;
-
-  @override
   _MemorySource changed({Map<String, Object?>? headers, Object? body}) {
     final message = body == null ? _body : _Body(body: body);
     return _MemorySource._(
@@ -180,6 +183,7 @@ final class _MemorySource extends _RequestSource {
       requestedUri: requestedUri,
       headers: _framed(_changedHeaders(_headers, changes: headers), body: message),
       body: message,
+      connectionInfo: connectionInfo,
     );
   }
 

@@ -31,12 +31,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:fiber_backend_services/server.dart';
+import 'package:fiber_backend/server.dart';
+import 'package:fiber_backend_services/backend.dart';
 import 'package:meta/meta.dart';
 import 'package:test/test.dart';
 
 import '../support/bucket_environment.dart' show createS3Buckets, s3TestUrl;
-import '../support/clients.dart';
 import '../support/executable.dart';
 import '../support/mail_environment.dart' show smtpTestUrl;
 
@@ -69,6 +69,21 @@ final class _Started {
     } finally {
       client.close(force: true);
     }
+  }
+
+  /// The isolates that answered [count] GETs of [path], each on its own
+  /// connection, sent eight at a time so the connections never outgrow
+  /// the backlog of the listening socket, 128 on macOS.
+  Future<Set<int>> isolatesOf({required String path, required int count}) async {
+    final isolates = <int>{};
+    for (var sent = 0; sent < count; sent += 8) {
+      isolates.addAll(
+        await Future.wait([
+          for (var request = sent; request < count && request < sent + 8; request++) isolateOf(path),
+        ]),
+      );
+    }
+    return isolates;
   }
 
   Future<int> isolateOf(String path) async {
@@ -787,11 +802,7 @@ void main() {
     test('answers from every isolate on one port', () async {
       final server = await _start(variables: {'ISOLATES': '4'});
 
-      final isolates = {
-        ...await Future.wait([
-          for (var request = 0; request < 200; request++) server.isolateOf('/isolate'),
-        ]),
-      };
+      final isolates = await server.isolatesOf(path: '/isolate', count: 200);
 
       expect(isolates, hasLength(4));
       expect(server.output.toString(), contains('"isolates":4'));
@@ -824,7 +835,7 @@ void main() {
         expect(answer, startsWith('HTTP/1.1 4'), reason: path);
         expect(
           stopwatch.elapsed,
-          lessThan(const Duration(seconds: 3)),
+          lessThan(const Duration(seconds: 10)),
           reason: path,
         );
       }

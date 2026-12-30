@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/server.dart';
+import 'package:fiber_backend/server.dart';
 
 /// A type named like the one of the other library, as two packages may.
 final class Token {

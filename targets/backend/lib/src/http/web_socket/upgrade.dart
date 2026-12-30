@@ -30,11 +30,11 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:fiber_backend_services/src/engine/engine.dart'
+import 'package:fiber_backend/src/http/routing/pipeline.dart';
+import 'package:fiber_backend/src/http/runtime.dart';
+import 'package:fiber_backend/src/http/web_socket/route_socket.dart';
+import 'package:fiber_backend_services/engine.dart'
     show WebSocketOpening, checkWebSocketHandshake, webSocketOriginAdmitted, webSocketProtocol;
-import 'package:fiber_backend_services/src/http/routing/pipeline.dart';
-import 'package:fiber_backend_services/src/http/runtime.dart';
-import 'package:fiber_backend_services/src/http/web_socket/route_socket.dart';
 import 'package:meta/meta.dart';
 
 /// A handler that upgrades a request to a WebSocket and hands the

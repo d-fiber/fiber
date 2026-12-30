@@ -31,9 +31,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:fiber_backend_services/server.dart';
-import 'package:fiber_backend_services/src/http/web_socket/route_socket.dart';
-import 'package:fiber_backend_services/testing.dart';
+import 'package:fiber_backend/server.dart';
+import 'package:fiber_backend/src/http/web_socket/route_socket.dart';
+import 'package:fiber_backend/testing.dart';
 
 import '../../support/serving.dart';
 

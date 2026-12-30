@@ -30,10 +30,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:fiber_backend_services/server.dart';
+import 'package:fiber_backend/server.dart';
+import 'package:fiber_backend_services/backend.dart';
 import 'package:test/test.dart';
 
-import '../../support/clients.dart';
 import '../../support/serving.dart';
 import 'same_name/first.dart' as first;
 import 'same_name/second.dart' as second;

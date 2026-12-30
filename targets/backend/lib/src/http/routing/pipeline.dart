@@ -32,7 +32,7 @@ library;
 
 import 'dart:async';
 
-import 'package:fiber_backend_services/src/http/runtime.dart';
+import 'package:fiber_backend/src/http/runtime.dart';
 
 /// A function that answers the request of a [RequestContext].
 ///

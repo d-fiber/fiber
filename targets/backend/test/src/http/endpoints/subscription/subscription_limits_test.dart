@@ -31,8 +31,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fiber_backend/server.dart';
 import 'package:fiber_backend_services/backend.dart';
-import 'package:fiber_backend_services/server.dart';
 import 'package:test/test.dart';
 
 final class _Echo extends Subscription {

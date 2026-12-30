@@ -28,11 +28,24 @@
 // in legal action.
 
 import 'dart:convert';
+import 'dart:io';
 
-import 'package:fiber_backend_services/server.dart';
+import 'package:fiber_backend/server.dart';
 import 'package:test/test.dart';
 
 final _uri = Uri.parse('http://localhost/items?full=true');
+
+/// A connection from another machine.
+final class _Peer implements HttpConnectionInfo {
+  @override
+  InternetAddress get remoteAddress => InternetAddress('192.0.2.7');
+
+  @override
+  int get remotePort => 50000;
+
+  @override
+  int get localPort => 8080;
+}
 
 void main() => group('Request', () {
   test('each named constructor sets its method', () {
@@ -163,4 +176,12 @@ void main() => group('Request', () {
     'connectionInfo throws on a request no server received',
     () => expect(() => Request.get(uri: _uri).connectionInfo, throwsA(isA<TypeError>())),
   );
+
+  test('a request built on a connection keeps it in its copies', () {
+    final peer = _Peer();
+    final request = Request(method: 'GET', uri: _uri, connectionInfo: peer);
+
+    expect(request.connectionInfo, same(peer));
+    expect(request.copyWith(headers: {'a': '1'}).connectionInfo, same(peer));
+  });
 });

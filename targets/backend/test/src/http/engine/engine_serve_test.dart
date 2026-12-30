@@ -30,9 +30,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:fiber_backend_services/src/engine/engine.dart' as engine;
-import 'package:fiber_backend_services/src/http/runtime.dart';
-import 'package:fiber_backend_services/src/server/engine_table.dart';
+import 'package:fiber_backend/src/http/runtime.dart';
+import 'package:fiber_backend/src/server/engine_table.dart';
+import 'package:fiber_backend_services/engine.dart' as engine;
 import 'package:test/test.dart';
 
 const _settings = engine.EngineSettings(

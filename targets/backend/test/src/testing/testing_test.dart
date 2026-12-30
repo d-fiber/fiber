@@ -29,8 +29,8 @@
 
 import 'dart:io';
 
-import 'package:fiber_backend_services/server.dart';
-import 'package:fiber_backend_services/testing.dart';
+import 'package:fiber_backend/server.dart';
+import 'package:fiber_backend/testing.dart';
 
 Response _route(RequestContext context) {
   if (context.request.method != HttpMethod.get) return Response(statusCode: HttpStatus.methodNotAllowed);
@@ -76,6 +76,37 @@ void main() {
       expect(route.body, 42);
       expect(route.read<String>(), 'hi');
       expect(() => context.context.body, throwsStateError);
+    });
+
+    test('gives a page, a subscription and a message of a client their contexts', () {
+      final context = TestRequestContext(path: '/todos')..provide<String>('hi');
+
+      final page = context.page(size: 5, after: 'abc');
+      final sending = context.send();
+      final receiving = context.receive<int>(7);
+
+      expect(page.page.size, 5);
+      expect(page.page.after, 'abc');
+      expect(context.page().page.size, 20);
+      expect(sending.read<String>(), 'hi');
+      expect(receiving.message, 7);
+    });
+
+    test('gives an upload the contexts of its start and of the file arrived whole', () async {
+      final context = TestRequestContext(path: '/videos');
+
+      final start = context.uploadStart<String>(data: 'meta', name: 'clip.mp4', size: 1024);
+      final upload = context.upload<String>(data: 'meta', name: 'clip.mp4', bytes: [1, 2, 3]);
+
+      expect(start.body, 'meta');
+      expect(start.name, 'clip.mp4');
+      expect(start.size, 1024);
+      expect(upload.body, 'meta');
+      expect(upload.file.name, 'clip.mp4');
+      expect(upload.file.size, 3);
+      expect(await upload.file.bytes().toList(), [
+        [1, 2, 3],
+      ]);
     });
   });
 

@@ -30,9 +30,9 @@
 import 'dart:isolate';
 import 'dart:math';
 
+import 'package:fiber_backend/server.dart';
 import 'package:fiber_backend_services/backend.dart';
 import 'package:fiber_backend_services/registry.dart' show ProjectCapabilities, ServicesStartup;
-import 'package:fiber_backend_services/server.dart';
 
 final class _Ping extends JsonModel {
   /// What the sender wrote on the ping, if anything.

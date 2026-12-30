@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/server/live_reload.dart';
+import 'package:fiber_backend/src/server/live_reload.dart';
 import 'package:test/test.dart';
 
 void main() => group('callsForReload', () {
