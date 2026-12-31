@@ -1,6 +1,6 @@
 builders:
   opaldb:
-    import: "package:fiber_opaldb_dart/builder.dart"
+    import: "package:fiber_opaldb/builder.dart"
     builder_factories: ["opaldb"]
     build_extensions: {".dart": [".g.dart"]}
     auto_apply: dependents
@@ -9,7 +9,7 @@ builders:
 targets:
   $default:
     builders:
-      fiber_opaldb_dart:opaldb:
+      fiber_opaldb:opaldb:
         enabled: true
         generate_for:
           - example/**

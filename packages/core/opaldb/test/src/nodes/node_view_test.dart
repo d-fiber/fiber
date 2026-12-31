@@ -27,12 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_opaldb_dart/src/identity/odb_clock.dart';
-import 'package:fiber_opaldb_dart/src/model/odb_model_rebase.dart';
-import 'package:fiber_opaldb_dart/src/nodes/doc/node_doc.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_op.dart';
-import 'package:fiber_opaldb_dart/src/nodes/view/node_diff.dart';
-import 'package:fiber_opaldb_dart/src/nodes/view/node_view.dart';
+import 'package:fiber_opaldb/src/identity/odb_clock.dart';
+import 'package:fiber_opaldb/src/model/odb_model_rebase.dart';
+import 'package:fiber_opaldb/src/nodes/doc/node_doc.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_op.dart';
+import 'package:fiber_opaldb/src/nodes/view/node_diff.dart';
+import 'package:fiber_opaldb/src/nodes/view/node_view.dart';
 import 'package:test/test.dart';
 
 import '../../../example/models/bookstore.dart';

@@ -29,9 +29,8 @@
 
 import 'dart:async';
 
-import 'package:fiber_backend_services/src/clients/valkey/connection/valkey_client.dart';
-import 'package:fiber_backend_services/src/engine/services.dart'
-    show QueueSendingHandle, ValkeyDelayedSet, ValkeyQueueKeys;
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/operations.dart' show QueueSendingHandle, ValkeyDelayedSet, ValkeyQueueKeys;
 import 'package:fiber_backend_services/src/queue/addressing/queue_keys.dart';
 import 'package:fiber_backend_services/src/queue/brokers/broker.dart';
 import 'package:fiber_backend_services/src/queue/job/envelope.dart';

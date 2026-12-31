@@ -27,10 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/queue/job/job_id.dart';
 import 'package:fiber_backend_services/src/queue/job/queue_message.dart';
 import 'package:fiber_backend_services/src/queue/queue_client.dart';
-import 'package:fiber_backend_services/src/types/models/json_model.dart';
 import 'package:meta/meta.dart';
 
 /// The jobs pushed while `QueueCapability.fake` is on, kept instead of sent.

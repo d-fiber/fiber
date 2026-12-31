@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:fiber_backend/src/http/runtime.dart';
-import 'package:fiber_backend_services/engine.dart' show readBasicCredentials, readBearerToken, readCookies;
+import 'package:fiber_backend_engine/kit.dart' show readBasicCredentials, readBearerToken, readCookies;
 
 /// What a request sends to say who it comes from.
 ///

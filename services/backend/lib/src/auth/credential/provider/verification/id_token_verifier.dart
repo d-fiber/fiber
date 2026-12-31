@@ -27,12 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/kit.dart';
 import 'package:fiber_backend_services/src/auth/credential/provider/identity_provider.dart';
 import 'package:fiber_backend_services/src/auth/credential/provider/verification/provider_key_set.dart';
 import 'package:fiber_backend_services/src/auth/credential/provider/verified_identity.dart';
 import 'package:fiber_backend_services/src/clients/cloud/http/cloud_client.dart';
 import 'package:fiber_backend_services/src/clients/cloud/http/cloud_exception.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart';
 
 /// Checks the identity tokens a provider gives a client, Google, Apple or
 /// an OpenID Connect provider, so that the server can open a session for

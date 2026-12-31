@@ -27,11 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/kit.dart' show TableExport, tableExport;
 import 'package:fiber_backend_services/src/database/database.dart';
 import 'package:fiber_backend_services/src/database/evolution/migrations/migrations.dart';
 import 'package:fiber_backend_services/src/database/protection/encryption/column_keys.dart';
 import 'package:fiber_backend_services/src/database/protection/owner/row_scope.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' show TableExport, tableExport;
 
 /// Every row that the account [ownerId] owns, table by table, a page at a
 /// time in the order of the key, without its secrets and decrypted.

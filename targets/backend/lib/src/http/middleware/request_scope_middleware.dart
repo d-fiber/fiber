@@ -30,7 +30,7 @@
 import 'package:fiber_backend/src/http/routing/pipeline.dart';
 import 'package:fiber_backend/src/http/runtime.dart';
 import 'package:fiber_backend/src/http/web_socket/route_socket.dart';
-import 'package:fiber_backend_services/backend.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 
 /// The middleware that runs each request inside its own [RequestScope].
 ///

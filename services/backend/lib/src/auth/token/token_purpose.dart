@@ -27,9 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
-
-import 'package:fiber_backend_services/src/environment/policy.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart' as kit;
 
 /// What a one-time token is for: the code of a new device, a password
 /// reset, an email proof, the code of a sign-up or of a sign-in without

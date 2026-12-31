@@ -32,8 +32,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
-import 'package:fiber_opaldb_dart/src/journal/store/node_store.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
+import 'package:fiber_opaldb/src/journal/store/node_store.dart';
 import 'package:test/test.dart';
 
 import '../support/test_engine.dart';

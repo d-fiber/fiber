@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/services.dart' show QueueJobGate, queueGateKeyRefusal;
+import 'package:fiber_backend_engine/operations.dart' show QueueJobGate, queueGateKeyRefusal;
 import 'package:meta/meta.dart';
 
 /// A rule a job passes when it leaves for the broker, and that may hold it

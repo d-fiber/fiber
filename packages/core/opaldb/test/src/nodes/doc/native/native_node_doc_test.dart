@@ -32,15 +32,15 @@ library;
 
 import 'dart:convert';
 
-import 'package:fiber_opaldb_dart/src/model/xml/xml_model_rendering.dart';
-import 'package:fiber_opaldb_dart/src/nodes/doc/doc_shape.dart';
-import 'package:fiber_opaldb_dart/src/nodes/doc/native/native_node_doc.dart';
-import 'package:fiber_opaldb_dart/src/nodes/doc/node_doc.dart';
-import 'package:fiber_opaldb_dart/src/nodes/doc/node_source.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_bytes.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_writers.dart';
-import 'package:fiber_opaldb_dart/src/nodes/view/node_view.dart';
-import 'package:fiber_opaldb_dart/src/nodes/view/view_shapes.dart';
+import 'package:fiber_opaldb/src/model/xml/xml_model_rendering.dart';
+import 'package:fiber_opaldb/src/nodes/doc/doc_shape.dart';
+import 'package:fiber_opaldb/src/nodes/doc/native/native_node_doc.dart';
+import 'package:fiber_opaldb/src/nodes/doc/node_doc.dart';
+import 'package:fiber_opaldb/src/nodes/doc/node_source.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_bytes.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_writers.dart';
+import 'package:fiber_opaldb/src/nodes/view/node_view.dart';
+import 'package:fiber_opaldb/src/nodes/view/view_shapes.dart';
 import 'package:test/test.dart';
 
 import '../../../../../example/tree/library.dart';

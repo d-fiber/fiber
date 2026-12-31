@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/cron/cron_event.dart';
 import 'package:fiber_backend_services/src/cron/run/cron_retry.dart';
 import 'package:fiber_backend_services/src/cron/run/cron_run.dart';
@@ -34,7 +35,6 @@ import 'package:fiber_backend_services/src/cron/schedule/jitter.dart';
 import 'package:fiber_backend_services/src/cron/schedule/schedule.dart';
 import 'package:fiber_backend_services/src/support/declaration_seal.dart';
 import 'package:fiber_backend_services/src/support/name_rule.dart';
-import 'package:fiber_backend_services/src/types/errors/programming_error.dart';
 import 'package:meta/meta.dart';
 
 /// A task that runs on a schedule, once per occurrence across the fleet.

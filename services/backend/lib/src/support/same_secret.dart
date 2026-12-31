@@ -31,7 +31,7 @@
 /// the token of `/_metrics`.
 library;
 
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
+import 'package:fiber_backend_engine/kit.dart' as kit;
 
 /// Whether [presented] is [secret], compared in a time that does not
 /// depend on where the two first differ, so the answer time does not

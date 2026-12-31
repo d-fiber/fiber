@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/kit.dart' show boundedName, quotePostgresName;
+import 'package:fiber_backend_engine/kit.dart' show boundedName, quotePostgresName;
 
 /// One part of a name: a lowercase letter or an underscore, then up to 62
 /// lowercase letters, digits or underscores, the 63 bytes Postgres keeps.

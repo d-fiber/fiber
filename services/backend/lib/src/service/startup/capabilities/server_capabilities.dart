@@ -27,10 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart' show SetupCapability;
 import 'package:fiber_backend_services/src/auth/auth_client.dart';
 import 'package:fiber_backend_services/src/database/realtime/table_realtime.dart';
 import 'package:fiber_backend_services/src/database/table/field/field.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' show SetupCapability;
 import 'package:fiber_backend_services/src/service/startup/capabilities/auth_setup.dart';
 import 'package:fiber_backend_services/src/service/startup/capabilities/bucket_setup.dart';
 import 'package:fiber_backend_services/src/service/startup/capabilities/capability.dart';
@@ -40,7 +41,6 @@ import 'package:fiber_backend_services/src/service/startup/capabilities/mail_set
 import 'package:fiber_backend_services/src/service/startup/capabilities/queue_setup.dart';
 import 'package:fiber_backend_services/src/service/startup/capabilities/sms_setup.dart';
 import 'package:fiber_backend_services/src/service/startup/capabilities/valkey_setup.dart';
-import 'package:fiber_backend_services/src/types/models/json_model.dart';
 import 'package:meta/meta.dart';
 
 /// Every capability of a server, one for each [SetupCapability] and at

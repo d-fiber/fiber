@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/smtp/address/mail_address.dart';
 import 'package:fiber_backend_services/src/smtp/message/email.dart';
 import 'package:fiber_backend_services/src/smtp/message/mail_attachment.dart';
@@ -34,7 +35,6 @@ import 'package:fiber_backend_services/src/smtp/message/mail_language.g.dart';
 import 'package:fiber_backend_services/src/smtp/message/mail_tag.dart';
 import 'package:fiber_backend_services/src/smtp/smtp_capability.dart';
 import 'package:fiber_backend_services/src/support/declaration_seal.dart';
-import 'package:fiber_backend_services/src/types/errors/programming_error.dart';
 import 'package:meta/meta.dart';
 
 /// An email the project writes once and sends with different data.

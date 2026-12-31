@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/kit.dart' show totpCode;
 import 'package:fiber_backend_services/fiber_backend_services.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' show totpCode;
 import 'package:test/test.dart';
 
 import '../../support/auth_harness.dart';

@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/kit.dart' as kit;
 import 'package:fiber_backend_services/src/auth/auth_client.dart';
 import 'package:fiber_backend_services/src/auth/auth_settings.dart';
 import 'package:fiber_backend_services/src/auth/credential/mfa/factors.dart';
@@ -41,7 +42,6 @@ import 'package:fiber_backend_services/src/auth/message/auth_messages.dart';
 import 'package:fiber_backend_services/src/auth/session/sessions.dart';
 import 'package:fiber_backend_services/src/auth/session/token/session_keys.dart';
 import 'package:fiber_backend_services/src/auth/token/one_time_tokens.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
 
 /// What the flows of the roles share, built once by `AuthCapability.initialize`
 /// and replaced whole by the next.

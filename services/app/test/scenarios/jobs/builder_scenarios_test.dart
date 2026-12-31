@@ -27,6 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+/// Each test runs build_runner on a generated package, and the first one resolves Flutter and fiber_app_services,
+/// which takes longer than the default 30 seconds on a busy machine or on the minimum Flutter.
+@Timeout(Duration(seconds: 90))
+library;
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';

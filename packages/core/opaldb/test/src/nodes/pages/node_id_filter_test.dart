@@ -29,9 +29,9 @@
 
 import 'dart:typed_data';
 
-import 'package:fiber_opaldb_dart/src/identity/odb_stamp.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_bytes.dart';
-import 'package:fiber_opaldb_dart/src/nodes/pages/node_id_filter.dart';
+import 'package:fiber_opaldb/src/identity/odb_stamp.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_bytes.dart';
+import 'package:fiber_opaldb/src/nodes/pages/node_id_filter.dart';
 import 'package:test/test.dart';
 
 import '../../support/test_engine.dart';

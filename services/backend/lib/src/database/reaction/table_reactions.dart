@@ -29,9 +29,9 @@
 
 import 'dart:async';
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/database/reaction/row_change.dart';
 import 'package:fiber_backend_services/src/database/reaction/row_operation.dart';
-import 'package:fiber_backend_services/src/types/errors/programming_error.dart';
 
 /// The reactions declared on one table, one at most per operation, and the
 /// followers told of every change.

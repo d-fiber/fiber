@@ -30,16 +30,17 @@
 import 'package:fiber_backend/src/http/auth/authentication.dart';
 import 'package:fiber_backend/src/http/auth/credentials.dart';
 import 'package:fiber_backend/src/http/routing/pipeline.dart';
-import 'package:fiber_backend_services/fiber_backend_services.dart' show AuthCapability, AuthenticatedCaller;
+import 'package:fiber_backend/src/http/serving_services.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart' show AuthenticatedCaller;
 
 /// The middleware that proves the caller of each request by its
 /// `Authorization: Bearer` access token, which the server puts around the
-/// routes once `auth` is initialized.
+/// routes once the accounts of its services are initialized.
 ///
 /// A request without a bearer token passes as it came, anonymous, so a
 /// route open to anyone still answers it, and a route that sets
 /// `AllowedCaller.authenticated` refuses it with a 401. A token that
-/// `AuthCapability.callerOf` does not accept is answered 401 and charged to
+/// `ServerServices.callerOf` does not accept is answered 401 and charged to
 /// the address as a failed proof; one it accepts records its
 /// [AuthenticatedCaller] in the scope of the request, where the owner filter
 /// of the tables and `context.caller` read it. The header belongs to `auth`
@@ -50,6 +51,6 @@ import 'package:fiber_backend_services/fiber_backend_services.dart' show AuthCap
 /// const Pipeline().addMiddleware(requestScope()).addMiddleware(accountAuthentication());
 /// ```
 Middleware accountAuthentication() => bearerAuthentication<AuthenticatedCaller>(
-  authenticator: (_, token) => AuthCapability.callerOf(token),
+  authenticator: (_, token) => ServingServices.current.callerOf(token),
   applies: (context) async => BearerToken.of(context.request) != null,
 );

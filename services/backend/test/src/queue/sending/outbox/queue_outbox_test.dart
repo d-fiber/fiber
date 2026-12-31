@@ -190,6 +190,10 @@ void main() async {
 
   test('counts the delay of a job from its push, not from the start of its '
       'transaction', () async {
+    final before = await Postgres.unscopedSql(
+      _system,
+      'SELECT (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::bigint AS at_ms',
+    );
     await Postgres.transaction(() async {
       await Future<void>.delayed(const Duration(milliseconds: 800));
       await receipts.push(
@@ -199,13 +203,13 @@ void main() async {
     });
     final rows = await Postgres.unscopedSql(
       _system,
-      'SELECT (EXTRACT(EPOCH FROM due_at - now()) * 1000)::int AS left_ms '
+      'SELECT (EXTRACT(EPOCH FROM due_at) * 1000)::bigint AS at_ms '
       'FROM __queue_outbox__',
     );
     expect(
-      rows.single.get(const Column<int>('left_ms')),
-      greaterThan(900),
-      reason: 'the delay counted from the start of the transaction',
+      rows.single.get(const Column<int>('at_ms')) - before.single.get(const Column<int>('at_ms')),
+      greaterThan(1500),
+      reason: 'from the start of the transaction the job is due after 1000 ms, from its push after 1800 ms',
     );
   });
 

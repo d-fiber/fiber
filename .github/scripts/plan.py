@@ -296,15 +296,26 @@ def matrices(plan: Plan, is_push: bool) -> dict:
         sdks = ["minimum", "stable"] if package["folder"] in with_api else ["stable"]
         if is_push:
             sdks.append("beta")
-        tests.extend({"package": package, "sdk": sdk} for sdk in sdks)
+        shards = range(1, package["shards"] + 1)
+        tests.extend(
+            {"package": package, "sdk": sdk, "shard": shard, "shard_index": shard - 1} for sdk in sdks for shard in shards
+        )
     full = described(plan.folders(API))
     return {
         "analyze": described(plan.analyzed()),
         "packages": tested,
         "tests": tests,
+        "coverage": [
+            {"package": package, "shard": shard, "shard_index": shard - 1}
+            for package in tested
+            for shard in range(1, package["shards"] + 1)
+        ],
+        "coverage_merge": [package for package in tested if package["shards"] > 1],
         "convergence": [package for package in tested if package["convergence"]],
         "devtools": [package for package in tested if package["devtools"]],
         "native": [package for package in full if package["native_crash"]],
+        "platforms": [package for package in full if package["platform_tests"]],
+        "engines": [package for package in tested if package["native_suite"]],
         "downgrade": full,
         "published": described(plan.released()),
         "release_check": described(plan.release_checked()),

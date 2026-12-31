@@ -29,7 +29,7 @@
 
 import 'dart:convert';
 
-import 'package:fiber_backend_services/src/engine/kit.dart' show envelopeBody, envelopeOf, envelopeStart;
+import 'package:fiber_backend_engine/kit.dart' show envelopeBody, envelopeOf, envelopeStart;
 import 'package:meta/meta.dart';
 
 /// What travels on the broker: the job, its identifier, and its attempt.

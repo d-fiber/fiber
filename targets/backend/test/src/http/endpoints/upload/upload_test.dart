@@ -33,9 +33,10 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:fiber_backend/server.dart';
+import 'package:fiber_backend/src/http/serving_services.dart';
 import 'package:fiber_backend/testing.dart';
 
-import 'package:fiber_backend_services/backend.dart';
+import '../../../support/fake_server_services.dart';
 
 const int _part = 8 * 1024 * 1024;
 
@@ -154,16 +155,14 @@ Uint8List _file(int size) => Uint8List.fromList([for (var i = 0; i < size; i++) 
 String _tokenOf(Object? answer) => (answer! as Map)['upload'] as String;
 
 void main() {
-  late MemoryObjectStore store;
+  late MemoryUploads uploads;
   late _Clip clip;
   late _Server server;
 
   setUp(() async {
     Models.register<_Note>(_Note.fromJson);
-    await TestDatabase.initialize();
-    store = MemoryObjectStore();
-    await BucketCapability.initializeWith(store: store);
-    await Postgres.migrate();
+    uploads = MemoryUploads();
+    ServingServices.current = FakeServerServices(pendingUploads: uploads);
     clip = _Clip();
     server = await _Server.start({
       '/clips': Endpoints([clip]),
@@ -174,9 +173,7 @@ void main() {
 
   tearDown(() async {
     await server.dispose();
-    await BucketCapability.reset();
-    await TestDatabase.dispose();
-    Migrations.reset();
+    ServingServices.forget();
     Clock.reset();
   });
 
@@ -212,8 +209,8 @@ void main() {
       'sha256': '${sha256.convert(file)}',
       'caption': 'the sea',
     });
-    expect(store.openUploads, 0);
-    expect(await pendingRows(), 0, reason: 'the row goes once call answers');
+    expect(uploads.files.length, 0);
+    expect(uploads.files.length, 0, reason: 'the row goes once call answers');
   });
 
   test(
@@ -322,7 +319,7 @@ void main() {
         (wide.body! as Map)['error'],
         containsPair('message', contains('1000')),
       );
-      expect(await pendingRows(), 0);
+      expect(uploads.files.length, 0);
     },
   );
 
@@ -383,7 +380,7 @@ void main() {
     expect((nameless.body! as Map)['error'], containsPair('field', 'name'));
     expect((missing.body! as Map)['error'], containsPair('field', 'data'));
     expect((mistyped.body! as Map)['error'], containsPair('field', 'data'));
-    expect(await pendingRows(), 0);
+    expect(uploads.files.length, 0);
   });
 
   test(
@@ -407,7 +404,7 @@ void main() {
       expect(failed.status, 500);
       expect(again.status, 201);
       expect(clip.calls, 2);
-      expect(await pendingRows(), 0);
+      expect(uploads.files.length, 0);
     },
   );
 
@@ -426,7 +423,7 @@ void main() {
 
     expect(cancelled.status, 204);
     expect(after.status, 404);
-    expect(store.openUploads, 0);
+    expect(uploads.files.length, 0);
   });
 
   test(
@@ -435,13 +432,13 @@ void main() {
       final started = DateTime.now().toUtc();
       Clock.use(() => started);
       await server.begin(path: '/clips', start: {'name': 'old.bin', 'size': 10});
-      expect(store.openUploads, 1);
+      expect(uploads.files.length, 1);
 
       Clock.use(() => started.add(const Duration(days: 1, minutes: 1)));
       await server.begin(path: '/clips', start: {'name': 'new.bin', 'size': 10});
 
-      expect(store.openUploads, 1);
-      expect(await pendingRows(), 1);
+      expect(uploads.files.length, 1);
+      expect(uploads.files.length, 1);
     },
   );
 
@@ -457,12 +454,4 @@ final class _Huge extends Upload<void> {
 
   @override
   Result call(UploadContext<void> context) => const Ok(value: null);
-}
-
-Future<int> pendingRows() async {
-  final rows = await Postgres.unscopedSql(
-    const System.trusted('upload test'),
-    'SELECT count(*)::int AS n FROM __storage_uploads__',
-  );
-  return rows.single.get(const Column<int>('n'));
 }
