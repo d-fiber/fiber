@@ -11,6 +11,7 @@ The package is now `fiber_opaldb`, and it lives in the Fiber repository, under `
 ### Changes
 
 * `repository` and `issue_tracker` point at the Fiber repository, and so do the links of the README.
+* `tool/dev_setup.sh` is gone: it cloned the two former repositories side by side. A source build of the engine names its clone with `core_path`, or finds it at `../core` or `../engine`.
 
 ### Migration
 

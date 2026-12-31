@@ -56,10 +56,8 @@
 /// ```
 ///
 /// `core_path` is the clone of the engine repository, from the folder of that
-/// `pubspec.yaml`. When it is left out, the hook takes `../core`, as
-/// `tool/dev_setup.sh` lays the two repositories side by side in `dart` and
-/// `core`, or `../engine` for a clone named like its
-/// repository (see [besideCore]). Cargo then
+/// `pubspec.yaml`. When it is left out, the hook takes `../core`, or
+/// `../engine` when there is no `../core` (see [besideCore]). Cargo then
 /// compiles in release into the shared output directory of the hook, where
 /// it keeps its work from one build to the next, and the hook names every
 /// source of the workspace, so that Dart runs it again only when one of
