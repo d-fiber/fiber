@@ -23,6 +23,7 @@ d-fiber/fiber
       log/                    fiber_log, the logs written to the database, on pub.dev
       observable/             fiber_observable, the observable values, on pub.dev
       parity/                 fiber_parity, the value equality, on pub.dev
+    backend_engine/           fiber_backend_engine, the compiled engine of scribe and what the server and the services share
     database/                 fiber_database, the encrypted database, with its DevTools extension, on pub.dev
     shared/
       analytika/              fiber_analytika, fiber_app_analytika and fiber_services_analytika, on pub.dev
@@ -42,6 +43,7 @@ d-fiber/fiber
     app/                      the mobile example app, on fiber_app and ../services
     desktop/                  the desktop example app, on the same services
     web/                      the web example app, on the same services
+    backend/                  the example backend, on fiber_backend and the services example of fiber_backend_services
   tool/ci/                    the Dart scripts that check the rules below
 ```
 
@@ -70,6 +72,10 @@ A project, and the example, declares `fiber_app` and `fiber_app_services`, and i
 `fiber_app` holds the screens, the providers, and the kits only the app needs: format, money and measure. A service keeps an amount or a measure in plain values, which the app turns into `Money` or a measure. `check_services_app.dart` fails when `fiber_app_services` or the services of the example declare `fiber_app`.
 
 The `@Json` models live in the services of a project, so `fiber_app` and the packages nested in it never declare `fiber_json`. `check_layers.dart` checks it.
+
+## The server and the services of the backend stay apart
+
+`fiber_backend` holds the routes and the server, `fiber_backend_services` the services and their capabilities, and `fiber_backend_engine` the compiled engine and the types both share. The server reads the services of a project only through the `ServerServices` interface of `fiber_backend_engine`; `fiber_backend_services` implements it with `ProjectServerServices`, and the server `scribe generate` writes hands it the `Services.server()` of the project. `check_backend_sides.dart` fails when `fiber_backend` declares `fiber_backend_services`, or the reverse, in any section, or when `fiber_backend_engine` declares a package of `services/` or `targets/`.
 
 ## No dependency cycles
 

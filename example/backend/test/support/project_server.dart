@@ -32,7 +32,8 @@ import 'dart:math';
 
 import 'package:fiber_backend/server.dart';
 import 'package:fiber_backend_services/backend.dart';
-import 'package:fiber_backend_services/registry.dart' show ProjectCapabilities, ServicesStartup;
+import 'package:fiber_backend_services/fiber_backend_services.dart';
+import 'package:fiber_backend_services/registry.dart' show ProjectCapabilities, ProjectServerServices, ServicesStartup;
 
 final class _Ping extends JsonModel {
   /// What the sender wrote on the ping, if anything.
@@ -144,7 +145,11 @@ final class _App extends ScribeServer {
   });
 
   @override
-  Future<void> initializeServices({required int isolates}) => ServicesStartup.initialize(
+  ServerServices get services => ProjectServerServices(_start);
+
+  /// Initializes the capabilities this server declares, for a process of
+  /// [isolates] isolates, and creates no service.
+  Future<void> _start(int isolates) => ServicesStartup.initialize(
     createServices: () async {},
     disposeServices: () async {},
     isolates: isolates,

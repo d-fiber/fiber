@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The `Services` of the example gains `Services.server()`, the `ServerServices` its server hands to
+  fiber_backend, as `scribe generate` writes it from now on.
+- `ProjectServerServices`, in `registry.dart`, implements the `ServerServices` of fiber_backend_engine:
+  the generated `Services` hands it to the server of fiber_backend, which no longer reads the
+  capabilities itself. `ProjectServerServices.withoutServices` serves a project that declares none.
+- **Breaking**: `PendingUploads` implements `ResumableUploads`: `key(token).require(...)` becomes
+  `find(token:, path:, account:)`, which answers a `PendingFile`; `checkStart` and `receive` take
+  named parameters. `StartedUpload`, `UploadProgress`, `UploadPartial` and `UploadComplete` come from
+  fiber_backend_engine, and `PendingUploadKey` is gone.
 - **Breaking**: the compiled engine, its build hook, the types of a request, the environment, the
   journal, the trace, the metrics, the client of Valkey, the rate limits and the realtime families move
   to the new package fiber_backend_engine, which this package depends on and which fiber_backend reads

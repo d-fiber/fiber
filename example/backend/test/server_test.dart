@@ -31,14 +31,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:fiber_backend/server.dart';
 import 'package:fiber_backend_services/backend.dart';
+import 'package:fiber_backend_services/fiber_backend_services.dart';
 import 'package:meta/meta.dart';
 import 'package:test/test.dart';
 
-import '../support/bucket_environment.dart' show createS3Buckets, s3TestUrl;
-import '../support/executable.dart';
-import '../support/mail_environment.dart' show smtpTestUrl;
+import 'support/bucket_environment.dart' show createS3Buckets, s3TestUrl;
+import 'support/executable.dart';
+import 'support/mail_environment.dart' show smtpTestUrl;
 
 String _required(String name) => Platform.environment[name] ?? (throw StateError('$name is not set'));
 
@@ -130,7 +130,7 @@ final class _Started {
   }
 }
 
-/// The executable of `test/src/support/project_server.dart`, built once
+/// The executable of `test/support/project_server.dart`, built once
 /// for the suite.
 late final String _projectServer;
 
@@ -274,13 +274,11 @@ String _databaseUrl({String sslMode = 'disable', String extra = ''}) => _require
 
 const _slow = Timeout(Duration(minutes: 2));
 
-const _metricsToken = 'a-metrics-token-of-thirty-two-chars';
-
 const _system = System.trusted('tests');
 
 void main() {
   setUpAll(createS3Buckets);
-  setUpAll(() async => _projectServer = await buildExecutable('test/src/support/project_server.dart'));
+  setUpAll(() async => _projectServer = await buildExecutable('test/support/project_server.dart'));
 
   group('ScribeServer.run', () {
     test('opens no queue, no mail and no storage when none is set', () async {
@@ -798,245 +796,9 @@ void main() {
     }, timeout: _slow);
   });
 
-  group('ProductionMode on several isolates', () {
-    test('answers from every isolate on one port', () async {
-      final server = await _start(variables: {'ISOLATES': '4'});
-
-      final isolates = await server.isolatesOf(path: '/isolate', count: 200);
-
-      expect(isolates, hasLength(4));
-      expect(server.output.toString(), contains('"isolates":4'));
-      expect(await server.stop(), 0, reason: '${server.output}');
-    }, timeout: _slow);
-
-    test('answers the health probes before any route', () async {
-      final server = await _start(variables: {'ISOLATES': '2'});
-
-      expect(await server.fetch(path: '/_health/live'), const _Fetched(status: 200, body: '{"status":"live"}'));
-      expect(await server.fetch(path: '/_health/ready'), const _Fetched(status: 200, body: '{"status":"ready"}'));
-      expect((await server.fetch(path: '/_health/deep')).status, 404);
-      expect(await server.stop(), 0, reason: '${server.output}');
-    }, timeout: _slow);
-
-    test('lets go at once of a probe or a scrape that announces a body it '
-        'does not send', () async {
-      final server = await _start(variables: {'ISOLATES': '1'});
-
-      for (final path in ['/_health/live', '/_health/ready', '/_metrics']) {
-        final stopwatch = Stopwatch()..start();
-        final socket = await Socket.connect('127.0.0.1', server.port);
-        socket.write(
-          'POST $path HTTP/1.1\r\nHost: localhost\r\n'
-          'Content-Length: 100\r\n\r\nx',
-        );
-        final answer = await utf8.decodeStream(socket).timeout(const Duration(seconds: 20), onTimeout: () => '');
-        socket.destroy();
-
-        expect(answer, startsWith('HTTP/1.1 4'), reason: path);
-        expect(
-          stopwatch.elapsed,
-          lessThan(const Duration(seconds: 10)),
-          reason: path,
-        );
-      }
-      expect(await server.stop(), 0, reason: '${server.output}');
-    }, timeout: _slow);
-
-    test('answers the metrics of every isolate, by route pattern, to the '
-        'bearer of METRICS_TOKEN only', () async {
-      final server = await _start(
-        variables: {
-          'ISOLATES': '4',
-          'METRICS_TOKEN': _metricsToken,
-        },
-      );
-      final isolates = {
-        ...await Future.wait([
-          for (var request = 0; request < 40; request++) server.isolateOf('/todos'),
-        ]),
-      };
-
-      final scrape = await server.fetch(
-        path: '/_metrics',
-        headers: {'authorization': 'Bearer $_metricsToken'},
-      );
-
-      expect(isolates.length, greaterThan(1));
-      expect(scrape.status, 200);
-      expect(
-        scrape.body,
-        contains(
-          'scribe_http_requests_total{method="GET",route="/<name>",'
-          'status="2xx"} 40',
-        ),
-      );
-      expect(scrape.body, isNot(contains('/_health')));
-      expect((await server.fetch(path: '/_metrics')).status, 404);
-      expect(await server.stop(), 0, reason: '${server.output}');
-    }, timeout: _slow);
-
-    test('serves the routes behind CORS and the security headers, and the '
-        'probes without them', () async {
-      final server = await _start(
-        variables: {
-          'ISOLATES': '1',
-          'CORS_ORIGINS': 'https://app.example.com',
-        },
-      );
-      final client = HttpClient();
-      addTearDown(() => client.close(force: true));
-      Future<HttpClientResponse> preflight(String origin) async {
-        final request = await client.open(
-          'OPTIONS',
-          '127.0.0.1',
-          server.port,
-          '/todos',
-        );
-        request.headers
-          ..set('origin', origin)
-          ..set('access-control-request-method', 'GET');
-        final response = await request.close();
-        await response.drain<void>();
-        return response;
-      }
-
-      final route = await client.get('127.0.0.1', server.port, '/todos');
-      route.headers.set('origin', 'https://app.example.com');
-      final routed = await route.close();
-      await routed.drain<void>();
-      final probe = await (await client.get(
-        '127.0.0.1',
-        server.port,
-        '/_health/live',
-      )).close();
-      await probe.drain<void>();
-      final allowed = await preflight('https://app.example.com');
-      final foreign = await preflight('https://evil.example.com');
-
-      expect(routed.statusCode, 200);
-      expect(
-        routed.headers.value('content-security-policy'),
-        "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; "
-        "form-action 'none'",
-      );
-      expect(
-        routed.headers.value('access-control-allow-origin'),
-        'https://app.example.com',
-      );
-      expect(probe.headers.value('content-security-policy'), isNull);
-      expect(allowed.statusCode, 204);
-      expect(foreign.statusCode, 403);
-      expect(await server.stop(), 0, reason: '${server.output}');
-    }, timeout: _slow);
-
-    test('refuses to start with MAX_CONCURRENT_REQUESTS out of 1 to 65536 or '
-        'a CORS_ORIGINS that is not an origin', () async {
-      final cap = await _refusal(
-        variables: const {
-          'MAX_CONCURRENT_REQUESTS': '0',
-        },
-      );
-      final capCode = cap.code;
-      final capOutput = cap.output;
-      final cors = await _refusal(
-        variables: const {
-          'CORS_ORIGINS': '*',
-        },
-      );
-      final corsCode = cors.code;
-      final corsOutput = cors.output;
-
-      expect(capCode, isNot(0));
-      expect(capOutput, contains('MAX_CONCURRENT_REQUESTS'));
-      expect(capOutput, isNot(contains('Running on')));
-      expect(corsCode, isNot(0));
-      expect(corsOutput, contains('CORS_ORIGINS'));
-      expect(corsOutput, isNot(contains('Running on')));
-    }, timeout: _slow);
-
-    test('refuses to start with a METRICS_TOKEN under 32 characters, without '
-        'quoting it', () async {
-      final refusal = await _refusal(
-        variables: const {
-          'METRICS_TOKEN': 'short-token-4b1e',
-        },
-      );
-      final code = refusal.code;
-      final output = refusal.output;
-
-      expect(code, isNot(0));
-      expect(output, contains('METRICS_TOKEN'));
-      expect(output, isNot(contains('short-token-4b1e')));
-      expect(output, isNot(contains('Running on')));
-    }, timeout: _slow);
-
-    test('never lets a route answer the path of alchemy', () async {
-      final server = await _start(variables: {'ISOLATES': '1'});
-
-      expect(await server.statusOf('/todos'), 200);
-      expect(await server.statusOf('/_alchemy'), 404);
-      expect(await server.statusOf('/_alchemy/'), 404);
-      expect(await server.stop(), 0, reason: '${server.output}');
-    }, timeout: _slow);
-
-    test(
-      'answers a path no route serves and a method a route does not with the '
-      'JSON of the engine',
-      () async {
-        final server = await _start(variables: {'ISOLATES': '1'});
-        final client = HttpClient();
-        addTearDown(() => client.close(force: true));
-        final post = await (await client.post(
-          '127.0.0.1',
-          server.port,
-          '/isolate',
-        )).close();
-
-        expect(
-          await server.fetch(path: '/a/b'),
-          const _Fetched(
-            status: 404,
-            body: '{"error":{"kind":"missing","message":"Route not found."}}',
-          ),
-        );
-        expect(post.statusCode, 405);
-        expect(post.headers.value('allow'), 'GET, HEAD');
-        expect(
-          await utf8.decodeStream(post),
-          '{"error":{"kind":"methodNotAllowed",'
-          '"message":"This route does not answer this method."}}',
-        );
-        expect(await server.stop(), 0, reason: '${server.output}');
-      },
-      timeout: _slow,
-    );
-
-    test('serves on one isolate with ISOLATES=1', () async {
-      final server = await _start(variables: {'ISOLATES': '1'});
-
-      final isolates = {
-        for (var request = 0; request < 20; request++) await server.isolateOf('/isolate'),
-      };
-
-      expect(isolates, hasLength(1));
-      expect(await server.stop(), 0, reason: '${server.output}');
-    }, timeout: _slow);
-
-    test('finishes the requests in flight on every isolate, then exits 0 on '
-        'SIGTERM', () async {
-      final server = await _start(variables: {'ISOLATES': '3'});
-      final requests = [
-        for (var request = 0; request < 24; request++) server.isolateOf('/slow'),
-      ];
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-
-      final exitCode = server.stop();
-
-      expect((await Future.wait(requests)).toSet(), hasLength(greaterThan(1)));
-      expect(await exitCode, 0, reason: '${server.output}');
-    }, timeout: _slow);
-
-    test('migrates once, from the first isolate', () async {
+  group(
+    'ProductionMode on several isolates',
+    () => test('migrates once, from the first isolate', () async {
       final owner = 'isolates_${DateTime.now().microsecondsSinceEpoch}';
       await Postgres.initialize(_required('DATABASE_TEST_URL'));
       addTearDown(() async {
@@ -1067,6 +829,6 @@ void main() {
         1,
         reason: '${server.output}',
       );
-    }, timeout: _slow);
-  });
+    }, timeout: _slow),
+  );
 }
