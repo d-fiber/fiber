@@ -29,7 +29,7 @@
 
 import 'package:caleb_ci/src/checks/sources_layout_check.dart';
 
-/// Checks the layout of `fiber/app/lib/src`: one folder per family, like
+/// Checks the layout of `targets/app/lib/src`: one folder per family, like
 /// `packages/flutter/lib/src` of Flutter, no folder deeper than ten levels,
 /// and no runtime code that imports the tooling.
 ///
@@ -55,7 +55,7 @@ final class AppSourcesCheck extends SourcesLayoutCheck {
   String get package => 'fiber_app';
 
   @override
-  String get sources => 'fiber/app/lib/src';
+  String get sources => 'targets/app/lib/src';
 
   @override
   List<String> get families => const <String>[

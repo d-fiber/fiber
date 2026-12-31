@@ -37,7 +37,7 @@ import 'package:caleb_ci/src/repository.dart';
 /// package, so such a package is analyzed whole.
 ///
 /// ```dart
-/// isPluginTurnedOn(repository: repository, directory: 'fiber/app'); // true: plugins: fiber_lint
+/// isPluginTurnedOn(repository: repository, directory: 'targets/app'); // true: plugins: fiber_lint
 /// ```
 bool isPluginTurnedOn({required Repository repository, required String directory}) {
   final options = '$directory/analysis_options.yaml';

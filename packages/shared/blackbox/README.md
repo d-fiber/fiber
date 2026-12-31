@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://github.com/d-fiber/fiber">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-white.png">
+      <img src="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-dark.png" alt="Fiber" width="220">
+    </picture>
+  </a>
+</p>
+
 <h1 align="center">fiber_blackbox</h1>
 
 <p align="center">
@@ -8,6 +17,13 @@
   <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/blackbox/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
+
+<p align="center">
+  <a href="https://docs.page/d-fiber/fiber/services/blackbox">Documentation</a> ·
+  <a href="https://github.com/d-fiber/fiber">Fiber</a>
+</p>
+
+> `fiber_blackbox` is part of [Fiber](https://github.com/d-fiber/fiber). Its foundation and its services side come with `fiber_app_services`, and a Fiber app declares none of them.
 
 ## Features
 
@@ -26,7 +42,12 @@
 
 ## Documentation
 
+- [Guide](https://docs.page/d-fiber/fiber/services/blackbox) in the Fiber documentation.
 The API reference of each package is on pub.dev: [services](https://pub.dev/documentation/fiber_services_blackbox/latest/), [app](https://pub.dev/documentation/fiber_app_blackbox/latest/), [foundation](https://pub.dev/documentation/fiber_blackbox/latest/).
+
+## Contributing
+
+Issues and pull requests go to [d-fiber/fiber](https://github.com/d-fiber/fiber), as [CONTRIBUTING.md](https://github.com/d-fiber/fiber/blob/main/CONTRIBUTING.md) explains. Report a vulnerability privately, as [SECURITY.md](https://github.com/d-fiber/fiber/blob/main/SECURITY.md) explains.
 
 ## License
 
