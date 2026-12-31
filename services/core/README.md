@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber/services/service-core">Documentation</a> ·
+  <a href="https://fiber.tools/docs/services/service-core">Documentation</a> ·
   <a href="https://pub.dev/documentation/fiber_core_services/latest/">API reference</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/services/core/CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/d-fiber/fiber">Fiber</a>
@@ -102,7 +102,7 @@ abstract final class Services {
 
 ## Documentation
 
-- [Guide](https://docs.page/d-fiber/fiber/services/service-core) in the Fiber documentation.
+- [Guide](https://fiber.tools/docs/services/service-core) in the Fiber documentation.
 
 ## Contributing
 

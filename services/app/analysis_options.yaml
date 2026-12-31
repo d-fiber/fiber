@@ -6,9 +6,7 @@ plugins:
 analyzer:
   exclude:
     - build/**
-    - pigeons/**
     - android/**
-    - darwin/**
     - windows/**
     - linux/**
 

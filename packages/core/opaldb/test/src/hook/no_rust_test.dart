@@ -33,13 +33,13 @@ library;
 import 'dart:io';
 
 import 'package:code_assets/code_assets.dart';
-import 'package:fiber_opaldb_dart/src/hook/cargo.dart';
-import 'package:fiber_opaldb_dart/src/hook/engine.dart';
+import 'package:fiber_opaldb/src/hook/cargo.dart';
+import 'package:fiber_opaldb/src/hook/engine.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 /// Runs the example of the library in a project of its own that depends on
-/// fiber_opaldb_dart by path, on a machine without Rust: cargo is on no
+/// fiber_opaldb by path, on a machine without Rust: cargo is on no
 /// path of the environment, so the engine can only come prebuilt.
 void main() {
   final packageRoot = Directory.current.uri;
@@ -52,7 +52,7 @@ void main() {
   tearDown(() => project.deleteSync(recursive: true));
 
   test(
-    'a project runs fiber_opaldb_dart without Rust',
+    'a project runs fiber_opaldb without Rust',
     skip: isPrebuilt ? false : 'no prebuilt engine for $host',
     () async {
       final home = Directory(p.join(project.path, 'home'))..createSync();
@@ -64,7 +64,7 @@ void main() {
         'environment:\n'
         '  sdk: ^3.11.0\n'
         'dependencies:\n'
-        '  fiber_opaldb_dart:\n'
+        '  fiber_opaldb:\n'
         '    path: ${p.current}\n'
         '  path: any\n',
       );

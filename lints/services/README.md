@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber/tooling/services-lints">Documentation</a> ·
+  <a href="https://fiber.tools/docs/tooling/services-lints">Documentation</a> ·
   <a href="https://pub.dev/documentation/fiber_services_lints/latest/">API reference</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/lints/services/example/example.md">Example</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/lints/services/CHANGELOG.md">Changelog</a> ·
@@ -81,7 +81,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 
 ## Documentation
 
-- [Guide](https://docs.page/d-fiber/fiber/tooling/services-lints) in the Fiber documentation.
+- [Guide](https://fiber.tools/docs/tooling/services-lints) in the Fiber documentation.
 - [Example](https://github.com/d-fiber/fiber/blob/main/lints/services/example/example.md) for a service reported by the rules and fixed.
 - [Changelog](https://github.com/d-fiber/fiber/blob/main/lints/services/CHANGELOG.md) for every rule and the changes of each version.
 - [API reference](https://pub.dev/documentation/fiber_services_lints/latest/) for `servicesLints`, which the fix command applies.

@@ -31,7 +31,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 import 'package:path/path.dart' as p;
 
 import 'models/canvas.dart';
@@ -287,7 +287,7 @@ Future<String> _git({required String folder, required List<String> arguments}) a
 
 Future<String> _assetsFolder() async {
   final library = await Isolate.resolvePackageUri(
-    Uri.parse('package:fiber_opaldb_dart/fiber_opaldb_dart.dart'),
+    Uri.parse('package:fiber_opaldb/fiber_opaldb.dart'),
   );
   final package = p.dirname(p.dirname(library!.toFilePath()));
   return p.join(package, 'example', 'design', 'assets');

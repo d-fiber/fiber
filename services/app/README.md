@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber/services">Documentation</a> ·
+  <a href="https://fiber.tools/docs/services">Documentation</a> ·
   <a href="https://pub.dev/documentation/fiber_app_services/latest/">API reference</a> ·
   <a href="https://github.com/d-fiber/fiber/tree/main/services/app/example">Example</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/services/app/CHANGELOG.md">Changelog</a> ·
@@ -89,7 +89,7 @@ A service sets itself up in `initialize()`, which the services run once, in orde
 
 ## Documentation
 
-- [Guide](https://docs.page/d-fiber/fiber/services), with a page for [the shape of a service](https://docs.page/d-fiber/fiber/services/shape), the [events](https://docs.page/d-fiber/fiber/services/events) and the [permissions](https://docs.page/d-fiber/fiber/services/permissions).
+- [Guide](https://fiber.tools/docs/services), with a page for [the shape of a service](https://fiber.tools/docs/services/shape), the [events](https://fiber.tools/docs/services/events) and the [permissions](https://fiber.tools/docs/services/permissions).
 - [API reference](https://pub.dev/documentation/fiber_app_services/latest/) for every class and command.
 - [Example](https://github.com/d-fiber/fiber/tree/main/services/app/example) for three small services, a few preferences, the device, a few jobs and a page of preferences.
 - [Changelog](https://github.com/d-fiber/fiber/blob/main/services/app/CHANGELOG.md) for everything the package offers and the changes of each version.
