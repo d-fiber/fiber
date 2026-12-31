@@ -31,6 +31,9 @@ jobs:
     name: Packages to check
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       analyze: ${{ steps.packages.outputs.analyze }}
       packages: ${{ steps.packages.outputs.packages }}
@@ -69,19 +72,41 @@ jobs:
           fetch-depth: 0
       - name: Test the plan
         run: python3 -m unittest discover --start-directory .github/scripts --pattern 'plan_test.py'
+      - id: verified
+        name: A full pull request run already tested this tree
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          REPOSITORY_ID: ${{ github.repository_id }}
+        run: |
+          tree="$(git rev-parse 'HEAD^{tree}')"
+          run="$(gh api "repos/$REPOSITORY/actions/artifacts?name=verified-tree-$tree&per_page=20" \
+            --jq "[.artifacts[] | select(.expired == false and .workflow_run.head_repository_id == $REPOSITORY_ID)][0].workflow_run.id // empty" || true)"
+          if [[ -n "$run" ]]; then
+            echo "verified=true" >> "$GITHUB_OUTPUT"
+            echo "### The full run https://github.com/$REPOSITORY/actions/runs/$run of a pull request tested this exact tree: no package job runs again" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "verified=false" >> "$GITHUB_OUTPUT"
+          fi
       - id: packages
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           EVENT: ${{ github.event_name }}
+          VERIFIED: ${{ steps.verified.outputs.verified }}
         run: |
-          push=()
-          if [[ "$EVENT" != "pull_request" ]]; then push=(--push); fi
-          plan="$(python3 .github/scripts/plan.py --base "$BASE" --head "$HEAD" "${push[@]}" --format json)"
+          if [[ "$VERIFIED" == "true" ]]; then
+            plan="$(python3 .github/scripts/plan.py --files --format json)"
+          else
+            push=()
+            if [[ "$EVENT" != "pull_request" ]]; then push=(--push); fi
+            plan="$(python3 .github/scripts/plan.py --base "$BASE" --head "$HEAD" "${push[@]}" --format json)"
+            python3 .github/scripts/plan.py --base "$BASE" --head "$HEAD" --format summary >> "$GITHUB_STEP_SUMMARY"
+          fi
           for key in analyze packages tests coverage coverage_merge convergence devtools native platforms engines downgrade published release_check example audit; do
             echo "$key=$(jq -c --arg key "$key" '.[$key]' <<< "$plan")" >> "$GITHUB_OUTPUT"
           done
-          python3 .github/scripts/plan.py --base "$BASE" --head "$HEAD" --format summary >> "$GITHUB_STEP_SUMMARY"
 
   analyze:
     name: Format and analyze (${{ matrix.package.name }})
@@ -796,6 +821,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read
       actions: read
     steps:
       - name: Jobs and runner minutes of this run
@@ -827,6 +853,24 @@ jobs:
           echo "$failed" >&2
           { echo "### Jobs that did not pass"; sed 's/^/- /' <<< "$failed"; } >> "$GITHUB_STEP_SUMMARY"
           exit 1
+      - id: tree
+        name: Tree of the tested merge commit
+        if: github.event_name == 'pull_request' && needs.changes.outputs.light == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          tree="$(gh api "repos/$REPOSITORY/git/commits/$SHA" --jq .tree.sha)"
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+          echo "$tree" > "$RUNNER_TEMP/verified-tree"
+      - if: steps.tree.outputs.tree != ''
+        name: Let the push to main skip what this run tested
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verified-tree-${{ steps.tree.outputs.tree }}
+          path: ${{ runner.temp }}/verified-tree
+          retention-days: 7
 
   release:
     name: Tag and publish
