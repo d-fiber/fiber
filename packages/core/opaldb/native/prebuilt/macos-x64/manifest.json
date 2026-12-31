@@ -1,8 +1,8 @@
 {
   "file": "libopaldb.dylib",
-  "sha256": "9d1e2c15b8091d642e9966a9a811e4f475a781ebfa1f578a6190c0f75b881055",
-  "bytes": 3795472,
+  "sha256": "71e94ce691717304148b87d279ea9e18258c410d475a1dd147fc133aeb352313",
+  "bytes": 3788408,
   "triple": "x86_64-apple-darwin",
-  "sources": "5f12b0f73b7dd13f13c021a53e10a66cf4ff48e5b9030e733045029840f6d605",
-  "commit": "1bbb9152e9b30813f74739122746aad7675259fb"
+  "sources": "d3a9f82a4b1f13e7fe2f3b4b5bd83dcdf588b01474b8f73dae63dc4ca3a3f5d4",
+  "commit": "a95ee2a1e353798fdd42d86c5d50445007ebe76c"
 }

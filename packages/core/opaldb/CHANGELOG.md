@@ -1,3 +1,7 @@
+## 4.0.1
+
+* The native libraries of the 12 targets are those of the engine 1.1.2, built from commit a95ee2a1e353.
+
 ## 4.0.0
 
 The package is now `fiber_opaldb`, and it lives in the Fiber repository, under `packages/core/opaldb`. `fiber_opaldb_dart` stops at 3.2.1. The former team package `fiber_opaldb`, which wrapped `fiber_opaldb_dart` with the native engine until 3.2.0 shipped the engine here, is folded into it: everything it held, the build hook, the prebuilt engine checked by SHA-256, `repair`, `sweep` and the guide, was already in this package. The name goes on from its 3.1.0, so this release is 4.0.0.
