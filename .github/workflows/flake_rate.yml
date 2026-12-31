@@ -1,0 +1,27 @@
+name: Flake rate
+
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: flake-rate
+  cancel-in-progress: true
+
+jobs:
+  flake-rate:
+    name: Flaky jobs of main
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/flake_rate.py --days 15 --threshold 2 --issue
