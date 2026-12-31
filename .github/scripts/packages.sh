@@ -47,6 +47,21 @@ strict_headers=(services/backend services/core targets/backend)
 # `.g.dart` files), as its former repository measured it.
 coverage_minimums=(services/backend=90 targets/backend=90)
 
+# The packages whose tests and coverage run split into this many jobs, each a shard of the test files, as
+# `dart test --total-shards` splits them, so that no job takes much longer than the others.
+shards=(targets/app=4)
+
+shards_of() {
+  local entry
+  for entry in "${shards[@]}"; do
+    if [[ "${entry%=*}" == "$1" ]]; then
+      echo "${entry#*=}"
+      return
+    fi
+  done
+  echo 1
+}
+
 coverage_minimum() {
   local entry
   for entry in "${coverage_minimums[@]}"; do
@@ -178,6 +193,7 @@ describe() {
     --argjson folder_analysis "$([[ " ${folder_analysis[*]} " == *" $folder "* ]] && echo true || echo false)" \
     --argjson strict_headers "$([[ " ${strict_headers[*]} " == *" $folder "* ]] && echo true || echo false)" \
     --arg minimum_coverage "$(coverage_minimum "$folder")" \
+    --argjson shards "$(shards_of "$folder")" \
     --argjson native_crash "$([[ -f "$folder/example/integration_test/native_crash_app.dart" ]] && echo true || echo false)" \
     --argjson styles "$([[ -f "$folder/tool/generate_styles.dart" ]] && echo true || echo false)" \
     --argjson projects "$projects" \
@@ -185,7 +201,7 @@ describe() {
       minimum_sdk: $sdk, minimum_flutter: $minimum_flutter, example: $example, examples: $examples,
       run_example: $run_example, convergence: $convergence, devtools: $devtools, chrome: $chrome,
       published: $published, compose: $compose, prebuilt: $prebuilt, folder_analysis: $folder_analysis, strict_headers: $strict_headers, minimum_coverage: $minimum_coverage,
-      native_crash: $native_crash, styles: $styles, projects: $projects,
+      native_crash: $native_crash, styles: $styles, projects: $projects, shards: $shards,
       analyze: (["."] + [$projects[] | select(startswith("."))] | join(" "))}'
 }
 
