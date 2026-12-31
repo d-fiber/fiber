@@ -36,6 +36,7 @@ the maintainer, and only the maintainer merges.
    night still run the full CI, a failure there opens the issue labeled `ci-main-broken`, and only a
    full run of `main` releases. Set `CI_MODE` to `full`, or delete it, to run the full CI on every
    pull request again; pull requests from forks always run it.
+   [Continuous integration](https://fiber.tools/contributing/ci) explains each run in detail.
 6. The maintainer reviews and squash-merges. The title of the pull request becomes the
    commit on `main`, so it follows the same format as a commit.
 

@@ -11,6 +11,8 @@ For the people who change Fiber: how a change reaches `main`, how to check it lo
 
 Every change reaches `main` through a pull request, on a short branch named after the change, such as `feat/json-unions`, with commits that follow [Conventional Commits](https://www.conventionalcommits.org/). The branch is kept up to date with `git rebase origin/main`, never with a merge. The CI must pass, then the maintainer reviews and squash-merges: the title of the pull request becomes the commit on `main`.
 
+The CI only runs the jobs a change needs: [Continuous integration](/contributing/ci) explains how it picks them, how to read a failure, and how releases reach pub.dev.
+
 ## Checking a change
 
 The analyzer plugins live in this repository, under `lints/`, and the packages the umbrellas are made of under `packages/`. The umbrellas live in repositories of their own ([The repositories](/architecture#the-repositories)). `bash tool/dev/clone.sh` clones them beside this one, each in a short folder such as `app` or `services` ([The clones](/architecture#the-clones)), and writes the `pubspec_overrides.yaml` that make them use each other, so a change is seen everywhere at once. Fetch the dependencies in the package you work on, with `flutter pub get` or `dart pub get`; the packages of fiber forge share one workspace, fetched once at the root of its repository ([One workspace](/forge/extending-forge#one-workspace)). Then run its checks and the checks between the packages from the root of this repository:
