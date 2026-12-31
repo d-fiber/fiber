@@ -28,7 +28,9 @@ the maintainer, and only the maintainer merges.
    When the CI of a pull request fails, one comment on it lists the failed jobs, and is
    updated on each run. A test that fails without a change gets the `flaky` tag, one
    retry from the `dart_test.yaml` of its package, and an issue labeled `flaky` that the
-   test names; the tag goes once the test has passed 50 nightly runs in a row.
+   test names; the tag goes once the test has passed 50 nightly runs in a row. Every morning, the
+   Flake rate workflow lists in the issue "Flaky jobs in the CI of main" the jobs that failed and passed
+   on the same commit of `main` for 2% of their commits or more over 15 days.
    While the repository variable `CI_MODE` is `light`, a pull request from this repository runs only
    the format, the analysis and the checks of the whole repository; every push to `main` and every
    night still run the full CI, a failure there opens the issue labeled `ci-main-broken`, and only a

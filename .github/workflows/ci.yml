@@ -749,6 +749,8 @@ jobs:
           for script in .github/scripts/*.sh; do
             bash -n "$script"
           done
+      - name: Test the flake rate
+        run: python3 -m unittest discover --start-directory .github/scripts --pattern 'flake_rate_test.py'
       - name: Dependabot updates every package
         run: |
           for folder in $(bash .github/scripts/packages.sh dependabot); do
