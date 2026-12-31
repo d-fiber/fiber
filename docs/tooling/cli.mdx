@@ -7,23 +7,23 @@ The `fiber` command line, which creates a Fiber project and runs its commands fr
 
 A Fiber project is a small monorepo: `services/` on `fiber_services`, and one app per family of devices on `fiber_app` and `../services`: `app/` for mobile, `desktop/` and `web/`. `fiber create` takes `fiber_app` and `fiber_services` from pub.dev, at the versions this `fiber` was made with, and the other commands find the root of the project from the folder you are in, so you type `fiber strings` instead of `cd app && dart run fiber_app:strings lib/src/common/strings/strings.csv`.
 
-The command is not on pub.dev, and its code stays in the private Fiber repository: you install it compiled, from the GitHub Releases of that repository. It needs `dart` and `flutter` on your `PATH` for the commands it runs, and it never carries its own copy of the generators: each project command runs the one of the Fiber version the project pins.
+The command is not on pub.dev, and its code is not public: you install it compiled, from the GitHub Releases of this repository tagged `fiber-v<version>`. It needs `dart` and `flutter` on your `PATH` for the commands it runs, and it never carries its own copy of the generators: each project command runs the one of the Fiber version the project pins.
 
 ## Usage
 
-The releases are private, so they are downloaded with the [GitHub CLI](https://cli.github.com), `gh`, logged in with an account that can read the repository of the releases (`gh auth login`), which `FIBER_RELEASES_REPOSITORY` names as `<owner>/<name>`. The install script downloads the archive of your machine, checks its SHA-256, and puts `fiber` in `~/.fiber/bin` (`%LOCALAPPDATA%\fiber\bin` on Windows):
+The install script finds the newest `fiber-v*` release through the public GitHub API, downloads the archive of your machine, checks its SHA-256 against the `SHA256SUMS` of the release, and puts `fiber` in `~/.fiber/bin` (`%LOCALAPPDATA%\fiber\bin` on Windows). No account or token is needed:
 
 ```sh
-gh release download --repo "$FIBER_RELEASES_REPOSITORY" --pattern install.sh --output - | sh
+curl -fsSL https://raw.githubusercontent.com/d-fiber/fiber/main/bin/fiber/install.sh | sh
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-gh release download --repo $env:FIBER_RELEASES_REPOSITORY --pattern install.ps1 --output - | Out-String | Invoke-Expression
+irm https://raw.githubusercontent.com/d-fiber/fiber/main/bin/fiber/install.ps1 | iex
 ```
 
-Then add the `bin` folder it names to your `PATH`; on Windows the script adds it, and a new terminal sees it. `FIBER_VERSION=8.0.0` installs another release than the newest, and `FIBER_HOME` another folder.
+Then add the `bin` folder it names to your `PATH`; on Windows the script adds it, and a new terminal sees it. `FIBER_VERSION=12.0.0` installs another release than the newest, and `FIBER_HOME` another folder; [bin/fiber](https://github.com/d-fiber/fiber/tree/main/bin/fiber) lists every option of the scripts.
 
 ```sh
 fiber create my_app
@@ -33,15 +33,9 @@ fiber check
 cd app && flutter run
 ```
 
-Each release holds one archive per machine: `fiber-macos-arm64.tar.gz`, `fiber-macos-x64.tar.gz`, `fiber-linux-x64.tar.gz`, `fiber-linux-arm64.tar.gz` and `fiber-windows-x64.zip`, with `manifest.json` and `SHA256SUMS`, their SHA-256. An archive holds `bin/fiber` and `lib/`, the native library of opaldb that fiber forge keeps the design with: keep the two folders side by side. To install by hand, download the archive with `gh release download --repo "$FIBER_RELEASES_REPOSITORY" --pattern fiber-macos-arm64.tar.gz`, check it against `SHA256SUMS`, and unpack it into `~/.fiber`. The site of fiber forge and the templates of `fiber create` are inside the executable, so `fiber` runs from any folder, with no Dart SDK of its own.
+Each release holds one archive per machine: `fiber-macos-arm64.tar.gz`, `fiber-macos-x64.tar.gz`, `fiber-linux-x64.tar.gz`, `fiber-linux-arm64.tar.gz` and `fiber-windows-x64.zip`, with `manifest.json` and `SHA256SUMS`, their SHA-256. An archive holds `bin/fiber` and `lib/`, the native library of opaldb that fiber forge keeps the design with: keep the two folders side by side. To install by hand, download the archive of your machine and `SHA256SUMS` from the [releases](https://github.com/d-fiber/fiber/releases), check the archive with `sha256sum --check --ignore-missing SHA256SUMS`, and unpack it into `~/.fiber`. The site of fiber forge and the templates of `fiber create` are inside the executable, so `fiber` runs from any folder, with no Dart SDK of its own.
 
-Contributors who can read the repository can also run the command from its sources:
-
-```sh
-dart pub global activate --source git "https://github.com/$FIBER_RELEASES_REPOSITORY.git"
-```
-
-Make sure the pub cache `bin` folder is on your `PATH`, as pub tells you after the first install.
+`fiber upgrade` installs the newest release the same way, over HTTPS with no token. GitHub answers 60 requests an hour per network without one: when the limit is reached, `fiber upgrade` says when it resets, and `fiber upgrade --ref 12.0.0` installs a given release without asking the API.
 
 `-h, --help` works on every command and subcommand, and `-v, --verbose` prints what `fiber` runs and in which folder.
 
@@ -452,18 +446,18 @@ fiber_services: hosted ^12.0.0
 fiber_app in app/: hosted ^12.0.0
 
 $ fiber upgrade                   # the newest release
-$ fiber upgrade --ref <tag>         # the release of a tag
+$ fiber upgrade --ref 12.0.0        # a given release
 ```
 
 `fiber --version` prints the version alone. A new project takes `fiber_app` and `fiber_services` from pub.dev, at the versions of `FiberPackage.version` in the `fiber` that creates it. To move a project to newer versions, raise the constraints of the pubspecs or run `flutter pub upgrade` in each package, then `fiber build --all`. A package taken from its repository by git, such as while working on it, is a warning of `fiber doctor` and `fiber version`. Until you do, the commands keep running the version the project pins.
 
 `fiber upgrade` installs the newest release the way `fiber` was installed:
 
-- A compiled `fiber` reads with `gh` the `manifest.json` of the newest release of the repository it was installed from. It downloads the archive of its machine, such as `fiber-macos-arm64.tar.gz`, checks it against the SHA-256 of the manifest, then puts each new file in place of the old one by a rename, `lib/` first and `bin/fiber` last, so the folder never holds half a file. A download that does not match its SHA-256 changes nothing. On Windows, which keeps a running executable, the old files move aside as `*.old` and the next `fiber` removes them: the new release runs from the next command.
+- A compiled `fiber` finds the newest `fiber-v*` release of this repository through the public GitHub API, over HTTPS with no token, and reads its `manifest.json`. It downloads the archive of its machine, such as `fiber-macos-arm64.tar.gz`, checks it against the SHA-256 of the manifest, then puts each new file in place of the old one by a rename, `lib/` first and `bin/fiber` last, so the folder never holds half a file. A download that does not match its SHA-256 changes nothing. On Windows, which keeps a running executable, the old files move aside as `*.old` and the next `fiber` removes them: the new release runs from the next command.
 - A `fiber` installed with `dart pub global activate --source git` runs it again on the newest tag of the repository it came from.
 - A `fiber` run from a checkout tells you to pull instead.
 
-`fiber create`, `fiber doctor` and `fiber version` also tell you when a newer release exists, each install asking where it upgrades from. The check gives up after 5 seconds and never fails a command, so they work offline. `FIBER_RELEASES_REPOSITORY` names another repository of releases than the one it was installed from, as `<owner>/<name>`, such as a fork of your team.
+`fiber create`, `fiber doctor` and `fiber version` also tell you when a newer release exists, each install asking where it upgrades from. The check gives up after 5 seconds and never fails a command, so they work offline. `FIBER_RELEASES_REPOSITORY` names another repository of releases than this one, as `<owner>/<name>`, such as a fork of your team.
 
 ## Exit codes
 
@@ -508,21 +502,17 @@ A newer `fiber` ships a newer catalogue. Run [fiber widgets](#fiber-widgets), th
 
 This `fiber` runs from a checkout of the repository, or from a path install. Pull the newest commit, or install the compiled `fiber` as shown in [Usage](#usage).
 
-### fiber reads its releases with the GitHub CLI, gh, which is not on the PATH
+### GitHub limits the requests of this network without a token
 
-Install `gh` from [cli.github.com](https://cli.github.com), run `gh auth login` with an account that can read the repository of the releases, then run the command again.
+`fiber` reads the releases from the public GitHub API, which answers 60 requests an hour per network without a token. The message says when the limit lifts: try again then, or give the version, `fiber upgrade --ref 12.0.0`, which downloads the release without asking the API.
 
-### gh is not logged in to GitHub
+### The repository has no such release of fiber
 
-Run `gh auth login` with an account that can read the repository of the releases, then run the command again.
+No `fiber-v*` release holds that version, or its files are still being published. Check the version given to `--ref` against the [releases](https://github.com/d-fiber/fiber/releases).
 
-### gh found no such release, or the account it is logged in with cannot read the repository
+### fiber could not read the releases
 
-GitHub answers the same way for a release that does not exist and for a private repository the account cannot read. `gh auth status` names the account: ask for access to the repository, or check the tag given to `--ref`.
-
-### gh could not read the releases
-
-No network, a proxy, or a firewall kept `gh` from GitHub. Nothing was changed; try again once online.
+No network, a proxy, or a firewall kept `fiber` from GitHub, or GitHub answered with an error. Nothing was changed; try again once online.
 
 ### The download of fiber-macos-arm64.tar.gz does not match its SHA-256
 
