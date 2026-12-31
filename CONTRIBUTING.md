@@ -23,7 +23,8 @@ the maintainer, and only the maintainer merges.
    package was picked, and `python3 .github/scripts/plan.py --base origin/main` prints the
    same plan locally. It also checks the rules between the packages, the scripts, the
    commits and the title of the pull request, and runs the example when `docs/`,
-   `example/` or `tool/ci/` change. A push to `main` also tests on Flutter beta.
+   `example/` or `tool/ci/` change. A push to `main` also tests on Flutter beta, unless a full run of
+   its pull request tested the very same tree, in which case no package job runs again.
    When the CI of a pull request fails, one comment on it lists the failed jobs, and is
    updated on each run. A test that fails without a change gets the `flaky` tag, one
    retry from the `dart_test.yaml` of its package, and an issue labeled `flaky` that the
