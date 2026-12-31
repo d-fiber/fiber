@@ -1,7 +1,11 @@
-## 12.0.3
+## 12.0.4
 
 * `package:fiber_app/core_lints.yaml` no longer sets `included_file_warning: ignore`. The rules it turns off for good are no longer in `all_lint_rules.yaml`: `always_specify_types`, `prefer_double_quotes`, `unnecessary_final`, and the two import rules, of which `core_lints.yaml` now turns on `prefer_relative_imports` itself. Including `core_lints.yaml` or `lints.yaml` gives the same rules as before, and a project that includes them no longer gets the analyzer warning about rules that conflict.
 * `one_member_abstracts` is no longer in `all_lint_rules.yaml`. The Dart SDK deprecates it and the analyzer warns when an options file names it. `lints.yaml` already turned it off; `core_lints.yaml` now leaves it off too.
+
+## 12.0.3
+
+* The web icons `textformatSubscript` and `textformatSuperscript` take the scale of their glyphs in `flutter_lucide` 1.97.0, which redrew them smaller in their square: 1.09 and 1.08, where 1.33 grew them past its edge. `flutter_lucide` moves to `^1.97.0`, so the scale always matches the font.
 
 ## 12.0.2
 
