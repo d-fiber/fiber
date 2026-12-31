@@ -49,12 +49,12 @@ void main() {
   final repository = <String, String>{
     'packages/core/parity/pubspec.yaml': pubspec(name: 'fiber_parity'),
     'packages/core/log/pubspec.yaml': pubspec(name: 'fiber_log', extra: '  sqlite3: ^3.9.2\n'),
-    'fiber/app/pubspec.yaml': pubspec(
+    'targets/app/pubspec.yaml': pubspec(
       name: 'fiber_app',
       paths: <String, String>{'fiber_app_lints': 'lints', 'fiber_log': '../../packages/core/log'},
       extra: '  flutter:\n    sdk: flutter\n',
     ),
-    'fiber/app/lints/pubspec.yaml': pubspec(
+    'targets/app/lints/pubspec.yaml': pubspec(
       name: 'fiber_app_lints',
       paths: <String, String>{'fiber_parity': '../../../packages/core/parity'},
       extra: _pluginDependency,
@@ -76,7 +76,7 @@ void main() {
     // Arrange
     final fixture = FixtureRepository.create(<String, String>{
       ...repository,
-      'fiber/app/lints/pubspec.yaml': pubspec(
+      'targets/app/lints/pubspec.yaml': pubspec(
         name: 'fiber_app_lints',
         paths: <String, String>{'fiber_log': '../../../packages/core/log'},
         extra: _pluginDependency,
@@ -90,7 +90,7 @@ void main() {
     expect(findings, hasLength(1));
     expect(
       findings.single,
-      'fiber/app/lints/pubspec.yaml: fiber_app_lints is an analyzer plugin, '
+      'targets/app/lints/pubspec.yaml: fiber_app_lints is an analyzer plugin, '
       'but fiber_app_lints -> fiber_log declares sqlite3, which has '
       'build hooks: the analysis server cannot compile it.',
     );
@@ -100,7 +100,7 @@ void main() {
     // Arrange
     final fixture = FixtureRepository.create(<String, String>{
       ...repository,
-      'fiber/app/lints/pubspec.yaml': pubspec(
+      'targets/app/lints/pubspec.yaml': pubspec(
         name: 'fiber_app_lints',
         extra: '$_pluginDependency  flutter:\n    sdk: flutter\n',
       ),
@@ -113,7 +113,7 @@ void main() {
     expect(findings, hasLength(1));
     expect(
       findings.single,
-      'fiber/app/lints/pubspec.yaml: fiber_app_lints is an analyzer plugin, '
+      'targets/app/lints/pubspec.yaml: fiber_app_lints is an analyzer plugin, '
       'but fiber_app_lints declares flutter from an SDK: the analysis '
       'server cannot compile it.',
     );
@@ -133,7 +133,7 @@ void main() {
     expect(findings, hasLength(1));
     expect(
       findings.single,
-      'fiber/app/lints/pubspec.yaml: fiber_app_lints is an analyzer plugin, '
+      'targets/app/lints/pubspec.yaml: fiber_app_lints is an analyzer plugin, '
       'but fiber_app_lints -> fiber_parity has build hooks: the analysis '
       'server cannot compile it.',
     );
@@ -143,7 +143,7 @@ void main() {
     // Arrange
     final fixture = FixtureRepository.create(<String, String>{
       ...repository,
-      'fiber/app/lints/pubspec.yaml':
+      'targets/app/lints/pubspec.yaml':
           '${pubspec(name: 'fiber_app_lints', extra: _pluginDependency)}'
           'dev_dependencies:\n'
           '  flutter_test:\n'
@@ -166,7 +166,7 @@ void main() {
       ..createSync(recursive: true)
       ..writeAsStringSync('void main() {}\n');
     fixture.write(<String, String>{
-      'fiber/app/lints/.dart_tool/package_config.json': jsonEncode(<String, Object>{
+      'targets/app/lints/.dart_tool/package_config.json': jsonEncode(<String, Object>{
         'configVersion': 2,
         'packages': <Map<String, String>>[
           <String, String>{'name': 'native_thing', 'rootUri': Uri.directory(hosted.path).toString()},
@@ -182,7 +182,7 @@ void main() {
     expect(findings, hasLength(1));
     expect(
       findings.single,
-      'fiber/app/lints/pubspec.yaml: fiber_app_lints is an analyzer plugin, '
+      'targets/app/lints/pubspec.yaml: fiber_app_lints is an analyzer plugin, '
       'but its resolution holds native_thing, which has build hooks: the '
       'analysis server cannot compile it.',
     );
@@ -192,7 +192,7 @@ void main() {
     // Arrange
     final fixture = FixtureRepository.create(repository)
       ..write(<String, String>{
-        'fiber/app/lints/.dart_tool/package_config.json': jsonEncode(<String, Object>{
+        'targets/app/lints/.dart_tool/package_config.json': jsonEncode(<String, Object>{
           'configVersion': 2,
           'packages': <Map<String, String>>[
             <String, String>{'name': 'sky_engine', 'rootUri': 'file:///flutter/bin/cache/pkg/sky_engine/'},
@@ -207,7 +207,7 @@ void main() {
     expect(findings, hasLength(1));
     expect(
       findings.single,
-      'fiber/app/lints/pubspec.yaml: fiber_app_lints is an analyzer plugin, '
+      'targets/app/lints/pubspec.yaml: fiber_app_lints is an analyzer plugin, '
       'but its resolution holds sky_engine, a package of Flutter: the '
       'analysis server cannot compile it.',
     );

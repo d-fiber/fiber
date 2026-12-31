@@ -23,8 +23,8 @@ This repository holds the packages of Fiber, each one released on its own, and w
 - **One command to start.** `bash install` checks the machine and installs the compiled `fiber`, which creates a project and runs its commands.
 - **The documentation.** Written for docs.page in `docs/`, from the first project to the rules every package follows.
 - **A complete example.** A small task app for mobile, desktop and the web on one services package, with tests on both sides.
-- **Checks across the packages.** `tool/ci` runs over this repository and the clones beside it.
-- **A machine ready in one script.** `tool/dev/clone.sh` clones every repository of Fiber beside this one and makes them use each other.
+- **Checks across the packages.** `tool/ci` runs over every package of this repository.
+- **A machine ready in one script.** `tool/dev/clone.sh` clones `fiber_app_spec` beside this repository and makes the packages use each other.
 
 ## Getting started
 
@@ -72,12 +72,8 @@ Each package keeps its own `pubspec.yaml`, version and `CHANGELOG.md`, and is pu
 | [![fiber_app_services](https://img.shields.io/pub/v/fiber_app_services.svg?label=fiber_app_services)](https://pub.dev/packages/fiber_app_services) | [services/app](services/app) | The services side: `@Service` classes, the device, the jobs, the preferences and the test bed |
 | [![fiber_core_services](https://img.shields.io/pub/v/fiber_core_services.svg?label=fiber_core_services)](https://pub.dev/packages/fiber_core_services) | [services/core](services/core) | The service annotation and base class, and the scope that creates and disposes of the services in order |
 | fiber_backend_services, by git at a tag `fiber_backend_services-v<version>` | [services/backend](services/backend) | The services of a scribe project and the capabilities they read, on the compiled engine it carries |
-
-## The family
-
-| Repository | Package | What it is |
-| --- | --- | --- |
-| [d-fiber/fiber_app](https://github.com/d-fiber/fiber_app) | `fiber_app` | The app side: provider, navigator, assets, strings, format with money and measure, the theme, the widgets, the test kit and `runApp`, with the DevTools tab of provider |
+| [![fiber_app](https://img.shields.io/pub/v/fiber_app.svg?label=fiber_app)](https://pub.dev/packages/fiber_app) | [targets/app](targets/app) | The app side: provider, navigator, assets, strings, format with money and measure, the theme, the widgets, the test kit and `runApp`, with the DevTools tab of provider |
+| fiber_backend, by git at a tag `fiber_backend-v<version>` | [targets/backend](targets/backend) | The routes, endpoints and middlewares of a backend, and the HTTP and WebSocket server, on fiber_backend_services |
 
 ## In this repository
 
@@ -86,11 +82,12 @@ Each package keeps its own `pubspec.yaml`, version and `CHANGELOG.md`, and is pu
 | [lints](lints) | The analyzer plugins: `core` is fiber_lint, `services` is fiber_services_lints, `targets/app` is fiber_app_lints. |
 | [packages](packages) | The packages the umbrellas are made of: `core` for env, json, log, observable and parity, `database`, and `shared` for the features of three packages each, one pub workspace per feature. |
 | [services](services) | The services packages: `app` is fiber_app_services, `core` is fiber_core_services, `backend` is fiber_backend_services. |
+| [targets](targets) | The umbrellas of a target: `app` is fiber_app, with its examples and its DevTools tab, `backend` is fiber_backend. |
 | [docs](docs) and `docs.json` | The documentation, written for docs.page. Start with `docs/getting-started.mdx`, and read `docs/architecture.mdx` for the rules every package follows. |
 | [example](example) | A complete project, a small task app for mobile, desktop and the web on one services package, with tests on both sides. |
-| [tool/ci](tool/ci) | The checks between the packages, run over this repository and the clones beside it. |
+| [tool/ci](tool/ci) | The checks between the packages, run over this repository. |
 | [.github](.github) | One CI for every package, which checks the packages a change touches and those that depend on them, and the workflow that publishes a package from its tag. |
-| [tool/dev/clone.sh](tool/dev/clone.sh) | Clones every repository of Fiber beside this one and writes the `pubspec_overrides.yaml` that make them use each other. |
+| [tool/dev/clone.sh](tool/dev/clone.sh) | Clones `fiber_app_spec` beside this repository and writes the `pubspec_overrides.yaml` that make the packages use each other. |
 
 ## Contributing
 

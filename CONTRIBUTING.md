@@ -17,7 +17,7 @@ the maintainer, and only the maintainer merges.
    it runs what that package needs: the format at 120 columns, the analysis, the tests
    on its lowest Dart, stable and beta, the lowest dependencies, the coverage, the pub.dev
    score, the API docs, a publish dry run and the check of its version and CHANGELOG. It
-   also checks the rules between the packages over the clones of the other repositories,
+   also checks the rules between the packages of this repository,
    analyzes and tests the example, and checks the scripts, the commits and the title of
    the pull request.
 6. The maintainer reviews and squash-merges. The title of the pull request becomes the
@@ -29,14 +29,14 @@ pull request from it.
 ## Working on the repositories
 
 This repository holds the analyzer plugins, under `lints/`, the packages the umbrellas
-are made of, under `packages/`, and the services packages, under `services/`, with the
-docs, the example project and the checks between the packages. The other packages still have a repository of their own:
+are made of, under `packages/`, the services packages, under `services/`, and `fiber_app` and
+`fiber_backend`, under `targets/`, with the docs, the example project and the checks between
+the packages. The other packages still have a repository of their own:
 
 | Repository | What it holds | Visibility |
 | --- | --- | --- |
-| `d-fiber/fiber_app` | `fiber_app`, its DevTools app and its examples | public |
 | `d-fiber/fiber_app_spec` | `fiber_app_spec`, the one description of the widgets, facets and theme parts that `fiber_app`, fiber forge and the command read | public |
-| `d-fiber/fiber` | `lints/core` (fiber_lint), `lints/services` (fiber_services_lints), `lints/targets/app` (fiber_app_lints), `packages/` (the core packages, fiber_database and the shared features), `services/` (fiber_app_services, fiber_core_services, fiber_backend_services), the docs, `example/`, `tool/ci`, `install` and `tool/dev` | public |
+| `d-fiber/fiber` | `lints/core` (fiber_lint), `lints/services` (fiber_services_lints), `lints/targets/app` (fiber_app_lints), `packages/` (the core packages, fiber_database and the shared features), `services/` (fiber_app_services, fiber_core_services, fiber_backend_services), `targets/app` (fiber_app, its DevTools app and its examples), `targets/backend` (fiber_backend), the docs, `example/`, `tool/ci`, `install` and `tool/dev` | public |
 
 Each repository is cloned once, in a short folder named after what it holds. This one is
 `hub`:
@@ -44,7 +44,6 @@ Each repository is cloned once, in a short folder named after what it holds. Thi
 ```
 fiber/
   hub/              d-fiber/fiber
-  app/              d-fiber/fiber_app
   spec/             d-fiber/fiber_app_spec
 ```
 
@@ -73,8 +72,7 @@ header, no comments in YAML and JSON files nor in the native files of the plugin
 of the example apps (their platform folders and `.gitignore`; the files that Xcode and
 the Flutter tool write again, such as `project.pbxproj`, are left out), no records,
 versions that match their CHANGELOG, the rules of [Architecture](https://docs.page/d-fiber/fiber/architecture)
-and the docs site, over this repository and the clones of the package repositories
-beside it. Each script also runs alone from `tool/ci`,
+and the docs site, over this repository. Each script also runs alone from `tool/ci`,
 such as `dart run bin/check_layers.dart`.
 
 The generated files are committed, and the CI fails when one is out of date. After a
@@ -94,7 +92,7 @@ The services go first, since the screens of the three apps read `Services`.
 
 The CI runs on the Flutter version pinned as `FLUTTER_VERSION` in
 `.github/workflows/ci.yml`. Install that version locally so the result matches the CI,
-clone the packages beside this repository with `bash tool/dev/clone.sh`, then run:
+run `bash tool/dev/clone.sh` once, then run:
 
 ```sh
 (cd tool/ci && dart run bin/check_all.dart)
@@ -195,5 +193,5 @@ its GitHub Release. `fiber create` takes `fiber_app` and `fiber_app_services` fr
 the versions of `FiberPackage.version` in the command, so a release of one of them
 reaches new projects within that constraint.
 
-`tool/ci/bin/check_versions.dart` checks, over the clones, that every version has its
+`tool/ci/bin/check_versions.dart` checks that every version has its
 section in its CHANGELOG. This repository has no release of its own.

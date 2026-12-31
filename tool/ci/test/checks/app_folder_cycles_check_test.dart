@@ -39,7 +39,7 @@ void main() {
     return check.run(repository).map((finding) => finding.toString()).toList();
   }
 
-  const src = 'fiber/app/lib/src';
+  const src = 'targets/app/lib/src';
 
   final layers = <String, String>{
     '$src/run_app.dart': "import 'package:fiber_app/src/app/theme/theme.dart';\n",
@@ -107,8 +107,8 @@ void main() {
       '$src/state/b/b.dart': "import 'package:fiber_app/src/state/a/a.dart';\n",
       '$src/testing/c/c.dart': "import 'package:fiber_app/src/testing/d/d.dart';\n",
       '$src/testing/d/d.dart': "import 'package:fiber_app/src/testing/c/c.dart';\n",
-      'fiber/app/test/src/state/a/a_test.dart': "import 'package:fiber_app/src/state/b/b.dart';\n",
-      'fiber/app/lib/fiber_app.dart': "export 'package:fiber_app/src/state/a/a.dart';\n",
+      'targets/app/test/src/state/a/a_test.dart': "import 'package:fiber_app/src/state/b/b.dart';\n",
+      'targets/app/lib/fiber_app.dart': "export 'package:fiber_app/src/state/a/a.dart';\n",
     };
 
     // Act
