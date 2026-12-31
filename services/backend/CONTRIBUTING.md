@@ -46,7 +46,7 @@ dart test
 
 ### Coverage
 
-The workflow measures the tests of the package and fails below its minimum, 90 %, set by `coverage_minimums` in `.github/scripts/packages.sh` at the root of the repository. The minimum applies only to hand-written code, so the measure leaves out the `gen/` folders and the `*.g.dart` files.
+The workflow measures the tests of the package and fails below its minimum, 90 %, set by `coverage_minimums` in `.github/scripts/packages.sh` at the root of the repository. The minimum applies only to hand-written code, so the measure leaves out the `gen/` folders and the `*.g.dart` files. The same job measures fiber_backend_engine with the tests of both packages and requires the same 90 % of it; see the CONTRIBUTING of `packages/backend_engine`.
 
 - `coverage/lcov.info` holds every line.
 - `coverage/handwritten.info` holds the hand-written lines.

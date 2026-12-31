@@ -40,8 +40,24 @@ folder_analysis=(packages/backend_engine services/app services/backend services/
 strict_headers=(packages/backend_engine services/backend services/core)
 
 # The coverage minimum of a package below the 95 % of ci.yml, measured without its generated files (`gen/` folders and
-# `.g.dart` files), as its former repository measured it.
-coverage_minimums=(services/backend=90)
+# `.g.dart` files), as its former repository measured it. The 61 % of packages/backend_engine is provisional: it is
+# what its own tests reached when the engine moved out of services/backend, and it rises as tests are added, up to the
+# default (https://github.com/d-fiber/fiber/issues/179). Its 90 % is measured in the job of services/backend.
+coverage_minimums=(services/backend=90 packages/backend_engine=61)
+
+# The package whose coverage job also measures another, with the tests of both, at its own minimum: the tests of
+# services/backend run most of packages/backend_engine through its public libraries.
+coverage_covers=(services/backend=packages/backend_engine)
+
+coverage_cover() {
+  local entry
+  for entry in "${coverage_covers[@]}"; do
+    if [[ "${entry%=*}" == "$1" ]]; then
+      echo "${entry#*=}"
+      return
+    fi
+  done
+}
 
 coverage_minimum() {
   local entry
@@ -159,11 +175,14 @@ describe() {
     --argjson folder_analysis "$([[ " ${folder_analysis[*]} " == *" $folder "* ]] && echo true || echo false)" \
     --argjson strict_headers "$([[ " ${strict_headers[*]} " == *" $folder "* ]] && echo true || echo false)" \
     --arg minimum_coverage "$(coverage_minimum "$folder")" \
+    --arg covers "$(coverage_cover "$folder")" \
+    --arg covers_name "$(cover="$(coverage_cover "$folder")"; [[ -n "$cover" ]] && field "$cover" name)" \
     --argjson native_crash "$([[ -f "$folder/example/integration_test/native_crash_app.dart" ]] && echo true || echo false)" \
     '{folder: $folder, name: $name, tool: (if $flutter then "flutter" else "dart" end), flutter: $flutter,
       minimum_sdk: $sdk, minimum_flutter: $minimum_flutter, example: $example, examples: $examples,
       run_example: $run_example, convergence: $convergence, devtools: $devtools, chrome: $chrome,
       published: $published, compose: $compose, prebuilt: $prebuilt, folder_analysis: $folder_analysis, strict_headers: $strict_headers, minimum_coverage: $minimum_coverage,
+      covers: $covers, covers_name: $covers_name,
       native_crash: $native_crash}'
 }
 
