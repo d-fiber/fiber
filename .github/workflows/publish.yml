@@ -23,14 +23,55 @@ jobs:
       tool: ${{ steps.package.outputs.tool }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: The tag is on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
       - id: package
         env:
           TAG: ${{ github.ref_name }}
         run: bash .github/scripts/packages.sh tag "$TAG" >> "$GITHUB_OUTPUT"
 
+  dry-run:
+    name: Publish dry run
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ${{ needs.package.outputs.directory }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - if: needs.package.outputs.tool == 'flutter'
+        name: Install Flutter
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
+      - run: ${{ needs.package.outputs.tool }} pub get
+      - run: ${{ needs.package.outputs.tool }} pub publish --dry-run
+
+  dependencies:
+    name: The packages it needs are on pub.dev
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - env:
+          DIRECTORY: ${{ needs.package.outputs.directory }}
+        run: |
+          while read -r name version; do
+            [[ -n "$name" ]] || continue
+            until curl -fsS "https://pub.dev/api/packages/$name/versions/$version" > /dev/null 2>&1; do
+              echo "Waiting for $name $version on pub.dev."
+              sleep 60
+            done
+            echo "$name $version is on pub.dev."
+          done < <(python3 .github/scripts/plan.py --needs "$DIRECTORY")
+
   publish:
     name: Publish to pub.dev
-    needs: package
+    needs: [package, dry-run, dependencies]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: pub.dev
@@ -70,4 +111,6 @@ jobs:
             inside && /^## / { exit }
             inside { print }
           ' "$DIRECTORY/CHANGELOG.md" > "$RUNNER_TEMP/notes.md"
-          gh release create "$TAG" --title "$NAME $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+          latest=false
+          if [[ "$NAME" == "fiber_app" ]]; then latest=true; fi
+          gh release create "$TAG" --title "$NAME $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag --latest="$latest"
