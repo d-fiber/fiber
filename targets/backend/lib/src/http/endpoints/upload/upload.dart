@@ -155,7 +155,7 @@ abstract class Upload<T> extends Endpoint<T> {
     final token = context.header('upload-id');
     if (token == null) return _start(context);
     final uploads = PendingUploads.current;
-    final upload = await uploads.key(token).require(path: context.path, account: context.account?.id);
+    final upload = await uploads.find(token: token, path: context.path, account: context.account?.id);
     if (context.header('upload-cancel') != null) {
       await uploads.cancel(upload);
       return const Ok(value: null, status: 204);
@@ -180,7 +180,7 @@ abstract class Upload<T> extends Endpoint<T> {
     final builder = BytesBuilder(copy: false);
     await context.request.bytes().forEach(builder.add);
     switch (await uploads.receive(
-      upload,
+      upload: upload,
       offset: start,
       part: builder.takeBytes(),
     )) {
@@ -234,7 +234,7 @@ abstract class Upload<T> extends Endpoint<T> {
       ),
     };
     final data = json['data'];
-    final uploads = PendingUploads.current..checkStart(name, size, maxFileBytes: maxFileBytes);
+    final uploads = PendingUploads.current..checkStart(name: name, size: size, maxFileBytes: maxFileBytes);
     await start(
       UploadStartContext(context: context, body: _dataOf(data), name: name, size: size),
     );
@@ -265,8 +265,8 @@ abstract class Upload<T> extends Endpoint<T> {
   /// file later.
   Future<Result> _finish({
     required RequestContext context,
-    required PendingUploads uploads,
-    required PendingUpload upload,
+    required ResumableUploads uploads,
+    required PendingFile upload,
   }) async {
     final file = ReceivedFile(
       name: upload.name,

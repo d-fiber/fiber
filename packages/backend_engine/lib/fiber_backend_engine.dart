@@ -72,6 +72,8 @@ export 'package:fiber_backend_engine/src/realtime/realtime_capability.dart';
 export 'package:fiber_backend_engine/src/realtime/realtime_client.dart';
 export 'package:fiber_backend_engine/src/realtime/realtime_event.dart';
 export 'package:fiber_backend_engine/src/realtime/topic.dart';
+export 'package:fiber_backend_engine/src/serving/resumable_uploads.dart';
+export 'package:fiber_backend_engine/src/serving/server_services.dart';
 export 'package:fiber_backend_engine/src/types/errors/programming_error.dart';
 export 'package:fiber_backend_engine/src/types/errors/refusal.dart';
 export 'package:fiber_backend_engine/src/types/models/gen_model.dart';

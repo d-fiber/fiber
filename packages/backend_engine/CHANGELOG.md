@@ -15,6 +15,9 @@ of it leave fiber_backend_services for this package, so that neither of the two 
   request, the values, the pagination and the models; the environment, the journal, the trace and
   the metrics; the client of Valkey; the rate limits; the realtime families, their topics and their
   presence.
+- `ServerServices`, what the server of fiber_backend needs of the services of a project: their start
+  and their stop, the crons stopped before the server drains, the callers an access token proves, and
+  the uploads sent in parts (`ResumableUploads`). fiber_backend_services implements it.
 - `package:fiber_backend_engine/testing.dart`: `FixedClock` and `LogRecorder`.
 - `package:fiber_backend_engine/core_lints.yaml`: the analysis rules fiber_backend and
   fiber_backend_services build on.
