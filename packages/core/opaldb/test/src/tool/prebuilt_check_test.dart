@@ -56,7 +56,8 @@ void main() {
       expect(
         state.isFresh,
         isTrue,
-        reason: '${state.target} was built from other sources: run `dart run tool/deliver.dart` in the engine repository',
+        reason:
+            '${state.target} was built from other sources: run `dart run tool/deliver.dart` in the engine repository',
       );
       expect(state.flaws, isEmpty, reason: '${state.target}: ${state.flaws}');
     }
