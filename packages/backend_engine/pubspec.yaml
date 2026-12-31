@@ -3,7 +3,10 @@ description: The compiled engine of scribe for each target, with the types, the 
 version: 1.0.0
 repository: https://github.com/d-fiber/fiber/tree/main/packages/backend_engine
 issue_tracker: https://github.com/d-fiber/fiber/issues
-publish_to: none
+false_secrets:
+  - /lib/src/engine/kit/clients/cloud/signing.dart
+  - /test/src/engine/kit/clients/cloud/signing_test.dart
+  - /test/src/engine/kit/capabilities/security/jose_test.dart
 
 environment:
   sdk: ^3.13.0

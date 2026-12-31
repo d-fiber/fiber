@@ -8,7 +8,7 @@ Do not report a vulnerability here. `SECURITY.md` explains how to report it priv
 
 Work lands on `main` through a pull request, merged by squash. The title of the pull request follows Conventional Commits, such as `fix: keep a NaN found in a set`, in 72 characters at most. Each commit follows the same rule. A breaking change is marked with a `!`, such as `feat!: ...`.
 
-To release, bump the version in `pubspec.yaml` and put a section for that version at the top of `CHANGELOG.md`. The package is not on pub.dev (`publish_to: none`). Its tag, `fiber_backend_services-v<version>`, is pushed by hand once the change is on `main`.
+To release, bump the version in `pubspec.yaml` and put a section for that version at the top of `CHANGELOG.md`. Once the change is on `main`, the workflow tags `fiber_backend_services-v<version>` and publishes it on pub.dev. The first version is published by hand.
 
 ## The license header
 

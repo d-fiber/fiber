@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.0
 
 - **Breaking**: fiber_backend no longer depends on fiber_backend_services. `ScribeServer.initializeServices`
   gives way to `ServerServices get services`, which the generated server answers with the

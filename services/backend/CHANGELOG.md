@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 14.0.0
 
 - The `Services` of the example gains `Services.server()`, the `ServerServices` its server hands to
   fiber_backend, as `scribe generate` writes it from now on.

@@ -37,15 +37,10 @@ The routes live in `backend/lib/`, one file per path. `scribe dev` and `scribe b
 
 ## Installation
 
-The package is not on pub.dev. A project takes it by git, at a tag `fiber_backend-v<version>` of this repository, from its `targets/backend` folder:
+Add `fiber_backend` from pub.dev to the backend package of the project. It brings `fiber_backend_engine`, the compiled engine, with it:
 
-```yaml
-dependencies:
-  fiber_backend:
-    git:
-      url: https://github.com/d-fiber/fiber.git
-      path: targets/backend
-      ref: fiber_backend-v<version>
+```sh
+dart pub add fiber_backend
 ```
 
 ## Quick start
