@@ -1,3 +1,13 @@
+## 14.0.0
+
+### Breaking changes
+
+* The start of the services no longer waits for the statuses of the permissions they use. On Android, the first call on the platform channel waits for the main thread, still busy showing the activity, which delayed the first frame. A `status` is now `PermissionStatus.notDetermined` until its first read lands, and its stream then gives the status read. A `request()` waits for the read of its permission still under way, so it never asks the system on a status not read yet. A failed read is written to the logs instead of failing the start.
+
+### Migration
+
+1. A service that reads `permissions.<kind>.status.value` once in its `initialize()` follows `status.stream` instead, or calls `request()`, which waits for the status.
+
 ## 13.0.1
 
 * `package:fiber_app_services/core_lints.yaml` no longer sets `included_file_warning: ignore`. The rules it turns off for good are no longer in `all_lint_rules.yaml`: `always_specify_types`, `prefer_double_quotes`, `unnecessary_final`, and the two import rules, of which `core_lints.yaml` now turns on `prefer_relative_imports` itself. Including `core_lints.yaml` or `lints.yaml` gives the same rules as before, and a project that includes them no longer gets the analyzer warning about rules that conflict.

@@ -40,7 +40,7 @@ extension on ScanServiceImpl {
 }
 ```
 
-Each permission has a `status`, an `Observable` that follows the settings: when the user changes a permission in the settings and comes back, the value changes. `request()` shows the dialog of the system when it can, and gives the new status. A permission the user refused for good is not asked again: open its settings with `openSettings()`. Two requests of the same permission at once show one dialog, and `requestAll` asks one permission after the other.
+Each permission has a `status`, an `Observable` that follows the settings: when the user changes a permission in the settings and comes back, the value changes. The services start without waiting for the first read: until it lands, the status is `PermissionStatus.notDetermined`, its stream then gives the status read, and `request()` waits for it. `request()` shows the dialog of the system when it can, and gives the new status. A permission the user refused for good is not asked again: open its settings with `openSettings()`. Two requests of the same permission at once show one dialog, and `requestAll` asks one permission after the other.
 
 The permissions are `camera`, `microphone`, `location`, `photos`, `savePhotos`, `audioFiles`, `notifications`, `contacts`, `calendar`, `reminders`, `bluetooth`, `motion`, `speech`, `tracking`, `biometrics` and `exactAlarm`. A permission a platform does not have, such as `tracking` on Android, is `PermissionStatus.unavailable`, and its request asks nothing.
 
