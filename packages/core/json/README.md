@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://github.com/d-fiber/fiber">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-white.png">
+      <img src="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-dark.png" alt="Fiber" width="220">
+    </picture>
+  </a>
+</p>
+
 <h1 align="center">fiber_json</h1>
 
 <p align="center">
@@ -6,18 +15,21 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/fiber_json"><img src="https://img.shields.io/pub/v/fiber_json.svg" alt="pub version"></a>
-  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_json/score"><img src="https://img.shields.io/pub/points/fiber_json" alt="pub points"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/json/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://pub.dev/documentation/fiber_json/latest/">API reference</a> |
-  <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/json/example/bin/main.dart">Example</a> |
-  <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/json/CHANGELOG.md">Changelog</a>
+  <a href="https://pub.dev/documentation/fiber_json/latest/">API reference</a> ·
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/json/example/bin/main.dart">Example</a> ·
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/json/CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/d-fiber/fiber">Fiber</a>
 </p>
 
 You annotate a class with `@Json()`, and a builder writes its `fromJson` and `toJson`. When a server sends something that doesn't fit, you get a `JsonException` that says exactly where:
+
+> `fiber_json` is part of [Fiber](https://github.com/d-fiber/fiber). A Fiber app gets it through `fiber_app_services` and does not declare it.
 
 ```text
 tasks[2].due_at: expected a date written as text, found 42 (int)
@@ -111,6 +123,10 @@ Future<void> main() async {
 ```sh
 dart test --run-skipped --tags fuzz
 ```
+
+## Contributing
+
+Issues and pull requests go to [d-fiber/fiber](https://github.com/d-fiber/fiber), as [CONTRIBUTING.md](https://github.com/d-fiber/fiber/blob/main/CONTRIBUTING.md) explains. Report a vulnerability privately, as [SECURITY.md](https://github.com/d-fiber/fiber/blob/main/SECURITY.md) explains.
 
 ## License
 
