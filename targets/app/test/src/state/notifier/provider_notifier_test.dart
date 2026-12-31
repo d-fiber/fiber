@@ -205,6 +205,9 @@ void main() {
   group('listenTo, twisted cases', () {
     test('an onChange that throws is reported, the next change still arrives', () {
       // Arrange
+      // The binding routes the errors of listeners to FlutterError.onError. Without it they are thrown, and the test
+      // passed only when an earlier test of the file had started the binding, which a shard may not run.
+      TestWidgetsFlutterBinding.ensureInitialized();
       final reported = _captureReportedErrors();
       final source = _Counter();
       final follower = _Follower();
