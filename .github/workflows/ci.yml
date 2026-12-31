@@ -6,12 +6,21 @@ on:
     types: [opened, edited, reopened, synchronize]
   push:
     branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: The CI mode of this run
+        type: choice
+        options: [full, light]
+        default: full
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -28,7 +37,23 @@ jobs:
       devtools: ${{ steps.packages.outputs.devtools }}
       published: ${{ steps.packages.outputs.published }}
       native: ${{ steps.packages.outputs.native }}
+      light: ${{ steps.mode.outputs.light }}
     steps:
+      - id: mode
+        name: CI mode
+        env:
+          EVENT: ${{ github.event_name }}
+          VARIABLE: ${{ vars.CI_MODE }}
+          INPUT: ${{ inputs.mode }}
+          SAME_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          light=false
+          if [[ "$EVENT" == "pull_request" && "$SAME_REPOSITORY" == "true" && "$VARIABLE" == "light" ]]; then light=true; fi
+          if [[ "$EVENT" == "workflow_dispatch" && "$INPUT" == "light" ]]; then light=true; fi
+          echo "light=$light" >> "$GITHUB_OUTPUT"
+          if [[ "$light" == "true" ]]; then
+            echo "### Light CI: the format, the analysis and the checks of the whole repository; the rest runs on main and every night" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
@@ -108,7 +133,7 @@ jobs:
     timeout-minutes: 30
     continue-on-error: ${{ matrix.sdk == 'beta' }}
     needs: changes
-    if: needs.changes.outputs.packages != '[]'
+    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.packages != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -169,7 +194,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: changes
-    if: needs.changes.outputs.convergence != '[]'
+    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.convergence != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -192,7 +217,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: changes
-    if: needs.changes.outputs.devtools != '[]'
+    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.devtools != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -214,7 +239,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: changes
-    if: needs.changes.outputs.native != '[]'
+    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.native != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -246,7 +271,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 40
     needs: changes
-    if: needs.changes.outputs.native != '[]'
+    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.native != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -271,7 +296,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: changes
-    if: needs.changes.outputs.packages != '[]'
+    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.packages != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -299,7 +324,7 @@ jobs:
     env:
       MINIMUM_COVERAGE: "95"
     needs: changes
-    if: needs.changes.outputs.packages != '[]'
+    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.packages != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -359,7 +384,7 @@ jobs:
     env:
       MAXIMUM_MISSING_POINTS: "10"
     needs: changes
-    if: needs.changes.outputs.published != '[]'
+    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.published != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -382,7 +407,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: changes
-    if: needs.changes.outputs.published != '[]'
+    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.published != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -408,7 +433,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: changes
-    if: needs.changes.outputs.published != '[]'
+    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.published != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -434,7 +459,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     needs: changes
-    if: needs.changes.outputs.packages != '[]'
+    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.packages != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -467,6 +492,8 @@ jobs:
   example:
     name: Example
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.light != 'true'
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -538,6 +565,8 @@ jobs:
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.light != 'true'
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -594,8 +623,8 @@ jobs:
 
   release:
     name: Tag and publish
-    needs: ci-passed
-    if: always() && github.event_name == 'push' && needs.ci-passed.result == 'success'
+    needs: [changes, ci-passed]
+    if: always() && github.event_name == 'push' && needs.ci-passed.result == 'success' && needs.changes.outputs.light == 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -612,3 +641,37 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           bash .github/scripts/release.sh "$BEFORE"
+
+  main-broken:
+    name: Track the CI of main
+    needs: [changes, ci-passed]
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.ci-passed.result }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          [[ "$RESULT" == "cancelled" ]] && exit 0
+          label=ci-main-broken
+          issue="$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')"
+          if [[ "$RESULT" == "success" ]]; then
+            if [[ -n "$issue" ]]; then
+              gh issue close "$issue" --comment "The full CI of main passes again: $RUN"
+            fi
+            exit 0
+          fi
+          message="The full CI of main failed on $SHA ($EVENT): $RUN"
+          if [[ -n "$issue" ]]; then
+            gh issue comment "$issue" --body "$message"
+          else
+            gh label create "$label" --color B60205 --description "The full CI of main fails" 2> /dev/null || true
+            gh issue create --title "The CI of main fails" --label "$label" --body "$message"
+          fi

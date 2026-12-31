@@ -20,6 +20,11 @@ the maintainer, and only the maintainer merges.
    also checks the rules between the packages of this repository,
    analyzes and tests the example, and checks the scripts, the commits and the title of
    the pull request.
+   While the repository variable `CI_MODE` is `light`, a pull request from this repository runs only
+   the format, the analysis and the checks of the whole repository; every push to `main` and every
+   night still run the full CI, a failure there opens the issue labeled `ci-main-broken`, and only a
+   full run of `main` releases. Set `CI_MODE` to `full`, or delete it, to run the full CI on every
+   pull request again; pull requests from forks always run it.
 6. The maintainer reviews and squash-merges. The title of the pull request becomes the
    commit on `main`, so it follows the same format as a commit.
 
