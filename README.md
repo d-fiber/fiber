@@ -21,7 +21,7 @@ This repository holds the packages of Fiber, each one released on its own, and w
 ## What it gives you
 
 - **One command to start.** `bash install` checks the machine and installs the compiled `fiber`, which creates a project and runs its commands.
-- **The documentation.** Written for docs.page in `docs/`, from the first project to the rules every package follows.
+- **The documentation.** Written in `docs/` and published at [fiber.tools/docs](https://fiber.tools/docs), from the first project to the rules every package follows.
 - **A complete example.** A small task app for mobile, desktop and the web on one services package, with tests on both sides.
 - **Checks across the packages.** `tool/ci` runs over this repository and the clones beside it.
 - **A machine ready in one script.** `tool/dev/clone.sh` clones every repository of Fiber beside this one and makes them use each other.
@@ -85,7 +85,7 @@ Each package keeps its own `pubspec.yaml`, version and `CHANGELOG.md`, and is pu
 | [lints](lints) | The analyzer plugins: `core` is fiber_lint, `services` is fiber_services_lints, `targets/app` is fiber_app_lints. |
 | [packages](packages) | The packages the umbrellas are made of: `core` for env, json, log, observable and parity, `database`, and `shared` for the features of three packages each, one pub workspace per feature. |
 | [services](services) | The services packages: `app` is fiber_app_services, `core` is fiber_core_services, `backend` is fiber_backend_services. |
-| [docs](docs) and `docs.json` | The documentation, written for docs.page. Start with `docs/getting-started.mdx`, and read `docs/architecture.mdx` for the rules every package follows. |
+| [docs](docs) and `docs.json` | The documentation, published at [fiber.tools/docs](https://fiber.tools/docs). Start with `docs/getting-started.mdx`, and read `docs/architecture.mdx` for the rules every package follows. |
 | [example](example) | A complete project, a small task app for mobile, desktop and the web on one services package, with tests on both sides. |
 | [tool/ci](tool/ci) | The checks between the packages, run over this repository and the clones beside it. |
 | [.github](.github) | One CI for every package, which checks the packages a change touches and those that depend on them, and the workflow that publishes a package from its tag. |

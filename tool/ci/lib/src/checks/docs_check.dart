@@ -32,9 +32,9 @@ import 'package:caleb_ci/src/docs/docs_page.dart';
 import 'package:caleb_ci/src/docs/docs_site.dart';
 import 'package:caleb_ci/src/repository.dart';
 
-/// Checks the docs.page site, written by hand in `docs.json` and `docs/`.
+/// Checks the docs site, written by hand in `docs.json` and `docs/`.
 ///
-/// docs.page publishes the committed files as they are, so this check is what
+/// The site publishes the committed files as they are, so this check is what
 /// stands between a typo and a broken page:
 ///
 /// - every page of the sidebar of `docs.json` has its MDX file, and every MDX
@@ -43,7 +43,7 @@ import 'package:caleb_ci/src/repository.dart';
 /// - every page has a `title` and a `description` in its frontmatter;
 /// - every link of a page opens a page of the site, and its anchor a heading
 ///   of that page, or a file or folder of the repository on GitHub; a relative
-///   link is refused, since docs.page would resolve it against the route;
+///   link is refused, since the site would resolve it against the route;
 /// - every link to the site written in a Markdown or Dart file of the
 ///   repository, such as a README or a doc comment, opens a page and its
 ///   anchor.
@@ -104,7 +104,7 @@ final class DocsCheck implements RepositoryCheck {
       final route = DocsSite.routeOf(file);
       if (route == null) {
         if (file.endsWith('.md')) {
-          findings.add(Finding(path: file, message: 'is Markdown: docs.page reads the pages from .mdx files.'));
+          findings.add(Finding(path: file, message: 'is Markdown: the site reads the pages from .mdx files.'));
         }
         continue;
       }
