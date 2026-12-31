@@ -524,7 +524,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: |
-          bash -n install
+          sh -n bin/fiber/install.sh
           bash -n tool/dev/clone.sh
           for script in .github/scripts/*.sh; do
             bash -n "$script"
