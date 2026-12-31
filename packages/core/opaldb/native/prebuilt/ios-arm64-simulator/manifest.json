@@ -1,8 +1,8 @@
 {
   "file": "libopaldb.dylib",
-  "sha256": "1d4b4fa75af7ba9ae329095323f2af6459b3e1ff41ac7333e5a1f5745e2f309d",
-  "bytes": 3283376,
+  "sha256": "0c7a831d39448eaa0c4e0b324ccfa4fdff01d222623c7d4d927de234a394941b",
+  "bytes": 3250352,
   "triple": "aarch64-apple-ios-sim",
-  "sources": "5f12b0f73b7dd13f13c021a53e10a66cf4ff48e5b9030e733045029840f6d605",
-  "commit": "1bbb9152e9b30813f74739122746aad7675259fb"
+  "sources": "d3a9f82a4b1f13e7fe2f3b4b5bd83dcdf588b01474b8f73dae63dc4ca3a3f5d4",
+  "commit": "a95ee2a1e353798fdd42d86c5d50445007ebe76c"
 }

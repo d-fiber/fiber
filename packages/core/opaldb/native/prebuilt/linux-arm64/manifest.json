@@ -1,8 +1,8 @@
 {
   "file": "libopaldb.so",
-  "sha256": "ec3d09038dec5799863ccad84e6ed2088d67cfaf965c170c2f99a0dc9f9e2833",
-  "bytes": 3415640,
+  "sha256": "ead024b706dc44c1fcf812f6ce32a64cc93c723673226d35f4f6b746b3252fce",
+  "bytes": 3414760,
   "triple": "aarch64-unknown-linux-gnu",
-  "sources": "5f12b0f73b7dd13f13c021a53e10a66cf4ff48e5b9030e733045029840f6d605",
-  "commit": "1bbb9152e9b30813f74739122746aad7675259fb"
+  "sources": "d3a9f82a4b1f13e7fe2f3b4b5bd83dcdf588b01474b8f73dae63dc4ca3a3f5d4",
+  "commit": "a95ee2a1e353798fdd42d86c5d50445007ebe76c"
 }
