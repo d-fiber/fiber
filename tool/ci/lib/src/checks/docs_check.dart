@@ -169,27 +169,14 @@ final class DocsCheck implements RepositoryCheck {
     if (target.startsWith(DocsSite.githubUrl)) {
       final match = _github.firstMatch(target.substring(DocsSite.githubUrl.length));
       if (match == null) return null;
-      final folder = _folderOf(match.group(1)!);
-      if (folder == null) return null;
+      if (match.group(1) != DocsSite.repositoryName) return null;
       final path = Uri.decodeComponent(match.group(3)!);
-      final inRepository = path.endsWith('/') ? path.substring(0, path.length - 1) : path;
-      final trimmed = folder.isEmpty ? inRepository : '$folder/$inRepository';
+      final trimmed = path.endsWith('/') ? path.substring(0, path.length - 1) : path;
       final isExisting = match.group(2) == 'blob' ? repository.isFile(trimmed) : repository.isDirectory(trimmed);
       return isExisting ? null : 'links to $target, but $trimmed does not exist.';
     }
     if (_scheme.hasMatch(target)) return null;
     return 'links to $target: use the route of a page, or the GitHub URL of a file.';
-  }
-
-  /// The folder the repository [name] of Fiber is read at: this one at the
-  /// root, a package at the folder it is mounted at, or null for a
-  /// repository the checks do not read, such as a published package.
-  static String? _folderOf(String name) {
-    if (name == 'fiber') return '';
-    for (final MapEntry(key: folder, value: clone) in Repository.packageClones.entries) {
-      if (clone == name) return folder;
-    }
-    return null;
   }
 
   /// What is wrong with a link to [route] and its [anchor], or null when it

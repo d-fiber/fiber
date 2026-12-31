@@ -2,6 +2,11 @@
   "$schema": "https://docs.page/schema.json",
   "name": "Fiber",
   "description": "A Flutter framework in two dependencies: fiber_app for the screens and fiber_app_services for the data.",
+  "logo": {
+    "light": "/docs/assets/brand/fiber-dark.png",
+    "dark": "/docs/assets/brand/fiber-white.png"
+  },
+  "favicon": "/docs/assets/brand/fiber-icon-512.png",
   "social": {
     "github": "d-fiber/fiber"
   },

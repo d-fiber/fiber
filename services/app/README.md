@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://github.com/d-fiber/fiber">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-white.png">
+      <img src="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-dark.png" alt="Fiber" width="220">
+    </picture>
+  </a>
+</p>
+
 <h1 align="center">fiber_app_services</h1>
 
 <p align="center">
@@ -5,17 +14,24 @@
 </p>
 
 <p align="center">
+  <a href="https://pub.dev/packages/fiber_app_services"><img src="https://img.shields.io/pub/v/fiber_app_services.svg" alt="pub version"></a>
+  <a href="https://pub.dev/packages/fiber_app_services/score"><img src="https://img.shields.io/pub/points/fiber_app_services" alt="pub points"></a>
   <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/d-fiber/fiber/blob/main/services/app/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/d-fiber/fiber/tree/main/services/app/example">Example</a> |
-  <a href="https://github.com/d-fiber/fiber/blob/main/services/app/CHANGELOG.md">Changelog</a> |
-  <a href="https://github.com/d-fiber/fiber_app">fiber_app</a>
+  <a href="https://fiber.tools/docs/services">Documentation</a> ·
+  <a href="https://pub.dev/documentation/fiber_app_services/latest/">API reference</a> ·
+  <a href="https://github.com/d-fiber/fiber/tree/main/services/app/example">Example</a> ·
+  <a href="https://github.com/d-fiber/fiber/blob/main/services/app/CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/d-fiber/fiber/tree/main/targets/app">fiber_app</a> ·
+  <a href="https://github.com/d-fiber/fiber">Fiber</a>
 </p>
 
-Services created from your `@Service` classes, typed preferences, a persistent job queue, the device, and the commands and test doubles that go with them. `fiber_app_services` is the only dependency of the services package of a Fiber project. The Flutter app never imports it: it depends on [fiber_app](https://github.com/d-fiber/fiber_app) and reads your services through your services package.
+Services created from your `@Service` classes, typed preferences, a persistent job queue, the device, and the commands and test doubles that go with them. `fiber_app_services` is the only dependency of the services package of a Fiber project. The Flutter app never imports it: it depends on [fiber_app](https://pub.dev/packages/fiber_app) and reads your services through your services package.
+
+> `fiber_app_services` is part of [Fiber](https://github.com/d-fiber/fiber). It is the services side of a Fiber app and always comes with its sibling, [fiber_app](https://pub.dev/packages/fiber_app).
 
 |             | Android | iOS   | Linux | macOS  | Web | Windows |
 |-------------|---------|-------|-------|--------|-----|---------|
@@ -73,8 +89,14 @@ A service sets itself up in `initialize()`, which the services run once, in orde
 
 ## Documentation
 
+- [Guide](https://fiber.tools/docs/services), with a page for [the shape of a service](https://fiber.tools/docs/services/shape), the [events](https://fiber.tools/docs/services/events) and the [permissions](https://fiber.tools/docs/services/permissions).
+- [API reference](https://pub.dev/documentation/fiber_app_services/latest/) for every class and command.
 - [Example](https://github.com/d-fiber/fiber/tree/main/services/app/example) for three small services, a few preferences, the device, a few jobs and a page of preferences.
 - [Changelog](https://github.com/d-fiber/fiber/blob/main/services/app/CHANGELOG.md) for everything the package offers and the changes of each version.
+
+## Contributing
+
+Issues and pull requests go to [d-fiber/fiber](https://github.com/d-fiber/fiber), as [CONTRIBUTING.md](https://github.com/d-fiber/fiber/blob/main/CONTRIBUTING.md) explains. Report a vulnerability privately, as [SECURITY.md](https://github.com/d-fiber/fiber/blob/main/SECURITY.md) explains.
 
 ## License
 
