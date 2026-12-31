@@ -76,7 +76,7 @@ final class Generated {
   final bool isStored;
 
   /// A column computed by the SQL [expression], stored on disk when
-  /// [stored]: the last resort when no typed form says it.
+  /// [isStored]: the last resort when no typed form says it.
   const Generated({required String this.expression, this.isStored = true})
     : form = null,
       field = null,
