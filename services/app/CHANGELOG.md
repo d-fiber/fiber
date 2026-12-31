@@ -1,7 +1,3 @@
-## 13.0.1
-
-* The repository and issue tracker links on pub.dev point at the monorepo, where the package now lives, and the README follows the layout of the Fiber packages. No code changes.
-
 ## 13.0.0
 
 ### Breaking changes
