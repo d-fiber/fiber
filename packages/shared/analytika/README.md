@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://github.com/d-fiber/fiber">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-white.png">
+      <img src="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-dark.png" alt="Fiber" width="220">
+    </picture>
+  </a>
+</p>
+
 <h1 align="center">fiber_analytika</h1>
 
 <p align="center">
@@ -10,12 +19,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/app">App side</a> |
-  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/services">Services side</a> |
-  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/foundation">Foundation</a>
+  <a href="https://docs.page/d-fiber/fiber/app#recording-the-analytics">Documentation</a> ·
+  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/app">App side</a> ·
+  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/services">Services side</a> ·
+  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/foundation">Foundation</a> ·
+  <a href="https://github.com/d-fiber/fiber">Fiber</a>
 </p>
 
 Sessions, screens, taps, journeys, funnels and replays, recorded on the device in an encrypted database. The package has no network code and no tracking id: what was recorded leaves the device only when your app sends it.
+
+> `fiber_analytika` is part of [Fiber](https://github.com/d-fiber/fiber). Its three packages come with `fiber_app` and `fiber_app_services`, and a Fiber app declares none of them.
 
 ## Features
 
@@ -68,10 +81,15 @@ final indicators = Analytika.reports.indicators.value;
 
 ## Documentation
 
+- [Guide](https://docs.page/d-fiber/fiber/app#recording-the-analytics) in the Fiber documentation.
 - [fiber_app_analytika](https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/app) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/app/example/lib/main.dart): a small shop whose screens, taps, sections and checkout form are recorded.
 - [fiber_services_analytika](https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/services) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/services/example/lib/main.dart): a custom event, a funnel and the sending of the analytics of a shop.
 - [fiber_analytika](https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/foundation) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/foundation/example/lib/main.dart): sessions written and read back through the DAOs.
 - The API reference of each package on pub.dev: [app](https://pub.dev/documentation/fiber_app_analytika/latest/), [services](https://pub.dev/documentation/fiber_services_analytika/latest/), [foundation](https://pub.dev/documentation/fiber_analytika/latest/).
+
+## Contributing
+
+Issues and pull requests go to [d-fiber/fiber](https://github.com/d-fiber/fiber), as [CONTRIBUTING.md](https://github.com/d-fiber/fiber/blob/main/CONTRIBUTING.md) explains. Report a vulnerability privately, as [SECURITY.md](https://github.com/d-fiber/fiber/blob/main/SECURITY.md) explains.
 
 ## License
 

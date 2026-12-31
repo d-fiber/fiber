@@ -49,6 +49,7 @@ EVERYTHING, NOTHING, RELEASE_CHECK = "everything", "nothing", "release-check"
 GITHUB_FILES = {
     ".github/workflows/publish.yml": RELEASE_CHECK,
     ".github/workflows/pull_request_authors.yml": NOTHING,
+    ".github/workflows/ci_failure_comment.yml": NOTHING,
     ".github/scripts/check_release.sh": RELEASE_CHECK,
     ".github/scripts/release.sh": RELEASE_CHECK,
     ".github/scripts/check_title.sh": NOTHING,
