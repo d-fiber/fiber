@@ -29,9 +29,9 @@
 
 import 'dart:convert';
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/database/sql/sql_identifier.dart';
 import 'package:fiber_backend_services/src/database/table/condition/condition.dart';
-import 'package:fiber_backend_services/src/types/models/json_model.dart';
 import 'package:meta/meta.dart';
 
 part 'array_field.dart';

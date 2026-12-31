@@ -27,8 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/types/models/json_model.dart';
-import 'package:fiber_backend_services/src/types/scope/system.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:meta/meta.dart';
 
 /// A change of one row of a table, as a reaction receives it: a row

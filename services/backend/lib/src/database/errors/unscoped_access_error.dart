@@ -27,8 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/types/errors/programming_error.dart';
-import 'package:fiber_backend_services/src/types/scope/system.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 
 /// A table owned by someone, reached with no request to say who is asking.
 ///

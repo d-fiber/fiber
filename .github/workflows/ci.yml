@@ -379,6 +379,8 @@ jobs:
         name: Install Flutter
         shell: bash
         run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
+      - name: Use the packages of the repository it depends on
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
       - run: ${{ matrix.package.tool }} pub downgrade
       - run: dart analyze --fatal-infos lib
 
@@ -428,8 +430,13 @@ jobs:
           done
       - name: A git identity for the tests that commit
         run: git config --global user.name ci && git config --global user.email ci@example.com
-      - if: ${{ !matrix.package.flutter }}
+      - if: ${{ !matrix.package.flutter && matrix.package.covers == '' }}
         run: dart test --platform vm --coverage-path=coverage/lcov.info --coverage-package='^${{ matrix.package.name }}$'
+      - if: matrix.package.covers != ''
+        name: dart test --coverage, of this package and of ${{ matrix.package.covers_name }}
+        run: |
+          dart test --platform vm --coverage-path=coverage/all.info --coverage-package='^${{ matrix.package.name }}$' --coverage-package='^${{ matrix.package.covers_name }}$'
+          awk -v folder="$PWD/lib/" '/^SF:/ { keep = index(substr($0, 4), folder) == 1 } keep' coverage/all.info > coverage/lcov.info
       - if: matrix.package.flutter
         name: flutter test --coverage, without the generated files of lib/gen
         run: |
@@ -443,6 +450,14 @@ jobs:
           mv coverage/handwritten.info coverage/lcov.info
           echo "MINIMUM_COVERAGE=${{ matrix.package.minimum_coverage }}" >> "$GITHUB_ENV"
       - run: bash "$GITHUB_WORKSPACE/.github/scripts/check_coverage.sh" coverage/lcov.info "$MINIMUM_COVERAGE"
+      - if: matrix.package.covers != ''
+        name: ${{ matrix.package.covers_name }}, by its own tests and these, at the minimum of this package
+        run: |
+          covered="$GITHUB_WORKSPACE/${{ matrix.package.covers }}"
+          bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.covers }}"
+          (cd "$covered" && dart pub get && dart test --platform vm --coverage-path=coverage/lcov.info --coverage-package='^${{ matrix.package.covers_name }}$')
+          bash "$GITHUB_WORKSPACE/.github/scripts/merge_coverage.sh" coverage/covered.info "$covered" coverage/all.info "$covered/coverage/lcov.info"
+          bash "$GITHUB_WORKSPACE/.github/scripts/check_coverage.sh" coverage/covered.info "$MINIMUM_COVERAGE"
 
   score:
     name: pub.dev score (${{ matrix.package.name }})
@@ -663,6 +678,9 @@ jobs:
         shell: bash
         run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable" "${{ env.FLUTTER_VERSION }}"
       - run: |
+          for package in $(bash .github/scripts/packages.sh all); do
+            bash .github/scripts/packages.sh link "$package"
+          done
           for package in tool/ci example/services example/app example/desktop example/web $(bash .github/scripts/packages.sh all) $(bash .github/scripts/packages.sh projects); do
             (cd "$package" && flutter pub get)
           done

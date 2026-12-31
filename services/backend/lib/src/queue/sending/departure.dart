@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/services.dart' show QueueDeparture;
+import 'package:fiber_backend_engine/operations.dart' show QueueDeparture;
 
 import 'package:fiber_backend_services/src/queue/addressing/queue_keys.dart';
 import 'package:fiber_backend_services/src/queue/brokers/broker.dart';

@@ -27,11 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/kit.dart' show CalendarTime, CronSchedule, ScheduleDays;
 import 'package:fiber_backend_services/src/cron/schedule/month_day.dart';
 import 'package:fiber_backend_services/src/cron/schedule/time_of_day.dart';
 import 'package:fiber_backend_services/src/cron/schedule/time_zone.g.dart';
 import 'package:fiber_backend_services/src/cron/schedule/weekday.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' show CalendarTime, CronSchedule, ScheduleDays;
 import 'package:meta/meta.dart';
 
 /// When a cron fires: the instants of its occurrences.

@@ -31,8 +31,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fiber_backend/server.dart';
+import 'package:fiber_backend_engine/kit.dart' as kit;
 import 'package:fiber_backend_services/backend.dart';
-import 'package:fiber_backend_services/engine.dart' as kit;
 
 /// The value of the test variable [name], or a failure that says how to
 /// start what it points at.

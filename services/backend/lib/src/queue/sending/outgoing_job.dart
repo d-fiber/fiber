@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/services.dart' show DepartingJob;
+import 'package:fiber_backend_engine/operations.dart' show DepartingJob;
 import 'package:fiber_backend_services/src/queue/sending/gate/job_gate.dart';
 import 'package:meta/meta.dart';
 

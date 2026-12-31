@@ -37,6 +37,7 @@ import 'dart:io';
 
 import 'package:fiber_backend/src/http/runtime.dart';
 import 'package:fiber_backend/src/http/web_socket/upgrade.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/backend.dart';
 import 'package:fiber_backend_services/registry.dart' show ServicesStartup;
 import 'package:meta/meta.dart';

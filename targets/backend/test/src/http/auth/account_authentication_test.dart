@@ -33,7 +33,7 @@ import 'dart:math';
 import 'package:fiber_backend/server.dart';
 import 'package:fiber_backend/src/http/auth/account_authentication.dart';
 import 'package:fiber_backend/testing.dart';
-import 'package:fiber_backend_services/backend.dart' show Valkey;
+import 'package:fiber_backend_engine/fiber_backend_engine.dart' show Valkey;
 
 import '../../support/serving.dart';
 

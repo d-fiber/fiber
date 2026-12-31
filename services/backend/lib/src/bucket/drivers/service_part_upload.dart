@@ -29,10 +29,10 @@
 
 import 'dart:typed_data';
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/operations.dart' show PartUploadHandle;
 import 'package:fiber_backend_services/src/bucket/object_store.dart';
 import 'package:fiber_backend_services/src/clients/cloud/http/cloud_client.dart';
-import 'package:fiber_backend_services/src/engine/services.dart' show PartUploadHandle;
-import 'package:fiber_backend_services/src/types/values/clock.dart';
 
 /// A [PartUpload] whose parts go through an upload of the object store of
 /// the services of the engine, to S3 or to Cloud Storage, each call carrying the

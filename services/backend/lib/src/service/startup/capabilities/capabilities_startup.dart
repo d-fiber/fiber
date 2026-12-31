@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/database/database_capability.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart'
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart'
     show
         InitializeCapabilityStep,
         InitializedCapabilities,
@@ -36,7 +36,7 @@ import 'package:fiber_backend_services/src/engine/kit.dart'
         RegisterModelsStep,
         RegisterTablesStep,
         capabilitiesPlan;
-import 'package:fiber_backend_services/src/environment/environment.dart';
+import 'package:fiber_backend_services/src/database/database_capability.dart';
 import 'package:fiber_backend_services/src/service/startup/capabilities/capability.dart';
 import 'package:fiber_backend_services/src/service/startup/capabilities/capability_migrations.dart';
 import 'package:fiber_backend_services/src/service/startup/capabilities/project_capabilities.dart';

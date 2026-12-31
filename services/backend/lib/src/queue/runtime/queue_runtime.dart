@@ -29,10 +29,9 @@
 
 import 'dart:async';
 
-import 'package:fiber_backend_services/src/clients/valkey/valkey.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/operations.dart' show queueDrainNext;
 import 'package:fiber_backend_services/src/database/database.dart';
-import 'package:fiber_backend_services/src/diagnostics/logging/logger.dart';
-import 'package:fiber_backend_services/src/engine/services.dart' show queueDrainNext;
 import 'package:fiber_backend_services/src/queue/addressing/queue_keys.dart';
 import 'package:fiber_backend_services/src/queue/brokers/broker.dart';
 import 'package:fiber_backend_services/src/queue/consumer/worker.dart';
@@ -43,8 +42,6 @@ import 'package:fiber_backend_services/src/queue/sending/delayed/valkey_delayed_
 import 'package:fiber_backend_services/src/queue/sending/departure.dart';
 import 'package:fiber_backend_services/src/queue/sending/outbox/queue_outbox.dart';
 import 'package:fiber_backend_services/src/queue/sending/outgoing_job.dart';
-import 'package:fiber_backend_services/src/types/errors/programming_error.dart';
-import 'package:fiber_backend_services/src/types/models/json_model.dart';
 import 'package:fiber_observable/fiber_observable.dart';
 
 /// The logger of the queue package, whose lines carry `queue` as their

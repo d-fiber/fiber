@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/kit.dart';
+import 'package:fiber_backend_engine/kit.dart';
 import 'package:meta/meta.dart';
 
 /// The keys of the sessions, derived from `SESSION_SECRET` and, while a new
