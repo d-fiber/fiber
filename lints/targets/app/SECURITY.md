@@ -37,8 +37,8 @@ and the files they write, the reading of the assets, the strings, the theme and 
 that `assets.dart`, `strings.dart`, `theme.dart` and `code.dart` give, and the workflows
 of `.github/`.
 
-Out of scope: the commands of `fiber_app` that use these libraries, whose reports go to
-`d-fiber/fiber_app`; a flaw of a dependency that this package does not make reachable; a
+Out of scope: the commands of `fiber_app` that use these libraries, which the security
+policy of `targets/app` covers; a flaw of a dependency that this package does not make reachable; a
 project that misuses what it is given.
 
 ## Supported versions

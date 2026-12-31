@@ -1122,10 +1122,10 @@ abstract final class FamilyIcons {
   static const IconGlyph textformatSize = IconGlyph(data: LucideIcons.a_large_small, scale: 1.08);
 
   /// glyph `subscript`.
-  static const IconGlyph textformatSubscript = IconGlyph(data: LucideIcons.subscript, scale: 1.33);
+  static const IconGlyph textformatSubscript = IconGlyph(data: LucideIcons.subscript, scale: 1.09);
 
   /// glyph `superscript`.
-  static const IconGlyph textformatSuperscript = IconGlyph(data: LucideIcons.superscript, scale: 1.33);
+  static const IconGlyph textformatSuperscript = IconGlyph(data: LucideIcons.superscript, scale: 1.08);
 
   /// glyph `thermometer`.
   static const IconGlyph thermometer = IconGlyph(data: LucideIcons.thermometer, scale: 1.08);

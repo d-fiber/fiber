@@ -63,7 +63,7 @@ enum RepositoryRule {
   /// The version of each package matches its changelog.
   versions,
 
-  /// Only `fiber_app` and `fiber_app_services` declare the inner packages.
+  /// Only `fiber_app`, `fiber_app_services` and `fiber_backend` declare the inner packages.
   innerPackages,
 
   /// Only `fiber_app_services` is a Flutter plugin with native code.
@@ -87,11 +87,11 @@ enum RepositoryRule {
   /// No analyzer plugin depends on Flutter or on a package with build hooks.
   analyzerPlugins,
 
-  /// `fiber/app/lib/src` holds only its family folders, at most three levels
+  /// `targets/app/lib/src` holds only its family folders, at most three levels
   /// deep, and no runtime family imports `tooling`.
   appSources,
 
-  /// No folder of `fiber/app/lib/src` reaches itself again through its
+  /// No folder of `targets/app/lib/src` reaches itself again through its
   /// imports.
   appFolderCycles,
 

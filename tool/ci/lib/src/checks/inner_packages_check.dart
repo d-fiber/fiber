@@ -34,15 +34,16 @@ import 'package:caleb_ci/src/repository.dart';
 import 'package:caleb_ci/src/workspace/pubspec.dart';
 import 'package:caleb_ci/src/workspace/workspace.dart';
 
-/// Checks that the inner packages, those `fiber_app` and `fiber_app_services`
-/// are made of, are declared only by the umbrellas, and that the lists of
-/// those packages written in Dart match [inner].
+/// Checks that the inner packages, those `fiber_app`, `fiber_app_services`
+/// and `fiber_backend` are made of, are declared only by the umbrellas, and
+/// that the lists of those packages written in Dart match [inner].
 ///
-/// Each inner package is published on pub.dev from a repository of its
-/// own, and a project reaches it through the umbrella packages only.
+/// A project reaches each inner package through the umbrella packages only:
+/// an app through `fiber_app`, its services through `fiber_app_services`,
+/// and its backend through `fiber_backend`.
 ///
 /// A package nested in the folder of an umbrella, such as the DevTools
-/// extension in `fiber/app/devtools`, ships with that umbrella and may
+/// extension in `targets/app/devtools`, ships with that umbrella and may
 /// declare them too. The example of the umbrella may not: it shows a
 /// project. The packages of fiber forge, in `fiber/forge/`, may declare
 /// them as well: they make the tool that designs a project, which no
@@ -71,7 +72,7 @@ final class InnerPackagesCheck implements RepositoryCheck {
   final List<String> inner;
 
   /// The packages that may declare an inner package.
-  static const List<String> umbrellas = <String>['fiber_app', 'fiber_app_services'];
+  static const List<String> umbrellas = <String>['fiber_app', 'fiber_app_services', 'fiber_backend'];
 
   /// The folder of the packages of the tools, which may declare an inner
   /// package and which no project depends on.
@@ -113,7 +114,7 @@ final class InnerPackagesCheck implements RepositoryCheck {
   });
 
   @override
-  String get name => 'Inner packages only in fiber_app and fiber_app_services';
+  String get name => 'Inner packages only in fiber_app, fiber_app_services and fiber_backend';
 
   @override
   List<Finding> run(Repository repository) {
@@ -171,8 +172,8 @@ final class InnerPackagesCheck implements RepositoryCheck {
             path: '$directory/pubspec.yaml',
             message:
                 '${dependency.section.key} declares ${dependency.name}, an '
-                'inner package that only fiber_app and fiber_app_services '
-                'declare.',
+                'inner package that only fiber_app, fiber_app_services and '
+                'fiber_backend declare.',
           ),
     ];
   }

@@ -41,11 +41,11 @@ void main() {
   }
 
   final repository = <String, String>{
-    'fiber/app/pubspec.yaml': pubspec(
+    'targets/app/pubspec.yaml': pubspec(
       name: 'fiber_app',
       extra: '  fiber_app_analytika: ^1.0.0\n  fiber_app_network_media: ^1.0.0\n',
     ),
-    'fiber/app/lib/src/capture.dart': "import 'package:fiber_analytika/recording.dart';\n",
+    'targets/app/lib/src/capture.dart': "import 'package:fiber_analytika/recording.dart';\n",
     'services/app/pubspec.yaml': pubspec(
       name: 'fiber_app_services',
       extra: '  fiber_services_analytika: ^1.0.0\n  fiber_services_network_media: ^1.0.0\n',
@@ -64,7 +64,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/app/pubspec.yaml': pubspec(name: 'fiber_app', extra: '  fiber_services_network_media: ^1.0.0\n'),
+      'targets/app/pubspec.yaml': pubspec(name: 'fiber_app', extra: '  fiber_services_network_media: ^1.0.0\n'),
     };
 
     // Act
@@ -73,7 +73,7 @@ void main() {
     // Assert
     expect(
       findings.single,
-      'fiber/app/pubspec.yaml: dependencies declares '
+      'targets/app/pubspec.yaml: dependencies declares '
       'fiber_services_network_media, of the services side: the app only '
       'sends what the user did, the services read, send and delete it.',
     );
@@ -104,7 +104,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/app/example/pubspec.yaml': pubspec(
+      'targets/app/example/pubspec.yaml': pubspec(
         name: 'fiber_app_example',
         paths: <String, String>{'fiber_app': '../', 'fiber_app_services': '../../services'},
       ),
@@ -116,7 +116,7 @@ void main() {
     // Assert
     expect(
       findings.single,
-      startsWith('fiber/app/example/pubspec.yaml: dependencies declares fiber_app_services, of the services side'),
+      startsWith('targets/app/example/pubspec.yaml: dependencies declares fiber_app_services, of the services side'),
     );
   });
 
@@ -124,10 +124,10 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/app/lib/src/capture.dart':
+      'targets/app/lib/src/capture.dart':
           "import 'package:fiber_analytika/recording.dart';\n"
           "import 'package:fiber_analytika/fiber_analytika.dart';\n",
-      'fiber/app/lib/src/glue.dart': "export 'package:fiber_analytika/src/dao/visit_dao.dart';\n",
+      'targets/app/lib/src/glue.dart': "export 'package:fiber_analytika/src/dao/visit_dao.dart';\n",
     };
 
     // Act
@@ -140,8 +140,8 @@ void main() {
     const dao = 'package:fiber_analytika/src/dao/visit_dao.dart';
     const full = 'package:fiber_analytika/fiber_analytika.dart';
     expect(findings, <String>[
-      'fiber/app/lib/src/capture.dart:2: imports $full$reason',
-      'fiber/app/lib/src/glue.dart:1: imports $dao$reason',
+      'targets/app/lib/src/capture.dart:2: imports $full$reason',
+      'targets/app/lib/src/glue.dart:1: imports $dao$reason',
     ]);
   });
 
@@ -149,7 +149,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/app/test/support/rows.dart': "import 'package:fiber_analytika/fiber_analytika.dart';\n",
+      'targets/app/test/support/rows.dart': "import 'package:fiber_analytika/fiber_analytika.dart';\n",
     };
 
     // Act
@@ -163,7 +163,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/app/lib/src/cache.dart':
+      'targets/app/lib/src/cache.dart':
           "import 'package:fiber_network_media/caching.dart';\n"
           "import 'package:fiber_network_media/files.dart';\n",
     };
@@ -179,7 +179,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/app/lib/src/media.dart': "import 'package:fiber_network_media/src/entry/media_usage.dart';\n",
+      'targets/app/lib/src/media.dart': "import 'package:fiber_network_media/src/entry/media_usage.dart';\n",
     };
 
     // Act
@@ -188,7 +188,7 @@ void main() {
     // Assert
     expect(
       findings.single,
-      'fiber/app/lib/src/media.dart:1: imports '
+      'targets/app/lib/src/media.dart:1: imports '
       'package:fiber_network_media/src/entry/media_usage.dart: the app side '
       'reaches fiber_network_media only through caching.dart, files.dart; '
       'the rest belongs to the services.',
@@ -199,7 +199,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/app/lib/src/shelf.dart': "import 'package:fiber_shelf/fiber_shelf.dart';\n",
+      'targets/app/lib/src/shelf.dart': "import 'package:fiber_shelf/fiber_shelf.dart';\n",
     };
 
     // Act
