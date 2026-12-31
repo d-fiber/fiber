@@ -12,14 +12,18 @@ the maintainer, and only the maintainer merges.
 3. Keep the branch up to date with `git rebase origin/main`, never with a merge, and
    push it with `git push --force-with-lease`.
 4. Open a pull request against `main` and fill in the template.
-5. The CI must pass: its last job, **CI passed**, is the one `main` requires. For each
-   package the change touches, and each package of this repository that depends on it,
-   it runs what that package needs: the format at 120 columns, the analysis, the tests
-   on its lowest Dart, stable and beta, the lowest dependencies, the coverage, the pub.dev
-   score, the API docs, a publish dry run and the check of its version and CHANGELOG. It
-   also checks the rules between the packages of this repository,
-   analyzes and tests the example, and checks the scripts, the commits and the title of
-   the pull request.
+5. The CI must pass: its last job, **CI passed**, is the one `main` requires. It runs, for
+   each package, only what the change can break, as `.github/scripts/plan.py` decides
+   from the path of each changed file. A change to `lib/` or `pubspec.yaml` runs every job
+   of the package (format at 120 columns, analysis, tests on its lowest Dart and stable,
+   coverage, lowest dependencies, pub.dev score, API docs, publish dry run, version and
+   CHANGELOG), and the analysis, tests and coverage of each package that depends on it.
+   A change to `test/`, `bin/`, `tool/` or `example/` only checks its package, and a
+   README or CHANGELOG only runs its pub.dev checks. The run summary says why each
+   package was picked, and `python3 .github/scripts/plan.py --base origin/main` prints the
+   same plan locally. It also checks the rules between the packages, the scripts, the
+   commits and the title of the pull request, and runs the example when `docs/`,
+   `example/` or `tool/ci/` change. A push to `main` also tests on Flutter beta.
    While the repository variable `CI_MODE` is `light`, a pull request from this repository runs only
    the format, the analysis and the checks of the whole repository; every push to `main` and every
    night still run the full CI, a failure there opens the issue labeled `ci-main-broken`, and only a
