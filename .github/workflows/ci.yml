@@ -437,6 +437,18 @@ jobs:
         shell: bash
         run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
       - run: dart pub global activate pana
+      - name: Ten more missing points while main holds no package of this name in this folder
+        if: github.event_name == 'pull_request'
+        env:
+          FOLDER: ${{ matrix.package.folder }}
+          NAME: ${{ matrix.package.name }}
+        run: |
+          git fetch --quiet --depth 1 origin main
+          on_main="$(git show "FETCH_HEAD:$FOLDER/pubspec.yaml" 2> /dev/null | sed -n 's/^name:[[:space:]]*\([^[:space:]]*\).*/\1/p' | head -n 1)"
+          if [[ "$on_main" != "$NAME" ]]; then
+            echo "main has no $NAME in $FOLDER yet: pana cannot verify the repository URL, whose pubspec it reads on main."
+            echo "MAXIMUM_MISSING_POINTS=$((MAXIMUM_MISSING_POINTS + 10))" >> "$GITHUB_ENV"
+          fi
       - run: dart pub global run pana --no-warning --exit-code-threshold "$MAXIMUM_MISSING_POINTS" "${{ matrix.package.folder }}"
 
   docs:
