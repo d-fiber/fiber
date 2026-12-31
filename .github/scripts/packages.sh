@@ -219,7 +219,9 @@ link() {
   link_folder "$1"
   local example
   for example in $(examples "$1"); do
-    [[ "$(workspace_root "$1/$example")" == "$1/$example" ]] && link_folder "$1/$example"
+    if [[ "$(workspace_root "$1/$example")" == "$1/$example" ]]; then
+      link_folder "$1/$example"
+    fi
   done
 }
 
