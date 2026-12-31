@@ -1,0 +1,65 @@
+---
+title: "Continuous integration"
+description: "How the CI of the repository picks the jobs a change needs, what a pull request, a push to main and the nightly run check, how to read a failure, and how releases reach pub.dev."
+---
+
+The CI lives in [`.github/workflows/ci.yml`](https://github.com/d-fiber/fiber/blob/main/.github/workflows/ci.yml). A change only runs the jobs of the packages it can break, so a fix in one package does not test the other twenty-six, and the whole repository is still tested every night.
+
+## Three kinds of run
+
+| Run | When | What it checks |
+| --- | --- | --- |
+| Pull request | Each push to a pull request | The packages the change reaches, and the checks of the whole repository |
+| Push to `main` | Each merged pull request | The same plan, plus Flutter beta, then the release of the changed packages |
+| Nightly | Every day at 03:17 UTC, and on demand from the Actions tab | Every package, on the minimum SDK, the stable one and beta, with pana, the API docs, the audit and the examples |
+
+A pull request only waits for its own run: a new push to the same pull request cancels the run before it. The runs of `main` and the nightly run are never cancelled, so no release is lost.
+
+## The plan
+
+The first job, **Packages to check**, runs [`.github/scripts/plan.py`](https://github.com/d-fiber/fiber/blob/main/.github/scripts/plan.py) on the files the change touches, and writes in the summary of the run a table with each package, the jobs it gets, and why. The other jobs read their matrices from it. Run it locally before pushing:
+
+```sh
+python3 .github/scripts/plan.py --base origin/main
+```
+
+A file reaches its package through what it is:
+
+| Files of a package | Jobs |
+| --- | --- |
+| `lib/`, `pubspec.yaml`, the native folders, any other file | Everything: the analysis, the tests on the minimum SDK and stable, the coverage, the version and changelog check, and the pub.dev checks |
+| `test/`, `integration_test/`, `bin/`, `tool/`, `dart_test.yaml` | The analysis, the tests on stable, the coverage, and the version and changelog check |
+| `example/` | The same, and the pub.dev checks |
+| `*.md`, `doc/`, `LICENSE`, `dartdoc_options.yaml` | The version and changelog check, and the pub.dev checks |
+
+A change of `lib/` or `pubspec.yaml` also tests, on stable, the packages that depend on it, through every level of runtime dependencies, and through one level of dev dependencies. A change of an analyzer plugin under `lints/` only reaches the analysis of the packages that use it. A file at the root of a pub workspace reaches all its members.
+
+Outside the packages, `docs/`, `docs.json`, `example/` and `tool/ci/` start the Example job. A change of `ci.yml` or of a script it runs starts everything; the scripts of the release only start the release checks, and the files that only concern GitHub, such as `CODEOWNERS`, start none.
+
+## The light mode
+
+While the repository variable `CI_MODE` is `light`, a pull request from this repository only runs the format, the analysis and the checks of the whole repository. Every push to `main` and every nightly run still run the full CI, and only a full run of `main` releases. The variable goes back to `full`, or away, once outside contributors open pull requests.
+
+## A merged pull request is not tested twice
+
+When a full run of a pull request passes, it records the tree of the merge commit it tested. If the push to `main` has exactly that tree, because nothing else was merged in between, its package jobs are skipped and the summary links the run that tested it. When `main` moved, the tree differs and the plan runs as usual.
+
+## Reading a failure
+
+- **CI passed** is the one check the branch rules require. It lists the jobs that did not pass, and the summary of the run counts its jobs and their runner minutes.
+- When a run of a pull request fails, one comment on the pull request lists the failed jobs with their links, and is updated on the next runs.
+- When the CI of `main` fails, the issue labeled `ci-main-broken` is opened or updated, and closed by the next run that passes. Revert first, then fix.
+
+## Flaky tests
+
+A test that fails without a change gets the `flaky` tag in its file, one retry from the `dart_test.yaml` of its package, and an issue labeled `flaky`. Every morning, the **Flake rate** workflow lists in the issue "Flaky jobs in the CI of main" the jobs that failed and passed on the same commit of `main` for 2% of their commits or more over 15 days. The tag goes once the test has passed 50 nightly runs in a row.
+
+## Speed
+
+- The pub caches are saved by the runs of `main` and the nightly run, and only restored by pull requests, so the caches of `main` stay within the 10 GB of the repository.
+- The tests and the coverage of `fiber_app` run in four shards, and **Coverage total** checks the minimum on the merged reports.
+- Each workflow job installs Flutter from its archive, checked against its SHA-256, without a third-party action.
+
+## Releases
+
+A package is released when a push to `main` changes its `version` and puts its section at the top of its `CHANGELOG.md`. **Tag and publish** pushes the tag `<package>-v<version>`, dependencies first, and starts the Publish workflow on it. Publish checks that the tag is on `main`, runs the dry run, waits for the versions of the repository packages it depends on to be on pub.dev, and only then asks for the approval of the `pub.dev` environment. Only `fiber_app` becomes the latest GitHub release.
