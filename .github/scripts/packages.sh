@@ -6,8 +6,8 @@ set -euo pipefail
 #   packages.sh list                 the folder of each published package, one per line
 #   packages.sh all                  the folder of each package, published or not, one per line
 #   packages.sh matrix <base> <head> the packages a change touches, and the packages that depend on them, as JSON
-#   packages.sh link <folder>        writes the pubspec_overrides.yaml that makes a package, and each of its examples,
-#                                    use the folders of the packages of the repository it depends on, directly or not
+#   packages.sh link <folder>        writes the pubspec_overrides.yaml that makes a package, and each project nested in
+#                                    it, use the folders of the packages of the repository it depends on, directly or not
 #   packages.sh tag <tag>            the folder and the version of the package of a tag <package>-v<version>
 #   packages.sh dependabot           the folder each package is updated from by dependabot, one per line
 #   packages.sh projects             the projects nested in the packages, such as their examples, one per line
@@ -259,10 +259,10 @@ matrix() {
 
 link() {
   link_folder "$1"
-  local example
-  for example in $(examples "$1"); do
-    if [[ "$(workspace_root "$1/$example")" == "$1/$example" ]]; then
-      link_folder "$1/$example"
+  local project
+  for project in $({ examples "$1"; nested_projects "$1"; } | sort -u); do
+    if [[ "$(workspace_root "$1/$project")" == "$1/$project" ]]; then
+      link_folder "$1/$project"
     fi
   done
 }
