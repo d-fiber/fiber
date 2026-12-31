@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber/services#storing-data">Documentation</a> ·
+  <a href="https://fiber.tools/docs/services#storing-data">Documentation</a> ·
   <a href="https://pub.dev/documentation/fiber_database/latest/">API reference</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/database/example/lib/main.dart">Example</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/database/CHANGELOG.md">Changelog</a> ·
@@ -112,7 +112,7 @@ extensions:
 
 ## Documentation
 
-- [Guide](https://docs.page/d-fiber/fiber/services#storing-data) in the Fiber documentation.
+- [Guide](https://fiber.tools/docs/services#storing-data) in the Fiber documentation.
 - [API reference](https://pub.dev/documentation/fiber_database/latest/) for the annotations, the queries and the writes.
 - [Example](https://github.com/d-fiber/fiber/blob/main/packages/database/example/lib/main.dart) for a notes screen with a relation, a search and a history of two versions.
 - [Changelog](https://github.com/d-fiber/fiber/blob/main/packages/database/CHANGELOG.md) for the changes of each version.

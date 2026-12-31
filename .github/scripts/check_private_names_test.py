@@ -14,6 +14,7 @@ CHECK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CHECK)
 
 SCRIBE = "fiber" + "_" + "scribe"
+BACKEND_CORE = "fiber" + "_" + "backend" + "_" + "core"
 
 
 def names_private(line):
@@ -26,14 +27,13 @@ class PublicPackagesTest(unittest.TestCase):
         lines = [
             "- 'package:fiber_scribe_services/fiber_scribe_services.dart'",
             "- 'package:fiber_scribe_backend/fiber_scribe_backend.dart'",
-            "`fiber_opaldb_dart`",
         ]
 
         # Act
         results = [names_private(line) for line in lines]
 
         # Assert
-        self.assertEqual(results, [False, False, False])
+        self.assertEqual(results, [False, False])
 
     def test_private_name_is_still_found(self):
         # Arrange
@@ -48,6 +48,16 @@ class PublicPackagesTest(unittest.TestCase):
     def test_private_name_beside_a_public_one_is_still_found(self):
         # Arrange
         line = "fiber_scribe_services and " + SCRIBE + "_cli"
+
+        # Act
+        result = names_private(line)
+
+        # Assert
+        self.assertTrue(result)
+
+    def test_renamed_engine_repository_is_found(self):
+        # Arrange
+        line = "a clone of " + BACKEND_CORE + " beside"
 
         # Act
         result = names_private(line)

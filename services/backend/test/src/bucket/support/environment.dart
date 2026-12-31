@@ -30,8 +30,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fiber_backend_engine/kit.dart' as kit;
 import 'package:fiber_backend_services/fiber_backend_services.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
 
 import '../../support/clients.dart';
 

@@ -80,6 +80,10 @@ final class RangedImage {
   /// The bytes of the body of every answer, added up.
   int bytesSent = 0;
 
+  /// The bytes of the body of each answer, the first first. An answer the client closed counts what the server wrote
+  /// before it saw the close, which depends on the speed of the machine; an answer sent to its end does not.
+  final List<int> bytesSentByAnswer = [];
+
   /// The image of [bytes], under [etag].
   RangedImage({required this.bytes, this.etag = '"v1"'});
 
@@ -120,11 +124,14 @@ final class RangedImage {
     response.contentLength = bytes.length - from;
     var isClosed = false;
     response.done.then<void>((_) => isClosed = true, onError: (Object _) => isClosed = true).ignore();
+    final answer = bytesSentByAnswer.length;
+    bytesSentByAnswer.add(0);
     for (var at = from; at < bytes.length && !isClosed; at += chunkSize) {
       await Future<void>.delayed(chunkDelay);
       final end = at + chunkSize > bytes.length ? bytes.length : at + chunkSize;
       response.add(bytes.sublist(at, end));
       bytesSent += end - at;
+      bytesSentByAnswer[answer] += end - at;
       await response.flush();
     }
     await response.close();

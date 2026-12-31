@@ -29,11 +29,11 @@
 
 import 'dart:typed_data';
 
-import 'package:fiber_backend_services/src/engine/kit.dart' hide MailAddress;
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart' hide MailAddress;
 import 'package:fiber_backend_services/src/smtp/address/mail_address.dart';
 import 'package:fiber_backend_services/src/smtp/message/email.dart';
 import 'package:fiber_backend_services/src/smtp/message/mail_attachment.dart';
-import 'package:fiber_backend_services/src/types/values/clock.dart';
 
 /// [email], whose sender is set, as the kit and the SMTP mailer of
 /// the engine take it, its `Date` saying [at], or now.

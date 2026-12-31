@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber/app#reading-a-env-file">Documentation</a> ·
+  <a href="https://fiber.tools/docs/app#reading-a-env-file">Documentation</a> ·
   <a href="https://pub.dev/documentation/fiber_env/latest/">API reference</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/env/example/lib/src/configuration.dart">Example</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/core/env/CHANGELOG.md">Changelog</a> ·
@@ -82,7 +82,7 @@ The build writes `lib/gen/env/configuration.g.dart`, and `Configuration.apiUrl` 
 
 ## Documentation
 
-- [Guide](https://docs.page/d-fiber/fiber/app#reading-a-env-file) in the Fiber documentation.
+- [Guide](https://fiber.tools/docs/app#reading-a-env-file) in the Fiber documentation.
 - [API reference](https://pub.dev/documentation/fiber_env/latest/) for `@Env`, `@EnvKey` and the syntax of the file.
 - [Example](https://github.com/d-fiber/fiber/blob/main/packages/core/env/example/lib/src/configuration.dart) for every type, a default and a nullable field, run by [`example/bin/main.dart`](https://github.com/d-fiber/fiber/blob/main/packages/core/env/example/bin/main.dart).
 - [Changelog](https://github.com/d-fiber/fiber/blob/main/packages/core/env/CHANGELOG.md) for the changes of each version.

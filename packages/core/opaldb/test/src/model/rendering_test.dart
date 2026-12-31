@@ -31,14 +31,14 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
-import 'package:fiber_opaldb_dart/src/identity/odb_clock.dart';
-import 'package:fiber_opaldb_dart/src/model/xml/xml_model_rendering.dart';
-import 'package:fiber_opaldb_dart/src/nodes/doc/node_doc.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_op.dart';
-import 'package:fiber_opaldb_dart/src/nodes/view/node_flatten.dart';
-import 'package:fiber_opaldb_dart/src/nodes/view/node_view.dart';
-import 'package:fiber_opaldb_dart/src/schema/odb_model_cleanness.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
+import 'package:fiber_opaldb/src/identity/odb_clock.dart';
+import 'package:fiber_opaldb/src/model/xml/xml_model_rendering.dart';
+import 'package:fiber_opaldb/src/nodes/doc/node_doc.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_op.dart';
+import 'package:fiber_opaldb/src/nodes/view/node_flatten.dart';
+import 'package:fiber_opaldb/src/nodes/view/node_view.dart';
+import 'package:fiber_opaldb/src/schema/odb_model_cleanness.dart';
 import 'package:test/test.dart';
 
 import '../../../example/models/book.dart';

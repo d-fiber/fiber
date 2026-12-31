@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber/app#recording-the-analytics">Documentation</a> ·
+  <a href="https://fiber.tools/docs/app#recording-the-analytics">Documentation</a> ·
   <a href="https://pub.dev/documentation/fiber_app_analytika/latest/">API reference</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/app/example/lib/main.dart">Example</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/app/CHANGELOG.md">Changelog</a> ·
@@ -70,7 +70,7 @@ See [`example/lib/main.dart`](https://github.com/d-fiber/fiber/blob/main/package
 
 ## Documentation
 
-- [Guide](https://docs.page/d-fiber/fiber/app#recording-the-analytics) in the Fiber documentation.
+- [Guide](https://fiber.tools/docs/app#recording-the-analytics) in the Fiber documentation.
 
 ## Contributing
 

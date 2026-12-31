@@ -33,7 +33,7 @@ import 'dart:convert';
 import 'package:fiber_backend/src/http/routing/pipeline.dart';
 import 'package:fiber_backend/src/http/runtime.dart';
 import 'package:fiber_backend/src/http/web_socket/route_socket.dart';
-import 'package:fiber_backend_services/engine.dart'
+import 'package:fiber_backend_engine/engine.dart'
     show WebSocketOpening, checkWebSocketHandshake, webSocketOriginAdmitted, webSocketProtocol;
 import 'package:meta/meta.dart';
 

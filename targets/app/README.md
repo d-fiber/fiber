@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber/app">Documentation</a> ·
+  <a href="https://fiber.tools/docs/app">Documentation</a> ·
   <a href="https://pub.dev/documentation/fiber_app/latest/">API reference</a> ·
   <a href="https://github.com/d-fiber/fiber/tree/main/targets/app/example">Examples</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/targets/app/CHANGELOG.md">Changelog</a> ·
@@ -78,7 +78,7 @@ A computer app imports `package:fiber_app/desktop.dart` and starts a `Desktop`, 
 
 ## Documentation
 
-- [Guide](https://docs.page/d-fiber/fiber/app), with a page for [provider](https://docs.page/d-fiber/fiber/app/provider), the [navigator](https://docs.page/d-fiber/fiber/app/navigator), the [strings](https://docs.page/d-fiber/fiber/app/strings), the [assets](https://docs.page/d-fiber/fiber/app/assets), the [theme](https://docs.page/d-fiber/fiber/app/theme) and the [widgets](https://docs.page/d-fiber/fiber/app/widgets).
+- [Guide](https://fiber.tools/docs/app), with a page for [provider](https://fiber.tools/docs/app/provider), the [navigator](https://fiber.tools/docs/app/navigator), the [strings](https://fiber.tools/docs/app/strings), the [assets](https://fiber.tools/docs/app/assets), the [theme](https://fiber.tools/docs/app/theme) and the [widgets](https://fiber.tools/docs/app/widgets).
 - [API reference](https://pub.dev/documentation/fiber_app/latest/) for every class and command.
 - [Examples](https://github.com/d-fiber/fiber/tree/main/targets/app/example) for the root widget, the navigator, the typed assets and the strings, each on a screen or two.
 - [Changelog](https://github.com/d-fiber/fiber/blob/main/targets/app/CHANGELOG.md) for everything the package offers and the changes of each version.

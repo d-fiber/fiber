@@ -17,6 +17,7 @@ updates:
       - /packages/core/opaldb
       - /packages/core/parity
       - /packages/core/parity/example
+      - /packages/backend_engine
       - /packages/database
       - /packages/database/devtools
       - /packages/database/example

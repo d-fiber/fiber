@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/auth/session/token/session_tokens.dart';
-import 'package:fiber_backend_services/src/rate_limit/rate_decision.dart';
 
 /// What a sign-in, a sign-up or a confirmation ended as.
 sealed class SignInResult {

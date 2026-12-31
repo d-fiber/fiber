@@ -32,10 +32,10 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
-import 'package:fiber_opaldb_dart/src/journal/store/node_store.dart';
-import 'package:fiber_opaldb_dart/src/journal/tree_file/tree_file.dart';
-import 'package:fiber_opaldb_dart/src/tree/keys/file_seals.dart' show lostKeyHint;
+import 'package:fiber_opaldb/fiber_opaldb.dart';
+import 'package:fiber_opaldb/src/journal/store/node_store.dart';
+import 'package:fiber_opaldb/src/journal/tree_file/tree_file.dart';
+import 'package:fiber_opaldb/src/tree/keys/file_seals.dart' show lostKeyHint;
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 

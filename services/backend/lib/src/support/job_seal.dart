@@ -29,11 +29,8 @@
 
 import 'dart:convert';
 
-import 'package:fiber_backend_services/src/engine/kit.dart';
-
-import 'package:fiber_backend_services/src/environment/environment.dart';
-import 'package:fiber_backend_services/src/types/errors/programming_error.dart';
-import 'package:fiber_backend_services/src/types/models/json_model.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart';
 
 /// The keys that seal the jobs of the mail and of the SMS before they leave
 /// the process, derived from those of `DATABASE_ENCRYPTION_KEYS`.

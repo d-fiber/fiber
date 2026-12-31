@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/types/errors/programming_error.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 
 /// The guard of a declaration whose settings are written once, in the
 /// declaration, and never after it is in use.

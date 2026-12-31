@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// What the build hook of `fiber_opaldb_dart` and `tool/prebuilt_check.dart`
+/// What the build hook of `fiber_opaldb` and `tool/prebuilt_check.dart`
 /// share about the native engine: the targets it is built for, the
 /// prebuilt library of a target and its manifest, and the sources a library
 /// is built from.
@@ -337,7 +337,7 @@ File? verifiedPrebuilt({
     throw EngineBuildError(
       'The prebuilt engine of opaldb for $target is missing: '
       '${library.path} is named by its manifest but is not there. Fetch '
-      'fiber_opaldb_dart again (dart pub get), or deliver the engine again from '
+      'fiber_opaldb again (dart pub get), or deliver the engine again from '
       'the engine repository.',
     );
   }
@@ -347,8 +347,8 @@ File? verifiedPrebuilt({
       'The prebuilt engine of opaldb for $target does not match its '
       'manifest: ${library.path} has the SHA-256 $digest, but '
       '${PrebuiltManifest.fileName} records ${manifest.sha256}. The file was '
-      'changed or damaged; fiber_opaldb_dart refuses to load it. Fetch '
-      'fiber_opaldb_dart again (dart pub get), or deliver the engine again from '
+      'changed or damaged; fiber_opaldb refuses to load it. Fetch '
+      'fiber_opaldb again (dart pub get), or deliver the engine again from '
       'the engine repository.',
     );
   }

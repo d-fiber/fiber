@@ -36,6 +36,8 @@
 /// `package:fiber_backend_services/testing.dart`.
 library;
 
+export 'package:fiber_backend_engine/fiber_backend_engine.dart' show ServerServices;
 export 'package:fiber_backend_services/src/service/startup/capabilities/project_capabilities.dart';
+export 'package:fiber_backend_services/src/service/startup/project_server_services.dart';
 export 'package:fiber_backend_services/src/service/startup/services_startup.dart';
 export 'package:fiber_core_services/generated.dart';

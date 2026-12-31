@@ -27,9 +27,9 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/operations.dart' show ValkeyStoreLocks, isValkeyStorePrefix;
 import 'package:fiber_backend_services/src/cache/cache_store.dart';
-import 'package:fiber_backend_services/src/clients/valkey/connection/valkey_client.dart';
-import 'package:fiber_backend_services/src/engine/services.dart' show ValkeyStoreLocks, isValkeyStorePrefix;
 import 'package:fiber_backend_services/src/support/whole_seconds.dart';
 
 /// The [CacheStore] of the server, on Valkey.

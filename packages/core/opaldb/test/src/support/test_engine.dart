@@ -31,7 +31,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
-import 'package:fiber_opaldb_dart/src/engine/odb_engine.dart';
+import 'package:fiber_opaldb/src/engine/odb_engine.dart';
 import 'package:path/path.dart' as p;
 
 /// Puts the engine of the tests in place: the native engine the build hook

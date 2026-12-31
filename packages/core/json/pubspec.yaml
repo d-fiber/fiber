@@ -2,7 +2,7 @@ name: fiber_json
 description: >-
   Models that read and write themselves as JSON: a builder writes fromJson and
   toJson for each annotated class, with errors that name the key at fault.
-version: 3.0.1
+version: 3.0.2
 repository: https://github.com/d-fiber/fiber/tree/main/packages/core/json
 issue_tracker: https://github.com/d-fiber/fiber/issues
 

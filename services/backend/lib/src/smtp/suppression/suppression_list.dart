@@ -29,7 +29,7 @@
 
 import 'dart:convert';
 
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
+import 'package:fiber_backend_engine/kit.dart' as kit;
 
 import 'package:fiber_backend_services/src/smtp/address/mail_address.dart';
 

@@ -5,8 +5,8 @@ set -euo pipefail
 #
 #   packages.sh list                 the folder of each published package, one per line
 #   packages.sh all                  the folder of each package, published or not, one per line
-#   packages.sh link <folder>        writes the pubspec_overrides.yaml that makes a package use the folders of the
-#                                    packages of the repository it depends on
+#   packages.sh link <folder>        writes the pubspec_overrides.yaml that makes a package, and each project nested in
+#                                    it, use the folders of the packages of the repository it depends on, directly or not
 #   packages.sh tag <tag>            the folder and the version of the package of a tag <package>-v<version>
 #   packages.sh dependabot           the folder each package is updated from by dependabot, one per line
 #   packages.sh projects             the projects nested in the packages, such as their examples, one per line
@@ -38,14 +38,56 @@ field() {
 
 # The packages analyzed by analyze.sh, one `dart analyze` per folder and per nested package, as their former
 # repositories analyzed them. The others run one `dart analyze` over their folder, then over example/.
-folder_analysis=(services/app services/backend services/core targets/backend)
+folder_analysis=(packages/backend_engine services/app services/backend services/core targets/backend)
 
 # The packages whose generated files carry the Fiber header too, which check_headers.sh checks.
-strict_headers=(services/backend services/core targets/backend)
+strict_headers=(packages/backend_engine services/backend services/core targets/backend)
+
+# The packages whose build hook and native engine are tested on Linux x64 and arm64, macOS and Windows, with the test
+# folders that do it, as their former repositories tested them.
+platform_tests=("packages/core/opaldb=test/src/hook test/src/tool test/src/engine")
+
+# The packages whose whole suite runs again on their native engine, `dart test -P native` with this variable, on Linux
+# and macOS.
+native_suites=(packages/core/opaldb=OPALDB_ENGINE)
+
+# The packages whose tests take longer than the 30 minutes of ci.yml, and their timeout in minutes.
+test_timeouts=(packages/core/opaldb=75)
+
+# The packages whose tests and coverage run split into this many jobs, each a shard of the test files, as
+# `dart test --total-shards` splits them, so that no job takes much longer than the others. The others have one.
+shards=(targets/app=4)
 
 # The coverage minimum of a package below the 95 % of ci.yml, measured without its generated files (`gen/` folders and
-# `.g.dart` files), as its former repository measured it.
-coverage_minimums=(services/backend=90 targets/backend=90)
+# `.g.dart` files), as its former repository measured it. The 64 % of packages/backend_engine is provisional: it started
+# at what its own tests reached when the engine moved out of services/backend, and it rises as tests are added, up to
+# the default (https://github.com/d-fiber/fiber/issues/179). Its 90 % is measured in the job of services/backend.
+coverage_minimums=(services/backend=90 targets/backend=90 packages/backend_engine=64)
+
+# The package whose coverage job also measures another, with the tests of both, at its own minimum: the tests of
+# services/backend run most of packages/backend_engine through its public libraries.
+coverage_covers=(services/backend=packages/backend_engine)
+
+coverage_cover() {
+  local entry
+  for entry in "${coverage_covers[@]}"; do
+    if [[ "${entry%=*}" == "$1" ]]; then
+      echo "${entry#*=}"
+      return
+    fi
+  done
+}
+
+entry_of() {
+  local folder="$1" entry
+  shift
+  for entry in "$@"; do
+    if [[ "${entry%%=*}" == "$folder" ]]; then
+      echo "${entry#*=}"
+      return
+    fi
+  done
+}
 
 coverage_minimum() {
   local entry
@@ -178,6 +220,12 @@ describe() {
     --argjson folder_analysis "$([[ " ${folder_analysis[*]} " == *" $folder "* ]] && echo true || echo false)" \
     --argjson strict_headers "$([[ " ${strict_headers[*]} " == *" $folder "* ]] && echo true || echo false)" \
     --arg minimum_coverage "$(coverage_minimum "$folder")" \
+    --arg covers "$(coverage_cover "$folder")" \
+    --arg covers_name "$(cover="$(coverage_cover "$folder")"; [[ -n "$cover" ]] && field "$cover" name)" \
+    --arg platform_tests "$(entry_of "$folder" "${platform_tests[@]}")" \
+    --arg native_suite "$(entry_of "$folder" "${native_suites[@]}")" \
+    --arg timeout "$(entry_of "$folder" "${test_timeouts[@]}")" \
+    --argjson shards "$(shard_count=$(entry_of "$folder" "${shards[@]}"); echo "${shard_count:-1}")" \
     --argjson native_crash "$([[ -f "$folder/example/integration_test/native_crash_app.dart" ]] && echo true || echo false)" \
     --argjson styles "$([[ -f "$folder/tool/generate_styles.dart" ]] && echo true || echo false)" \
     --argjson projects "$projects" \
@@ -185,25 +233,53 @@ describe() {
       minimum_sdk: $sdk, minimum_flutter: $minimum_flutter, example: $example, examples: $examples,
       run_example: $run_example, convergence: $convergence, devtools: $devtools, chrome: $chrome,
       published: $published, compose: $compose, prebuilt: $prebuilt, folder_analysis: $folder_analysis, strict_headers: $strict_headers, minimum_coverage: $minimum_coverage,
+      covers: $covers, covers_name: $covers_name,
       native_crash: $native_crash, styles: $styles, projects: $projects,
-      analyze: (["."] + [$projects[] | select(startswith("."))] | join(" "))}'
+      analyze: (["."] + [$projects[] | select(startswith("."))] | join(" ")),
+      platform_tests: $platform_tests, native_suite: $native_suite, shards: $shards,
+      timeout: (if $timeout == "" then 30 else ($timeout | tonumber) end)}'
 }
 
 
 link() {
-  local root lines=() members=() names=() dependencies=()
+  link_folder "$1"
+  local project
+  for project in $({ examples "$1"; nested_projects "$1"; } | sort -u); do
+    if [[ "$(workspace_root "$1/$project")" == "$1/$project" ]]; then
+      link_folder "$1/$project"
+    fi
+  done
+}
+
+link_folder() {
+  local root lines=() members=() names=() dependencies=() packages=() package_names=()
   root="$(workspace_root "$1")"
   while read -r member; do members+=("$member"); names+=("$(field "$member" name)"); done < <(workspace_members_or_self "$root")
+  while read -r other; do packages+=("$other"); package_names+=("$(field "$other" name)"); done < <(all)
   for member in "${members[@]}"; do
     for dependency in $(dependencies_of "$member"); do dependencies+=("$dependency"); done
   done
+  local grew=1 index
+  while [[ "$grew" -eq 1 ]]; do
+    grew=0
+    for index in "${!packages[@]}"; do
+      [[ " ${dependencies[*]-} " == *" ${package_names[$index]} "* ]] || continue
+      for dependency in $(dependencies_of "${packages[$index]}"); do
+        [[ " ${package_names[*]} " == *" $dependency "* ]] || continue
+        if [[ ! " ${dependencies[*]} " == *" $dependency "* ]]; then
+          dependencies+=("$dependency")
+          grew=1
+        fi
+      done
+    done
+  done
   for dependency in $(printf '%s\n' "${dependencies[@]-}" | sort -u); do
     [[ -z "$dependency" || " ${names[*]} " == *" $dependency "* ]] && continue
-    while read -r other; do
-      if [[ "$(field "$other" name)" == "$dependency" ]]; then
-        lines+=("  $dependency:" "    path: $(python3 -c 'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "$other" "$root")")
+    for index in "${!packages[@]}"; do
+      if [[ "${package_names[$index]}" == "$dependency" ]]; then
+        lines+=("  $dependency:" "    path: $(python3 -c 'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "${packages[$index]}" "$root")")
       fi
-    done < <(all)
+    done
   done
   if [[ "${#lines[@]}" -eq 0 ]]; then
     echo "$root depends on no package of the repository."

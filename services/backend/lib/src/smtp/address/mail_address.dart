@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
+import 'package:fiber_backend_engine/kit.dart' as kit;
 import 'package:meta/meta.dart';
 
 /// An email address, with the name shown beside it when it has one.

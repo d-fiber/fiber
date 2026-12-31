@@ -63,6 +63,22 @@
 /// ```
 library;
 
+export 'package:fiber_backend_engine/fiber_backend_engine.dart'
+    show
+        Allowed,
+        Limited,
+        Presence,
+        RateBucket,
+        RateDecision,
+        RateLimit,
+        RateLimiter,
+        RateLimiterPort,
+        RateRefundPort,
+        RealtimeCapability,
+        RealtimeClient,
+        RealtimeClientBuilder,
+        RealtimeEvent,
+        Topic;
 export 'package:fiber_backend_services/src/auth/account/account_event.dart' show AccountEvent;
 export 'package:fiber_backend_services/src/auth/account/admission.dart' show Admission, Admitted, NotAdmitted;
 export 'package:fiber_backend_services/src/auth/account/change/account_change.dart'
@@ -158,16 +174,6 @@ export 'package:fiber_backend_services/src/queue/job/job_interruption.dart'
 export 'package:fiber_backend_services/src/queue/job/queue_message.dart' show QueueMessage;
 export 'package:fiber_backend_services/src/queue/queue_capability.dart' show QueueCapability;
 export 'package:fiber_backend_services/src/queue/queue_client.dart' show QueueClient, QueueClientBuilder, QueueJobs;
-export 'package:fiber_backend_services/src/rate_limit/rate_bucket.dart' show RateBucket;
-export 'package:fiber_backend_services/src/rate_limit/rate_decision.dart' show Allowed, Limited, RateDecision;
-export 'package:fiber_backend_services/src/rate_limit/rate_limit.dart' show RateLimit;
-export 'package:fiber_backend_services/src/rate_limit/rate_limiter.dart'
-    show RateLimiter, RateLimiterPort, RateRefundPort;
-export 'package:fiber_backend_services/src/realtime/presence.dart' show Presence;
-export 'package:fiber_backend_services/src/realtime/realtime_capability.dart' show RealtimeCapability;
-export 'package:fiber_backend_services/src/realtime/realtime_client.dart' show RealtimeClient, RealtimeClientBuilder;
-export 'package:fiber_backend_services/src/realtime/realtime_event.dart' show RealtimeEvent;
-export 'package:fiber_backend_services/src/realtime/topic.dart' show Topic;
 export 'package:fiber_backend_services/src/sms/address/phone_number.dart' show normalizePhone;
 export 'package:fiber_backend_services/src/sms/message/sms_message.dart' show SmsMessage;
 export 'package:fiber_backend_services/src/sms/sms_capability.dart' show SmsCapability;

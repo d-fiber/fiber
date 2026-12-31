@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/bucket/index/stored_object.dart';
-import 'package:fiber_backend_services/src/types/values/size.dart';
 
 /// What an upload ended as.
 sealed class UploadResult {

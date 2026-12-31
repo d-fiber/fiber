@@ -32,8 +32,7 @@ import 'dart:io';
 import 'package:fiber_backend/src/http/routing/pipeline.dart';
 import 'package:fiber_backend/src/http/runtime.dart';
 import 'package:fiber_backend/src/server/server_mode.dart';
-import 'package:fiber_backend_services/backend.dart';
-import 'package:fiber_backend_services/registry.dart' show ProjectCapabilities, ServicesStartup;
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_observable/fiber_observable.dart';
 import 'package:meta/meta.dart';
 
@@ -50,12 +49,12 @@ import 'package:meta/meta.dart';
 /// [run] sets the [Environment], the variables of [fileVariables] under those
 /// of the process, takes the port from `PORT`, sets the level and the format of
 /// the log from `LOG_LEVEL` and `LOG_FORMAT` before any line is written, then
-/// calls [initializeServices], the `Services.initialize()` of the services of
-/// the project, which initializes the capabilities the environment configures,
+/// starts its [services], the generated `Services` of the services of the
+/// project, which initialize the capabilities the environment configures,
 /// Valkey, Postgres, the mail, the SMS, the storage, `auth`, the queues and the
 /// crons, migrates the database and creates the services. It then calls
-/// [initialize] and hands over to its [ServerMode]. Once `auth` is initialized, the routes
-/// run behind its authentication, which proves the bearer of an access token.
+/// [initialize] and hands over to its [ServerMode]. Once the accounts are initialized, the routes
+/// run behind their authentication, which proves the bearer of an access token.
 /// The engine of scribe serves it: it routes each request by the table
 /// of [scribeRoutes], gives CORS for the origins of `CORS_ORIGINS`, the
 /// security headers and the deadline of each route, and answers what no route
@@ -102,29 +101,24 @@ abstract base class ScribeServer {
   /// process alone.
   Map<String, String> get fileVariables => const {};
 
-  /// Initializes the capabilities and starts the services of the project, once
-  /// in each isolate, before [initialize], for a process of [isolates] isolates.
+  /// The services of the project, which the server starts in each isolate
+  /// before [initialize], for a process of as many isolates, and stops once
+  /// it stopped serving.
   ///
-  /// The generated server calls the `Services.initialize(isolates:)` that
-  /// `scribe generate` writes in the services of the project, which initializes the
-  /// capabilities the environment configures with what the project declares,
-  /// registers its models and its migrations, migrates the database, creates
-  /// the services, then starts the queues and the crons. The default initializes
-  /// the capabilities of a project that declares none, Valkey and Postgres,
-  /// and creates no service. The server releases them once it stopped
-  /// serving.
-  Future<void> initializeServices({required int isolates}) => ServicesStartup.initialize(
-    createServices: _nothing,
-    disposeServices: _nothing,
-    capabilities: const ProjectCapabilities(),
-    isolates: isolates,
-  );
+  /// The generated server answers the `Services.server()` that
+  /// `scribe generate` writes in the services of the project, which
+  /// initializes the capabilities the environment configures with what the
+  /// project declares, registers its models and its migrations, migrates the
+  /// database, creates the services, then starts the queues and the crons.
+  /// fiber_backend reads them only through [ServerServices], so that it does
+  /// not depend on fiber_backend_services.
+  ServerServices get services;
 
   /// Registers the `fromJson` of every model the routes and the queues
   /// decode, again, on each hot reload of the development server, so that a
   /// changed `fromJson` takes effect without a restart.
   ///
-  /// [initializeServices] registers them the first time.
+  /// The `start` of [services] registers them the first time.
   void registerModels() {}
 
   /// The setup of the project's `main.dart`, run once in each isolate with
@@ -172,9 +166,6 @@ abstract base class ScribeServer {
   /// not a list of origins, stops the server with a `ConfigurationError`
   /// that names the variable, before a service starts or a migration runs.
   Future<void> run(ServerMode mode) => runServer(server: this, mode: mode);
-
-  /// Creates or releases nothing, for a server without services.
-  static Future<void> _nothing() async {}
 }
 
 /// The [ScribeServer.isInitialized] of each server. A server is a

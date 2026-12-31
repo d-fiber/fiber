@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/kit.dart'
+import 'package:fiber_backend_engine/kit.dart'
     show
         ServerStartup,
         StartupDisposeAlone,

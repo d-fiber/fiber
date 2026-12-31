@@ -32,9 +32,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
-import 'package:fiber_opaldb_dart/src/journal/store/node_store.dart';
-import 'package:fiber_opaldb_dart/src/journal/tree_file/tree_file_place.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
+import 'package:fiber_opaldb/src/journal/store/node_store.dart';
+import 'package:fiber_opaldb/src/journal/tree_file/tree_file_place.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
@@ -367,7 +367,7 @@ void main() {
       await save(library: library, name: 'one');
       await library.dispose();
       final script = (await Isolate.resolvePackageUri(
-        Uri.parse('package:fiber_opaldb_dart/fiber_opaldb_dart.dart'),
+        Uri.parse('package:fiber_opaldb/fiber_opaldb.dart'),
       ))!.resolve('../test/src/support/hold_lock.dart');
       final other = await Process.start(Platform.resolvedExecutable, [
         'run',

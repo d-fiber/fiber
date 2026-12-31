@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber/tooling/app-lints">Documentation</a> ·
+  <a href="https://fiber.tools/docs/tooling/app-lints">Documentation</a> ·
   <a href="https://pub.dev/documentation/fiber_app_lints/latest/">API reference</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/lints/targets/app/example/README.md">Example</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/lints/targets/app/CHANGELOG.md">Changelog</a> ·
@@ -67,7 +67,7 @@ The commands of `fiber_app` read the assets, the strings, the theme and the code
 
 ## Documentation
 
-- [Guide](https://docs.page/d-fiber/fiber/tooling/app-lints) in the Fiber documentation.
+- [Guide](https://fiber.tools/docs/tooling/app-lints) in the Fiber documentation.
 - [Example](https://github.com/d-fiber/fiber/blob/main/lints/targets/app/example/README.md) for a provider reported by a rule and its quick fix.
 - [API reference](https://pub.dev/documentation/fiber_app_lints/latest/) for the libraries the commands of `fiber_app` read.
 - [Changelog](https://github.com/d-fiber/fiber/blob/main/lints/targets/app/CHANGELOG.md) for every rule and the changes of each version.

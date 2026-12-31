@@ -29,7 +29,7 @@
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 
 import 'desk_tree.dart';
 import 'hall_tree.dart';

@@ -31,13 +31,8 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:fiber_backend_services/src/bucket/bucket_capability.dart';
-import 'package:fiber_backend_services/src/bucket/index/gen/database.dart';
-import 'package:fiber_backend_services/src/bucket/object_store.dart';
-import 'package:fiber_backend_services/src/bucket/visibility.dart';
-import 'package:fiber_backend_services/src/database/table/write/write_result.dart';
-import 'package:fiber_backend_services/src/diagnostics/logging/logger.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart'
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart'
     show
         UploadAppend,
         UploadHeld,
@@ -49,9 +44,11 @@ import 'package:fiber_backend_services/src/engine/kit.dart'
         uploadSessionOf,
         uploadStagingPrefix,
         uploadStartRefusal;
-import 'package:fiber_backend_services/src/environment/policy.dart';
-import 'package:fiber_backend_services/src/types/errors/refusal.dart';
-import 'package:fiber_backend_services/src/types/values/clock.dart';
+import 'package:fiber_backend_services/src/bucket/bucket_capability.dart';
+import 'package:fiber_backend_services/src/bucket/index/gen/database.dart';
+import 'package:fiber_backend_services/src/bucket/object_store.dart';
+import 'package:fiber_backend_services/src/bucket/visibility.dart';
+import 'package:fiber_backend_services/src/database/table/write/write_result.dart';
 
 /// The journal of the uploads sent in parts.
 const Logger _log = Logger('bucket:uploads');
@@ -75,7 +72,7 @@ String get stagingPrefix => uploadStagingPrefix;
 /// of 32 random bytes the kit draws from the system; the row is keyed by
 /// its SHA-256, so a copy of the database lets nobody resume an upload.
 ///
-/// [start] opens an upload, [key] reads it back from its token, [receive]
+/// [start] opens an upload, [find] reads it back from its token, [receive]
 /// takes one part, [bytesOf] reads the whole file once its last part
 /// arrived, and [finish] or [cancel] remove what it left. An upload
 /// nobody touches for [lifetime] is swept by the next [start] of any
@@ -83,11 +80,11 @@ String get stagingPrefix => uploadStagingPrefix;
 ///
 /// ```dart
 /// final uploads = PendingUploads.current;
-/// final started = await uploads.start(path: '/videos', account: null, name: 'clip.mp4', size: 20 << 20, data: null, maxFileBytes: 1 << 30);
-/// final upload = await uploads.key(started.token).require(path: '/videos', account: null);
+/// final started = await uploads.start(path: '/videos', account: null, name: 'clip.mp4', size: 20 << 20, data: null);
+/// final upload = await uploads.find(token: started.token, path: '/videos', account: null);
 /// final outcome = await uploads.receive(upload, offset: 0, part: firstPart);
 /// ```
-final class PendingUploads {
+final class PendingUploads implements ResumableUploads {
   /// The store the parts go to.
   final ResumableObjectStore _store;
 
@@ -121,7 +118,8 @@ final class PendingUploads {
   ///
   /// Throws a [Refusal] when the kit refuses them: `invalid` for an empty
   /// file or a name that is not one file, `tooLarge` past [maxFileBytes].
-  void checkStart(String name, int size, {required int maxFileBytes}) {
+  @override
+  void checkStart({required String name, required int size, required int maxFileBytes}) {
     if (uploadStartRefusal(name: name, size: size, maxFileBytes: maxFileBytes) case final refusal?) {
       throw _refusalOf(refusal);
     }
@@ -134,6 +132,7 @@ final class PendingUploads {
   ///
   /// The caller checks [name] and [size] first, by [checkStart]. It sweeps
   /// the expired uploads first, a few at a time.
+  @override
   Future<StartedUpload> start({
     required String path,
     required String? account,
@@ -164,12 +163,14 @@ final class PendingUploads {
     return StartedUpload(token: session.token, expiresAt: expiresAt);
   }
 
-  /// The upload [token] names, which [PendingUploadKey.require] reads.
-  PendingUploadKey key(String token) => PendingUploadKey._(token);
-
-  /// The upload [token] names, sent to [path] by [account], for
-  /// [PendingUploadKey.require].
-  static Future<PendingUpload> _require({required String token, required String path, required String? account}) async {
+  /// The upload under way that [token] resumes, sent to [path] by
+  /// [account].
+  ///
+  /// Throws a [Refusal.missing] when no upload has the token, when it
+  /// expired, or when it belongs to another path or another account, the
+  /// same refusal for all, so that a guess learns nothing.
+  @override
+  Future<PendingFile> find({required String token, required String path, required String? account}) async {
     final session = uploadSessionOf(token);
     final upload = session == null ? null : await pendingUploadTable.key(PendingUploadId(session.id)).get();
     if (upload == null || upload.path != path || upload.account != account || !upload.expiresAt.isAfter(Clock.now())) {
@@ -177,7 +178,7 @@ final class PendingUploads {
         'No upload under way has this token; start the upload again.',
       );
     }
-    return upload;
+    return _PendingRow(upload);
   }
 
   /// Takes [part], the bytes of [upload] that start at [offset], and
@@ -190,33 +191,35 @@ final class PendingUploads {
   /// closes the object, and answers [UploadComplete], again when it is sent
   /// again. Throws a [Refusal]: `invalid` for a part off its place or of
   /// the wrong length, `conflict` for a part after a gap.
-  Future<UploadProgress> receive(
-    PendingUpload upload, {
+  @override
+  Future<UploadProgress> receive({
+    required PendingFile upload,
     required int offset,
     required Uint8List part,
   }) async {
+    final row = _rowOf(upload);
     switch (planUploadChunk(
-      size: upload.byteSize,
-      received: upload.received,
+      size: row.byteSize,
+      received: row.received,
       offset: offset,
       length: part.length,
     )) {
       case UploadRefused(:final refusal):
         throw _refusalOf(refusal);
       case UploadHeld(:final isLast):
-        return isLast ? UploadComplete(upload) : UploadPartial(upload.received);
+        return isLast ? UploadComplete(upload) : UploadPartial(row.received);
       case UploadAppend(part: final number, :final isLast):
         await _store.sendResumable(
-          key: _stagingKeyOf(upload),
-          handle: upload.handle,
+          key: _stagingKeyOf(row),
+          handle: row.handle,
           part: part,
           number: number,
           offset: offset,
-          total: upload.byteSize,
+          total: row.byteSize,
         );
         final received = offset + part.length;
         await pendingUploadTable
-            .where((o) => o.id.eq(upload.id)..received.eq(offset))
+            .where((o) => o.id.eq(row.id)..received.eq(offset))
             .update(
               (o) => o
                 ..received(received)
@@ -233,14 +236,16 @@ final class PendingUploads {
   /// The stream holds at most two parts, 16 MiB, whatever the size of the
   /// file. It throws a [StateError] when the store answers less than the
   /// file holds.
-  Stream<List<int>> bytesOf(PendingUpload upload) async* {
-    final key = _stagingKeyOf(upload);
-    final size = upload.byteSize;
+  @override
+  Stream<List<int>> bytesOf(PendingFile upload) async* {
+    final row = _rowOf(upload);
+    final key = _stagingKeyOf(row);
+    final size = row.byteSize;
     Future<Uint8List> read(int start) async {
       final end = min(start + uploadChunkBytes, size);
       final bytes = await _store.key(key, visibility: Visibility.private).get(start: start, end: end);
       if (bytes == null || bytes.length != end - start) {
-        throw StateError('The store holds less of the upload than it sent.');
+        throw StateError('The store holds less of the row than it sent.');
       }
       return bytes;
     }
@@ -260,18 +265,22 @@ final class PendingUploads {
 
   /// Removes what [upload] left once its route answered for good: the file
   /// its parts made, then its row.
-  Future<void> finish(PendingUpload upload) async {
-    await _store.keys([_stagingKeyOf(upload)], visibility: Visibility.private).delete();
-    await _forget(upload.id);
+  @override
+  Future<void> finish(PendingFile upload) async {
+    final row = _rowOf(upload);
+    await _store.keys([_stagingKeyOf(row)], visibility: Visibility.private).delete();
+    await _forget(row.id);
   }
 
   /// Abandons [upload] at the request of its client: its parts in the
   /// store, the file they may already make, then its row.
-  Future<void> cancel(PendingUpload upload) async {
-    final key = _stagingKeyOf(upload);
-    await _store.abortResumable(key: key, handle: upload.handle);
+  @override
+  Future<void> cancel(PendingFile upload) async {
+    final row = _rowOf(upload);
+    final key = _stagingKeyOf(row);
+    await _store.abortResumable(key: key, handle: row.handle);
     await _store.keys([key], visibility: Visibility.private).delete();
-    await _forget(upload.id);
+    await _forget(row.id);
   }
 
   /// Abandons a few uploads past their expiry, each claimed by the removal
@@ -301,6 +310,15 @@ final class PendingUploads {
   /// Removes the row [id].
   Future<void> _forget(PendingUploadId id) => pendingUploadTable.where((o) => o.id.eq(id)).delete();
 
+  /// The row of [file], which [find] read.
+  ///
+  /// Throws an [ArgumentError] for an upload another [ResumableUploads]
+  /// read.
+  static PendingUpload _rowOf(PendingFile file) => switch (file) {
+    _PendingRow(:final row) => row,
+    _ => throw ArgumentError.value(file, 'file', 'An upload PendingUploads did not read'),
+  };
+
   /// The key the parts of [upload] go to.
   static String _stagingKeyOf(PendingUpload upload) => '$stagingPrefix${upload.id}';
 
@@ -312,57 +330,29 @@ final class PendingUploads {
   };
 }
 
-/// The upload a token names, as [PendingUploads.key] selects it.
-final class PendingUploadKey {
-  /// The token the client sent back.
-  final String _token;
+/// An upload under way, read from its row.
+final class _PendingRow implements PendingFile {
+  /// The row of the upload.
+  final PendingUpload row;
 
-  /// The upload [_token] names.
-  const PendingUploadKey._(this._token);
+  /// The upload of [row].
+  const _PendingRow(this.row);
 
-  /// The upload, sent to [path] by [account].
-  ///
-  /// Throws a [Refusal.missing] when no upload has the token, when it
-  /// expired, or when it belongs to another path or another account, the
-  /// same refusal for all, so that a guess learns nothing.
-  Future<PendingUpload> require({required String path, required String? account}) =>
-      PendingUploads._require(token: _token, path: path, account: account);
-}
+  @override
+  String get id => row.id.value;
 
-/// An upload [PendingUploads.start] opened: the token its client sends with
-/// every part, and when it expires unless a part arrives.
-final class StartedUpload {
-  /// The bearer of the upload, 43 characters of base64url, which only its
-  /// client knows.
-  final String token;
+  @override
+  String get name => row.name;
 
-  /// When the upload is swept unless a part arrives first.
-  final DateTime expiresAt;
+  @override
+  int get byteSize => row.byteSize;
 
-  /// The upload of [token], expiring at [expiresAt].
-  const StartedUpload({required this.token, required this.expiresAt});
-}
+  @override
+  int get received => row.received;
 
-/// What an upload holds after a part.
-sealed class UploadProgress {
-  /// A state of an upload.
-  const UploadProgress();
-}
+  @override
+  DateTime get expiresAt => row.expiresAt;
 
-/// The upload still waits for parts; it holds [received] bytes.
-final class UploadPartial extends UploadProgress {
-  /// How many bytes the store holds, where the next part starts.
-  final int received;
-
-  /// An upload that holds [received] bytes.
-  const UploadPartial(this.received);
-}
-
-/// The last part arrived and closed the file of [upload].
-final class UploadComplete extends UploadProgress {
-  /// The row of the upload, its name, its size and its data.
-  final PendingUpload upload;
-
-  /// The upload [upload], whole.
-  const UploadComplete(this.upload);
+  @override
+  String? get data => row.data;
 }

@@ -75,7 +75,7 @@ import 'tree_owners.dart';
 /// description carries the key only when it is.
 final class OpaldbGenerator extends Generator {
   /// The library the generated code imports the API of opaldb from: that
-  /// of `fiber_opaldb_dart`, or that of a package which exports it and
+  /// of `fiber_opaldb`, or that of a package which exports it and
   /// which the project depends on instead, so that the import names a
   /// package of the project.
   final String library;
