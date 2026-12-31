@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://github.com/d-fiber/fiber">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-white.png">
+      <img src="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-dark.png" alt="Fiber" width="220">
+    </picture>
+  </a>
+</p>
+
 <h1 align="center">fiber_services_analytika</h1>
 
 <p align="center">
@@ -6,19 +15,23 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/fiber_services_analytika"><img src="https://img.shields.io/pub/v/fiber_services_analytika.svg" alt="pub version"></a>
-  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_services_analytika/score"><img src="https://img.shields.io/pub/points/fiber_services_analytika" alt="pub points"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://pub.dev/documentation/fiber_services_analytika/latest/">API reference</a> |
-  <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/services/example/lib/main.dart">Example</a> |
-  <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/services/CHANGELOG.md">Changelog</a> |
-  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika">All the fiber_analytika packages</a>
+  <a href="https://fiber.tools/docs/services#logging-and-recording-analytics">Documentation</a> ·
+  <a href="https://pub.dev/documentation/fiber_services_analytika/latest/">API reference</a> ·
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/services/example/lib/main.dart">Example</a> ·
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/services/CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika">All the fiber_analytika packages</a> ·
+  <a href="https://github.com/d-fiber/fiber">Fiber</a>
 </p>
 
 Everything is recorded from the moment `Analytika.initialize()` runs, with no consent to ask and nothing to configure, and nothing leaves the device unless you send it: the package has no network code and no tracking id. The screens and the taps come from [fiber_app_analytika](https://pub.dev/packages/fiber_app_analytika).
+
+> `fiber_services_analytika` is part of [Fiber](https://github.com/d-fiber/fiber). A Fiber app gets it through `fiber_app_services` and does not declare it.
 
 ## Installation
 
@@ -37,7 +50,7 @@ Future<void> main() async {
 final indicators = Analytika.reports.indicators.value;
 ```
 
-A service declares its own events in a typed group, whose code the build of [fiber_services](https://pub.dev/packages/fiber_services) writes, and reads how often they were sent:
+A service declares its own events in a typed group, whose code the build of [fiber_app_services](https://pub.dev/packages/fiber_app_services) writes, and reads how often they were sent:
 
 ```dart
 @Analytics(tag: 'cart')
@@ -54,6 +67,13 @@ A field is a number, a bool, an enum or a `@Json` model of them: never a `String
 
 The analytics are kept 30 days: at each launch, then once a day, everything dated older than that is deleted on their own, the sessions with their screens, taps, events and uses of the features, the runs and the days of use. Only the first launch, the first version, the count of sessions and the retention milestones outlive it. `retentionDays` may shorten that, never lengthen it. A row dated more than a day after the time of the purge, written while the clock of the device was ahead, is deleted with them. Removing the call to `Analytika.initialize()` turns the analytics off. See [`example/lib/main.dart`](https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/services/example/lib/main.dart) for a custom event, a funnel and the sending of the analytics of a shop.
 
+## Documentation
+
+- [Guide](https://fiber.tools/docs/services#logging-and-recording-analytics) in the Fiber documentation.
+
+## Contributing
+
+Issues and pull requests go to [d-fiber/fiber](https://github.com/d-fiber/fiber), as [CONTRIBUTING.md](https://github.com/d-fiber/fiber/blob/main/CONTRIBUTING.md) explains. Report a vulnerability privately, as [SECURITY.md](https://github.com/d-fiber/fiber/blob/main/SECURITY.md) explains.
 
 ## License
 

@@ -33,9 +33,9 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
-import 'package:fiber_opaldb_dart/src/disk/write_lock.dart';
-import 'package:fiber_opaldb_dart/src/engine/odb_engine.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
+import 'package:fiber_opaldb/src/disk/write_lock.dart';
+import 'package:fiber_opaldb/src/engine/odb_engine.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
@@ -206,7 +206,7 @@ void main() {
     // Arrange
     final path = WriteLock.fileOf(folder.path, name: 'journal.a');
     final script = (await Isolate.resolvePackageUri(
-      Uri.parse('package:fiber_opaldb_dart/fiber_opaldb_dart.dart'),
+      Uri.parse('package:fiber_opaldb/fiber_opaldb.dart'),
     ))!.resolve('../test/src/support/hold_lock.dart');
     final other = await Process.start(Platform.resolvedExecutable, [
       'run',

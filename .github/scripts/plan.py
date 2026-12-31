@@ -49,6 +49,7 @@ EVERYTHING, NOTHING, RELEASE_CHECK = "everything", "nothing", "release-check"
 GITHUB_FILES = {
     ".github/workflows/publish.yml": RELEASE_CHECK,
     ".github/workflows/pull_request_authors.yml": NOTHING,
+    ".github/workflows/ci_failure_comment.yml": NOTHING,
     ".github/scripts/check_release.sh": RELEASE_CHECK,
     ".github/scripts/release.sh": RELEASE_CHECK,
     ".github/scripts/check_title.sh": NOTHING,
@@ -301,6 +302,8 @@ def matrices(plan: Plan, is_push: bool) -> dict:
         "convergence": [package for package in tested if package["convergence"]],
         "devtools": [package for package in tested if package["devtools"]],
         "native": [package for package in full if package["native_crash"]],
+        "platforms": [package for package in full if package["platform_tests"]],
+        "engines": [package for package in tested if package["native_suite"]],
         "downgrade": full,
         "published": described(plan.released()),
         "release_check": described(plan.release_checked()),

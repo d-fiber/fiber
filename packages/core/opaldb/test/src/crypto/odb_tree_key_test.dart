@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_opaldb_dart/src/crypto/odb_tree_key.dart';
-import 'package:fiber_opaldb_dart/src/identity/odb_stamp.dart';
+import 'package:fiber_opaldb/src/crypto/odb_tree_key.dart';
+import 'package:fiber_opaldb/src/identity/odb_stamp.dart';
 import 'package:test/test.dart';
 
 import '../support/test_engine.dart';

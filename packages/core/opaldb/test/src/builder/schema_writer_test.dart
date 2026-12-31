@@ -29,7 +29,7 @@
 
 import 'dart:convert';
 
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 import 'package:test/test.dart';
 
 import '../../../example/design/tree/design_file.dart' as design;

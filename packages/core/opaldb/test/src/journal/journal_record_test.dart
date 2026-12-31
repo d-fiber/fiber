@@ -30,14 +30,14 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:fiber_opaldb_dart/src/identity/odb_stamp.dart';
-import 'package:fiber_opaldb_dart/src/journal/records/journal_record.dart';
-import 'package:fiber_opaldb_dart/src/journal/records/journal_tables.dart';
-import 'package:fiber_opaldb_dart/src/journal/records/recent_removal.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_bytes.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_op.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_value.dart';
-import 'package:fiber_opaldb_dart/src/nodes/pages/node_page.dart';
+import 'package:fiber_opaldb/src/identity/odb_stamp.dart';
+import 'package:fiber_opaldb/src/journal/records/journal_record.dart';
+import 'package:fiber_opaldb/src/journal/records/journal_tables.dart';
+import 'package:fiber_opaldb/src/journal/records/recent_removal.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_bytes.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_op.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_value.dart';
+import 'package:fiber_opaldb/src/nodes/pages/node_page.dart';
 import 'package:test/test.dart';
 
 import '../support/test_engine.dart';

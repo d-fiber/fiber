@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://github.com/d-fiber/fiber">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-white.png">
+      <img src="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-dark.png" alt="Fiber" width="220">
+    </picture>
+  </a>
+</p>
+
 <h1 align="center">fiber_lint</h1>
 
 <p align="center">
@@ -6,18 +15,21 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/fiber_lint"><img src="https://img.shields.io/pub/v/fiber_lint.svg" alt="pub version"></a>
-  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_lint/score"><img src="https://img.shields.io/pub/points/fiber_lint" alt="pub points"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/d-fiber/fiber/blob/main/lints/core/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://pub.dev/documentation/fiber_lint/latest/">API reference</a> |
-  <a href="https://github.com/d-fiber/fiber/blob/main/lints/core/example/bin/main.dart">Example</a> |
-  <a href="https://github.com/d-fiber/fiber/blob/main/lints/core/CHANGELOG.md">Changelog</a>
+  <a href="https://pub.dev/documentation/fiber_lint/latest/">API reference</a> ·
+  <a href="https://github.com/d-fiber/fiber/blob/main/lints/core/example/bin/main.dart">Example</a> ·
+  <a href="https://github.com/d-fiber/fiber/blob/main/lints/core/CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/d-fiber/fiber">Fiber</a>
 </p>
 
 A package turns the analyzer plugin on to get the rules, or a plugin of its own registers them next to its own rules. The package is pure Dart, as the analysis server needs to compile a plugin.
+
+> `fiber_lint` is part of [Fiber](https://github.com/d-fiber/fiber). A Fiber app gets it through `fiber_app` and `fiber_app_services` and does not declare it.
 
 ## Features
 
@@ -145,6 +157,10 @@ List one plugin only: this one, or a plugin that registers `commonLints`, as `fi
 ```sh
 dart test --run-skipped --tags slow
 ```
+
+## Contributing
+
+Issues and pull requests go to [d-fiber/fiber](https://github.com/d-fiber/fiber), as [CONTRIBUTING.md](https://github.com/d-fiber/fiber/blob/main/CONTRIBUTING.md) explains. Report a vulnerability privately, as [SECURITY.md](https://github.com/d-fiber/fiber/blob/main/SECURITY.md) explains.
 
 ## License
 

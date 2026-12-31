@@ -2,7 +2,7 @@ name: fiber_observable
 description: >-
   Values to read now and follow after, changed through methods: typed values,
   lists, maps and sets that notify only when they really change.
-version: 5.0.0
+version: 5.0.1
 repository: https://github.com/d-fiber/fiber/tree/main/packages/core/observable
 issue_tracker: https://github.com/d-fiber/fiber/issues
 

@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// Checks the prebuilt libraries of the engine that `fiber_opaldb_dart` holds.
+/// Checks the prebuilt libraries of the engine that `fiber_opaldb` holds.
 ///
 /// ```sh
 /// dart run tool/prebuilt_check.dart                               # beside ../core
@@ -46,7 +46,7 @@ library;
 
 import 'dart:io';
 
-import 'package:fiber_opaldb_dart/src/hook/engine.dart';
+import 'package:fiber_opaldb/src/hook/engine.dart';
 
 import 'src/prebuilt_check.dart';
 

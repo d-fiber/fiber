@@ -29,16 +29,16 @@
 
 import 'dart:math';
 
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
-import 'package:fiber_opaldb_dart/src/identity/odb_stamp.dart';
-import 'package:fiber_opaldb_dart/src/nodes/doc/native/native_node_doc.dart';
-import 'package:fiber_opaldb_dart/src/nodes/doc/node_doc.dart';
-import 'package:fiber_opaldb_dart/src/nodes/doc/node_source.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_entry.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_field.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_op.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_value.dart';
-import 'package:fiber_opaldb_dart/src/nodes/view/node_reach.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
+import 'package:fiber_opaldb/src/identity/odb_stamp.dart';
+import 'package:fiber_opaldb/src/nodes/doc/native/native_node_doc.dart';
+import 'package:fiber_opaldb/src/nodes/doc/node_doc.dart';
+import 'package:fiber_opaldb/src/nodes/doc/node_source.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_entry.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_field.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_op.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_value.dart';
+import 'package:fiber_opaldb/src/nodes/view/node_reach.dart';
 import 'package:test/test.dart';
 
 import '../../../example/tree/library.dart';

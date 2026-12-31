@@ -35,8 +35,8 @@ import 'dart:io';
 
 import 'package:code_assets/code_assets.dart';
 
-import 'package:fiber_opaldb_dart/src/hook/cargo.dart';
-import 'package:fiber_opaldb_dart/src/hook/engine.dart';
+import 'package:fiber_opaldb/src/hook/cargo.dart';
+import 'package:fiber_opaldb/src/hook/engine.dart';
 
 import 'library_format.dart';
 

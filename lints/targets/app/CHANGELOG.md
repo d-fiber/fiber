@@ -1,3 +1,7 @@
+## 7.0.1
+
+* The repository and issue tracker links on pub.dev point at the monorepo, where the package now lives, and the README follows the layout of the Fiber packages. No code changes.
+
 ## 7.0.0
 
 The plugin registers the rules of fiber_lint 2, whose five rules of the naming guide are now on with the plugin. An app that was clean on 6.0.2 can get new findings.

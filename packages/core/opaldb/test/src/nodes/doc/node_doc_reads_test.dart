@@ -27,11 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_opaldb_dart/src/nodes/doc/doc_shape.dart';
-import 'package:fiber_opaldb_dart/src/nodes/doc/node_doc.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_bytes.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_writers.dart';
-import 'package:fiber_opaldb_dart/src/nodes/view/view_shapes.dart';
+import 'package:fiber_opaldb/src/nodes/doc/doc_shape.dart';
+import 'package:fiber_opaldb/src/nodes/doc/node_doc.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_bytes.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_writers.dart';
+import 'package:fiber_opaldb/src/nodes/view/view_shapes.dart';
 import 'package:test/test.dart';
 
 import '../../../../example/tree/library.dart';

@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://github.com/d-fiber/fiber">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-white.png">
+      <img src="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-dark.png" alt="Fiber" width="220">
+    </picture>
+  </a>
+</p>
+
 <h1 align="center">fiber_app</h1>
 
 <p align="center">
@@ -6,19 +15,23 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/fiber_app"><img src="https://img.shields.io/pub/v/fiber_app.svg" alt="pub version"></a>
-  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_app/score"><img src="https://img.shields.io/pub/points/fiber_app" alt="pub points"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/d-fiber/fiber/blob/main/targets/app/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://pub.dev/documentation/fiber_app/latest/">API reference</a> |
-  <a href="https://github.com/d-fiber/fiber/tree/main/targets/app/example">Examples</a> |
-  <a href="https://github.com/d-fiber/fiber/blob/main/targets/app/CHANGELOG.md">Changelog</a> |
-  <a href="https://github.com/d-fiber/fiber/tree/main/services/app">fiber_app_services</a>
+  <a href="https://fiber.tools/docs/app">Documentation</a> ·
+  <a href="https://pub.dev/documentation/fiber_app/latest/">API reference</a> ·
+  <a href="https://github.com/d-fiber/fiber/tree/main/targets/app/example">Examples</a> ·
+  <a href="https://github.com/d-fiber/fiber/blob/main/targets/app/CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/d-fiber/fiber/tree/main/services/app">fiber_app_services</a> ·
+  <a href="https://github.com/d-fiber/fiber">Fiber</a>
 </p>
 
-Screens and their state, routes, texts, assets, dates and prices, the analytics of the screens, and the tools that generate, check and test them. Your app imports the library of its family of devices, `package:fiber_app/mobile.dart`, `package:fiber_app/desktop.dart` or `package:fiber_app/web.dart`, and nothing else, not even `package:flutter`. It always comes with its sibling, [fiber_app_services](https://github.com/d-fiber/fiber/tree/main/services/app), and `main` starts the services before the app.
+Screens and their state, routes, texts, assets, dates and prices, the analytics of the screens, and the tools that generate, check and test them. Your app imports the library of its family of devices, `package:fiber_app/mobile.dart`, `package:fiber_app/desktop.dart` or `package:fiber_app/web.dart`, and nothing else, not even `package:flutter`.
+
+> `fiber_app` is part of [Fiber](https://github.com/d-fiber/fiber). It is one of the two umbrellas of a Fiber app and always comes with its sibling, [fiber_app_services](https://pub.dev/packages/fiber_app_services), and `main` starts the services before the app.
 
 |             | Android | iOS   | Linux | macOS  | Web | Windows |
 |-------------|---------|-------|-------|--------|-----|---------|
@@ -65,9 +78,14 @@ A computer app imports `package:fiber_app/desktop.dart` and starts a `Desktop`, 
 
 ## Documentation
 
+- [Guide](https://fiber.tools/docs/app), with a page for [provider](https://fiber.tools/docs/app/provider), the [navigator](https://fiber.tools/docs/app/navigator), the [strings](https://fiber.tools/docs/app/strings), the [assets](https://fiber.tools/docs/app/assets), the [theme](https://fiber.tools/docs/app/theme) and the [widgets](https://fiber.tools/docs/app/widgets).
 - [API reference](https://pub.dev/documentation/fiber_app/latest/) for every class and command.
 - [Examples](https://github.com/d-fiber/fiber/tree/main/targets/app/example) for the root widget, the navigator, the typed assets and the strings, each on a screen or two.
 - [Changelog](https://github.com/d-fiber/fiber/blob/main/targets/app/CHANGELOG.md) for everything the package offers and the changes of each version.
+
+## Contributing
+
+Issues and pull requests go to [d-fiber/fiber](https://github.com/d-fiber/fiber), as [CONTRIBUTING.md](https://github.com/d-fiber/fiber/blob/main/CONTRIBUTING.md) explains. Report a vulnerability privately, as [SECURITY.md](https://github.com/d-fiber/fiber/blob/main/SECURITY.md) explains.
 
 ## License
 
