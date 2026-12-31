@@ -32,6 +32,7 @@ import 'dart:io';
 import 'package:caleb_ci/src/checks/analyzer_plugins_check.dart';
 import 'package:caleb_ci/src/checks/app_folder_cycles_check.dart';
 import 'package:caleb_ci/src/checks/app_sources_check.dart';
+import 'package:caleb_ci/src/checks/backend_sides_check.dart';
 import 'package:caleb_ci/src/checks/comments/comment_check.dart';
 import 'package:caleb_ci/src/checks/docs_check.dart';
 import 'package:caleb_ci/src/checks/finding.dart';
@@ -71,6 +72,10 @@ enum RepositoryRule {
   /// No package of the services side declares `fiber_app`.
   servicesApp,
 
+  /// `fiber_backend` and `fiber_backend_services` never declare each other,
+  /// and `fiber_backend_engine` declares nothing of `services/` or `targets/`.
+  backendSides,
+
   /// The app declares no `fiber_json`.
   layers,
 
@@ -107,6 +112,7 @@ enum RepositoryRule {
     RepositoryRule.innerPackages => InnerPackagesCheck(workspace: Workspace.load(repository: repository)),
     RepositoryRule.nativePlugins => NativePluginsCheck(Workspace.load(repository: repository)),
     RepositoryRule.servicesApp => ServicesAppCheck(Workspace.load(repository: repository)),
+    RepositoryRule.backendSides => BackendSidesCheck(Workspace.load(repository: repository)),
     RepositoryRule.layers => LayersCheck(Workspace.load(repository: repository)),
     RepositoryRule.sharedPackages => SharedPackagesCheck(Workspace.load(repository: repository)),
     RepositoryRule.analyzerPlugins => AnalyzerPluginsCheck(Workspace.load(repository: repository)),

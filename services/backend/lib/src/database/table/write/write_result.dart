@@ -29,7 +29,7 @@
 
 import 'dart:async';
 
-import 'package:fiber_backend_services/src/types/errors/refusal.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 
 /// The outcome of a database write: what it wrote, or why it was refused.
 ///

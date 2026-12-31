@@ -3,7 +3,7 @@ description: >-
   The services of a Fiber program, shared by the app and the backend: the
   service annotation and base class, and the scope that creates and disposes
   of the services in order.
-version: 1.0.0
+version: 1.0.1
 repository: https://github.com/d-fiber/fiber/tree/main/services/core
 issue_tracker: https://github.com/d-fiber/fiber/issues
 topics:

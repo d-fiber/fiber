@@ -27,10 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/clients/valkey/connection/valkey_url.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart';
-import 'package:fiber_backend_services/src/environment/kit_address.dart';
-import 'package:fiber_backend_services/src/types/errors/programming_error.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart';
 import 'package:meta/meta.dart';
 
 /// The address of the broker, read from `QUEUE_URL`, whose scheme picks the

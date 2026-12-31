@@ -29,9 +29,9 @@
 
 import 'dart:async';
 
+import 'package:fiber_backend_engine/kit.dart' show jitteredStart;
 import 'package:fiber_backend_services/capabilities.dart';
 import 'package:fiber_backend_services/src/cron/run/cron_retry.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' show jitteredStart;
 import 'package:fiber_backend_services/types.dart';
 import 'package:test/test.dart';
 

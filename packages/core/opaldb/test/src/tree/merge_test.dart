@@ -176,17 +176,18 @@ void main() {
       return library;
     }
 
+    const title = 'a title that only a holder of the key reads';
     final a = await sealing(ray);
     final b = await sealing(ana);
-    await a.loans.key('l1').save(Loan()..book.setModel(book('one')));
+    await a.loans.key('l1').save(Loan()..book.setModel(book(title)));
     await b.loans.key('l2').save(Loan()..book.setModel(book('two')));
     expect(a.loans.all.keys, ['l1', 'l2']);
-    expect(b.loans.all.getSync()['l1']?.book.value.title.value.text.value, 'one');
+    expect(b.loans.all.getSync()['l1']?.book.value.title.value.text.value, title);
     expect(
       latin1.decode(
         journalOf(folder: folder.path, author: ray.id).readAsBytesSync(),
       ),
-      isNot(contains('one')),
+      isNot(contains(title)),
     );
     await b.loans.keys(['l1']).delete();
     expect(a.loans.all.keys, ['l2']);

@@ -27,11 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart' as kit;
 import 'package:fiber_backend_services/src/auth/account/change/account_change.dart';
 import 'package:fiber_backend_services/src/auth/account/change/change_steps.dart';
 import 'package:fiber_backend_services/src/auth/auth_client.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
-import 'package:fiber_backend_services/src/types/scope/caller.dart';
 
 /// The proof, asked again of the owner of a session, that lets it make a
 /// sensitive change.

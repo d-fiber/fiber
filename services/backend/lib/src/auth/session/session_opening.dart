@@ -27,12 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/kit.dart' as kit;
 import 'package:fiber_backend_services/src/auth/auth_client.dart';
 import 'package:fiber_backend_services/src/auth/device/device_proof.dart';
 import 'package:fiber_backend_services/src/auth/sign_in/sign_in_result.dart';
 import 'package:fiber_backend_services/src/auth/sign_in/sign_in_steps.dart';
 import 'package:fiber_backend_services/src/auth/tables/gen/database.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
 
 /// What a way in already knows of the device a session opens on, which
 /// decides whether an unknown device is challenged, reported, or trusted.

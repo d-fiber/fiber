@@ -34,10 +34,11 @@ import 'package:fiber_backend/src/http/auth/account_authentication.dart';
 import 'package:fiber_backend/src/http/middleware/request_scope_middleware.dart';
 import 'package:fiber_backend/src/http/routing/pipeline.dart';
 import 'package:fiber_backend/src/http/runtime.dart';
+import 'package:fiber_backend/src/http/serving_services.dart';
 import 'package:fiber_backend/src/server/engine_table.dart';
 import 'package:fiber_backend/src/server/scribe_server.dart';
-import 'package:fiber_backend_services/backend.dart';
-import 'package:fiber_backend_services/engine.dart' as engine;
+import 'package:fiber_backend_engine/engine.dart' as engine;
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 
 /// What a [ScribeServer] does once [ScribeServer.run] is called: it sets
 /// the environment, initializes the services of an isolate, and starts, reloads
@@ -71,8 +72,8 @@ final class ServerBoot {
   /// listening on [address] and [port].
   ///
   /// The log is configured first, in each isolate, since its level and
-  /// format are static state of the isolate. [ScribeServer.initializeServices]
-  /// then initializes the capabilities the environment configures, migrates the
+  /// format are static state of the isolate. The `start` of
+  /// [ScribeServer.services] then initializes the capabilities the environment configures, migrates the
   /// database and creates the services, and [ScribeServer.initialize] runs once
   /// they are ready.
   Future<void> initializeServices({
@@ -82,7 +83,8 @@ final class ServerBoot {
     required int isolates,
   }) async {
     Logger.configureFrom(environment);
-    await server.initializeServices(isolates: isolates);
+    ServingServices.current = server.services;
+    await ServingServices.current.start(isolates);
     await server.initialize(address: address, port: port);
     markServerInitialized(server);
   }
@@ -131,7 +133,7 @@ final class ServerBoot {
   /// where the owner filter of the tables reads it;
   /// [refusedSocketHandshakes], which turns a WebSocket upgrade any
   /// middleware below refused into the close code of its refusal; then,
-  /// once `auth` is initialized, [accountAuthentication], before the global
+  /// once the accounts are initialized, [accountAuthentication], before the global
   /// middleware of the project.
   ///
   /// CORS, the security headers and the deadline of a route are the
@@ -141,7 +143,9 @@ final class ServerBoot {
   /// handlers as the engine has routes.
   Pipeline protection() {
     final scope = const Pipeline().addMiddleware(requestScope()).addMiddleware(refusedSocketHandshakes());
-    return AuthCapability.isInitialized.value ? scope.addMiddleware(accountAuthentication()) : scope;
+    return ServingServices.isServing && ServingServices.current.isAuthInitialized
+        ? scope.addMiddleware(accountAuthentication())
+        : scope;
   }
 
   /// Starts serving on [address] and [port], in development, which serves

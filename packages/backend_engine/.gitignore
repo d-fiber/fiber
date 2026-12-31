@@ -1,0 +1,10 @@
+.DS_Store
+
+.dart_tool/
+pubspec.lock
+pubspec_overrides.yaml
+build/
+coverage/
+.*.xml.tmp
+.env
+.env.keys

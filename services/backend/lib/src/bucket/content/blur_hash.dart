@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
+import 'package:fiber_backend_engine/kit.dart' as kit;
 
 /// Whether [hash] is a well-formed blurhash, the preview a client sends
 /// with an image.

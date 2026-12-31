@@ -27,12 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/sms/address/phone_number.dart';
 import 'package:fiber_backend_services/src/sms/message/sms_message.dart';
 import 'package:fiber_backend_services/src/sms/sms_capability.dart';
 import 'package:fiber_backend_services/src/support/declaration_seal.dart';
 import 'package:fiber_backend_services/src/support/name_rule.dart';
-import 'package:fiber_backend_services/src/types/errors/programming_error.dart';
 import 'package:meta/meta.dart';
 
 /// An SMS the project writes once and sends with different data.

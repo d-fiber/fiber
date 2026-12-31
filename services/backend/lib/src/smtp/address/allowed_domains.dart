@@ -27,9 +27,9 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart' as kit;
 import 'package:fiber_backend_services/src/smtp/address/mail_address.dart';
-import 'package:fiber_backend_services/src/types/errors/programming_error.dart';
 import 'package:meta/meta.dart';
 
 /// The domains a staging server may send emails to, every other recipient

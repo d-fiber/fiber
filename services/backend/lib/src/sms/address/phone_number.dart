@@ -36,7 +36,7 @@
 /// one person, and a table that stores it finds it again.
 library;
 
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
+import 'package:fiber_backend_engine/kit.dart' as kit;
 
 /// The digits [raw] spells, in the form E.164, or null when it is not a
 /// number in international form.

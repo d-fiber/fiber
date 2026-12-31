@@ -47,12 +47,8 @@
 /// ```
 library;
 
-import 'package:fiber_backend_services/src/database/connection/database_session.dart';
-import 'package:fiber_backend_services/src/database/evolution/schema_difference.dart';
-import 'package:fiber_backend_services/src/database/protection/encryption/column_keys.dart';
-import 'package:fiber_backend_services/src/database/protection/encryption/search_key.dart';
-import 'package:fiber_backend_services/src/diagnostics/logging/logger.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart'
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart'
     show
         SchemaVerification,
         TableSchema,
@@ -61,7 +57,11 @@ import 'package:fiber_backend_services/src/engine/kit.dart'
         VerificationGroup,
         VerificationRun,
         VerificationStatement;
-import 'package:fiber_backend_services/src/engine/services.dart';
+import 'package:fiber_backend_engine/operations.dart';
+import 'package:fiber_backend_services/src/database/connection/database_session.dart';
+import 'package:fiber_backend_services/src/database/evolution/schema_difference.dart';
+import 'package:fiber_backend_services/src/database/protection/encryption/column_keys.dart';
+import 'package:fiber_backend_services/src/database/protection/encryption/search_key.dart';
 
 /// The logger of the verification, whose lines carry the scope
 /// `database:verify`.

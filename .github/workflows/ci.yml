@@ -38,6 +38,8 @@ jobs:
       analyze: ${{ steps.packages.outputs.analyze }}
       packages: ${{ steps.packages.outputs.packages }}
       tests: ${{ steps.packages.outputs.tests }}
+      coverage: ${{ steps.packages.outputs.coverage }}
+      coverage_merge: ${{ steps.packages.outputs.coverage_merge }}
       convergence: ${{ steps.packages.outputs.convergence }}
       devtools: ${{ steps.packages.outputs.devtools }}
       native: ${{ steps.packages.outputs.native }}
@@ -102,7 +104,7 @@ jobs:
             plan="$(python3 .github/scripts/plan.py --base "$BASE" --head "$HEAD" "${push[@]}" --format json)"
             python3 .github/scripts/plan.py --base "$BASE" --head "$HEAD" --format summary >> "$GITHUB_STEP_SUMMARY"
           fi
-          for key in analyze packages tests convergence devtools native platforms engines downgrade published release_check example audit; do
+          for key in analyze packages tests coverage coverage_merge convergence devtools native platforms engines downgrade published release_check example audit; do
             echo "$key=$(jq -c --arg key "$key" '.[$key]' <<< "$plan")" >> "$GITHUB_OUTPUT"
           done
 
@@ -166,7 +168,7 @@ jobs:
         run: dart run tool/prebuilt_check.dart
 
   test:
-    name: Test (${{ matrix.package.name }}, ${{ matrix.package.flutter && 'Flutter' || 'Dart' }} ${{ matrix.sdk }})
+    name: Test (${{ matrix.package.name }}, ${{ matrix.package.flutter && 'Flutter' || 'Dart' }} ${{ matrix.sdk }}${{ matrix.package.shards > 1 && format(', {0} of {1}', matrix.shard, matrix.package.shards) || '' }})
     runs-on: ubuntu-latest
     timeout-minutes: ${{ matrix.package.timeout }}
     continue-on-error: ${{ matrix.sdk == 'beta' }}
@@ -210,21 +212,22 @@ jobs:
           done
       - name: A git identity for the tests that commit
         run: git config --global user.name ci && git config --global user.email ci@example.com
-      - run: ${{ matrix.package.tool }} test
-      - if: matrix.package.chrome && matrix.sdk == 'stable'
+      - run: ${{ matrix.package.tool }} test ${{ matrix.package.shards > 1 && format('--total-shards {0} --shard-index {1}', matrix.package.shards, matrix.shard_index) || '' }}
+      - if: matrix.package.chrome && matrix.sdk == 'stable' && matrix.shard == 1
         name: Test on Chrome the test files tagged chrome
         run: |
           mapfile -t files < <(grep -rlF "@Tags(<String>['chrome'])" test)
           [[ "${#files[@]}" -gt 0 ]] || { echo "dart_test.yaml declares the tag chrome, but no test file has it." >&2; exit 1; }
           flutter test --platform chrome "${files[@]}"
-      - name: Test the examples
+      - if: matrix.shard == 1
+        name: Test the examples
         env:
           EXAMPLES: ${{ join(matrix.package.examples, ' ') }}
         run: |
           for example in $EXAMPLES; do
             (cd "$example" && ${{ matrix.package.tool }} pub get && ${{ matrix.package.tool }} test)
           done
-      - if: matrix.package.run_example
+      - if: matrix.package.run_example && matrix.shard == 1
         working-directory: ${{ matrix.package.folder }}/example
         run: dart run bin/main.dart
 
@@ -404,21 +407,23 @@ jobs:
         name: Install Flutter
         shell: bash
         run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
+      - name: Use the packages of the repository it depends on
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
       - run: ${{ matrix.package.tool }} pub downgrade
       - run: dart analyze --fatal-infos lib
 
   coverage:
-    name: Coverage (${{ matrix.package.name }})
+    name: Coverage (${{ matrix.package.name }}${{ matrix.package.shards > 1 && format(', {0} of {1}', matrix.shard, matrix.package.shards) || '' }})
     runs-on: ubuntu-latest
     timeout-minutes: ${{ matrix.package.timeout }}
     env:
       MINIMUM_COVERAGE: "95"
     needs: changes
-    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.packages != '[]'
+    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.coverage != '[]'
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJSON(needs.changes.outputs.packages) }}
+        include: ${{ fromJSON(needs.changes.outputs.coverage) }}
     defaults:
       run:
         working-directory: ${{ matrix.package.folder }}
@@ -453,12 +458,17 @@ jobs:
           done
       - name: A git identity for the tests that commit
         run: git config --global user.name ci && git config --global user.email ci@example.com
-      - if: ${{ !matrix.package.flutter }}
-        run: dart test --platform vm --coverage-path=coverage/lcov.info --coverage-package='^${{ matrix.package.name }}$'
+      - if: ${{ !matrix.package.flutter && matrix.package.covers == '' }}
+        run: dart test --platform vm --coverage-path=coverage/lcov.info --coverage-package='^${{ matrix.package.name }}$' ${{ matrix.package.shards > 1 && format('--total-shards {0} --shard-index {1}', matrix.package.shards, matrix.shard_index) || '' }}
+      - if: matrix.package.covers != ''
+        name: dart test --coverage, of this package and of ${{ matrix.package.covers_name }}
+        run: |
+          dart test --platform vm --coverage-path=coverage/all.info --coverage-package='^${{ matrix.package.name }}$' --coverage-package='^${{ matrix.package.covers_name }}$'
+          awk -v folder="$PWD/lib/" '/^SF:/ { keep = index(substr($0, 4), folder) == 1 } keep' coverage/all.info > coverage/lcov.info
       - if: matrix.package.flutter
         name: flutter test --coverage, without the generated files of lib/gen
         run: |
-          flutter test --coverage
+          flutter test --coverage ${{ matrix.package.shards > 1 && format('--total-shards {0} --shard-index {1}', matrix.package.shards, matrix.shard_index) || '' }}
           awk '/^SF:/ { skip = ($0 ~ /^SF:lib\/gen\//) } !skip' coverage/lcov.info > coverage/handwritten.info
           mv coverage/handwritten.info coverage/lcov.info
       - if: matrix.package.minimum_coverage != ''
@@ -467,7 +477,61 @@ jobs:
           awk '/^SF:/ { skip = ($0 ~ /\/gen\// || $0 ~ /\.g\.dart$/) } !skip' coverage/lcov.info > coverage/handwritten.info
           mv coverage/handwritten.info coverage/lcov.info
           echo "MINIMUM_COVERAGE=${{ matrix.package.minimum_coverage }}" >> "$GITHUB_ENV"
-      - run: bash "$GITHUB_WORKSPACE/.github/scripts/check_coverage.sh" coverage/lcov.info "$MINIMUM_COVERAGE"
+      - if: matrix.package.shards == 1
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/check_coverage.sh" coverage/lcov.info "$MINIMUM_COVERAGE"
+      - if: matrix.package.covers != ''
+        name: ${{ matrix.package.covers_name }}, by its own tests and these, at the minimum of this package
+        run: |
+          covered="$GITHUB_WORKSPACE/${{ matrix.package.covers }}"
+          bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.covers }}"
+          (cd "$covered" && dart pub get && dart test --platform vm --coverage-path=coverage/lcov.info --coverage-package='^${{ matrix.package.covers_name }}$')
+          bash "$GITHUB_WORKSPACE/.github/scripts/merge_coverage.sh" coverage/covered.info "$covered" coverage/all.info "$covered/coverage/lcov.info"
+          bash "$GITHUB_WORKSPACE/.github/scripts/check_coverage.sh" coverage/covered.info "$MINIMUM_COVERAGE"
+      - if: matrix.package.shards > 1
+        name: Keep the report of this shard for Coverage total
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: coverage-${{ matrix.package.name }}-${{ matrix.shard }}
+          path: ${{ matrix.package.folder }}/coverage/lcov.info
+          retention-days: 1
+
+  coverage-merge:
+    name: Coverage total (${{ matrix.package.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      MINIMUM_COVERAGE: ${{ matrix.package.minimum_coverage || '95' }}
+    needs: [changes, coverage]
+    if: always() && needs.changes.outputs.light != 'true' && needs.changes.outputs.coverage_merge != '[]' && needs.coverage.result != 'skipped'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.coverage_merge) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: coverage-${{ matrix.package.name }}-*
+          path: ${{ runner.temp }}/shards
+      - name: One line counts once, covered when a shard covers it
+        env:
+          SHARDS: ${{ matrix.package.shards }}
+        run: |
+          mapfile -t reports < <(find "$RUNNER_TEMP/shards" -name lcov.info)
+          if [[ "${#reports[@]}" -ne "$SHARDS" ]]; then
+            echo "Found ${#reports[@]} coverage reports of $SHARDS shards: a shard failed before its report." >&2
+            exit 1
+          fi
+          awk -F'[:,]' '
+            /^SF:/ { file = substr($0, 4) }
+            /^DA:/ { key = file SUBSEP $2; lines[key] = 1; if ($3 > 0) covered[key] = 1 }
+            END {
+              for (key in lines) found++
+              for (key in covered) hit++
+              print "SF:all"; print "LF:" found + 0; print "LH:" hit + 0; print "end_of_record"
+            }
+          ' "${reports[@]}" > "$RUNNER_TEMP/lcov.info"
+      - run: bash .github/scripts/check_coverage.sh "$RUNNER_TEMP/lcov.info" "$MINIMUM_COVERAGE"
 
   score:
     name: pub.dev score (${{ matrix.package.name }})
@@ -624,6 +688,31 @@ jobs:
           dart pub get
           dart run bin/analyze_docs.dart
 
+  example-backend:
+    name: Example backend
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.light != 'true'
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: example/backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        with:
+          sdk: stable
+      - name: Use the packages of the repository it depends on
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link example/backend
+      - name: Start the services the tests reach
+        run: |
+          docker compose -f tool/dev/compose.yaml up -d --wait
+          cat tool/dev/compose.env >> "$GITHUB_ENV"
+      - run: dart pub get
+      - run: dart format --page-width 120 --set-exit-if-changed .
+      - run: dart analyze --fatal-infos
+      - run: dart test
+
   scripts:
     name: Scripts
     runs-on: ubuntu-latest
@@ -631,7 +720,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: |
-          bash -n install
+          sh -n bin/fiber/install.sh
           bash -n tool/dev/clone.sh
           for script in .github/scripts/*.sh; do
             bash -n "$script"
@@ -688,7 +777,11 @@ jobs:
         shell: bash
         run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable" "${{ env.FLUTTER_VERSION }}"
       - run: |
-          for package in tool/ci example/services example/app example/desktop example/web $(bash .github/scripts/packages.sh all) $(bash .github/scripts/packages.sh projects); do
+          for package in $(bash .github/scripts/packages.sh all); do
+            bash .github/scripts/packages.sh link "$package"
+          done
+          bash .github/scripts/packages.sh link example/backend
+          for package in tool/ci example/services example/app example/desktop example/web example/backend $(bash .github/scripts/packages.sh all) $(bash .github/scripts/packages.sh projects); do
             (cd "$package" && flutter pub get)
           done
       - uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932
@@ -712,12 +805,14 @@ jobs:
       - engine
       - downgrade
       - coverage
+      - coverage-merge
       - score
       - docs
       - publish-dry-run
       - release-check
       - rules
       - example
+      - example-backend
       - scripts
       - private-names
       - pull-request-title
@@ -742,16 +837,22 @@ jobs:
             | awk '{ jobs++; seconds += $1 } END { printf "### %d jobs ran, %.0f runner minutes\n", jobs, seconds / 60 }' \
             >> "$GITHUB_STEP_SUMMARY"
       - env:
-          NEEDS: ${{ toJSON(needs) }}
+          RESULTS: ${{ toJSON(needs.*.result) }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
         run: |
-          failed="$(jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key): \(.value.result)"' <<< "$NEEDS")"
-          if [[ -n "$failed" ]]; then
-            echo "These jobs did not pass:" >&2
-            echo "$failed" >&2
-            { echo "### Jobs that did not pass"; sed 's/^/- /' <<< "$failed"; } >> "$GITHUB_STEP_SUMMARY"
-            exit 1
+          if jq -e 'all(. == "success" or . == "skipped")' <<< "$RESULTS" > /dev/null; then
+            echo "Every required job passed."
+            exit 0
           fi
-          echo "Every required job passed."
+          failed="$(gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | "\(.name): \(.conclusion)"' || true)"
+          echo "Required jobs did not pass: $(jq -r 'map(select(. != "success" and . != "skipped")) | join(", ")' <<< "$RESULTS")." >&2
+          echo "$failed" >&2
+          { echo "### Jobs that did not pass"; sed 's/^/- /' <<< "$failed"; } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
       - id: tree
         name: Tree of the tested merge commit
         if: github.event_name == 'pull_request' && needs.changes.outputs.light == 'false'

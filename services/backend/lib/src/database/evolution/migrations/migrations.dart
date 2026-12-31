@@ -29,9 +29,9 @@
 
 import 'dart:io';
 
+import 'package:fiber_backend_engine/kit.dart' show TableSchema;
 import 'package:fiber_backend_services/src/database/errors/migration_error.dart';
 import 'package:fiber_backend_services/src/database/evolution/migrations/migration.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' show TableSchema;
 import 'package:path/path.dart' as p;
 
 /// The migrations the project declares, by owner, and the owners of the

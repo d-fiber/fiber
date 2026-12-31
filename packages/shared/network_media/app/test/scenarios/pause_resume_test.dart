@@ -104,7 +104,8 @@ void main() {
     expect(download.served.ranges, [null, 'bytes=$kept-']);
     expect(download.served.ifRanges.last, '"v1"');
     expect(download.served.statuses, [200, 206]);
-    expect(download.served.bytesSent, lessThan(_size + kept));
+    // Only the rest comes again. What the first answer wrote after the pause depends on the speed of the machine.
+    expect(download.served.bytesSentByAnswer.last, _size - kept);
   });
 
   test('the progress of a resume starts where the pause left it', () async {
@@ -296,7 +297,10 @@ void main() {
     // Assert
     expect(bytes, patternOf(256 * 1024));
     expect(download.served.statuses, [200, 206, 206, 206]);
-    expect(download.served.bytesSent, lessThan(256 * 1024 * 3 ~/ 2));
+    // The last resume asks for the rest only. What the earlier answers wrote after each pause depends on the speed
+    // of the machine.
+    final last = int.parse(RegExp(r'^bytes=(\d+)-$').firstMatch(download.served.ranges.last!)!.group(1)!);
+    expect(download.served.bytesSentByAnswer.last, 256 * 1024 - last);
   });
 
   test('a pause while the server has not answered yet keeps nothing, and '

@@ -1,3 +1,7 @@
+## 6.0.1
+
+* The repository and issue tracker links on pub.dev point at the monorepo, where the package now lives, and the README follows the layout of the Fiber packages. No code changes.
+
 ## 6.0.0
 
 Logan takes its lease of the database the app sets up once with `Database.initialize`, as `fiber_database` 4.0.0 asks, and a test sets that database up itself rather than handing one to `startLogForTest`. Migration: replace each name as the table below says.

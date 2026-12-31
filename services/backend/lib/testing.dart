@@ -63,8 +63,9 @@
 /// ```
 library;
 
+export 'package:fiber_backend_engine/fiber_backend_engine.dart' show MemoryRateLimiter;
+export 'package:fiber_backend_engine/testing.dart' show FixedClock, LogRecorder;
 export 'package:fiber_backend_services/src/queue/recording/pushed_jobs.dart' show PushedJob, PushedJobs;
-export 'package:fiber_backend_services/src/rate_limit/drivers/memory_rate_limiter.dart' show MemoryRateLimiter;
 export 'package:fiber_backend_services/src/sms/recording/sms_outbox.dart' show SentSms, SmsOutbox;
 export 'package:fiber_backend_services/src/smtp/recording/mail_outbox.dart' show MailOutbox, SentMail;
 export 'package:fiber_backend_services/src/testing/bucket/memory_object_store.dart' show MemoryObjectStore;
@@ -72,8 +73,6 @@ export 'package:fiber_backend_services/src/testing/bucket/object_store_conformit
 export 'package:fiber_backend_services/src/testing/cache/cache_store_conformity.dart' show cacheStoreConformity;
 export 'package:fiber_backend_services/src/testing/cache/memory_cache_store.dart' show MemoryCacheStore;
 export 'package:fiber_backend_services/src/testing/database/test_database.dart' show TestDatabase;
-export 'package:fiber_backend_services/src/testing/doubles/fixed_clock.dart' show FixedClock;
-export 'package:fiber_backend_services/src/testing/doubles/log_recorder.dart' show LogRecorder;
 export 'package:fiber_backend_services/src/testing/queue/broker_conformity.dart' show brokerConformity;
 export 'package:fiber_backend_services/src/testing/queue/memory_broker.dart' show MemoryBroker;
 export 'package:fiber_backend_services/src/testing/smtp/memory_mailer.dart' show MemoryMailer;

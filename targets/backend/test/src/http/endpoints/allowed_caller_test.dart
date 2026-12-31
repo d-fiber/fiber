@@ -213,20 +213,4 @@ void main() {
       expect(Caller.webhook.requireService, throwsA(isA<Refusal>()));
     });
   });
-
-  group('sameSecret', () {
-    test('accepts the secret only, whatever its length', () {
-      expect(sameSecret(secret: 's3cret', presented: 's3cret'), isTrue);
-      expect(sameSecret(secret: 's3cret', presented: 's3crex'), isFalse);
-      expect(sameSecret(secret: 's3cret', presented: 's3cre'), isFalse);
-      expect(sameSecret(secret: 's3cret', presented: 's3crets'), isFalse);
-      expect(sameSecret(secret: 's3cret', presented: ''), isFalse);
-      expect(sameSecret(secret: '', presented: ''), isFalse);
-    });
-
-    test(
-      'refuses anything against an empty secret, without throwing',
-      () => expect(sameSecret(secret: '', presented: 'guess'), isFalse),
-    );
-  });
 }

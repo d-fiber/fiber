@@ -27,12 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/auth/auth_client.dart';
 import 'package:fiber_backend_services/src/cron/cron_client.dart';
 import 'package:fiber_backend_services/src/database/realtime/table_realtime.dart';
 import 'package:fiber_backend_services/src/database/table/field/field.dart';
 import 'package:fiber_backend_services/src/queue/queue_client.dart';
-import 'package:fiber_backend_services/src/types/models/json_model.dart';
 
 /// What a project declares of its capabilities, which the generated
 /// `Services` gives `Services.initialize()`: its queues, its crons, its

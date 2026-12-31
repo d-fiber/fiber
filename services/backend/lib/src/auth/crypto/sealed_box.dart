@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/kit.dart';
+import 'package:fiber_backend_engine/kit.dart';
 
 /// A secret that `auth` must read back, kept in the database encrypted
 /// with AES-256-GCM under a key derived from the token secret.

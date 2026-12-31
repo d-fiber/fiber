@@ -1,0 +1,25 @@
+name: fiber_backend_engine
+description: The compiled engine of scribe for each target, with the types, the process, the Valkey client, the rate limits and the realtime that fiber_backend and fiber_backend_services share.
+version: 1.0.0
+repository: https://github.com/d-fiber/fiber/tree/main/packages/backend_engine
+issue_tracker: https://github.com/d-fiber/fiber/issues
+false_secrets:
+  - /lib/src/engine/kit/clients/cloud/signing.dart
+  - /test/src/engine/kit/clients/cloud/signing_test.dart
+  - /test/src/engine/kit/capabilities/security/jose_test.dart
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  code_assets: ^2.2.0
+  crypto: ^3.0.8
+  ffi: ^2.2.0
+  fiber_observable: ^5.0.0
+  hooks: ^2.2.0
+  meta: ^1.19.0
+
+dev_dependencies:
+  fiber_lint: ^2.0.2
+  path: ^1.9.1
+  test: ^1.34.0

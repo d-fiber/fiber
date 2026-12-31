@@ -27,10 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/kit.dart' show SetupTables, capabilityTables;
 import 'package:fiber_backend_services/src/auth/auth_capability.dart';
 import 'package:fiber_backend_services/src/bucket/bucket_capability.dart';
 import 'package:fiber_backend_services/src/cron/cron_capability.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' show SetupTables, capabilityTables;
 import 'package:fiber_backend_services/src/queue/queue_capability.dart';
 import 'package:fiber_backend_services/src/smtp/smtp_capability.dart';
 import 'package:meta/meta.dart';

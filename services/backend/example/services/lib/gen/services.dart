@@ -30,7 +30,8 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 import 'package:fiber_backend_services/fiber_backend_services.dart' show Observable, ServiceNotRegistrableError;
-import 'package:fiber_backend_services/registry.dart' show Release, ServiceScope, ServiceSlot, ServicesStartup;
+import 'package:fiber_backend_services/registry.dart'
+    show ProjectServerServices, Release, ServerServices, ServiceScope, ServiceSlot, ServicesStartup;
 import 'package:services_example_services/gen/project.dart' show projectCapabilities;
 import 'package:services_example_services/src/attachments/attachment_service.dart';
 import 'package:services_example_services/src/reminders/reminder_service.dart';
@@ -78,6 +79,19 @@ abstract final class Services {
         capabilities: isInitializingCapabilities ? projectCapabilities(migrations: migrations) : null,
         isolates: isolates,
       );
+
+  /// The services of this package as the server of fiber_backend starts them: [initialize] in each of its isolates,
+  /// with the folder [migrations], then the crons stopped as it drains and [dispose] once it stopped serving.
+  ///
+  /// The generated server answers it from its `services`, so that fiber_backend never depends on
+  /// fiber_backend_services:
+  ///
+  /// ```dart
+  /// @override
+  /// ServerServices get services => Services.server(migrations: '../services/migrations');
+  /// ```
+  static ServerServices server({String? migrations}) =>
+      ProjectServerServices((isolates) => initialize(isolates: isolates, migrations: migrations));
 
   static Future<void> _create() async {
     final $attachmentsAttachment = AttachmentServiceImpl();

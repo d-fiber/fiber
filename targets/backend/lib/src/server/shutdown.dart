@@ -36,9 +36,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:fiber_backend/src/http/runtime.dart';
+import 'package:fiber_backend/src/http/serving_services.dart';
 import 'package:fiber_backend/src/http/web_socket/upgrade.dart';
-import 'package:fiber_backend_services/backend.dart';
-import 'package:fiber_backend_services/registry.dart' show ServicesStartup;
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:meta/meta.dart';
 
 /// Waits for SIGTERM or SIGINT, then shuts [server] down without cutting
@@ -130,7 +130,7 @@ Future<void> shutDown(
   Duration grace = const Duration(seconds: 8),
 }) async {
   unawaited(server.close());
-  final crons = CronCapability.dispose();
+  final crons = ServingServices.isServing ? ServingServices.current.quiesce() : Future<void>.value();
   await RealtimeBus.disposeCurrent();
   final sockets = closeWebSockets(code: Subscription.goingAwayCode, reason: 'going away');
   final deadline = DateTime.now().add(grace);
@@ -163,6 +163,9 @@ Future<void> shutDown(
 /// ```
 @internal
 Future<void> disposeServices() async {
-  await ServicesStartup.disposeCurrent();
+  if (ServingServices.isServing) {
+    await ServingServices.current.stop();
+    ServingServices.forget();
+  }
   Metrics.appended = null;
 }

@@ -33,9 +33,8 @@ library;
 
 import 'dart:async';
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/database/database.dart';
-import 'package:fiber_backend_services/src/types/scope/caller.dart';
-import 'package:fiber_backend_services/src/types/scope/request_scope.dart';
 import 'package:meta/meta.dart';
 
 /// The reads a change of a realtime table asks for, one per caller that

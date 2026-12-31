@@ -30,7 +30,6 @@
 import 'dart:io';
 
 import 'package:fiber_backend/server.dart';
-import 'package:fiber_backend_services/backend.dart';
 
 final class _Slow extends Get<void> {
   @override
