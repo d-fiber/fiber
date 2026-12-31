@@ -1,0 +1,41 @@
+name: Measure the Flutter SDK cache
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  save:
+    name: Install and save
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install Flutter
+        run: bash .github/scripts/setup_flutter.sh stable
+      - name: Size of the SDK after its first command
+        run: |
+          flutter precache --no-android --no-ios --no-web --linux >/dev/null 2>&1 || true
+          du -sh "$RUNNER_TEMP/flutter-sdk"
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/flutter-sdk
+          key: measure-flutter-sdk-${{ github.run_id }}
+
+  restore:
+    name: Restore
+    needs: save
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/flutter-sdk
+          key: measure-flutter-sdk-${{ github.run_id }}
+          fail-on-cache-miss: true
+      - run: |
+          start=$(date +%s)
+          "$RUNNER_TEMP/flutter-sdk/flutter/bin/flutter" --version
+          echo "first flutter command: $(( $(date +%s) - start )) s"
