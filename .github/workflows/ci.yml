@@ -716,16 +716,26 @@ jobs:
             | awk '{ jobs++; seconds += $1 } END { printf "### %d jobs ran, %.0f runner minutes\n", jobs, seconds / 60 }' \
             >> "$GITHUB_STEP_SUMMARY"
       - env:
-          NEEDS: ${{ toJSON(needs) }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}
+          REPOSITORY: ${{ github.repository }}
         run: |
-          failed="$(jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key): \(.value.result)"' <<< "$NEEDS")"
-          if [[ -n "$failed" ]]; then
-            echo "These jobs did not pass:" >&2
-            echo "$failed" >&2
-            { echo "### Jobs that did not pass"; sed 's/^/- /' <<< "$failed"; } >> "$GITHUB_STEP_SUMMARY"
-            exit 1
+          passed=true
+          for result in $RESULTS; do
+            if [[ "$result" != "success" && "$result" != "skipped" ]]; then passed=false; fi
+          done
+          if [[ "$passed" == "true" ]]; then
+            echo "Every required job passed."
+            exit 0
           fi
-          echo "Every required job passed."
+          failed="$(gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN/jobs?per_page=100" --jq '.jobs[]
+            | select(.status == "completed" and .conclusion != "success" and .conclusion != "skipped")
+            | "\(.name): \(.conclusion)"' || true)"
+          echo "A required job did not pass. The jobs of this run that did not succeed, a test on beta allowed to fail included:" >&2
+          echo "$failed" >&2
+          { echo "### Jobs that did not succeed"; sed 's/^/- /' <<< "$failed"; } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
 
   release:
     name: Tag and publish
