@@ -1,3 +1,7 @@
+## 2.2.1
+
+* The repository and issue tracker links on pub.dev point at the monorepo, where the package now lives, and the README follows the layout of the Fiber packages. No code changes.
+
 ## 2.2.0
 
 * Requires `fiber_analytika` 4.0.0 and `fiber_observable` 5.0.0 or later, their latest versions. Tested with `fiber_database` 4.0.2, its latest version.
