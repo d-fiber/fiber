@@ -10,7 +10,9 @@ permissions:
 jobs:
   close-outside:
     name: Close pull requests from outside the team
-    if: ${{ !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association) }}
+    if: >-
+      ${{ !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association)
+      && !(github.event.pull_request.user.type == 'Bot' && github.event.pull_request.user.login == 'fiber-release-bot[bot]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

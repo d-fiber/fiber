@@ -20,7 +20,7 @@ This repository holds the packages of Fiber, each one released on its own, and w
 
 ## What it gives you
 
-- **One command to start.** `bash install` checks the machine and installs the compiled `fiber`, which creates a project and runs its commands.
+- **One command to start.** The script of `bin/fiber/` installs the compiled `fiber`, which creates a project and runs its commands.
 - **The documentation.** Written for docs.page in `docs/`, from the first project to the rules every package follows.
 - **A complete example.** A small task app for mobile, desktop and the web on one services package, with tests on both sides.
 - **Checks across the packages.** `tool/ci` runs over this repository and the clones beside it.
@@ -29,11 +29,11 @@ This repository holds the packages of Fiber, each one released on its own, and w
 ## Getting started
 
 ```sh
-FIBER_RELEASES_REPOSITORY=<owner>/<name> bash install
+curl -fsSL https://raw.githubusercontent.com/d-fiber/fiber/main/bin/fiber/install.sh | sh
 fiber create my_app
 ```
 
-`install` checks Flutter, Dart and the GitHub CLI, then installs the compiled `fiber` from the private repository of its releases, which `FIBER_RELEASES_REPOSITORY` names and `gh` reads with your account.
+The script downloads the compiled `fiber` of your system from the public releases of this repository and checks its SHA-256, without a GitHub account. [bin/fiber](bin/fiber) gives the command for Windows and the options.
 
 A project declares only `fiber_app` and `fiber_app_services`, from pub.dev, at the versions `fiber create` writes. They bring every other package at the version they were tested with. The encrypted database needs a `hooks` block in each pubspec, without which the app cannot open it. On the web, the database and the preferences are kept unencrypted.
 
