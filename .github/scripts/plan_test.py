@@ -188,6 +188,23 @@ class PlanTest(unittest.TestCase):
         # Assert
         self.assertTrue(plan.full)
 
+    def test_orders_the_releases_after_their_dependencies(self):
+        # Act
+        order = [package.name for package in PLAN.release_order(self.repository)]
+
+        # Assert
+        self.assertLess(order.index("core"), order.index("log"))
+        self.assertLess(order.index("log"), order.index("app"))
+        self.assertLess(order.index("lint"), order.index("app_lints"))
+        self.assertNotIn("backend", order)
+
+    def test_needs_only_the_published_dependencies(self):
+        # Act
+        names = [package.name for package in PLAN.needs(self.repository, "log")]
+
+        # Assert
+        self.assertEqual(names, ["core"])
+
     def test_classes_the_files_of_a_package(self):
         # Arrange
         expected = {

@@ -74,6 +74,7 @@ class Package:
         self.folder = folder
         self.published = published
         self.name = top_level_value(pubspec, "name") or folder
+        self.version = top_level_value(pubspec, "version") or ""
         self.dependencies = section_keys(pubspec, "dependencies")
         self.dev_dependencies = section_keys(pubspec, "dev_dependencies")
         self.is_plugin = "analysis_server_plugin" in self.dependencies
@@ -226,6 +227,34 @@ class Plan:
 
     def reason(self, folder: str) -> str:
         return self.full_reason if self.full else self.reasons.get(folder, "")
+
+
+def release_order(repository: Repository) -> list[Package]:
+    """The published packages, each after the packages of the repository it depends on."""
+    published = {package.name: package for package in repository.packages.values() if package.published}
+    ordered: list[Package] = []
+    visiting: set[str] = set()
+
+    def visit(package: Package) -> None:
+        if package in ordered or package.name in visiting:
+            return
+        visiting.add(package.name)
+        for name in sorted(package.dependencies):
+            if name in published:
+                visit(published[name])
+        visiting.discard(package.name)
+        ordered.append(package)
+
+    for name in sorted(published):
+        visit(published[name])
+    return ordered
+
+
+def needs(repository: Repository, folder: str) -> list[Package]:
+    """The published packages of the repository that the package of [folder] lists in its dependencies."""
+    published = {package.name: package for package in repository.packages.values() if package.published}
+    package = repository.packages[folder]
+    return [published[name] for name in sorted(package.dependencies) if name in published]
 
 
 def kind_of(relative: str) -> str:
@@ -413,9 +442,25 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--push", action="store_true", help="a run of main, which also tests on Flutter beta")
     parser.add_argument("--format", choices=["json", "text", "summary"], default="text")
+    parser.add_argument(
+        "--release-order",
+        action="store_true",
+        help="print the published packages, dependencies first: folder, name and their dependencies of the repository",
+    )
+    parser.add_argument("--needs", metavar="FOLDER", help="print the name and version of each package FOLDER needs")
     options = parser.parse_args(arguments)
 
     root = pathlib.Path(git(HERE, "rev-parse", "--show-toplevel").strip())
+    if options.release_order:
+        repository = Repository(root)
+        for package in release_order(repository):
+            names = ",".join(dependency.name for dependency in needs(repository, package.folder))
+            print(f"{package.folder}\t{package.name}\t{names}")
+        return 0
+    if options.needs:
+        for package in needs(Repository(root), options.needs):
+            print(f"{package.name} {package.version}")
+        return 0
     if options.full:
         paths = None
     elif options.files is not None:
