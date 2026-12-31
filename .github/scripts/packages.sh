@@ -5,18 +5,17 @@ set -euo pipefail
 #
 #   packages.sh list                 the folder of each published package, one per line
 #   packages.sh all                  the folder of each package, published or not, one per line
-#   packages.sh matrix <base> <head> the packages a change touches, and the packages that depend on them, as JSON
 #   packages.sh link <folder>        writes the pubspec_overrides.yaml that makes a package use the folders of the
 #                                    packages of the repository it depends on
 #   packages.sh tag <tag>            the folder and the version of the package of a tag <package>-v<version>
 #   packages.sh dependabot           the folder each package is updated from by dependabot, one per line
 #   packages.sh projects             the projects nested in the packages, such as their examples, one per line
+#   packages.sh describe <folder>    what the workflows need to know about one package, as JSON, for plan.py
 #
 # A package is a folder with a tracked pubspec.yaml and CHANGELOG.md. It is published to pub.dev when its pubspec has no
 # publish_to. With `publish_to: none`, it is released as a git tag <package>-v<version> that projects take by git, and it
 # is checked like the others but neither scored, documented nor published; a folder inside another package, such as a
-# DevTools app, is not one. Every package is checked when a change touches the files the workflows share, or when there
-# is no previous commit to compare with.
+# DevTools app, is not one. plan.py picks the packages a change reaches.
 #
 # The workflows also read, in the folder of a package: example/ and example/<name>/, the examples analyzed and tested
 # with it; tool/dev/compose.yaml and tool/dev/compose.env, the services its tests reach and their addresses;
@@ -217,53 +216,6 @@ describe() {
       timeout: (if $timeout == "" then 30 else ($timeout | tonumber) end)}'
 }
 
-matrix() {
-  local base="$1" head="$2"
-  local packages=() selected=()
-  while read -r folder; do packages+=("$folder"); done < <(all)
-
-  local changed=()
-  if [[ -z "$base" || "$base" =~ ^0+$ ]] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-    selected=("${packages[@]}")
-  else
-    while IFS= read -r -d '' path; do changed+=("$path"); done < <(git diff -z --name-only "$base...$head")
-    for path in "${changed[@]}"; do
-      if [[ "$path" == .github/workflows/* || "$path" == .github/scripts/* ]]; then
-        selected=("${packages[@]}")
-        break
-      fi
-      for folder in "${packages[@]}"; do
-        if [[ "$path" == "$folder/"* ]] && [[ ! " ${selected[*]-} " == *" $folder "* ]]; then
-          selected+=("$folder")
-        fi
-      done
-    done
-    local grew=1
-    while [[ "$grew" -eq 1 ]]; do
-      grew=0
-      for folder in "${packages[@]}"; do
-        [[ " ${selected[*]-} " == *" $folder "* ]] && continue
-        for dependency in $(dependencies_of "$folder"); do
-          for picked in "${selected[@]-}"; do
-            if [[ -n "$picked" && "$(field "$picked" name)" == "$dependency" ]]; then
-              selected+=("$folder")
-              grew=1
-              continue 3
-            fi
-          done
-        done
-      done
-    done
-  fi
-
-  {
-    for folder in "${selected[@]-}"; do
-      if [[ -n "$folder" ]]; then
-        describe "$folder"
-      fi
-    done
-  } | jq -s -c 'sort_by(.folder)'
-}
 
 link() {
   local root lines=() members=() names=() dependencies=()
@@ -339,13 +291,13 @@ command="${1:-}"
 case "$command" in
   list) list ;;
   all) all ;;
-  matrix) matrix "${2:-}" "${3:-HEAD}" ;;
   link) link "$2" ;;
   tag) tag "$2" ;;
   dependabot) dependabot ;;
   projects) projects ;;
+  describe) describe "$2" ;;
   *)
-    echo "Usage: packages.sh list | all | matrix <base> <head> | link <folder> | tag <tag> | dependabot | projects" >&2
+    echo "Usage: packages.sh list | all | link <folder> | tag <tag> | dependabot | projects | describe <folder>" >&2
     exit 64
     ;;
 esac
