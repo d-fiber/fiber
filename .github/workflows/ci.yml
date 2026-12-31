@@ -337,7 +337,7 @@ jobs:
             (cd "$project" && ${{ matrix.package.tool }} pub get)
           done
       - if: ${{ !matrix.package.flutter }}
-        run: dart test --platform vm --coverage-path=coverage/lcov.info --coverage-package="${{ matrix.package.name }}"
+        run: dart test --platform vm --coverage-path=coverage/lcov.info --coverage-package='^${{ matrix.package.name }}$'
       - if: matrix.package.flutter
         name: flutter test --coverage, without the generated files of lib/gen
         run: |
