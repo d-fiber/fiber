@@ -131,10 +131,18 @@ jobs:
         name: Install Flutter
         shell: bash
         run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      - if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
           key: pub-stable-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
+          restore-keys: pub-stable-${{ matrix.package.name }}-
+      - if: github.event_name != 'pull_request'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.pub-cache
+          key: pub-stable-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
+          restore-keys: pub-stable-${{ matrix.package.name }}-
       - name: Use the packages of the repository it depends on
         run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
       - run: ${{ matrix.package.tool }} pub get
@@ -191,10 +199,18 @@ jobs:
         name: Install Flutter
         shell: bash
         run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "${{ matrix.sdk == 'beta' && 'beta' || 'stable' }}" "${{ matrix.sdk == 'minimum' && matrix.package.minimum_flutter || '' }}"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      - if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
           key: pub-${{ matrix.sdk }}-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
+          restore-keys: pub-${{ matrix.sdk }}-${{ matrix.package.name }}-
+      - if: github.event_name != 'pull_request'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ matrix.sdk }}-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
+          restore-keys: pub-${{ matrix.sdk }}-${{ matrix.package.name }}-
       - name: Use the packages of the repository it depends on
         run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
       - if: matrix.package.compose
@@ -437,10 +453,18 @@ jobs:
         name: Install Flutter
         shell: bash
         run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      - if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
           key: pub-stable-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
+          restore-keys: pub-stable-${{ matrix.package.name }}-
+      - if: github.event_name != 'pull_request'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.pub-cache
+          key: pub-stable-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
+          restore-keys: pub-stable-${{ matrix.package.name }}-
       - name: Use the packages of the repository it depends on
         run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
       - if: matrix.package.compose
