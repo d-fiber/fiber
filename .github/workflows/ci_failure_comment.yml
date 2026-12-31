@@ -1,0 +1,51 @@
+name: CI failure comment
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  comment:
+    name: Comment the failed jobs on the pull request
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+          URL: ${{ github.event.workflow_run.html_url }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          marker="<!-- ci-failure-comment -->"
+          number="$(gh pr list --state open --search "$SHA" --json number,headRefOid | jq -r --arg sha "$SHA" '.[] | select(.headRefOid == $sha) | .number' | head -n 1)"
+          if [[ -z "$number" ]]; then
+            echo "No open pull request has the head $SHA."
+            exit 0
+          fi
+          comment="$(gh api --paginate "repos/$GH_REPO/issues/$number/comments" | jq -rs --arg marker "$marker" 'add // [] | .[] | select(.user.login == "github-actions[bot]" and (.body | contains($marker))) | .id' | head -n 1)"
+          if [[ "$CONCLUSION" == "success" ]]; then
+            body="$marker
+          The CI passes on ${SHA:0:7}: $URL"
+          else
+            failed="$(gh api --paginate "repos/$GH_REPO/actions/runs/$RUN/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | "- [\(.name)](\(.html_url))"')"
+            body="$marker
+          The CI fails on ${SHA:0:7}: $URL
+
+          ${failed:-No job failed: the run ended with $CONCLUSION.}
+
+          \`python3 .github/scripts/plan.py --base origin/main\` prints the jobs this change runs, and CONTRIBUTING.md says how to run them locally."
+          fi
+          if [[ -n "$comment" ]]; then
+            gh api --method PATCH "repos/$GH_REPO/issues/comments/$comment" -f body="$body" > /dev/null
+          elif [[ "$CONCLUSION" != "success" ]]; then
+            gh pr comment "$number" --body "$body"
+          fi

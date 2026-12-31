@@ -1,1 +1,16 @@
-* @daf-ep
+* @d-fiber/maintainers
+
+/.github/ @d-fiber/maintainers
+/tool/ @d-fiber/maintainers
+/lints/ @d-fiber/maintainers
+/packages/core/ @d-fiber/maintainers
+/packages/database/ @d-fiber/maintainers
+/packages/shared/analytika/ @d-fiber/maintainers
+/packages/shared/blackbox/ @d-fiber/maintainers
+/packages/shared/chrono/ @d-fiber/maintainers
+/packages/shared/network_media/ @d-fiber/maintainers
+/services/ @d-fiber/maintainers
+/targets/app/ @d-fiber/maintainers
+/targets/backend/ @d-fiber/maintainers
+/docs/ @d-fiber/maintainers
+/example/ @d-fiber/maintainers
