@@ -32,9 +32,9 @@ import 'package:caleb_ci/src/docs/docs_page.dart';
 import 'package:caleb_ci/src/docs/docs_site.dart';
 import 'package:caleb_ci/src/repository.dart';
 
-/// Checks the docs.page site, written by hand in `docs.json` and `docs/`.
+/// Checks the docs site, written by hand in `docs.json` and `docs/`.
 ///
-/// docs.page publishes the committed files as they are, so this check is what
+/// The site publishes the committed files as they are, so this check is what
 /// stands between a typo and a broken page:
 ///
 /// - every page of the sidebar of `docs.json` has its MDX file, and every MDX
@@ -43,7 +43,7 @@ import 'package:caleb_ci/src/repository.dart';
 /// - every page has a `title` and a `description` in its frontmatter;
 /// - every link of a page opens a page of the site, and its anchor a heading
 ///   of that page, or a file or folder of the repository on GitHub; a relative
-///   link is refused, since docs.page would resolve it against the route;
+///   link is refused, since the site would resolve it against the route;
 /// - every link to the site written in a Markdown or Dart file of the
 ///   repository, such as a README or a doc comment, opens a page and its
 ///   anchor.
@@ -104,7 +104,7 @@ final class DocsCheck implements RepositoryCheck {
       final route = DocsSite.routeOf(file);
       if (route == null) {
         if (file.endsWith('.md')) {
-          findings.add(Finding(path: file, message: 'is Markdown: docs.page reads the pages from .mdx files.'));
+          findings.add(Finding(path: file, message: 'is Markdown: the site reads the pages from .mdx files.'));
         }
         continue;
       }
@@ -169,27 +169,14 @@ final class DocsCheck implements RepositoryCheck {
     if (target.startsWith(DocsSite.githubUrl)) {
       final match = _github.firstMatch(target.substring(DocsSite.githubUrl.length));
       if (match == null) return null;
-      final folder = _folderOf(match.group(1)!);
-      if (folder == null) return null;
+      if (match.group(1) != DocsSite.repositoryName) return null;
       final path = Uri.decodeComponent(match.group(3)!);
-      final inRepository = path.endsWith('/') ? path.substring(0, path.length - 1) : path;
-      final trimmed = folder.isEmpty ? inRepository : '$folder/$inRepository';
+      final trimmed = path.endsWith('/') ? path.substring(0, path.length - 1) : path;
       final isExisting = match.group(2) == 'blob' ? repository.isFile(trimmed) : repository.isDirectory(trimmed);
       return isExisting ? null : 'links to $target, but $trimmed does not exist.';
     }
     if (_scheme.hasMatch(target)) return null;
     return 'links to $target: use the route of a page, or the GitHub URL of a file.';
-  }
-
-  /// The folder the repository [name] of Fiber is read at: this one at the
-  /// root, a package at the folder it is mounted at, or null for a
-  /// repository the checks do not read, such as a published package.
-  static String? _folderOf(String name) {
-    if (name == 'fiber') return '';
-    for (final MapEntry(key: folder, value: clone) in Repository.packageClones.entries) {
-      if (clone == name) return folder;
-    }
-    return null;
   }
 
   /// What is wrong with a link to [route] and its [anchor], or null when it

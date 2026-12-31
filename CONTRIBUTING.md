@@ -12,14 +12,27 @@ the maintainer, and only the maintainer merges.
 3. Keep the branch up to date with `git rebase origin/main`, never with a merge, and
    push it with `git push --force-with-lease`.
 4. Open a pull request against `main` and fill in the template.
-5. The CI must pass: its last job, **CI passed**, is the one `main` requires. For each
-   package the change touches, and each package of this repository that depends on it,
-   it runs what that package needs: the format at 120 columns, the analysis, the tests
-   on its lowest Dart, stable and beta, the lowest dependencies, the coverage, the pub.dev
-   score, the API docs, a publish dry run and the check of its version and CHANGELOG. It
-   also checks the rules between the packages over the clones of the other repositories,
-   analyzes and tests the example, and checks the scripts, the commits and the title of
-   the pull request.
+5. The CI must pass: its last job, **CI passed**, is the one `main` requires. It runs, for
+   each package, only what the change can break, as `.github/scripts/plan.py` decides
+   from the path of each changed file. A change to `lib/` or `pubspec.yaml` runs every job
+   of the package (format at 120 columns, analysis, tests on its lowest Dart and stable,
+   coverage, lowest dependencies, pub.dev score, API docs, publish dry run, version and
+   CHANGELOG), and the analysis, tests and coverage of each package that depends on it.
+   A change to `test/`, `bin/`, `tool/` or `example/` only checks its package, and a
+   README or CHANGELOG only runs its pub.dev checks. The run summary says why each
+   package was picked, and `python3 .github/scripts/plan.py --base origin/main` prints the
+   same plan locally. It also checks the rules between the packages, the scripts, the
+   commits and the title of the pull request, and runs the example when `docs/`,
+   `example/` or `tool/ci/` change. A push to `main` also tests on Flutter beta.
+   When the CI of a pull request fails, one comment on it lists the failed jobs, and is
+   updated on each run. A test that fails without a change gets the `flaky` tag, one
+   retry from the `dart_test.yaml` of its package, and an issue labeled `flaky` that the
+   test names; the tag goes once the test has passed 50 nightly runs in a row.
+   While the repository variable `CI_MODE` is `light`, a pull request from this repository runs only
+   the format, the analysis and the checks of the whole repository; every push to `main` and every
+   night still run the full CI, a failure there opens the issue labeled `ci-main-broken`, and only a
+   full run of `main` releases. Set `CI_MODE` to `full`, or delete it, to run the full CI on every
+   pull request again; pull requests from forks always run it.
 6. The maintainer reviews and squash-merges. The title of the pull request becomes the
    commit on `main`, so it follows the same format as a commit.
 
@@ -29,14 +42,14 @@ pull request from it.
 ## Working on the repositories
 
 This repository holds the analyzer plugins, under `lints/`, the packages the umbrellas
-are made of, under `packages/`, and the services packages, under `services/`, with the
-docs, the example project and the checks between the packages. The other packages still have a repository of their own:
+are made of, under `packages/`, the services packages, under `services/`, and `fiber_app` and
+`fiber_backend`, under `targets/`, with the docs, the example project and the checks between
+the packages. The other packages still have a repository of their own:
 
 | Repository | What it holds | Visibility |
 | --- | --- | --- |
-| `d-fiber/fiber_app` | `fiber_app`, its DevTools app and its examples | public |
 | `d-fiber/fiber_app_spec` | `fiber_app_spec`, the one description of the widgets, facets and theme parts that `fiber_app`, fiber forge and the command read | public |
-| `d-fiber/fiber` | `lints/core` (fiber_lint), `lints/services` (fiber_services_lints), `lints/targets/app` (fiber_app_lints), `packages/` (the core packages, fiber_database and the shared features), `services/` (fiber_app_services, fiber_core_services, fiber_backend_services), the docs, `example/`, `tool/ci`, `install` and `tool/dev` | public |
+| `d-fiber/fiber` | `lints/core` (fiber_lint), `lints/services` (fiber_services_lints), `lints/targets/app` (fiber_app_lints), `packages/` (the core packages, fiber_database and the shared features), `services/` (fiber_app_services, fiber_core_services, fiber_backend_services), `targets/app` (fiber_app, its DevTools app and its examples), `targets/backend` (fiber_backend), the docs, `example/`, `tool/ci`, `install` and `tool/dev` | public |
 
 Each repository is cloned once, in a short folder named after what it holds. This one is
 `hub`:
@@ -44,7 +57,6 @@ Each repository is cloned once, in a short folder named after what it holds. Thi
 ```
 fiber/
   hub/              d-fiber/fiber
-  app/              d-fiber/fiber_app
   spec/             d-fiber/fiber_app_spec
 ```
 
@@ -72,9 +84,8 @@ does. Run the same command to work on two of them at once on your machine.
 header, no comments in YAML and JSON files nor in the native files of the plugins and
 of the example apps (their platform folders and `.gitignore`; the files that Xcode and
 the Flutter tool write again, such as `project.pbxproj`, are left out), no records,
-versions that match their CHANGELOG, the rules of [Architecture](https://docs.page/d-fiber/fiber/architecture)
-and the docs site, over this repository and the clones of the package repositories
-beside it. Each script also runs alone from `tool/ci`,
+versions that match their CHANGELOG, the rules of [Architecture](https://fiber.tools/docs/architecture)
+and the docs site, over this repository. Each script also runs alone from `tool/ci`,
 such as `dart run bin/check_layers.dart`.
 
 The generated files are committed, and the CI fails when one is out of date. After a
@@ -94,7 +105,7 @@ The services go first, since the screens of the three apps read `Services`.
 
 The CI runs on the Flutter version pinned as `FLUTTER_VERSION` in
 `.github/workflows/ci.yml`. Install that version locally so the result matches the CI,
-clone the packages beside this repository with `bash tool/dev/clone.sh`, then run:
+run `bash tool/dev/clone.sh` once, then run:
 
 ```sh
 (cd tool/ci && dart run bin/check_all.dart)
@@ -117,14 +128,15 @@ newer Flutter, move the pin of each repository, this one included.
 
 ## Changing the docs site
 
-[docs.page](https://use.docs.page) publishes the site from `docs.json` and `docs/` on
-`main`, at `https://docs.page/d-fiber/fiber`, and only serves public
-repositories: until this one is public, the site exists only as a local preview.
+The site is published at [fiber.tools/docs](https://fiber.tools/docs), built from
+`docs.json` and `docs/` on `main`: `docs.json` gives its tabs, its sidebar and its
+redirects, and each MDX page of `docs/` is one of its pages. When a push to `main`
+changes them, the `Docs site` workflow asks the site to publish them again.
 
 The site is the documentation of Fiber. The README of a package only gives its pitch,
 its limits, a short example and a link to its page. The notes for the maintainers, on
 how each package is built, live in the
-[Contributing](https://docs.page/d-fiber/fiber/contributing) tab of the site,
+[Contributing](https://fiber.tools/docs/contributing) tab of the site,
 one page per package such as `docs/contributing/app/fiber-app.mdx`, and no package
 keeps a `doc/` folder. To change the documentation:
 
@@ -169,10 +181,8 @@ npx @docs.page/cli preview
 ```
 
 It opens `https://docs.page/preview` in the browser, which renders the local files and
-reloads when they change. `npx @docs.page/cli check --external-links off` also checks
-the pages with the rules of docs.page. Once pushed, a branch is shown at
-`https://docs.page/d-fiber/fiber~<branch>` and a pull request at
-`https://docs.page/d-fiber/fiber~<number>`.
+reloads when they change: `docs.json` keeps the format of docs.page, so its preview
+shows the pages and the sidebar of the site.
 
 ## Releasing
 
@@ -195,5 +205,5 @@ its GitHub Release. `fiber create` takes `fiber_app` and `fiber_app_services` fr
 the versions of `FiberPackage.version` in the command, so a release of one of them
 reaches new projects within that constraint.
 
-`tool/ci/bin/check_versions.dart` checks, over the clones, that every version has its
+`tool/ci/bin/check_versions.dart` checks that every version has its
 section in its CHANGELOG. This repository has no release of its own.

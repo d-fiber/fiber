@@ -29,7 +29,7 @@
 
 import 'package:caleb_ci/src/checks/folder_cycles_check.dart';
 
-/// Checks that no folder of `fiber/app/lib/src` reaches itself again through
+/// Checks that no folder of `targets/app/lib/src` reaches itself again through
 /// its imports, such as `app/theme/fonts/` importing `app/theme/` which
 /// imports `app/theme/fonts/`.
 ///
@@ -51,5 +51,5 @@ final class AppFolderCyclesCheck extends FolderCyclesCheck {
   String get package => 'fiber_app';
 
   @override
-  String get sources => 'fiber/app/lib/src';
+  String get sources => 'targets/app/lib/src';
 }

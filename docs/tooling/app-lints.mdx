@@ -108,6 +108,6 @@ dart run fiber_app:fix lib/src/features/tasks
 
 ## Seeing it work
 
-[.corpus/lints](https://github.com/d-fiber/fiber_app/tree/main/.corpus/lints/lib) of fiber_app holds code that breaks the rules about provider on purpose, such as `prefer_provider_select.dart` and `select_builder_mismatch.dart`. It is a package of its own, left out of the published archive and analyzed without the plugin, so the repository stays clean: copy one of its files into an app that includes `package:fiber_app/lints.yaml`, then run `dart analyze` there to see its diagnostics.
+[.corpus/lints](https://github.com/d-fiber/fiber/tree/main/targets/app/.corpus/lints/lib) of fiber_app holds code that breaks the rules about provider on purpose, such as `prefer_provider_select.dart` and `select_builder_mismatch.dart`. It is a package of its own, left out of the published archive and analyzed without the plugin, so the repository stays clean: copy one of its files into an app that includes `package:fiber_app/lints.yaml`, then run `dart analyze` there to see its diagnostics.
 
 To change this package, see [fiber_app_lints internals](/contributing/tooling/app-lints).

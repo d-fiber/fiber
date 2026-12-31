@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://github.com/d-fiber/fiber">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-white.png">
+      <img src="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-dark.png" alt="Fiber" width="220">
+    </picture>
+  </a>
+</p>
+
 <h1 align="center">fiber_app_lints</h1>
 
 <p align="center">
@@ -6,18 +15,22 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/fiber_app_lints"><img src="https://img.shields.io/pub/v/fiber_app_lints.svg" alt="pub version"></a>
-  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_app_lints/score"><img src="https://img.shields.io/pub/points/fiber_app_lints" alt="pub points"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/d-fiber/fiber/blob/main/lints/targets/app/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://pub.dev/documentation/fiber_app_lints/latest/">API reference</a> |
-  <a href="https://github.com/d-fiber/fiber/blob/main/lints/targets/app/example/README.md">Example</a> |
-  <a href="https://github.com/d-fiber/fiber/blob/main/lints/targets/app/CHANGELOG.md">Changelog</a>
+  <a href="https://fiber.tools/docs/tooling/app-lints">Documentation</a> ·
+  <a href="https://pub.dev/documentation/fiber_app_lints/latest/">API reference</a> ·
+  <a href="https://github.com/d-fiber/fiber/blob/main/lints/targets/app/example/README.md">Example</a> ·
+  <a href="https://github.com/d-fiber/fiber/blob/main/lints/targets/app/CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/d-fiber/fiber">Fiber</a>
 </p>
 
-`dart analyze` and your editor point at a broken rule while you type. The rules of a Fiber app only run in a package that lists [fiber_app](https://github.com/d-fiber/fiber_app) under `dependencies`, and never look at the tests or the generated files, but for `gen_imports_src`, which keeps `lib/gen/` from importing `lib/src/`. The rules about provider run wherever the plugin does. The package is pure Dart, as the analysis server needs to compile a plugin.
+`dart analyze` and your editor point at a broken rule while you type. The rules of a Fiber app only run in a package that lists [fiber_app](https://pub.dev/packages/fiber_app) under `dependencies`, and never look at the tests or the generated files, but for `gen_imports_src`, which keeps `lib/gen/` from importing `lib/src/`. The rules about provider run wherever the plugin does. The package is pure Dart, as the analysis server needs to compile a plugin.
+
+> `fiber_app_lints` is part of [Fiber](https://github.com/d-fiber/fiber). A Fiber app gets it through `fiber_app`, whose `lints.yaml` turns it on, and does not declare it.
 
 ## Features
 
@@ -54,9 +67,14 @@ The commands of `fiber_app` read the assets, the strings, the theme and the code
 
 ## Documentation
 
+- [Guide](https://fiber.tools/docs/tooling/app-lints) in the Fiber documentation.
 - [Example](https://github.com/d-fiber/fiber/blob/main/lints/targets/app/example/README.md) for a provider reported by a rule and its quick fix.
 - [API reference](https://pub.dev/documentation/fiber_app_lints/latest/) for the libraries the commands of `fiber_app` read.
 - [Changelog](https://github.com/d-fiber/fiber/blob/main/lints/targets/app/CHANGELOG.md) for every rule and the changes of each version.
+
+## Contributing
+
+Issues and pull requests go to [d-fiber/fiber](https://github.com/d-fiber/fiber), as [CONTRIBUTING.md](https://github.com/d-fiber/fiber/blob/main/CONTRIBUTING.md) explains. Report a vulnerability privately, as [SECURITY.md](https://github.com/d-fiber/fiber/blob/main/SECURITY.md) explains.
 
 ## License
 

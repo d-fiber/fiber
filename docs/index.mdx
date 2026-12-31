@@ -13,13 +13,13 @@ A project takes `fiber_app` and `fiber_app_services` from pub.dev, at the versio
 
 ## The repositories
 
-The repository fiber holds the analyzer plugins, the packages the umbrellas are made of, under `packages/`, the example and these docs. The umbrellas live in repositories of their own.
+The repository fiber holds the analyzer plugins, the packages the umbrellas are made of, under `packages/`, `fiber_app` and `fiber_backend`, under `targets/`, the services packages, under `services/`, the example and these docs.
 
 | Package | Repository or folder | What it is |
 | --- | --- | --- |
-| [fiber_app](/app) | `d-fiber/fiber_app` | The app side: provider, navigator, assets, strings, format with money and measure, the test kit and `runApp` |
+| [fiber_app](/app) | `targets/app` of `d-fiber/fiber` | The app side: provider, navigator, assets, strings, format with money and measure, the test kit and `runApp` |
 | [fiber_app_lints](/tooling/app-lints) | `lints/targets/app` of `d-fiber/fiber` | The analyzer plugin of the app side, on pub.dev, turned on by `package:fiber_app/lints.yaml` |
-| [fiber_provider_devtools](/app/devtools) | `devtools/` of `d-fiber/fiber_app` | The DevTools tab of provider, shipped inside `fiber_app` |
+| [fiber_provider_devtools](/app/devtools) | `targets/app/devtools` of `d-fiber/fiber` | The DevTools tab of provider, shipped inside `fiber_app` |
 | [fiber_app_services](/services) | `services/app` of `d-fiber/fiber` | The services side: `@Service` classes, the device, the jobs, the preferences and the test bed |
 | [fiber_services_lints](/tooling/services-lints) | `lints/services` of `d-fiber/fiber` | The analyzer plugin of the services side, on pub.dev, turned on by `package:fiber_app_services/lints.yaml` |
 | [fiber](/tooling/cli) | private | The `fiber` command: creates a project and runs its commands from any folder |
@@ -29,7 +29,7 @@ The repository fiber holds the analyzer plugins, the packages the umbrellas are 
 | [web_app](https://github.com/d-fiber/fiber/blob/main/example/web/lib/main.dart) | `example/web` | The web example app |
 | [services](https://github.com/d-fiber/fiber/blob/main/example/services/lib/services.dart) | `example/services` | The services the three example apps share |
 
-A project declares only `fiber_app` and `fiber_app_services`, by git at a commit until they are on pub.dev. They bring every other package at the version they were tested with, and export what each side may use.
+A project declares only `fiber_app` and `fiber_app_services`, from pub.dev. They bring every other package at the version they were tested with, and export what each side may use.
 
 ## The rules
 

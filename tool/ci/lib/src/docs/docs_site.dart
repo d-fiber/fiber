@@ -29,7 +29,7 @@
 
 import 'dart:convert';
 
-/// The configuration of the docs.page site, read from `docs.json`: its tabs,
+/// The configuration of the docs site, read from `docs.json`: its tabs,
 /// the pages of its sidebar and its redirects.
 ///
 /// The site has no other list of pages: a page of `docs/` that the sidebar
@@ -85,21 +85,26 @@ final class DocsSite {
     );
   }
 
-  /// The folder docs.page reads the pages from.
+  /// The folder the site reads the pages from.
   static const String folder = 'docs';
 
-  /// The configuration file docs.page reads at the repository root.
+  /// The configuration file the site reads at the repository root.
   static const String configPath = 'docs.json';
 
   /// The address of the site, which a route follows to open a page.
-  static const String url = 'https://docs.page/d-fiber/fiber';
+  static const String url = 'https://fiber.tools/docs';
 
   /// The address of the repositories of Fiber on GitHub, which
   /// `<repository>/blob/main/<file>` or `<repository>/tree/main/<folder>`
   /// follows to open a file or a folder.
   static const String githubUrl = 'https://github.com/d-fiber/';
 
-  /// The files docs.page may read the page of [route] from: `<route>.mdx`,
+  /// The repository the checks read the files of, among those [githubUrl]
+  /// leads to: this one. A link to another repository, such as a published
+  /// package, is not checked.
+  static const String repositoryName = 'fiber';
+
+  /// The files the site may read the page of [route] from: `<route>.mdx`,
   /// or the `index.mdx` of the folder `<route>`, which is how `/` is
   /// `docs/index.mdx`.
   static List<String> filesOf(String route) {

@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://github.com/d-fiber/fiber">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-white.png">
+      <img src="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-dark.png" alt="Fiber" width="220">
+    </picture>
+  </a>
+</p>
+
 <h1 align="center">fiber_network_media</h1>
 
 <p align="center">
@@ -10,12 +19,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/app">App side</a> |
-  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/services">Services side</a> |
-  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/foundation">Foundation</a>
+  <a href="https://fiber.tools/docs/app#showing-images-from-the-network">Documentation</a> ·
+  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/app">App side</a> ·
+  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/services">Services side</a> ·
+  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/foundation">Foundation</a> ·
+  <a href="https://github.com/d-fiber/fiber">Fiber</a>
 </p>
 
 Images drawn with their blurhash while they load, and files streamed to the disk and tracked in an encrypted table. The app downloads and draws, the services list, count and delete, and both read the same storage.
+
+> `fiber_network_media` is part of [Fiber](https://github.com/d-fiber/fiber). Its three packages come with `fiber_app` and `fiber_app_services`, and a Fiber app declares none of them.
 
 ## Features
 
@@ -61,6 +74,7 @@ The files of the app side are not encrypted, so keep the images only the user ma
 
 ## Documentation
 
+- [Guide](https://fiber.tools/docs/app#showing-images-from-the-network) in the Fiber documentation.
 - [fiber_app_network_media](https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/app) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/network_media/app/example/lib/main.dart): a time to live per image and a download the user starts, pauses and resumes.
 - [fiber_services_network_media](https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/services) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/network_media/services/example/lib/main.dart): a storage screen that counts and clears the media of each kind.
 - [fiber_network_media](https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/foundation) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/network_media/foundation/example/lib/main.dart): videos saved to watch offline under a budget.
@@ -79,6 +93,10 @@ The tests that measure time, frames or memory are tagged `performance` and skipp
 ```sh
 cd app && flutter test --run-skipped --tags performance
 ```
+
+## Contributing
+
+Issues and pull requests go to [d-fiber/fiber](https://github.com/d-fiber/fiber), as [CONTRIBUTING.md](https://github.com/d-fiber/fiber/blob/main/CONTRIBUTING.md) explains. Report a vulnerability privately, as [SECURITY.md](https://github.com/d-fiber/fiber/blob/main/SECURITY.md) explains.
 
 ## License
 

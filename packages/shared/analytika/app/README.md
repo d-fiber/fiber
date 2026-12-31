@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://github.com/d-fiber/fiber">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-white.png">
+      <img src="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-dark.png" alt="Fiber" width="220">
+    </picture>
+  </a>
+</p>
+
 <h1 align="center">fiber_app_analytika</h1>
 
 <p align="center">
@@ -6,19 +15,23 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/fiber_app_analytika"><img src="https://img.shields.io/pub/v/fiber_app_analytika.svg" alt="pub version"></a>
-  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_app_analytika/score"><img src="https://img.shields.io/pub/points/fiber_app_analytika" alt="pub points"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://pub.dev/documentation/fiber_app_analytika/latest/">API reference</a> |
-  <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/app/example/lib/main.dart">Example</a> |
-  <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/app/CHANGELOG.md">Changelog</a> |
-  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika">All the fiber_analytika packages</a>
+  <a href="https://fiber.tools/docs/app#recording-the-analytics">Documentation</a> ·
+  <a href="https://pub.dev/documentation/fiber_app_analytika/latest/">API reference</a> ·
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/app/example/lib/main.dart">Example</a> ·
+  <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/app/CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika">All the fiber_analytika packages</a> ·
+  <a href="https://github.com/d-fiber/fiber">Fiber</a>
 </p>
 
 It only writes: reading, sending and deleting what was recorded is the job of [fiber_services_analytika](https://pub.dev/packages/fiber_services_analytika). Nothing is written until `Analytika.initialize()` runs, what is typed in a text field is never read, and a tap is kept as a position from 0 to 1 on each axis, never in pixels.
+
+> `fiber_app_analytika` is part of [Fiber](https://github.com/d-fiber/fiber). A Fiber app gets it through `fiber_app` and does not declare it.
 
 ## Installation
 
@@ -55,6 +68,13 @@ AnalytikaApp.isRedactingPersonalData = false;
 
 See [`example/lib/main.dart`](https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/app/example/lib/main.dart) for a small shop whose screens, taps, sections and checkout form are recorded.
 
+## Documentation
+
+- [Guide](https://fiber.tools/docs/app#recording-the-analytics) in the Fiber documentation.
+
+## Contributing
+
+Issues and pull requests go to [d-fiber/fiber](https://github.com/d-fiber/fiber), as [CONTRIBUTING.md](https://github.com/d-fiber/fiber/blob/main/CONTRIBUTING.md) explains. Report a vulnerability privately, as [SECURITY.md](https://github.com/d-fiber/fiber/blob/main/SECURITY.md) explains.
 
 ## License
 

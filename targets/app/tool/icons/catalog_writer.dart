@@ -50,7 +50,7 @@ final class MeasuredGlyph {
       final String className => '$className.${glyph.name}',
       null => 'IconData(0x${glyph.codePoint.toRadixString(16)}, fontFamily: ${_constantOf(glyph.set)})',
     };
-    return 'IconGlyph($data, scale: $scale)';
+    return 'IconGlyph(data: $data, scale: $scale)';
   }
 
   static String _constantOf(GlyphSet set) => switch (set) {

@@ -136,48 +136,65 @@ void main() {
       expect(elapsed, lessThan(5000));
     });
 
-    test('an update by key and a counter merged by key cost at most three '
-        'times the statement prepared by hand', () {
-      // Arrange
-      const count = 20000;
-      const rounds = 3;
-      final rows = stress.measures.all.insert(drafts(100)).orThrow();
-      final database = stress.lease.database;
-      final update = database.prepare('UPDATE stress_measures SET score = score + ? WHERE id = ?');
-      final merge = database.prepare(
-        'INSERT INTO stress_counters (level, day, hits, spent_ms, seen, '
-        'extra) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (level, day) DO UPDATE '
-        'SET hits = hits + ?',
-      );
-      addTearDown(update.close);
-      addTearDown(merge.close);
-      int best(void Function(int index) write) => [
-        for (var round = 0; round < rounds; round++)
-          timedMicros(() {
-            for (var index = 0; index < count; index++) {
-              write(index);
-            }
-          }),
-      ].reduce((a, b) => a < b ? a : b);
+    // Tagged flaky (#196): a ratio of two timings still moves with the load of a shared runner.
+    test(
+      'an update by key and a counter merged by key cost at most three '
+      'times the statement prepared by hand',
+      tags: <String>['flaky'],
+      () {
+        // Arrange
+        const count = 20000;
+        const rounds = 5;
+        final rows = stress.measures.all.insert(drafts(100)).orThrow();
+        final database = stress.lease.database;
+        final update = database.prepare('UPDATE stress_measures SET score = score + ? WHERE id = ?');
+        final merge = database.prepare(
+          'INSERT INTO stress_counters (level, day, hits, spent_ms, seen, '
+          'extra) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (level, day) DO UPDATE '
+          'SET hits = hits + ?',
+        );
+        addTearDown(update.close);
+        addTearDown(merge.close);
+        int run(void Function(int index) write) => timedMicros(() {
+          for (var index = 0; index < count; index++) {
+            write(index);
+          }
+        });
+        int best(List<int> times) => times.reduce((a, b) => a < b ? a : b);
+        final rawUpdates = <int>[];
+        final typedUpdates = <int>[];
+        final rawMerges = <int>[];
+        final typedMerges = <int>[];
 
-      // Act
-      final rawUpdate = best((index) => update.execute([1, rows[index % 100].id]));
-      final typedUpdate = best((index) => stress.measures.key(rows[index % 100].id).update((o) => o.incrementScore(1)));
-      final rawMerge = best((index) => merge.execute(['low', index % 50, 1, 0, null, null, 1]));
-      final typedMerge = best(
-        (index) => stress.counters
-            .unique((c) => [c.level, c.day])
-            .merge(
-              Counter(level: Priority.high, day: index % 50, hits: 1),
-              onUpdate: (u) => u.incrementHits(1),
+        // Act
+        for (var round = 0; round < rounds; round++) {
+          rawUpdates.add(run((index) => update.execute([1, rows[index % 100].id])));
+          typedUpdates.add(
+            run((index) => stress.measures.key(rows[index % 100].id).update((o) => o.incrementScore(1))),
+          );
+          rawMerges.add(run((index) => merge.execute(['low', index % 50, 1, 0, null, null, 1])));
+          typedMerges.add(
+            run(
+              (index) => stress.counters
+                  .unique((c) => [c.level, c.day])
+                  .merge(
+                    Counter(level: Priority.high, day: index % 50, hits: 1),
+                    onUpdate: (u) => u.incrementHits(1),
+                  ),
             ),
-      );
+          );
+        }
+        final rawUpdate = best(rawUpdates);
+        final typedUpdate = best(typedUpdates);
+        final rawMerge = best(rawMerges);
+        final typedMerge = best(typedMerges);
 
-      // Assert
-      expect(typedUpdate, lessThan(rawUpdate * 3));
-      expect(typedMerge, lessThan(rawMerge * 3));
-      expect(stress.counters.key(const CounterKey(level: Priority.high, day: 0)).get()?.hits, count * rounds ~/ 50);
-    });
+        // Assert
+        expect(typedUpdate, lessThan(rawUpdate * 3));
+        expect(typedMerge, lessThan(rawMerge * 3));
+        expect(stress.counters.key(const CounterKey(level: Priority.high, day: 0)).get()?.hits, count * rounds ~/ 50);
+      },
+    );
 
     test('ten thousand filtered updates that add take under 5 s', () {
       // Arrange

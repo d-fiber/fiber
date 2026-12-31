@@ -5,22 +5,26 @@ set -euo pipefail
 #
 #   packages.sh list                 the folder of each published package, one per line
 #   packages.sh all                  the folder of each package, published or not, one per line
-#   packages.sh matrix <base> <head> the packages a change touches, and the packages that depend on them, as JSON
 #   packages.sh link <folder>        writes the pubspec_overrides.yaml that makes a package use the folders of the
 #                                    packages of the repository it depends on
 #   packages.sh tag <tag>            the folder and the version of the package of a tag <package>-v<version>
 #   packages.sh dependabot           the folder each package is updated from by dependabot, one per line
+#   packages.sh projects             the projects nested in the packages, such as their examples, one per line
+#   packages.sh describe <folder>    what the workflows need to know about one package, as JSON, for plan.py
 #
 # A package is a folder with a tracked pubspec.yaml and CHANGELOG.md. It is published to pub.dev when its pubspec has no
 # publish_to. With `publish_to: none`, it is released as a git tag <package>-v<version> that projects take by git, and it
 # is checked like the others but neither scored, documented nor published; a folder inside another package, such as a
-# DevTools app, is not one. Every package is checked when a change touches the files the workflows share, or when there
-# is no previous commit to compare with.
+# DevTools app, is not one. plan.py picks the packages a change reaches.
 #
 # The workflows also read, in the folder of a package: example/ and example/<name>/, the examples analyzed and tested
 # with it; tool/dev/compose.yaml and tool/dev/compose.env, the services its tests reach and their addresses;
 # native/prebuilt/<target>/manifest.json, a compiled library that must match its manifest; and
 # example/integration_test/native_crash_app.dart, the app the native crash jobs build and crash.
+#
+# A project nested in a package is a folder below it with a tracked pubspec.yaml that is no package itself, outside
+# `test/` and `.fixtures/`: an example, a DevTools app, a corpus. The workflows fetch it before the analysis and the
+# tests of the package, and the analysis covers the nested projects of a hidden folder, which `dart analyze .` skips.
 #
 # A package with `resolution: workspace` belongs to the pub workspace of the closest folder above it whose pubspec lists
 # `workspace:`. Its dependencies resolve, and are overridden and updated, at the root of that workspace.
@@ -34,14 +38,36 @@ field() {
 
 # The packages analyzed by analyze.sh, one `dart analyze` per folder and per nested package, as their former
 # repositories analyzed them. The others run one `dart analyze` over their folder, then over example/.
-folder_analysis=(services/app services/backend services/core)
+folder_analysis=(services/app services/backend services/core targets/backend)
 
 # The packages whose generated files carry the Fiber header too, which check_headers.sh checks.
-strict_headers=(services/backend services/core)
+strict_headers=(services/backend services/core targets/backend)
+
+# The packages whose build hook and native engine are tested on Linux x64 and arm64, macOS and Windows, with the test
+# folders that do it, as their former repositories tested them.
+platform_tests=("packages/core/opaldb=test/src/hook test/src/tool test/src/engine")
+
+# The packages whose whole suite runs again on their native engine, `dart test -P native` with this variable, on Linux
+# and macOS.
+native_suites=(packages/core/opaldb=OPALDB_ENGINE)
+
+# The packages whose tests take longer than the 30 minutes of ci.yml, and their timeout in minutes.
+test_timeouts=(packages/core/opaldb=75)
 
 # The coverage minimum of a package below the 95 % of ci.yml, measured without its generated files (`gen/` folders and
 # `.g.dart` files), as its former repository measured it.
-coverage_minimums=(services/backend=90)
+coverage_minimums=(services/backend=90 targets/backend=90)
+
+entry_of() {
+  local folder="$1" entry
+  shift
+  for entry in "$@"; do
+    if [[ "${entry%%=*}" == "$folder" ]]; then
+      echo "${entry#*=}"
+      return
+    fi
+  done
+}
 
 coverage_minimum() {
   local entry
@@ -138,9 +164,24 @@ workspace_members() {
   done
 }
 
+nested_projects() {
+  local folder="$1" packages
+  packages="$(all)"
+  git ls-files "$folder/*pubspec.yaml" | while read -r pubspec; do
+    local project relative
+    project="$(dirname "$pubspec")"
+    relative="${project#"$folder"/}"
+    [[ "$project" == "$folder" ]] && continue
+    grep -qx "$project" <<< "$packages" && continue
+    [[ "/$relative/" == */test/* || "/$relative/" == */.fixtures/* ]] && continue
+    echo "$relative"
+  done | sort
+}
+
 describe() {
-  local folder="$1" flutter=false
+  local folder="$1" flutter=false projects
   if uses_flutter "$folder"; then flutter=true; fi
+  projects="$(nested_projects "$folder" | jq -R . | jq -s -c .)"
   jq -n -c \
     --arg folder "$folder" \
     --arg name "$(field "$folder" name)" \
@@ -159,61 +200,22 @@ describe() {
     --argjson folder_analysis "$([[ " ${folder_analysis[*]} " == *" $folder "* ]] && echo true || echo false)" \
     --argjson strict_headers "$([[ " ${strict_headers[*]} " == *" $folder "* ]] && echo true || echo false)" \
     --arg minimum_coverage "$(coverage_minimum "$folder")" \
+    --arg platform_tests "$(entry_of "$folder" "${platform_tests[@]}")" \
+    --arg native_suite "$(entry_of "$folder" "${native_suites[@]}")" \
+    --arg timeout "$(entry_of "$folder" "${test_timeouts[@]}")" \
     --argjson native_crash "$([[ -f "$folder/example/integration_test/native_crash_app.dart" ]] && echo true || echo false)" \
+    --argjson styles "$([[ -f "$folder/tool/generate_styles.dart" ]] && echo true || echo false)" \
+    --argjson projects "$projects" \
     '{folder: $folder, name: $name, tool: (if $flutter then "flutter" else "dart" end), flutter: $flutter,
       minimum_sdk: $sdk, minimum_flutter: $minimum_flutter, example: $example, examples: $examples,
       run_example: $run_example, convergence: $convergence, devtools: $devtools, chrome: $chrome,
       published: $published, compose: $compose, prebuilt: $prebuilt, folder_analysis: $folder_analysis, strict_headers: $strict_headers, minimum_coverage: $minimum_coverage,
-      native_crash: $native_crash}'
+      native_crash: $native_crash, styles: $styles, projects: $projects,
+      analyze: (["."] + [$projects[] | select(startswith("."))] | join(" ")),
+      platform_tests: $platform_tests, native_suite: $native_suite,
+      timeout: (if $timeout == "" then 30 else ($timeout | tonumber) end)}'
 }
 
-matrix() {
-  local base="$1" head="$2"
-  local packages=() selected=()
-  while read -r folder; do packages+=("$folder"); done < <(all)
-
-  local changed=()
-  if [[ -z "$base" || "$base" =~ ^0+$ ]] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-    selected=("${packages[@]}")
-  else
-    while IFS= read -r -d '' path; do changed+=("$path"); done < <(git diff -z --name-only "$base...$head")
-    for path in "${changed[@]}"; do
-      if [[ "$path" == .github/workflows/* || "$path" == .github/scripts/* ]]; then
-        selected=("${packages[@]}")
-        break
-      fi
-      for folder in "${packages[@]}"; do
-        if [[ "$path" == "$folder/"* ]] && [[ ! " ${selected[*]-} " == *" $folder "* ]]; then
-          selected+=("$folder")
-        fi
-      done
-    done
-    local grew=1
-    while [[ "$grew" -eq 1 ]]; do
-      grew=0
-      for folder in "${packages[@]}"; do
-        [[ " ${selected[*]-} " == *" $folder "* ]] && continue
-        for dependency in $(dependencies_of "$folder"); do
-          for picked in "${selected[@]-}"; do
-            if [[ -n "$picked" && "$(field "$picked" name)" == "$dependency" ]]; then
-              selected+=("$folder")
-              grew=1
-              continue 3
-            fi
-          done
-        done
-      done
-    done
-  fi
-
-  {
-    for folder in "${selected[@]-}"; do
-      if [[ -n "$folder" ]]; then
-        describe "$folder"
-      fi
-    done
-  } | jq -s -c 'sort_by(.folder)'
-}
 
 link() {
   local root lines=() members=() names=() dependencies=()
@@ -245,6 +247,14 @@ workspace_members_or_self() {
   else
     echo "$1"
   fi
+}
+
+projects() {
+  all | while read -r folder; do
+    nested_projects "$folder" | while read -r project; do
+      echo "$folder/$project"
+    done
+  done
 }
 
 dependabot() {
@@ -281,12 +291,13 @@ command="${1:-}"
 case "$command" in
   list) list ;;
   all) all ;;
-  matrix) matrix "${2:-}" "${3:-HEAD}" ;;
   link) link "$2" ;;
   tag) tag "$2" ;;
   dependabot) dependabot ;;
+  projects) projects ;;
+  describe) describe "$2" ;;
   *)
-    echo "Usage: packages.sh list | all | matrix <base> <head> | link <folder> | tag <tag> | dependabot" >&2
+    echo "Usage: packages.sh list | all | link <folder> | tag <tag> | dependabot | projects | describe <folder>" >&2
     exit 64
     ;;
 esac
