@@ -17,7 +17,7 @@
   <a href="https://github.com/d-fiber/fiber/blob/main/lints/targets/app/CHANGELOG.md">Changelog</a>
 </p>
 
-`dart analyze` and your editor point at a broken rule while you type. The rules of a Fiber app only run in a package that lists [fiber_app](https://github.com/d-fiber/fiber_app) under `dependencies`, and never look at the tests or the generated files, but for `gen_imports_src`, which keeps `lib/gen/` from importing `lib/src/`. The rules about provider run wherever the plugin does. The package is pure Dart, as the analysis server needs to compile a plugin.
+`dart analyze` and your editor point at a broken rule while you type. The rules of a Fiber app only run in a package that lists [fiber_app](https://github.com/d-fiber/fiber/tree/main/targets/app) under `dependencies`, and never look at the tests or the generated files, but for `gen_imports_src`, which keeps `lib/gen/` from importing `lib/src/`. The rules about provider run wherever the plugin does. The package is pure Dart, as the analysis server needs to compile a plugin.
 
 ## Features
 

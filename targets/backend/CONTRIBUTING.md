@@ -20,16 +20,16 @@ dependency_overrides:
 
 ## The license header
 
-Every Dart file starts with the license header of Fiber, copied verbatim from `.github/header.txt` and followed by an empty line. Run `bash .github/scripts/check_headers.sh` to check it. YAML and JSON files carry no comment.
+Every Dart file starts with the license header of Fiber, copied verbatim from `tool/ci/data/fiber_header.txt` at the root of the repository and followed by an empty line. Run `bash ../../.github/scripts/check_headers.sh targets/backend` to check it. YAML and JSON files carry no comment.
 
 ## Analysis
 
-Run `bash .github/scripts/analyze.sh`. Do not run a bare `dart analyze` at the root. A run over several roots, such as `lib` and `test` together, can drop the diagnostics of the analyzer plugins and still pass (d-fiber/fiber_lint#94). The script avoids this by running one `dart analyze --fatal-infos` per folder and per nested package.
+Run `bash ../../.github/scripts/analyze.sh .` in this folder. Do not run a bare `dart analyze` at the root. A run over several roots, such as `lib` and `test` together, can drop the diagnostics of the analyzer plugins and still pass (d-fiber/fiber_lint#94). The script avoids this by running one `dart analyze --fatal-infos` per folder and per nested package. It also analyzes `tool/lints/backend_project`, a backend as a project writes one, which must analyze with no issue under `package:fiber_backend/lints.yaml`: run `dart pub get` in that folder first.
 
 ## Tests
 
 
-Some of the tests reach Postgres, Valkey, an SMTP server, S3, Cloud Storage, SQS and Pub/Sub. To start them, run `docker compose -f tool/dev/compose.yaml up -d --wait` at the root. The workflow `ci.yml` starts the same stack. The tests read the addresses from these variables:
+Some of the tests reach Postgres, Valkey, an SMTP server, S3, Cloud Storage, SQS and Pub/Sub. To start them, run `docker compose -f tool/dev/compose.yaml up -d --wait` in this folder. The root CI starts the same stack and reads the addresses from `tool/dev/compose.env`. The tests read them from these variables:
 
 ```sh
 export DATABASE_TEST_URL='postgres://backend_app:backend@localhost:55432/backend?sslmode=disable'
@@ -42,13 +42,13 @@ export SMTP_TEST_URL='smtp://tester:secret@localhost:59425'
 export MAILPIT_TEST_URL='http://127.0.0.1:59426'
 ```
 
-Then run the checks from the root:
+Then run the checks from this folder:
 
 ```sh
 dart pub get
 dart format --page-width 120 --set-exit-if-changed .
-bash .github/scripts/analyze.sh
-bash .github/scripts/check_headers.sh
+bash ../../.github/scripts/analyze.sh .
+bash ../../.github/scripts/check_headers.sh targets/backend
 dart test
 ```
 
@@ -56,7 +56,7 @@ dart test
 
 ### Coverage
 
-The workflow measures the tests of the package and fails below its minimum, `MINIMUM_COVERAGE` in `ci.yml`. The measure counts the code of this package only, not that of `fiber_backend_services`.
+The workflow measures the tests of the package and fails below its minimum, 90 %, set by `coverage_minimums` in `.github/scripts/packages.sh` at the root of the repository. The measure counts the code of this package only, not that of `fiber_backend_services`.
 
 - `coverage/lcov.info` holds every line.
 - `coverage/handwritten.info` holds the hand-written lines.
@@ -66,5 +66,5 @@ To measure it locally:
 ```sh
 dart test --coverage-path=coverage/lcov.info --coverage-package='^fiber_backend$'
 awk '/^SF:/ { skip = ($0 ~ /\/gen\// || $0 ~ /\.g\.dart$/) } !skip' coverage/lcov.info > coverage/handwritten.info
-bash .github/scripts/check_coverage.sh coverage/handwritten.info 90
+bash ../../.github/scripts/check_coverage.sh coverage/handwritten.info 90
 ```

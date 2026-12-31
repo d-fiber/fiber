@@ -34,7 +34,7 @@ import 'package:caleb_ci/src/workspace/workspace.dart';
 
 /// Checks that the app keeps out of what only the services use.
 ///
-/// `fiber_app` and the packages nested in `fiber/app`, with their examples,
+/// `fiber_app` and the packages nested in `targets/app`, with their examples,
 /// declare none of [servicesOnly]: the `@Json` models live in the services
 /// of a project, so `fiber_json` is theirs alone.
 ///
@@ -47,7 +47,7 @@ final class LayersCheck implements RepositoryCheck {
   final Workspace workspace;
 
   /// The folder of `fiber_app` and of the packages nested in it.
-  static const String app = 'fiber/app';
+  static const String app = 'targets/app';
 
   /// The packages that only the services use, which the app never declares.
   static const List<String> servicesOnly = <String>['fiber_json'];
