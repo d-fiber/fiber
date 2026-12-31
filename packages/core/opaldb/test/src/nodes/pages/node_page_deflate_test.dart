@@ -31,7 +31,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:fiber_opaldb_dart/src/nodes/pages/node_page.dart';
+import 'package:fiber_opaldb/src/nodes/pages/node_page.dart';
 import 'package:test/test.dart';
 
 import '../../support/test_engine.dart';

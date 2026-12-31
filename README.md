@@ -103,6 +103,7 @@ Each feature is three packages: a foundation both sides build on, an `app` packa
 | [![fiber_observable](https://img.shields.io/pub/v/fiber_observable.svg?label=fiber_observable)](https://github.com/d-fiber/fiber/tree/main/packages/core/observable) | Values to read now and follow after, that notify only on a real change |
 | [![fiber_json](https://img.shields.io/pub/v/fiber_json.svg?label=fiber_json)](https://github.com/d-fiber/fiber/tree/main/packages/core/json) | Models that read and write themselves as JSON, with a builder |
 | [![fiber_env](https://img.shields.io/pub/v/fiber_env.svg?label=fiber_env)](https://github.com/d-fiber/fiber/tree/main/packages/core/env) | Typed constants read from a `.env` file at build time |
+| [![fiber_opaldb](https://img.shields.io/pub/v/fiber_opaldb.svg?label=fiber_opaldb)](https://github.com/d-fiber/fiber/tree/main/packages/core/opaldb) | A local-first database: plain classes in a tree of files that git merges, with its engine prebuilt for every target |
 | [![fiber_parity](https://img.shields.io/pub/v/fiber_parity.svg?label=fiber_parity)](https://github.com/d-fiber/fiber/tree/main/packages/core/parity) | Value equality for immutable classes without code generation |
 
 ### Lints

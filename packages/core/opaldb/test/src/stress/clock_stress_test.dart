@@ -29,9 +29,9 @@
 
 import 'dart:io';
 
-import 'package:fiber_opaldb_dart/src/journal/store/node_store.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_op.dart';
-import 'package:fiber_opaldb_dart/src/nodes/view/node_flatten.dart';
+import 'package:fiber_opaldb/src/journal/store/node_store.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_op.dart';
+import 'package:fiber_opaldb/src/nodes/view/node_flatten.dart';
 import 'package:test/test.dart';
 
 import '../../../example/models/bookstore.dart';
