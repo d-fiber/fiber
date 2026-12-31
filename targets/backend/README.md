@@ -10,7 +10,7 @@
 <h1 align="center">fiber_backend</h1>
 
 <p align="center">
-  <strong>The routes of a scribe project and the server that serves them, on the services and the engine of fiber_backend_services.</strong>
+  <strong>The routes of a scribe project and the server that serves them, on the engine of fiber_backend_engine.</strong>
 </p>
 
 <p align="center">
@@ -24,7 +24,7 @@
   <a href="https://github.com/d-fiber/fiber">Fiber</a>
 </p>
 
-The routes live in `backend/lib/`, one file per path. `scribe dev` and `scribe build` generate the server that puts them together and starts it, on the engine of scribe that [fiber_backend_services](https://github.com/d-fiber/fiber/tree/main/services/backend) carries with the services and the capabilities the routes read.
+The routes live in `backend/lib/`, one file per path. `scribe dev` and `scribe build` generate the server that puts them together and starts it, on the engine of scribe that [fiber_backend_engine](https://github.com/d-fiber/fiber/tree/main/packages/backend_engine) carries. The services and the capabilities the routes read live in the services package of the project, on [fiber_backend_services](https://github.com/d-fiber/fiber/tree/main/services/backend). The two packages never depend on each other: the server reads the services through the `ServerServices` of fiber_backend_engine, and the generated server hands it the `Services.server()` of the project.
 
 > `fiber_backend` is part of [Fiber](https://github.com/d-fiber/fiber). It is the route side of a Fiber backend, on the services of [fiber_backend_services](https://github.com/d-fiber/fiber/tree/main/services/backend).
 
@@ -33,7 +33,7 @@ The routes live in `backend/lib/`, one file per path. `scribe dev` and `scribe b
 - **Routes as files.** Each file of `backend/lib/` answers one path, and each HTTP method is a class: `Get`, `Post` and the others, up to `Subscription`. A route returns a `Result`, such as `Ok`.
 - **Middlewares per folder.** A middleware wraps every route of its folder. Authentication, WebSockets and subscriptions sit next to the HTTP routes.
 - **One server for development and production.** `ScribeServer` runs in place with hot reload under `scribe dev`, and on one isolate per core behind one port in production, with health checks and metrics.
-- **Doubles for tests.** `package:fiber_backend/testing.dart` calls a route without a server, matches its `Result`, and brings the doubles of the services with it.
+- **Doubles for tests.** `package:fiber_backend/testing.dart` calls a route without a server, and matches its `Result`.
 
 ## Installation
 
@@ -64,9 +64,9 @@ class HelloGet extends Get<void> {
 
 | Import | What it brings |
 | --- | --- |
-| `package:fiber_backend/server.dart` | the whole runtime of scribe in one import: the routes, the server, the services and the capabilities |
+| `package:fiber_backend/server.dart` | the routes and the server in one import, with the types, the process and the realtime of fiber_backend_engine |
 | `package:fiber_backend/http.dart` | what a route receives and answers, the router, the middlewares, the authentication, the WebSockets and `serve` |
-| `package:fiber_backend/testing.dart` | `TestRequestContext`, the matchers of a `Result`, and everything of `package:fiber_backend_services/testing.dart` |
+| `package:fiber_backend/testing.dart` | `TestRequestContext`, the matchers of a `Result`, `package:test` and the doubles of `package:fiber_backend_engine/testing.dart` |
 | `package:fiber_backend/lints.yaml` | the analysis rules of a backend package: the general rules of fiber_lint, without those of the layout of a services package |
 
 ## Documentation

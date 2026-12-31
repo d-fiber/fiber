@@ -27,12 +27,13 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// The runtime of scribe in one import: every family of
-/// `package:fiber_backend_services`, `types.dart`, `process.dart`, `http.dart`
-/// and `capabilities.dart`, re-exported, so a project imports this file and nothing else;
-/// `testing.dart` stays apart, for tests. The clients of the services,
-/// Postgres, Valkey, AWS and Google, stay inside scribe: a project reaches
-/// them only through its capabilities.
+/// The routes of scribe in one import: `http.dart` and the types, the
+/// process and the realtime of `package:fiber_backend_engine`, re-exported,
+/// so a route file imports this file and the services of its project, and
+/// nothing else; `testing.dart` stays apart, for tests. The services and
+/// their capabilities live in the services package of the project, built on
+/// fiber_backend_services, which the routes read through its generated
+/// `Services`.
 ///
 /// A route file declares one class per method it answers, extending `Get`,
 /// `Post`, `Put`, `Patch`, `Delete`, `Head` or `Options`, typed by the
@@ -64,4 +65,4 @@ library;
 
 export 'package:fiber_backend/http.dart';
 export 'package:fiber_backend/src/server/server_boot.dart' show ServerBoot;
-export 'package:fiber_backend_services/fiber_backend_services.dart';
+export 'package:fiber_backend_engine/fiber_backend_engine.dart';

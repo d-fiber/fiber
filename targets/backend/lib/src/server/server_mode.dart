@@ -38,7 +38,7 @@ import 'package:fiber_backend/src/server/scribe_server.dart';
 import 'package:fiber_backend/src/server/server_boot.dart';
 import 'package:fiber_backend/src/server/server_isolate.dart';
 import 'package:fiber_backend/src/server/shutdown.dart';
-import 'package:fiber_backend_services/backend.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:meta/meta.dart';
 
 /// How a [ScribeServer] listens once its services are initialized: reloading in

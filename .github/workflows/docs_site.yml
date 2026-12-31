@@ -17,21 +17,32 @@ concurrency:
 jobs:
   notify:
     name: Ask the site to publish the docs
-    if: ${{ vars.DOCS_SITE_REPOSITORY != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - id: gate
+        env:
+          SITE: ${{ secrets.DOCS_SITE_REPOSITORY }}
+        run: |
+          if [ -z "$SITE" ]; then
+            echo "DOCS_SITE_REPOSITORY is not set: nothing to notify."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
       - id: token
+        if: ${{ steps.gate.outputs.enabled == 'true' }}
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e
         with:
           app-id: ${{ vars.FIBER_RELEASE_APP_ID }}
           private-key: ${{ secrets.FIBER_RELEASE_APP_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: ${{ vars.DOCS_SITE_REPOSITORY }}
-      - env:
+          repositories: ${{ secrets.DOCS_SITE_REPOSITORY }}
+      - if: ${{ steps.gate.outputs.enabled == 'true' }}
+        env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
           OWNER: ${{ github.repository_owner }}
-          SITE: ${{ vars.DOCS_SITE_REPOSITORY }}
+          SITE: ${{ secrets.DOCS_SITE_REPOSITORY }}
           SHA: ${{ github.sha }}
         run: |
           gh api "repos/$OWNER/$SITE/dispatches" \

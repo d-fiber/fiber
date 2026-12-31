@@ -29,8 +29,8 @@
 
 import 'dart:async';
 
-import 'package:fiber_backend_services/src/diagnostics/logging/logger.dart';
-import 'package:fiber_backend_services/src/engine/services.dart'
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/operations.dart'
     show
         QueueAdmission,
         QueueBuried,
@@ -47,7 +47,6 @@ import 'package:fiber_backend_services/src/queue/queue_client.dart';
 import 'package:fiber_backend_services/src/queue/sending/delayed/delayed_jobs.dart';
 import 'package:fiber_backend_services/src/support/failure_log.dart';
 import 'package:fiber_backend_services/src/support/job_seal.dart';
-import 'package:fiber_backend_services/src/types/models/json_model.dart';
 
 /// The logger of the queue package, whose lines carry `queue` as their
 /// subject.

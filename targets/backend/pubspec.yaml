@@ -1,5 +1,5 @@
 name: fiber_backend
-description: The routes of a scribe project and the server that serves them, on the services and the engine of fiber_backend_services.
+description: The routes of a scribe project and the server that serves them, on the engine of fiber_backend_engine.
 version: 1.0.1
 repository: https://github.com/d-fiber/fiber/tree/main/targets/backend
 issue_tracker: https://github.com/d-fiber/fiber/issues
@@ -9,11 +9,7 @@ environment:
   sdk: ^3.13.0
 
 dependencies:
-  fiber_backend_services:
-    git:
-      url: https://github.com/d-fiber/fiber.git
-      path: services/backend
-      ref: fiber_backend_services-v13.0.0
+  fiber_backend_engine: ^1.0.0
   fiber_lint: ^2.0.2
   fiber_observable: ^5.0.0
   http_parser: ^4.1.3

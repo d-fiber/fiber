@@ -30,8 +30,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:fiber_backend_engine/kit.dart' show mimeSegments;
 import 'package:fiber_backend_services/capabilities.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' show mimeSegments;
 import 'package:fiber_backend_services/src/smtp/transport/mime_message.dart';
 import 'package:test/test.dart';
 

@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/types/values/backoff.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:meta/meta.dart';
 
 /// The wait before a job that failed [attempt] with [error] is tried

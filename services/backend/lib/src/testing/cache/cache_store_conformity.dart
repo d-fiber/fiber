@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/cache/cache_store.dart';
-import 'package:fiber_backend_services/src/types/values/identifier.dart';
 import 'package:test/test.dart';
 
 /// Checks that a [CacheStore] keeps the promises the cache is written

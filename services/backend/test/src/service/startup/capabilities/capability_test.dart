@@ -27,9 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/kit.dart' show InitializeCapabilityStep, SetupCapability, capabilitiesPlan;
 import 'package:fiber_backend_services/fiber_backend_services.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart'
-    show InitializeCapabilityStep, SetupCapability, capabilitiesPlan;
 import 'package:fiber_backend_services/src/service/startup/capabilities/capability.dart';
 import 'package:fiber_backend_services/src/service/startup/capabilities/server_capabilities.dart';
 import 'package:test/test.dart';

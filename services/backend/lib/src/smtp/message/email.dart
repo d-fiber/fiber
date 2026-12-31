@@ -27,12 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/smtp/address/mail_address.dart';
 import 'package:fiber_backend_services/src/smtp/message/mail_attachment.dart';
 import 'package:fiber_backend_services/src/smtp/message/mail_language.g.dart';
 import 'package:fiber_backend_services/src/smtp/smtp_capability.dart';
-import 'package:fiber_backend_services/src/types/models/json_model.dart';
-import 'package:fiber_backend_services/src/types/values/identifier.dart';
 import 'package:meta/meta.dart';
 
 /// An email to send: who to, what it says, in what forms, and what it carries.

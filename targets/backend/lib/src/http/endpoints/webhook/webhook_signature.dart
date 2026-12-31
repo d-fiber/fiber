@@ -31,8 +31,8 @@
 /// before it reads the body.
 library;
 
-import 'package:fiber_backend_services/backend.dart';
-import 'package:fiber_backend_services/engine.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart';
 
 /// The signature a webhook sender puts on each request, and the variable
 /// that holds the secret it signs with.

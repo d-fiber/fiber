@@ -29,8 +29,8 @@
 
 import 'dart:convert';
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/fiber_backend_services.dart';
-import 'package:fiber_backend_services/src/clients/valkey/connection/valkey_url.dart';
 import 'package:fiber_backend_services/testing.dart';
 
 import '../../support/clients.dart';

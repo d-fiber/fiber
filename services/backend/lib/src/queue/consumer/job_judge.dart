@@ -27,9 +27,9 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/diagnostics/logging/logger.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
-import 'package:fiber_backend_services/src/engine/services.dart' show QueueBuried, QueueParked, QueueSettlement;
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart' as kit;
+import 'package:fiber_backend_engine/operations.dart' show QueueBuried, QueueParked, QueueSettlement;
 import 'package:fiber_backend_services/src/queue/brokers/broker.dart';
 import 'package:fiber_backend_services/src/queue/declaration/job_retry.dart';
 import 'package:fiber_backend_services/src/queue/job/envelope.dart';
@@ -38,7 +38,6 @@ import 'package:fiber_backend_services/src/queue/job/job_interruption.dart';
 import 'package:fiber_backend_services/src/queue/job/queue_message.dart';
 import 'package:fiber_backend_services/src/queue/queue_client.dart';
 import 'package:fiber_backend_services/src/support/job_seal.dart';
-import 'package:fiber_backend_services/src/types/models/json_model.dart';
 
 /// The logger of the queue package, whose lines carry `queue` as their
 /// subject.

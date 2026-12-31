@@ -30,8 +30,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fiber_backend_engine/engine.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/backend.dart';
-import 'package:fiber_backend_services/src/engine/engine.dart';
 import 'package:test/test.dart';
 
 String _required(String name) => Platform.environment[name] ?? (throw StateError('$name is not set'));

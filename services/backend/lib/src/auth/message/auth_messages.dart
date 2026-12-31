@@ -27,17 +27,17 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart' as kit;
 import 'package:fiber_backend_services/src/auth/auth_client.dart';
 import 'package:fiber_backend_services/src/auth/message/mail/auth_mail.dart';
 import 'package:fiber_backend_services/src/auth/message/mail/auth_notice.dart';
 import 'package:fiber_backend_services/src/auth/message/sms/auth_sms.dart';
 import 'package:fiber_backend_services/src/auth/tables/gen/database.dart';
 import 'package:fiber_backend_services/src/auth/token/token_purpose.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
 import 'package:fiber_backend_services/src/sms/sms_capability.dart';
 import 'package:fiber_backend_services/src/smtp/address/mail_address.dart';
 import 'package:fiber_backend_services/src/smtp/smtp_capability.dart';
-import 'package:fiber_backend_services/src/types/scope/request_scope.dart';
 
 /// The messages `auth` sends: the emails that carry a code or a link, the
 /// SMS that carry a code, and the notices to the owner of an account.

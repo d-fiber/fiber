@@ -52,10 +52,10 @@ Future<void> main() async {
 
 ## Getting started
 
-The `fiber` command creates a project and runs its commands. `install` checks Flutter, Dart and the GitHub CLI, then installs the compiled `fiber` from the repository of its releases, which the Fiber team gives you access to:
+The `fiber` command creates a project and runs its commands. The script of [bin/fiber](bin/fiber) installs the compiled `fiber` of your system from the public releases of this repository and checks its SHA-256, without a GitHub account; that folder also gives the command for Windows:
 
 ```sh
-FIBER_RELEASES_REPOSITORY=<owner>/<name> bash install
+curl -fsSL https://raw.githubusercontent.com/d-fiber/fiber/main/bin/fiber/install.sh | sh
 fiber create my_app
 cd my_app/app
 flutter run

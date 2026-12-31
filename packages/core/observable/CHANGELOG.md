@@ -1,3 +1,7 @@
+## 5.0.1
+
+* The repository and issue tracker links on pub.dev point at the monorepo, where the package now lives, and the README follows the layout of the Fiber packages. No code changes.
+
 ## 5.0.0
 
 A class no longer gets its lifecycle from a mixin of its instances. A class that lives once per process keeps `initialize`, `isInitialized` and `dispose` as statics, and a class with several instances gives a ready instance from a static `initialize`, with `dispose` and `isDisposed` on that instance.

@@ -10,13 +10,7 @@ Work lands on `main` through a pull request, merged by squash. The title of the 
 
 To release, bump the version in `pubspec.yaml` and put a section for that version at the top of `CHANGELOG.md`. The package is not on pub.dev (`publish_to: none`). Its tag, `fiber_backend-v<version>`, is pushed by hand once the change is on `main`.
 
-The package takes `fiber_backend_services` by git, at a tag `fiber_backend_services-v<version>` of this repository, from `services/backend`. To work on both at once, point it at that folder in a `pubspec_overrides.yaml`, which git ignores:
-
-```yaml
-dependency_overrides:
-  fiber_backend_services:
-    path: ../../services/backend
-```
+The package depends on `fiber_backend_engine`, never on `fiber_backend_services`: `check_backend_sides.dart` of `tool/ci` fails otherwise, for the dev dependencies too. The server reads the services of a project through `ServerServices`, and its tests hand it `FakeServerServices` (`test/src/support/fake_server_services.dart`). The tests of a server on real services live in the example backend, `example/backend` at the root of the repository. To take the engine from its folder, run `bash ../../.github/scripts/packages.sh link targets/backend`, which writes a `pubspec_overrides.yaml` that git ignores.
 
 ## The license header
 
@@ -56,7 +50,7 @@ dart test
 
 ### Coverage
 
-The workflow measures the tests of the package and fails below its minimum, 90 %, set by `coverage_minimums` in `.github/scripts/packages.sh` at the root of the repository. The measure counts the code of this package only, not that of `fiber_backend_services`.
+The workflow measures the tests of the package and fails below its minimum, 90 %, set by `coverage_minimums` in `.github/scripts/packages.sh` at the root of the repository. The measure counts the code of this package only, not that of `fiber_backend_engine`.
 
 - `coverage/lcov.info` holds every line.
 - `coverage/handwritten.info` holds the hand-written lines.

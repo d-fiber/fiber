@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/kit.dart' show timeZones;
 import 'package:fiber_backend_services/capabilities.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' show timeZones;
 import 'package:test/test.dart';
 import 'package:timezone/data/latest.dart' as zones;
 import 'package:timezone/timezone.dart' as tz;

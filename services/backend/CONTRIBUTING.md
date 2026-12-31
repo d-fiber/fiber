@@ -32,12 +32,12 @@ set +a
 Then run the checks from this folder:
 
 ```sh
+bash ../../.github/scripts/packages.sh link services/backend
 dart pub get
 (cd example/services && dart pub get)
 dart format --page-width 120 --set-exit-if-changed .
 bash ../../.github/scripts/analyze.sh .
 bash ../../.github/scripts/check_headers.sh services/backend
-bash ../../.github/scripts/check_prebuilt.sh
 dart test
 (cd example/services && dart test)
 ```
@@ -46,7 +46,7 @@ dart test
 
 ### Coverage
 
-The workflow measures the tests of the package and fails below its minimum, 90 %, set by `coverage_minimums` in `.github/scripts/packages.sh` at the root of the repository. The minimum applies only to hand-written code, so the measure leaves out the `gen/` folders and the `*.g.dart` files.
+The workflow measures the tests of the package and fails below its minimum, 90 %, set by `coverage_minimums` in `.github/scripts/packages.sh` at the root of the repository. The minimum applies only to hand-written code, so the measure leaves out the `gen/` folders and the `*.g.dart` files. The same job measures fiber_backend_engine with the tests of both packages and requires the same 90 % of it; see the CONTRIBUTING of `packages/backend_engine`.
 
 - `coverage/lcov.info` holds every line.
 - `coverage/handwritten.info` holds the hand-written lines.
@@ -61,20 +61,7 @@ bash ../../.github/scripts/check_coverage.sh coverage/handwritten.info 90
 
 ## The engine
 
-The package carries the compiled engine of scribe for five targets, in `native/prebuilt/<target>/`. Each target has a `manifest.json` with the library's size, its sha256, and the commit of the engine source it was built from.
-
-- The build hook, `hook/build.dart`, gives the Dart build the library for the target, after checking it against its manifest.
-- `check_prebuilt.sh` checks every library against its manifest.
-- `native/ops.json` is the contract of the operations that the binding calls.
-
-You can instead build the engine from a checkout of the engine source, which needs cargo. Set the checkout's path in the `pubspec.yaml` of the package that runs the build:
-
-```yaml
-hooks:
-  user_defines:
-    fiber_backend_services:
-      source: ../../core
-```
+The compiled engine, its build hook and the types `fiber_backend` reads too are in [fiber_backend_engine](../../packages/backend_engine), which this package depends on. Its `CONTRIBUTING.md` explains how to check the libraries against their manifests and how to build the engine from its source.
 
 ## Generated data
 
