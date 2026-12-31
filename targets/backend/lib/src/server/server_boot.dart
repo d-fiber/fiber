@@ -143,7 +143,9 @@ final class ServerBoot {
   /// handlers as the engine has routes.
   Pipeline protection() {
     final scope = const Pipeline().addMiddleware(requestScope()).addMiddleware(refusedSocketHandshakes());
-    return ServingServices.isServing && ServingServices.current.isAuthInitialized ? scope.addMiddleware(accountAuthentication()) : scope;
+    return ServingServices.isServing && ServingServices.current.isAuthInitialized
+        ? scope.addMiddleware(accountAuthentication())
+        : scope;
   }
 
   /// Starts serving on [address] and [port], in development, which serves
