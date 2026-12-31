@@ -32,8 +32,8 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
-import 'package:fiber_opaldb_dart/src/disk/durable_temporary.dart';
-import 'package:fiber_opaldb_dart/src/media/link_or_copy.dart';
+import 'package:fiber_opaldb/src/disk/durable_temporary.dart';
+import 'package:fiber_opaldb/src/media/link_or_copy.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 

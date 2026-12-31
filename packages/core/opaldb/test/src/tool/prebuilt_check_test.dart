@@ -31,7 +31,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:code_assets/code_assets.dart';
-import 'package:fiber_opaldb_dart/src/hook/engine.dart';
+import 'package:fiber_opaldb/src/hook/engine.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
@@ -56,7 +56,8 @@ void main() {
       expect(
         state.isFresh,
         isTrue,
-        reason: '${state.target} was built from other sources: run `dart run tool/deliver.dart` in the engine repository',
+        reason:
+            '${state.target} was built from other sources: run `dart run tool/deliver.dart` in the engine repository',
       );
       expect(state.flaws, isEmpty, reason: '${state.target}: ${state.flaws}');
     }

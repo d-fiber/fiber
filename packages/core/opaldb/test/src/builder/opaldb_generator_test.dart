@@ -29,14 +29,14 @@
 
 import 'package:build/build.dart';
 import 'package:build_test/build_test.dart';
-import 'package:fiber_opaldb_dart/builder.dart';
+import 'package:fiber_opaldb/builder.dart';
 import 'package:logging/logging.dart';
 import 'package:test/test.dart';
 
 import '../support/test_engine.dart';
 
 const otherLibrary = '''
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 
 class Page {
   Page();
@@ -74,7 +74,7 @@ final class BuildOutputs {
 
 String treeLibrary({required String name, required String declarations}) =>
     '''
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 
 import '$name.g.dart';
 import 'other.dart';
@@ -109,7 +109,7 @@ Future<BuildResult> build(String declarations) async {
 }
 
 const shopLibrary = '''
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 
 class Shop {
   final name = StringOdb().attribute();
@@ -123,7 +123,7 @@ class Book {
 
 String deskTree({required String name, required String member}) =>
     '''
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 
 import 'desk.dart';
 import '$name.g.dart';
@@ -139,7 +139,7 @@ abstract interface class ${name.toUpperCase()} {
 
 String shopTree(String name) =>
     '''
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 
 import 'shop.dart';
 import '$name.g.dart';
@@ -919,7 +919,7 @@ abstract interface class Probe {
       final outputs = await generate({
         'probe|lib/shop.dart': shopLibrary,
         'probe|lib/desk.dart': '''
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 
 import 'shop.dart';
 
@@ -953,7 +953,7 @@ abstract interface class Desk {
       final outputs = await generate({
         'probe|lib/shop.dart': shopLibrary,
         'probe|lib/desk.dart': '''
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 
 import 'shop.dart';
 
@@ -1715,19 +1715,19 @@ abstract interface class Drawer {
     test('refuses two classes of one name from two libraries', () async {
       final outputs = await generate({
         'probe|lib/first.dart': '''
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 
 class Item {
   final name = StringOdb();
 }
 ''',
         'probe|lib/second.dart': '''
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 
 enum Item { one }
 ''',
         'probe|lib/model.dart': r'''
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 
 import 'first.dart' as first;
 import 'model.g.dart';

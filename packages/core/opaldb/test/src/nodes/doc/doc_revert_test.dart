@@ -26,13 +26,13 @@
 // Unauthorized copying or reproduction of this script, in whole or in part,
 // is a violation of applicable intellectual property laws and will result
 
-import 'package:fiber_opaldb_dart/src/identity/odb_clock.dart';
-import 'package:fiber_opaldb_dart/src/identity/odb_stamp.dart';
-import 'package:fiber_opaldb_dart/src/nodes/doc/doc_revert.dart';
-import 'package:fiber_opaldb_dart/src/nodes/doc/node_doc.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_anchor.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_op.dart';
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_value.dart';
+import 'package:fiber_opaldb/src/identity/odb_clock.dart';
+import 'package:fiber_opaldb/src/identity/odb_stamp.dart';
+import 'package:fiber_opaldb/src/nodes/doc/doc_revert.dart';
+import 'package:fiber_opaldb/src/nodes/doc/node_doc.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_anchor.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_op.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_value.dart';
 import 'package:test/test.dart';
 
 import '../../support/test_engine.dart';

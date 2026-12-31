@@ -1,3 +1,21 @@
+## 4.0.0
+
+The package is now `fiber_opaldb`, and it lives in the Fiber repository, under `packages/core/opaldb`. `fiber_opaldb_dart` stops at 3.2.1. The former team package `fiber_opaldb`, which wrapped `fiber_opaldb_dart` with the native engine until 3.2.0 shipped the engine here, is folded into it: everything it held, the build hook, the prebuilt engine checked by SHA-256, `repair`, `sweep` and the guide, was already in this package. The name goes on from its 3.1.0, so this release is 4.0.0.
+
+### Breaking changes
+
+* The libraries are `package:fiber_opaldb/fiber_opaldb.dart` and `package:fiber_opaldb/builder.dart`.
+* The code asset of the engine is `package:fiber_opaldb/native`, the builder is `fiber_opaldb:opaldb`, the user-defines of the hook are under `hooks.user_defines.fiber_opaldb`, and the commands are `dart run fiber_opaldb:repair` and `dart run fiber_opaldb:sweep`.
+* No other API change, and the same data format: a tree written by 3.2.1 opens as it is.
+
+### Changes
+
+* `repository` and `issue_tracker` point at the Fiber repository, and so do the links of the README.
+
+### Migration
+
+* Depend on `fiber_opaldb: ^4.0.0` instead of `fiber_opaldb_dart`, replace `package:fiber_opaldb_dart/` with `package:fiber_opaldb/` in the imports, rename `fiber_opaldb_dart` to `fiber_opaldb` in `build.yaml` and under `hooks.user_defines`, then run `dart run build_runner build`, so that the generated code imports the new library.
+
 ## 3.2.1
 
 3.2.0 was tagged but never reached pub.dev, which refused it: it accepts `hook/build.dart` and `hook/link.dart` only, and the build hook imported two more files from `hook/src/`. 3.2.1 carries all of 3.2.0, below.
