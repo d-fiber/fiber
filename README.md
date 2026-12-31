@@ -79,8 +79,9 @@ A project declares only the two umbrellas, `fiber_app` and `fiber_app_services`;
 | --- | --- |
 | [![fiber_app](https://img.shields.io/pub/v/fiber_app.svg?label=fiber_app)](https://github.com/d-fiber/fiber/tree/main/targets/app) | The app side: provider, navigator, typed assets and strings, format with money and measure, the theme, the widgets, the test kit and `runApp` |
 | [![fiber_app_services](https://img.shields.io/pub/v/fiber_app_services.svg?label=fiber_app_services)](https://github.com/d-fiber/fiber/tree/main/services/app) | The services side: `@Service` classes, the device, the jobs, the preferences and the test bed |
-| [fiber_backend](https://github.com/d-fiber/fiber/tree/main/targets/backend), by git | The routes of a backend and the server that serves them |
-| [fiber_backend_services](https://github.com/d-fiber/fiber/tree/main/services/backend), by git | The services of a backend, the capabilities they read and the compiled engine they run on |
+| [![fiber_backend](https://img.shields.io/pub/v/fiber_backend.svg?label=fiber_backend)](https://github.com/d-fiber/fiber/tree/main/targets/backend) | The routes of a backend and the server that serves them |
+| [![fiber_backend_services](https://img.shields.io/pub/v/fiber_backend_services.svg?label=fiber_backend_services)](https://github.com/d-fiber/fiber/tree/main/services/backend) | The services of a backend and the capabilities they read |
+| [![fiber_backend_engine](https://img.shields.io/pub/v/fiber_backend_engine.svg?label=fiber_backend_engine)](https://github.com/d-fiber/fiber/tree/main/packages/backend_engine) | The compiled engine both backend packages run on, prebuilt for every target |
 
 ### Shared features
 
