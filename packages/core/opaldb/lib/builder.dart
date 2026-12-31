@@ -29,14 +29,14 @@
 
 /// The build_runner builder of opaldb, which `build.yaml` names.
 ///
-/// A package that depends on `fiber_opaldb_dart` gets it without declaring
+/// A package that depends on `fiber_opaldb` gets it without declaring
 /// anything: it applies to the libraries of every dependent package, and
 /// writes `<library>.g.dart` beside each library that holds an `@OpalDB`
 /// tree, a library of its own that the library of the tree imports and
 /// exports.
 ///
 /// The option `library` is the library the generated code imports the API
-/// of opaldb from, `package:fiber_opaldb_dart/fiber_opaldb_dart.dart` by
+/// of opaldb from, `package:fiber_opaldb/fiber_opaldb.dart` by
 /// default: a package that exports this API, and whose dependents depend
 /// on it alone, names its own library there. The option `header` is the comment the generated file starts with, the
 /// license of a project that has one, on its first line: the output is

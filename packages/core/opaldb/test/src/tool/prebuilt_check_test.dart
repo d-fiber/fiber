@@ -31,7 +31,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:code_assets/code_assets.dart';
-import 'package:fiber_opaldb_dart/src/hook/engine.dart';
+import 'package:fiber_opaldb/src/hook/engine.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 

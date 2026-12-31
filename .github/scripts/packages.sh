@@ -43,6 +43,17 @@ folder_analysis=(packages/backend_engine services/app services/backend services/
 # The packages whose generated files carry the Fiber header too, which check_headers.sh checks.
 strict_headers=(packages/backend_engine services/backend services/core targets/backend)
 
+# The packages whose build hook and native engine are tested on Linux x64 and arm64, macOS and Windows, with the test
+# folders that do it, as their former repositories tested them.
+platform_tests=("packages/core/opaldb=test/src/hook test/src/tool test/src/engine")
+
+# The packages whose whole suite runs again on their native engine, `dart test -P native` with this variable, on Linux
+# and macOS.
+native_suites=(packages/core/opaldb=OPALDB_ENGINE)
+
+# The packages whose tests take longer than the 30 minutes of ci.yml, and their timeout in minutes.
+test_timeouts=(packages/core/opaldb=75)
+
 # The coverage minimum of a package below the 95 % of ci.yml, measured without its generated files (`gen/` folders and
 # `.g.dart` files), as its former repository measured it. The 61 % of packages/backend_engine is provisional: it is
 # what its own tests reached when the engine moved out of services/backend, and it rises as tests are added, up to the
@@ -57,6 +68,17 @@ coverage_cover() {
   local entry
   for entry in "${coverage_covers[@]}"; do
     if [[ "${entry%=*}" == "$1" ]]; then
+      echo "${entry#*=}"
+      return
+    fi
+  done
+}
+
+entry_of() {
+  local folder="$1" entry
+  shift
+  for entry in "$@"; do
+    if [[ "${entry%%=*}" == "$folder" ]]; then
       echo "${entry#*=}"
       return
     fi
@@ -196,6 +218,9 @@ describe() {
     --arg minimum_coverage "$(coverage_minimum "$folder")" \
     --arg covers "$(coverage_cover "$folder")" \
     --arg covers_name "$(cover="$(coverage_cover "$folder")"; [[ -n "$cover" ]] && field "$cover" name)" \
+    --arg platform_tests "$(entry_of "$folder" "${platform_tests[@]}")" \
+    --arg native_suite "$(entry_of "$folder" "${native_suites[@]}")" \
+    --arg timeout "$(entry_of "$folder" "${test_timeouts[@]}")" \
     --argjson native_crash "$([[ -f "$folder/example/integration_test/native_crash_app.dart" ]] && echo true || echo false)" \
     --argjson styles "$([[ -f "$folder/tool/generate_styles.dart" ]] && echo true || echo false)" \
     --argjson projects "$projects" \
@@ -205,7 +230,9 @@ describe() {
       published: $published, compose: $compose, prebuilt: $prebuilt, folder_analysis: $folder_analysis, strict_headers: $strict_headers, minimum_coverage: $minimum_coverage,
       covers: $covers, covers_name: $covers_name,
       native_crash: $native_crash, styles: $styles, projects: $projects,
-      analyze: (["."] + [$projects[] | select(startswith("."))] | join(" "))}'
+      analyze: (["."] + [$projects[] | select(startswith("."))] | join(" ")),
+      platform_tests: $platform_tests, native_suite: $native_suite,
+      timeout: (if $timeout == "" then 30 else ($timeout | tonumber) end)}'
 }
 
 

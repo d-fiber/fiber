@@ -29,7 +29,7 @@
 
 import 'dart:io';
 
-import 'package:fiber_opaldb_dart/src/journal/folder/journal_changes.dart';
+import 'package:fiber_opaldb/src/journal/folder/journal_changes.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 

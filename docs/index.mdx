@@ -13,7 +13,7 @@ A project takes `fiber_app` and `fiber_app_services` from pub.dev, at the versio
 
 ## The repositories
 
-The repository fiber holds the analyzer plugins, the packages the umbrellas are made of, under `packages/`, `fiber_app` and `fiber_backend`, under `targets/`, the example and these docs. The other umbrellas live in repositories of their own.
+The repository fiber holds the analyzer plugins, the packages the umbrellas are made of, under `packages/`, `fiber_app` and `fiber_backend`, under `targets/`, the services packages, under `services/`, the example and these docs.
 
 | Package | Repository or folder | What it is |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ The repository fiber holds the analyzer plugins, the packages the umbrellas are 
 | [web_app](https://github.com/d-fiber/fiber/blob/main/example/web/lib/main.dart) | `example/web` | The web example app |
 | [services](https://github.com/d-fiber/fiber/blob/main/example/services/lib/services.dart) | `example/services` | The services the three example apps share |
 
-A project declares only `fiber_app` and `fiber_app_services`, by git at a commit until they are on pub.dev. They bring every other package at the version they were tested with, and export what each side may use.
+A project declares only `fiber_app` and `fiber_app_services`, from pub.dev. They bring every other package at the version they were tested with, and export what each side may use.
 
 ## The rules
 

@@ -1,3 +1,7 @@
+## 2.1.1
+
+* The repository and issue tracker links on pub.dev point at the monorepo, where the package now lives, and the README follows the layout of the Fiber packages. No code changes.
+
 ## 2.1.0
 
 * Requires `fiber_blackbox` 4.0.0, its latest version, and tests with `fiber_database` 4.0.2. The API of `BlackboxWriter` is unchanged.

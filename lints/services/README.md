@@ -1,23 +1,36 @@
+<p align="center">
+  <a href="https://github.com/d-fiber/fiber">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-white.png">
+      <img src="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-dark.png" alt="Fiber" width="220">
+    </picture>
+  </a>
+</p>
+
 <h1 align="center">fiber_services_lints</h1>
 
 <p align="center">
-  <strong>The analyzer plugin for fiber_services 12, with a quick fix for most of its rules.</strong>
+  <strong>The analyzer plugin of the services side of Fiber, with a quick fix for most of its rules.</strong>
 </p>
 
 <p align="center">
   <a href="https://pub.dev/packages/fiber_services_lints"><img src="https://img.shields.io/pub/v/fiber_services_lints.svg" alt="pub version"></a>
-  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_services_lints/score"><img src="https://img.shields.io/pub/points/fiber_services_lints" alt="pub points"></a>
+  <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/d-fiber/fiber/blob/main/lints/services/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://pub.dev/documentation/fiber_services_lints/latest/">API reference</a> |
-  <a href="https://github.com/d-fiber/fiber/blob/main/lints/services/example/example.md">Example</a> |
-  <a href="https://github.com/d-fiber/fiber/blob/main/lints/services/CHANGELOG.md">Changelog</a>
+  <a href="https://fiber.tools/docs/tooling/services-lints">Documentation</a> ·
+  <a href="https://pub.dev/documentation/fiber_services_lints/latest/">API reference</a> ·
+  <a href="https://github.com/d-fiber/fiber/blob/main/lints/services/example/example.md">Example</a> ·
+  <a href="https://github.com/d-fiber/fiber/blob/main/lints/services/CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/d-fiber/fiber">Fiber</a>
 </p>
 
 It reports, in `dart analyze` and in your editor, code of a services package that breaks the rules of Fiber. The rules shared with the app side come from [fiber_lint](https://pub.dev/packages/fiber_lint).
+
+> `fiber_services_lints` is part of [Fiber](https://github.com/d-fiber/fiber). A Fiber app gets it through `fiber_app_services`, whose `lints.yaml` turns it on, and does not declare it.
 
 ## Features
 
@@ -34,10 +47,10 @@ It reports, in `dart analyze` and in your editor, code of a services package tha
 
 ## Installation
 
-You never declare this package: it comes with [fiber_services](https://github.com/d-fiber/fiber_services). The `analysis_options.yaml` of your services package starts with one line:
+You never declare this package: it comes with [fiber_app_services](https://pub.dev/packages/fiber_app_services). The `analysis_options.yaml` of your services package starts with one line:
 
 ```yaml
-include: package:fiber_services/lints.yaml
+include: package:fiber_app_services/lints.yaml
 ```
 
 The services of an app on `fiber_app_services` include `package:fiber_app_services/lints.yaml`, and those of a scribe server on `fiber_backend_services` include `package:fiber_backend_services/lints.yaml`. Both packages export `@Service` and `ServiceImpl` from `fiber_core_services`; a service is read as one of a scribe server when its library imports `fiber_backend_services`.
@@ -58,7 +71,7 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 }
 ```
 
-`dart analyze` reports `read_only_observable_from_service` on `_isSyncing`. `dart run fiber_services:fix` writes its fix, a view the app can only read:
+`dart analyze` reports `read_only_observable_from_service` on `_isSyncing`. `dart run fiber_app_services:fix` writes its fix, a view the app can only read:
 
 ```dart
   @override
@@ -68,9 +81,14 @@ final class SyncServiceImpl extends ServiceImpl implements SyncService {
 
 ## Documentation
 
+- [Guide](https://fiber.tools/docs/tooling/services-lints) in the Fiber documentation.
 - [Example](https://github.com/d-fiber/fiber/blob/main/lints/services/example/example.md) for a service reported by the rules and fixed.
 - [Changelog](https://github.com/d-fiber/fiber/blob/main/lints/services/CHANGELOG.md) for every rule and the changes of each version.
 - [API reference](https://pub.dev/documentation/fiber_services_lints/latest/) for `servicesLints`, which the fix command applies.
+
+## Contributing
+
+Issues and pull requests go to [d-fiber/fiber](https://github.com/d-fiber/fiber), as [CONTRIBUTING.md](https://github.com/d-fiber/fiber/blob/main/CONTRIBUTING.md) explains. Report a vulnerability privately, as [SECURITY.md](https://github.com/d-fiber/fiber/blob/main/SECURITY.md) explains.
 
 ## License
 

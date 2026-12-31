@@ -1,3 +1,7 @@
+## 1.2.1
+
+* The repository and issue tracker links on pub.dev point at the monorepo, where the package now lives, and the README follows the layout of the Fiber packages. No code changes.
+
 ## 1.2.0
 
 * Requires `fiber_chrono` 4.0.0, its latest version, and tests with `fiber_database` 4.0.2. The API of `ChronoWriter` is unchanged.
