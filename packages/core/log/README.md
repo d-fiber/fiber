@@ -92,7 +92,7 @@ Logan.logs.all.delete();
 
 ## Documentation
 
-- Writing logs in a Fiber app, [from a provider](https://docs.page/d-fiber/fiber/app#writing-logs) and [from a service](https://docs.page/d-fiber/fiber/services#logging-and-recording-analytics).
+- Writing logs in a Fiber app, [from a provider](https://fiber.tools/docs/app#writing-logs) and [from a service](https://fiber.tools/docs/services#logging-and-recording-analytics).
 - [API reference](https://pub.dev/documentation/fiber_log/latest/) for `Logan`, the levels, the tags and the export.
 - [Example](https://github.com/d-fiber/fiber/blob/main/packages/core/log/example/lib/main.dart) for a screen that writes entries, lists them live and exports them.
 - [Changelog](https://github.com/d-fiber/fiber/blob/main/packages/core/log/CHANGELOG.md) for the changes of each version.

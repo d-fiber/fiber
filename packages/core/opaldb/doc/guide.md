@@ -1,9 +1,9 @@
 # Using opaldb
 
-The guide of opaldb: how a project keeps its data in a tree, shares it through git and repairs it. Every class and option is documented in the code, in the [API reference](https://pub.dev/documentation/fiber_opaldb_dart/latest/).
+The guide of opaldb: how a project keeps its data in a tree, shares it through git and repairs it. Every class and option is documented in the code, in the [API reference](https://pub.dev/documentation/fiber_opaldb/latest/).
 
 ```dart
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
 
 import 'shop.g.dart';
 
@@ -108,7 +108,7 @@ A program may keep the tree open while git changes the folder: a checkout of ano
 
 ```sh
 git revert <commit>              # git stops on .nodes/
-dart run fiber_opaldb_dart:repair my.library
+dart run fiber_opaldb:repair my.library
 git revert --continue
 ```
 
@@ -117,7 +117,7 @@ When git does not stop, it took the bytes of the commit back from the journals i
 **When git still reports a conflict.** A conflict in `.nodes/` comes from one of two things: two clones wrote the same journal, which only happens when a folder was copied with `.opaldb/local/` in a way opaldb could not tell, as a restore of a whole disk; or a branch took back, by a revert git made alone, bytes of a journal that another branch grew since. Opening the tree then throws an `OdbGitConflict` naming the files. Do not pick a side, which would drop writes or bring back what was reverted; run the repair, which keeps the writes of both sides and the revert, then finish the merge or the rebase:
 
 ```sh
-dart run fiber_opaldb_dart:repair my.library
+dart run fiber_opaldb:repair my.library
 git commit --no-edit             # or git rebase --continue
 ```
 
@@ -128,8 +128,8 @@ A `git stash pop` git stops on, after a revert of a commit the stash came after,
 **Files no tree names any more** stay in `.assets/`: another branch, a tag, a stash, or a clone that has not pulled yet may still name them, so opaldb never deletes one on its own. Remove them when you choose:
 
 ```sh
-dart run fiber_opaldb_dart:sweep my.library --dry-run # what it would remove
-dart run fiber_opaldb_dart:sweep my.library           # removes them; commit the removal
+dart run fiber_opaldb:sweep my.library --dry-run # what it would remove
+dart run fiber_opaldb:sweep my.library           # removes them; commit the removal
 ```
 
 `OdbAssets.sweep('my.library')` does the same from code. It asks git what every branch, tag, remote ref, stash and worktree names, the index and the files on the disk included, and removes a file only when none of them names it and the last commit holds it, so that a save under way never loses its file; it refuses while a merge, a rebase, a cherry-pick, a revert or a bisect is under way. Outside of git it removes a file no document names once it is an hour old. Git cannot see commits a clone has not pushed: sweep once every clone has pushed. A file a clone still names after it pulls the removal, or that a later revert names again, comes back from the history of git the first time it is read, or with `OdbAssets.restore('my.library')`.
@@ -149,7 +149,7 @@ final project = await Project.initialize(
 final theme = await Theme.initialize(path: 'design.forge', writer: writer, storage: const OdbStorage.file(section: 'theme'));
 ```
 
-The first write in a git repository adds `/design.forge merge=union text eol=lf` to the `.gitattributes` next to the file, which you commit; every later write puts it back if a checkout, a tool or a hand removed it, at the cost of one `stat` when it is in place. `OdbTreeFile.writeGitAttributes('design.forge')` writes it on demand. What stays on the machine, the lock and which writer this clone is, lives in the git folder of the clone, or in the cache folder of the system outside of git (the cache folder of the app on Android and iOS, or `OdbTreeFile.stateRoot` when you set it), so `git clean -fdx` loses nothing and nothing lies beside the file. A line cut short or changed by hand is left out, never a crash; `OdbTreeFile.inspect('design.forge')` names it. The assets of the tree go in the file too, as lines of base64 named by their SHA-256, each kept once however many saves, sections or clones add it, up to 32 MiB each; `dart run fiber_opaldb_dart:sweep design.forge` takes out those nothing names any more, and one a clone still names comes back from the history of git.
+The first write in a git repository adds `/design.forge merge=union text eol=lf` to the `.gitattributes` next to the file, which you commit; every later write puts it back if a checkout, a tool or a hand removed it, at the cost of one `stat` when it is in place. `OdbTreeFile.writeGitAttributes('design.forge')` writes it on demand. What stays on the machine, the lock and which writer this clone is, lives in the git folder of the clone, or in the cache folder of the system outside of git (the cache folder of the app on Android and iOS, or `OdbTreeFile.stateRoot` when you set it), so `git clean -fdx` loses nothing and nothing lies beside the file. A line cut short or changed by hand is left out, never a crash; `OdbTreeFile.inspect('design.forge')` names it. The assets of the tree go in the file too, as lines of base64 named by their SHA-256, each kept once however many saves, sections or clones add it, up to 32 MiB each; `dart run fiber_opaldb:sweep design.forge` takes out those nothing names any more, and one a clone still names comes back from the history of git.
 
 A tree kept in a folder moves into a section of a file with `OdbTreeFile.fromFolder`, its documents, keys and assets included; remove the folder once it returns, and commit. Every value keeps its stamp, so the copies two clones make of the folder, each before it pulls the other, merge with no conflict:
 
@@ -170,7 +170,7 @@ Under `merge=union`, `git revert` of an older commit changes nothing: git cannot
 
 ```sh
 git revert --no-commit <commit>
-dart run fiber_opaldb_dart:repair design.forge
+dart run fiber_opaldb:repair design.forge
 git commit
 ```
 
@@ -193,7 +193,7 @@ The developers of the engine try a change before it is delivered by building it 
 ```yaml
 hooks:
   user_defines:
-    fiber_opaldb_dart:
+    fiber_opaldb:
       source_build: true
       core_path: ../core
 ```

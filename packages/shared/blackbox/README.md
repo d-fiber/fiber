@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber/services/blackbox">Documentation</a> ·
+  <a href="https://fiber.tools/docs/services/blackbox">Documentation</a> ·
   <a href="https://github.com/d-fiber/fiber">Fiber</a>
 </p>
 
@@ -42,7 +42,7 @@
 
 ## Documentation
 
-- [Guide](https://docs.page/d-fiber/fiber/services/blackbox) in the Fiber documentation.
+- [Guide](https://fiber.tools/docs/services/blackbox) in the Fiber documentation.
 The API reference of each package is on pub.dev: [services](https://pub.dev/documentation/fiber_services_blackbox/latest/), [app](https://pub.dev/documentation/fiber_app_blackbox/latest/), [foundation](https://pub.dev/documentation/fiber_blackbox/latest/).
 
 ## Contributing

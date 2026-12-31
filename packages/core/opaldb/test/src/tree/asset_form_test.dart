@@ -32,9 +32,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
-import 'package:fiber_opaldb_dart/fiber_opaldb_dart.dart';
-import 'package:fiber_opaldb_dart/src/media/asset_form.dart';
-import 'package:fiber_opaldb_dart/src/media/asset_preview.dart';
+import 'package:fiber_opaldb/fiber_opaldb.dart';
+import 'package:fiber_opaldb/src/media/asset_form.dart';
+import 'package:fiber_opaldb/src/media/asset_preview.dart';
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';

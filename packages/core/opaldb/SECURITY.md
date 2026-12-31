@@ -8,7 +8,7 @@ Open the **Security** tab of this repository and choose **Report a vulnerability
 
 A useful report says:
 
-- the version of `fiber_opaldb_dart`, or the commit;
+- the version of `fiber_opaldb`, or the commit;
 - what an attacker writes into a tree, a journal, a tree file or a commit of git, and what they obtain;
 - the smallest tree or call that shows it, ideally a failing test;
 - whether the flaw needs a setting a project would not normally use.

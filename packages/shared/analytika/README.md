@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber/app#recording-the-analytics">Documentation</a> ·
+  <a href="https://fiber.tools/docs/app#recording-the-analytics">Documentation</a> ·
   <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/app">App side</a> ·
   <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/services">Services side</a> ·
   <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/foundation">Foundation</a> ·
@@ -81,7 +81,7 @@ final indicators = Analytika.reports.indicators.value;
 
 ## Documentation
 
-- [Guide](https://docs.page/d-fiber/fiber/app#recording-the-analytics) in the Fiber documentation.
+- [Guide](https://fiber.tools/docs/app#recording-the-analytics) in the Fiber documentation.
 - [fiber_app_analytika](https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/app) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/app/example/lib/main.dart): a small shop whose screens, taps, sections and checkout form are recorded.
 - [fiber_services_analytika](https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/services) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/services/example/lib/main.dart): a custom event, a funnel and the sending of the analytics of a shop.
 - [fiber_analytika](https://github.com/d-fiber/fiber/tree/main/packages/shared/analytika/foundation) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/foundation/example/lib/main.dart): sessions written and read back through the DAOs.

@@ -59,7 +59,7 @@ final class DocsPage {
   /// The Markdown links, in the order of the page.
   final List<DocsLink> links;
 
-  /// The anchor of each heading, as docs.page writes it in the URL.
+  /// The anchor of each heading, as the site writes it in the URL.
   final List<String> anchors;
 
   /// A page made of [frontmatter], [links] and [anchors].
@@ -127,7 +127,7 @@ final class DocsPage {
   }
 }
 
-/// The anchor of a heading whose text is [heading], as GitHub and docs.page
+/// The anchor of a heading whose text is [heading], as GitHub and the site
 /// write it: the text of its links and code in lower case, without
 /// punctuation, its spaces turned into hyphens.
 ///

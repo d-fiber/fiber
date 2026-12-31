@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber/app#showing-images-from-the-network">Documentation</a> ·
+  <a href="https://fiber.tools/docs/app#showing-images-from-the-network">Documentation</a> ·
   <a href="https://pub.dev/documentation/fiber_app_network_media/latest/">API reference</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/network_media/app/example/lib/main.dart">Example</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/network_media/app/CHANGELOG.md">Changelog</a> ·
@@ -59,7 +59,7 @@ See [`example/lib/main.dart`](https://github.com/d-fiber/fiber/blob/main/package
 
 ## Documentation
 
-- [Guide](https://docs.page/d-fiber/fiber/app#showing-images-from-the-network) in the Fiber documentation.
+- [Guide](https://fiber.tools/docs/app#showing-images-from-the-network) in the Fiber documentation.
 
 ## Contributing
 

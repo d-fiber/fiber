@@ -43,23 +43,34 @@ folder_analysis=(services/app services/backend services/core targets/backend)
 # The packages whose generated files carry the Fiber header too, which check_headers.sh checks.
 strict_headers=(services/backend services/core targets/backend)
 
+# The packages whose build hook and native engine are tested on Linux x64 and arm64, macOS and Windows, with the test
+# folders that do it, as their former repositories tested them.
+platform_tests=("packages/core/opaldb=test/src/hook test/src/tool test/src/engine")
+
+# The packages whose whole suite runs again on their native engine, `dart test -P native` with this variable, on Linux
+# and macOS.
+native_suites=(packages/core/opaldb=OPALDB_ENGINE)
+
+# The packages whose tests take longer than the 30 minutes of ci.yml, and their timeout in minutes.
+test_timeouts=(packages/core/opaldb=75)
+
+# The packages whose tests and coverage run split into this many jobs, each a shard of the test files, as
+# `dart test --total-shards` splits them, so that no job takes much longer than the others. The others have one.
+shards=(targets/app=4)
+
 # The coverage minimum of a package below the 95 % of ci.yml, measured without its generated files (`gen/` folders and
 # `.g.dart` files), as its former repository measured it.
 coverage_minimums=(services/backend=90 targets/backend=90)
 
-# The packages whose tests and coverage run split into this many jobs, each a shard of the test files, as
-# `dart test --total-shards` splits them, so that no job takes much longer than the others.
-shards=(targets/app=4)
-
-shards_of() {
-  local entry
-  for entry in "${shards[@]}"; do
-    if [[ "${entry%=*}" == "$1" ]]; then
+entry_of() {
+  local folder="$1" entry
+  shift
+  for entry in "$@"; do
+    if [[ "${entry%%=*}" == "$folder" ]]; then
       echo "${entry#*=}"
       return
     fi
   done
-  echo 1
 }
 
 coverage_minimum() {
@@ -193,7 +204,10 @@ describe() {
     --argjson folder_analysis "$([[ " ${folder_analysis[*]} " == *" $folder "* ]] && echo true || echo false)" \
     --argjson strict_headers "$([[ " ${strict_headers[*]} " == *" $folder "* ]] && echo true || echo false)" \
     --arg minimum_coverage "$(coverage_minimum "$folder")" \
-    --argjson shards "$(shards_of "$folder")" \
+    --arg platform_tests "$(entry_of "$folder" "${platform_tests[@]}")" \
+    --arg native_suite "$(entry_of "$folder" "${native_suites[@]}")" \
+    --arg timeout "$(entry_of "$folder" "${test_timeouts[@]}")" \
+    --argjson shards "$(shard_count=$(entry_of "$folder" "${shards[@]}"); echo "${shard_count:-1}")" \
     --argjson native_crash "$([[ -f "$folder/example/integration_test/native_crash_app.dart" ]] && echo true || echo false)" \
     --argjson styles "$([[ -f "$folder/tool/generate_styles.dart" ]] && echo true || echo false)" \
     --argjson projects "$projects" \
@@ -201,8 +215,10 @@ describe() {
       minimum_sdk: $sdk, minimum_flutter: $minimum_flutter, example: $example, examples: $examples,
       run_example: $run_example, convergence: $convergence, devtools: $devtools, chrome: $chrome,
       published: $published, compose: $compose, prebuilt: $prebuilt, folder_analysis: $folder_analysis, strict_headers: $strict_headers, minimum_coverage: $minimum_coverage,
-      native_crash: $native_crash, styles: $styles, projects: $projects, shards: $shards,
-      analyze: (["."] + [$projects[] | select(startswith("."))] | join(" "))}'
+      native_crash: $native_crash, styles: $styles, projects: $projects,
+      analyze: (["."] + [$projects[] | select(startswith("."))] | join(" ")),
+      platform_tests: $platform_tests, native_suite: $native_suite, shards: $shards,
+      timeout: (if $timeout == "" then 30 else ($timeout | tonumber) end)}'
 }
 
 

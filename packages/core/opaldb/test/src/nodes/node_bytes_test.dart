@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_opaldb_dart/src/nodes/ops/node_bytes.dart';
+import 'package:fiber_opaldb/src/nodes/ops/node_bytes.dart';
 import 'package:test/test.dart';
 
 import '../support/test_engine.dart';
