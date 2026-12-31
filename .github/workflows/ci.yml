@@ -28,6 +28,8 @@ jobs:
       devtools: ${{ steps.packages.outputs.devtools }}
       published: ${{ steps.packages.outputs.published }}
       native: ${{ steps.packages.outputs.native }}
+      platforms: ${{ steps.packages.outputs.platforms }}
+      engines: ${{ steps.packages.outputs.engines }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -43,6 +45,8 @@ jobs:
           echo "devtools=$(jq -c 'map(select(.devtools))' <<< "$packages")" >> "$GITHUB_OUTPUT"
           echo "published=$(jq -c 'map(select(.published))' <<< "$packages")" >> "$GITHUB_OUTPUT"
           echo "native=$(jq -c 'map(select(.native_crash))' <<< "$packages")" >> "$GITHUB_OUTPUT"
+          echo "platforms=$(jq -c 'map(select(.platform_tests != ""))' <<< "$packages")" >> "$GITHUB_OUTPUT"
+          echo "engines=$(jq -c 'map(select(.native_suite != ""))' <<< "$packages")" >> "$GITHUB_OUTPUT"
           echo "### Packages to check" >> "$GITHUB_STEP_SUMMARY"
           jq -r '.[] | "- \(.name) (\(.folder), \(.tool)\(if .published then "" else ", not published" end))"' <<< "$packages" >> "$GITHUB_STEP_SUMMARY"
 
@@ -101,11 +105,14 @@ jobs:
       - if: matrix.package.prebuilt
         name: The compiled libraries match their manifests
         run: bash "$GITHUB_WORKSPACE/.github/scripts/check_prebuilt.sh"
+      - if: matrix.package.prebuilt && hashFiles(format('{0}/tool/prebuilt_check.dart', matrix.package.folder)) != ''
+        name: The compiled libraries match what each system asks of them
+        run: dart run tool/prebuilt_check.dart
 
   test:
     name: Test (${{ matrix.package.name }}, ${{ matrix.package.flutter && 'Flutter' || 'Dart' }} ${{ matrix.sdk }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.package.timeout }}
     continue-on-error: ${{ matrix.sdk == 'beta' }}
     needs: changes
     if: needs.changes.outputs.packages != '[]'
@@ -139,6 +146,8 @@ jobs:
           docker compose -f tool/dev/compose.yaml up -d --wait
           if [[ -f tool/dev/compose.env ]]; then cat tool/dev/compose.env >> "$GITHUB_ENV"; fi
       - run: ${{ matrix.package.tool }} pub get
+      - name: A git identity for the tests that commit
+        run: git config --global user.name ci && git config --global user.email ci@example.com
       - run: ${{ matrix.package.tool }} test
       - if: matrix.package.chrome && matrix.sdk == 'stable'
         name: Test on Chrome the test files tagged chrome
@@ -259,6 +268,57 @@ jobs:
           binary="$(sed -n 's/^set(BINARY_NAME "\([^"]*\)").*/\1/p' windows/CMakeLists.txt)"
           bash "$(git rev-parse --show-toplevel)/.github/scripts/check_native_crash.sh" "build/windows/x64/runner/Release/$binary.exe" access EXCEPTION_ACCESS_VIOLATION
 
+  platforms:
+    name: Build hook (${{ matrix.package.name }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    needs: changes
+    if: needs.changes.outputs.platforms != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.platforms) }}
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ matrix.package.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        with:
+          sdk: stable
+      - name: Use the packages of the repository it depends on
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
+      - run: dart pub get
+      - run: dart test ${{ matrix.package.platform_tests }}
+
+  engine:
+    name: Tests on the native engine (${{ matrix.package.name }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.package.timeout }}
+    needs: changes
+    if: needs.changes.outputs.engines != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.engines) }}
+        os: [ubuntu-latest, macos-latest]
+    defaults:
+      run:
+        working-directory: ${{ matrix.package.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        with:
+          sdk: stable
+      - name: Use the packages of the repository it depends on
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
+      - run: dart pub get
+      - name: A git identity for the tests that commit
+        run: git config --global user.name ci && git config --global user.email ci@example.com
+      - run: env "${{ matrix.package.native_suite }}=native" dart test -P native
+
   downgrade:
     name: Lowest dependencies (${{ matrix.package.name }})
     runs-on: ubuntu-latest
@@ -288,7 +348,7 @@ jobs:
   coverage:
     name: Coverage (${{ matrix.package.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.package.timeout }}
     env:
       MINIMUM_COVERAGE: "95"
     needs: changes
@@ -322,6 +382,8 @@ jobs:
           docker compose -f tool/dev/compose.yaml up -d --wait
           if [[ -f tool/dev/compose.env ]]; then cat tool/dev/compose.env >> "$GITHUB_ENV"; fi
       - run: ${{ matrix.package.tool }} pub get
+      - name: A git identity for the tests that commit
+        run: git config --global user.name ci && git config --global user.email ci@example.com
       - if: ${{ !matrix.package.flutter }}
         run: dart test --platform vm --coverage-path=coverage/lcov.info --coverage-package="${{ matrix.package.name }}"
       - if: matrix.package.flutter
@@ -412,6 +474,16 @@ jobs:
         name: Install Flutter
         shell: bash
         run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
+      - name: Only the hook files pub.dev accepts
+        run: |
+          [[ -d hook ]] || exit 0
+          extra="$(find hook -type f ! -path hook/build.dart ! -path hook/link.dart)"
+          if [[ -n "$extra" ]]; then
+            echo "pub.dev accepts hook/build.dart and hook/link.dart only, so this package can't be published with:" >&2
+            echo "$extra" >&2
+            echo "Move the code they import under lib/src/." >&2
+            exit 1
+          fi
       - run: ${{ matrix.package.tool }} pub get
       - run: ${{ matrix.package.tool }} pub publish --dry-run
 
@@ -556,6 +628,8 @@ jobs:
       - devtools
       - linux
       - windows
+      - platforms
+      - engine
       - downgrade
       - coverage
       - score
