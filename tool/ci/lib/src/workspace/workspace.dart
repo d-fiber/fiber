@@ -70,7 +70,7 @@ final class Package {
 ///
 /// ```dart
 /// final workspace = Workspace.load(repository: Repository.locate());
-/// workspace.named('fiber_app')?.path; // fiber/app
+/// workspace.named('fiber_backend')?.path; // targets/backend
 /// ```
 final class Workspace {
   /// Every package, sorted by path.
