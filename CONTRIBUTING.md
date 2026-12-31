@@ -24,6 +24,10 @@ the maintainer, and only the maintainer merges.
    same plan locally. It also checks the rules between the packages, the scripts, the
    commits and the title of the pull request, and runs the example when `docs/`,
    `example/` or `tool/ci/` change. A push to `main` also tests on Flutter beta.
+   When the CI of a pull request fails, one comment on it lists the failed jobs, and is
+   updated on each run. A test that fails without a change gets the `flaky` tag, one
+   retry from the `dart_test.yaml` of its package, and an issue labeled `flaky` that the
+   test names; the tag goes once the test has passed 50 nightly runs in a row.
    While the repository variable `CI_MODE` is `light`, a pull request from this repository runs only
    the format, the analysis and the checks of the whole repository; every push to `main` and every
    night still run the full CI, a failure there opens the issue labeled `ci-main-broken`, and only a
