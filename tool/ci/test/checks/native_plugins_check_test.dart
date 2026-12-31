@@ -108,7 +108,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/app/pubspec.yaml': plugin(name: 'fiber_app', platforms: <String>['android', 'ios']),
+      'targets/app/pubspec.yaml': plugin(name: 'fiber_app', platforms: <String>['android', 'ios']),
     };
 
     // Act
@@ -122,7 +122,7 @@ void main() {
     // Arrange
     final files = <String, String>{
       ...repository,
-      'fiber/app/pubspec.yaml': plugin(name: 'fiber_app', platforms: <String>['android', 'ios', 'macos']),
+      'targets/app/pubspec.yaml': plugin(name: 'fiber_app', platforms: <String>['android', 'ios', 'macos']),
     };
 
     // Act
@@ -131,7 +131,7 @@ void main() {
     // Assert
     expect(
       findings.single,
-      'fiber/app/pubspec.yaml: flutter: plugin: declares the platforms '
+      'targets/app/pubspec.yaml: flutter: plugin: declares the platforms '
       'android, ios, macos, which only fiber_app_services declares: read the '
       'device through the native code of fiber_app_services.',
     );

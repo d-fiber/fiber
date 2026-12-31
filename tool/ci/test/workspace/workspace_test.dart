@@ -49,9 +49,9 @@ void main() {
   test('a package nested in another is a package of its own, with its example', () {
     // Arrange
     final repository = FixtureRepository.create(<String, String>{
-      'fiber/app/pubspec.yaml': pubspec(name: 'app'),
-      'fiber/app/devtools/pubspec.yaml': pubspec(name: 'app_devtools', paths: <String, String>{'app': '..'}),
-      'fiber/app/devtools/example/pubspec.yaml': pubspec(
+      'targets/app/pubspec.yaml': pubspec(name: 'app'),
+      'targets/app/devtools/pubspec.yaml': pubspec(name: 'app_devtools', paths: <String, String>{'app': '..'}),
+      'targets/app/devtools/example/pubspec.yaml': pubspec(
         name: 'app_devtools_example',
         paths: <String, String>{'app': '../..'},
       ),
@@ -64,7 +64,7 @@ void main() {
     // Assert
     expect(workspace.packages.map((package) => package.name), <String>['app', 'app_devtools']);
     expect(devtools!.example!.name, 'app_devtools_example');
-    expect(devtools.pathDependencies, <String>{'fiber/app'});
+    expect(devtools.pathDependencies, <String>{'targets/app'});
   });
 
   test('the root of a pub workspace is not a package and lists its members', () {

@@ -41,8 +41,8 @@ void main() {
   }
 
   final repository = <String, String>{
-    'fiber/app/pubspec.yaml': pubspec(name: 'fiber_app', extra: '  fiber_log: ^1.0.0\n'),
-    'example/app/pubspec.yaml': pubspec(name: 'app', paths: <String, String>{'fiber_app': '../../fiber/app'}),
+    'targets/app/pubspec.yaml': pubspec(name: 'fiber_app', extra: '  fiber_log: ^1.0.0\n'),
+    'example/app/pubspec.yaml': pubspec(name: 'app', paths: <String, String>{'fiber_app': '../../targets/app'}),
     'services/app/pubspec.yaml': pubspec(name: 'fiber_app_services', extra: '  fiber_log: ^1.0.0\n'),
   };
 
@@ -79,7 +79,7 @@ void main() {
       ...repository,
       'example/services/pubspec.yaml': pubspec(
         name: 'services',
-        paths: <String, String>{'fiber_app': '../../fiber/app'},
+        paths: <String, String>{'fiber_app': '../../targets/app'},
       ),
     };
 

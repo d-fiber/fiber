@@ -54,18 +54,18 @@ void main() {
       const files = <String>[
         'example/app/pubspec.yaml',
         'example/app/android/build.gradle.kts',
-        'fiber/app/example/pubspec.yaml',
-        'fiber/app/example/navigator/pubspec.yaml',
-        'fiber/app/example/navigator/ios/Runner/AppDelegate.swift',
-        'fiber/app/devtools/pubspec.yaml',
-        'fiber/app/devtools/web/index.html',
+        'targets/app/example/pubspec.yaml',
+        'targets/app/example/navigator/pubspec.yaml',
+        'targets/app/example/navigator/ios/Runner/AppDelegate.swift',
+        'targets/app/devtools/pubspec.yaml',
+        'targets/app/devtools/web/index.html',
       ];
 
       // Act
       final apps = CommentCheck.exampleApps(files);
 
       // Assert
-      expect(apps, <String>['example/app', 'fiber/app/example/navigator']);
+      expect(apps, <String>['example/app', 'targets/app/example/navigator']);
     });
 
     test('a comment in each platform folder and in the .gitignore is found', () {
