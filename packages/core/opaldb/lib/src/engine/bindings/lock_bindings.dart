@@ -34,9 +34,9 @@
 /// Each function is the one of the same name in the crate `opaldb-ffi` of
 /// the engine repository, found in the library that the build hook of this
 /// package hands to the Dart build as the code asset
-/// `package:fiber_opaldb_dart/native`. Taking a lock
+/// `package:fiber_opaldb/native`. Taking a lock
 /// opens its lock file, so it is no leaf call; giving it back only closes it.
-@DefaultAsset('package:fiber_opaldb_dart/native')
+@DefaultAsset('package:fiber_opaldb/native')
 library;
 
 import 'dart:ffi';

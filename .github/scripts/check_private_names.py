@@ -34,9 +34,10 @@ PRIVATE = {
     "2bfbd9af66c0bb3f04dea17d82c653e3b3ea18c1076b89dacd9cef170e164d80",
     "b0222872860ac64ed94d0e1c0a0b0e7fb039ffdb95a7fbeaec4d88c614c879b2",
     "f15cb75deffba4ec02fbe59872bf67c7c930ed3ba817a56ff766b98d879cfee1",
+    "0b9f68892afae58863e0788c68d72888fe2c5635e756ebb9caba0ae0e7e79091",
 }
 
-PUBLIC = ["fiber_opaldb_dart", "fiber_scribe_services", "fiber_scribe_backend"]
+PUBLIC = ["fiber_scribe_services", "fiber_scribe_backend"]
 
 WORD = re.compile(r"[a-z0-9_]+")
 QUALIFIED = re.compile(r"d-fiber/([a-z0-9_.-]+)")

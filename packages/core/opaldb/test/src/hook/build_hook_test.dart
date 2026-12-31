@@ -33,8 +33,8 @@ library;
 import 'dart:io';
 
 import 'package:code_assets/code_assets.dart';
-import 'package:fiber_opaldb_dart/src/hook/cargo.dart';
-import 'package:fiber_opaldb_dart/src/hook/engine.dart';
+import 'package:fiber_opaldb/src/hook/cargo.dart';
+import 'package:fiber_opaldb/src/hook/engine.dart';
 import 'package:hooks/hooks.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
@@ -339,7 +339,7 @@ void main() {
           check: (_, output) {
             final directory = target.prebuiltDirectory(packageRoot);
             final asset = output.assets.code.single;
-            expect(asset.id, 'package:fiber_opaldb_dart/native');
+            expect(asset.id, 'package:fiber_opaldb/native');
             expect(asset.linkMode, isA<DynamicLoadingBundled>());
             expect(asset.file, directory.resolve(target.libraryFileName));
             expect(output.dependencies, [
@@ -561,7 +561,7 @@ CodeConfig _codeConfig({
   final builder = BuildInputBuilder()
     ..setupShared(
       packageRoot: root,
-      packageName: 'fiber_opaldb_dart',
+      packageName: 'fiber_opaldb',
       outputFile: root.resolve('output.json'),
       outputDirectoryShared: root,
     )

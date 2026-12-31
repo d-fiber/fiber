@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber/services/chrono">Documentation</a> ·
+  <a href="https://fiber.tools/docs/services/chrono">Documentation</a> ·
   <a href="https://pub.dev/documentation/fiber_app_chrono/latest/">API reference</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/chrono/app/example/lib/main.dart">Example</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/chrono/app/CHANGELOG.md">Changelog</a> ·
@@ -49,7 +49,7 @@ See [`example/lib/main.dart`](https://github.com/d-fiber/fiber/blob/main/package
 
 ## Documentation
 
-- [Guide](https://docs.page/d-fiber/fiber/services/chrono) in the Fiber documentation.
+- [Guide](https://fiber.tools/docs/services/chrono) in the Fiber documentation.
 
 ## Contributing
 

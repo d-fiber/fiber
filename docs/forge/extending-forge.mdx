@@ -518,9 +518,9 @@ No: a module is content written into the apps, and a comment never writes one. T
 
 ### How does fiber forge move to a newer opaldb?
 
-`sdk/server/pubspec.yaml` takes opaldb from pub.dev as `fiber_opaldb_dart`, with a caret constraint such as `^3.2.1`. The package ships the native engine of opaldb prebuilt for every target, and its build hook hands it over, so neither the server nor the `fiber` command needs Rust or a key. The command resolves the server without a committed lock, so a new minor or patch version of `fiber_opaldb_dart` reaches `fiber forge` at the next `dart pub get`, and a new major version only once the constraint names it. To move to a newer opaldb:
+`sdk/server/pubspec.yaml` takes opaldb from pub.dev as `fiber_opaldb`, with a caret constraint such as `^4.0.0`. The package ships the native engine of opaldb prebuilt for every target, and its build hook hands it over, so neither the server nor the `fiber` command needs Rust or a key. The command resolves the server without a committed lock, so a new minor or patch version of `fiber_opaldb` reaches `fiber forge` at the next `dart pub get`, and a new major version only once the constraint names it. To move to a newer opaldb:
 
-1. Put the new version in the constraint of `fiber_opaldb_dart` in `sdk/server/pubspec.yaml`, such as `^3.3.0`.
+1. Put the new version in the constraint of `fiber_opaldb` in `sdk/server/pubspec.yaml`, such as `^4.1.0`.
 2. Run `flutter pub get` at the root of the repository, then `dart run build_runner build` in `sdk/server` to write the trees `*_tree.g.dart` again with the generator of that version, and `dart format lib/src/store` to lay them at 120 columns.
 3. Fix the code that calls opaldb where its API changed, then run `dart analyze` and the tests of `sdk/server`, which merge real git clones, of `services`, of `web` and of the command, and `fiber forge` on a project.
 4. Run `bash web/build.sh`, since `pubspec.lock` is one of the sources of the compiled site, and commit the constraint, the trees, `pubspec.lock` and the site in one change.

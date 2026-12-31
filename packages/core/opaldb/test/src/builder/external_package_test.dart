@@ -68,7 +68,7 @@ void main() {
           'environment:',
           '  sdk: ^3.11.0',
           'dependencies:',
-          '  fiber_opaldb_dart:',
+          '  fiber_opaldb:',
           "    path: '$packageRoot'",
           '  path: any',
           '',

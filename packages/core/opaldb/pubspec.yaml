@@ -1,10 +1,11 @@
-name: fiber_opaldb_dart
+name: fiber_opaldb
 description: >-
   opaldb, a local database for Dart: plain classes kept in a tree of files
   merged from per-writer journals, with its native engine prebuilt for every
   target.
-version: 3.2.1
-repository: https://github.com/d-fiber/fiber_opaldb_dart
+version: 4.0.0
+repository: https://github.com/d-fiber/fiber/tree/main/packages/core/opaldb
+issue_tracker: https://github.com/d-fiber/fiber/issues
 topics:
   - database
   - local-first

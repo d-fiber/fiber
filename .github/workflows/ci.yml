@@ -47,6 +47,8 @@ jobs:
       example: ${{ steps.packages.outputs.example }}
       audit: ${{ steps.packages.outputs.audit }}
       light: ${{ steps.mode.outputs.light }}
+      platforms: ${{ steps.packages.outputs.platforms }}
+      engines: ${{ steps.packages.outputs.engines }}
     steps:
       - id: mode
         name: CI mode
@@ -100,7 +102,7 @@ jobs:
             plan="$(python3 .github/scripts/plan.py --base "$BASE" --head "$HEAD" "${push[@]}" --format json)"
             python3 .github/scripts/plan.py --base "$BASE" --head "$HEAD" --format summary >> "$GITHUB_STEP_SUMMARY"
           fi
-          for key in analyze packages tests convergence devtools native downgrade published release_check example audit; do
+          for key in analyze packages tests convergence devtools native platforms engines downgrade published release_check example audit; do
             echo "$key=$(jq -c --arg key "$key" '.[$key]' <<< "$plan")" >> "$GITHUB_OUTPUT"
           done
 
@@ -159,11 +161,14 @@ jobs:
       - if: matrix.package.prebuilt
         name: The compiled libraries match their manifests
         run: bash "$GITHUB_WORKSPACE/.github/scripts/check_prebuilt.sh"
+      - if: matrix.package.prebuilt && hashFiles(format('{0}/tool/prebuilt_check.dart', matrix.package.folder)) != ''
+        name: The compiled libraries match what each system asks of them
+        run: dart run tool/prebuilt_check.dart
 
   test:
     name: Test (${{ matrix.package.name }}, ${{ matrix.package.flutter && 'Flutter' || 'Dart' }} ${{ matrix.sdk }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.package.timeout }}
     continue-on-error: ${{ matrix.sdk == 'beta' }}
     needs: changes
     if: needs.changes.outputs.light != 'true' && needs.changes.outputs.tests != '[]'
@@ -203,6 +208,8 @@ jobs:
           for project in $PROJECTS; do
             (cd "$project" && ${{ matrix.package.tool }} pub get)
           done
+      - name: A git identity for the tests that commit
+        run: git config --global user.name ci && git config --global user.email ci@example.com
       - run: ${{ matrix.package.tool }} test
       - if: matrix.package.chrome && matrix.sdk == 'stable'
         name: Test on Chrome the test files tagged chrome
@@ -323,6 +330,57 @@ jobs:
           binary="$(sed -n 's/^set(BINARY_NAME "\([^"]*\)").*/\1/p' windows/CMakeLists.txt)"
           bash "$(git rev-parse --show-toplevel)/.github/scripts/check_native_crash.sh" "build/windows/x64/runner/Release/$binary.exe" access EXCEPTION_ACCESS_VIOLATION
 
+  platforms:
+    name: Build hook (${{ matrix.package.name }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    needs: changes
+    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.platforms != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.platforms) }}
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ matrix.package.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        with:
+          sdk: stable
+      - name: Use the packages of the repository it depends on
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
+      - run: dart pub get
+      - run: dart test ${{ matrix.package.platform_tests }}
+
+  engine:
+    name: Tests on the native engine (${{ matrix.package.name }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.package.timeout }}
+    needs: changes
+    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.engines != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.engines) }}
+        os: [ubuntu-latest, macos-latest]
+    defaults:
+      run:
+        working-directory: ${{ matrix.package.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        with:
+          sdk: stable
+      - name: Use the packages of the repository it depends on
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
+      - run: dart pub get
+      - name: A git identity for the tests that commit
+        run: git config --global user.name ci && git config --global user.email ci@example.com
+      - run: env "${{ matrix.package.native_suite }}=native" dart test -P native
+
   downgrade:
     name: Lowest dependencies (${{ matrix.package.name }})
     runs-on: ubuntu-latest
@@ -352,7 +410,7 @@ jobs:
   coverage:
     name: Coverage (${{ matrix.package.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.package.timeout }}
     env:
       MINIMUM_COVERAGE: "95"
     needs: changes
@@ -393,6 +451,8 @@ jobs:
           for project in $PROJECTS; do
             (cd "$project" && ${{ matrix.package.tool }} pub get)
           done
+      - name: A git identity for the tests that commit
+        run: git config --global user.name ci && git config --global user.email ci@example.com
       - if: ${{ !matrix.package.flutter }}
         run: dart test --platform vm --coverage-path=coverage/lcov.info --coverage-package='^${{ matrix.package.name }}$'
       - if: matrix.package.flutter
@@ -432,6 +492,18 @@ jobs:
         shell: bash
         run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
       - run: dart pub global activate pana
+      - name: Ten more missing points while main holds no package of this name in this folder
+        if: github.event_name == 'pull_request'
+        env:
+          FOLDER: ${{ matrix.package.folder }}
+          NAME: ${{ matrix.package.name }}
+        run: |
+          git fetch --quiet --depth 1 origin main
+          on_main="$(git show "FETCH_HEAD:$FOLDER/pubspec.yaml" 2> /dev/null | sed -n 's/^name:[[:space:]]*\([^[:space:]]*\).*/\1/p' | head -n 1)"
+          if [[ "$on_main" != "$NAME" ]]; then
+            echo "main has no $NAME in $FOLDER yet: pana cannot verify the repository URL, whose pubspec it reads on main."
+            echo "MAXIMUM_MISSING_POINTS=$((MAXIMUM_MISSING_POINTS + 10))" >> "$GITHUB_ENV"
+          fi
       - run: dart pub global run pana --no-warning --exit-code-threshold "$MAXIMUM_MISSING_POINTS" "${{ matrix.package.folder }}"
 
   docs:
@@ -483,6 +555,16 @@ jobs:
         name: Install Flutter
         shell: bash
         run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
+      - name: Only the hook files pub.dev accepts
+        run: |
+          [[ -d hook ]] || exit 0
+          extra="$(find hook -type f ! -path hook/build.dart ! -path hook/link.dart)"
+          if [[ -n "$extra" ]]; then
+            echo "pub.dev accepts hook/build.dart and hook/link.dart only, so this package can't be published with:" >&2
+            echo "$extra" >&2
+            echo "Move the code they import under lib/src/." >&2
+            exit 1
+          fi
       - run: ${{ matrix.package.tool }} pub get
       - run: ${{ matrix.package.tool }} pub publish --dry-run
 
@@ -626,6 +708,8 @@ jobs:
       - devtools
       - linux
       - windows
+      - platforms
+      - engine
       - downgrade
       - coverage
       - score

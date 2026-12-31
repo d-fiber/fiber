@@ -29,10 +29,10 @@
 
 import 'dart:io';
 
-import 'package:fiber_opaldb_dart/src/identity/odb_known.dart';
-import 'package:fiber_opaldb_dart/src/identity/odb_stamp.dart';
-import 'package:fiber_opaldb_dart/src/journal/folder/journal_name.dart';
-import 'package:fiber_opaldb_dart/src/journal/writers/writer_knowledge.dart';
+import 'package:fiber_opaldb/src/identity/odb_known.dart';
+import 'package:fiber_opaldb/src/identity/odb_stamp.dart';
+import 'package:fiber_opaldb/src/journal/folder/journal_name.dart';
+import 'package:fiber_opaldb/src/journal/writers/writer_knowledge.dart';
 import 'package:test/test.dart';
 
 import '../support/test_engine.dart';

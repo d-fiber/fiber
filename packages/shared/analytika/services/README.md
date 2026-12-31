@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber/services#logging-and-recording-analytics">Documentation</a> ·
+  <a href="https://fiber.tools/docs/services#logging-and-recording-analytics">Documentation</a> ·
   <a href="https://pub.dev/documentation/fiber_services_analytika/latest/">API reference</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/services/example/lib/main.dart">Example</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/analytika/services/CHANGELOG.md">Changelog</a> ·
@@ -69,7 +69,7 @@ The analytics are kept 30 days: at each launch, then once a day, everything date
 
 ## Documentation
 
-- [Guide](https://docs.page/d-fiber/fiber/services#logging-and-recording-analytics) in the Fiber documentation.
+- [Guide](https://fiber.tools/docs/services#logging-and-recording-analytics) in the Fiber documentation.
 
 ## Contributing
 

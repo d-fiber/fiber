@@ -1,0 +1,39 @@
+name: Docs site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "docs.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-site
+  cancel-in-progress: true
+
+jobs:
+  notify:
+    name: Ask the site to publish the docs
+    if: ${{ vars.DOCS_SITE_REPOSITORY != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e
+        with:
+          app-id: ${{ vars.FIBER_RELEASE_APP_ID }}
+          private-key: ${{ secrets.FIBER_RELEASE_APP_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ vars.DOCS_SITE_REPOSITORY }}
+      - env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          OWNER: ${{ github.repository_owner }}
+          SITE: ${{ vars.DOCS_SITE_REPOSITORY }}
+          SHA: ${{ github.sha }}
+        run: |
+          gh api "repos/$OWNER/$SITE/dispatches" \
+            -f event_type=fiber-docs \
+            -f "client_payload[sha]=$SHA"
