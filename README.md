@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://docs.page/d-fiber/fiber">
+  <a href="https://fiber.tools/docs">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-white.png">
       <img src="https://raw.githubusercontent.com/d-fiber/fiber/main/docs/assets/brand/fiber-dark.png" alt="Fiber" width="240">
@@ -15,14 +15,14 @@
   <a href="https://github.com/d-fiber/fiber/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://pub.dev/packages/fiber_app"><img src="https://img.shields.io/pub/v/fiber_app.svg?label=fiber_app" alt="fiber_app on pub.dev"></a>
   <a href="https://pub.dev/packages/fiber_app_services"><img src="https://img.shields.io/pub/v/fiber_app_services.svg?label=fiber_app_services" alt="fiber_app_services on pub.dev"></a>
-  <a href="https://docs.page/d-fiber/fiber"><img src="https://img.shields.io/badge/docs-docs.page-blue.svg" alt="Documentation"></a>
+  <a href="https://fiber.tools/docs"><img src="https://img.shields.io/badge/docs-fiber.tools-blue.svg" alt="Documentation"></a>
   <a href="https://github.com/d-fiber/fiber/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber">Documentation</a> ·
-  <a href="https://docs.page/d-fiber/fiber/getting-started">Getting started</a> ·
-  <a href="https://docs.page/d-fiber/fiber/architecture">Architecture</a> ·
+  <a href="https://fiber.tools/docs">Documentation</a> ·
+  <a href="https://fiber.tools/docs/getting-started">Getting started</a> ·
+  <a href="https://fiber.tools/docs/architecture">Architecture</a> ·
   <a href="https://github.com/d-fiber/fiber/tree/main/example">Example</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/CONTRIBUTING.md">Contributing</a>
 </p>
@@ -61,7 +61,7 @@ cd my_app/app
 flutter run
 ```
 
-[Getting started](https://docs.page/d-fiber/fiber/getting-started) walks through the project `fiber create` writes, a first screen and a first service.
+[Getting started](https://fiber.tools/docs/getting-started) walks through the project `fiber create` writes, a first screen and a first service.
 
 |             | Android | iOS   | Linux | macOS  | Web | Windows |
 |-------------|---------|-------|-------|--------|-----|---------|
@@ -115,8 +115,8 @@ Each feature is three packages: a foundation both sides build on, an `app` packa
 
 ## Documentation
 
-- [docs.page/d-fiber/fiber](https://docs.page/d-fiber/fiber): the guides of [fiber_app](https://docs.page/d-fiber/fiber/app), of [fiber_app_services](https://docs.page/d-fiber/fiber/services) and of the [tooling](https://docs.page/d-fiber/fiber/tooling/cli).
-- [Architecture](https://docs.page/d-fiber/fiber/architecture): the rules every package follows and the check that enforces each one.
+- [fiber.tools/docs](https://fiber.tools/docs): the guides of [fiber_app](https://fiber.tools/docs/app), of [fiber_app_services](https://fiber.tools/docs/services) and of the [tooling](https://fiber.tools/docs/tooling/cli).
+- [Architecture](https://fiber.tools/docs/architecture): the rules every package follows and the check that enforces each one.
 - [example](https://github.com/d-fiber/fiber/tree/main/example): a small task app for mobile, desktop and the web on one services package, with tests on both sides.
 - The API reference of each package on pub.dev, linked from its README.
 
@@ -128,7 +128,7 @@ Each feature is three packages: a foundation both sides build on, an `app` packa
 | [services](https://github.com/d-fiber/fiber/tree/main/services) | The services packages: `app`, `core` and `backend` |
 | [packages](https://github.com/d-fiber/fiber/tree/main/packages) | The packages the umbrellas are made of: `core`, `database`, and `shared` with one pub workspace per feature |
 | [lints](https://github.com/d-fiber/fiber/tree/main/lints) | The lint rules and the analyzer plugins |
-| [docs](https://github.com/d-fiber/fiber/tree/main/docs) | The documentation site, written for docs.page |
+| [docs](https://github.com/d-fiber/fiber/tree/main/docs) | The documentation site, published at [fiber.tools/docs](https://fiber.tools/docs) |
 | [example](https://github.com/d-fiber/fiber/tree/main/example) | The example project |
 | [tool](https://github.com/d-fiber/fiber/tree/main/tool) | The checks between the packages, in `tool/ci`, and the setup of a machine, in `tool/dev` |
 

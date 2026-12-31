@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber/services/chrono">Documentation</a> ·
+  <a href="https://fiber.tools/docs/services/chrono">Documentation</a> ·
   <a href="https://github.com/d-fiber/fiber">Fiber</a>
 </p>
 
@@ -42,7 +42,7 @@
 
 ## Documentation
 
-- [Guide](https://docs.page/d-fiber/fiber/services/chrono) in the Fiber documentation.
+- [Guide](https://fiber.tools/docs/services/chrono) in the Fiber documentation.
 The API reference of each package is on pub.dev: [services](https://pub.dev/documentation/fiber_services_chrono/latest/), [app](https://pub.dev/documentation/fiber_app_chrono/latest/), [foundation](https://pub.dev/documentation/fiber_chrono/latest/).
 
 ## Contributing

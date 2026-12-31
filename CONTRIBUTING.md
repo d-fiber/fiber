@@ -84,7 +84,7 @@ does. Run the same command to work on two of them at once on your machine.
 header, no comments in YAML and JSON files nor in the native files of the plugins and
 of the example apps (their platform folders and `.gitignore`; the files that Xcode and
 the Flutter tool write again, such as `project.pbxproj`, are left out), no records,
-versions that match their CHANGELOG, the rules of [Architecture](https://docs.page/d-fiber/fiber/architecture)
+versions that match their CHANGELOG, the rules of [Architecture](https://fiber.tools/docs/architecture)
 and the docs site, over this repository. Each script also runs alone from `tool/ci`,
 such as `dart run bin/check_layers.dart`.
 
@@ -128,14 +128,15 @@ newer Flutter, move the pin of each repository, this one included.
 
 ## Changing the docs site
 
-[docs.page](https://use.docs.page) publishes the site from `docs.json` and `docs/` on
-`main`, at `https://docs.page/d-fiber/fiber`, and only serves public
-repositories: until this one is public, the site exists only as a local preview.
+The site is published at [fiber.tools/docs](https://fiber.tools/docs), built from
+`docs.json` and `docs/` on `main`: `docs.json` gives its tabs, its sidebar and its
+redirects, and each MDX page of `docs/` is one of its pages. When a push to `main`
+changes them, the `Docs site` workflow asks the site to publish them again.
 
 The site is the documentation of Fiber. The README of a package only gives its pitch,
 its limits, a short example and a link to its page. The notes for the maintainers, on
 how each package is built, live in the
-[Contributing](https://docs.page/d-fiber/fiber/contributing) tab of the site,
+[Contributing](https://fiber.tools/docs/contributing) tab of the site,
 one page per package such as `docs/contributing/app/fiber-app.mdx`, and no package
 keeps a `doc/` folder. To change the documentation:
 
@@ -180,10 +181,8 @@ npx @docs.page/cli preview
 ```
 
 It opens `https://docs.page/preview` in the browser, which renders the local files and
-reloads when they change. `npx @docs.page/cli check --external-links off` also checks
-the pages with the rules of docs.page. Once pushed, a branch is shown at
-`https://docs.page/d-fiber/fiber~<branch>` and a pull request at
-`https://docs.page/d-fiber/fiber~<number>`.
+reloads when they change: `docs.json` keeps the format of docs.page, so its preview
+shows the pages and the sidebar of the site.
 
 ## Releasing
 

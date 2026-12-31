@@ -26,7 +26,7 @@ dart run tool/ci/bin/check_all.dart
 
 ## Changing this site
 
-docs.page publishes the site from `docs.json` and `docs/` on `main`. The pages of the other tabs are for the people who use Fiber. The pages of this tab are for the people who change it: one page per package, grouped like the other tabs, says where each part lives and why it works the way it does. A package keeps no documentation folder of its own: its README gives its pitch, its limits, a short example, and links to its page and to its page in this tab.
+The site is published at fiber.tools/docs, built from `docs.json` and `docs/` on `main`. The pages of the other tabs are for the people who use Fiber. The pages of this tab are for the people who change it: one page per package, grouped like the other tabs, says where each part lives and why it works the way it does. A package keeps no documentation folder of its own: its README gives its pitch, its limits, a short example, and links to its page and to its page in this tab.
 
 1. Edit the MDX pages of `docs/` directly. Each page starts with a frontmatter that has a `title` and a `description`. Link another page by its route, such as `/app/provider#testing`, and a file or a folder of the repository by its URL on GitHub, such as `https://github.com/d-fiber/fiber/blob/main/example/app/lib/main.dart`.
 2. To add, move or remove a page, edit the `sidebar` of `docs.json` too: a route `/app/provider` is the file `docs/app/provider.mdx`, or `docs/app/provider/index.mdx` when other routes continue it. Its order there is the order of the site.
@@ -46,7 +46,7 @@ docs.page publishes the site from `docs.json` and `docs/` on `main`. The pages o
 
    The complete files of each page become a services package of their own, with the pubspec and the analysis options of `example/services`, which the script builds and analyzes with `--fatal-infos`. Each diagnostic is printed at its line of the page. The CI runs it on every page.
 
-To preview the site with Node.js installed, run `npx @docs.page/cli preview` from the root: it opens `https://docs.page/preview`, which renders the local files and reloads when they change.
+To preview the site with Node.js installed, run `npx @docs.page/cli preview` from the root: it opens `https://docs.page/preview`, which renders the local files and reloads when they change: `docs.json` keeps the format of docs.page, so its preview shows the pages and the sidebar of the site.
 
 ## How each package is built
 
