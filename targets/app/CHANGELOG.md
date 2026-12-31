@@ -1,3 +1,7 @@
+## 12.0.3
+
+* The web icons `textformatSubscript` and `textformatSuperscript` take the scale of their glyphs in `flutter_lucide` 1.97.0, which redrew them smaller in their square: 1.09 and 1.08, where 1.33 grew them past its edge. `flutter_lucide` moves to `^1.97.0`, so the scale always matches the font.
+
 ## 12.0.2
 
 * `pumpApp` waits for the fonts of Google Fonts the first frame asks for. Once an app ships the files of its `FontFamily` in `assets/google_fonts/`, they load on the real event loop and the engine tells the app the fonts changed after the end of the test, which failed with "An animation is still running even after the widget tree was disposed". A font that fails to load, such as one a test would fetch from the network, still fails no test.
