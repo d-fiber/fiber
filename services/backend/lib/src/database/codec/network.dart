@@ -109,7 +109,7 @@ final class PgCidr {
 /// they do in the database.
 ///
 /// The address is a [String] of six or eight bytes, which a function that
-/// takes a text accepts as it is. It is built only by [MacAddress.parse] or
+/// takes a text accepts as it is. It is built only by `MacAddress.parse` or
 /// read from a column, and parsing brings any spelling to that one form:
 ///
 /// ```dart
