@@ -24,7 +24,6 @@ the maintainer, and only the maintainer merges.
    same plan locally. It also checks the rules between the packages, the scripts, the
    commits and the title of the pull request, and runs the example when `docs/`,
    `example/` or `tool/ci/` change. A push to `main` also tests on Flutter beta.
-   [Continuous integration](https://fiber.tools/contributing/ci) explains each run in detail.
    When the CI of a pull request fails, one comment on it lists the failed jobs, and is
    updated on each run. A test that fails without a change gets the `flaky` tag, one
    retry from the `dart_test.yaml` of its package, and an issue labeled `flaky` that the
@@ -34,6 +33,7 @@ the maintainer, and only the maintainer merges.
    night still run the full CI, a failure there opens the issue labeled `ci-main-broken`, and only a
    full run of `main` releases. Set `CI_MODE` to `full`, or delete it, to run the full CI on every
    pull request again; pull requests from forks always run it.
+   [Continuous integration](https://fiber.tools/contributing/ci) explains each run in detail.
 6. The maintainer reviews and squash-merges. The title of the pull request becomes the
    commit on `main`, so it follows the same format as a commit.
 
