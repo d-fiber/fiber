@@ -47,7 +47,7 @@ dart test
 The workflow measures the coverage of the hand-written lines twice:
 
 - The Coverage job of fiber_backend_services runs the tests of both packages, measures fiber_backend_engine with them, and fails below 90 %, the minimum of services/backend. Most of the engine is exercised by those tests, through the public libraries.
-- The Coverage job of this package runs only its own tests and fails below 61 %, set by `coverage_minimums` in `.github/scripts/packages.sh`. This floor is provisional: it is what these tests reached when the engine moved out of services/backend. A pull request that adds tests raises it to the new level, rounded down, until it reaches the default minimum ([#179](https://github.com/d-fiber/fiber/issues/179)).
+- The Coverage job of this package runs only its own tests and fails below 64 %, set by `coverage_minimums` in `.github/scripts/packages.sh`. This floor is provisional: it started at 61 %, what these tests reached when the engine moved out of services/backend. A pull request that adds tests raises it to the new level, rounded down, until it reaches the default minimum ([#179](https://github.com/d-fiber/fiber/issues/179)).
 
 To measure both from this folder, with the stack up:
 
@@ -55,7 +55,7 @@ To measure both from this folder, with the stack up:
 dart test --coverage-path=coverage/lcov.info --coverage-package=fiber_backend_engine
 (cd ../../services/backend && dart test --coverage-path=coverage/all.info --coverage-package=fiber_backend_services --coverage-package=fiber_backend_engine)
 bash ../../.github/scripts/merge_coverage.sh coverage/handwritten.info . coverage/lcov.info
-bash ../../.github/scripts/check_coverage.sh coverage/handwritten.info 61
+bash ../../.github/scripts/check_coverage.sh coverage/handwritten.info 64
 bash ../../.github/scripts/merge_coverage.sh coverage/combined.info . coverage/lcov.info ../../services/backend/coverage/all.info
 bash ../../.github/scripts/check_coverage.sh coverage/combined.info 90
 ```
