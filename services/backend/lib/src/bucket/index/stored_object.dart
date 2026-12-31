@@ -27,10 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/bucket/index/gen/database.dart';
 import 'package:fiber_backend_services/src/bucket/visibility.dart';
 import 'package:fiber_backend_services/src/database/codec/json_codec.dart';
-import 'package:fiber_backend_services/src/types/models/json_model.dart';
 import 'package:meta/meta.dart';
 
 /// The key of a [StoredObject] in its bucket, such as `users/42/avatar`.

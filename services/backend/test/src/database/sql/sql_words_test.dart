@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/kit.dart' show OnChange, PolicyTest;
 import 'package:fiber_backend_services/src/database/table/condition/condition.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' show OnChange, PolicyTest;
 import 'package:test/test.dart';
 
 String _sqlOf(Condition condition) => compileCondition(condition).sql;

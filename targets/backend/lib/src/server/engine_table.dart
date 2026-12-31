@@ -32,7 +32,7 @@ import 'package:fiber_backend/src/http/messages/method.dart';
 import 'package:fiber_backend/src/http/runtime.dart';
 import 'package:fiber_backend/src/server/scribe_server.dart';
 import 'package:fiber_backend/src/server/server_boot.dart';
-import 'package:fiber_backend_services/engine.dart' as engine;
+import 'package:fiber_backend_engine/engine.dart' as engine;
 import 'package:meta/meta.dart';
 
 /// The table a [ScribeServer] serves on the engine: its routes, in the

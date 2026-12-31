@@ -27,12 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart' as kit;
 import 'package:fiber_backend_services/src/auth/credential/passkey/webauthn/passkey_domain.dart';
 import 'package:fiber_backend_services/src/auth/credential/provider/apple/apple_signing.dart';
 import 'package:fiber_backend_services/src/auth/credential/provider/open_id_settings.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
-import 'package:fiber_backend_services/src/environment/environment.dart';
-import 'package:fiber_backend_services/src/types/errors/programming_error.dart';
 import 'package:meta/meta.dart';
 
 /// The secrets, client identifiers and application address `auth` reads

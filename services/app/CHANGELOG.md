@@ -1,3 +1,8 @@
+## 13.0.1
+
+* `package:fiber_app_services/core_lints.yaml` no longer sets `included_file_warning: ignore`. The rules it turns off for good are no longer in `all_lint_rules.yaml`: `always_specify_types`, `prefer_double_quotes`, `unnecessary_final`, and the two import rules, of which `core_lints.yaml` now turns on `prefer_relative_imports` itself. Including `core_lints.yaml` or `lints.yaml` gives the same rules as before, and a project that includes them no longer gets the analyzer warning about rules that conflict.
+* `one_member_abstracts` is no longer in `all_lint_rules.yaml`. The Dart SDK deprecates it and the analyzer warns when an options file names it. `lints.yaml` already turned it off; `core_lints.yaml` now leaves it off too.
+
 ## 13.0.0
 
 ### Breaking changes

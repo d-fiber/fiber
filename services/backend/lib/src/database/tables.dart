@@ -46,6 +46,28 @@
 library;
 
 export 'package:decimal/decimal.dart' show Decimal;
+export 'package:fiber_backend_engine/kit.dart'
+    show
+        ColumnSchema,
+        CompositeField,
+        CompositeForeignKey,
+        CompositeSchema,
+        EnumSchema,
+        ExclusionSchema,
+        ExpirySchema,
+        ForeignKey,
+        Generated,
+        Identity,
+        IndexColumn,
+        IndexSchema,
+        MembershipSchema,
+        OnChange,
+        PolicyGrantee,
+        PolicySchema,
+        PolicyTest,
+        SoftCascade,
+        TableSchema,
+        ViewSchema;
 export 'package:fiber_backend_services/src/database/codec/column_limits.dart'
     show
         pgCheckLength,
@@ -183,25 +205,3 @@ export 'package:fiber_backend_services/src/database/table/table.dart' show Table
 export 'package:fiber_backend_services/src/database/table/updates.dart' show Updates;
 export 'package:fiber_backend_services/src/database/table/write/keyed_update.dart' show KeyedUpdate;
 export 'package:fiber_backend_services/src/database/table/write/write_result.dart' show Rejected, WriteResult, Written;
-export 'package:fiber_backend_services/src/engine/kit.dart'
-    show
-        ColumnSchema,
-        CompositeField,
-        CompositeForeignKey,
-        CompositeSchema,
-        EnumSchema,
-        ExclusionSchema,
-        ExpirySchema,
-        ForeignKey,
-        Generated,
-        Identity,
-        IndexColumn,
-        IndexSchema,
-        MembershipSchema,
-        OnChange,
-        PolicyGrantee,
-        PolicySchema,
-        PolicyTest,
-        SoftCascade,
-        TableSchema,
-        ViewSchema;

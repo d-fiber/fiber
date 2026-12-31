@@ -27,9 +27,9 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/cron/report/cron_news.dart';
 import 'package:fiber_backend_services/src/cron/report/cron_observer.dart';
-import 'package:fiber_backend_services/src/diagnostics/logging/logger.dart';
 
 /// The logger of the crons, whose lines carry the scope `cron`.
 const Logger _log = Logger('cron');

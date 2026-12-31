@@ -27,10 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/kit.dart' show postgresHistoryReadSql;
+import 'package:fiber_backend_engine/operations.dart';
 import 'package:fiber_backend_services/src/database/database.dart';
 import 'package:fiber_backend_services/src/database/protection/audit/audit_entry.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' show postgresHistoryReadSql;
-import 'package:fiber_backend_services/src/engine/services.dart';
 
 /// The last [limit] changes of the row of [table] whose key is [key],
 /// newest first.

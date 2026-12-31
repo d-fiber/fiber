@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/kit.dart' show AccessCaller, AccessSetting, accessSettings;
-import 'package:fiber_backend_services/src/engine/services.dart' show PostgresSetting;
+import 'package:fiber_backend_engine/kit.dart' show AccessCaller, AccessSetting, accessSettings;
+import 'package:fiber_backend_engine/operations.dart' show PostgresSetting;
 import 'package:meta/meta.dart';
 
 /// Whose rows a statement may reach, as the row-level security of Postgres

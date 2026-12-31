@@ -36,6 +36,7 @@ import 'package:fiber_backend/src/server/server_isolate.dart';
 import 'package:fiber_backend/src/server/shutdown.dart';
 import 'package:test/test.dart';
 
+import '../support/fake_server_services.dart';
 import '../support/serving.dart';
 
 String _required(String name) => Platform.environment[name] ?? (throw StateError('$name is not set'));
@@ -51,6 +52,9 @@ final class _App extends ScribeServer {
     'VALKEY_URL': _required('VALKEY_TEST_URL'),
     'DATABASE_URL': _required('DATABASE_TEST_URL'),
   };
+
+  @override
+  ServerServices get services => const FakeServerServices(isOpeningStores: true);
 
   @override
   Handler routes() => routesByPath({'/hello': (_) => Response(body: greeting)});

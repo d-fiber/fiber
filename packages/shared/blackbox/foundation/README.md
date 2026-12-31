@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber/services/blackbox">Documentation</a> ·
+  <a href="https://fiber.tools/docs/services/blackbox">Documentation</a> ·
   <a href="https://pub.dev/documentation/fiber_blackbox/latest/">API reference</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/blackbox/foundation/example/lib/main.dart">Example</a> ·
   <a href="https://github.com/d-fiber/fiber/blob/main/packages/shared/blackbox/foundation/CHANGELOG.md">Changelog</a> ·
@@ -56,7 +56,7 @@ See [`example/lib/main.dart`](https://github.com/d-fiber/fiber/blob/main/package
 
 ## Documentation
 
-- [Guide](https://docs.page/d-fiber/fiber/services/blackbox) in the Fiber documentation.
+- [Guide](https://fiber.tools/docs/services/blackbox) in the Fiber documentation.
 
 ## Contributing
 

@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/services.dart' show ValkeyQueueKeys;
+import 'package:fiber_backend_engine/operations.dart' show ValkeyQueueKeys;
 
 /// The names of the keys the queues keep in Valkey, each starting with the
 /// prefix of `QUEUE_URL`.

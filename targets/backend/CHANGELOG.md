@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.0
+
+- **Breaking**: fiber_backend no longer depends on fiber_backend_services. `ScribeServer.initializeServices`
+  gives way to `ServerServices get services`, which the generated server answers with the
+  `Services.server()` of the project; the server starts, drains and stops the services, proves the
+  callers of an access token and receives the resumable uploads through it.
+- **Breaking**: `package:fiber_backend/server.dart` re-exports `package:fiber_backend_engine/fiber_backend_engine.dart`
+  in place of `package:fiber_backend_services/fiber_backend_services.dart`: a route reads the services
+  and the capabilities through the services package of its project. `package:fiber_backend/testing.dart`
+  re-exports `package:test` and `package:fiber_backend_engine/testing.dart`.
+- The server reads the engine, the types of a request, the process, Valkey, the rate limits and the
+  realtime families from fiber_backend_engine. `lints.yaml` includes
+  `package:fiber_backend_engine/core_lints.yaml`.
+
 ## 1.0.1
 
 - `package:fiber_backend/lints.yaml` includes `package:fiber_backend_services/core_lints.yaml` and the

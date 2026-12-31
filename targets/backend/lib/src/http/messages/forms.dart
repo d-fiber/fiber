@@ -30,8 +30,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:fiber_backend_services/backend.dart';
-import 'package:fiber_backend_services/engine.dart' as kit;
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart' as kit;
 
 /// The form a body carries, parsed from its content type.
 ///

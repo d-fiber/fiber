@@ -30,8 +30,8 @@
 /// The topic of a table sent in realtime, with the condition its rows meet.
 library;
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/database/table/field/field.dart';
-import 'package:fiber_backend_services/src/realtime/topic.dart';
 
 /// A topic of a table declared `..realtime()`, which may keep to the rows
 /// a condition of the table holds for.

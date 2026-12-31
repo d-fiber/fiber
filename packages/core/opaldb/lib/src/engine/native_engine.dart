@@ -42,7 +42,7 @@ import 'odb_engine.dart';
 
 /// The engine of opaldb in its native library, which the build hook of
 /// this package hands to the Dart build as the code asset
-/// `package:fiber_opaldb_dart/native`, the library of the target of the
+/// `package:fiber_opaldb/native`, the library of the target of the
 /// build, checked against its SHA-256 (`hook/build.dart`).
 ///
 /// `dart run`, `dart test`, `dart build` and every Flutter build run the
@@ -76,7 +76,7 @@ final class NativeEngine implements OdbEngine {
       if (error is! ArgumentError) rethrow;
       throw StateError(
         'The native library of opaldb is missing: build the program with dart run, dart test, dart build '
-        'or flutter, which run the build hook of fiber_opaldb_dart that hands it over ($error).',
+        'or flutter, which run the build hook of fiber_opaldb that hands it over ($error).',
       );
     }
     _isFound = true;

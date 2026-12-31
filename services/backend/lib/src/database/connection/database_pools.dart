@@ -27,10 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/operations.dart'
+    show PostgresReactionSession, PostgresSetting, followDatabaseHealth;
 import 'package:fiber_backend_services/src/database/connection/database_session.dart';
 import 'package:fiber_backend_services/src/database/connection/database_url.dart';
-import 'package:fiber_backend_services/src/engine/services.dart'
-    show PostgresReactionSession, PostgresSetting, followDatabaseHealth;
 
 /// The settings a transaction sets with `SET LOCAL`, as pairs of name and
 /// value.

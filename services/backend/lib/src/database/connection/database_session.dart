@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/services.dart';
+import 'package:fiber_backend_engine/operations.dart';
 import 'package:meta/meta.dart';
 
 /// What a statement of scribe runs on: a pool, or the transaction of the

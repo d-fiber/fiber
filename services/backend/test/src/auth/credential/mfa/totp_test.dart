@@ -29,8 +29,8 @@
 
 import 'dart:convert';
 
+import 'package:fiber_backend_engine/kit.dart' show totpCode, totpMatchingStep;
 import 'package:fiber_backend_services/src/auth/crypto/sealed_box.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' show totpCode, totpMatchingStep;
 import 'package:test/test.dart';
 
 final _rfcSecret = utf8.encode('12345678901234567890');

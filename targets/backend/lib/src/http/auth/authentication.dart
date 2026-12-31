@@ -31,8 +31,8 @@ import 'package:fiber_backend/src/http/auth/credentials.dart';
 import 'package:fiber_backend/src/http/middleware/trusted_origins.dart';
 import 'package:fiber_backend/src/http/routing/pipeline.dart';
 import 'package:fiber_backend/src/http/runtime.dart';
-import 'package:fiber_backend_services/backend.dart';
-import 'package:fiber_backend_services/engine.dart'
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart'
     show
         AuthCounting,
         AuthGate,

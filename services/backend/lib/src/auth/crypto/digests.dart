@@ -38,7 +38,7 @@ library;
 
 import 'dart:convert';
 
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
+import 'package:fiber_backend_engine/kit.dart' as kit;
 
 import 'package:fiber_backend_services/src/support/same_secret.dart';
 

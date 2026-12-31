@@ -27,12 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/kit.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart';
 
-import 'package:fiber_backend_services/src/environment/kit_address.dart';
-import 'package:fiber_backend_services/src/types/errors/programming_error.dart';
-
-export 'package:fiber_backend_services/src/engine/kit.dart' show SmtpSecurity;
+export 'package:fiber_backend_engine/kit.dart' show SmtpSecurity;
 
 /// The user an SMTP server authenticates the sender as, and the password,
 /// null when the address carries none.

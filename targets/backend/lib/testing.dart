@@ -27,9 +27,11 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// Everything a test of the routes of a project needs, the doubles of the
-/// services included: this library re-exports
-/// `package:fiber_backend_services/testing.dart`, `package:test` with it.
+/// Everything a test of the routes of a project needs: this library
+/// re-exports `package:test` and the doubles of
+/// `package:fiber_backend_engine/testing.dart`. The doubles of the services
+/// come from `package:fiber_backend_services/testing.dart`, through the
+/// services package of the project.
 ///
 /// - `TestRequestContext` calls a route without a server and provides the
 ///   doubles of what it reads.
@@ -53,4 +55,5 @@ export 'package:fiber_backend/src/testing/context_double.dart' show TestRequestC
 export 'package:fiber_backend/src/testing/matchers/body.dart' show expectBody, expectJsonBody;
 export 'package:fiber_backend/src/testing/matchers/methods.dart' show expectNotAllowedMethods;
 export 'package:fiber_backend/src/testing/matchers/status.dart';
-export 'package:fiber_backend_services/testing.dart';
+export 'package:fiber_backend_engine/testing.dart';
+export 'package:test/test.dart';

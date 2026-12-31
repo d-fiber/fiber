@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/queue/job/job_id.dart';
-import 'package:fiber_backend_services/src/types/scope/system.dart';
 import 'package:meta/meta.dart';
 
 /// A job as its handler sees it: its identifier, its data, and the attempt

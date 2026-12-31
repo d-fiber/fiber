@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/src/cron/run/cron_status.dart';
-import 'package:fiber_backend_services/src/types/models/json_model.dart';
 import 'package:meta/meta.dart';
 
 /// Why an occurrence of a cron did not run, as the callbacks of

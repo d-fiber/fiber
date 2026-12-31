@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/kit.dart' show CronKeyNames;
+import 'package:fiber_backend_engine/kit.dart' show CronKeyNames;
 
 /// The keys a cron writes in the cache store, all named from the name of the
 /// cron.

@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/services.dart';
+import 'package:fiber_backend_engine/operations.dart';
 
 /// A SQLSTATE, the five-character code Postgres gives each error, with
 /// the codes scribe reads named.

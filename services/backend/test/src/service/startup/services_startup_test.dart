@@ -29,6 +29,7 @@
 
 import 'dart:io';
 
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/backend.dart';
 import 'package:fiber_backend_services/fiber_backend_services.dart';
 import 'package:fiber_backend_services/registry.dart';

@@ -29,7 +29,7 @@
 
 import 'dart:isolate';
 
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
+import 'package:fiber_backend_engine/kit.dart' as kit;
 
 /// The size from which [sha256Hex] hashes on another isolate, one MiB.
 ///

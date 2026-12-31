@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.page/d-fiber/fiber/app#showing-images-from-the-network">Documentation</a> ·
+  <a href="https://fiber.tools/docs/app#showing-images-from-the-network">Documentation</a> ·
   <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/app">App side</a> ·
   <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/services">Services side</a> ·
   <a href="https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/foundation">Foundation</a> ·
@@ -74,7 +74,7 @@ The files of the app side are not encrypted, so keep the images only the user ma
 
 ## Documentation
 
-- [Guide](https://docs.page/d-fiber/fiber/app#showing-images-from-the-network) in the Fiber documentation.
+- [Guide](https://fiber.tools/docs/app#showing-images-from-the-network) in the Fiber documentation.
 - [fiber_app_network_media](https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/app) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/network_media/app/example/lib/main.dart): a time to live per image and a download the user starts, pauses and resumes.
 - [fiber_services_network_media](https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/services) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/network_media/services/example/lib/main.dart): a storage screen that counts and clears the media of each kind.
 - [fiber_network_media](https://github.com/d-fiber/fiber/tree/main/packages/shared/network_media/foundation) and its [example](https://github.com/d-fiber/fiber/blob/main/packages/shared/network_media/foundation/example/lib/main.dart): videos saved to watch offline under a budget.
