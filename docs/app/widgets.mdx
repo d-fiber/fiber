@@ -527,10 +527,10 @@ The lists styles are written with are closed: the states, the kinds of facet, th
 
 ## What Fiber does not do
 
-- It does not read the forced colors of Windows or of a browser yet, and draws its own colors under them ([fiber_app#36](https://github.com/d-fiber/fiber_app/issues/36)).
-- `ThemeColor.dynamicAccent` shows its own colors until Fiber reads the accent of each system ([fiber_app#37](https://github.com/d-fiber/fiber_app/issues/37)).
-- A widget below a `BrightnessScope` that builds again on its own reads the mode of the app unless it calls `BrightnessScope.maybeOf` ([fiber_app#38](https://github.com/d-fiber/fiber_app/issues/38)).
-- Some facets of a surface are drawn as an approximation until Fiber draws them in full. A sparkle shows as a ripple ([fiber_app#53](https://github.com/d-fiber/fiber_app/issues/53)). A mesh is drawn as flat triangles ([fiber_app#59](https://github.com/d-fiber/fiber_app/issues/59)). A shader fill draws its fallback ([fiber_app#60](https://github.com/d-fiber/fiber_app/issues/60)). The glass of a backdrop has its blur, tint, saturation and brightness, but no refraction yet ([fiber_app#61](https://github.com/d-fiber/fiber_app/issues/61)). A sound of the app's assets plays nothing ([fiber_app#55](https://github.com/d-fiber/fiber_app/issues/55)). The haptics of each system play the closest of the five kinds Flutter plays ([fiber_app#68](https://github.com/d-fiber/fiber_app/issues/68)).
+- It does not read the forced colors of Windows or of a browser yet, and draws its own colors under them ([#246](https://github.com/d-fiber/fiber/issues/246)).
+- `ThemeColor.dynamicAccent` shows its own colors until Fiber reads the accent of each system ([#247](https://github.com/d-fiber/fiber/issues/247)).
+- A widget below a `BrightnessScope` that builds again on its own reads the mode of the app unless it calls `BrightnessScope.maybeOf` ([#248](https://github.com/d-fiber/fiber/issues/248)).
+- Some facets of a surface are drawn as an approximation until Fiber draws them in full. A sparkle shows as a ripple ([#252](https://github.com/d-fiber/fiber/issues/252)). A mesh is drawn as flat triangles ([#257](https://github.com/d-fiber/fiber/issues/257)). A shader fill draws its fallback ([#258](https://github.com/d-fiber/fiber/issues/258)). The glass of a backdrop has its blur, tint, saturation and brightness, but no refraction yet ([#259](https://github.com/d-fiber/fiber/issues/259)). A sound file of the app's assets plays nothing on macOS, Windows and Linux ([#271](https://github.com/d-fiber/fiber/issues/271)). Outside Android and iOS, a haptic plays as one of the five vibrations of Flutter.
 
 ## Using the raw widgets
 
