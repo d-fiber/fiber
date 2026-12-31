@@ -129,8 +129,9 @@ jobs:
           sdk: stable
       - if: matrix.package.flutter
         name: Install Flutter
-        shell: bash
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
+        uses: ./.github/actions/setup-flutter
+        with:
+          channel: stable
       - if: github.event_name == 'pull_request'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
@@ -197,8 +198,11 @@ jobs:
           sdk: ${{ matrix.sdk == 'minimum' && matrix.package.minimum_sdk || matrix.sdk }}
       - if: matrix.package.flutter
         name: Install Flutter
-        shell: bash
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "${{ matrix.sdk == 'beta' && 'beta' || 'stable' }}" "${{ matrix.sdk == 'minimum' && matrix.package.minimum_flutter || '' }}"
+        uses: ./.github/actions/setup-flutter
+        with:
+          channel: ${{ matrix.sdk == 'beta' && 'beta' || 'stable' }}
+          version: ${{ matrix.sdk == 'minimum' && matrix.package.minimum_flutter || '' }}
+          cache: ${{ matrix.sdk != 'beta' }}
       - if: github.event_name == 'pull_request'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
@@ -263,8 +267,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Install Flutter
-        shell: bash
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
+        uses: ./.github/actions/setup-flutter
+        with:
+          channel: stable
       - name: Use the packages of the repository it depends on
         run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
       - run: dart pub get
@@ -286,8 +291,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Install Flutter
-        shell: bash
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
+        uses: ./.github/actions/setup-flutter
+        with:
+          channel: stable
       - run: flutter pub get
       - run: flutter test
       - run: dart run devtools_extensions validate --package=..
@@ -311,8 +317,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build libgtk-3-dev libsecret-1-dev gnome-keyring dbus-x11 xvfb
       - name: Install Flutter
-        shell: bash
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
+        uses: ./.github/actions/setup-flutter
+        with:
+          channel: stable
       - run: flutter build linux --release
       - run: flutter build linux --release --target integration_test/native_crash_app.dart
       - run: |
@@ -341,8 +348,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Install Flutter
-        shell: bash
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
+        uses: ./.github/actions/setup-flutter
+        with:
+          channel: stable
       - run: flutter build windows --release
       - run: flutter build windows --release --target integration_test/native_crash_app.dart
       - run: |
@@ -421,8 +429,9 @@ jobs:
           sdk: stable
       - if: matrix.package.flutter
         name: Install Flutter
-        shell: bash
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
+        uses: ./.github/actions/setup-flutter
+        with:
+          channel: stable
       - name: Use the packages of the repository it depends on
         run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
       - run: ${{ matrix.package.tool }} pub downgrade
@@ -451,8 +460,9 @@ jobs:
           sdk: stable
       - if: matrix.package.flutter
         name: Install Flutter
-        shell: bash
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
+        uses: ./.github/actions/setup-flutter
+        with:
+          channel: stable
       - if: github.event_name == 'pull_request'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
@@ -577,8 +587,9 @@ jobs:
           sdk: stable
       - if: matrix.package.flutter
         name: Install Flutter
-        shell: bash
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
+        uses: ./.github/actions/setup-flutter
+        with:
+          channel: stable
       - run: dart pub global activate pana
       - name: Ten more missing points while main holds no package of this name in this folder
         if: github.event_name == 'pull_request'
@@ -615,8 +626,9 @@ jobs:
           sdk: stable
       - if: matrix.package.flutter
         name: Install Flutter
-        shell: bash
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
+        uses: ./.github/actions/setup-flutter
+        with:
+          channel: stable
       - run: ${{ matrix.package.tool }} pub get
       - run: dart doc --validate-links --output "$RUNNER_TEMP/doc"
 
@@ -641,8 +653,9 @@ jobs:
           sdk: stable
       - if: matrix.package.flutter
         name: Install Flutter
-        shell: bash
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable"
+        uses: ./.github/actions/setup-flutter
+        with:
+          channel: stable
       - name: Only the hook files pub.dev accepts
         run: |
           [[ -d hook ]] || exit 0
@@ -681,8 +694,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Install Flutter
-        shell: bash
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable" "${{ env.FLUTTER_VERSION }}"
+        uses: ./.github/actions/setup-flutter
+        with:
+          channel: stable
+          version: ${{ env.FLUTTER_VERSION }}
+          cache: false
       - working-directory: tool/ci
         run: |
           dart pub get
@@ -700,8 +716,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Install Flutter
-        shell: bash
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable" "${{ env.FLUTTER_VERSION }}"
+        uses: ./.github/actions/setup-flutter
+        with:
+          channel: stable
+          version: ${{ env.FLUTTER_VERSION }}
+          cache: false
       - run: |
           for package in services app desktop web; do
             (cd "example/$package" && flutter pub get && dart analyze --fatal-infos && flutter test)
@@ -800,8 +819,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Install Flutter
-        shell: bash
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable" "${{ env.FLUTTER_VERSION }}"
+        uses: ./.github/actions/setup-flutter
+        with:
+          channel: stable
+          version: ${{ env.FLUTTER_VERSION }}
+          cache: false
       - run: |
           for package in $(bash .github/scripts/packages.sh all); do
             bash .github/scripts/packages.sh link "$package"

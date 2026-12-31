@@ -2,12 +2,22 @@
 set -euo pipefail
 
 # Usage: setup_flutter.sh <channel> [version]
+#        setup_flutter.sh resolve <channel> [version]
 #
 # Installs the Flutter SDK of a channel, stable or beta, at its current release or at the exact version given, and puts
 # flutter and the Dart SDK it bundles on the PATH of the next steps. The release comes from the list the Flutter archive
 # publishes for the runner, and the archive must match the SHA-256 of that list before it is extracted. It stands for
 # subosito/flutter-action, whose own cache step is not pinned to a commit.
+#
+# With resolve, it only writes to $GITHUB_OUTPUT the key of that release, flutter-<platform>-<arch>-<SHA-256 of the
+# archive>, for a cache of $RUNNER_TEMP/flutter-sdk. An install that finds the SDK already there, restored from that
+# cache, skips the download.
 
+mode=install
+if [[ "${1:-}" == resolve ]]; then
+  mode=resolve
+  shift
+fi
 channel="$1"
 version="${2:-}"
 
@@ -43,33 +53,49 @@ fi
 base="$(jq -r .base_url <<<"$releases")"
 archive="$(jq -r .archive <<<"$release")"
 sha256="$(jq -r .sha256 <<<"$release")"
-download="$RUNNER_TEMP/${archive##*/}"
-curl -fsSL --retry 3 -o "$download" "$base/$archive"
-
-# Read from stdin: with a file name that holds a backslash, as on Windows, sha256sum escapes its output.
-if command -v sha256sum >/dev/null; then
-  actual="$(sha256sum <"$download" | cut -d' ' -f1)"
-else
-  actual="$(shasum -a 256 <"$download" | cut -d' ' -f1)"
-fi
-if [[ "$actual" != "$sha256" ]]; then
-  echo "The archive $archive has the SHA-256 $actual, not the $sha256 of the release list." >&2
-  exit 1
-fi
-
 target="$RUNNER_TEMP/flutter-sdk"
-mkdir -p "$target"
-case "$archive" in
-  *.zip)
-    if [[ "$platform" == windows ]]; then
-      7z x -y -bd -o"$target" "$download" >/dev/null
-    else
-      unzip -q "$download" -d "$target"
-    fi
-    ;;
-  *) tar -xJf "$download" -C "$target" ;;
-esac
-rm "$download"
+if [[ "$mode" == resolve ]]; then
+  echo "key=flutter-$platform-$arch-$sha256" >>"$GITHUB_OUTPUT"
+  exit 0
+fi
+
+download_sdk() {
+  local download actual
+  download="$RUNNER_TEMP/${archive##*/}"
+  curl -fsSL --retry 3 -o "$download" "$base/$archive"
+
+  # Read from stdin: with a file name that holds a backslash, as on Windows, sha256sum escapes its output.
+  if command -v sha256sum >/dev/null; then
+    actual="$(sha256sum <"$download" | cut -d' ' -f1)"
+  else
+    actual="$(shasum -a 256 <"$download" | cut -d' ' -f1)"
+  fi
+  if [[ "$actual" != "$sha256" ]]; then
+    echo "The archive $archive has the SHA-256 $actual, not the $sha256 of the release list." >&2
+    exit 1
+  fi
+
+  rm -rf "$target"
+  mkdir -p "$target"
+  case "$archive" in
+    *.zip)
+      if [[ "$platform" == windows ]]; then
+        7z x -y -bd -o"$target" "$download" >/dev/null
+      else
+        unzip -q "$download" -d "$target"
+      fi
+      ;;
+    *) tar -xJf "$download" -C "$target" ;;
+  esac
+  rm "$download"
+  echo "$sha256" >"$target/.sha256"
+}
+
+if [[ -f "$target/.sha256" && "$(cat "$target/.sha256")" == "$sha256" && -x "$target/flutter/bin/flutter" ]]; then
+  echo "The SDK of $archive is already in $target, restored from the cache."
+else
+  download_sdk
+fi
 
 sdk="$target/flutter"
 pub_cache="${PUB_CACHE:-$HOME/.pub-cache}"
