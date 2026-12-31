@@ -154,7 +154,7 @@ abstract class Upload<T> extends Endpoint<T> {
   Future<Result> _run(RequestContext context) async {
     final token = context.header('upload-id');
     if (token == null) return _start(context);
-    final uploads = PendingUploads.current;
+    final uploads = ServingServices.current.uploads;
     final upload = await uploads.find(token: token, path: context.path, account: context.account?.id);
     if (context.header('upload-cancel') != null) {
       await uploads.cancel(upload);
@@ -234,7 +234,7 @@ abstract class Upload<T> extends Endpoint<T> {
       ),
     };
     final data = json['data'];
-    final uploads = PendingUploads.current..checkStart(name: name, size: size, maxFileBytes: maxFileBytes);
+    final uploads = ServingServices.current.uploads..checkStart(name: name, size: size, maxFileBytes: maxFileBytes);
     await start(
       UploadStartContext(context: context, body: _dataOf(data), name: name, size: size),
     );

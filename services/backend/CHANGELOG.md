@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The `Services` of the example gains `Services.server()`, the `ServerServices` its server hands to
+  fiber_backend, as `scribe generate` writes it from now on.
 - `ProjectServerServices`, in `registry.dart`, implements the `ServerServices` of fiber_backend_engine:
   the generated `Services` hands it to the server of fiber_backend, which no longer reads the
   capabilities itself. `ProjectServerServices.withoutServices` serves a project that declares none.

@@ -28,13 +28,13 @@
 // in legal action.
 
 import 'dart:io';
-import 'dart:math';
 
 import 'package:fiber_backend/server.dart';
 import 'package:fiber_backend/src/http/auth/account_authentication.dart';
+import 'package:fiber_backend/src/http/serving_services.dart';
 import 'package:fiber_backend/testing.dart';
-import 'package:fiber_backend_engine/fiber_backend_engine.dart' show Valkey;
 
+import '../../support/fake_server_services.dart';
 import '../../support/serving.dart';
 
 final class _Me extends Get<void> {
@@ -55,110 +55,73 @@ Response _describe(RequestContext context) => Response(
   },
 );
 
+const _caller = AuthenticatedCaller(id: 'acc-1', role: 'user', sessionId: 'session-1');
+
 void main() {
-  final user = AuthClientBuilder('user');
-  final random = Random();
   final pipeline = const Pipeline().addMiddleware(requestScope()).addMiddleware(accountAuthentication());
 
   setUp(() async {
-    await TestDatabase.initialize();
     await Valkey.initialize(Platform.environment['VALKEY_TEST_URL'] ?? '');
     RateLimiter.initialize();
-    SmtpCapability.fake();
-    await AuthCapability.initialize(
-      AuthSettings(
-        sessionSecret: 'a-session-secret-of-at-least-32-characters',
-        tokenSecret: 'a-token-secret-of-at-least-32-characters!!',
-        appUrl: Uri.parse('https://app.example.com'),
-      ),
-      roles: [user],
-      hasher: PasswordHasher(memoryKib: 256, iterations: 1),
-    );
-    await DatabaseCapability.migrate();
+    ServingServices.current = const FakeServerServices(callers: {'a-valid-token': _caller});
   });
 
   tearDown(() async {
-    await AuthCapability.reset();
-    SmtpCapability.reset();
+    ServingServices.forget();
     RateLimiter.port = null;
     RateLimiter.peekPort = null;
     RateLimiter.refundPort = null;
     await Valkey.dispose();
-    await TestDatabase.dispose();
-    Migrations.reset();
   });
 
-  Future<SessionTokens> signedUp() async {
-    final id = Identifier.next().substring(24);
-    final result = await RequestScope.run(
-      scope: RequestScope(
-        requestId: Identifier.next(),
-        ip: '10.${random.nextInt(256)}.${random.nextInt(256)}.${random.nextInt(256)}',
-      ),
-      body: () => user.signUp.password(
-        email: 'person-$id@example.com',
-        password: 'a good password',
-        device: DeviceProof(id: 'device-$id'),
-      ),
-    );
-    return (result as SignedIn).session;
-  }
-
   test('records the caller of a valid access token', () async {
-    final tokens = await signedUp();
+    // Arrange
+    final handler = pipeline.addHandler(_describe);
 
-    final reply = await send(
-      pipeline.addHandler(_describe),
-      method: 'GET',
-      path: '/',
-      headers: {'authorization': 'Bearer ${tokens.accessToken}'},
-    );
+    // Act
+    final reply = await send(handler, method: 'GET', path: '/', headers: {'authorization': 'Bearer a-valid-token'});
 
-    expect(reply.body, 'user ${tokens.accountId}');
+    // Assert
+    expect(reply.body, 'user acc-1');
   });
 
   test('lets a request without a bearer token through, anonymous', () async {
-    for (final headers in [
-      const <String, String>{},
-      const {'authorization': 'Basic YWRhOnNlY3JldA=='},
-    ]) {
-      final reply = await send(pipeline.addHandler(_describe), method: 'GET', path: '/', headers: headers);
+    // Arrange
+    final handler = pipeline.addHandler(_describe);
 
-      expect(reply.status, 200, reason: '$headers');
-      expect(reply.body, 'anonymous', reason: '$headers');
-    }
+    // Act
+    final replies = [
+      await send(handler, method: 'GET', path: '/'),
+      await send(handler, method: 'GET', path: '/', headers: {'authorization': 'Basic YWRhOnNlY3JldA=='}),
+    ];
+
+    // Assert
+    expect(replies.map((reply) => reply.status), [200, 200]);
+    expect(replies.map((reply) => reply.body), ['anonymous', 'anonymous']);
   });
 
-  test('answers 401 to a token it does not accept', () async {
-    final tokens = await signedUp();
-    await AuthCapability.signOut(tokens.sessionId);
+  test('answers 401 to a token the services do not accept', () async {
+    // Arrange
+    final handler = pipeline.addHandler(_describe);
 
-    for (final token in ['garbage', tokens.accessToken]) {
-      final reply = await send(
-        pipeline.addHandler(_describe),
-        method: 'GET',
-        path: '/',
-        headers: {'authorization': 'Bearer $token'},
-      );
+    // Act
+    final reply = await send(handler, method: 'GET', path: '/', headers: {'authorization': 'Bearer garbage'});
 
-      expect(reply.status, 401, reason: token);
-    }
+    // Assert
+    expect(reply.status, 401);
   });
 
   test('opens a route for accounts to the bearer of a session only', () async {
-    final tokens = await signedUp();
+    // Arrange
     final handler = pipeline.addHandler(Endpoints([_Me()]).call);
 
+    // Act
     final anonymous = await send(handler, method: 'GET', path: '/');
-    final reply = await send(
-      handler,
-      method: 'GET',
-      path: '/',
-      headers: {'authorization': 'Bearer ${tokens.accessToken}'},
-    );
+    final reply = await send(handler, method: 'GET', path: '/', headers: {'authorization': 'Bearer a-valid-token'});
 
+    // Assert
     expect(anonymous.status, 401);
     expect(reply.status, 200);
-    expect(reply.body, tokens.accountId);
+    expect(reply.body, 'acc-1');
   });
 }

@@ -31,7 +31,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fiber_backend/server.dart';
-import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:test/test.dart';
 
 import '../../support/serving.dart';
