@@ -54,6 +54,10 @@ native_suites=(packages/core/opaldb=OPALDB_ENGINE)
 # The packages whose tests take longer than the 30 minutes of ci.yml, and their timeout in minutes.
 test_timeouts=(packages/core/opaldb=75)
 
+# The packages whose tests and coverage run split into this many jobs, each a shard of the test files, as
+# `dart test --total-shards` splits them, so that no job takes much longer than the others. The others have one.
+shards=(targets/app=4)
+
 # The coverage minimum of a package below the 95 % of ci.yml, measured without its generated files (`gen/` folders and
 # `.g.dart` files), as its former repository measured it. The 64 % of packages/backend_engine is provisional: it started
 # at what its own tests reached when the engine moved out of services/backend, and it rises as tests are added, up to
@@ -221,6 +225,7 @@ describe() {
     --arg platform_tests "$(entry_of "$folder" "${platform_tests[@]}")" \
     --arg native_suite "$(entry_of "$folder" "${native_suites[@]}")" \
     --arg timeout "$(entry_of "$folder" "${test_timeouts[@]}")" \
+    --argjson shards "$(shard_count=$(entry_of "$folder" "${shards[@]}"); echo "${shard_count:-1}")" \
     --argjson native_crash "$([[ -f "$folder/example/integration_test/native_crash_app.dart" ]] && echo true || echo false)" \
     --argjson styles "$([[ -f "$folder/tool/generate_styles.dart" ]] && echo true || echo false)" \
     --argjson projects "$projects" \
@@ -231,7 +236,7 @@ describe() {
       covers: $covers, covers_name: $covers_name,
       native_crash: $native_crash, styles: $styles, projects: $projects,
       analyze: (["."] + [$projects[] | select(startswith("."))] | join(" ")),
-      platform_tests: $platform_tests, native_suite: $native_suite,
+      platform_tests: $platform_tests, native_suite: $native_suite, shards: $shards,
       timeout: (if $timeout == "" then 30 else ($timeout | tonumber) end)}'
 }
 
