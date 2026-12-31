@@ -55,10 +55,10 @@ native_suites=(packages/core/opaldb=OPALDB_ENGINE)
 test_timeouts=(packages/core/opaldb=75)
 
 # The coverage minimum of a package below the 95 % of ci.yml, measured without its generated files (`gen/` folders and
-# `.g.dart` files), as its former repository measured it. The 61 % of packages/backend_engine is provisional: it is
-# what its own tests reached when the engine moved out of services/backend, and it rises as tests are added, up to the
-# default (https://github.com/d-fiber/fiber/issues/179). Its 90 % is measured in the job of services/backend.
-coverage_minimums=(services/backend=90 targets/backend=90 packages/backend_engine=61)
+# `.g.dart` files), as its former repository measured it. The 64 % of packages/backend_engine is provisional: it started
+# at what its own tests reached when the engine moved out of services/backend, and it rises as tests are added, up to
+# the default (https://github.com/d-fiber/fiber/issues/179). Its 90 % is measured in the job of services/backend.
+coverage_minimums=(services/backend=90 targets/backend=90 packages/backend_engine=64)
 
 # The package whose coverage job also measures another, with the tests of both, at its own minimum: the tests of
 # services/backend run most of packages/backend_engine through its public libraries.
