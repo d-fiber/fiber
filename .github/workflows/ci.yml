@@ -48,7 +48,7 @@ jobs:
           SAME_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           light=false
-          if [[ "$EVENT" == "pull_request" && "$SAME_REPOSITORY" == "true" && "$VARIABLE" == "light" ]]; then light=true; fi
+          if [[ "$EVENT" == "pull_request" && "$SAME_REPOSITORY" == "true" && "${VARIABLE:-light}" == "light" ]]; then light=true; fi
           if [[ "$EVENT" == "workflow_dispatch" && "$INPUT" == "light" ]]; then light=true; fi
           echo "light=$light" >> "$GITHUB_OUTPUT"
           if [[ "$light" == "true" ]]; then
