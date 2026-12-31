@@ -535,6 +535,8 @@ jobs:
   example-backend:
     name: Example backend
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.light != 'true'
     timeout-minutes: 30
     defaults:
       run:
