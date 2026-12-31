@@ -94,7 +94,7 @@ void main() {
   test('an example that shows diagnostics may warn but must report each code', () {
     // Arrange
     const step = AnalysisStep(
-      directory: 'fiber/app/lints/example',
+      directory: 'targets/app/lints/example',
       kind: PackageKind.flutter,
       expectedDiagnostics: <String>['stale_provider_read', 'unguarded_notify'],
     );
@@ -111,39 +111,39 @@ void main() {
   test('the example of fiber_app_lints is analyzed as a showcase', () {
     // Arrange
     final package = Package(
-      pubspec: Pubspec.parse(directory: 'fiber/app/lints', source: 'name: fiber_app_lints\n'),
+      pubspec: Pubspec.parse(directory: 'targets/app/lints', source: 'name: fiber_app_lints\n'),
       example: Pubspec.parse(
-        directory: 'fiber/app/lints/example',
+        directory: 'targets/app/lints/example',
         source: 'name: app_lints_example\ndependencies:\n  flutter:\n    sdk: flutter\n',
       ),
     );
-    const files = <String>{'fiber/app/lints/lib/lints.dart', 'fiber/app/lints/example/lib/main.dart'};
+    const files = <String>{'targets/app/lints/lib/lints.dart', 'targets/app/lints/example/lib/main.dart'};
 
     // Act
     final steps = AnalysisStep.of(package: package, files: files);
 
     // Assert
-    expect(steps.last.directory, 'fiber/app/lints/example');
+    expect(steps.last.directory, 'targets/app/lints/example');
     expect(steps.last.expectedDiagnostics, expectedExampleDiagnostics['fiber_app_lints']);
   });
 
   test('the projects nested in an example are fetched before it is analyzed', () {
     // Arrange
     final package = Package(
-      pubspec: Pubspec.parse(directory: 'fiber/app', source: 'name: fiber_app\n'),
+      pubspec: Pubspec.parse(directory: 'targets/app', source: 'name: fiber_app\n'),
       example: Pubspec.parse(
-        directory: 'fiber/app/example',
+        directory: 'targets/app/example',
         source: 'name: fiber_app_example\ndependencies:\n  flutter:\n    sdk: flutter\n',
       ),
     );
     const files = <String>{
-      'fiber/app/lib/fiber_app.dart',
-      'fiber/app/example/pubspec.yaml',
-      'fiber/app/example/lib/main.dart',
-      'fiber/app/example/strings/pubspec.yaml',
-      'fiber/app/example/strings/lib/main.dart',
-      'fiber/app/example/assets/pubspec.yaml',
-      'fiber/app/example/assets/lib/main.dart',
+      'targets/app/lib/fiber_app.dart',
+      'targets/app/example/pubspec.yaml',
+      'targets/app/example/lib/main.dart',
+      'targets/app/example/strings/pubspec.yaml',
+      'targets/app/example/strings/lib/main.dart',
+      'targets/app/example/assets/pubspec.yaml',
+      'targets/app/example/assets/lib/main.dart',
     };
 
     // Act
@@ -164,16 +164,16 @@ void main() {
   test('a package that turns on a plugin is analyzed whole, its nested projects fetched first', () {
     // Arrange
     final package = Package(
-      pubspec: Pubspec.parse(directory: 'fiber/app', source: 'name: fiber_app\n'),
-      example: Pubspec.parse(directory: 'fiber/app/example', source: 'name: fiber_app_example\n'),
+      pubspec: Pubspec.parse(directory: 'targets/app', source: 'name: fiber_app\n'),
+      example: Pubspec.parse(directory: 'targets/app/example', source: 'name: fiber_app_example\n'),
     );
     const files = <String>{
-      'fiber/app/lib/fiber_app.dart',
-      'fiber/app/test/fiber_app_test.dart',
-      'fiber/app/example/pubspec.yaml',
-      'fiber/app/example/lib/main.dart',
-      'fiber/app/.corpus/lints/pubspec.yaml',
-      'fiber/app/.corpus/lints/lib/counter_state.dart',
+      'targets/app/lib/fiber_app.dart',
+      'targets/app/test/fiber_app_test.dart',
+      'targets/app/example/pubspec.yaml',
+      'targets/app/example/lib/main.dart',
+      'targets/app/.corpus/lints/pubspec.yaml',
+      'targets/app/.corpus/lints/lib/counter_state.dart',
     };
 
     // Act
@@ -191,13 +191,13 @@ void main() {
   test('a package without a plugin keeps its Dart folders while it holds other projects', () {
     // Arrange
     final package = Package(
-      pubspec: Pubspec.parse(directory: 'fiber/app', source: 'name: fiber_app\n'),
-      example: Pubspec.parse(directory: 'fiber/app/example', source: 'name: fiber_app_example\n'),
+      pubspec: Pubspec.parse(directory: 'targets/app', source: 'name: fiber_app\n'),
+      example: Pubspec.parse(directory: 'targets/app/example', source: 'name: fiber_app_example\n'),
     );
     const files = <String>{
-      'fiber/app/lib/fiber_app.dart',
-      'fiber/app/example/pubspec.yaml',
-      'fiber/app/example/lib/main.dart',
+      'targets/app/lib/fiber_app.dart',
+      'targets/app/example/pubspec.yaml',
+      'targets/app/example/lib/main.dart',
     };
 
     // Act
@@ -259,7 +259,11 @@ void main() {
 
     // Assert
     expect(unfetched, isEmpty);
-    final fiberApp = AnalysisStep.of(package: workspace.named('fiber_app')!, files: files, isPluginTurnedOn: true);
+    final fiberApp = AnalysisStep.of(
+      package: workspace.packages.singleWhere((package) => package.path == 'targets/app'),
+      files: files,
+      isPluginTurnedOn: true,
+    );
     expect(fiberApp.first.paths, <String>['.']);
     expect(fiberApp.first.projects, allOf(contains('.corpus/lints'), isNot(contains('lints'))));
     expect(fiberApp.last.projects, <String>['assets', 'navigator', 'strings']);

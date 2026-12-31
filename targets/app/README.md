@@ -15,10 +15,10 @@
   <a href="https://pub.dev/documentation/fiber_app/latest/">API reference</a> |
   <a href="https://github.com/d-fiber/fiber/tree/main/targets/app/example">Examples</a> |
   <a href="https://github.com/d-fiber/fiber/blob/main/targets/app/CHANGELOG.md">Changelog</a> |
-  <a href="https://github.com/d-fiber/fiber/tree/main/services/app">fiber_services</a>
+  <a href="https://github.com/d-fiber/fiber/tree/main/services/app">fiber_app_services</a>
 </p>
 
-Screens and their state, routes, texts, assets, dates and prices, the analytics of the screens, and the tools that generate, check and test them. Your app imports the library of its family of devices, `package:fiber_app/mobile.dart`, `package:fiber_app/desktop.dart` or `package:fiber_app/web.dart`, and nothing else, not even `package:flutter`. It always comes with its sibling, [fiber_services](https://github.com/d-fiber/fiber/tree/main/services/app), and `main` starts the services before the app.
+Screens and their state, routes, texts, assets, dates and prices, the analytics of the screens, and the tools that generate, check and test them. Your app imports the library of its family of devices, `package:fiber_app/mobile.dart`, `package:fiber_app/desktop.dart` or `package:fiber_app/web.dart`, and nothing else, not even `package:flutter`. It always comes with its sibling, [fiber_app_services](https://github.com/d-fiber/fiber/tree/main/services/app), and `main` starts the services before the app.
 
 |             | Android | iOS   | Linux | macOS  | Web | Windows |
 |-------------|---------|-------|-------|--------|-----|---------|
@@ -38,7 +38,7 @@ Screens and their state, routes, texts, assets, dates and prices, the analytics 
 flutter pub add fiber_app
 ```
 
-The app depends on `fiber_app` and on its services package, which depends on `fiber_services`. The `analysis_options.yaml` of the app turns on its rules:
+The app depends on `fiber_app` and on its services package, which depends on `fiber_app_services`. The `analysis_options.yaml` of the app turns on its rules:
 
 ```yaml
 include: package:fiber_app/lints.yaml

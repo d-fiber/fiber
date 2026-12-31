@@ -42,7 +42,7 @@ import 'package:path/path.dart' as p;
 /// The analysis server compiles a plugin with `dart compile`, which refuses
 /// both: the plugin then never loads and the editor shows no diagnostic. A
 /// plugin is a package whose `dependencies` declare
-/// `analysis_server_plugin`, such as `fiber_app_lints` in `fiber/app/lints`.
+/// `analysis_server_plugin`, such as `fiber_app_lints` in `lints/targets/app`.
 ///
 /// The check follows the `dependencies` of the plugin through the path
 /// dependencies of the repository, and fails on a dependency on an SDK, on

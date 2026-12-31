@@ -30,6 +30,10 @@ updates:
       - /services/backend
       - /services/backend/example/services
       - /services/core
+      - /targets/app
+      - /targets/app/devtools
+      - /targets/app/example
+      - /targets/backend
     schedule:
       interval: weekly
     commit-message:

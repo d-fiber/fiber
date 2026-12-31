@@ -31,7 +31,7 @@ import 'dart:io';
 
 import 'package:caleb_ci/src/checks/check_runner.dart';
 
-/// Checks that `fiber/app/lib/src` holds only its family folders and
+/// Checks that `targets/app/lib/src` holds only its family folders and
 /// `run_app.dart`, no folder deeper than ten levels, and no runtime file
 /// that imports `tooling`.
 ///
