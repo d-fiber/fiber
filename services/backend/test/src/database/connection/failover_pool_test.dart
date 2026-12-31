@@ -29,9 +29,9 @@
 
 import 'dart:io';
 
+import 'package:fiber_backend_engine/operations.dart';
 import 'package:fiber_backend_services/src/database/connection/database_session.dart';
 import 'package:fiber_backend_services/src/database/connection/database_url.dart';
-import 'package:fiber_backend_services/src/engine/services.dart';
 import 'package:test/test.dart';
 
 import '../support/postgres_relay.dart';

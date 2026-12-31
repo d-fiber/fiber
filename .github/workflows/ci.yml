@@ -289,6 +289,8 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Use the packages of the repository it depends on
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
       - run: ${{ matrix.package.tool }} pub downgrade
       - run: dart analyze --fatal-infos lib
 
@@ -553,6 +555,9 @@ jobs:
           channel: stable
           cache: true
       - run: |
+          for package in $(bash .github/scripts/packages.sh all); do
+            bash .github/scripts/packages.sh link "$package"
+          done
           for package in tool/ci example/services example/app example/desktop example/web $(bash .github/scripts/packages.sh all); do
             (cd "$package" && flutter pub get)
           done

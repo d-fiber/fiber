@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/kit.dart' as kit;
 import 'package:fiber_backend_services/src/bucket/index/stored_object.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
 import 'package:meta/meta.dart';
 
 /// A path of literal segments and `{parameters}`, such as

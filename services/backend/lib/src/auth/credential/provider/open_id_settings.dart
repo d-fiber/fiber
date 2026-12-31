@@ -27,9 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/kit.dart';
-import 'package:fiber_backend_services/src/environment/environment.dart';
-import 'package:fiber_backend_services/src/types/errors/programming_error.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart';
 import 'package:meta/meta.dart';
 
 /// An OpenID Connect provider as the project knows it: who issues its

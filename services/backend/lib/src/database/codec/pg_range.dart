@@ -28,8 +28,8 @@
 // in legal action.
 
 import 'package:decimal/decimal.dart';
+import 'package:fiber_backend_engine/kit.dart' show PostgresRangeKind, readPostgresRange;
 import 'package:fiber_backend_services/src/database/codec/json_codec.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' show PostgresRangeKind, readPostgresRange;
 import 'package:meta/meta.dart';
 
 /// A value of a range column: the values from [lower] to [upper].

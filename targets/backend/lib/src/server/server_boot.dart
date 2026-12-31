@@ -36,8 +36,9 @@ import 'package:fiber_backend/src/http/routing/pipeline.dart';
 import 'package:fiber_backend/src/http/runtime.dart';
 import 'package:fiber_backend/src/server/engine_table.dart';
 import 'package:fiber_backend/src/server/scribe_server.dart';
+import 'package:fiber_backend_engine/engine.dart' as engine;
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 import 'package:fiber_backend_services/backend.dart';
-import 'package:fiber_backend_services/engine.dart' as engine;
 
 /// What a [ScribeServer] does once [ScribeServer.run] is called: it sets
 /// the environment, initializes the services of an isolate, and starts, reloads

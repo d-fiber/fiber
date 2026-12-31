@@ -27,10 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/database/errors/unscoped_access_error.dart';
-import 'package:fiber_backend_services/src/database/sql/sql_statement.dart';
-import 'package:fiber_backend_services/src/database/table/table.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart'
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart'
     show
         AccessCaller,
         QueryAnswer,
@@ -48,8 +46,9 @@ import 'package:fiber_backend_services/src/engine/kit.dart'
         SqlTemplate,
         SqlText,
         SqlValue;
-import 'package:fiber_backend_services/src/types/scope/caller.dart';
-import 'package:fiber_backend_services/src/types/scope/request_scope.dart';
+import 'package:fiber_backend_services/src/database/errors/unscoped_access_error.dart';
+import 'package:fiber_backend_services/src/database/sql/sql_statement.dart';
+import 'package:fiber_backend_services/src/database/table/table.dart';
 import 'package:meta/meta.dart';
 
 part 'access.dart';

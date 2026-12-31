@@ -29,9 +29,7 @@
 
 import 'dart:math';
 
-import 'package:fiber_backend_services/src/rate_limit/rate_decision.dart';
-import 'package:fiber_backend_services/src/rate_limit/rate_limit.dart';
-import 'package:fiber_backend_services/src/rate_limit/rate_limiter.dart';
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
 
 /// How many jobs of a queue may run per window across the fleet, and in
 /// which bucket each job counts.

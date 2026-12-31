@@ -27,11 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
+import 'package:fiber_backend_engine/fiber_backend_engine.dart';
+import 'package:fiber_backend_engine/kit.dart' as kit;
 import 'package:fiber_backend_services/src/sms/address/phone_number.dart';
 import 'package:fiber_backend_services/src/sms/sms_capability.dart';
-import 'package:fiber_backend_services/src/types/models/json_model.dart';
-import 'package:fiber_backend_services/src/types/values/identifier.dart';
 import 'package:meta/meta.dart';
 
 /// One SMS to send: a number, a text, and the template that wrote it.

@@ -6,8 +6,8 @@ set -euo pipefail
 #   packages.sh list                 the folder of each published package, one per line
 #   packages.sh all                  the folder of each package, published or not, one per line
 #   packages.sh matrix <base> <head> the packages a change touches, and the packages that depend on them, as JSON
-#   packages.sh link <folder>        writes the pubspec_overrides.yaml that makes a package use the folders of the
-#                                    packages of the repository it depends on
+#   packages.sh link <folder>        writes the pubspec_overrides.yaml that makes a package, and each of its examples,
+#                                    use the folders of the packages of the repository it depends on, directly or not
 #   packages.sh tag <tag>            the folder and the version of the package of a tag <package>-v<version>
 #   packages.sh dependabot           the folder each package is updated from by dependabot, one per line
 #
@@ -34,10 +34,10 @@ field() {
 
 # The packages analyzed by analyze.sh, one `dart analyze` per folder and per nested package, as their former
 # repositories analyzed them. The others run one `dart analyze` over their folder, then over example/.
-folder_analysis=(services/app services/backend services/core)
+folder_analysis=(packages/backend_engine services/app services/backend services/core)
 
 # The packages whose generated files carry the Fiber header too, which check_headers.sh checks.
-strict_headers=(services/backend services/core)
+strict_headers=(packages/backend_engine services/backend services/core)
 
 # The coverage minimum of a package below the 95 % of ci.yml, measured without its generated files (`gen/` folders and
 # `.g.dart` files), as its former repository measured it.
@@ -216,19 +216,42 @@ matrix() {
 }
 
 link() {
-  local root lines=() members=() names=() dependencies=()
+  link_folder "$1"
+  local example
+  for example in $(examples "$1"); do
+    [[ "$(workspace_root "$1/$example")" == "$1/$example" ]] && link_folder "$1/$example"
+  done
+}
+
+link_folder() {
+  local root lines=() members=() names=() dependencies=() packages=() package_names=()
   root="$(workspace_root "$1")"
   while read -r member; do members+=("$member"); names+=("$(field "$member" name)"); done < <(workspace_members_or_self "$root")
+  while read -r other; do packages+=("$other"); package_names+=("$(field "$other" name)"); done < <(all)
   for member in "${members[@]}"; do
     for dependency in $(dependencies_of "$member"); do dependencies+=("$dependency"); done
   done
+  local grew=1 index
+  while [[ "$grew" -eq 1 ]]; do
+    grew=0
+    for index in "${!packages[@]}"; do
+      [[ " ${dependencies[*]-} " == *" ${package_names[$index]} "* ]] || continue
+      for dependency in $(dependencies_of "${packages[$index]}"); do
+        [[ " ${package_names[*]} " == *" $dependency "* ]] || continue
+        if [[ ! " ${dependencies[*]} " == *" $dependency "* ]]; then
+          dependencies+=("$dependency")
+          grew=1
+        fi
+      done
+    done
+  done
   for dependency in $(printf '%s\n' "${dependencies[@]-}" | sort -u); do
     [[ -z "$dependency" || " ${names[*]} " == *" $dependency "* ]] && continue
-    while read -r other; do
-      if [[ "$(field "$other" name)" == "$dependency" ]]; then
-        lines+=("  $dependency:" "    path: $(python3 -c 'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "$other" "$root")")
+    for index in "${!packages[@]}"; do
+      if [[ "${package_names[$index]}" == "$dependency" ]]; then
+        lines+=("  $dependency:" "    path: $(python3 -c 'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "${packages[$index]}" "$root")")
       fi
-    done < <(all)
+    done
   done
   if [[ "${#lines[@]}" -eq 0 ]]; then
     echo "$root depends on no package of the repository."

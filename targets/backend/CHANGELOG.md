@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The server reads the engine, the types of a request, the process, Valkey, the rate limits and the
+  realtime families from fiber_backend_engine. `lints.yaml` includes
+  `package:fiber_backend_engine/core_lints.yaml`.
+
 ## 1.0.1
 
 - `package:fiber_backend/lints.yaml` includes `package:fiber_backend_services/core_lints.yaml` and the

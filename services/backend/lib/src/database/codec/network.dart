@@ -29,7 +29,7 @@
 
 import 'dart:io';
 
-import 'package:fiber_backend_services/src/engine/kit.dart' show readMacAddress;
+import 'package:fiber_backend_engine/kit.dart' show readMacAddress;
 import 'package:meta/meta.dart';
 
 /// A network of a `cidr` column: an address and the count of its leading

@@ -27,8 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/kit.dart' show ScheduleDays;
 import 'package:fiber_backend_services/src/cron/schedule/weekday.dart';
-import 'package:fiber_backend_services/src/engine/kit.dart' show ScheduleDays;
 import 'package:meta/meta.dart';
 
 /// A day of the month a monthly schedule fires on: a fixed day, the last

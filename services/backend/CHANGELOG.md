@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking**: the compiled engine, its build hook, the types of a request, the environment, the
+  journal, the trace, the metrics, the client of Valkey, the rate limits and the realtime families move
+  to the new package fiber_backend_engine, which this package depends on and which fiber_backend reads
+  without this package. `fiber_backend_services.dart`, `capabilities.dart`, `process.dart`,
+  `types.dart` and `testing.dart` re-export what they exported before, so the imports of a project do
+  not change. The URIs of the moved files under `lib/src` change.
+- **Breaking**: `backend.dart` and `engine.dart` no longer export the engine nor the moved types:
+  fiber_backend reads them from fiber_backend_engine.
+- **Breaking**: `package:fiber_backend_services/core_lints.yaml` becomes
+  `package:fiber_backend_engine/core_lints.yaml`; `lints.yaml` includes it.
+- **Breaking**: the key that compiles the engine from its source is
+  `hooks: user_defines: fiber_backend_engine: source:`.
+
 ## 13.0.0
 
 The first release from its own repository, d-fiber/fiber_backend_services, where the package sits at

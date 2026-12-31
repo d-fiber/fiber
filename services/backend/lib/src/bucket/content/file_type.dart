@@ -29,7 +29,7 @@
 
 import 'dart:typed_data';
 
-import 'package:fiber_backend_services/src/engine/kit.dart' as kit;
+import 'package:fiber_backend_engine/kit.dart' as kit;
 
 /// The kinds of file a `BucketClient` accepts, with what each is served as and how
 /// its first bytes are checked.
