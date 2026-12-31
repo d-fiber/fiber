@@ -1,0 +1,41 @@
+name: Install Flutter
+description: Installs the Flutter SDK of a channel, at its current release or at a version, from the cache of that release on Linux.
+
+inputs:
+  channel:
+    description: stable or beta
+    required: true
+  version:
+    description: An exact version, or empty for the current release of the channel
+    required: false
+    default: ""
+  cache:
+    description: Whether to restore the SDK from the cache of its release, and to save it there outside pull requests
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - id: release
+      if: runner.os == 'Linux' && inputs.cache == 'true'
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/../../scripts/setup_flutter.sh" resolve "$CHANNEL" "$VERSION"
+      env:
+        CHANNEL: ${{ inputs.channel }}
+        VERSION: ${{ inputs.version }}
+    - if: runner.os == 'Linux' && inputs.cache == 'true' && github.event_name == 'pull_request'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: ${{ runner.temp }}/flutter-sdk
+        key: ${{ steps.release.outputs.key }}
+    - if: runner.os == 'Linux' && inputs.cache == 'true' && github.event_name != 'pull_request'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: ${{ runner.temp }}/flutter-sdk
+        key: ${{ steps.release.outputs.key }}
+    - shell: bash
+      run: bash "$GITHUB_ACTION_PATH/../../scripts/setup_flutter.sh" "$CHANNEL" "$VERSION"
+      env:
+        CHANNEL: ${{ inputs.channel }}
+        VERSION: ${{ inputs.version }}

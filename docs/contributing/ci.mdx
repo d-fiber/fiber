@@ -58,7 +58,7 @@ A test that fails without a change gets the `flaky` tag in its file, one retry f
 
 - The pub caches are saved by the runs of `main` and the nightly run, and only restored by pull requests, so the caches of `main` stay within the 10 GB of the repository.
 - The tests and the coverage of `fiber_app` run in four shards, and **Coverage total** checks the minimum on the merged reports.
-- Each workflow job installs Flutter from its archive, checked against its SHA-256, without a third-party action.
+- Each workflow job installs Flutter from its archive, checked against its SHA-256, without a third-party action. On Linux, the SDK of the current stable release and of the minimum version is cached under the SHA-256 of its archive: the runs of `main` and the nightly run save it, pull requests only restore it.
 
 ## Releases
 
