@@ -13,8 +13,8 @@ updates:
       - /packages/core/log
       - /packages/core/log/example
       - /packages/core/observable
-      - /packages/core/opaldb
       - /packages/core/observable/example
+      - /packages/core/opaldb
       - /packages/core/parity
       - /packages/core/parity/example
       - /packages/database
