@@ -489,6 +489,29 @@ jobs:
           dart pub get
           dart run bin/analyze_docs.dart
 
+  example-backend:
+    name: Example backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: example/backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        with:
+          sdk: stable
+      - name: Use the packages of the repository it depends on
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link example/backend
+      - name: Start the services the tests reach
+        run: |
+          docker compose -f tool/dev/compose.yaml up -d --wait
+          cat tool/dev/compose.env >> "$GITHUB_ENV"
+      - run: dart pub get
+      - run: dart format --page-width 120 --set-exit-if-changed .
+      - run: dart analyze --fatal-infos
+      - run: dart test
+
   scripts:
     name: Scripts
     runs-on: ubuntu-latest
@@ -554,7 +577,8 @@ jobs:
           for package in $(bash .github/scripts/packages.sh all); do
             bash .github/scripts/packages.sh link "$package"
           done
-          for package in tool/ci example/services example/app example/desktop example/web $(bash .github/scripts/packages.sh all); do
+          bash .github/scripts/packages.sh link example/backend
+          for package in tool/ci example/services example/app example/desktop example/web example/backend $(bash .github/scripts/packages.sh all); do
             (cd "$package" && flutter pub get)
           done
       - uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932
@@ -582,6 +606,7 @@ jobs:
       - release-check
       - rules
       - example
+      - example-backend
       - scripts
       - private-names
       - pull-request-title
