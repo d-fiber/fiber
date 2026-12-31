@@ -39,7 +39,7 @@ void main() {
     return check.run(repository).map((finding) => finding.toString()).toList();
   }
 
-  const src = 'fiber/app/lib/src';
+  const src = 'targets/app/lib/src';
 
   final layout = <String, String>{
     '$src/run_app.dart': "import 'package:fiber_app/src/app/fiber_app.dart';\n",
@@ -52,7 +52,7 @@ void main() {
     '$src/libraries/common_api.dart': 'final class CommonApi {}\n',
     '$src/tooling/format/writing/locales_file.dart':
         "import 'package:fiber_app/src/values/format/cldr/by_style.dart';\n",
-    'fiber/app/lints/lib/src/assets/tree/reading/deep/folder.dart': 'final class Folder {}\n',
+    'targets/app/lints/lib/src/assets/tree/reading/deep/folder.dart': 'final class Folder {}\n',
   };
 
   test('the families, run_app.dart and ten levels pass', () {

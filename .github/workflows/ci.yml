@@ -76,19 +76,19 @@ jobs:
       - name: Use the packages of the repository it depends on
         run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
       - run: ${{ matrix.package.tool }} pub get
-      - name: Get the dependencies of the examples
+      - name: Fetch the projects nested in the package
         env:
-          EXAMPLES: ${{ join(matrix.package.examples, ' ') }}
+          PROJECTS: ${{ join(matrix.package.projects, ' ') }}
         run: |
-          for example in $EXAMPLES; do
-            (cd "$example" && ${{ matrix.package.tool }} pub get)
+          for project in $PROJECTS; do
+            (cd "$project" && ${{ matrix.package.tool }} pub get)
           done
-      - if: matrix.package.devtools
-        working-directory: ${{ matrix.package.folder }}/devtools
-        run: flutter pub get
       - run: dart format --page-width 120 --set-exit-if-changed .
       - if: ${{ !matrix.package.folder_analysis }}
-        run: dart analyze --fatal-infos .
+        run: dart analyze --fatal-infos ${{ matrix.package.analyze }}
+      - if: matrix.package.styles
+        name: Check the styles against fiber_app_spec
+        run: dart run tool/generate_styles.dart --check
       - if: ${{ !matrix.package.folder_analysis && matrix.package.example }}
         working-directory: ${{ matrix.package.folder }}/example
         run: dart analyze --fatal-infos .
@@ -139,6 +139,13 @@ jobs:
           docker compose -f tool/dev/compose.yaml up -d --wait
           if [[ -f tool/dev/compose.env ]]; then cat tool/dev/compose.env >> "$GITHUB_ENV"; fi
       - run: ${{ matrix.package.tool }} pub get
+      - name: Fetch the projects nested in the package
+        env:
+          PROJECTS: ${{ join(matrix.package.projects, ' ') }}
+        run: |
+          for project in $PROJECTS; do
+            (cd "$project" && ${{ matrix.package.tool }} pub get)
+          done
       - run: ${{ matrix.package.tool }} test
       - if: matrix.package.chrome && matrix.sdk == 'stable'
         name: Test on Chrome the test files tagged chrome
@@ -324,12 +331,19 @@ jobs:
           docker compose -f tool/dev/compose.yaml up -d --wait
           if [[ -f tool/dev/compose.env ]]; then cat tool/dev/compose.env >> "$GITHUB_ENV"; fi
       - run: ${{ matrix.package.tool }} pub get
+      - name: Fetch the projects nested in the package
+        env:
+          PROJECTS: ${{ join(matrix.package.projects, ' ') }}
+        run: |
+          for project in $PROJECTS; do
+            (cd "$project" && ${{ matrix.package.tool }} pub get)
+          done
       - if: ${{ !matrix.package.flutter && matrix.package.covers == '' }}
-        run: dart test --platform vm --coverage-path=coverage/lcov.info --coverage-package="${{ matrix.package.name }}"
+        run: dart test --platform vm --coverage-path=coverage/lcov.info --coverage-package='^${{ matrix.package.name }}$'
       - if: matrix.package.covers != ''
         name: dart test --coverage, of this package and of ${{ matrix.package.covers_name }}
         run: |
-          dart test --platform vm --coverage-path=coverage/all.info --coverage-package="${{ matrix.package.name }}" --coverage-package="${{ matrix.package.covers_name }}"
+          dart test --platform vm --coverage-path=coverage/all.info --coverage-package='^${{ matrix.package.name }}$' --coverage-package='^${{ matrix.package.covers_name }}$'
           awk -v folder="$PWD/lib/" '/^SF:/ { keep = index(substr($0, 4), folder) == 1 } keep' coverage/all.info > coverage/lcov.info
       - if: matrix.package.flutter
         name: flutter test --coverage, without the generated files of lib/gen
@@ -349,7 +363,7 @@ jobs:
         run: |
           covered="$GITHUB_WORKSPACE/${{ matrix.package.covers }}"
           bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.covers }}"
-          (cd "$covered" && dart pub get && dart test --platform vm --coverage-path=coverage/lcov.info --coverage-package="${{ matrix.package.covers_name }}")
+          (cd "$covered" && dart pub get && dart test --platform vm --coverage-path=coverage/lcov.info --coverage-package='^${{ matrix.package.covers_name }}$')
           bash "$GITHUB_WORKSPACE/.github/scripts/merge_coverage.sh" coverage/covered.info "$covered" coverage/all.info "$covered/coverage/lcov.info"
           bash "$GITHUB_WORKSPACE/.github/scripts/check_coverage.sh" coverage/covered.info "$MINIMUM_COVERAGE"
 
@@ -457,11 +471,6 @@ jobs:
       - name: Install Flutter
         shell: bash
         run: bash "$GITHUB_WORKSPACE/.github/scripts/setup_flutter.sh" "stable" "${{ env.FLUTTER_VERSION }}"
-      - name: Clone the repositories of the packages beside this one
-        run: |
-          for entry in fiber_app:app; do
-            git clone --depth 1 "https://github.com/d-fiber/${entry%%:*}.git" "../${entry#*:}"
-          done
       - working-directory: tool/ci
         run: |
           dart pub get
@@ -554,7 +563,7 @@ jobs:
           for package in $(bash .github/scripts/packages.sh all); do
             bash .github/scripts/packages.sh link "$package"
           done
-          for package in tool/ci example/services example/app example/desktop example/web $(bash .github/scripts/packages.sh all); do
+          for package in tool/ci example/services example/app example/desktop example/web $(bash .github/scripts/packages.sh all) $(bash .github/scripts/packages.sh projects); do
             (cd "$package" && flutter pub get)
           done
       - uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932

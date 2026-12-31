@@ -14,6 +14,7 @@ updates:
       - /packages/core/log/example
       - /packages/core/observable
       - /packages/core/observable/example
+      - /packages/core/opaldb
       - /packages/core/parity
       - /packages/core/parity/example
       - /packages/backend_engine
@@ -30,6 +31,10 @@ updates:
       - /services/backend
       - /services/backend/example/services
       - /services/core
+      - /targets/app
+      - /targets/app/devtools
+      - /targets/app/example
+      - /targets/backend
     schedule:
       interval: weekly
     commit-message:
