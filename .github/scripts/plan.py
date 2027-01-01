@@ -61,6 +61,7 @@ GITHUB_FILES = {
     ".github/scripts/check_private_names_test.py": NOTHING,
     ".github/dependabot.yml": NOTHING,
     ".github/CODEOWNERS": NOTHING,
+    ".github/pull_request_template.md": NOTHING,
 }
 
 HUB_FOLDERS = ("docs/", "example/", "tool/ci/")
