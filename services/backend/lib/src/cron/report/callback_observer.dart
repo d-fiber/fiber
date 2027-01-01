@@ -94,14 +94,14 @@ final class CallbackObserver implements CronObserver {
   @override
   Future<void> hear(CronNews news) => switch (news) {
     TryStarted(:final attempt) => started.tell(
-      () => _event(attempt: attempt, status: CronStatus.running),
-      attempt.fields,
+      build: () => _event(attempt: attempt, status: CronStatus.running),
+      fields: attempt.fields,
     ),
     TryRetried() => Future<void>.value(),
     TryEnded(:final attempt, :final outcome) => _ended(attempt: attempt, outcome: outcome),
     TrySkipped(:final attempt, :final reason) => skipped.tell(
-      () => _event(attempt: attempt, skip: reason),
-      attempt.fields,
+      build: () => _event(attempt: attempt, skip: reason),
+      fields: attempt.fields,
     ),
   };
 
@@ -115,9 +115,9 @@ final class CallbackObserver implements CronObserver {
       duration: outcome.duration,
       error: outcome.error,
     );
-    if (outcome is Succeeded) return succeeded.tell(event, attempt.fields);
+    if (outcome is Succeeded) return succeeded.tell(build: event, fields: attempt.fields);
     final failure = event();
-    await failed.tell(() => failure, attempt.fields);
+    await failed.tell(build: () => failure, fields: attempt.fields);
     try {
       await attempt.cron.failed(failure);
     } on Object catch (error, stackTrace) {

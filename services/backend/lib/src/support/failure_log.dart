@@ -56,12 +56,12 @@ extension FailureLogExtension on Logger {
   /// else as an error with [error] and the [stackTrace] that locates it.
   /// Both lines carry the same [message], so one search finds the failure
   /// whatever its kind.
-  void failure(
-    String message,
-    Map<String, Object?> fields,
-    Object error,
-    StackTrace stackTrace,
-  ) {
+  void failure({
+    required String message,
+    required Map<String, Object?> fields,
+    required Object error,
+    required StackTrace stackTrace,
+  }) {
     if (error is Exception) {
       warning(message: message, fields: {...fields, 'reason': '$error'});
     } else {

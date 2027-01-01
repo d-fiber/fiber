@@ -70,7 +70,7 @@ final class RolePasskeys {
   /// one account at most. Throws a [StateError] when the project serves no
   /// passkey (`PASSKEY_RP_ID` and `PUBLIC_URL` both unset).
   Future<AccountChange> creationOptions(AuthenticatedCaller caller) =>
-      runChange(kit.ChangeEntry.passkeyOptions, role: role, caller: caller);
+      runChange(entry: kit.ChangeEntry.passkeyOptions, role: role, caller: caller);
 
   /// Adds the passkey [credential] made for the challenge of
   /// [creationOptions], named [name], to the account of [caller].
@@ -87,7 +87,7 @@ final class RolePasskeys {
     required Map<String, Object?> credential,
     String? name,
   }) => runChange(
-    kit.ChangeEntry.registerPasskey,
+    entry: kit.ChangeEntry.registerPasskey,
     role: role,
     caller: caller,
     credential: passkeyJson(credential),
@@ -110,5 +110,5 @@ final class RolePasskeys {
   /// writes, answers [ChangeRefusal.invalidInput]. The owner receives the
   /// notice [AuthNoticeKind.passkeyRemoved].
   Future<AccountChange> remove({required AuthenticatedCaller caller, required PasskeyId passkeyId}) =>
-      runChange(kit.ChangeEntry.removePasskey, role: role, caller: caller, passkey: passkeyId);
+      runChange(entry: kit.ChangeEntry.removePasskey, role: role, caller: caller, passkey: passkeyId);
 }

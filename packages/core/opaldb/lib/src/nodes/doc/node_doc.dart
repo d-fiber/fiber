@@ -247,7 +247,7 @@ final class NodeDoc implements NodeSource {
 
   /// The value of the field [field] of [node], or `null`.
   @override
-  NodeValue valueOf(NodeId node, {required String field}) {
+  NodeValue valueOf({required NodeId node, required String field}) {
     if (_pages.isNotEmpty) _uncover(node);
     return _nodes[node]?.valueOf(field);
   }
@@ -258,7 +258,7 @@ final class NodeDoc implements NodeSource {
   /// The list handed out never changes: the next change of the list makes
   /// a new one, so a view keeps the order it took.
   @override
-  List<NodeEntry> orderOf(NodeId node, {required String field}) {
+  List<NodeEntry> orderOf({required NodeId node, required String field}) {
     final pages = _pages.inField(node: node, field: field);
     final decoded = decodedOrderOf(node: node, field: field);
     if (pages.isEmpty) return decoded;
@@ -279,7 +279,7 @@ final class NodeDoc implements NodeSource {
   /// the map [field]: the one placed there last, `null` when it was
   /// removed or none was.
   @override
-  NodeId? slotOf(NodeId node, {required String field, String key = ''}) {
+  NodeId? slotOf({required NodeId node, required String field, String key = ''}) {
     _readField(node: node, field: field);
     return decodedSlotOf(node: node, field: field, key: key);
   }
@@ -298,21 +298,22 @@ final class NodeDoc implements NodeSource {
   /// The keys of the map [field] of [node] that hold a value, each with
   /// its node, in the order of the writes that placed them.
   @override
-  List<NodeEntry> keysOf(NodeId node, {required String field}) {
+  List<NodeEntry> keysOf({required NodeId node, required String field}) {
     _readField(node: node, field: field);
     return decodedKeysOf(node: node, field: field);
   }
 
   /// The keys [keysOf] gives among the nodes decoded, which reads no page.
   @override
-  List<NodeEntry> decodedKeysOf({required NodeId node, required String field}) => _fields.keysOf(node, field: field);
+  List<NodeEntry> decodedKeysOf({required NodeId node, required String field}) =>
+      _fields.keysOf(node: node, field: field);
 
   /// What [node] holds for [shape], each field answered when it is asked,
   /// through [valueOf] and [slotOf]: in Dart a read costs no crossing, and
   /// copying every value first made a view read about fifteen per cent
   /// slower.
   @override
-  NodeRead readNode(NodeId node, {required NodeShape shape}) => DocRead(doc: this, id: node, shape: shape);
+  NodeRead readNode({required NodeId node, required NodeShape shape}) => DocRead(doc: this, id: node, shape: shape);
 
   /// One: a read of a node costs no crossing, and a list read entry by
   /// entry decodes only the pages of the entries a caller reaches.
@@ -320,17 +321,17 @@ final class NodeDoc implements NodeSource {
   int get entriesPerRead => 1;
 
   @override
-  List<NodeRead> readEntries(
-    NodeId node, {
+  List<NodeRead> readEntries({
+    required NodeId node,
     required String field,
     required int from,
     required int count,
     required NodeShape shape,
   }) {
-    final order = orderOf(node, field: field);
+    final order = orderOf(node: node, field: field);
     final to = from + count < order.length ? from + count : order.length;
     return [
-      for (var rank = from; rank < to; rank++) readNode(order[rank].id, shape: shape),
+      for (var rank = from; rank < to; rank++) readNode(node: order[rank].id, shape: shape),
     ];
   }
 
@@ -396,12 +397,12 @@ final class NodeDoc implements NodeSource {
   /// doc.compactedSkipping((_) => false).forEach(again.apply); // the same
   /// doc.compactedSkipping((page) => page.isKnownBy(known)); // what known lacks
   /// ```
-  List<NodeOp> compactedSkipping(
-    bool Function(NodePage page) skips, {
+  List<NodeOp> compactedSkipping({
+    required bool Function(NodePage page) skips,
     bool Function(NodeRemoveOp removal)? forget,
   }) {
     readPagesWhere((page) => !skips(page));
-    final kept = _compactedSettled(null, forget: forget).kept;
+    final kept = _compactedSettled(reach: null, forget: forget).kept;
     return [?rootOp, ...KeptOps.opsOf(kept.nodes)];
   }
 

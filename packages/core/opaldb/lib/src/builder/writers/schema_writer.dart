@@ -78,11 +78,7 @@ import 'schema_bytes.dart';
 /// //     '0107124c696272617279...'
 /// //     '...';
 /// ```
-String writeSchema(
-  TreeSpec root, {
-  required Map<String, TreeSpec> trees,
-  required List<ModelSpec> models,
-}) {
+String writeSchema({required TreeSpec root, required Map<String, TreeSpec> trees, required List<ModelSpec> models}) {
   final reached = reachedModels(root: root, trees: trees, models: models);
   final index = {
     for (var position = 0; position < reached.length; position++) reached[position].className: position,

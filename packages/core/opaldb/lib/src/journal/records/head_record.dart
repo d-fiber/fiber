@@ -107,11 +107,11 @@ final class HeadRecord extends JournalRecord {
     for (final writer in retired) {
       out.text(writer);
     }
-    JournalRecord.writeKnown(out, known: known);
+    JournalRecord.writeKnown(out: out, known: known);
     out.uint(forgotten.length);
     for (final MapEntry(key: path, value: removals) in forgotten.entries) {
       out.text(path);
-      JournalRecord.writeKnown(out, known: removals);
+      JournalRecord.writeKnown(out: out, known: removals);
     }
     out.uint(recent.length);
     for (final MapEntry(key: path, value: nodes) in recent.entries) {

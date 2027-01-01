@@ -240,7 +240,7 @@ void main() {
       );
       Future<int> status({required String method, required Map<String, String> headers}) async {
         final reply = await send(
-          guarded,
+          handler: guarded,
           method: method,
           path: '/',
           headers: {'cookie': 'session=s', ...headers},
@@ -305,7 +305,7 @@ void main() {
       );
 
       final reply = await send(
-        unchecked.use(provider<_User>((_) => const _User('guest'))),
+        handler: unchecked.use(provider<_User>((_) => const _User('guest'))),
         method: 'POST',
         path: '/',
         headers: {

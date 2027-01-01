@@ -193,7 +193,7 @@ final class OdbBytes {
 
   /// Writes the bytes of [source] from [start] to [end], an element written
   /// before.
-  void copy(Uint8List source, {required int start, required int end}) {
+  void copy({required Uint8List source, required int start, required int end}) {
     _room(end - start);
     _bytes.setRange(length, length + end - start, source, start);
     length += end - start;

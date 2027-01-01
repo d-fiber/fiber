@@ -64,7 +64,7 @@ final class OpRecord extends FileRecord {
 
   @override
   void _writeBody({required NodeWriter out, required JournalTables tables}) {
-    tables.paths.write(out, path: path);
+    tables.paths.write(out: out, path: path);
     op.write(out: out, writers: tables.writers);
   }
 }
@@ -94,7 +94,7 @@ final class PageRecord extends FileRecord {
 
   @override
   void _writeBody({required NodeWriter out, required JournalTables tables}) {
-    tables.paths.write(out, path: path);
-    page.write(out, writers: tables.writers);
+    tables.paths.write(out: out, path: path);
+    page.write(out: out, writers: tables.writers);
   }
 }

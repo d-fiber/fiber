@@ -124,7 +124,7 @@ sealed class JournalRecord {
   void _writeBody({required NodeWriter out, required JournalTables tables});
 
   /// Writes [known], a stamp by writer, as texts.
-  static void writeKnown(NodeWriter out, {required Map<String, OdbStamp> known}) {
+  static void writeKnown({required NodeWriter out, required Map<String, OdbStamp> known}) {
     out.uint(known.length);
     for (final MapEntry(key: writer, value: stamp) in known.entries) {
       out
@@ -142,14 +142,11 @@ sealed class JournalRecord {
   }
 
   /// Writes [writers], what each knew when it last compacted.
-  static void _writeWriters(
-    NodeWriter out, {
-    required Map<String, Map<String, OdbStamp>> writers,
-  }) {
+  static void _writeWriters({required NodeWriter out, required Map<String, Map<String, OdbStamp>> writers}) {
     out.uint(writers.length);
     for (final MapEntry(key: writer, value: known) in writers.entries) {
       out.text(writer);
-      writeKnown(out, known: known);
+      writeKnown(out: out, known: known);
     }
   }
 

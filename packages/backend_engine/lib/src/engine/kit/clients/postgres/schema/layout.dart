@@ -279,7 +279,7 @@ void writeComposite(KitWriter arguments, CompositeSchema type) {
 }
 
 /// Writes [cascade] as the kit reads a soft cascade.
-void writeSoftCascade(KitWriter arguments, SoftCascade cascade) => arguments
+void writeSoftCascade({required KitWriter arguments, required SoftCascade cascade}) => arguments
   ..text(cascade.child)
   ..text(cascade.reference)
   ..text(cascade.childDeletedAt)

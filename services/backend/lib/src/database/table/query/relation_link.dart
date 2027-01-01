@@ -107,16 +107,20 @@ sealed class _TableLink<PW extends Where<PW>, P extends JsonModel, C extends Jso
 
   /// What each of [rows] receives from [found], the related rows read, and
   /// [entries], the entry of each of them in the same order.
-  List<X> _assemble(
-    List<Map<String, Object?>> rows,
-    List<Map<String, Object?>> found,
-    List<E> entries,
-  );
+  List<X> _assemble({
+    required List<Map<String, Object?>> rows,
+    required List<Map<String, Object?>> found,
+    required List<E> entries,
+  });
 
   @override
   Future<List<X>> _loadFor({required List<Map<String, Object?>> rows, required System? system}) async {
     final found = await _rowsFor(rows: rows, system: system);
-    return _assemble(rows, found, await _shape.build(table: _table, rows: found, system: system));
+    return _assemble(
+      rows: rows,
+      found: found,
+      entries: await _shape.build(table: _table, rows: found, system: system),
+    );
   }
 
   /// The JSON of the rows of [_table] related to one of [rows], read with
@@ -277,11 +281,11 @@ final class HasMany<PW extends Where<PW>, P extends JsonModel, C extends JsonMod
   /// Each row receives the entries of the rows that reference it, in the
   /// order they were read, or an empty list.
   @override
-  List<List<E>> _assemble(
-    List<Map<String, Object?>> rows,
-    List<Map<String, Object?>> found,
-    List<E> entries,
-  ) {
+  List<List<E>> _assemble({
+    required List<Map<String, Object?>> rows,
+    required List<Map<String, Object?>> found,
+    required List<E> entries,
+  }) {
     final byParent = <Object?, List<E>>{};
     for (var index = 0; index < found.length; index++) {
       final child = found[index];
@@ -375,11 +379,11 @@ final class BelongsTo<PW extends Where<PW>, P extends JsonModel, C extends JsonM
   /// Each row receives the entry of the row its reference names, or null
   /// when that row was not read.
   @override
-  List<E?> _assemble(
-    List<Map<String, Object?>> rows,
-    List<Map<String, Object?>> found,
-    List<E> entries,
-  ) {
+  List<E?> _assemble({
+    required List<Map<String, Object?>> rows,
+    required List<Map<String, Object?>> found,
+    required List<E> entries,
+  }) {
     final byKey = {
       for (var index = 0; index < found.length; index++) found[index][_remote]: entries[index],
     };

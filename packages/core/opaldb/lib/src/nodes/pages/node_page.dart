@@ -262,10 +262,10 @@ final class NodePage {
 
   /// Writes the head and the body of this page, the parent through
   /// [writers] of the journal.
-  void write(NodeWriter out, {required NodeWriters writers}) {
+  void write({required NodeWriter out, required NodeWriters writers}) {
     writers
-      ..writeStamp(out, stamp: parent)
-      ..writeName(out, name: field);
+      ..writeStamp(out: out, stamp: parent)
+      ..writeName(out: out, name: field);
     out
       ..text(first)
       ..text(last)
@@ -273,7 +273,7 @@ final class NodePage {
       ..uint(removals)
       ..uint(latests.length);
     for (final stamp in latests) {
-      writers.writeStamp(out, stamp: stamp);
+      writers.writeStamp(out: out, stamp: stamp);
     }
     filter.write(out);
     out

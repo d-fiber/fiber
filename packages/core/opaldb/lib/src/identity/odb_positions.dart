@@ -67,7 +67,7 @@ abstract final class OdbPositions {
   ///
   /// Throws an [ArgumentError] when [before] is not before [after], or when
   /// one is no key.
-  static String between(String? before, {required String? after}) {
+  static String between({required String? before, required String? after}) {
     _checkNeighbours(before: before, after: after);
     if (before == null) {
       if (after == null) return 'a0';
@@ -161,9 +161,9 @@ abstract final class OdbPositions {
         if (keys.length == count && (before == null || before.compareTo(keys.last) < 0)) return keys.reversed.toList();
       }
     }
-    var prefix = between(before, after: after);
+    var prefix = between(before: before, after: after);
     while (after != null && after.startsWith(prefix)) {
-      prefix = between(prefix, after: after);
+      prefix = between(before: prefix, after: after);
     }
     return [
       for (var index = 0; index < count; index++) '$prefix$tag${nth(index)}V',

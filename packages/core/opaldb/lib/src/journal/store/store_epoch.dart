@@ -119,7 +119,7 @@ extension _StoreEpochs on NodeStore {
         place.ensureGitAttributes();
       case _FolderMedium():
         for (final MapEntry(key: file, value: text) in _gitFileTexts.entries) {
-          writeFileOnce(file, text: text);
+          writeFileOnce(file: file, text: text);
         }
     }
   }

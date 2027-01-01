@@ -151,7 +151,7 @@ final class _RealtimeSession {
   }) {
     _sendText(startFrame());
     final hub = _hub;
-    if (hub != null && presence != null) unawaited(_hold(hub, presence: presence));
+    if (hub != null && presence != null) unawaited(_hold(hub: hub, presence: presence));
     if (hub != null && topics.isNotEmpty) {
       final followed = {for (final topic in topics) topic.id: topic};
       final names = topics.map((topic) => topic.name).toSet();
@@ -163,7 +163,7 @@ final class _RealtimeSession {
       _events = hub.events(topics).listen(
         (event) {
           final held = waiting;
-          if (held == null) return _forward(event, followed: followed);
+          if (held == null) return _forward(event: event, followed: followed);
           if (held.length >= Subscription.maxPendingEvents) {
             return _close(code: Subscription.slowReaderCode, reason: 'too slow');
           }
@@ -173,11 +173,11 @@ final class _RealtimeSession {
       );
       if (replayed.isNotEmpty) {
         unawaited(
-          _replay(hub, since: replayed, followed: followed).then((last) {
+          _replay(hub: hub, since: replayed, followed: followed).then((last) {
             final held = waiting ?? const <RealtimeEvent>[];
             waiting = null;
             for (final event in held) {
-              if (_after(event: event, last: last)) _forward(event, followed: followed);
+              if (_after(event: event, last: last)) _forward(event: event, followed: followed);
             }
           }),
         );
@@ -203,7 +203,7 @@ final class _RealtimeSession {
   /// holds the arrival of this socket. A board Valkey
   /// does not answer closes the socket with 4503, so its client connects
   /// again rather than show nobody.
-  Future<void> _hold(RealtimeBus hub, {required Presence presence}) async {
+  Future<void> _hold({required RealtimeBus hub, required Presence presence}) async {
     _presence = presence;
     final topicId = presence.topic.id;
     List<PresenceChange>? early = [];
@@ -289,8 +289,8 @@ final class _RealtimeSession {
   /// client gave, through [_forward], and answers the place of the last one
   /// sent by family; sends a `gap` frame for a family whose replay is not
   /// whole, which tells the client to read its state again.
-  Future<Map<String, String>> _replay(
-    RealtimeBus hub, {
+  Future<Map<String, String>> _replay({
+    required RealtimeBus hub,
     required Map<String, String> since,
     required Map<String, Topic> followed,
   }) async {
@@ -304,7 +304,7 @@ final class _RealtimeSession {
       }
       last[family] = after;
       for (final event in kept.events) {
-        if (followed.containsKey(event.topicId)) _forward(event, followed: followed);
+        if (followed.containsKey(event.topicId)) _forward(event: event, followed: followed);
         last[family] = event.id!;
       }
     }
@@ -328,7 +328,7 @@ final class _RealtimeSession {
   /// 4503, and its client follows the topics again and reads the state; a
   /// socket with more than [Subscription.maxPendingEvents] events waiting
   /// for their view closes with [Subscription.slowReaderCode].
-  void _forward(RealtimeEvent event, {required Map<String, Topic> followed}) {
+  void _forward({required RealtimeEvent event, required Map<String, Topic> followed}) {
     final view = RealtimeBus.viewOf(event.topicId);
     final topic = followed[event.topicId];
     if (view == null || topic == null) {

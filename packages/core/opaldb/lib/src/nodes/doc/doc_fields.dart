@@ -130,7 +130,7 @@ final class DocFields {
 
   /// The keys of the map [field] of [node] that hold a value, each with
   /// its node, in the order of the writes that placed them.
-  List<NodeEntry> keysOf(NodeId node, {required String field}) {
+  List<NodeEntry> keysOf({required NodeId node, required String field}) {
     final held = _heldIn(node: node, field: field);
     if (held == null) return const [];
     final keys = <String>{
@@ -275,7 +275,7 @@ final class _Field {
   NodeId? slotAt({required Map<NodeId, DocNode> nodes, required String key}) {
     NodeId? winner;
     OdbStamp? stamp;
-    for (final id in _atKey(nodes, key: key)) {
+    for (final id in _atKey(nodes: nodes, key: key)) {
       final at = nodes[id]!.placedAt!;
       if (stamp == null || at.isAfter(stamp)) {
         winner = id;
@@ -298,7 +298,7 @@ final class _Field {
   }
 
   /// The nodes placed at [key].
-  List<NodeId> _atKey(Map<NodeId, DocNode> nodes, {required String key}) {
+  List<NodeId> _atKey({required Map<NodeId, DocNode> nodes, required String key}) {
     final byKey = _byKey ??= () {
       final built = <String, List<NodeId>>{};
       for (final id in ids) {

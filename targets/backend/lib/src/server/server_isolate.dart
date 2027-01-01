@@ -87,8 +87,8 @@ final class ServerIsolate {
   ///
   /// Throws the error the isolate stopped on, as a [RemoteError], when it
   /// does not get to serve.
-  static Future<ServerIsolate> spawn(
-    ScribeServer server, {
+  static Future<ServerIsolate> spawn({
+    required ScribeServer server,
     required int port,
     required int isolates,
     required int engineAddress,
@@ -171,7 +171,7 @@ Future<void> _serveIsolate(_IsolateStart start) async {
   final commands = ReceivePort();
   events.send(commands.sendPort);
   await commands.first;
-  await shutDown(serving);
+  await shutDown(server: serving);
   Isolate.exit();
 }
 

@@ -72,7 +72,7 @@ void partUploadTests({required String name, required FutureOr<CheckedObjectStore
           final first = patterned(length: uploadPartBytes);
           final last = patterned(length: 1000, seed: 7);
           final upload = await store.startUpload(
-            key,
+            key: key,
             visibility: Visibility.private,
             contentType: 'video/mp4',
             isInline: true,
@@ -81,7 +81,7 @@ void partUploadTests({required String name, required FutureOr<CheckedObjectStore
 
           expect(await store.key(key, visibility: Visibility.private).get(), isNull);
 
-          await upload.complete(last, sha256: sha256.convert(last).toString());
+          await upload.complete(part: last, sha256: sha256.convert(last).toString());
 
           expect(
             await store.key(key, visibility: Visibility.private).get(maxBytes: uploadPartBytes * 2),
@@ -94,12 +94,12 @@ void partUploadTests({required String name, required FutureOr<CheckedObjectStore
         final key = keyOf('one');
         final only = Uint8List.fromList(utf8.encode('a single short part'));
         final upload = await store.startUpload(
-          key,
+          key: key,
           visibility: Visibility.private,
           contentType: 'text/plain',
           isInline: false,
         );
-        await upload.complete(only, sha256: sha256.convert(only).toString());
+        await upload.complete(part: only, sha256: sha256.convert(only).toString());
 
         expect(await store.key(key, visibility: Visibility.private).get(), only);
       });
@@ -110,7 +110,7 @@ void partUploadTests({required String name, required FutureOr<CheckedObjectStore
         await store.key(key, visibility: Visibility.private).save(before, contentType: 'text/plain', isInline: false);
         final first = patterned(length: uploadPartBytes);
         final upload = await store.startUpload(
-          key,
+          key: key,
           visibility: Visibility.private,
           contentType: 'video/mp4',
           isInline: true,

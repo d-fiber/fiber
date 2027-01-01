@@ -53,7 +53,7 @@ void renderElement({required OdbBytes out, required XmlElement element, required
 
 /// Writes the value element [name] holding [text]: `<name>text</name>`, or
 /// `<name/>` for an empty text.
-void renderText(OdbBytes out, {required String name, required String text}) =>
+void renderText({required OdbBytes out, required String name, required String text}) =>
     renderTextNamed(out: out, name: utf8.encode(name), text: text);
 
 /// Whether [node] is an element that holds text, which the indented file

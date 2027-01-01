@@ -77,7 +77,7 @@ void main() {
 
   test('accepts RS256 and ES256 tokens of the keys it discovered', () async {
     final rsa = await verifier.verify(
-      token: signTestToken(claims(), keyId: openIdRsaKey),
+      token: signTestToken(claims: claims(), keyId: openIdRsaKey),
       nonce: _nonce,
     );
     final ec = await verifier.verify(
@@ -125,7 +125,7 @@ void main() {
       claims: claims(),
       header: const {'alg': 'ES256', 'kid': openIdRsaKey},
     );
-    final rsaUnderEc = signTestToken(claims(), keyId: openIdEcKey);
+    final rsaUnderEc = signTestToken(claims: claims(), keyId: openIdEcKey);
     expect(await verifier.verify(token: ecUnderRsa, nonce: _nonce), isNull);
     expect(await verifier.verify(token: rsaUnderEc, nonce: _nonce), isNull);
   });
@@ -146,7 +146,7 @@ void main() {
     );
     expect(
       await verifier.verify(
-        token: signTestToken(claims(), keyId: openIdRsaKey),
+        token: signTestToken(claims: claims(), keyId: openIdRsaKey),
         nonce: _nonce,
       ),
       isNotNull,
@@ -162,7 +162,7 @@ void main() {
       ];
       expect(
         await verifier.verify(
-          token: signTestToken(claims(), keyId: openIdRsaKey),
+          token: signTestToken(claims: claims(), keyId: openIdRsaKey),
           nonce: _nonce,
         ),
         isNull,
@@ -181,7 +181,7 @@ void main() {
     provider.keys = [testJwk(openIdRsaKey)];
     expect(
       await verifier.verify(
-        token: signTestToken(claims(), keyId: openIdRsaKey),
+        token: signTestToken(claims: claims(), keyId: openIdRsaKey),
         nonce: _nonce,
       ),
       isNotNull,

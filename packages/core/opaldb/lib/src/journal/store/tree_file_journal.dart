@@ -54,7 +54,7 @@ extension _TreeFileJournal on NodeStore {
     if (read.at > 0 && (length < read.at || !read.isOn(tree))) _restartFile();
     if (length > read.at) {
       final bytes = tree.range(start: read.at, end: length);
-      final scan = TreeFile.scan(bytes, first: read.line);
+      final scan = TreeFile.scan(bytes: bytes, first: read.line);
       for (final line in scan.lines) {
         _applyLine(line: line, file: file);
       }
@@ -201,7 +201,7 @@ extension _TreeFileJournal on NodeStore {
     if (FileStamp.of([tree.file]) != seen) return;
     final kept = <String>[];
     final keptTexts = <String>{};
-    for (final line in TreeFile.scan(bytes, first: 1).lines) {
+    for (final line in TreeFile.scan(bytes: bytes, first: 1).lines) {
       if (line.isComment) continue;
       if (line.damage case final damage? when damage != OdbLineDamage.unknown) continue;
       if (line.kind == TreeLineKind.records && line.section == section) continue;

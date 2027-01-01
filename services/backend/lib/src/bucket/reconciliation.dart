@@ -114,7 +114,7 @@ Future<Reconciliation> reconcileSlice({
   required int limit,
   required Duration grace,
 }) async {
-  final listing = await store.listAfter(bucket, after, limit);
+  final listing = await store.listAfter(visibility: bucket, after: after, limit: limit);
   final String? end;
   switch (kit.reconcileRange(isComplete: listing.isComplete, last: listing.objects.lastOrNull?.key)) {
     case kit.ReconcileStop():

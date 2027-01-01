@@ -60,10 +60,8 @@ import 'package:fiber_backend_services/src/database/table/write/write_result.dar
 /// ```dart
 /// final issued = await providerNonceOf(role, device) as NonceIssued;
 /// ```
-Future<SignInResult> providerNonceOf(
-  AuthClient role,
-  DeviceProof device,
-) async => (await runSignIn(role: role, entry: const kit.SignInEntry.nonce(), device: device))!;
+Future<SignInResult> providerNonceOf({required AuthClient role, required DeviceProof device}) async =>
+    (await runSignIn(role: role, entry: const kit.SignInEntry.nonce(), device: device))!;
 
 /// Signs in to [role] with the identity token [provider] gave the client
 /// for the sign-in of [nonce], the nonce [providerNonceOf] issued to
@@ -332,7 +330,7 @@ final class _Presented implements ProviderWay {
     final apple = this.apple;
     final grant = this.grant;
     if (apple != null && grant != null) {
-      await apple.revoke(_held.clientId, grant.refreshToken);
+      await apple.revoke(clientId: _held.clientId, refreshToken: grant.refreshToken);
     }
   }
 

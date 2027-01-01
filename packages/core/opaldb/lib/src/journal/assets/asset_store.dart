@@ -218,13 +218,13 @@ final class AssetStore {
   /// on the same rule. The temporaries a crash left in the folder and in
   /// the state of this writer go first, once a day old
   /// ([DurableTemporary.sweep]).
-  bool sweep(
-    AssetSweepFacts facts, {
+  bool sweep({
+    required AssetSweepFacts facts,
     required Map<String, OdbStamp> trash,
     required OdbStamp Function() stamp,
   }) {
-    DurableTemporary.sweep(Directory(folder));
-    DurableTemporary.sweep(Directory(_stateFolder));
+    DurableTemporary.sweep(folder: Directory(folder));
+    DurableTemporary.sweep(folder: Directory(_stateFolder));
     final now = DateTime.now().millisecondsSinceEpoch;
     final noted = _listedOrphans();
     final orphans = <String, _Orphan>{};
@@ -297,7 +297,7 @@ final class AssetStore {
   /// operation, which a folder synced late, or a writer back after a long
   /// silence, gives, may remove the file from the folder; the copy keeps
   /// its bytes, and the sweep that reads the operation puts them back.
-  void protect(String sha256, {required OdbStamp stamp}) {
+  void protect({required String sha256, required OdbStamp stamp}) {
     if (!_isSha256(sha256)) return;
     _restore(sha256);
     final pins = p.join(_stateFolder, 'pins');

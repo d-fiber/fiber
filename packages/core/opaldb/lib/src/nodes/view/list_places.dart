@@ -163,7 +163,7 @@ final class ListPlaces<E extends Object> {
       }),
       compare: (a, b) => a.compareTo(b),
     );
-    if (_placesFit(byRank, origins: origins)) return byRank;
+    if (_placesFit(stays: byRank, origins: origins)) return byRank;
     return longestRun<String>(
       keys: List.generate(
         origins.length,
@@ -181,7 +181,7 @@ final class ListPlaces<E extends Object> {
   /// only two entries a writer gave the same key, which [longestRun] of
   /// the ranks may keep side by side around a new one, leave no key between
   /// them.
-  bool _placesFit(List<bool> stays, {required List<int> origins}) => gapsOf(stays).every(
+  bool _placesFit({required List<bool> stays, required List<int> origins}) => gapsOf(stays).every(
     (gap) =>
         gap.start == 0 ||
         gap.end == stays.length ||

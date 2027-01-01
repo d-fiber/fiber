@@ -119,9 +119,9 @@ abstract interface class CheckedObjectStore implements ObjectStore {
   /// A store that signs the hash of its body uses [sha256] instead of
   /// hashing again; one that does not ignores it. A [sha256] that is not
   /// the hash of [bytes] makes S3 refuse the write.
-  Future<void> putHashed(
-    String key,
-    Uint8List bytes, {
+  Future<void> putHashed({
+    required String key,
+    required Uint8List bytes,
     required String sha256,
     required Visibility visibility,
     required String contentType,
@@ -135,19 +135,15 @@ abstract interface class CheckedObjectStore implements ObjectStore {
   /// Keys are ordered byte by byte, as S3 and Cloud Storage both list
   /// them, and as the index compares its keys. A listing may hold fewer
   /// than [limit] objects and still not be complete.
-  Future<ObjectListing> listAfter(
-    Visibility visibility,
-    String after,
-    int limit,
-  );
+  Future<ObjectListing> listAfter({required Visibility visibility, required String after, required int limit});
 
   /// Starts writing the object at [key] in the bucket of [visibility] in
   /// parts, as [ObjectEntry.save] would write it whole.
   ///
   /// The object is not readable, and what was at [key] stays, until
   /// [PartUpload.complete].
-  Future<PartUpload> startUpload(
-    String key, {
+  Future<PartUpload> startUpload({
+    required String key,
     required Visibility visibility,
     required String contentType,
     required bool isInline,
@@ -231,7 +227,7 @@ abstract interface class PartUpload {
 
   /// Sends [part], the last of the object, from one byte to
   /// [uploadPartBytes], and makes the object readable at its key.
-  Future<void> complete(Uint8List part, {required String sha256});
+  Future<void> complete({required Uint8List part, required String sha256});
 
   /// Drops the parts sent so far; nothing is written at the key.
   ///

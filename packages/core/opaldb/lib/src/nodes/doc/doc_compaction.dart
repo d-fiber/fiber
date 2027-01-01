@@ -93,7 +93,7 @@ extension _DocCompaction on NodeDoc {
     required Set<NodeId>? Function()? reach,
     required bool Function(NodeRemoveOp removal)? forget,
   }) {
-    final settled = _compactedSettled(reach, forget: forget);
+    final settled = _compactedSettled(reach: reach, forget: forget);
     final kept = settled.kept;
     final paged = {
       ..._fields.listsOfAtLeast(pageSize),
@@ -154,8 +154,8 @@ extension _DocCompaction on NodeDoc {
   /// node it leaves out, with the nodes [reach] gave for it: such a page,
   /// kept as it is, would bring the node back, so it is decoded and the
   /// compaction made again, the model reached again over what it decoded.
-  _Settled _compactedSettled(
-    Set<NodeId>? Function()? reach, {
+  _Settled _compactedSettled({
+    required Set<NodeId>? Function()? reach,
     required bool Function(NodeRemoveOp removal)? forget,
   }) {
     for (final id in [..._written]) {
@@ -163,7 +163,7 @@ extension _DocCompaction on NodeDoc {
     }
     while (true) {
       final reached = reach?.call();
-      final kept = _compactedNodes(reached, forget: forget);
+      final kept = _compactedNodes(reached: reached, forget: forget);
       if (_pages.isEmpty) return _Settled(kept: kept, reached: reached);
       final left = kept.left;
       final stale = [
@@ -183,10 +183,7 @@ extension _DocCompaction on NodeDoc {
   /// reaches it ([reached]) or a node above it was removed, once this
   /// document holds its creation and those above it; one without a
   /// creation nor a write is left out.
-  KeptOps _compactedNodes(
-    Set<NodeId>? reached, {
-    required bool Function(NodeRemoveOp removal)? forget,
-  }) {
+  KeptOps _compactedNodes({required Set<NodeId>? reached, required bool Function(NodeRemoveOp removal)? forget}) {
     final created = <NodeId, bool>{};
     final under = <NodeId, bool>{};
     final nodes = <DocNode>[];

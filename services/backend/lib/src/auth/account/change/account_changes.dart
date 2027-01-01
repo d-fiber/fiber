@@ -116,7 +116,7 @@ final class AccountChanges {
   /// The rows the project keeps for the account are the project's to
   /// remove, from that callback.
   Future<AccountChange> delete(AuthenticatedCaller caller) =>
-      runChange(kit.ChangeEntry.deleteAccount, role: role, caller: caller);
+      runChange(entry: kit.ChangeEntry.deleteAccount, role: role, caller: caller);
 
   /// Sends the code that proves [raw], an address of [contact], once the
   /// kit finds the session recent, the address new to the account, free in
@@ -128,7 +128,7 @@ final class AccountChanges {
     required String raw,
     required Contact contact,
   }) => runChange(
-    kit.ChangeEntry.requestContactChange,
+    entry: kit.ChangeEntry.requestContactChange,
     role: role,
     caller: caller,
     contact: _kitContact(contact),
@@ -144,7 +144,7 @@ final class AccountChanges {
     required String code,
     required Contact contact,
   }) => runChange(
-    kit.ChangeEntry.confirmContactChange,
+    entry: kit.ChangeEntry.confirmContactChange,
     role: role,
     caller: caller,
     contact: _kitContact(contact),

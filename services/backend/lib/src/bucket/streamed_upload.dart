@@ -138,7 +138,7 @@ final class StreamedUpload {
         case kit.UploadStreamInParts(:final then, :final complete):
           if (then != null) await _send(then);
           final upload = _upload ??= await _open();
-          await upload.complete(complete, sha256: await sha256Hex(complete));
+          await upload.complete(part: complete, sha256: await sha256Hex(complete));
       }
       isWritten = true;
       return await indexObjectWritten(
@@ -173,7 +173,7 @@ final class StreamedUpload {
 
   /// Opens the upload in parts in the bucket of the declaration.
   Future<PartUpload> _open() => _store.startUpload(
-    _path,
+    key: _path,
     visibility: _visibility,
     contentType: _type.contentType,
     isInline: _type.isShownInline,

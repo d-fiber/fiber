@@ -58,8 +58,8 @@ Future<void> writeObject({
   required Visibility visibility,
 }) => switch (BucketCapability.store) {
   final CheckedObjectStore store => store.putHashed(
-    path,
-    bytes,
+    key: path,
+    bytes: bytes,
     sha256: checksum,
     visibility: visibility,
     contentType: type.contentType,

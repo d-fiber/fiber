@@ -90,8 +90,8 @@ void main() {
     final doc = reverted(before: start, after: [...start, ...change], current: [...start, ...change, ...later]);
 
     // Assert
-    expect(doc.valueOf(root, field: 'name'), 'Start');
-    expect(doc.valueOf(one, field: 'author'), 'z');
+    expect(doc.valueOf(node: root, field: 'name'), 'Start');
+    expect(doc.valueOf(node: one, field: 'author'), 'z');
   });
 
   test('a node the change created goes, and one it removed comes back as a copy', () {
@@ -110,11 +110,11 @@ void main() {
     final doc = reverted(before: start, after: [...start, ...change], current: [...start, ...change]);
 
     // Assert
-    final books = doc.orderOf(root, field: 'books');
+    final books = doc.orderOf(node: root, field: 'books');
     expect(books, hasLength(1));
     expect(books.single.id, isNot(one));
     expect(books.single.key, 'a0');
-    expect(doc.valueOf(books.single.id, field: 'author'), 'x');
+    expect(doc.valueOf(node: books.single.id, field: 'author'), 'x');
   });
 
   test('a node the change moved goes back, unless moved again since', () {
@@ -144,8 +144,8 @@ void main() {
     );
 
     // Assert
-    expect(back.orderOf(root, field: 'books').single.key, 'a0');
-    expect(kept.orderOf(root, field: 'books').single.key, 'a7');
+    expect(back.orderOf(node: root, field: 'books').single.key, 'a0');
+    expect(kept.orderOf(node: root, field: 'books').single.key, 'a7');
   });
 
   test('a file the change created goes, and a file it removed comes back', () {
@@ -159,7 +159,7 @@ void main() {
     // Assert
     expect(uncreated.isExisting, isFalse);
     expect(restored.root, root);
-    expect(restored.valueOf(root, field: 'name'), 'Start');
+    expect(restored.valueOf(node: root, field: 'name'), 'Start');
   });
 
   test('a file the change created and that was written since keeps its '
@@ -178,10 +178,13 @@ void main() {
 
     // Assert
     expect(doc.root, root);
-    expect(doc.valueOf(root, field: 'name'), isNull);
-    expect(doc.orderOf(root, field: 'books').map((entry) => doc.valueOf(entry.id, field: 'author')).toList(), [
-      'later',
-    ]);
+    expect(doc.valueOf(node: root, field: 'name'), isNull);
+    expect(
+      doc.orderOf(node: root, field: 'books').map((entry) => doc.valueOf(node: entry.id, field: 'author')).toList(),
+      [
+        'later',
+      ],
+    );
   });
 
   test('a model the change removed from an object field comes back only '
@@ -210,8 +213,20 @@ void main() {
     final kept = reverted(before: titled, after: [...titled, ...change], current: [...titled, ...change, ...other]);
 
     // Assert
-    expect(back.valueOf(back.slotOf(one, field: 'title')!, field: 'text'), 'T');
-    expect(kept.valueOf(kept.slotOf(one, field: 'title')!, field: 'text'), 'Other');
+    expect(
+      back.valueOf(
+        node: back.slotOf(node: one, field: 'title')!,
+        field: 'text',
+      ),
+      'T',
+    );
+    expect(
+      kept.valueOf(
+        node: kept.slotOf(node: one, field: 'title')!,
+        field: 'text',
+      ),
+      'Other',
+    );
   });
 
   test('a revert of the creation of a file another writer created at once keeps the model of an object field both '
@@ -236,23 +251,23 @@ void main() {
     final ana = OdbClock(replica: 'ana', now: () => 1000);
     final ray = OdbClock(replica: 'ray', now: () => 1001);
     final change = anchoredCreation(
-      addressed(clock: ana, fields: const {'street': 'Main', 'city': 'Paris'}),
+      created: addressed(clock: ana, fields: const {'street': 'Main', 'city': 'Paris'}),
       last: null,
       clock: ana,
     );
     final other = anchoredCreation(
-      addressed(clock: ray, fields: const {'street': 'High'}),
+      created: addressed(clock: ray, fields: const {'street': 'High'}),
       last: null,
       clock: ray,
     );
-    final address = OdbStampAnchorExtension.within(OdbStampAnchorExtension.after(null), field: 'address');
+    final address = OdbStampAnchorExtension.within(parent: OdbStampAnchorExtension.after(null), field: 'address');
 
     // Act
     final doc = reverted(before: const [], after: change, current: [...change, ...other]);
 
     // Assert
-    expect(doc.slotOf(doc.root!, field: 'address'), address);
-    expect(doc.valueOf(address, field: 'street'), 'High');
-    expect(doc.valueOf(address, field: 'city'), isNull);
+    expect(doc.slotOf(node: doc.root!, field: 'address'), address);
+    expect(doc.valueOf(node: address, field: 'street'), 'High');
+    expect(doc.valueOf(node: address, field: 'city'), isNull);
   });
 }

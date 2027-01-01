@@ -67,7 +67,7 @@ Future<Reply> _job({required String method, String? secret}) {
     ScribeRoute(pattern: '/job', endpoints: Endpoints([_Job()])),
   ]);
   return send(
-    const Pipeline().addMiddleware(requestScope()).addHandler(router.call),
+    handler: const Pipeline().addMiddleware(requestScope()).addHandler(router.call),
     method: method,
     path: '/job',
     body: method == 'POST' ? '{"n":1}' : null,
@@ -94,7 +94,7 @@ Handler _serving({required AllowedCaller caller, bool isSignedIn = false}) {
 
 Future<Reply> _ask({required AllowedCaller caller, bool isSignedIn = false, Map<String, String> headers = const {}}) =>
     send(
-      _serving(caller: caller, isSignedIn: isSignedIn),
+      handler: _serving(caller: caller, isSignedIn: isSignedIn),
       method: 'GET',
       path: '/who',
       headers: headers,

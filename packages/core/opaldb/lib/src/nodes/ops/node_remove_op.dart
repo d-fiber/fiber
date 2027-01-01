@@ -49,5 +49,5 @@ final class NodeRemoveOp extends NodeOp {
   int get _kind => _code;
 
   @override
-  void _writeBody({required NodeWriter out, required NodeWriters writers}) => writers.writeStamp(out, stamp: node);
+  void _writeBody({required NodeWriter out, required NodeWriters writers}) => writers.writeStamp(out: out, stamp: node);
 }

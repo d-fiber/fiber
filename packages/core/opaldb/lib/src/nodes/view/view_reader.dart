@@ -117,7 +117,7 @@ final class ViewReader<M extends Object> implements OdbFieldVisitor<M, void> {
           ? type.defaultModelOf(field)
           : held != null && held.isOf(child)
           ? view._heldKind(kind: field.kind, id: child, read: held, onEdited: onEdited)
-          : view.buildKind(field.kind, id: child, onEdited: onEdited),
+          : view.buildKind(kind: field.kind, id: child, onEdited: onEdited),
       onEdited: onEdited,
     );
   }
@@ -130,11 +130,11 @@ final class ViewReader<M extends Object> implements OdbFieldVisitor<M, void> {
     final name = field.name;
     field.holderOf(model)
       ..readFrom(
-        entries,
+        source: entries,
         length: entries.length,
         take: (origin) => view.readValue(
           codec: codec,
-          value: entries.readAt(origin, shape: entryValueShape).valueOf('')!,
+          value: entries.readAt(origin: origin, shape: entryValueShape).valueOf('')!,
           name: name,
         ),
       )
@@ -149,7 +149,7 @@ final class ViewReader<M extends Object> implements OdbFieldVisitor<M, void> {
     final shape = shapeOf(kind);
     field.holderOf(model)
       ..readFrom(
-        entries,
+        source: entries,
         length: entries.length,
         take: (origin) => view._entryAt(kind: kind, shape: shape, entries: entries, origin: origin, onEdited: onEdited),
       )
@@ -180,7 +180,7 @@ final class ViewReader<M extends Object> implements OdbFieldVisitor<M, void> {
       entries: {
         for (final MapEntry(key: text, value: node) in view.keysOf(node: id, field: field.storedName).entries)
           field.keyCodec.read(text, place: 'a key of ${field.name}'): view.buildKind(
-            field.kind,
+            kind: field.kind,
             id: node,
             onEdited: onEdited,
           ),

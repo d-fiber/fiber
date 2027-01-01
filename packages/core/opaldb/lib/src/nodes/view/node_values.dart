@@ -37,7 +37,7 @@ import '../ops/node_value.dart';
 /// nodeValueOf(const OdbIntCodec(), value: 3); // 3
 /// nodeValueOf(OdbEnumCodec(values: Shade.values), value: Shade.dark); // 'dark'
 /// ```
-NodeValue nodeValueOf<T extends Object>(OdbValueCodec<T> codec, {required T value}) => switch (codec) {
+NodeValue nodeValueOf<T extends Object>({required OdbValueCodec<T> codec, required T value}) => switch (codec) {
   OdbIntCodec() || OdbDoubleCodec() || OdbBoolCodec() => value,
   OdbAssetCodec() => NodeAsset(codec.format(value)),
   OdbStringCodec() ||

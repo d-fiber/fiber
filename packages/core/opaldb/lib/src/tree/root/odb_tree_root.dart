@@ -343,9 +343,9 @@ final class OdbTreeRoot {
       },
     );
     store.append(
-      path,
+      path: path,
       ops: anchoredCreation(
-        created,
+        created: created,
         last: store.doc(path).rootOp,
         clock: store.clock,
       ),

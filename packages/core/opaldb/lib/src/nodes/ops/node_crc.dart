@@ -38,7 +38,7 @@ import 'dart:typed_data';
 /// ```dart
 /// slicedCrc32(bytes, start: 0, stop: bytes.length) == crc32(bytes); // true
 /// ```
-int slicedCrc32(Uint8List bytes, {required int start, required int stop}) {
+int slicedCrc32({required Uint8List bytes, required int start, required int stop}) {
   final tables = _crcTables;
   final t0 = tables[0];
   final t1 = tables[1];
@@ -132,7 +132,7 @@ final class NativeCrc {
   int of({required Uint8List bytes, required int start, required int stop}) {
     final length = stop - start;
     final buffer = _malloc(length);
-    if (buffer.address == 0) return slicedCrc32(bytes, start: start, stop: stop);
+    if (buffer.address == 0) return slicedCrc32(bytes: bytes, start: start, stop: stop);
     try {
       buffer.asTypedList(length).setRange(0, length, bytes, start);
       var crc = 0;

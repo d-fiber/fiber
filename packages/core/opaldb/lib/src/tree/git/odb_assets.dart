@@ -219,7 +219,7 @@ abstract final class OdbAssets {
       }
       if (gone.isEmpty) return;
       TreeFile(path).replace([
-        for (final line in TreeFile.scan(snapshot.bytes, first: 1).lines)
+        for (final line in TreeFile.scan(bytes: snapshot.bytes, first: 1).lines)
           if (!line.isComment && !(line.kind == TreeLineKind.asset && gone.contains(line.words[1]))) line.text,
       ]);
     });

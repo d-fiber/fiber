@@ -91,7 +91,7 @@ final class _FileWrite<T> {
   /// write is touched.
   ///
   /// Throws what [FileOdb.prepare] throws.
-  void prepare() => _change = node.prepare(model, isRefusing: false);
+  void prepare() => _change = node.prepare(model: model, isRefusing: false);
 
   /// Writes the operations [prepare] made, if any.
   void apply() {

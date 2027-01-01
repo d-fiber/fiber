@@ -38,7 +38,7 @@ import 'package:meta/meta.dart';
 /// An entry a wrong clock dated in the future goes with its run.
 ///
 /// ```dart
-/// storage.entries.runsEndedBefore(cutoff).delete(keep: current);
+/// storage.entries.runsEndedBefore(cutoff).delete(current);
 /// ```
 @internal
 final class EndedRunEntries {
@@ -50,7 +50,7 @@ final class EndedRunEntries {
 
   /// Deletes the entries of those runs other than [keep], and returns how
   /// many it deleted.
-  int delete({required RunId keep}) {
+  int delete(RunId keep) {
     final ended = _tables.runs.where((runs) => runs.endedAt.lt(_cutoff)..id.neq(keep)).select((runs) => runs.id).get();
     if (ended.isEmpty) return 0;
     return _tables.entries.where((entries) => entries.runId.isIn(ended)).delete().orThrow();

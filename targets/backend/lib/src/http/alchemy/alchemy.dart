@@ -104,8 +104,9 @@ Handler withAlchemy({required Handler project, int? api, String? site}) {
   if (site == null || !Directory(site).existsSync()) return project;
   final toApi = mountedAt(
     prefix: '$alchemyPath/api',
-    handler: (context) =>
-        _isUpgrade(context.request) ? _relaySocket(context, port: api) : _forward(context.request, port: api),
+    handler: (context) => _isUpgrade(context.request)
+        ? _relaySocket(context: context, port: api)
+        : _forward(request: context.request, port: api),
   );
   final toSite = mountedAt(prefix: alchemyPath, handler: _siteFiles(site));
   Future<Response> withSite(RequestContext context) async {
@@ -224,7 +225,7 @@ bool _isUpgrade(Request request) => request.headers['upgrade']?.toLowerCase() ==
 /// the other with its code: the API closing with 4500, a route that
 /// failed, reaches the page as 4500. An API that does not answer closes
 /// the socket of the page with 1011.
-Future<Response> _relaySocket(RequestContext context, {required int? port}) async {
+Future<Response> _relaySocket({required RequestContext context, required int? port}) async {
   if (port == null) {
     return Response(
       statusCode: HttpStatus.serviceUnavailable,
@@ -279,7 +280,7 @@ int _sendable(int? code) => switch (code) {
 /// leaves in the middle ends the body rather than failing the route. A
 /// WebSocket such as `GET watch` never comes here: [_relaySocket] takes
 /// it. The client is closed at once, which lets the open answer finish.
-Future<Response> _forward(Request request, {required int? port}) async {
+Future<Response> _forward({required Request request, required int? port}) async {
   if (port == null) {
     return Response(
       statusCode: HttpStatus.serviceUnavailable,

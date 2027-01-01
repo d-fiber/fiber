@@ -42,7 +42,7 @@ void main() {
   late FixedClock clock;
 
   setUp(() async {
-    await startAuth([user]);
+    await startAuth(roles: [user]);
     clock = FixedClock(DateTime.now().toUtc());
     Clock.use(clock.now);
   });
@@ -176,7 +176,7 @@ void main() {
           return const Admitted();
         });
       await closeAuth();
-      await startAuth([open]);
+      await startAuth(roles: [open]);
       final email = freshEmail();
       final made = (await asRequest(
         () => open.signUp.password(

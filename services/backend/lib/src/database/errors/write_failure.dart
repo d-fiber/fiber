@@ -97,10 +97,7 @@ abstract final class WriteFailure {
   ///
   /// [table] names the table in the log lines, never in the refusal sent to
   /// the client.
-  static Future<WriteResult<T>> capture<T>(
-    String table,
-    Future<T> Function() write,
-  ) async {
+  static Future<WriteResult<T>> capture<T>({required String table, required Future<T> Function() write}) async {
     try {
       return Written(await ZoneTransaction.guarded(write));
     } on PostgresServerError catch (error) {

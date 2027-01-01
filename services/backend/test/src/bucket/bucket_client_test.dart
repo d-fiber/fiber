@@ -61,7 +61,7 @@ final class _Parts implements PartUpload {
   }
 
   @override
-  Future<void> complete(Uint8List part, {required String sha256}) async {
+  Future<void> complete({required Uint8List part, required String sha256}) async {
     await send(part: part, sha256: sha256);
     store.completed++;
     await store.memory
@@ -83,15 +83,12 @@ final class _CheckedStore implements CheckedObjectStore {
   int aborted = 0;
 
   @override
-  Future<ObjectListing> listAfter(
-    Visibility visibility,
-    String after,
-    int limit,
-  ) => throw UnimplementedError('no listing in a declaration test');
+  Future<ObjectListing> listAfter({required Visibility visibility, required String after, required int limit}) =>
+      throw UnimplementedError('no listing in a declaration test');
 
   @override
-  Future<PartUpload> startUpload(
-    String key, {
+  Future<PartUpload> startUpload({
+    required String key,
     required Visibility visibility,
     required String contentType,
     required bool isInline,
@@ -101,9 +98,9 @@ final class _CheckedStore implements CheckedObjectStore {
   }
 
   @override
-  Future<void> putHashed(
-    String key,
-    Uint8List bytes, {
+  Future<void> putHashed({
+    required String key,
+    required Uint8List bytes,
     required String sha256,
     required Visibility visibility,
     required String contentType,

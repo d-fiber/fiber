@@ -97,7 +97,7 @@ final class OdbFileCodec<M extends Object> {
   /// The creations of [model], a root, and of everything it holds, stamped
   /// by [clock].
   List<NodeOp> flatten({required Object model, required OdbClock clock}) =>
-      flattenNodes<M>(type, model: model as M, place: null, clock: clock);
+      flattenNodes<M>(kind: type, model: model as M, place: null, clock: clock);
 
   /// The nodes the model of [doc] reaches, which a compaction keeps.
   Set<NodeId> reached(NodeSource doc) => reachedNodes<M>(type: type, doc: doc);
@@ -107,7 +107,7 @@ final class OdbFileCodec<M extends Object> {
   /// those it was saved with; each field of a live model calls [onEdited]
   /// at its next change.
   void rebase({required Object model, required NodeView<Object> view, void Function()? onEdited}) =>
-      rebaseModel<M>(type, model: model as M, view: view, onEdited: onEdited);
+      rebaseModel<M>(type: type, model: model as M, view: view, onEdited: onEdited);
 
   /// Whether [model] holds what the document held when it was read.
   bool isClean(Object model) => isCleanModel<M>(type: type, model: model as M);
@@ -117,7 +117,7 @@ final class OdbFileCodec<M extends Object> {
   /// what a live model does once the changes of another writer reached its
   /// file.
   void refresh({required Object model, required NodeView<Object> view, void Function()? onEdited}) =>
-      refreshModel<M>(type, model: model as M, view: view, onEdited: onEdited);
+      refreshModel<M>(type: type, model: model as M, view: view, onEdited: onEdited);
 
   /// The bytes of the file of [model] as XML, which an export writes.
   Uint8List render(Object model) => renderXmlFile<M>(type: type, model: model as M);

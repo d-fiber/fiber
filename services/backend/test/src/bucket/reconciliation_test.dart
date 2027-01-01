@@ -54,7 +54,7 @@ Future<void> _putStray({required String key, required Visibility visibility}) =>
 
 Future<List<String>> _keysIn(Visibility visibility) async {
   final store = BucketCapability.store as CheckedObjectStore;
-  final listing = await store.listAfter(visibility, '', 1000);
+  final listing = await store.listAfter(visibility: visibility, after: '', limit: 1000);
   return listing.objects.map((object) => object.key).toList();
 }
 

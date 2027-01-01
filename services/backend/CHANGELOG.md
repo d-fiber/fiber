@@ -1,5 +1,11 @@
 # Changelog
 
+## 14.0.2
+
+- The internal functions that took two parameters or more, one of them positional, take them named,
+  and an internal function with a single named parameter takes it positional, as
+  `named_parameters_from_two` and `single_parameter_positional` ask. The public API does not change.
+
 ## 14.0.1
 
 - Drops code that nothing in the package ran and that no library exported: `InFlight`,

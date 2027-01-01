@@ -151,7 +151,7 @@ final class NativeNodeDoc implements NodeSource, Finalizable {
       ..clear()
       ..uint(nodes.length);
     for (final node in nodes) {
-      _sent.writeStamp(_query, stamp: node);
+      _sent.writeStamp(out: _query, stamp: node);
     }
     final bytes = _query.written;
     NativeDocChannel.check(
@@ -266,7 +266,7 @@ final class NativeNodeDoc implements NodeSource, Finalizable {
   }
 
   @override
-  NodeValue valueOf(NodeId node, {required String field}) {
+  NodeValue valueOf({required NodeId node, required String field}) {
     final query = _fieldQuery(node: node, field: field);
     return readNodeValue(
       _channel.answered(
@@ -283,7 +283,7 @@ final class NativeNodeDoc implements NodeSource, Finalizable {
   }
 
   @override
-  List<NodeEntry> orderOf(NodeId node, {required String field}) {
+  List<NodeEntry> orderOf({required NodeId node, required String field}) {
     final key = NodeField(node: node, name: field);
     final held = _orders[key];
     final query = _fieldQuery(node: node, field: field);
@@ -304,10 +304,10 @@ final class NativeNodeDoc implements NodeSource, Finalizable {
   }
 
   @override
-  List<NodeEntry> decodedOrderOf({required NodeId node, required String field}) => orderOf(node, field: field);
+  List<NodeEntry> decodedOrderOf({required NodeId node, required String field}) => orderOf(node: node, field: field);
 
   @override
-  NodeId? slotOf(NodeId node, {required String field, String key = ''}) {
+  NodeId? slotOf({required NodeId node, required String field, String key = ''}) {
     _fieldQuery(node: node, field: field);
     _query.text(key);
     final query = _query.written;
@@ -326,10 +326,10 @@ final class NativeNodeDoc implements NodeSource, Finalizable {
 
   @override
   NodeId? decodedSlotOf({required NodeId node, required String field, String key = ''}) =>
-      slotOf(node, field: field, key: key);
+      slotOf(node: node, field: field, key: key);
 
   @override
-  List<NodeEntry> keysOf(NodeId node, {required String field}) {
+  List<NodeEntry> keysOf({required NodeId node, required String field}) {
     final query = _fieldQuery(node: node, field: field);
     return _channel.entries(
       _channel.answered(
@@ -349,13 +349,13 @@ final class NativeNodeDoc implements NodeSource, Finalizable {
   }
 
   @override
-  List<NodeEntry> decodedKeysOf({required NodeId node, required String field}) => keysOf(node, field: field);
+  List<NodeEntry> decodedKeysOf({required NodeId node, required String field}) => keysOf(node: node, field: field);
 
   @override
-  NodeRead readNode(NodeId node, {required NodeShape shape}) {
+  NodeRead readNode({required NodeId node, required NodeShape shape}) {
     final index = _shapeIndex(shape);
     _query.clear();
-    _sent.writeStamp(_query, stamp: node);
+    _sent.writeStamp(out: _query, stamp: node);
     _query.uint(index);
     final query = _query.written;
     final answer = _channel.answered(
@@ -383,8 +383,8 @@ final class NativeNodeDoc implements NodeSource, Finalizable {
   int get entriesPerRead => 256;
 
   @override
-  List<NodeRead> readEntries(
-    NodeId node, {
+  List<NodeRead> readEntries({
+    required NodeId node,
     required String field,
     required int from,
     required int count,
@@ -433,8 +433,8 @@ final class NativeNodeDoc implements NodeSource, Finalizable {
   /// slot query goes on writing its key after.
   Uint8List _fieldQuery({required NodeId node, required String field}) {
     _query.clear();
-    _sent.writeStamp(_query, stamp: node);
-    _sent.writeName(_query, name: field);
+    _sent.writeStamp(out: _query, stamp: node);
+    _sent.writeName(out: _query, name: field);
     return _query.written;
   }
 }

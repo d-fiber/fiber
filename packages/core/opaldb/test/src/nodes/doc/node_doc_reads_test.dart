@@ -63,10 +63,10 @@ void main() {
     final doc = NodeDoc();
     ops.forEach(doc.apply);
     final shape = shapeOf($BookOdb.odbType);
-    final order = doc.orderOf(doc.root!, field: 'books');
+    final order = doc.orderOf(node: doc.root!, field: 'books');
 
     // Act
-    final window = doc.readEntries(doc.root!, field: 'books', from: 1, count: 5, shape: shape);
+    final window = doc.readEntries(node: doc.root!, field: 'books', from: 1, count: 5, shape: shape);
 
     // Assert
     expect(window, hasLength(2));
@@ -75,7 +75,10 @@ void main() {
       final id = order[index + 1].id;
       expect(read.isOf(id), isTrue);
       expect(read.childOf('title'), isNotNull);
-      expect(read.childOf('title')!.valueOf('text'), doc.readNode(id, shape: shape).childOf('title')!.valueOf('text'));
+      expect(
+        read.childOf('title')!.valueOf('text'),
+        doc.readNode(node: id, shape: shape).childOf('title')!.valueOf('text'),
+      );
     }
   });
 

@@ -112,7 +112,7 @@ void main() {
       final out = NodeWriter();
 
       // Act
-      void write() => writeNodeValue(out, value: DateTime(2026));
+      void write() => writeNodeValue(out: out, value: DateTime(2026));
 
       // Assert
       expect(write, throwsArgumentError);

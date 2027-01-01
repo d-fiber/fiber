@@ -138,7 +138,7 @@ final class RemovalRetention {
   /// compacted knowing it and the creation of its node, so that no journal
   /// holds the creation any more, and each ignores it if an older copy
   /// brings it back.
-  bool isForgotten(NodeRemoveOp removal, {required String path}) {
+  bool isForgotten({required NodeRemoveOp removal, required String path}) {
     final created = removal.node;
     bool knows(Map<String, OdbStamp> known) => known.covers(removal.stamp) && known.covers(created);
 

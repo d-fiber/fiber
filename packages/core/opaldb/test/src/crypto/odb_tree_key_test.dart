@@ -71,8 +71,8 @@ void main() {
     ];
 
     // Act
-    final early = OdbTreeKey.after(keys, now: 4000);
-    final late = OdbTreeKey.after(keys, now: 6000);
+    final early = OdbTreeKey.after(keys: keys, now: 4000);
+    final late = OdbTreeKey.after(keys: keys, now: 6000);
 
     // Assert
     expect(early.wall, 5000);

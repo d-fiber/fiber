@@ -49,7 +49,7 @@ import '../support/test_engine.dart';
 
 M readThroughNodes<M extends Object>({required OdbModelType<M> type, required M model}) {
   final clock = OdbClock(replica: 'base', now: () => 1);
-  final ops = flattenNodes(type, model: model, place: null, clock: clock);
+  final ops = flattenNodes(kind: type, model: model, place: null, clock: clock);
   final doc = NodeDoc();
   [
     ...ops,

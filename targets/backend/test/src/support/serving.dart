@@ -91,8 +91,8 @@ final class Reply {
 /// final reply = await send((context) => Response(body: 'hi'), method: 'GET', path: '/');
 /// reply.body; // hi
 /// ```
-Future<Reply> send(
-  Handler handler, {
+Future<Reply> send({
+  required Handler handler,
   required String method,
   required String path,
   Map<String, String> headers = const {},

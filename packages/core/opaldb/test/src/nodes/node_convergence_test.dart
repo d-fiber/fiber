@@ -114,7 +114,7 @@ final class Writer<M extends Object> {
 
 List<NodeOp> created<M extends Object>({required OdbModelType<M> type, required M model}) {
   final clock = OdbClock(replica: 'base', now: () => 1);
-  final ops = flattenNodes(type, model: model, place: null, clock: clock);
+  final ops = flattenNodes(kind: type, model: model, place: null, clock: clock);
   return [...ops, NodeRootOp(clock.next(), root: (ops.first as NodeCreateOp).id)];
 }
 
@@ -131,7 +131,7 @@ List<NodeOp> roundTrip(Iterable<NodeOp> ops) {
 
 NodePage pageRoundTrip(NodePage page) {
   final out = NodeWriter();
-  page.write(out, writers: NodeWriters());
+  page.write(out: out, writers: NodeWriters());
   return NodePage.readFrom(
     input: NodeReader(bytes: out.toBytes()),
     writers: NodeWriters(),
@@ -512,7 +512,7 @@ void main() {
       final doc = paged(doc: writer.doc.dart, pageSize: 5);
       final view = NodeView.of(type: $BookstoreOdb.odbType, doc: doc)!;
       final saved = store(titles);
-      rebaseModel($BookstoreOdb.odbType, model: saved, view: view);
+      rebaseModel(type: $BookstoreOdb.odbType, model: saved, view: view);
       expect(doc.pagesRead, 0, reason: 'a book holds no list to rebase');
       saved.books[17].author.set('Ray');
       final ops = diffNodes(
@@ -611,11 +611,11 @@ void main() {
       );
       final doc = paged(doc: writer.doc.dart, pageSize: 5);
       const known = {'base': OdbStamp(wall: 1 << 40, counter: 0, replica: 'base')};
-      final skipped = doc.compactedSkipping((page) => page.isKnownBy(known));
+      final skipped = doc.compactedSkipping(skips: (page) => page.isKnownBy(known));
       expect(skipped, [isA<NodeRootOp>(), isA<NodeCreateOp>()]);
       expect((skipped.last as NodeCreateOp).inner, isEmpty);
       expect(doc.pagesRead, 0);
-      final all = doc.compactedSkipping((page) => page.isKnownBy(const {}));
+      final all = doc.compactedSkipping(skips: (page) => page.isKnownBy(const {}));
       expect((all.last as NodeCreateOp).inner, hasLength(30));
       expect(
         doc.pagesRead,
@@ -906,11 +906,11 @@ void main() {
   group('the position keys', () {
     test('always find a key between two others', () {
       final random = Random(5);
-      final keys = <String>[OdbPositions.between(null, after: null)];
+      final keys = <String>[OdbPositions.between(before: null, after: null)];
       for (var step = 0; step < 2000; step++) {
         final at = random.nextInt(keys.length + 1);
         final key = OdbPositions.between(
-          at == 0 ? null : keys[at - 1],
+          before: at == 0 ? null : keys[at - 1],
           after: at == keys.length ? null : keys[at],
         );
         keys.insert(at, key);
@@ -925,8 +925,8 @@ void main() {
       String? last;
       String? first;
       for (var step = 0; step < 100000; step++) {
-        last = OdbPositions.between(last, after: null);
-        first = OdbPositions.between(null, after: first);
+        last = OdbPositions.between(before: last, after: null);
+        first = OdbPositions.between(before: null, after: first);
       }
       expect(last!.length, lessThanOrEqualTo(4));
       expect(first!.length, lessThanOrEqualTo(4));
@@ -935,11 +935,11 @@ void main() {
     });
 
     test('give the documented keys', () {
-      expect(OdbPositions.between(null, after: null), 'a0');
-      expect(OdbPositions.between('a0', after: null), 'a1');
-      expect(OdbPositions.between(null, after: 'a0'), 'Zz');
-      expect(OdbPositions.between('a0', after: 'a1'), 'a0V');
-      expect(OdbPositions.between('az', after: null), 'b00');
+      expect(OdbPositions.between(before: null, after: null), 'a0');
+      expect(OdbPositions.between(before: 'a0', after: null), 'a1');
+      expect(OdbPositions.between(before: null, after: 'a0'), 'Zz');
+      expect(OdbPositions.between(before: 'a0', after: 'a1'), 'a0V');
+      expect(OdbPositions.between(before: 'az', after: null), 'b00');
       expect(OdbPositions.spread(3), ['a0', 'a1', 'a2']);
       final spread = OdbPositions.spread(5000);
       for (final index in [0, 1, 61, 62, 63, 3905, 3906, 4999]) {
@@ -950,7 +950,7 @@ void main() {
     test('refuse a text that is no key', () {
       for (final text in ['', 'a', 'x0', 'a0V0', 'a0-', 'A${'0' * 26}']) {
         expect(OdbPositions.isValid(text), isFalse, reason: text);
-        expect(() => OdbPositions.between(text, after: null), throwsArgumentError);
+        expect(() => OdbPositions.between(before: text, after: null), throwsArgumentError);
       }
     });
     test('carry on the chain of a writer, and only its own', () {

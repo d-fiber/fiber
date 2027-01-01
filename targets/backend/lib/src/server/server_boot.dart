@@ -178,7 +178,7 @@ final class ServerBoot {
       alchemySite: alchemySite,
     );
     final listening = startEngine(
-      settings: _engineSettings(address, port: port, table: table, isolates: isolates),
+      settings: _engineSettings(address: address, port: port, table: table, isolates: isolates),
       routes: table.routes,
       dispatch: table.dispatch,
       address: address,
@@ -214,7 +214,7 @@ final class ServerBoot {
         alchemySite: alchemySite,
       );
       if (running.swapHandlers(
-        settings: _engineSettings(address, port: port, table: table),
+        settings: _engineSettings(address: address, port: port, table: table),
         routes: table.routes,
         dispatch: table.dispatch,
       )) {
@@ -234,8 +234,8 @@ final class ServerBoot {
   /// The settings the engine starts with to serve [table] on [address] and
   /// [port], from [isolates] isolates, read from the environment as
   /// [start] describes.
-  engine.EngineSettings _engineSettings(
-    InternetAddress address, {
+  engine.EngineSettings _engineSettings({
+    required InternetAddress address,
     required int port,
     required EngineTable table,
     int isolates = 1,

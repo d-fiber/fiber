@@ -103,9 +103,9 @@ final class ZoneTransaction {
   /// it in a state that is not known. A body that returns although a
   /// statement of its transaction failed outside a guarded write rolls back
   /// too, and throws the error of that statement.
-  static Future<T> run<T>(
-    DatabasePool pool,
-    Future<T> Function() body, {
+  static Future<T> run<T>({
+    required DatabasePool pool,
+    required Future<T> Function() body,
     List<PostgresSetting> settings = const [],
     bool isSerializable = false,
   }) async {
@@ -229,9 +229,9 @@ final class ZoneTransaction {
   /// transaction would fail on a connection back in the pool, or run
   /// outside without anyone knowing, and one run beside a nested
   /// transaction would be rolled back with its savepoint.
-  Future<PostgresAnswer> statement(
-    List<PostgresSetting>? settings,
-    String sql, {
+  Future<PostgresAnswer> statement({
+    required List<PostgresSetting>? settings,
+    required String sql,
     List<Object?> parameters = const [],
     List<int> types = const [],
     bool isSimple = false,
@@ -306,8 +306,8 @@ final class _FrameSession implements DatabaseSession {
     bool isDescribed = false,
     Duration? timeout,
   }) => _transaction.statement(
-    null,
-    sql,
+    settings: null,
+    sql: sql,
     parameters: parameters,
     types: types,
     isSimple: isSimple,

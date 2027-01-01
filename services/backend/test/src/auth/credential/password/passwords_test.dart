@@ -35,7 +35,7 @@ import '../../support/auth_harness.dart';
 void main() {
   final user = testRole(name: 'user');
 
-  setUp(() => startAuth([user]));
+  setUp(() => startAuth(roles: [user]));
   tearDown(closeAuth);
 
   AuthenticatedCaller callerOf(SessionTokens session) => AuthenticatedCaller(

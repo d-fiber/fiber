@@ -56,7 +56,7 @@ final class JournalPaths {
   JournalPaths();
 
   /// Writes [path] to [out].
-  void write(NodeWriter out, {required String path}) {
+  void write({required NodeWriter out, required String path}) {
     final index = _indexes[path];
     if (index != null) {
       out.uint(index + 1);

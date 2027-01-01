@@ -271,8 +271,8 @@ class Request with _MessageBody {
     final maxBytes = _maxBodyBytes ?? defaultMaxBodyBytes;
     if (_declaredOver(maxBytes)) return Stream.error(_tooLarge(maxBytes));
     final timeout = _bodyTimeout ?? defaultBodyTimeout;
-    return _source.boundedRead(maxBytes, timeout: timeout) ??
-        _within(_takeBody(), maxBytes: maxBytes, timeout: timeout);
+    return _source.boundedRead(maxBytes: maxBytes, timeout: timeout) ??
+        _within(stream: _takeBody(), maxBytes: maxBytes, timeout: timeout);
   }
 
   /// The body read whole as text, within [_maxBodyBytes] and
@@ -288,8 +288,8 @@ class Request with _MessageBody {
   /// by the engine for a body it received, counted here otherwise.
   Future<List<int>> _boundedBytes(int maxBytes) {
     final timeout = _bodyTimeout ?? defaultBodyTimeout;
-    final bounded = _source.boundedRead(maxBytes, timeout: timeout);
-    return bounded == null ? _gathered(_takeBody(), maxBytes: maxBytes, timeout: timeout) : _collected(bounded);
+    final bounded = _source.boundedRead(maxBytes: maxBytes, timeout: timeout);
+    return bounded == null ? _gathered(stream: _takeBody(), maxBytes: maxBytes, timeout: timeout) : _collected(bounded);
   }
 
   /// Whether the `Content-Length` this request declares is over

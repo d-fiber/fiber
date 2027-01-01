@@ -210,8 +210,8 @@ void main() {
           // Act
           for (final glyph in icons) {
             final ink = await GlyphInk.measure(
-              tester,
-              RawIcon(icon: glyph, size: GlyphInk.side, color: const Color(0xFF000000)),
+              tester: tester,
+              icon: RawIcon(icon: glyph, size: GlyphInk.side, color: const Color(0xFF000000)),
             );
             final outline = _reachOf(glyph: glyph, fonts: fonts, isApple: Platform.isMacOS);
             if ((ink.reach - outline).abs() > 1.5) {

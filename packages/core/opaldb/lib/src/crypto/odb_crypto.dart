@@ -113,7 +113,7 @@ final class OdbCrypto {
   /// and the sealed values stay sealed. A tree without a key yet takes this
   /// key, whose public half its first sealed value writes.
   @internal
-  Future<bool> hold({required String privateKey}) async {
+  Future<bool> hold(String privateKey) async {
     final String derived;
     try {
       derived = OdbKeyPair.of(privateKey).publicKey;
@@ -230,7 +230,7 @@ final class OdbCrypto {
     _write(
       OdbTreeKey(
         publicKey: pair.publicKey,
-        stamp: OdbTreeKey.after(keys, now: DateTime.now().millisecondsSinceEpoch),
+        stamp: OdbTreeKey.after(keys: keys, now: DateTime.now().millisecondsSinceEpoch),
       ),
     );
     _state.privateKey = pair.privateKey;
@@ -282,7 +282,7 @@ final class _KeyState {
 extension OdbCryptoRotationExtension on OdbCrypto {
   /// Runs [writes] with [privateKey] as the rotating key, given back once
   /// they end, whether they throw or not.
-  Future<void> rotating(String privateKey, {required Future<void> Function() writes}) async {
+  Future<void> rotating({required String privateKey, required Future<void> Function() writes}) async {
     _state.rotating = privateKey;
     try {
       await writes();

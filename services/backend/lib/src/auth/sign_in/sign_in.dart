@@ -184,7 +184,7 @@ final class SignIn {
   /// ```dart
   /// final options = await Auth.user.signIn.passkeyOptions(device: device) as PasskeyChallenge;
   /// ```
-  Future<SignInResult> passkeyOptions({required DeviceProof device}) => passkeyOptionsOf(role, device);
+  Future<SignInResult> passkeyOptions({required DeviceProof device}) => passkeyOptionsOf(role: role, device: device);
 
   /// Signs in with the passkey [credential], the JSON of
   /// `PublicKeyCredential.toJSON()` that answers [passkeyOptions], from the
@@ -221,7 +221,7 @@ final class SignIn {
   /// // hand issued.nonce to Google's sign-in, then:
   /// await Auth.user.signIn.google(idToken, nonce: issued.nonce, device: device);
   /// ```
-  Future<SignInResult> nonce({required DeviceProof device}) => providerNonceOf(role, device);
+  Future<SignInResult> nonce({required DeviceProof device}) => providerNonceOf(role: role, device: device);
 
   /// Signs in with the identity token Google gave the client for [nonce],
   /// creating the account with [fields] when the person is new.

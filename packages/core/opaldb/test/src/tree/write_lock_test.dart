@@ -180,7 +180,7 @@ void main() {
       await Process.run('git', ['init', '--quiet', tree]);
 
       // Act
-      await WriteLock(WriteLock.fileOf(tree, name: 'journal.a')).hold(() {});
+      await WriteLock(WriteLock.fileOf(treeFolder: tree, name: 'journal.a')).hold(() {});
       final status = await Process.run('git', [
         'status',
         '--porcelain',
@@ -204,7 +204,7 @@ void main() {
 
   test('another program waits for the lock this one holds', tags: 'engine', () async {
     // Arrange
-    final path = WriteLock.fileOf(folder.path, name: 'journal.a');
+    final path = WriteLock.fileOf(treeFolder: folder.path, name: 'journal.a');
     final script = (await Isolate.resolvePackageUri(
       Uri.parse('package:fiber_opaldb/fiber_opaldb.dart'),
     ))!.resolve('../test/src/support/hold_lock.dart');
@@ -235,7 +235,7 @@ void main() {
   test('locks again, before a write, a lock file git clean removed while it was held', () async {
     // Arrange
     final tree = p.join(folder.path, 'my.library');
-    final path = WriteLock.fileOf(tree, name: 'journal.a');
+    final path = WriteLock.fileOf(treeFolder: tree, name: 'journal.a');
     int? other;
 
     // Act
@@ -257,7 +257,7 @@ void main() {
   test('refuses a write once git clean removed the lock held and another program took it', () async {
     // Arrange
     final tree = p.join(folder.path, 'my.library');
-    final path = WriteLock.fileOf(tree, name: 'journal.a');
+    final path = WriteLock.fileOf(treeFolder: tree, name: 'journal.a');
     int? other;
 
     // Act

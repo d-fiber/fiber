@@ -49,7 +49,7 @@ void main() {
 
       final wrapped = handler.use(provider<int>((_) => 42)).use(provider<String>((_) => 'answer'));
 
-      expect((await send(wrapped, method: 'GET', path: '/')).body, 'answer 42');
+      expect((await send(handler: wrapped, method: 'GET', path: '/')).body, 'answer 42');
     });
 
     test('a value provided again hides the earlier one below it', () async {
@@ -57,7 +57,7 @@ void main() {
 
       final wrapped = handler.use(provider<String>((_) => 'inner')).use(provider<String>((_) => 'outer'));
 
-      expect((await send(wrapped, method: 'GET', path: '/')).body, 'inner');
+      expect((await send(handler: wrapped, method: 'GET', path: '/')).body, 'inner');
     });
 
     test('create runs at each read and never when nothing reads', () async {
@@ -70,12 +70,12 @@ void main() {
       }
 
       await send(
-        handler.use(provider<Object>((_) => built++)),
+        handler: handler.use(provider<Object>((_) => built++)),
         method: 'GET',
         path: '/',
       );
       await send(
-        ((RequestContext _) => Response()).use(
+        handler: ((RequestContext _) => Response()).use(
           provider<Object>((_) => built += 100),
         ),
         method: 'GET',
@@ -98,7 +98,7 @@ void main() {
             provider<second.Token>((_) => const second.Token('second')),
           );
 
-      expect((await send(wrapped, method: 'GET', path: '/')).body, 'first second');
+      expect((await send(handler: wrapped, method: 'GET', path: '/')).body, 'first second');
     });
 
     test('a provided value crosses a middleware and a handler tried second', () async {
@@ -116,7 +116,7 @@ void main() {
 
       final wrapped = tryingTwo.use(provider<String>((_) => 'kept'));
 
-      expect((await send(wrapped, method: 'GET', path: '/')).body, 'kept');
+      expect((await send(handler: wrapped, method: 'GET', path: '/')).body, 'kept');
     });
 
     test(
@@ -132,7 +132,7 @@ void main() {
           return Response();
         }
 
-        await send(handler, method: 'GET', path: '/');
+        await send(handler: handler, method: 'GET', path: '/');
 
         expect(
           error,
@@ -152,7 +152,7 @@ void main() {
 
       final wrapped = handler.use(_tag('a')).use(_tag('b'));
 
-      expect((await send(wrapped, method: 'GET', path: '/')).body, 'b(a(h))');
+      expect((await send(handler: wrapped, method: 'GET', path: '/')).body, 'b(a(h))');
     });
 
     test(
@@ -163,7 +163,7 @@ void main() {
             .addMiddleware(_tag('second'))
             .addHandler((_) => Response(body: 'h'));
 
-        expect((await send(handler, method: 'GET', path: '/')).body, 'first(second(h))');
+        expect((await send(handler: handler, method: 'GET', path: '/')).body, 'first(second(h))');
       },
     );
 
@@ -172,7 +172,7 @@ void main() {
         (_) => Response(body: 'h'),
       );
 
-      expect((await send(handler, method: 'GET', path: '/')).body, 'h');
+      expect((await send(handler: handler, method: 'GET', path: '/')).body, 'h');
     });
 
     test(
@@ -187,7 +187,7 @@ void main() {
         );
 
         final reply = await send(
-          handler.use(logBody),
+          handler: handler.use(logBody),
           method: 'POST',
           path: '/',
           body: 'data',

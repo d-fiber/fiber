@@ -168,7 +168,7 @@ final class Delivery {
           final address = refusal!.recipients[refused];
           answer = await _attempt(() => _suppressions!.suppress(address: address, reason: reason));
         case kit.MailDeliveryTell(:final outcome, recipients: final positions, :final reason):
-          await _callbacks.tell(outcome, email: only(positions), reason: reason);
+          await _callbacks.tell(outcome: outcome, email: only(positions), reason: reason);
           answer = const kit.MailDeliveryAnswer.nothing();
         case kit.MailDeliveryEnd(:final isRethrown):
           if (isRethrown) Error.throwWithStackTrace(failure!, failedAt!);

@@ -89,7 +89,7 @@ abstract final class JournalChanges {
   /// burst of writes arrived, and once as soon as the watch is in place:
   /// a write made before, whose event the watch could not see, is then
   /// read all the same.
-  static void follow(String path, {required void Function() moved}) {
+  static void follow({required String path, required void Function() moved}) {
     final followers = _followers[path];
     if (followers != null) {
       followers.add(moved);

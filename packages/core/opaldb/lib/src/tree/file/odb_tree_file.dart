@@ -200,7 +200,7 @@ abstract final class OdbTreeFile {
       final length = tree.length;
       final held = length <= 0
           ? const <TreeFileLine>[]
-          : TreeFile.scan(tree.range(start: 0, end: length), first: 1).lines;
+          : TreeFile.scan(bytes: tree.range(start: 0, end: length), first: 1).lines;
       final heldAssets = treeFileAssets(length <= 0 ? Uint8List(0) : tree.range(start: 0, end: length));
       final keyLines = keys
           .map(
@@ -253,7 +253,7 @@ abstract final class OdbTreeFile {
     final tree = TreeFile(path);
     final length = tree.length;
     if (length < 0) return null;
-    final scan = TreeFile.scan(tree.range(start: 0, end: length), first: 1);
+    final scan = TreeFile.scan(bytes: tree.range(start: 0, end: length), first: 1);
     final sections = <String>{};
     final assets = <String>{};
     final damaged = <OdbDamagedLine>[];

@@ -205,7 +205,7 @@ final class ProductionMode extends ServerMode {
     final others = await Future.wait([
       for (var index = 1; index < isolates; index++)
         ServerIsolate.spawn(
-          boot.server,
+          server: boot.server,
           port: listening.port,
           isolates: isolates,
           engineAddress: listening.engineAddress,
@@ -218,7 +218,7 @@ final class ProductionMode extends ServerMode {
     );
     await stop;
     await Future.wait([
-      shutDown(listening),
+      shutDown(server: listening),
       for (final other in others) other.stop(),
     ]);
     exit(0);

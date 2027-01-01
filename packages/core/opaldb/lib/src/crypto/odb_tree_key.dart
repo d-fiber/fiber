@@ -108,7 +108,7 @@ final class OdbTreeKey implements Comparable<OdbTreeKey> {
   /// with a writer of its own drawn at random: a rotation made after another
   /// one was pulled wins over it, and two made at once are ordered alike on
   /// every clone.
-  static OdbStamp after(List<OdbTreeKey> keys, {required int now}) {
+  static OdbStamp after({required List<OdbTreeKey> keys, required int now}) {
     final latest = keys.fold(OdbStamp.zero, (latest, key) => key.stamp.isAfter(latest) ? key.stamp : latest);
     final writer = base64Url.encode([for (var index = 0; index < 12; index++) _random.nextInt(256)]);
     return now > latest.wall

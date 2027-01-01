@@ -83,8 +83,8 @@ void main() => group('the shape of the server scribe generates', () {
   final handler = RouteTable(_buildRoutes()).call;
 
   test('answers the routes of the root directory', () async {
-    final index = await send(handler, method: 'GET', path: '/');
-    final about = await send(handler, method: 'GET', path: '/about');
+    final index = await send(handler: handler, method: 'GET', path: '/');
+    final about = await send(handler: handler, method: 'GET', path: '/about');
 
     expect(index.body, 'index');
     expect(index.headers['x-global'], '1');
@@ -92,13 +92,13 @@ void main() => group('the shape of the server scribe generates', () {
   });
 
   test('answers the index of a folder with and without its slash', () async {
-    expect((await send(handler, method: 'GET', path: '/files')).body, 'files ');
-    expect((await send(handler, method: 'GET', path: '/files/')).body, 'files ');
-    expect((await send(handler, method: 'GET', path: '/files/readme')).body, 'readme');
+    expect((await send(handler: handler, method: 'GET', path: '/files')).body, 'files ');
+    expect((await send(handler: handler, method: 'GET', path: '/files/')).body, 'files ');
+    expect((await send(handler: handler, method: 'GET', path: '/files/readme')).body, 'readme');
   });
 
   test('passes directory and file parameters to a nested route', () async {
-    final reply = await send(handler, method: 'GET', path: '/ada/42');
+    final reply = await send(handler: handler, method: 'GET', path: '/ada/42');
 
     expect(reply.body, 'ada/42');
     expect(reply.headers['x-user'], '1');
@@ -107,7 +107,7 @@ void main() => group('the shape of the server scribe generates', () {
 
   test('answers the 404 of the engine, past every middleware, when no route '
       'has the path', () async {
-    final reply = await send(handler, method: 'GET', path: '/ada/42/more');
+    final reply = await send(handler: handler, method: 'GET', path: '/ada/42/more');
 
     expect(reply.status, 404);
     expect(reply.body, missingBody);

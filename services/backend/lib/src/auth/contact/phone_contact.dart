@@ -94,7 +94,10 @@ final class PhoneContact extends Contact {
   @override
   List<BucketLimit> limitsOf({required AuthClient role, required String address}) => [
     BucketLimit(limit: AuthLimits.phoneCodeTarget(role.name), bucket: AuthLimits.targetBucket(address)),
-    BucketLimit(limit: AuthLimits.smsBudget(role.name, role.smsHourlyLimit), bucket: AuthLimits.everyone),
+    BucketLimit(
+      limit: AuthLimits.smsBudget(role: role.name, perHour: role.smsHourlyLimit),
+      bucket: AuthLimits.everyone,
+    ),
   ];
 
   @override

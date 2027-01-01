@@ -43,8 +43,8 @@ extension _FolderJournals on NodeStore {
     _rewindHeldSince = null;
     if (isRewound) {
       _restart(folder);
-      _replaced(logs, folder: folder);
-    } else if (_replaced(logs, folder: folder)) {
+      _replaced(logs: logs, folder: folder);
+    } else if (_replaced(logs: logs, folder: folder)) {
       _forgetRead();
     }
     final reads = folder.reads;
@@ -97,7 +97,7 @@ extension _FolderJournals on NodeStore {
   /// A new generation of this writer itself, which another program of the
   /// same writer compacted, becomes the one [NodeStore.own] names:
   /// appending to the older one would write where no reader reads.
-  bool _replaced(List<File> logs, {required _FolderMedium folder}) {
+  bool _replaced({required List<File> logs, required _FolderMedium folder}) {
     var isReplaced = false;
     for (final log in logs) {
       final named = JournalName.of(log);
@@ -205,7 +205,7 @@ extension _FolderJournals on NodeStore {
     if (author == null && journal.existsSync() && journal.lengthSync() > read.at) {
       journals.truncate(journal: journal, length: read.at);
     }
-    final from = journals.append(journal, parts: parts);
+    final from = journals.append(journal: journal, parts: parts);
     _syncSoon();
     final length = parts.fold(0, (total, part) => total + part.length);
     final builder = BytesBuilder(copy: false);
@@ -247,7 +247,7 @@ extension _FolderJournals on NodeStore {
                   return null;
                 }
               },
-        forget: (removal) => _retention.isForgotten(removal, path: path),
+        forget: (removal) => _retention.isForgotten(removal: removal, path: path),
       );
       for (final op in ops) {
         OpRecord(path, op: op).writeTo(out: out, tables: tables);
@@ -286,11 +286,14 @@ extension _FolderJournals on NodeStore {
               ..add(head.toBytes())
               ..add(records))
             .takeBytes();
-    journals.replace(journal: journals.journalOf(next), bytes: bytes);
+    journals.replace(
+      journal: journals.journalOf(generation: next),
+      bytes: bytes,
+    );
     _generation = next;
     _compactedSize = bytes.length;
     _noteEpoch(length: bytes.length, end: bytes);
-    journals.discard(older.map(journals.journalOf).toList());
+    journals.discard(older.map((generation) => journals.journalOf(generation: generation)).toList());
     _knowledge.writers[replica] = {..._knowledge.known};
     _forgetRead();
     refresh();

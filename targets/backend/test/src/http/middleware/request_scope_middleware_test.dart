@@ -56,14 +56,14 @@ void main() {
         );
 
     test('runs each request in a scope with its address', () async {
-      final reply = await send(pipeline.addHandler(describe), method: 'GET', path: '/');
+      final reply = await send(handler: pipeline.addHandler(describe), method: 'GET', path: '/');
 
       expect(reply.body, 'anonymous from 127.0.0.1');
     });
 
     test('records the caller the authentication proved', () async {
       final reply = await send(
-        pipeline.addHandler(describe),
+        handler: pipeline.addHandler(describe),
         method: 'GET',
         path: '/',
         headers: {'authorization': 'Bearer good'},
@@ -77,13 +77,13 @@ void main() {
         (_) => Response(body: '${RequestScope.current?.userAgent}'),
       );
       final short = await send(
-        handler,
+        handler: handler,
         method: 'GET',
         path: '/',
         headers: {'user-agent': 'Scribe/1.0'},
       );
       final long = await send(
-        handler,
+        handler: handler,
         method: 'GET',
         path: '/',
         headers: {'user-agent': 'x' * 300},
@@ -95,7 +95,7 @@ void main() {
 
     test(
       'leaves no scope outside the middleware',
-      () async => expect((await send(describe, method: 'GET', path: '/')).body, 'no scope'),
+      () async => expect((await send(handler: describe, method: 'GET', path: '/')).body, 'no scope'),
     );
 
     test('gives a request built in memory a new identifier and no address', () async {
@@ -130,7 +130,7 @@ void main() {
 
     test('keeps the request id and the trace a trusted proxy sent', () async {
       final reply = await send(
-        correlated({'TRUSTED_PROXY_HOPS': '1'}),
+        handler: correlated({'TRUSTED_PROXY_HOPS': '1'}),
         method: 'GET',
         path: '/',
         headers: {
@@ -152,7 +152,7 @@ void main() {
     test('ignores the request id and the trace a client sent straight to '
         'the server', () async {
       final reply = await send(
-        correlated(const {}),
+        handler: correlated(const {}),
         method: 'GET',
         path: '/',
         headers: {'x-request-id': 'forged', 'traceparent': traceparent},
@@ -169,7 +169,7 @@ void main() {
         'character outside its set', () async {
       Future<String?> idFor(String sent) async {
         final reply = await send(
-          correlated({'TRUSTED_PROXY_HOPS': '1'}),
+          handler: correlated({'TRUSTED_PROXY_HOPS': '1'}),
           method: 'GET',
           path: '/',
           headers: {'x-request-id': sent},
@@ -199,7 +199,7 @@ void main() {
         );
 
         final reply = await send(
-          handler,
+          handler: handler,
           method: 'GET',
           path: '/',
           headers: {'traceparent': traceparent},

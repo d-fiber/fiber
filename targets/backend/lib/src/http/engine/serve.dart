@@ -155,11 +155,7 @@ const _serveLog = Logger('http');
 /// }
 /// ```
 @internal
-Response failedRequest(
-  Request request, {
-  required Object error,
-  required StackTrace stackTrace,
-}) {
+Response failedRequest({required Request request, required Object error, required StackTrace stackTrace}) {
   _serveLog.error(
     message: 'a handler failed, answered 500',
     fields: {'method': request._source.method, 'path': request.uri.path},

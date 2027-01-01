@@ -46,4 +46,4 @@ import 'package:fiber_backend_services/src/auth/tables/gen/database.dart';
 /// final existed = await deleteAccountOf(AccountId(id));
 /// ```
 Future<bool> deleteAccountOf(AccountId accountId) async =>
-    await runChange(kit.ChangeEntry.purgeAccount, account: accountId) is Changed;
+    await runChange(entry: kit.ChangeEntry.purgeAccount, account: accountId) is Changed;

@@ -67,7 +67,7 @@ final class Factors {
   ///
   /// The app asks nothing at sign-in until [confirm] accepts a first code.
   /// Throws a [StateError] when the row cannot be written.
-  Future<NewTotpApp> start(Account account, {required String issuer}) async {
+  Future<NewTotpApp> start({required Account account, required String issuer}) async {
     final app = _kit.newApp(account.id, email: account.email, phone: account.phone, issuer: issuer);
     final written = await accountTotpTable.save(
       AccountTotpDraft(accountId: account.id, secret: app.sealed, lastStep: 0, createdAt: Clock.now()),
@@ -80,7 +80,7 @@ final class Factors {
 
   /// Whether [code] is the current code of the unconfirmed app of
   /// [accountId], which it confirms when it is.
-  Future<bool> confirm(AccountId accountId, String code) =>
+  Future<bool> confirm({required AccountId accountId, required String code}) =>
       _accept(accountId: accountId, code: code, isConfirming: true);
 
   /// Whether [code] is the current code of the confirmed app of

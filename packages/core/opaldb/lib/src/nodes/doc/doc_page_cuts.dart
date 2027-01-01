@@ -88,7 +88,7 @@ final class DocPageCuts {
     var start = 0;
     for (var end = 1; end <= entries.length; end++) {
       if (end < entries.length &&
-          (!_cutsAfter(entries[end - 1], length: end - start, pageSize: pageSize) ||
+          (!_cutsAfter(last: entries[end - 1], length: end - start, pageSize: pageSize) ||
               _keyOf(entries[end]) == _keyOf(entries[end - 1]))) {
         continue;
       }
@@ -133,7 +133,7 @@ final class DocPageCuts {
 /// keep a page close to [pageSize]: cut only by the hash, a page that a
 /// read reaches would hold twice as many entries on average, which
 /// doubled what decoding one book costs (relevé du 2026-11-17).
-bool _cutsAfter(NodeId last, {required int length, required int pageSize}) {
+bool _cutsAfter({required NodeId last, required int length, required int pageSize}) {
   final half = pageSize ~/ 2;
   if (length >= 2 * pageSize) return true;
   return length >= half && NodeIdFilter.hashOf(last) % (half < 1 ? 1 : half) == 0;

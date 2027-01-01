@@ -57,9 +57,9 @@ final class NodePlaceOp extends NodeOp {
   @override
   void _writeBody({required NodeWriter out, required NodeWriters writers}) {
     writers
-      ..writeStamp(out, stamp: node)
-      ..writeStamp(out, stamp: place.parent)
-      ..writeName(out, name: place.field);
+      ..writeStamp(out: out, stamp: node)
+      ..writeStamp(out: out, stamp: place.parent)
+      ..writeName(out: out, name: place.field);
     out.text(place.key);
   }
 }

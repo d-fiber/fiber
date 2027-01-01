@@ -261,7 +261,7 @@ final class QueueClient<T extends JsonModel> {
     }
     final outgoing = jobs.map(_outgoing).toList();
     if (outgoing.isNotEmpty) {
-      await QueueCapability.send(this, outgoing, delay ?? Duration.zero);
+      await QueueCapability.send(queue: this, jobs: outgoing, delay: delay ?? Duration.zero);
     }
     return outgoing.map((job) => JobId<T>.trusted(job.id)).toList();
   }
@@ -281,7 +281,7 @@ final class QueueClient<T extends JsonModel> {
   /// await reminders.cancel(id);
   /// ```
   Future<bool> cancel(JobId<T> id) async =>
-      QueueCapability.pushed?.cancel(id.value) ?? await QueueCapability.cancel(this, id.value);
+      QueueCapability.pushed?.cancel(id.value) ?? await QueueCapability.cancel(queue: this, id: id.value);
 
   /// The dead-letter queue of this queue, to read, retry and purge.
   DeadLetters<T> get deadLetters => DeadLetters<T>(this);
@@ -309,7 +309,7 @@ final class QueueClient<T extends JsonModel> {
   /// queue is held as a `QueueClient<JsonModel>`.
   @internal
   Future<Worker<T>> worker({required Broker broker, required DelayedJobs delayed}) =>
-      Worker.initialize(this, broker: broker, delayed: delayed);
+      Worker.initialize(queue: this, broker: broker, delayed: delayed);
 
   /// The doubling wait before [attempt] is tried again, without what
   /// [QueueClientBuilder.retryWhen] may choose.

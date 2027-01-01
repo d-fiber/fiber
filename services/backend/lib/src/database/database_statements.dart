@@ -141,9 +141,9 @@ abstract final class DatabaseStatements {
   /// may be of any type, so that it is described before it runs
   /// (`PostgresPoolHandle.execute`). [types] gives the type of a parameter
   /// by its number, the type Postgres infers past it.
-  static Future<PostgresAnswer> execute(
-    String sql,
-    List<Object?> parameters, {
+  static Future<PostgresAnswer> execute({
+    required String sql,
+    required List<Object?> parameters,
     required RowScope scope,
     List<int> types = const [],
     bool isFromReplica = false,
@@ -152,8 +152,8 @@ abstract final class DatabaseStatements {
     final transaction = ZoneTransaction.current;
     if (transaction != null) {
       return transaction.statement(
-        scope.settings,
-        sql,
+        settings: scope.settings,
+        sql: sql,
         parameters: parameters,
         types: types,
         isDescribed: !isTrusted,
@@ -171,10 +171,10 @@ abstract final class DatabaseStatements {
     );
     if (answer != null) return answer;
     return ZoneTransaction.run(
-      read.pool,
-      () => execute(
-        sql,
-        parameters,
+      pool: read.pool,
+      body: () => execute(
+        sql: sql,
+        parameters: parameters,
         scope: scope,
         types: types,
         isTrusted: isTrusted,
@@ -192,14 +192,16 @@ abstract final class DatabaseStatements {
   /// current zone it runs in the order of its statements, under the
   /// settings already in force, which it does not read. [types] gives the
   /// type of a parameter by its number, as [execute] says.
-  static Future<PostgresAnswer> plain(
-    String sql,
-    List<Object?> parameters, {
+  static Future<PostgresAnswer> plain({
+    required String sql,
+    required List<Object?> parameters,
     List<int> types = const [],
     bool isFromReplica = false,
   }) async {
     final transaction = ZoneTransaction.current;
-    if (transaction != null) return transaction.statement(null, sql, parameters: parameters, types: types);
+    if (transaction != null) {
+      return transaction.statement(settings: null, sql: sql, parameters: parameters, types: types);
+    }
     final read = InitializedPools.require().forRead(isFromReplica);
     if (read.settings.isEmpty) return read.pool.execute(sql: sql, parameters: parameters, types: types);
     final answer = await ZoneTransaction.once(
@@ -211,8 +213,8 @@ abstract final class DatabaseStatements {
     );
     if (answer != null) return answer;
     return ZoneTransaction.run(
-      read.pool,
-      () => plain(sql, parameters, types: types),
+      pool: read.pool,
+      body: () => plain(sql: sql, parameters: parameters, types: types),
       settings: read.settings,
     );
   }
@@ -253,7 +255,7 @@ abstract final class DatabaseStatements {
     final result = await measured(
       table: null,
       sql: sql,
-      statement: () => plain(sql, parameters),
+      statement: () => plain(sql: sql, parameters: parameters),
     );
     return rowsOf(result);
   }

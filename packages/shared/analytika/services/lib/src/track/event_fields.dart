@@ -91,7 +91,7 @@ final class EventFields {
   static Map<String, Object?> _frozenObject({required Map<String, Object?> object, required Set<Object> inside}) {
     if (!inside.add(object)) throw const _HoldsItself();
     final copy = Map<String, Object?>.unmodifiable({
-      for (final MapEntry(:key, :value) in object.entries) key: _frozen(value, inside: inside),
+      for (final MapEntry(:key, :value) in object.entries) key: _frozen(value: value, inside: inside),
     });
     inside.remove(object);
     return copy;
@@ -100,7 +100,7 @@ final class EventFields {
   /// [value] as it is recorded: a map or a list as an unmodifiable copy at
   /// every depth, a NaN or infinite number as `null`, and any other value
   /// as it is; throws a [_HoldsItself] when it is inside itself.
-  static Object? _frozen(Object? value, {required Set<Object> inside}) {
+  static Object? _frozen({required Object? value, required Set<Object> inside}) {
     switch (value) {
       case final double number when !number.isFinite:
         return null;
@@ -108,7 +108,7 @@ final class EventFields {
         return _frozenObject(object: object, inside: inside);
       case final Iterable<Object?> values:
         if (!inside.add(values)) throw const _HoldsItself();
-        final copy = List<Object?>.unmodifiable(values.map((item) => _frozen(item, inside: inside)).toList());
+        final copy = List<Object?>.unmodifiable(values.map((item) => _frozen(value: item, inside: inside)).toList());
         inside.remove(values);
         return copy;
       case _:

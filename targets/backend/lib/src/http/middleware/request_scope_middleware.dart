@@ -110,7 +110,7 @@ Middleware requestScope() {
           } on Refusal catch (refusal) {
             return Failure(refusal).toResponse();
           } on Object catch (error, stackTrace) {
-            return failedRequest(context.request, error: error, stackTrace: stackTrace);
+            return failedRequest(request: context.request, error: error, stackTrace: stackTrace);
           }
         },
       ),

@@ -84,7 +84,7 @@ final class OdbTreeCrypto {
       }
     }
     await keys.rotating(
-      pair.privateKey,
+      privateKey: pair.privateKey,
       writes: () async {
         for (final _ReadFile(:file, :model) in read) {
           await file.save(model);

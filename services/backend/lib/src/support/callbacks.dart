@@ -73,7 +73,7 @@ final class Callbacks<T> {
   /// Runs each callback, in order, on the event [build] makes, built once and
   /// only when there is a callback; one that throws is logged with [fields]
   /// and the next one runs.
-  Future<void> tell(T Function() build, Map<String, Object?> fields) async {
+  Future<void> tell({required T Function() build, required Map<String, Object?> fields}) async {
     if (_callbacks.isEmpty) return;
     final event = build();
     for (final callback in List.of(_callbacks)) {
@@ -81,10 +81,10 @@ final class Callbacks<T> {
         await callback(event);
       } on Object catch (error, stackTrace) {
         _log.failure(
-          'callback failed',
-          {'callback': name, ...fields},
-          error,
-          stackTrace,
+          message: 'callback failed',
+          fields: {'callback': name, ...fields},
+          error: error,
+          stackTrace: stackTrace,
         );
       }
     }

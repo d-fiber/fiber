@@ -657,7 +657,7 @@ void main() {
 
     test('matches a key that repeats in its pattern', () async {
       final root = OdbTreeRoot(folder: folder.path);
-      expect(await root.crypto.hold(privateKey: key), isTrue);
+      expect(await root.crypto.hold(key), isTrue);
       final entries = FilesOdb<Loan>(
         folder: folder.path,
         pattern: 'books/{key}/{key}.xml',

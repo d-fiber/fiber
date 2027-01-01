@@ -421,7 +421,7 @@ void main() {
       await createLibrary(tree);
       final clock = OdbClock(replica: 'local');
       final ops = flattenNodes(
-        $BookstoreOdb.odbType,
+        kind: $BookstoreOdb.odbType,
         model: Bookstore()
           ..name.set('Old')
           ..books.addModel(book('kept')),

@@ -39,10 +39,7 @@ import 'package:fiber_backend_engine/kit.dart' as kit;
 /// when an origin is served neither on it nor under it, or by http
 /// outside this machine: a browser refuses a passkey of a domain the page
 /// is not on, and a passkey over http proves nothing.
-PasskeyDomain passkeyDomainOf(
-  Environment environment,
-  Uri? appUrl,
-) {
+PasskeyDomain passkeyDomainOf({required Environment environment, required Uri? appUrl}) {
   final rpId =
       environment.get<String?>('PASSKEY_RP_ID')?.trim().toLowerCase() ??
       (appUrl == null || appUrl.host.isEmpty ? null : appUrl.host);

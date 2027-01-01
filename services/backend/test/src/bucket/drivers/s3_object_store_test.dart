@@ -93,8 +93,8 @@ void main() async {
     final bytes = Uint8List.fromList(utf8.encode('hashed once'));
 
     await store.putHashed(
-      key,
-      bytes,
+      key: key,
+      bytes: bytes,
       sha256: sha256.convert(bytes).toString(),
       visibility: Visibility.private,
       contentType: 'text/plain',

@@ -56,8 +56,8 @@ final class NodeSetOp extends NodeOp {
   @override
   void _writeBody({required NodeWriter out, required NodeWriters writers}) {
     writers
-      ..writeStamp(out, stamp: node)
-      ..writeName(out, name: field);
-    writeNodeValue(out, value: value);
+      ..writeStamp(out: out, stamp: node)
+      ..writeName(out: out, name: field);
+    writeNodeValue(out: out, value: value);
   }
 }

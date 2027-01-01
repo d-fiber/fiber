@@ -117,9 +117,9 @@ final class S3ObjectStore with ServiceResumable implements CheckedObjectStore, R
       _put(key: key, bytes: bytes, sha256: null, visibility: visibility, contentType: contentType, isInline: isInline);
 
   @override
-  Future<void> putHashed(
-    String key,
-    Uint8List bytes, {
+  Future<void> putHashed({
+    required String key,
+    required Uint8List bytes,
     required String sha256,
     required Visibility visibility,
     required String contentType,
@@ -162,8 +162,8 @@ final class S3ObjectStore with ServiceResumable implements CheckedObjectStore, R
   );
 
   @override
-  Future<PartUpload> startUpload(
-    String key, {
+  Future<PartUpload> startUpload({
+    required String key,
     required Visibility visibility,
     required String contentType,
     required bool isInline,
@@ -180,11 +180,7 @@ final class S3ObjectStore with ServiceResumable implements CheckedObjectStore, R
   );
 
   @override
-  Future<ObjectListing> listAfter(
-    Visibility visibility,
-    String after,
-    int limit,
-  ) async {
+  Future<ObjectListing> listAfter({required Visibility visibility, required String after, required int limit}) async {
     RangeError.checkValueInInterval(limit, 1, 1000, 'limit');
     final page = await cloudCall(
       () => _store.listAfter(

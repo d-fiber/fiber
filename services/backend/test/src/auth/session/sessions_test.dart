@@ -37,7 +37,7 @@ void main() {
   late FixedClock clock;
 
   setUp(() async {
-    await startAuth([user]);
+    await startAuth(roles: [user]);
     clock = FixedClock(DateTime.now().toUtc());
     Clock.use(clock.now);
   });
@@ -124,7 +124,7 @@ void main() {
     () async {
       final tokens = await session();
       await closeAuth();
-      await startAuth([testRole(name: 'admin')]);
+      await startAuth(roles: [testRole(name: 'admin')]);
       expect(await AuthCapability.callerOf(tokens.accessToken), isNull);
     },
   );

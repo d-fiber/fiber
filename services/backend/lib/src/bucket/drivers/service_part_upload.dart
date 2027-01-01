@@ -55,7 +55,7 @@ final class ServicePartUpload implements PartUpload {
   );
 
   @override
-  Future<void> complete(Uint8List part, {required String sha256}) => cloudCall(
+  Future<void> complete({required Uint8List part, required String sha256}) => cloudCall(
     () => _upload.complete(part: part, sha256: sha256, now: Clock.now()),
   );
 

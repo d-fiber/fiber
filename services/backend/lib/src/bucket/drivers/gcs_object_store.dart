@@ -119,9 +119,9 @@ final class GcsObjectStore with ServiceResumable implements CheckedObjectStore, 
   /// Stores [bytes] as `key(key, visibility:).save` does: Cloud Storage computes its own checksum,
   /// so [sha256] is not sent.
   @override
-  Future<void> putHashed(
-    String key,
-    Uint8List bytes, {
+  Future<void> putHashed({
+    required String key,
+    required Uint8List bytes,
     required String sha256,
     required Visibility visibility,
     required String contentType,
@@ -157,8 +157,8 @@ final class GcsObjectStore with ServiceResumable implements CheckedObjectStore, 
   );
 
   @override
-  Future<PartUpload> startUpload(
-    String key, {
+  Future<PartUpload> startUpload({
+    required String key,
     required Visibility visibility,
     required String contentType,
     required bool isInline,
@@ -175,11 +175,7 @@ final class GcsObjectStore with ServiceResumable implements CheckedObjectStore, 
   );
 
   @override
-  Future<ObjectListing> listAfter(
-    Visibility visibility,
-    String after,
-    int limit,
-  ) async {
+  Future<ObjectListing> listAfter({required Visibility visibility, required String after, required int limit}) async {
     RangeError.checkValueInInterval(limit, 1, 1000, 'limit');
     final page = await cloudCall(
       () => _store.listAfter(

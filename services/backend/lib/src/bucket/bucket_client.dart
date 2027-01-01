@@ -176,7 +176,7 @@ final class BucketClient {
     if (type == null) return UploadRefusals.notAccepted;
     if (UploadRefusals.ofPreview(type: type, blurHash: blurHash) case final refusal?) return refusal;
     if (!type.matches(bytes)) return UploadRefusals.notOfType(type);
-    final kept = _isMetadataKept ? bytes : await withoutMetadata(type, bytes);
+    final kept = _isMetadataKept ? bytes : await withoutMetadata(type: type, file: bytes);
     if (kept == null) return UploadRefusals.metadataUnreadable;
     final previous = await findObject(path);
     final checksum = await sha256Hex(kept);

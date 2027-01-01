@@ -126,7 +126,7 @@ final class JobSeal {
   /// not hold, and a [FormatException], which names neither the text nor
   /// the key, when it does not open otherwise: altered, sealed for another
   /// queue, or not sealed at all.
-  String unseal(String sealed, String purpose) => switch (_cipher.unseal(sealed, purpose)) {
+  String unseal({required String sealed, required String purpose}) => switch (_cipher.unseal(sealed, purpose)) {
     OpenedJob(:final text) => text,
     UnknownJobKey() => throw UnknownSealKey(purpose),
     UnreadableJob() => throw FormatException(
@@ -140,7 +140,7 @@ final class JobSeal {
   /// ```dart
   /// seal.sealJson({'to': '+33612345678'}, 'sms'); // {'sealed': 'k1.AbC...'}
   /// ```
-  Map<String, Object?> sealJson(Map<String, Object?> json, String purpose) => {
+  Map<String, Object?> sealJson({required Map<String, Object?> json, required String purpose}) => {
     'sealed': seal(plain: jsonEncode(json), purpose: purpose),
   };
 
@@ -148,12 +148,12 @@ final class JobSeal {
   ///
   /// Throws a [FormatException] when [sealed] has no field `sealed`, and
   /// what [unseal] throws when it does not open.
-  Map<String, Object?> unsealJson(Map<String, Object?> sealed, String purpose) {
+  Map<String, Object?> unsealJson({required Map<String, Object?> sealed, required String purpose}) {
     final text = sealed['sealed'];
     if (text is! String) {
       throw FormatException('A job of $purpose is not sealed.');
     }
-    final json = jsonDecode(unseal(text, purpose));
+    final json = jsonDecode(unseal(sealed: text, purpose: purpose));
     if (json is! Map<String, Object?>) {
       throw FormatException('A job of $purpose is not an object.');
     }

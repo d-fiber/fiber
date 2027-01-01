@@ -137,10 +137,7 @@ abstract base class _TableAccess<
   /// await orderTable.key(const OrderId('not-a-uuid')).get(); // throws invalid
   /// ```
   @internal
-  Future<PostgresAnswer> execute(
-    SqlStatement statement, {
-    bool isFromReplica = false,
-  }) {
+  Future<PostgresAnswer> execute({required SqlStatement statement, bool isFromReplica = false}) {
     if (statement.isNulHeld) throw _nulText;
     final run = table.access.run(caller, isSystem: system != null, isScoped: false, sql: statement.text);
     return _execute(sql: statement.text, parameters: statement.parameters, run: run, isFromReplica: isFromReplica);
@@ -279,7 +276,10 @@ abstract base class _TableAccess<
         final statement = SqlStatement();
         writeTemplate(statement: statement, template: decided!.head, values: values);
         statement.write(returning);
-        return WriteFailure.capture(table.schema.name, () async => answer(await execute(statement)));
+        return WriteFailure.capture(
+          table: table.schema.name,
+          write: () async => answer(await execute(statement: statement)),
+        );
     }
   }
 }

@@ -120,7 +120,7 @@ final class NodeAsset {
 /// Writes [value], one of the kinds of [NodeValue], with its kind.
 ///
 /// Throws an [ArgumentError] for any other value.
-void writeNodeValue(NodeWriter out, {required NodeValue value}) {
+void writeNodeValue({required NodeWriter out, required NodeValue value}) {
   switch (value) {
     case null:
       out.byte(_noValue);

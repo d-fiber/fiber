@@ -37,7 +37,7 @@ void main() {
   final user = testRole(name: 'user');
   final admin = testRole(name: 'admin');
 
-  setUp(() => startAuth([user, admin]));
+  setUp(() => startAuth(roles: [user, admin]));
   tearDown(closeAuth);
 
   Future<_SignedUp> signedUp({AuthClient? role}) async {
@@ -281,7 +281,7 @@ void main() {
           return const Admitted();
         });
       await closeAuth();
-      await startAuth([followed]);
+      await startAuth(roles: [followed]);
       final made = await signedUp(role: followed);
       final email = made.email;
       final device = made.device;
@@ -310,7 +310,7 @@ void main() {
       admission: const NotAdmitted('region_unavailable'),
     );
     await closeAuth();
-    await startAuth([closed]);
+    await startAuth(roles: [closed]);
     final result = await asRequest(
       () => closed.signUp.password(
         email: freshEmail(),

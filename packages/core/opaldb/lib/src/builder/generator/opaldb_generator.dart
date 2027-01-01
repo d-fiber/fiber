@@ -151,7 +151,7 @@ final class OpaldbGenerator extends Generator {
       for (final tree in written) writeTree(tree: tree, trees: byName),
       ...writeEntryClasses(library: library.element, trees: written),
       for (final tree in trees)
-        if (tree.isRoot) writeSchema(tree, trees: byName, models: reached),
+        if (tree.isRoot) writeSchema(root: tree, trees: byName, models: reached),
     ].join('\n\n');
   }
 }

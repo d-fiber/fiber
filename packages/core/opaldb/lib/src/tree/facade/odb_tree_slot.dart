@@ -165,13 +165,12 @@ final class OdbTreeSlot {
         await OdbGitConflict.check(path);
         await WriteLock(root.store.lockPath).hold(root.store.join);
       }
-      final isHeld = privateKey == null || await root.crypto.hold(privateKey: privateKey);
+      final isHeld = privateKey == null || await root.crypto.hold(privateKey);
       if (!isHeld && sealing == null) throw _refused('it is no key of a pair the ring of the tree holds');
       root.codeVersion = steps.isEmpty ? 0 : steps.last.version;
       // The migrations and the key operations read the tree through this slot.
       _root = root;
-      if (!isHeld &&
-          (!await sealing!(root.crypto).restore(privateKey) || !await root.crypto.hold(privateKey: privateKey))) {
+      if (!isHeld && (!await sealing!(root.crypto).restore(privateKey) || !await root.crypto.hold(privateKey))) {
         throw _refused('it is no key of a pair the ring of the tree holds');
       }
       if (steps.isNotEmpty && readContent != null) await root.migrate(migrations: steps, readContent: readContent);

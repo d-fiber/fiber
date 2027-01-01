@@ -81,11 +81,11 @@ final class JournalFolder {
   /// [replica].
   JournalFolder({required String treeFolder, required this.replica})
     : directory = Directory(p.join(treeFolder, '.nodes')),
-      lockPath = WriteLock.fileOf(treeFolder, name: 'journal.$replica');
+      lockPath = WriteLock.fileOf(treeFolder: treeFolder, name: 'journal.$replica');
 
   /// The file of the generation [generation] of the journal of this writer,
   /// or of the writer [replica] when given.
-  File journalOf(int generation, {String? replica}) => File(
+  File journalOf({required int generation, String? replica}) => File(
     p.join(directory.path, '${replica ?? this.replica}.$generation.log'),
   );
 
@@ -154,7 +154,7 @@ final class JournalFolder {
   /// journals.append(journals.journalOf(1), parts: [head, records]);
   /// journals.sync(); // now on the disk too
   /// ```
-  int append(File journal, {required List<Uint8List> parts}) {
+  int append({required File journal, required List<Uint8List> parts}) {
     directory.createSync(recursive: true);
     final isNew = !journal.existsSync();
     if (isNew) _isNamed = true;

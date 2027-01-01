@@ -55,7 +55,7 @@ const start = 1 << 40;
 List<NodeOp> storeAt(int wall) {
   final clock = OdbClock(replica: 'z', now: () => wall);
   final ops = flattenNodes(
-    $BookstoreOdb.odbType,
+    kind: $BookstoreOdb.odbType,
     model: Bookstore()..name.set('Ahead'),
     place: null,
     clock: clock,
@@ -79,12 +79,12 @@ void main() {
 
   test('forces from an isolate, ten flushes made together sharing two '
       'syncs at most', () async {
-    final store = storeOf('a')..append('bookstore.xml', ops: storeAt(start));
+    final store = storeOf('a')..append(path: 'bookstore.xml', ops: storeAt(start));
     await store.flushInBackground();
     final before = JournalFolder.backgroundSyncs;
     final flushes = <Future<void>>[];
     for (var round = 0; round < 10; round++) {
-      store.append('bookstore.xml', ops: [NodeRootOp(store.clock.next(), root: null)]);
+      store.append(path: 'bookstore.xml', ops: [NodeRootOp(store.clock.next(), root: null)]);
       flushes.add(store.flushInBackground());
       await Future<void>.value();
     }
@@ -101,11 +101,11 @@ void main() {
 
   test('writes after another program of the same writer compacted to the '
       'generation it made', () {
-    final first = storeOf('a')..append('bookstore.xml', ops: storeAt(start));
+    final first = storeOf('a')..append(path: 'bookstore.xml', ops: storeAt(start));
     final second = storeOf('a')..refresh();
     first.compact();
     now = start + 1;
-    second.append('bookstore.xml', ops: [NodeRootOp(second.clock.next(), root: null)]);
+    second.append(path: 'bookstore.xml', ops: [NodeRootOp(second.clock.next(), root: null)]);
     expect(
       storeOf('reader').doc('bookstore.xml').isExisting,
       isFalse,
@@ -116,7 +116,7 @@ void main() {
   test('reads a write at once and forces it to the disk soon after', () async {
     final store = storeOf('a')
       ..flush()
-      ..append('bookstore.xml', ops: storeAt(start));
+      ..append(path: 'bookstore.xml', ops: storeAt(start));
     expect(store.journals.isHoldingUnsynced, isTrue);
     expect(
       storeOf('reader').doc('bookstore.xml').isExisting,
@@ -125,7 +125,7 @@ void main() {
     );
     await Future<void>.delayed(NodeStore.syncAfter * 1.5);
     expect(store.journals.isHoldingUnsynced, isFalse);
-    store.append('bookstore.xml', ops: [NodeRootOp(store.clock.next(), root: null)]);
+    store.append(path: 'bookstore.xml', ops: [NodeRootOp(store.clock.next(), root: null)]);
     expect(store.journals.isHoldingUnsynced, isTrue);
     store.flush();
     expect(store.journals.isHoldingUnsynced, isFalse);
@@ -135,7 +135,7 @@ void main() {
     folder: folder.path,
     replica: 'z',
     now: () => wall,
-  ).append('bookstore.xml', ops: storeAt(wall));
+  ).append(path: 'bookstore.xml', ops: storeAt(wall));
 
   test('holds a write stamped more than an hour ahead until its time', () {
     writeAhead(start + 2 * hour);
@@ -178,14 +178,14 @@ void main() {
     Iterable<String?> aliveTitles(NodeDoc doc) => [
       for (final node in doc.nodes.values)
         if (node.isCreated && !node.isRemoved && node.place?.field == 'books')
-          doc.valueOf(node.id, field: 'author') as String?,
+          doc.valueOf(node: node.id, field: 'author') as String?,
     ];
 
     test('brings back no book removed in a generation it read late', () {
       Directory(p.join(folder.path, 'x')).createSync();
       final x = NodeStore(folder: p.join(folder.path, 'x'), replica: 'x')..join();
       final start = flattenNodes(
-        $BookstoreOdb.odbType,
+        kind: $BookstoreOdb.odbType,
         model: Bookstore()
           ..name.set('s')
           ..books.appendModels([
@@ -199,7 +199,7 @@ void main() {
       final doomed = root.inner.last.id;
       x
         ..append(
-          'f.xml',
+          path: 'f.xml',
           ops: [
             ...start,
             NodeRootOp(x.clock.next(), root: root.id),
@@ -208,7 +208,10 @@ void main() {
         ..compact();
       copyJournals(from: 'x', to: 'stale');
       x
-        ..append('f.xml', ops: [NodeRemoveOp(x.clock.next(), node: doomed)])
+        ..append(
+          path: 'f.xml',
+          ops: [NodeRemoveOp(x.clock.next(), node: doomed)],
+        )
         ..compact()
         ..compact();
       expect(aliveTitles(x.doc('f.xml')), ['kept']);
@@ -255,7 +258,7 @@ void main() {
         final a = writerOf('z');
         final b = writerOf('a');
         final start = flattenNodes(
-          $BookstoreOdb.odbType,
+          kind: $BookstoreOdb.odbType,
           model: Bookstore()
             ..name.set('s')
             ..books.appendModels([book(title: 'one', author: 'x'), book(title: 'two', author: 'x')]),
@@ -264,7 +267,7 @@ void main() {
         );
         final root = (start.first as NodeCreateOp).id;
         a.append(
-          'f.xml',
+          path: 'f.xml',
           ops: [
             ...start,
             NodeRootOp(a.clock.next(), root: root),
@@ -281,7 +284,7 @@ void main() {
             case 1:
               final stamp = writer.clock.next();
               writer.append(
-                'f.xml',
+                path: 'f.xml',
                 ops: [
                   NodeCreateOp(
                     stamp,
@@ -293,7 +296,7 @@ void main() {
               added.add(stamp);
             case 2 when added.isNotEmpty:
               writer.append(
-                'f.xml',
+                path: 'f.xml',
                 ops: [
                   NodeRemoveOp(writer.clock.next(), node: added.removeLast()),
                 ],
@@ -301,7 +304,7 @@ void main() {
             default:
               name = '${writer.replica}$step${'x' * 30}';
               writer.append(
-                'f.xml',
+                path: 'f.xml',
                 ops: [
                   NodeSetOp(writer.clock.next(), node: root, field: 'name', value: name),
                 ],
@@ -313,7 +316,11 @@ void main() {
         );
         final alive = doc.nodes.values.where((node) => node.isCreated && !node.isRemoved).length;
         expect(alive, 5 + added.length, reason: 'seed $seed');
-        expect(doc.valueOf(doc.root!, field: 'name'), name, reason: 'seed $seed');
+        expect(
+          doc.valueOf(node: doc.root!, field: 'name'),
+          name,
+          reason: 'seed $seed',
+        );
       }
     });
   });

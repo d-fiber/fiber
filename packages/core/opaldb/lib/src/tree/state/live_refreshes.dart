@@ -85,7 +85,7 @@ final class LiveRefreshes {
   /// starts the following of the journals.
   void onReceived({required String docPath, required void Function() refresh}) {
     if (_refreshes.isEmpty) {
-      JournalChanges.follow(_store.followedFolder, moved: journalsMoved);
+      JournalChanges.follow(path: _store.followedFolder, moved: journalsMoved);
     }
     (_refreshes[docPath] ??= []).add(refresh);
   }
@@ -116,7 +116,7 @@ final class LiveRefreshes {
   void journalsMoved() {
     if (_isDisposed()) return;
     for (final docPath in [..._refreshes.keys]) {
-      _received(docPath);
+      _received(docPath: docPath);
     }
     if (_store.isRewindHeld) {
       _heldReread ??= Timer(_rereadAfter, () {
@@ -143,7 +143,7 @@ final class LiveRefreshes {
   /// during a checkout or a pull, is read again a moment later, a few
   /// times: git writes the keys and the journals in no set order, and the
   /// journals may not move again once the key is whole.
-  void _received(String docPath, {int tries = 0}) {
+  void _received({required String docPath, int tries = 0}) {
     for (final refresh in [...?_refreshes[docPath]]) {
       try {
         refresh();
@@ -152,7 +152,7 @@ final class LiveRefreshes {
       } on FormatException {
         if (tries >= _keyRereads) continue;
         Timer(_rereadAfter, () {
-          if (!_isDisposed()) _received(docPath, tries: tries + 1);
+          if (!_isDisposed()) _received(docPath: docPath, tries: tries + 1);
         });
         return;
       }

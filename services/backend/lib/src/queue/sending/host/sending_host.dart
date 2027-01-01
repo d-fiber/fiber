@@ -122,7 +122,12 @@ final class SendingHost implements QueueSendingHost, QueueDepartureHost {
       case QueueSendingLevel.error:
         log.error(message: line.message, fields: line.fields);
       case QueueSendingLevel.failure:
-        log.failure(line.message, line.fields, line.error!, line.stackTrace ?? StackTrace.current);
+        log.failure(
+          message: line.message,
+          fields: line.fields,
+          error: line.error!,
+          stackTrace: line.stackTrace ?? StackTrace.current,
+        );
     }
   }
 }

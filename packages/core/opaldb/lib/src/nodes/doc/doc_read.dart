@@ -49,11 +49,11 @@ final class DocRead implements NodeRead {
   bool isOf(NodeId node) => id == node;
 
   @override
-  NodeValue valueOf(String field) => _doc.valueOf(id, field: field);
+  NodeValue valueOf(String field) => _doc.valueOf(node: id, field: field);
 
   @override
   NodeRead? childOf(String field) {
-    final child = _doc.slotOf(id, field: field);
+    final child = _doc.slotOf(node: id, field: field);
     if (child == null) return null;
     final held = shape.fields[shape.indexOf(field)];
     return DocRead(

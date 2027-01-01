@@ -68,7 +68,7 @@ final class LogEraser {
   /// Deletes the entries of the runs other than [currentRun] that ended
   /// before [cutoff], even those dated after it by a wrong clock.
   void deleteEntriesOfRunsEndedBefore(DateTime cutoff) {
-    if (LogStorage.entries.runsEndedBefore(cutoff).delete(keep: currentRun) > 0) {
+    if (LogStorage.entries.runsEndedBefore(cutoff).delete(currentRun) > 0) {
       _tellDeleted();
     }
   }

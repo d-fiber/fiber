@@ -115,7 +115,7 @@ final List<Map<String, Object?>> signUpFields = [];
 /// Valkey is read from `VALKEY_TEST_URL`. The emails land in an outbox
 /// that [sentMails] reads, and passwords are hashed with cheap parameters
 /// so the suite stays fast.
-Future<void> startAuth(List<AuthClient> roles, {AuthSettings? settings}) async {
+Future<void> startAuth({required List<AuthClient> roles, AuthSettings? settings}) async {
   await TestDatabase.initialize();
   await Valkey.initialize(Platform.environment['VALKEY_TEST_URL'] ?? '');
   RateLimiter.initialize();

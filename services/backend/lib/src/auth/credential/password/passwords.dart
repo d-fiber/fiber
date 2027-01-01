@@ -93,7 +93,7 @@ final class Passwords {
   /// final result = await Auth.user.passwords.reset(body.token, body.password);
   /// ```
   Future<AccountChange> reset({required String link, required String password}) =>
-      runChange(kit.ChangeEntry.resetPassword, role: role, text: password, link: link);
+      runChange(entry: kit.ChangeEntry.resetPassword, role: role, text: password, link: link);
 
   /// Replaces the password of the account of [caller] when [current] is
   /// right, closes its other sessions, and answers how it went.
@@ -120,7 +120,7 @@ final class Passwords {
     AuthenticatedCaller caller, {
     required String current,
     required String next,
-  }) => runChange(kit.ChangeEntry.changePassword, role: role, caller: caller, text: next, password: current);
+  }) => runChange(entry: kit.ChangeEntry.changePassword, role: role, caller: caller, text: next, password: current);
 
   /// Sets [password] as the password of the account of [caller], whether it
   /// had one or not, closes its other sessions, and answers how it went.
@@ -140,5 +140,5 @@ final class Passwords {
   /// await Auth.user.passwords.set(caller: context.caller.account!, password: 'a long password');
   /// ```
   Future<AccountChange> set({required AuthenticatedCaller caller, required String password}) =>
-      runChange(kit.ChangeEntry.setPassword, role: role, caller: caller, text: password);
+      runChange(entry: kit.ChangeEntry.setPassword, role: role, caller: caller, text: password);
 }

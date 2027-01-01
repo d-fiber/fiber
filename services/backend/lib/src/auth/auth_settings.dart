@@ -171,7 +171,7 @@ final class AuthSettings {
     }
     final isMailing = environment.get<String?>('MAIL_URL') != null;
     final appUrl = isMailing ? environment.get<Uri>('PUBLIC_URL') : environment.get<Uri?>('PUBLIC_URL');
-    final domain = passkeyDomainOf(environment, appUrl);
+    final domain = passkeyDomainOf(environment: environment, appUrl: appUrl);
     final rpId = domain.rpId;
     final origins = domain.origins;
     return AuthSettings._read(

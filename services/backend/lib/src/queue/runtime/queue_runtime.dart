@@ -116,8 +116,8 @@ final class QueueRuntime {
   /// [UnregisteredModelError] when the model of a queue is not registered,
   /// and a [StateError] when a queue has no handler or when the broker does
   /// not answer, after closing it.
-  static Future<QueueRuntime> initialize(
-    Broker broker, {
+  static Future<QueueRuntime> initialize({
+    required Broker broker,
     required List<QueueClient<JsonModel>> queues,
     required bool isDurable,
     String prefix = '',
@@ -198,13 +198,13 @@ final class QueueRuntime {
   ///
   /// Throws a [NotInitializedError] when [queue] is not the one given to [initialize]
   /// under its name.
-  Future<void> send(
-    QueueClient<JsonModel> queue,
-    List<OutgoingJob> jobs,
-    Duration delay,
-  ) async {
+  Future<void> send({
+    required QueueClient<JsonModel> queue,
+    required List<OutgoingJob> jobs,
+    required Duration delay,
+  }) async {
     _requireInitialized(queue);
-    if (Postgres.isInTransaction) return _outbox.write(queue.name, jobs, delay);
+    if (Postgres.isInTransaction) return _outbox.write(queue: queue.name, jobs: jobs, delay: delay);
     await _departure.send(queue: queue.name, jobs: jobs, delay: delay);
   }
 
@@ -213,7 +213,7 @@ final class QueueRuntime {
   ///
   /// Throws a [NotInitializedError] when [queue] is not the one given to [initialize]
   /// under its name.
-  Future<bool> cancel(QueueClient<JsonModel> queue, String id) async {
+  Future<bool> cancel({required QueueClient<JsonModel> queue, required String id}) async {
     _requireInitialized(queue);
     final isFromOutbox = await _outbox.cancel(queue: queue.name, id: id);
     final isFromDelayed = await _delayed.cancel(id);

@@ -126,8 +126,8 @@ final class Worker<T extends JsonModel> {
 
   /// A worker consuming [queue] from [broker], parking in [delayed], and
   /// hiding the messages it holds for [lease] at a time.
-  static Future<Worker<T>> initialize<T extends JsonModel>(
-    QueueClient<T> queue, {
+  static Future<Worker<T>> initialize<T extends JsonModel>({
+    required QueueClient<T> queue,
     required Broker broker,
     required DelayedJobs delayed,
     Duration lease = defaultLease,
@@ -260,7 +260,7 @@ final class _Hands<T extends JsonModel> implements QueueWorkerHost {
   void _write({required QueueWorkerLine line, required Object? error, required StackTrace? stackTrace}) {
     switch (line.style) {
       case QueueLineStyle.failure:
-        _log.failure(line.message, line.fields, error!, stackTrace!);
+        _log.failure(message: line.message, fields: line.fields, error: error!, stackTrace: stackTrace!);
       case QueueLineStyle.reason:
         _log.warning(message: line.message, fields: {...line.fields, 'reason': '$error'});
       case QueueLineStyle.info:
@@ -353,7 +353,9 @@ final class _Hands<T extends JsonModel> implements QueueWorkerHost {
     try {
       message = _judge.read(held.delivery);
     } on UnknownSealKey catch (error) {
-      return QueueAdmission.settled(settlement: _judge.unopened(held.delivery, error));
+      return QueueAdmission.settled(
+        settlement: _judge.unopened(delivery: held.delivery, error: error),
+      );
     }
     if (message == null) return const QueueAdmission.settled(settlement: QueueBuried('unreadable'));
     if (await _judge.throttled(message) case final throttle?) {
@@ -375,7 +377,10 @@ final class _Hands<T extends JsonModel> implements QueueWorkerHost {
   @override
   List<QueueSettlement> failed({required List<int> ids, required Object error, required StackTrace stackTrace}) =>
       _zone.run(
-        () => _messages(ids).map((message) => _judge.failed(message, error, stackTrace)).toList(),
+        () =>
+            _messages(ids)
+                .map((message) => _judge.failed(message: message, error: error, stackTrace: stackTrace))
+                .toList(),
       );
 
   /// The body a stopping worker publishes back for [message]: its envelope

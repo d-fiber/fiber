@@ -52,7 +52,7 @@ void main() {
     apple = await FakeApple.start();
     AuthCapability.appleBase = apple.base;
     await startAuth(
-      [user],
+      roles: [user],
       settings: testSettings(
         appleClientIds: const {_client},
         appleSigning: AppleSigning(
@@ -62,7 +62,7 @@ void main() {
         ),
       ),
     );
-    AuthCapability.useProviderKeys('apple', keys.uri);
+    AuthCapability.useProviderKeys(name: 'apple', keys: keys.uri);
   });
   tearDown(() async {
     await closeAuth();
@@ -70,15 +70,17 @@ void main() {
     await apple.dispose();
   });
 
-  String appleToken({required String subject, required String nonce, String? email}) => signTestToken({
-    'iss': 'https://appleid.apple.com',
-    'aud': _client,
-    'sub': subject,
-    'email': ?email,
-    'email_verified': email != null,
-    'nonce': sha256Hex(nonce),
-    'exp': DateTime.now().add(const Duration(minutes: 30)).millisecondsSinceEpoch ~/ 1000,
-  });
+  String appleToken({required String subject, required String nonce, String? email}) => signTestToken(
+    claims: {
+      'iss': 'https://appleid.apple.com',
+      'aud': _client,
+      'sub': subject,
+      'email': ?email,
+      'email_verified': email != null,
+      'nonce': sha256Hex(nonce),
+      'exp': DateTime.now().add(const Duration(minutes: 30)).millisecondsSinceEpoch ~/ 1000,
+    },
+  );
 
   Future<SignInResult> signIn({required String subject, String? code, String? redirectUri, String? email}) async {
     final device = freshDevice();

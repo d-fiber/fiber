@@ -51,13 +51,13 @@ OdbAsset fileOf(String text) => OdbAsset.bytes(bytes: Uint8List.fromList(utf8.en
 void showOnCover({required NodeStore store, required OdbAsset cover, String path = 'gallery.xml'}) {
   cover.writeTo(store.assets.folder);
   final ops = flattenNodes(
-    $GalleryOdb.odbType,
+    kind: $GalleryOdb.odbType,
     model: Gallery()..cover.set(cover),
     place: null,
     clock: store.clock,
   );
   store.append(
-    path,
+    path: path,
     ops: [
       ...ops,
       NodeRootOp(store.clock.next(), root: (ops.first as NodeCreateOp).id),
@@ -80,7 +80,7 @@ bool inTrashOf({required NodeStore store, required String writer, required OdbAs
 
 List<NodeOp> againOf({required NodeStore store, required OdbAsset cover}) {
   final ops = flattenNodes(
-    $GalleryOdb.odbType,
+    kind: $GalleryOdb.odbType,
     model: Gallery()..cover.set(OdbAsset.parse(cover.text)),
     place: null,
     clock: store.clock,
@@ -282,7 +282,7 @@ void main() {
     b
       ..refresh()
       ..append(
-        'again.xml',
+        path: 'again.xml',
         ops: againOf(store: b, cover: first),
       );
     expect(
@@ -349,7 +349,7 @@ void main() {
     silent
       ..refresh()
       ..append(
-        'again.xml',
+        path: 'again.xml',
         ops: againOf(store: silent, cover: first),
       );
     StoredAsset.findIn(folder: a.assets.folder, sha256: first.sha256)?.file.deleteSync();

@@ -201,8 +201,8 @@ abstract final class Postgres {
     bool isFromReplica = false,
     bool isTrusted = true,
   }) => DatabaseStatements.execute(
-    sql,
-    parameters,
+    sql: sql,
+    parameters: parameters,
     scope: scope,
     types: types,
     isFromReplica: isFromReplica,
@@ -217,7 +217,7 @@ abstract final class Postgres {
     required List<Object?> parameters,
     List<int> types = const [],
     bool isFromReplica = false,
-  }) => DatabaseStatements.plain(sql, parameters, types: types, isFromReplica: isFromReplica);
+  }) => DatabaseStatements.plain(sql: sql, parameters: parameters, types: types, isFromReplica: isFromReplica);
 
   /// Starts delivering the reactions to the changes of the tables, which
   /// [migrate] has installed by then.
@@ -407,8 +407,8 @@ abstract final class Postgres {
     final current = ZoneTransaction.current;
     if (current != null) return current.nested(body);
     return ZoneTransaction.run(
-      InitializedPools.require().main,
-      body,
+      pool: InitializedPools.require().main,
+      body: body,
       settings: InitializedPools.require().mainSettings,
     );
   }
@@ -448,8 +448,8 @@ abstract final class Postgres {
     for (var attempt = 1; ; attempt++) {
       try {
         return await ZoneTransaction.run(
-          InitializedPools.require().main,
-          body,
+          pool: InitializedPools.require().main,
+          body: body,
           settings: InitializedPools.require().mainSettings,
           isSerializable: true,
         );

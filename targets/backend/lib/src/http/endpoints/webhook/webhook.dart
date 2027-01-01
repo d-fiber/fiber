@@ -140,14 +140,14 @@ abstract class Webhook<T> extends _BodyEndpoint<T> {
       result = await super._run(context);
       status = _statusOf(result);
     } on Refusal catch (refusal) {
-      await ledger.settle(refusal.kind.statusCode, rememberFor: rememberFor);
+      await ledger.settle(status: refusal.kind.statusCode, rememberFor: rememberFor);
       rethrow;
     } on Object {
-      await ledger.settle(500, rememberFor: rememberFor);
+      await ledger.settle(status: 500, rememberFor: rememberFor);
       rethrow;
     }
     try {
-      await ledger.settle(status, rememberFor: rememberFor);
+      await ledger.settle(status: status, rememberFor: rememberFor);
     } on ValkeyException catch (error, stackTrace) {
       _webhookLog.error(
         message: 'a webhook delivery was handled but could not be marked',
