@@ -48,7 +48,7 @@ void main() {
     () async {
       final nodes = Directory(p.join(folder.path, '.nodes'))..createSync();
       var moves = 0;
-      JournalChanges.follow(nodes.path, moved: () => moves++);
+      JournalChanges.follow(path: nodes.path, moved: () => moves++);
       File(p.join(nodes.path, 'other.1.log')).writeAsStringSync('a write');
       await eventually(() => moves > 0);
     },
@@ -57,13 +57,13 @@ void main() {
   test('tells a follower that joins the followers of a write made before', () async {
     final nodes = Directory(p.join(folder.path, '.nodes'))..createSync();
     var first = 0;
-    JournalChanges.follow(nodes.path, moved: () => first++);
+    JournalChanges.follow(path: nodes.path, moved: () => first++);
     await eventually(() => first > 0);
     final before = first;
     File(p.join(nodes.path, 'other.1.log')).writeAsStringSync('a write');
     await eventually(() => first > before);
     var second = 0;
-    JournalChanges.follow(nodes.path, moved: () => second++);
+    JournalChanges.follow(path: nodes.path, moved: () => second++);
     await eventually(() => second > 0);
   });
 }

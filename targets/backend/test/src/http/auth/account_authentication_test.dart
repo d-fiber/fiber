@@ -79,7 +79,12 @@ void main() {
     final handler = pipeline.addHandler(_describe);
 
     // Act
-    final reply = await send(handler, method: 'GET', path: '/', headers: {'authorization': 'Bearer a-valid-token'});
+    final reply = await send(
+      handler: handler,
+      method: 'GET',
+      path: '/',
+      headers: {'authorization': 'Bearer a-valid-token'},
+    );
 
     // Assert
     expect(reply.body, 'user acc-1');
@@ -91,8 +96,8 @@ void main() {
 
     // Act
     final replies = [
-      await send(handler, method: 'GET', path: '/'),
-      await send(handler, method: 'GET', path: '/', headers: {'authorization': 'Basic YWRhOnNlY3JldA=='}),
+      await send(handler: handler, method: 'GET', path: '/'),
+      await send(handler: handler, method: 'GET', path: '/', headers: {'authorization': 'Basic YWRhOnNlY3JldA=='}),
     ];
 
     // Assert
@@ -105,7 +110,7 @@ void main() {
     final handler = pipeline.addHandler(_describe);
 
     // Act
-    final reply = await send(handler, method: 'GET', path: '/', headers: {'authorization': 'Bearer garbage'});
+    final reply = await send(handler: handler, method: 'GET', path: '/', headers: {'authorization': 'Bearer garbage'});
 
     // Assert
     expect(reply.status, 401);
@@ -116,8 +121,13 @@ void main() {
     final handler = pipeline.addHandler(Endpoints([_Me()]).call);
 
     // Act
-    final anonymous = await send(handler, method: 'GET', path: '/');
-    final reply = await send(handler, method: 'GET', path: '/', headers: {'authorization': 'Bearer a-valid-token'});
+    final anonymous = await send(handler: handler, method: 'GET', path: '/');
+    final reply = await send(
+      handler: handler,
+      method: 'GET',
+      path: '/',
+      headers: {'authorization': 'Bearer a-valid-token'},
+    );
 
     // Assert
     expect(anonymous.status, 401);

@@ -147,6 +147,6 @@ final class SoftCascade {
   /// Throws an [ArgumentError] when a name is not a lower-case identifier.
   KitReader _sql() => schemaCall(
     op: SchemaOp.softCascade,
-    write: (arguments) => writeSoftCascade(arguments, this),
+    write: (arguments) => writeSoftCascade(arguments: arguments, cascade: this),
   );
 }

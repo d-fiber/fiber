@@ -1,6 +1,6 @@
 name: fiber_backend_engine
 description: The compiled engine of scribe for each target, with the types, the process, the Valkey client, the rate limits and the realtime that fiber_backend and fiber_backend_services share.
-version: 1.0.0
+version: 1.0.1
 repository: https://github.com/d-fiber/fiber/tree/main/packages/backend_engine
 issue_tracker: https://github.com/d-fiber/fiber/issues
 false_secrets:

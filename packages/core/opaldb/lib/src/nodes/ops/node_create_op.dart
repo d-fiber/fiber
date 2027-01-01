@@ -135,15 +135,15 @@ final class NodeCreateOp extends NodeOp {
         out.byte(_heldPlace);
       } else {
         out.byte(_namedPlace);
-        writers.writeStamp(out, stamp: place.parent);
+        writers.writeStamp(out: out, stamp: place.parent);
       }
-      writers.writeName(out, name: place.field);
+      writers.writeName(out: out, name: place.field);
       out.text(place.key);
     }
-    NodeOp.writeValues(out, values: values, writers: writers);
+    NodeOp.writeValues(out: out, values: values, writers: writers);
     out.uint(inner.length);
     for (final create in inner) {
-      writers.writeStamp(out, stamp: create.stamp);
+      writers.writeStamp(out: out, stamp: create.stamp);
       create._writeBody(out: out, writers: writers, outer: stamp);
     }
   }

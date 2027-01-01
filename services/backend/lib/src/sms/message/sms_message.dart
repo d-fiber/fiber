@@ -101,7 +101,7 @@ final class SmsMessage implements JsonModel {
   /// `UnknownSealKey` for a JSON sealed under a key the seal does not hold,
   /// and a [FormatException] for one that does not open otherwise.
   factory SmsMessage.fromJson(Map<String, Object?> json) =>
-      SmsMessage._read(SmsCapability.seal.unsealJson(json, _queue));
+      SmsMessage._read(SmsCapability.seal.unsealJson(sealed: json, purpose: _queue));
 
   /// The message [json] holds in clear.
   factory SmsMessage._read(Map<String, Object?> json) => SmsMessage(
@@ -117,10 +117,13 @@ final class SmsMessage implements JsonModel {
   ///
   /// Throws a `NotInitializedError` before `SmsCapability.initialize`.
   @override
-  Map<String, Object?> toJson() => SmsCapability.seal.sealJson({
-    'id': id,
-    'to': to,
-    'text': text,
-    'template': ?template,
-  }, _queue);
+  Map<String, Object?> toJson() => SmsCapability.seal.sealJson(
+    json: {
+      'id': id,
+      'to': to,
+      'text': text,
+      'template': ?template,
+    },
+    purpose: _queue,
+  );
 }

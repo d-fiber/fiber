@@ -165,19 +165,19 @@ final class Subject implements Reads {
   NodeId? get root => doc.root;
 
   @override
-  NodeValue valueOf({required NodeId node, required String field}) => doc.valueOf(node, field: field);
+  NodeValue valueOf({required NodeId node, required String field}) => doc.valueOf(node: node, field: field);
 
   @override
   List<NodeId> orderOf({required NodeId node, required String field}) => [
-    for (final NodeEntry(:id) in doc.orderOf(node, field: field)) id,
+    for (final NodeEntry(:id) in doc.orderOf(node: node, field: field)) id,
   ];
 
   @override
   NodeId? slotOf({required NodeId node, required String field, String key = ''}) =>
-      doc.slotOf(node, field: field, key: key);
+      doc.slotOf(node: node, field: field, key: key);
 
   @override
-  List<NodeEntry> keysOf({required NodeId node, required String field}) => doc.keysOf(node, field: field);
+  List<NodeEntry> keysOf({required NodeId node, required String field}) => doc.keysOf(node: node, field: field);
 }
 
 List<Object?> visible<M extends Object>({required OdbModelType<M> type, required Reads reads}) {

@@ -39,7 +39,7 @@ void main() {
     ..trustNewDevices()
     ..muteNotice(AuthNoticeKind.newDevice);
 
-  setUp(() => startAuth([user, kiosk, quiet]));
+  setUp(() => startAuth(roles: [user, kiosk, quiet]));
   tearDown(closeAuth);
 
   Future<_SignedUp> signedUp(AuthClient role) async {

@@ -74,6 +74,6 @@ final class _DeliveryLedger {
   /// Marks this delivery handled for [rememberFor] after an answer of
   /// [status] below 500, and gives it back otherwise, so the retry of the
   /// sender runs the route again.
-  Future<void> settle(int status, {required Duration rememberFor}) =>
+  Future<void> settle({required int status, required Duration rememberFor}) =>
       _deliveries.settle(key: key, status: status, rememberFor: rememberFor);
 }

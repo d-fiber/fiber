@@ -152,7 +152,7 @@ Future<List<String>> restoreTreeFileAssets({
 List<String> treeFileAssets(Uint8List bytes) {
   final parts = <String, Map<int, int>>{};
   final whole = <String>[];
-  for (final line in TreeFile.scan(bytes, first: 1).lines) {
+  for (final line in TreeFile.scan(bytes: bytes, first: 1).lines) {
     if (line.kind != TreeLineKind.asset || line.damage != null) continue;
     final part = AssetPart.parse(line.words[2])!;
     final held = parts.putIfAbsent('${line.words[1]} ${part.parts}', () => {});
@@ -167,7 +167,7 @@ List<String> treeFileAssets(Uint8List bytes) {
 @internal
 List<String> treeFileAssetLines({required Uint8List bytes, required String sha256}) {
   final byCount = <int, Map<int, String>>{};
-  for (final line in TreeFile.scan(bytes, first: 1).lines) {
+  for (final line in TreeFile.scan(bytes: bytes, first: 1).lines) {
     if (line.kind != TreeLineKind.asset || line.damage != null || line.words[1] != sha256) continue;
     final part = AssetPart.parse(line.words[2])!;
     (byCount[part.parts] ??= {})[part.part] = line.text;

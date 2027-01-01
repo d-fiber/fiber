@@ -87,7 +87,7 @@ sealed class _RequestSource {
   /// of a body past either; or null when only Dart can bound it: a body
   /// built in memory or replaced by a middleware, or one handed out
   /// already, which [read] then refuses.
-  Stream<List<int>>? boundedRead(int maxBytes, {required Duration timeout}) => null;
+  Stream<List<int>>? boundedRead({required int maxBytes, required Duration timeout}) => null;
 
   /// The connection the request arrived on, or null for a request no
   /// server received.
@@ -139,7 +139,7 @@ final class _MemorySource extends _RequestSource {
     return _MemorySource._(
       method: _checkedMethod(method),
       requestedUri: _checkedUri(requestedUri),
-      headers: _framed(_expandedHeaders(headers), body: message),
+      headers: _framed(headers: _expandedHeaders(headers), body: message),
       body: message,
       connectionInfo: connectionInfo,
     );
@@ -181,7 +181,10 @@ final class _MemorySource extends _RequestSource {
     return _MemorySource._(
       method: method,
       requestedUri: requestedUri,
-      headers: _framed(_changedHeaders(_headers, changes: headers), body: message),
+      headers: _framed(
+        headers: _changedHeaders(current: _headers, changes: headers),
+        body: message,
+      ),
       body: message,
       connectionInfo: connectionInfo,
     );

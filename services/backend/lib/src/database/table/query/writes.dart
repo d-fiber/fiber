@@ -87,8 +87,8 @@ base mixin _Writes<T extends JsonModel, W extends Where<W>, U extends Updates<U>
     final past = _session.table.withoutOwnerFilter(system);
     return statement.then(
       (statement) => WriteFailure.capture(
-        _session.table.schema.name,
-        () async => statement == null ? 0 : (await past.executeCompiled(compiled: statement)).affectedRows,
+        table: _session.table.schema.name,
+        write: () async => statement == null ? 0 : (await past.executeCompiled(compiled: statement)).affectedRows,
       ),
     );
   }
@@ -159,8 +159,8 @@ base mixin _Writes<T extends JsonModel, W extends Where<W>, U extends Updates<U>
     WriteResult<QueryCompiled?> statement,
   ) => statement.then(
     (statement) => WriteFailure.capture(
-      _session.table.schema.name,
-      () async => statement == null
+      table: _session.table.schema.name,
+      write: () async => statement == null
           ? <T>[]
           : (await _session.executeCompiled(compiled: statement)).map((row) => _session.read(row)).toList(),
     ),
@@ -169,8 +169,8 @@ base mixin _Writes<T extends JsonModel, W extends Where<W>, U extends Updates<U>
   /// How many rows [statement] writes, or its refusal.
   Future<WriteResult<int>> _count(WriteResult<QueryCompiled?> statement) async => statement.then(
     (statement) => WriteFailure.capture(
-      _session.table.schema.name,
-      () async => statement == null ? 0 : (await _session.executeCompiled(compiled: statement)).affectedRows,
+      table: _session.table.schema.name,
+      write: () async => statement == null ? 0 : (await _session.executeCompiled(compiled: statement)).affectedRows,
     ),
   );
 

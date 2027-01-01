@@ -57,7 +57,7 @@ final class NodeWriters {
 
   /// Writes [stamp]: its writer, by index after its first time, then its
   /// time and counter.
-  void writeStamp(NodeWriter out, {required OdbStamp stamp}) {
+  void writeStamp({required NodeWriter out, required OdbStamp stamp}) {
     final index = _indexes[stamp.replica];
     if (index == null) {
       _indexes[stamp.replica] = _ids.length;
@@ -93,7 +93,7 @@ final class NodeWriters {
   /// Writes [name], the name of a field: in full the first time, then by
   /// its index, since a list of a million books names `author` and `title`
   /// a million times.
-  void writeName(NodeWriter out, {required String name}) {
+  void writeName({required NodeWriter out, required String name}) {
     final index = _nameIndexes[name];
     if (index == null) {
       _nameIndexes[name] = _names.length;

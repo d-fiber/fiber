@@ -110,8 +110,8 @@ Map<String, List<String>>? _expandedHeaders(Map<String, Object>? headers) {
 /// _changedHeaders(_Headers.of({'a': ['1']}), changes: {'A': null, 'b': '2'});
 /// // {b: [2]}
 /// ```
-Map<String, List<String>> _changedHeaders(
-  Map<String, List<String>> current, {
+Map<String, List<String>> _changedHeaders({
+  required Map<String, List<String>> current,
   required Map<String, Object?>? changes,
 }) {
   if (changes == null || changes.isEmpty) return current;
@@ -150,7 +150,7 @@ List<String> _headerValues(Object value) => switch (value) {
 /// _framed(null, body: _Body(body: 'hi')); // {content-length: [2]}
 /// _framed(null, body: _Body(body: Stream.value([1]))); // {}
 /// ```
-_Headers _framed(Map<String, List<String>>? headers, {required _Body body}) {
+_Headers _framed({required Map<String, List<String>>? headers, required _Body body}) {
   final length = body.contentLength;
   final isSameEncoding = _namesEncodingOf(headers: headers, body: body);
   if (isSameEncoding) {

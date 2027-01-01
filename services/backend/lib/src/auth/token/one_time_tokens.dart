@@ -183,8 +183,8 @@ final class OneTimeTokens {
   /// a ticket carries 32 random bytes, which no number of guesses sent at
   /// once can find, while reserving an attempt for each check would refuse
   /// a right ticket presented [maxAttempts] times at once.
-  Future<PendingToken?> checkTicket(
-    String ticket, {
+  Future<PendingToken?> checkTicket({
+    required String ticket,
     required String role,
     required Set<TokenPurpose> purposes,
     required String deviceKey,
@@ -268,7 +268,7 @@ final class OneTimeTokens {
     required String role,
     required Set<TokenPurpose> purposes,
     required String deviceKey,
-  }) => spend(id, purposes, code, role: role, deviceKey: deviceKey);
+  }) => spend(id: id, purposes: purposes, secret: code, role: role, deviceKey: deviceKey);
 
   /// Spends the token [id] for one of [purposes] with [secret], and
   /// answers it, or null when it does not exist, has expired, belongs to
@@ -279,10 +279,10 @@ final class OneTimeTokens {
   /// token presented from the wrong device stays in place for its owner.
   /// Each try then reserves one attempt before its secret is compared, and
   /// the attempt that reaches [maxAttempts] removes the token when wrong.
-  Future<PendingToken?> spend(
-    PendingTokenId id,
-    Set<TokenPurpose> purposes,
-    String secret, {
+  Future<PendingToken?> spend({
+    required PendingTokenId id,
+    required Set<TokenPurpose> purposes,
+    required String secret,
     String? role,
     String? deviceKey,
   }) => _judge(

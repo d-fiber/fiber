@@ -244,7 +244,7 @@ Uint8List _heicLocatedBy(List<int> locations) {
 void main() {
   test('a JPEG loses its EXIF, XMP, IPTC, comments and trailing picture, '
       'and keeps its frame, its ICC profile and its orientation', () {
-    final cleaned = stripMetadata(FileType.jpeg, _cameraJpeg())!;
+    final cleaned = stripMetadata(type: FileType.jpeg, file: _cameraJpeg())!;
 
     expect(
       cleaned,
@@ -279,7 +279,7 @@ void main() {
   });
 
   test('a JPEG upright from the start keeps no EXIF block at all', () {
-    final cleaned = stripMetadata(FileType.jpeg, _cameraJpeg(orientation: 1))!;
+    final cleaned = stripMetadata(type: FileType.jpeg, file: _cameraJpeg(orientation: 1))!;
 
     expect(_contains(bytes: cleaned, part: ascii.encode('Exif')), isFalse);
     expect(cleaned.sublist(cleaned.length - jpegFrame.length), jpegFrame);
@@ -289,7 +289,7 @@ void main() {
     final whole = _cameraJpeg();
     final cut = Uint8List.sublistView(whole, 0, 40);
 
-    final cleaned = stripMetadata(FileType.jpeg, cut)!;
+    final cleaned = stripMetadata(type: FileType.jpeg, file: cut)!;
 
     expect(cleaned, [
       0xFF,
@@ -331,7 +331,7 @@ void main() {
       ...ascii.encode('after the end'),
     ]);
 
-    final cleaned = stripMetadata(FileType.png, png)!;
+    final cleaned = stripMetadata(type: FileType.png, file: png)!;
 
     expect(
       cleaned,
@@ -347,7 +347,10 @@ void main() {
     expect(_contains(bytes: cleaned, part: ascii.encode('48.8566')), isFalse);
   });
 
-  test('a PNG without metadata comes out byte for byte', () => expect(stripMetadata(FileType.png, plainPng), plainPng));
+  test(
+    'a PNG without metadata comes out byte for byte',
+    () => expect(stripMetadata(type: FileType.png, file: plainPng), plainPng),
+  );
 
   test('a WebP loses its XMP and keeps only the orientation of its EXIF, '
       'with the size of its container written again', () {
@@ -359,7 +362,7 @@ void main() {
       webpChunk(name: 'XMP ', data: ascii.encode('<x:xmpmeta>Paris</x:xmpmeta>')),
     ]);
 
-    final cleaned = stripMetadata(FileType.webp, webp)!;
+    final cleaned = stripMetadata(type: FileType.webp, file: webp)!;
 
     expect(
       cleaned,
@@ -396,7 +399,7 @@ void main() {
     ]);
 
     expect(
-      stripMetadata(FileType.webp, webp),
+      stripMetadata(type: FileType.webp, file: webp),
       webpOf([
         webpChunk(name: 'VP8X', data: [0, ...canvas]),
         webpImageChunk,
@@ -407,7 +410,7 @@ void main() {
   test('an HEIC keeps its layout and loses the content of its EXIF item', () {
     final heic = _heic(true);
 
-    final cleaned = stripMetadata(FileType.heic, heic)!;
+    final cleaned = stripMetadata(type: FileType.heic, file: heic)!;
 
     expect(cleaned.length, heic.length);
     expect(_contains(bytes: cleaned, part: gpsLatitude), isFalse);
@@ -420,12 +423,12 @@ void main() {
 
   test(
     'an HEIC whose EXIF item has no place is refused',
-    () => expect(stripMetadata(FileType.heic, _heic(false)), isNull),
+    () => expect(stripMetadata(type: FileType.heic, file: _heic(false)), isNull),
   );
 
   test('an HEIC without a meta box is refused', () {
     final bare = isoBox(name: 'ftyp', payload: [...ascii.encode('heic'), 0, 0, 0, 0]);
-    expect(stripMetadata(FileType.heic, bare), isNull);
+    expect(stripMetadata(type: FileType.heic, file: bare), isNull);
   });
 
   test('an HEIC whose iloc announces more items than it holds is refused '
@@ -433,7 +436,7 @@ void main() {
     final heic = _heicLocatedBy([2, 0, 0, 0, 0x44, 0, 0xFF, 0xFF, 0xFF, 0xFF]);
     final clock = Stopwatch()..start();
 
-    final cleaned = stripMetadata(FileType.heic, heic);
+    final cleaned = stripMetadata(type: FileType.heic, file: heic);
 
     expect(cleaned, isNull);
     expect(
@@ -459,7 +462,7 @@ void main() {
     ]);
     final clock = Stopwatch()..start();
 
-    final cleaned = stripMetadata(FileType.heic, heic);
+    final cleaned = stripMetadata(type: FileType.heic, file: heic);
 
     expect(cleaned, isNull);
     expect(
@@ -484,7 +487,7 @@ void main() {
       ...[0, 0, 0, 0, 0, 0, 0, 4],
     ]);
 
-    expect(stripMetadata(FileType.heic, heic), isNull);
+    expect(stripMetadata(type: FileType.heic, file: heic), isNull);
   });
 
   test('an HEIC whose iloc gives a field a size outside 0, 4 and 8 is '
@@ -501,7 +504,7 @@ void main() {
       ...[0, 1, 0, 0, 0, 1, 0, 0, 0, 4],
     ]);
 
-    expect(stripMetadata(FileType.heic, heic), isNull);
+    expect(stripMetadata(type: FileType.heic, file: heic), isNull);
   });
 
   test(
@@ -514,18 +517,18 @@ void main() {
         ..._cameraJpeg().sublist(2),
       ]);
 
-      final cleaned = await withoutMetadata(FileType.jpeg, large);
+      final cleaned = await withoutMetadata(type: FileType.jpeg, file: large);
 
       expect(large.length, greaterThan(offLoopStripBytes));
-      expect(cleaned, stripMetadata(FileType.jpeg, _cameraJpeg()));
+      expect(cleaned, stripMetadata(type: FileType.jpeg, file: _cameraJpeg()));
     },
   );
 
   test('a structure the kit does not read comes back as it came', () async {
     final pdf = Uint8List.fromList(ascii.encode('%PDF-1.7 GPS'));
-    expect(identical(await withoutMetadata(FileType.pdf, pdf), pdf), isTrue);
+    expect(identical(await withoutMetadata(type: FileType.pdf, file: pdf), pdf), isTrue);
     final text = Uint8List.fromList(ascii.encode('ID3 is not a tag here'));
-    expect(identical(await withoutMetadata(FileType.text, text), text), isTrue);
+    expect(identical(await withoutMetadata(type: FileType.text, file: text), text), isTrue);
   });
 
   test('a phone video loses its place in place', () async {
@@ -547,7 +550,7 @@ void main() {
       ),
     ]);
 
-    final cleaned = (await withoutMetadata(FileType.mp4, video))!;
+    final cleaned = (await withoutMetadata(type: FileType.mp4, file: video))!;
 
     expect(cleaned.length, video.length);
     expect(
@@ -564,8 +567,8 @@ void main() {
   test(
     'a photo uploaded as binary is cleaned like a photo',
     () async => expect(
-      await withoutMetadata(FileType.binary, _cameraJpeg()),
-      stripMetadata(FileType.jpeg, _cameraJpeg()),
+      await withoutMetadata(type: FileType.binary, file: _cameraJpeg()),
+      stripMetadata(type: FileType.jpeg, file: _cameraJpeg()),
     ),
   );
 }

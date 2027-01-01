@@ -116,7 +116,7 @@ final class _Differ<M extends Object> implements OdbFieldVisitor<M, void> {
 
   /// The sealed text the field [name] of this node holds in the document,
   /// as the value a node keeps, `null` for none.
-  NodeValue _storedSealed(String name) => switch (_view.doc.valueOf(id, field: name)) {
+  NodeValue _storedSealed(String name) => switch (_view.doc.valueOf(node: id, field: name)) {
     NodeSealed(:final text) when text.isNotEmpty => NodeSealed(text),
     _ => null,
   };
@@ -147,11 +147,11 @@ final class _Differ<M extends Object> implements OdbFieldVisitor<M, void> {
   /// would write it, `null` for none: what the document holds as it is for
   /// a value of another type, which a migration replaces ([isMigrating]).
   NodeValue _storedClear<T extends Object>(OdbValueField<M, T> field) {
-    final stored = _view.doc.valueOf(id, field: field.storedName);
+    final stored = _view.doc.valueOf(node: id, field: field.storedName);
     if (stored == null || stored is NodeSealed) return null;
     try {
       return nodeValueOf(
-        field.codec,
+        codec: field.codec,
         value: _view.readValue(codec: field.codec, value: stored, name: field.name),
       );
     } on OdbReadError {
@@ -223,7 +223,7 @@ final class _Differ<M extends Object> implements OdbFieldVisitor<M, void> {
         NodeCreateOp(
           _stamp(),
           place: place,
-          values: {'': nodeValueOf(field.codec, value: entry)},
+          values: {'': nodeValueOf(codec: field.codec, value: entry)},
         ),
       ),
     ).write();
@@ -267,10 +267,10 @@ final class _Differ<M extends Object> implements OdbFieldVisitor<M, void> {
     for (final MapEntry(:key, :value) in map.entries) {
       final text = field.keyCodec.format(key);
       final node = ids[text];
-      final written = nodeValueOf(field.codec, value: value);
+      final written = nodeValueOf(codec: field.codec, value: value);
       if (node != null && !moved.contains(text)) {
         final was = _view.readEntry(codec: field.codec, entry: node, name: field.name);
-        if (nodeValueOf(field.codec, value: was) == written) continue;
+        if (nodeValueOf(codec: field.codec, value: was) == written) continue;
         _add(NodeSetOp(_stamp(), node: node, field: '', value: written));
         continue;
       }
@@ -331,7 +331,7 @@ final class _Differ<M extends Object> implements OdbFieldVisitor<M, void> {
   /// The value a node keeps for [value], written through [codec], or `null`
   /// for none.
   static NodeValue _clearValue<T extends Object>({required OdbValueCodec<T> codec, required T? value}) =>
-      value == null ? null : nodeValueOf(codec, value: value);
+      value == null ? null : nodeValueOf(codec: codec, value: value);
 }
 
 /// The keys of [after], a map read where the keys were [before], that a

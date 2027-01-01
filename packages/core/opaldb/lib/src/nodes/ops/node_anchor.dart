@@ -58,11 +58,7 @@ import 'node_value.dart';
 /// final ops = anchoredCreation(created, last: doc.rootOp, clock: clock);
 /// ```
 @internal
-List<NodeOp> anchoredCreation(
-  NodeCreateOp created, {
-  required NodeRootOp? last,
-  required OdbClock clock,
-}) {
+List<NodeOp> anchoredCreation({required NodeCreateOp created, required NodeRootOp? last, required OdbClock clock}) {
   final anchor = OdbStampAnchorExtension.after(last?.stamp);
   final sets = <NodeOp>[];
   NodeCreateOp anchored({required NodeCreateOp node, required OdbStamp id, required NodePlace? place}) {
@@ -78,7 +74,7 @@ List<NodeOp> anchoredCreation(
             (inner) => switch (inner.place) {
               final held? when held.key.isEmpty => anchored(
                 node: inner,
-                id: OdbStampAnchorExtension.within(id, field: held.field),
+                id: OdbStampAnchorExtension.within(parent: id, field: held.field),
                 place: NodePlace(parent: id, field: held.field, key: ''),
               ),
               final held? => NodeCreateOp(
@@ -118,6 +114,6 @@ extension OdbStampAnchorExtension on OdbStamp {
   /// ```dart
   /// OdbStampAnchor.within(const OdbStamp(0, counter: 0, replica: '~'), field: 'address'); // 0:0:~/address
   /// ```
-  static OdbStamp within(OdbStamp parent, {required String field}) =>
+  static OdbStamp within({required OdbStamp parent, required String field}) =>
       OdbStamp(wall: parent.wall, counter: parent.counter, replica: '${parent.replica}/$field');
 }

@@ -48,8 +48,8 @@ import 'node_values.dart';
 /// final ops = flattenNodes(bookstoreType, model: store, place: null, clock: clock);
 /// ops.first; // NodeCreateOp of the root
 /// ```
-List<NodeOp> flattenNodes<C extends Object>(
-  OdbModelKind<C> kind, {
+List<NodeOp> flattenNodes<C extends Object>({
+  required OdbModelKind<C> kind,
   required C model,
   required NodePlace? place,
   required OdbClock clock,
@@ -130,7 +130,7 @@ final class _Flattening<M extends Object> implements OdbFieldVisitor<M, void> {
       }
       return;
     }
-    values[field.storedName] = nodeValueOf(field.codec, value: value);
+    values[field.storedName] = nodeValueOf(codec: field.codec, value: value);
   }
 
   @override
@@ -165,7 +165,7 @@ final class _Flattening<M extends Object> implements OdbFieldVisitor<M, void> {
         NodeCreateOp(
           clock.next(),
           place: _placeIn(field: field, key: OdbPositions.nth(index++)),
-          values: {'': nodeValueOf(field.codec, value: entry)},
+          values: {'': nodeValueOf(codec: field.codec, value: entry)},
         ),
       );
     }
@@ -195,7 +195,7 @@ final class _Flattening<M extends Object> implements OdbFieldVisitor<M, void> {
         NodeCreateOp(
           clock.next(),
           place: _placeIn(field: field, key: field.keyCodec.format(key)),
-          values: {'': nodeValueOf(field.codec, value: value)},
+          values: {'': nodeValueOf(codec: field.codec, value: value)},
         ),
       );
     }

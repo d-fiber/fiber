@@ -158,9 +158,9 @@ final class EngineDispatch {
       );
     } on WebSocketAccepted catch (error, stackTrace) {
       if (exchange.isAnswered) return null;
-      return failedRequest(request, error: error, stackTrace: stackTrace);
+      return failedRequest(request: request, error: error, stackTrace: stackTrace);
     } on Object catch (error, stackTrace) {
-      return failedRequest(request, error: error, stackTrace: stackTrace);
+      return failedRequest(request: request, error: error, stackTrace: stackTrace);
     }
   }
 }
@@ -255,7 +255,7 @@ final class EngineHttpServer extends Stream<HttpRequest> implements HttpServer {
     required List<engine.EngineRoute> routes,
     required EngineDispatch dispatch,
   }) {
-    if (_table == null || _table != _tableOf(settings, routes: routes)) return false;
+    if (_table == null || _table != _tableOf(settings: settings, routes: routes)) return false;
     _dispatch.adopt(dispatch);
     return true;
   }
@@ -362,16 +362,13 @@ EngineHttpServer startEngine({
     server: server,
     address: address,
     dispatch: dispatch,
-    table: _tableOf(settings, routes: routes),
+    table: _tableOf(settings: settings, routes: routes),
   );
 }
 
 /// [settings] and [routes] as one text, the JSON the engine reads them
 /// in, so that two tables compare by what the engine would see.
-String _tableOf(
-  engine.EngineSettings settings, {
-  required List<engine.EngineRoute> routes,
-}) => jsonEncode({
+String _tableOf({required engine.EngineSettings settings, required List<engine.EngineRoute> routes}) => jsonEncode({
   'server': settings.toJson(),
   'routes': routes.map((route) => route.toJson()).toList(),
 });

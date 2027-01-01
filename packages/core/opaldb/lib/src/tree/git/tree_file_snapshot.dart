@@ -64,7 +64,7 @@ final class TreeFileSnapshot {
   /// The sections of the file that hold records or keys, sorted.
   List<String> sections() {
     final sections = <String>[];
-    for (final line in TreeFile.scan(bytes, first: 1).lines) {
+    for (final line in TreeFile.scan(bytes: bytes, first: 1).lines) {
       if (line.damage != null) continue;
       if (line.section case final section? when !sections.contains(section)) sections.add(section);
     }
@@ -100,7 +100,7 @@ final class TreeFileSnapshot {
       final path = p.join(folder.path, 'snapshot.tree');
       File(path).writeAsStringSync(
         [
-          for (final line in TreeFile.scan(bytes, first: 1).lines)
+          for (final line in TreeFile.scan(bytes: bytes, first: 1).lines)
             if (line.kind != TreeLineKind.asset) '${line.text}\n',
         ].join(),
       );

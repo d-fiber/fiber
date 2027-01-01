@@ -92,11 +92,7 @@ void keepUnsealed(SealedValue<Object> holder) {
 /// held stays the object the caller holds, wherever it moved, and one that
 /// changed is filled in place. A model held in a field or under a key of a
 /// map stays and is filled in turn.
-C reuseUnsealed<C extends Object>(
-  OdbModelKind<C> kind, {
-  required SealedValue<C> holder,
-  required C fresh,
-}) {
+C reuseUnsealed<C extends Object>({required OdbModelKind<C> kind, required SealedValue<C> holder, required C fresh}) {
   final kept = _unsealed[holder];
   _unsealed[holder] = null;
   final type = kind.asType;

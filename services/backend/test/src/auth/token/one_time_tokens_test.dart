@@ -38,7 +38,7 @@ void main() {
   final user = testRole(name: 'user');
   final tokens = OneTimeTokens('a-token-secret-of-at-least-32-characters!!');
 
-  setUp(() => startAuth([user]));
+  setUp(() => startAuth(roles: [user]));
   tearDown(closeAuth);
 
   Future<IssuedCode> freshCode(String device) => tokens.code(
@@ -110,7 +110,7 @@ void main() {
     final checks = await Future.wait([
       for (var check = 0; check < 3 * OneTimeTokens.maxAttempts; check++)
         tokens.checkTicket(
-          ticket,
+          ticket: ticket,
           role: 'user',
           purposes: const {TokenPurpose.secondFactor},
           deviceKey: 'device-d',

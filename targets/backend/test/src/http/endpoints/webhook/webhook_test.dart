@@ -116,7 +116,7 @@ Future<Reply> _deliver({required Endpoint<Object?> route, required String body, 
     ScribeRoute(pattern: '/hooks', endpoints: Endpoints([route])),
   ]);
   return send(
-    router.call,
+    handler: router.call,
     method: 'POST',
     path: '/hooks',
     body: body,
@@ -303,7 +303,7 @@ void main() {
   group('Webhook', () {
     test('answers a signed request, as a webhook caller', () async {
       final reply = await send(
-        _serving(),
+        handler: _serving(),
         method: 'POST',
         path: '/hooks',
         body: '{"a":1}',
@@ -320,9 +320,9 @@ void main() {
     test(
       'answers 401 to an unsigned request, 400 to a signed bad body',
       () async {
-        final unsigned = await send(_serving(), method: 'POST', path: '/hooks', body: '{}');
+        final unsigned = await send(handler: _serving(), method: 'POST', path: '/hooks', body: '{}');
         final notJson = await send(
-          _serving(),
+          handler: _serving(),
           method: 'POST',
           path: '/hooks',
           body: 'not json',
@@ -348,7 +348,7 @@ void main() {
     });
 
     test('answers POST only, as a webhook caller only', () async {
-      expect((await send(_serving(), method: 'GET', path: '/hooks')).status, 405);
+      expect((await send(handler: _serving(), method: 'GET', path: '/hooks')).status, 405);
       expect(_Events().caller, AllowedCaller.webhook);
     });
   });
@@ -496,7 +496,7 @@ void main() {
       ]);
       for (var i = 0; i < 2; i++) {
         final reply = await send(
-          router.call,
+          handler: router.call,
           method: 'POST',
           path: '/hooks',
           body: '{}',
@@ -518,7 +518,7 @@ void main() {
         ScribeRoute(pattern: '/hooks', endpoints: Endpoints([route])),
       ]);
       Future<Reply> deliver() => send(
-        router.call,
+        handler: router.call,
         method: 'POST',
         path: '/hooks',
         body: '{}',

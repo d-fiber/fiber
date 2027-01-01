@@ -37,7 +37,7 @@ void main() {
   final user = testRole(name: 'user');
   final staff = AuthClientBuilder('staff')..requireMfa();
 
-  setUp(() => startAuth([user, staff]));
+  setUp(() => startAuth(roles: [user, staff]));
   tearDown(closeAuth);
 
   Future<SessionTokens> signedUp() async => ((await asRequest(

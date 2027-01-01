@@ -55,8 +55,8 @@ import 'xml/xml_unsealed_models.dart';
 /// rebaseModel(bookstoreType, model: store, view: viewAfterSave, onEdited: save);
 /// store.name.isChanged; // false
 /// ```
-void rebaseModel<M extends Object>(
-  OdbModelType<M> type, {
+void rebaseModel<M extends Object>({
+  required OdbModelType<M> type,
   required M model,
   required NodeView<Object> view,
   void Function()? onEdited,

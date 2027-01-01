@@ -39,7 +39,7 @@ void main() {
   late FixedClock clock;
 
   setUp(() async {
-    await startAuth([user, admin]);
+    await startAuth(roles: [user, admin]);
     clock = FixedClock(DateTime.now().toUtc());
     Clock.use(clock.now);
   });

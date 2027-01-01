@@ -129,7 +129,7 @@ void main() {
       ..setLastModifiedSync(DateTime.now().subtract(const Duration(days: 2)));
 
     // Act
-    final removed = DurableTemporary.sweep(folder);
+    final removed = DurableTemporary.sweep(folder: folder);
 
     // Assert
     expect(removed, 1);

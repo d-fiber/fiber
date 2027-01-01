@@ -96,13 +96,13 @@ final class AccountCallbacks {
     required String method,
     String? previousRole,
   }) => callbacks.tell(
-    () => AccountEvent(
+    build: () => AccountEvent(
       accountId: accountId,
       role: role,
       method: method,
       previousRole: previousRole,
     ),
-    {'account': accountId},
+    fields: {'account': accountId},
   );
 
   /// Forgets every callback, for the reset of tests.

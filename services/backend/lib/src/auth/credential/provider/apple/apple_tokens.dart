@@ -149,7 +149,7 @@ final class AppleTokens {
   /// refused sign-in waits on, so a failure throws nothing: it answers
   /// false and writes a warning naming the client and the reason, never
   /// the token, for someone to revoke by hand.
-  Future<bool> revoke(String clientId, String refreshToken) async {
+  Future<bool> revoke({required String clientId, required String refreshToken}) async {
     try {
       final response = await _post(
         name: 'revoke',
@@ -193,7 +193,7 @@ final class AppleTokens {
       'client': final String clientId,
       'token': final String refreshToken,
     }) {
-      return revoke(clientId, refreshToken);
+      return revoke(clientId: clientId, refreshToken: refreshToken);
     }
     _log.warning(
       message: 'Apple token does not open',

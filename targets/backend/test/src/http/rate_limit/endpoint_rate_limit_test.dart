@@ -82,7 +82,7 @@ Handler _serving({required Endpoint<Object?> endpoint, String? account}) {
 }
 
 Future<List<int>> _statuses({required Handler handler, required int calls}) async => [
-  for (var i = 0; i < calls; i++) (await send(handler, method: 'GET', path: '/r')).status,
+  for (var i = 0; i < calls; i++) (await send(handler: handler, method: 'GET', path: '/r')).status,
 ];
 
 void main() {
@@ -108,8 +108,8 @@ void main() {
     ]);
     final handler = const Pipeline().addMiddleware(requestScope()).addHandler(router.call);
 
-    await send(handler, method: 'GET', path: '/first');
-    await send(handler, method: 'GET', path: '/second');
+    await send(handler: handler, method: 'GET', path: '/first');
+    await send(handler: handler, method: 'GET', path: '/second');
     final keys = [first.Live().rateLimit!.key, second.Live().rateLimit!.key];
 
     expect(keys.toSet(), hasLength(2));
@@ -126,7 +126,7 @@ void main() {
     final handler = _serving(endpoint: _Tight('tight'));
 
     expect(await _statuses(handler: handler, calls: 2), [200, 200]);
-    final refused = await send(handler, method: 'GET', path: '/r');
+    final refused = await send(handler: handler, method: 'GET', path: '/r');
 
     expect(refused.status, 429);
     expect(refused.headers['retry-after'], '60');

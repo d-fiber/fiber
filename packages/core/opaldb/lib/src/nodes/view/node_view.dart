@@ -127,7 +127,7 @@ final class NodeView<M extends Object> {
   NodeId? childOf({required NodeId node, required String field}) {
     final byNode = _children[field] ??= {};
     if (byNode.containsKey(node)) return byNode[node];
-    return byNode[node] = doc.slotOf(node, field: field);
+    return byNode[node] = doc.slotOf(node: node, field: field);
   }
 
   /// The model the object field [field] of [node] holds as this view first
@@ -142,7 +142,7 @@ final class NodeView<M extends Object> {
   /// The node of each key of the map [field] of [node], by its text.
   Map<String, NodeId> keysOf({required NodeId node, required String field}) =>
       _keys[NodeField(node: node, name: field)] ??= {
-        for (final entry in doc.keysOf(node, field: field)) entry.key: entry.id,
+        for (final entry in doc.keysOf(node: node, field: field)) entry.key: entry.id,
       };
 
   /// The model of [id], of [type], built from its node, read at once
@@ -152,7 +152,7 @@ final class NodeView<M extends Object> {
       _built(
         type: type,
         id: id,
-        read: doc.readNode(id, shape: shapeOf(type)),
+        read: doc.readNode(node: id, shape: shapeOf(type)),
         onEdited: onEdited,
       );
 
@@ -173,8 +173,8 @@ final class NodeView<M extends Object> {
   /// what that node holds, read at once and kept, each field calling
   /// [onEdited] at a change: what a refresh gives the fields it does not
   /// keep, in any order ([ShapedRead.of]).
-  ViewReader<C> readerOf<C extends Object>(
-    OdbModelType<C> type, {
+  ViewReader<C> readerOf<C extends Object>({
+    required OdbModelType<C> type,
     required C model,
     required NodeId id,
     required void Function()? onEdited,
@@ -183,21 +183,21 @@ final class NodeView<M extends Object> {
     type: type,
     model: model,
     id: id,
-    read: ShapedRead.of(doc.readNode(id, shape: shapeOf(type))),
+    read: ShapedRead.of(doc.readNode(node: id, shape: shapeOf(type))),
     onEdited: onEdited,
   );
 
   /// The model of [id], of [kind]: built from its node, or read from the
   /// XML it holds for a class written by hand, which notes that XML
   /// ([nodeTextOf]) and its node.
-  C buildKind<C extends Object>(
-    OdbModelKind<C> kind, {
+  C buildKind<C extends Object>({
+    required OdbModelKind<C> kind,
     required NodeId id,
     required void Function()? onEdited,
   }) => _builtKind(
     kind: kind,
     id: id,
-    read: doc.readNode(id, shape: shapeOf(kind)),
+    read: doc.readNode(node: id, shape: shapeOf(kind)),
     onEdited: onEdited,
   );
 
@@ -230,7 +230,7 @@ final class NodeView<M extends Object> {
     required NodeRead read,
     required void Function()? onEdited,
   }) => identical(read.shape, NodeShape.empty)
-      ? buildKind(kind, id: id, onEdited: onEdited)
+      ? buildKind(kind: kind, id: id, onEdited: onEdited)
       : _builtKind(kind: kind, id: id, read: read, onEdited: onEdited);
 
   /// The entry at [origin] of [entries], a list of models of [kind] read
@@ -248,7 +248,7 @@ final class NodeView<M extends Object> {
     final entry = _builtKind(
       kind: kind,
       id: id,
-      read: entries.readAt(origin, shape: shape),
+      read: entries.readAt(origin: origin, shape: shape),
       onEdited: onEdited,
     );
     noteNodeId(model: entry, id: id);
@@ -269,7 +269,7 @@ final class NodeView<M extends Object> {
     required void Function()? onEdited,
   }) => (origin) {
     final id = idAt(origin);
-    final entry = buildKind(kind, id: id, onEdited: onEdited);
+    final entry = buildKind(kind: kind, id: id, onEdited: onEdited);
     noteNodeId(model: entry, id: id);
     return entry;
   };
@@ -289,7 +289,7 @@ final class NodeView<M extends Object> {
   T readEntry<T extends Object>({required OdbValueCodec<T> codec, required NodeId entry, required String name}) =>
       readValue(
         codec: codec,
-        value: doc.valueOf(entry, field: '')!,
+        value: doc.valueOf(node: entry, field: '')!,
         name: name,
       );
 }

@@ -106,7 +106,7 @@ Future<List<int>> _statuses({
   required int calls,
   Map<String, String> headers = const {},
 }) async => [
-  for (var i = 0; i < calls; i++) (await send(handler, method: method, path: path, headers: headers)).status,
+  for (var i = 0; i < calls; i++) (await send(handler: handler, method: method, path: path, headers: headers)).status,
 ];
 
 void main() {
@@ -132,7 +132,7 @@ void main() {
         headers: {'x-internal-secret': 'guess'},
       );
       final blocked = await send(
-        _serving(),
+        handler: _serving(),
         method: 'POST',
         path: '/job',
         headers: {'x-internal-secret': 's3cret'},
@@ -152,7 +152,7 @@ void main() {
 
     final calls = [
       for (var i = 0; i < 30; i++)
-        send(handler, method: 'GET', path: '/me', headers: {'authorization': _basicOf('$i')}),
+        send(handler: handler, method: 'GET', path: '/me', headers: {'authorization': _basicOf('$i')}),
     ];
     await Future<void>.delayed(const Duration(milliseconds: 500));
     held.complete();
@@ -188,7 +188,7 @@ void main() {
         headers: {'authorization': 'Bearer guess'},
       );
       final blocked = await send(
-        _guarded(),
+        handler: _guarded(),
         method: 'GET',
         path: '/me',
         headers: {'authorization': 'Bearer good'},
@@ -211,7 +211,7 @@ void main() {
       headers: {'authorization': 'Basic Zm9v'},
     );
     final allowed = await send(
-      _guarded(),
+      handler: _guarded(),
       method: 'GET',
       path: '/me',
       headers: {'authorization': 'Bearer good'},
@@ -254,8 +254,8 @@ void main() {
         headers: {'authorization': 'Bearer guess'},
       );
 
-      final bare = await send(_guarded(), method: 'GET', path: '/me');
-      final noSecret = await send(_serving(), method: 'POST', path: '/job');
+      final bare = await send(handler: _guarded(), method: 'GET', path: '/me');
+      final noSecret = await send(handler: _serving(), method: 'POST', path: '/job');
 
       expect(bare.status, 429);
       expect(noSecret.status, 429);
@@ -273,18 +273,18 @@ void main() {
       RateLimiter.useLimiter(ValkeyRateLimiter(unreachable));
 
       final secret = await send(
-        _serving(),
+        handler: _serving(),
         method: 'POST',
         path: '/job',
         headers: {'x-internal-secret': 's3cret'},
       );
       final token = await send(
-        _guarded(),
+        handler: _guarded(),
         method: 'GET',
         path: '/me',
         headers: {'authorization': 'Bearer good'},
       );
-      final public = await send(_serving(), method: 'GET', path: '/open');
+      final public = await send(handler: _serving(), method: 'GET', path: '/open');
 
       expect(secret.status, 503);
       expect(secret.headers['retry-after'], '60');

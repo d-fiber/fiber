@@ -65,7 +65,7 @@ final class GlyphInk {
   ///
   /// Throws a [StateError] when the glyph has no ink: its font is not
   /// loaded, or it has no glyph at that code point.
-  static Future<GlyphInk> measure(WidgetTester tester, Widget icon) async {
+  static Future<GlyphInk> measure({required WidgetTester tester, required Widget icon}) async {
     final boundary = GlobalKey();
     await tester.pumpWidget(
       Directionality(

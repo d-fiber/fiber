@@ -70,7 +70,7 @@ final class Reauthentication {
   /// at once are bounded too. An account without a password, or a wrong
   /// one, answers [ChangeRefusal.invalidCredentials].
   Future<AccountChange> password({required AuthenticatedCaller caller, required String password}) =>
-      runChange(kit.ChangeEntry.reauthenticate, role: role, caller: caller, password: password);
+      runChange(entry: kit.ChangeEntry.reauthenticate, role: role, caller: caller, password: password);
 
   /// Sends the owner of the session of [caller] a code that proves them
   /// again: to the email of the account, or by SMS to its phone when it has
@@ -84,7 +84,7 @@ final class Reauthentication {
   /// of new devices. An account with neither an email nor a phone answers
   /// [ChangeRefusal.invalidInput].
   Future<AccountChange> sendCode(AuthenticatedCaller caller) =>
-      runChange(kit.ChangeEntry.sendReauthenticationCode, role: role, caller: caller);
+      runChange(entry: kit.ChangeEntry.sendReauthenticationCode, role: role, caller: caller);
 
   /// Proves the owner of the session of [caller] again with the [code] of
   /// [challenge], which [sendCode] sent for this session.
@@ -97,6 +97,11 @@ final class Reauthentication {
     required AuthenticatedCaller caller,
     required String challenge,
     required String code,
-  }) =>
-      runChange(kit.ChangeEntry.confirmReauthentication, role: role, caller: caller, challenge: challenge, code: code);
+  }) => runChange(
+    entry: kit.ChangeEntry.confirmReauthentication,
+    role: role,
+    caller: caller,
+    challenge: challenge,
+    code: code,
+  );
 }

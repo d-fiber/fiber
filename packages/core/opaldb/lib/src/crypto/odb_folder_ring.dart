@@ -62,7 +62,7 @@ final class OdbFolderRing implements OdbKeyRing {
   Directory get _keys => Directory(p.joinAll([folder, ...p.posix.split(keysFolder)]));
 
   @override
-  String get lockPath => WriteLock.fileOf(folder, name: 'crypto');
+  String get lockPath => WriteLock.fileOf(treeFolder: folder, name: 'crypto');
 
   @override
   List<OdbTreeKey> read() => [

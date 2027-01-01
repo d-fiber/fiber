@@ -84,10 +84,10 @@ final class NodeShape {
       switch (field) {
         case ShapeValue(:final name):
           out.byte(_value);
-          writers.writeName(out, name: name);
+          writers.writeName(out: out, name: name);
         case ShapeObject(:final name, :final shape):
           out.byte(_object);
-          writers.writeName(out, name: name);
+          writers.writeName(out: out, name: name);
           shape.write(out: out, writers: writers);
       }
     }

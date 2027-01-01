@@ -109,7 +109,7 @@ final class JobJudge<T extends JsonModel> {
   /// The engine parks the job at the next attempt for a wait long enough
   /// for a rolling deployment to add the key, and buries it once its
   /// attempts are spent: the key is not coming.
-  QueueSettlement unopened(ReceivedMessage delivery, UnknownSealKey error) {
+  QueueSettlement unopened({required ReceivedMessage delivery, required UnknownSealKey error}) {
     final attempt = Envelope.decode(delivery.body).attempt + delivery.redeliveries;
     return _settled(
       jobCase: kit.JobUnopenedCase(
@@ -158,11 +158,7 @@ final class JobJudge<T extends JsonModel> {
   /// A `JobDiscarded` buries the job at once and a `JobSnoozed` parks it at
   /// the same attempt; any other error parks it at the next attempt for the
   /// retry wait, or buries it once its attempts are spent.
-  QueueSettlement failed(
-    QueueMessage<T> message,
-    Object error,
-    StackTrace stackTrace,
-  ) {
+  QueueSettlement failed({required QueueMessage<T> message, required Object error, required StackTrace stackTrace}) {
     final fields = {
       'queue': queue.name,
       'job': message.id.value,

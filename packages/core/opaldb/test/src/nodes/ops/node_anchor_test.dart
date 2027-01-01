@@ -73,7 +73,7 @@ void main() {
     final made = addressed(clock: clock, fields: const {'street': 'Main', 'city': 'Paris'});
 
     // Act
-    final ops = anchoredCreation(made, last: null, clock: clock);
+    final ops = anchoredCreation(created: made, last: null, clock: clock);
 
     // Assert
     expect(
@@ -101,12 +101,12 @@ void main() {
     final ana = OdbClock(replica: 'ana', now: () => now);
     final ray = OdbClock(replica: 'ray', now: () => now + 1);
     final first = anchoredCreation(
-      addressed(clock: ana, fields: const {'street': 'Main', 'city': 'Paris'}),
+      created: addressed(clock: ana, fields: const {'street': 'Main', 'city': 'Paris'}),
       last: null,
       clock: ana,
     );
     final second = anchoredCreation(
-      addressed(clock: ray, fields: const {'street': 'High'}),
+      created: addressed(clock: ray, fields: const {'street': 'High'}),
       last: null,
       clock: ray,
     );
@@ -116,11 +116,11 @@ void main() {
     for (final op in [...first, ...second]) {
       doc.apply(op);
     }
-    final address = doc.slotOf(doc.root!, field: 'address');
+    final address = doc.slotOf(node: doc.root!, field: 'address');
 
     // Assert
     expect(address, const OdbStamp(wall: 0, counter: 0, replica: '~/address'));
-    expect(doc.valueOf(address!, field: 'street'), 'High');
-    expect(doc.valueOf(address, field: 'city'), 'Paris');
+    expect(doc.valueOf(node: address!, field: 'street'), 'High');
+    expect(doc.valueOf(node: address, field: 'city'), 'Paris');
   });
 }

@@ -55,5 +55,5 @@ Future<AccountChange> moveToRole({required AccountId accountId, required AuthCli
   if (!identical(AuthCapability.runtime.roles[role.name], role)) {
     throw ArgumentError.value(role.name, 'role', 'is not an open role');
   }
-  return runChange(kit.ChangeEntry.moveToRole, role: role, account: accountId);
+  return runChange(entry: kit.ChangeEntry.moveToRole, role: role, account: accountId);
 }

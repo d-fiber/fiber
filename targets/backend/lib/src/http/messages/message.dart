@@ -42,11 +42,7 @@ part of '../runtime.dart';
 /// ```dart
 /// await _gathered(Stream.value([1, 2, 3]), maxBytes: 2, timeout: timeout); // throws a 413
 /// ```
-Future<List<int>> _gathered(
-  Stream<List<int>> stream, {
-  required int maxBytes,
-  required Duration timeout,
-}) {
+Future<List<int>> _gathered({required Stream<List<int>> stream, required int maxBytes, required Duration timeout}) {
   final bytes = BytesBuilder(copy: false);
   final gathered = Completer<List<int>>();
   late final StreamSubscription<List<int>> subscription;
@@ -111,11 +107,7 @@ Refusal _late() => const Refusal.invalid(message: 'The body did not arrive in ti
 /// ```dart
 /// await _within(Stream.value([1, 2, 3]), maxBytes: 2, timeout: timeout).drain<void>(); // a 413
 /// ```
-Stream<List<int>> _within(
-  Stream<List<int>> stream, {
-  required int maxBytes,
-  required Duration timeout,
-}) {
+Stream<List<int>> _within({required Stream<List<int>> stream, required int maxBytes, required Duration timeout}) {
   late final StreamSubscription<List<int>> upstream;
   late final Timer deadline;
   var read = 0;

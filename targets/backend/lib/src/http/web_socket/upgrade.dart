@@ -118,8 +118,8 @@ Handler webSocketHandler(
 /// );
 /// ```
 @internal
-Handler subscriptionUpgrade(
-  void Function(RouteSocket socket) onConnection, {
+Handler subscriptionUpgrade({
+  required void Function(RouteSocket socket) onConnection,
   required List<String>? allowedOrigins,
   required Duration pingInterval,
   required int maxMessageBytes,

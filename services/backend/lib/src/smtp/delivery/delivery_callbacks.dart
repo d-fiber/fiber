@@ -69,21 +69,21 @@ final class DeliveryCallbacks {
   /// Calls the callbacks of [outcome] for [email], each in turn, logging
   /// rather than throwing what one throws; [reason] is the words of the
   /// service for a refusal or a failure.
-  Future<void> tell(MailDeliveryOutcome outcome, {required Email email, String? reason}) {
+  Future<void> tell({required MailDeliveryOutcome outcome, required Email email, String? reason}) {
     final callbacks = switch (outcome) {
       MailDeliveryOutcome.sent => sent,
       MailDeliveryOutcome.refused => refused,
       MailDeliveryOutcome.failed => failed,
     };
     return callbacks.tell(
-      () => MailEvent(
+      build: () => MailEvent(
         id: email.id,
         recipients: email.recipients.length,
         template: email.template,
         tag: email.tag,
         reason: reason,
       ),
-      {'id': email.id},
+      fields: {'id': email.id},
     );
   }
 

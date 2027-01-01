@@ -207,7 +207,7 @@ final class TreeFilePlace {
       if (words.contains('merge=union') && words.contains('eol=lf')) return false;
     }
     final separator = text.isEmpty || text.endsWith('\n') ? '' : '\n';
-    replaceFileAtomically(attributes, text: '$text$separator${patternOf(name)} merge=union text eol=lf\n');
+    replaceFileAtomically(file: attributes, text: '$text$separator${patternOf(name)} merge=union text eol=lf\n');
     return true;
   }
 
@@ -231,7 +231,7 @@ final class TreeFilePlace {
     if (kept.trim().isEmpty) {
       attributes.deleteSync();
     } else {
-      replaceFileAtomically(attributes, text: kept);
+      replaceFileAtomically(file: attributes, text: kept);
     }
     return true;
   }

@@ -44,7 +44,7 @@ import 'package:fiber_backend_services/src/auth/tables/gen/database.dart';
 /// final sent = await sendEmailProof(AccountId(id));
 /// ```
 Future<bool> sendEmailProof(AccountId accountId) async =>
-    await runChange(kit.ChangeEntry.sendEmailProof, account: accountId) is Changed;
+    await runChange(entry: kit.ChangeEntry.sendEmailProof, account: accountId) is Changed;
 
 /// Spends the email link [link], and answers whether it proved the email
 /// of its account; the work of `AuthCapability.verifyEmail`.
@@ -52,4 +52,4 @@ Future<bool> sendEmailProof(AccountId accountId) async =>
 /// A link proves the address it was sent to: once the account holds
 /// another one, the link is spent and proves nothing.
 Future<bool> spendEmailProof(String link) async =>
-    await runChange(kit.ChangeEntry.spendEmailProof, link: link) is Changed;
+    await runChange(entry: kit.ChangeEntry.spendEmailProof, link: link) is Changed;

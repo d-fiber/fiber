@@ -115,11 +115,7 @@ final class QueueOutbox {
   ///
   /// Throws a [StateError] outside a transaction, where the job would be
   /// committed alone and the outbox would only add a delay.
-  Future<void> write(
-    String queue,
-    List<OutgoingJob> jobs,
-    Duration delay,
-  ) async {
+  Future<void> write({required String queue, required List<OutgoingJob> jobs, required Duration delay}) async {
     if (!Postgres.isInTransaction) {
       throw StateError('The outbox is written inside a transaction.');
     }

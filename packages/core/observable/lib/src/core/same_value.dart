@@ -31,7 +31,7 @@ import 'package:collection/collection.dart';
 
 /// Whether [first] and [second] are the same value for a listener: equal by
 /// `==`, or both NaN, which `==` never finds equal.
-bool isSameValue(Object? first, Object? second) =>
+bool isSameValue({required Object? first, required Object? second}) =>
     identical(first, second) || first == second || (first is double && second is double && first.isNaN && second.isNaN);
 
 /// The equality of [isSameValue], for the items of a collection.
@@ -43,7 +43,7 @@ final class SameValueEquality implements Equality<Object?> {
   const SameValueEquality();
 
   @override
-  bool equals(Object? e1, Object? e2) => isSameValue(e1, e2);
+  bool equals(Object? e1, Object? e2) => isSameValue(first: e1, second: e2);
 
   @override
   int hash(Object? e) => e is double && e.isNaN ? _notANumberHash : e.hashCode;

@@ -176,7 +176,7 @@ final class WriterEpoch {
     final generations = journals.generationsOf(id).toList();
     if (generation == 0) return generations.isEmpty;
     if (generations.isEmpty || generations.reduce(max) != generation) return false;
-    final journal = journals.journalOf(generation, replica: id);
+    final journal = journals.journalOf(generation: generation, replica: id);
     try {
       if (journal.lengthSync() != length) return false;
       final bytes = JournalFolder.range(file: journal, start: length - tailLength, end: length);
@@ -242,7 +242,7 @@ final class WriterEpoch {
   /// missing: `git clean -fdx` removes the whole folder, and the state a
   /// writer writes there next must stay out of the commits.
   static String fingerprintOf(String treeFolder) {
-    writeFileOnce(File(p.join(treeFolder, '.opaldb', 'local', '.gitignore')), text: '*\n');
+    writeFileOnce(file: File(p.join(treeFolder, '.opaldb', 'local', '.gitignore')), text: '*\n');
     final mark = File(p.join(treeFolder, '.opaldb', 'local', 'clone'));
     if (!mark.existsSync()) {
       mark.parent.createSync(recursive: true);

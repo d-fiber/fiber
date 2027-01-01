@@ -422,7 +422,7 @@ abstract final class AuthCapability {
   /// for tests that sign their own identity tokens; it applies to the
   /// first verification of that provider from then on.
   @visibleForTesting
-  static void useProviderKeys(String name, Uri keys) => _providerKeys[name] = keys;
+  static void useProviderKeys({required String name, required Uri keys}) => _providerKeys[name] = keys;
 
   /// Closes the HTTP clients that fetch the keys of Google and Apple and
   /// check leaked passwords; nothing before [initialize].

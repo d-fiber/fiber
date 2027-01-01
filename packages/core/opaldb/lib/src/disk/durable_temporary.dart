@@ -102,7 +102,7 @@ abstract final class DurableTemporary {
   /// ```dart
   /// DurableTemporary.sweep(Directory('my.design/.assets')); // 0
   /// ```
-  static int sweep(Directory folder, {Duration olderThan = staleAfter}) {
+  static int sweep({required Directory folder, Duration olderThan = staleAfter}) {
     final List<FileSystemEntity> entries;
     try {
       entries = folder.listSync(followLinks: false);

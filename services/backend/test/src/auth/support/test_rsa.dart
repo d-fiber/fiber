@@ -76,7 +76,7 @@ Map<String, Object?> testJwk(String keyId) => {
 
 /// An identity token with [claims], signed RS256 with the test key under
 /// [keyId].
-String signTestToken(Map<String, Object?> claims, {String keyId = 'test-key'}) {
+String signTestToken({required Map<String, Object?> claims, String keyId = 'test-key'}) {
   final header = encodeBase64Url(
     utf8.encode(jsonEncode({'alg': 'RS256', 'kid': keyId, 'typ': 'JWT'})),
   );

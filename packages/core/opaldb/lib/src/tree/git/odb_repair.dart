@@ -383,7 +383,7 @@ final class OdbRepair {
     final isRepaired = await lock.hold(() {
       final onDisk = _bytesOf(tree);
       final damaged = [
-        for (final line in TreeFile.scan(onDisk, first: 1).lines)
+        for (final line in TreeFile.scan(bytes: onDisk, first: 1).lines)
           if (line.damage case final damage? when damage != OdbLineDamage.unknown) line,
       ];
       if (held == null && damaged.isEmpty) return false;
@@ -401,7 +401,7 @@ final class OdbRepair {
     final lines = <String>[];
     final seen = <String>{};
     for (final bytes in files) {
-      for (final line in TreeFile.scan(bytes, first: 1).lines) {
+      for (final line in TreeFile.scan(bytes: bytes, first: 1).lines) {
         if (line.isComment) continue;
         if (line.damage case final damage? when damage != OdbLineDamage.unknown) continue;
         if (seen.add(line.text)) lines.add(line.text);

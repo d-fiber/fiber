@@ -69,7 +69,7 @@ void main() {
   final user = testRole(name: 'user');
   final staff = AuthClientBuilder('staff')..emails(emailVerification: reworded);
 
-  setUp(() => startAuth([user, staff]));
+  setUp(() => startAuth(roles: [user, staff]));
   tearDown(closeAuth);
 
   test('sends the link of a role with the template the role gives', () async {

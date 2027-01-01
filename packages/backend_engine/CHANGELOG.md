@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+* The internal functions that took two parameters or more, one of them positional, take them named, and an internal function with a single named parameter takes it positional, as `named_parameters_from_two` and `single_parameter_positional` ask. The public API does not change.
+
 ## 1.0.0
 
 The first release. The engine of scribe and what fiber_backend and fiber_backend_services share on top

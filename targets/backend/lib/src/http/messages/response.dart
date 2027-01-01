@@ -153,7 +153,7 @@ class Response with _MessageBody implements Result<Never> {
     required _Body body,
     required Map<String, List<String>>? headers,
   }) : _body = body,
-       _headers = _framed(headers, body: body) {
+       _headers = _framed(headers: headers, body: body) {
     if (statusCode < 100) {
       throw ArgumentError('Invalid status code: $statusCode.');
     }
@@ -220,7 +220,7 @@ class Response with _MessageBody implements Result<Never> {
     final copy = Response._(
       statusCode: statusCode,
       body: body == null ? _body : _Body(body: body),
-      headers: _changedHeaders(_headers, changes: headers),
+      headers: _changedHeaders(current: _headers, changes: headers),
     );
     if (body == null) copy._keptText = _keptText;
     return copy;

@@ -104,7 +104,7 @@ void main() {
   group('once open', () {
     final role = testRole(name: 'sealed');
 
-    setUp(() => startAuth([role]));
+    setUp(() => startAuth(roles: [role]));
     tearDown(closeAuth);
 
     test(

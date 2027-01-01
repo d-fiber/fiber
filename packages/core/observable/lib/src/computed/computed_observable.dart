@@ -83,7 +83,7 @@ base class ComputedObservable<T> implements Observable<T> {
   /// whether two reads give the same value, with `==` by default, two NaN
   /// counted as the same on every platform.
   ComputedObservable({required this._read, required this._changes, ObservableEquality<T>? same})
-    : _same = same ?? isSameValue;
+    : _same = same ?? ((first, second) => isSameValue(first: first, second: second));
 
   /// The value read now, each time it is asked for.
   ///

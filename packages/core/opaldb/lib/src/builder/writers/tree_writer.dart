@@ -131,7 +131,7 @@ String writeTree({required TreeSpec tree, required Map<String, TreeSpec> trees})
   source.writeln(']);');
   if (tree.isRoot && tree.isHoldingSealedFields) _writeKeys(source: source, self: self);
   source
-    ..writeln(writeCreate(tree, self: self, trees: trees))
+    ..writeln(writeCreate(tree: tree, self: self, trees: trees))
     ..writeln(
       'List<String> check() => [for (final path in '
       '$self._root.unknownFiles(layout: layout, path: $self._place)) '
@@ -143,7 +143,7 @@ String writeTree({required TreeSpec tree, required Map<String, TreeSpec> trees})
     )
     ..writeln('}');
   writeContent(source: source, tree: tree);
-  if (!tree.isRoot) source.writeln(writeDescription(tree, trees: trees));
+  if (!tree.isRoot) source.writeln(writeDescription(tree: tree, trees: trees));
   return source.toString();
 }
 

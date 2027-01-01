@@ -43,7 +43,7 @@ void main() {
   setUp(() async {
     provider = await FakeOpenId.start();
     await startAuth(
-      [staff, user],
+      roles: [staff, user],
       settings: testSettings(
         openIdProviders: {
           'keycloak': OpenIdSettings(

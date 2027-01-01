@@ -135,7 +135,10 @@ void main() {
         final font = FontOutlines.parse(sets.fontOf(set));
         for (final codePoint in codePoints) {
           final reach = outlineReach(font: font, codePoint: codePoint, side: GlyphInk.side, isApple: false);
-          final ink = await GlyphInk.measure(tester, set.drawn(codePoint: codePoint, side: GlyphInk.side));
+          final ink = await GlyphInk.measure(
+            tester: tester,
+            icon: set.drawn(codePoint: codePoint, side: GlyphInk.side),
+          );
           if ((ink.reach - reach).abs() > 1)
             gaps.add('${set.name} ${codePoint.toRadixString(16)}: $reach, ${ink.reach}');
         }

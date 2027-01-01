@@ -459,7 +459,7 @@ final class NodeStore {
   }
 
   /// The journal this writer appends to, its latest generation.
-  File get own => journals.journalOf(_generation ??= journals.latestGeneration());
+  File get own => journals.journalOf(generation: _generation ??= journals.latestGeneration());
 
   /// The path of the lock file of the journal of this writer, the same for
   /// every generation and, with an [author], for every epoch.
@@ -470,7 +470,7 @@ final class NodeStore {
   String get lockPath => switch (_medium) {
     _TreeFileMedium(:final place) => place.lockPath,
     _FolderMedium() => switch (author) {
-      final author? => WriteLock.fileOf(folder, name: 'writer.$author'),
+      final author? => WriteLock.fileOf(treeFolder: folder, name: 'writer.$author'),
       null => journals.lockPath,
     },
   };
@@ -585,13 +585,13 @@ final class NodeStore {
   ///
   /// Throws an [ArgumentError] for a [path] some system cannot hold
   /// ([JournalRecord.isTreePath]), before anything is written.
-  void append(String path, {required List<NodeOp> ops}) {
+  void append({required String path, required List<NodeOp> ops}) {
     if (!JournalRecord.isTreePath(path)) {
       throw ArgumentError.value(path, 'path', 'is no portable path of a tree');
     }
     for (final op in ops) {
       for (final sha256 in _assetsOf(op)) {
-        assets.protect(sha256, stamp: op.latest);
+        assets.protect(sha256: sha256, stamp: op.latest);
       }
     }
     if (ops.isEmpty) return;
@@ -788,7 +788,7 @@ final class NodeStore {
   /// each file put aside stamped now.
   void _sweepWith(AssetSweepFacts facts) {
     final own = {...?_trash[replica]};
-    if (!assets.sweep(facts, trash: own, stamp: clock.next)) return;
+    if (!assets.sweep(facts: facts, trash: own, stamp: clock.next)) return;
     _trash[replica] = own;
     _note(TrashRecord(own));
   }
@@ -841,7 +841,7 @@ final class NodeStore {
     final prefix = '$folder/';
     for (final path in [...paths]) {
       if (!path.startsWith(prefix)) continue;
-      append(path, ops: [NodeRootOp(clock.next(), root: null)]);
+      append(path: path, ops: [NodeRootOp(clock.next(), root: null)]);
     }
   }
 
@@ -972,7 +972,7 @@ final class NodeStore {
   ///
   /// Throws an [ArgumentError] for an asset over [TreeFile.assetLimit].
   void shareAsset(String sha256) {
-    if (_medium case _TreeFileMedium(assets: final shared)) shared.share(sha256, assets: assets);
+    if (_medium case _TreeFileMedium(assets: final shared)) shared.share(sha256: sha256, assets: assets);
   }
 
   /// Brings the assets [sha256s] back into the tree file from the history
@@ -1016,7 +1016,7 @@ final class NodeStore {
     final tree = (_medium as _TreeFileMedium).tree;
     final length = tree.length;
     if (length <= 0) return;
-    final lines = TreeFile.scan(tree.range(start: 0, end: length), first: 1).lines;
+    final lines = TreeFile.scan(bytes: tree.range(start: 0, end: length), first: 1).lines;
     tree.replace([
       for (final line in lines)
         if (!line.isComment && !(line.kind == TreeLineKind.key && line.section == section)) line.text,

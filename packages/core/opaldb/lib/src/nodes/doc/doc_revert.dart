@@ -159,7 +159,7 @@ final class _Revert {
     if (root == null) return [NodeRootOp(clock.next(), root: null)];
     if (_isLive(root)) return [NodeRootOp(clock.next(), root: root)];
     final copy = _copy(node: before[root]!, place: null);
-    return anchoredCreation(copy, last: _current.rootOp, clock: clock);
+    return anchoredCreation(created: copy, last: _current.rootOp, clock: clock);
   }
 
   /// The removal of [node], which the change created, unless it was removed
@@ -187,7 +187,7 @@ final class _Revert {
     if (now == null || now.removed != removed.removed) return const [];
     final place = was.place;
     if (place == null || !_isLive(place.parent)) return const [];
-    if (_current.slotOf(place.parent, field: place.field, key: place.key) != null) return const [];
+    if (_current.slotOf(node: place.parent, field: place.field, key: place.key) != null) return const [];
     return [_copy(node: was, place: place)];
   }
 

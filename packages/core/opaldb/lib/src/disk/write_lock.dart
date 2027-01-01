@@ -113,7 +113,7 @@ final class WriteLock {
   /// WriteLock.fileOf('my.library', name: 'crypto');
   /// // 'my.library/.opaldb/local/locks/crypto.lock'
   /// ```
-  static String fileOf(String treeFolder, {required String name}) =>
+  static String fileOf({required String treeFolder, required String name}) =>
       p.join(treeFolder, '.opaldb', _localFolder, _locksFolder, '$name.lock');
 
   /// [path] with every link of its longest part that exists resolved, and
@@ -254,7 +254,7 @@ final class WriteLock {
         p.basename(p.dirname(local)) != '.opaldb') {
       return;
     }
-    writeFileOnce(File(p.join(local, '.gitignore')), text: '*\n');
+    writeFileOnce(file: File(p.join(local, '.gitignore')), text: '*\n');
   }
 }
 
@@ -266,7 +266,7 @@ final class WriteLock {
 /// ```dart
 /// writeFileOnce(File('my.library/.gitattributes'), text: text);
 /// ```
-void writeFileOnce(File file, {required String text}) {
+void writeFileOnce({required File file, required String text}) {
   if (file.existsSync()) return;
   try {
     file.parent.createSync(recursive: true);
@@ -298,7 +298,7 @@ final _random = Random();
 /// ```
 void writeFileAtomically({required File file, required String text}) {
   if (file.existsSync() && file.readAsStringSync() == text) return;
-  replaceFileAtomically(file, text: text);
+  replaceFileAtomically(file: file, text: text);
 }
 
 /// Writes [text] into [file] in one step, without reading it first: a reader
@@ -313,7 +313,7 @@ void writeFileAtomically({required File file, required String text}) {
 /// ```dart
 /// replaceFileAtomically(File('my.library/bookstore.xml'), text: text);
 /// ```
-void replaceFileAtomically(File file, {required String text}) {
+void replaceFileAtomically({required File file, required String text}) {
   file.parent.createSync(recursive: true);
   final hidden = File(p.join(file.parent.path, '.${p.basename(file.path)}.tmp'))..writeAsStringSync(text);
   DiskSync.file(hidden);

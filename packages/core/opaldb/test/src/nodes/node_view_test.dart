@@ -104,7 +104,7 @@ void main() {
       expect(builtBooks(read), 1, reason: 'the save builds no other book');
       ops.forEach(doc.apply);
       final after = viewOf(doc);
-      rebaseModel($BookstoreOdb.odbType, model: read, view: after);
+      rebaseModel(type: $BookstoreOdb.odbType, model: read, view: after);
       expect(diffNodes(type: $BookstoreOdb.odbType, view: after, model: read, clock: clock), isEmpty);
       read.name.set('Uptown');
       final next = diffNodes(type: $BookstoreOdb.odbType, view: after, model: read, clock: clock);

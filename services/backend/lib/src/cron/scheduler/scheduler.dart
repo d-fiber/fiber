@@ -382,10 +382,10 @@ final class _SchedulerHost implements CronHost {
         logger.error(message: line.message, fields: line.fields, error: line.error, stackTrace: line.stackTrace);
       case CronLevel.failure:
         logger.failure(
-          line.message,
-          line.fields,
-          line.error ?? StateError(line.message),
-          line.stackTrace ?? StackTrace.empty,
+          message: line.message,
+          fields: line.fields,
+          error: line.error ?? StateError(line.message),
+          stackTrace: line.stackTrace ?? StackTrace.empty,
         );
     }
   }

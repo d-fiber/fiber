@@ -145,7 +145,7 @@ abstract final class QueueCapability {
     bool isDurable = false,
   }) async {
     _runtime = await QueueRuntime.initialize(
-      broker,
+      broker: broker,
       queues: queues,
       prefix: prefix,
       isDurable: isDurable,
@@ -217,11 +217,11 @@ abstract final class QueueCapability {
   /// Throws a [NotInitializedError] when [queue] is not the one given to [initialize]
   /// under its name.
   @internal
-  static Future<void> send(
-    QueueClient<JsonModel> queue,
-    List<OutgoingJob> jobs,
-    Duration delay,
-  ) => _initialized(queue).send(queue, jobs, delay);
+  static Future<void> send({
+    required QueueClient<JsonModel> queue,
+    required List<OutgoingJob> jobs,
+    required Duration delay,
+  }) => _initialized(queue).send(queue: queue, jobs: jobs, delay: delay);
 
   /// Cancels the job [id] of [queue] while it waits in the outbox or among
   /// the delayed jobs, and answers whether it did; `QueueClient.cancel` calls it.
@@ -229,7 +229,8 @@ abstract final class QueueCapability {
   /// Throws a [NotInitializedError] when [queue] is not the one given to [initialize]
   /// under its name.
   @internal
-  static Future<bool> cancel(QueueClient<JsonModel> queue, String id) => _initialized(queue).cancel(queue, id);
+  static Future<bool> cancel({required QueueClient<JsonModel> queue, required String id}) =>
+      _initialized(queue).cancel(queue: queue, id: id);
 
   /// The runtime [queue] is pushed through.
   ///

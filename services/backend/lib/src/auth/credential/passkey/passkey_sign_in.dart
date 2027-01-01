@@ -45,14 +45,12 @@ import 'package:fiber_backend_services/src/auth/sign_in/sign_in_steps.dart';
 /// and the server learns nothing of who holds one before the signature.
 /// The limiter of the caller counts each call as a sign-in. Throws a
 /// [StateError] when the project serves no passkey.
-Future<SignInResult> passkeyOptionsOf(
-  AuthClient role,
-  DeviceProof device,
-) async => (await runSignIn(
-  role: role,
-  entry: kit.SignInEntry.passkeyOptions(AuthCapability.runtime.passkeyDomain != null),
-  device: device,
-))!;
+Future<SignInResult> passkeyOptionsOf({required AuthClient role, required DeviceProof device}) async =>
+    (await runSignIn(
+      role: role,
+      entry: kit.SignInEntry.passkeyOptions(AuthCapability.runtime.passkeyDomain != null),
+      device: device,
+    ))!;
 
 /// Signs in to [role] with the passkey [credential], the JSON of
 /// `PublicKeyCredential.toJSON()` answering [passkeyOptionsOf], from

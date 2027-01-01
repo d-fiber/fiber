@@ -99,7 +99,8 @@ abstract final class AuthLimits {
 
   /// Every SMS of one role in an hour, all numbers and addresses together,
   /// [perHour] at most: the last guard against a fraud that rotates both.
-  static RateLimit smsBudget(String role, int perHour) => _read(name: 'sms_budget', role: role, limit: perHour);
+  static RateLimit smsBudget({required String role, required int perHour}) =>
+      _read(name: 'sms_budget', role: role, limit: perHour);
 
   /// Changes of the email or the phone asked for one account, keyed on the
   /// account: three an hour, so a session cannot send codes to addresses in

@@ -264,11 +264,7 @@ final class ListOdb<E> extends Iterable<E> with EntryChanges {
   /// books.readFrom(entries, length: entries.length, take: (origin) => build(origin));
   /// ```
   @internal
-  void readFrom(
-    Object source, {
-    required int length,
-    required E Function(int origin) take,
-  }) {
+  void readFrom({required Object source, required int length, required E Function(int origin) take}) {
     _reached.clear();
     _pieces.clear();
     _source = source;

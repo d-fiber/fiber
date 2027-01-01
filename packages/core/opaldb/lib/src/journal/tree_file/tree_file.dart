@@ -265,7 +265,7 @@ final class TreeFile {
   ///
   /// A carriage return before a line end is dropped, so that a file a
   /// clone checked out with `\r\n` reads the same.
-  static TreeFileScan scan(Uint8List bytes, {required int first}) {
+  static TreeFileScan scan({required Uint8List bytes, required int first}) {
     final lines = <TreeFileLine>[];
     var start = 0;
     var number = first;

@@ -447,7 +447,7 @@ abstract class Subscription extends Endpoint<void> {
       );
     }
     final upgrade = subscriptionUpgrade(
-      (socket) => _RealtimeSession(
+      onConnection: (socket) => _RealtimeSession(
         route: this,
         context: context,
         socket: socket,
@@ -534,7 +534,7 @@ Future<Response> _closeRefused({
   List<String>? allowedOrigins,
 }) async {
   final upgrade = subscriptionUpgrade(
-    (socket) => unawaited(
+    onConnection: (socket) => unawaited(
       socket.close(
         code: Subscription.refusedCodeBase + status,
         reason: message,

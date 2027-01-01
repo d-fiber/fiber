@@ -281,8 +281,8 @@ abstract final class Reactions {
   /// );
   /// ```
   @internal
-  static Future<bool> follow(
-    String table, {
+  static Future<bool> follow({
+    required String table,
     required bool Function() stillFollowed,
     required void Function() onLapse,
   }) async {

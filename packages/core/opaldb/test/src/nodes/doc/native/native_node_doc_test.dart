@@ -95,8 +95,8 @@ void main() {
     ]) {
       final [from, count] = window;
       expect(
-        native.readEntries(dart.root!, field: 'books', from: from, count: count, shape: shape).map(described),
-        dart.readEntries(dart.root!, field: 'books', from: from, count: count, shape: shape).map(described),
+        native.readEntries(node: dart.root!, field: 'books', from: from, count: count, shape: shape).map(described),
+        dart.readEntries(node: dart.root!, field: 'books', from: from, count: count, shape: shape).map(described),
         reason: 'from $from, $count entries',
       );
     }
@@ -107,13 +107,13 @@ void main() {
     () {
       final native = filled(doc: NativeNodeDoc(), count: 3);
       final shape = shapeOf($BookOdb.odbType);
-      final book = native.orderOf(native.root!, field: 'books').first.id;
-      final read = native.readNode(book, shape: shape);
+      final book = native.orderOf(node: native.root!, field: 'books').first.id;
+      final read = native.readNode(node: book, shape: shape);
       expect(() => read.valueOf('author'), throwsStateError);
-      final again = native.readNode(book, shape: shape);
+      final again = native.readNode(node: book, shape: shape);
       expect(described(again), [
         book,
-        [native.slotOf(book, field: 'title'), null, null, 'Book 0'],
+        [native.slotOf(node: book, field: 'title'), null, null, 'Book 0'],
         'x',
       ]);
     },
@@ -140,8 +140,8 @@ void main() {
 
     // Act
     final native = filled(doc: NativeNodeDoc(), count: 5000);
-    final order = native.orderOf(native.root!, field: 'books');
-    final again = native.orderOf(native.root!, field: 'books');
+    final order = native.orderOf(node: native.root!, field: 'books');
+    final again = native.orderOf(node: native.root!, field: 'books');
 
     // Assert
     expect(out.toBytes().length, greaterThan(1 << 16));

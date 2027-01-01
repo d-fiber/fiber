@@ -316,5 +316,5 @@ int crc32({required Uint8List bytes, int start = 0, int? end}) {
   if (stop - start >= 4096) {
     if (NativeCrc.instance case final native?) return native.of(bytes: bytes, start: start, stop: stop);
   }
-  return slicedCrc32(bytes, start: start, stop: stop);
+  return slicedCrc32(bytes: bytes, start: start, stop: stop);
 }

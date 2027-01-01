@@ -56,13 +56,13 @@ void main() {
   /// Creates a bookstore named [name] by [store], at the time [now] gives.
   void create({required NodeStore store, required String name}) {
     final ops = flattenNodes(
-      $BookstoreOdb.odbType,
+      kind: $BookstoreOdb.odbType,
       model: Bookstore()..name.set(name),
       place: null,
       clock: store.clock,
     );
     store.append(
-      'bookstore.xml',
+      path: 'bookstore.xml',
       ops: [
         ...ops,
         NodeRootOp(store.clock.next(), root: (ops.first as NodeCreateOp).id),
@@ -74,7 +74,7 @@ void main() {
   void rename({required NodeStore store, required String name}) {
     final root = store.doc('bookstore.xml').root!;
     store.append(
-      'bookstore.xml',
+      path: 'bookstore.xml',
       ops: [
         NodeSetOp(store.clock.next(), node: root, field: 'name', value: name),
       ],
@@ -83,7 +83,7 @@ void main() {
 
   String? nameIn(NodeStore store) {
     final doc = store.doc('bookstore.xml');
-    return doc.valueOf(doc.root!, field: 'name') as String?;
+    return doc.valueOf(node: doc.root!, field: 'name') as String?;
   }
 
   test('a writer whose clock went back after a compaction dropped its latest '
@@ -94,7 +94,10 @@ void main() {
     final ana = storeOf('ana')..refresh();
     now = start + 10;
     final root = ana.doc('bookstore.xml').root!;
-    ana.append('bookstore.xml', ops: [NodeRemoveOp(ana.clock.next(), node: root)]);
+    ana.append(
+      path: 'bookstore.xml',
+      ops: [NodeRemoveOp(ana.clock.next(), node: root)],
+    );
     now = start + 100;
     rename(store: ray, name: 'two');
     ray.compact();

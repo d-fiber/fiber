@@ -463,7 +463,7 @@ final class TableRealtime<T extends JsonModel, W extends Where<W>> {
   /// time were never captured.
   Future<void> follow() async {
     final isWhole = await Reactions.follow(
-      table,
+      table: table,
       stillFollowed: () => RealtimeBus.current.follows(name),
       onLapse: () => RealtimeBus.current.endFollowersOf(name),
     );

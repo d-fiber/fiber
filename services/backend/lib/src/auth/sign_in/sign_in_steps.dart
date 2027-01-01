@@ -300,7 +300,7 @@ final class _SignInRun {
         return kit.SignInAnswer.token(_token(token));
       case kit.SignInCheckTicketStep():
         token = await runtime.tokens.checkTicket(
-          challenge!,
+          ticket: challenge!,
           role: role.name,
           purposes: const {TokenPurpose.secondFactor, TokenPurpose.mfaEnrollment},
           deviceKey: device.id,
@@ -330,7 +330,7 @@ final class _SignInRun {
         final factors = runtime.factors;
         return kit.SignInAnswer.whether(
           isTrue: isEnrolling
-              ? await factors.confirm(held.id, secret!)
+              ? await factors.confirm(accountId: held.id, code: secret!)
               : await factors.verify(accountId: held.id, code: secret!),
         );
       case kit.SignInRecoveryCodeStep():
@@ -439,7 +439,7 @@ final class _SignInRun {
           ),
         );
       case kit.SignInEnrollMfaStep(:final method):
-        final app = await runtime.factors.start(held, issuer: runtime.issuerOf(role));
+        final app = await runtime.factors.start(account: held, issuer: runtime.issuerOf(role));
         return MfaEnrollmentRequired(
           challenge: await runtime.tokens.ticket(
             role: role.name,

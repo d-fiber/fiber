@@ -58,10 +58,11 @@ final class _Secret extends JsonModel {
 
   const _Secret(this.text);
 
-  _Secret.fromJson(Map<String, Object?> json) : text = _olderSeal.unsealJson(json, 'secrets')['text']! as String;
+  _Secret.fromJson(Map<String, Object?> json)
+    : text = _olderSeal.unsealJson(sealed: json, purpose: 'secrets')['text']! as String;
 
   @override
-  Map<String, Object?> toJson() => _newerSeal.sealJson({'text': text}, 'secrets');
+  Map<String, Object?> toJson() => _newerSeal.sealJson(json: {'text': text}, purpose: 'secrets');
 }
 
 final class _Unprintable implements Exception {
@@ -606,7 +607,7 @@ void main() {
       await QueueCapability.initializeWith(broker: losing, queues: [queue]);
       await Postgres.migrate();
       final worker = await Worker.initialize<Note>(
-        queue,
+        queue: queue,
         broker: losing,
         delayed: await ValkeyDelayedJobs.initialize(valkey: Valkey.client, broker: losing, keys: _keys),
         lease: lease,
@@ -645,7 +646,7 @@ void main() {
       await Postgres.migrate();
       final worker =
           await Worker.initialize<Note>(
-              queue,
+              queue: queue,
               broker: impatient,
               delayed: await ValkeyDelayedJobs.initialize(valkey: Valkey.client, broker: impatient, keys: _keys),
               lease: lease,
@@ -662,7 +663,7 @@ void main() {
       expect(broker.bodies('stopped-jobs'), hasLength(1));
       await Future<void>.delayed(lease * 2);
       final next = await Worker.initialize<Note>(
-        queue,
+        queue: queue,
         broker: impatient,
         delayed: await ValkeyDelayedJobs.initialize(valkey: Valkey.client, broker: impatient, keys: _keys),
         lease: lease,
@@ -681,7 +682,7 @@ void main() {
     final queue = textQueue(name: 'long-jobs', handle: (_) => release.future);
     await open([queue]);
     final worker = await Worker.initialize<Note>(
-      queue,
+      queue: queue,
       broker: broker,
       delayed: await ValkeyDelayedJobs.initialize(valkey: Valkey.client, broker: broker, keys: _keys),
       lease: lease,
@@ -836,7 +837,7 @@ void main() {
       ..concurrency(1);
     await open([queue]);
     final worker = await Worker.initialize<Note>(
-      queue,
+      queue: queue,
       broker: broker,
       delayed: await ValkeyDelayedJobs.initialize(valkey: Valkey.client, broker: broker, keys: _keys),
     );
@@ -887,7 +888,7 @@ void main() {
     await QueueCapability.initializeWith(broker: closed, queues: [queue]);
     await Postgres.migrate();
     final worker = await Worker.initialize<Note>(
-      queue,
+      queue: queue,
       broker: closed,
       delayed: await ValkeyDelayedJobs.initialize(valkey: Valkey.client, broker: closed, keys: _keys),
     );
@@ -916,7 +917,7 @@ void main() {
     await broker.receive(queue: 'handed-jobs', max: 1, visibility: Duration.zero, wait: Duration.zero);
     final worker =
         await Worker.initialize<Note>(
-            queue,
+            queue: queue,
             broker: gated,
             delayed: await ValkeyDelayedJobs.initialize(valkey: Valkey.client, broker: gated, keys: _keys),
           )

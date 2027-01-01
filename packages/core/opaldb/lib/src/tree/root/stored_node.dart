@@ -50,7 +50,7 @@ final class StoredNode {
 
   /// The value stored under [name]: a `String`, an `int`, a `double` or a
   /// `bool`, or `null` for none, for a value sealed and for a file.
-  Object? valueOf(String name) => switch (_doc.valueOf(_id, field: name)) {
+  Object? valueOf(String name) => switch (_doc.valueOf(node: _id, field: name)) {
     final String text => text,
     final int number => number,
     final double number => number,
@@ -59,18 +59,18 @@ final class StoredNode {
   };
 
   /// The model stored under [name], an object field, or `null`.
-  StoredNode? childOf(String name) => switch (_doc.slotOf(_id, field: name)) {
+  StoredNode? childOf(String name) => switch (_doc.slotOf(node: _id, field: name)) {
     final NodeId id => StoredNode._(doc: _doc, id: id),
     null => null,
   };
 
   /// The entries stored under [name], a list, in order.
   List<StoredNode> entriesOf(String name) =>
-      _doc.orderOf(_id, field: name).map((entry) => StoredNode._(doc: _doc, id: entry.id)).toList();
+      _doc.orderOf(node: _id, field: name).map((entry) => StoredNode._(doc: _doc, id: entry.id)).toList();
 
   /// The entries stored under [name], a map, by the text of their keys.
   Map<String, StoredNode> keysOf(String name) => {
-    for (final entry in _doc.keysOf(_id, field: name)) entry.key: StoredNode._(doc: _doc, id: entry.id),
+    for (final entry in _doc.keysOf(node: _id, field: name)) entry.key: StoredNode._(doc: _doc, id: entry.id),
   };
 }
 

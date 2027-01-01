@@ -59,7 +59,7 @@ final class ViewList {
 
   /// The entries, in order, each with its id and key, which the document
   /// never changes once given.
-  late final List<NodeEntry> entries = _doc.orderOf(_node, field: _field);
+  late final List<NodeEntry> entries = _doc.orderOf(node: _node, field: _field);
 
   /// The window of entries read last, or `null` before one.
   _ViewWindow? _window;
@@ -83,10 +83,10 @@ final class ViewList {
   /// entry whose node in the window is not the one this list holds at
   /// [origin], the list having changed since this view first read it, is
   /// read alone: each entry reads what its node holds when it is reached.
-  NodeRead readAt(int origin, {required NodeShape shape}) {
+  NodeRead readAt({required int origin, required NodeShape shape}) {
     final id = idAt(origin);
     final count = _doc.entriesPerRead;
-    if (count == 1) return _doc.readNode(id, shape: shape);
+    if (count == 1) return _doc.readNode(node: id, shape: shape);
     final length = _doc.length;
     var window = _window;
     if (window == null || !window.holds(origin: origin, shape: shape, now: length)) {
@@ -94,12 +94,12 @@ final class ViewList {
         from: origin,
         shape: shape,
         length: length,
-        reads: _doc.readEntries(_node, field: _field, from: origin, count: count, shape: shape),
+        reads: _doc.readEntries(node: _node, field: _field, from: origin, count: count, shape: shape),
       );
     }
     final at = origin - window.from;
     final read = at < window.reads.length ? window.reads[at] : null;
-    return read != null && read.isOf(id) ? read : _doc.readNode(id, shape: shape);
+    return read != null && read.isOf(id) ? read : _doc.readNode(node: id, shape: shape);
   }
 }
 

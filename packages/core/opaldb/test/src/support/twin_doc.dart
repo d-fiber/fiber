@@ -119,17 +119,17 @@ final class TwinDoc implements NodeSource {
   bool hasApplied(NodeOp op) => _same(what: 'hasApplied $op', dart: dart.hasApplied(op), native: native.hasApplied(op));
 
   @override
-  NodeValue valueOf(NodeId node, {required String field}) => _same(
+  NodeValue valueOf({required NodeId node, required String field}) => _same(
     what: 'valueOf $node $field',
-    dart: dart.valueOf(node, field: field),
-    native: native.valueOf(node, field: field),
+    dart: dart.valueOf(node: node, field: field),
+    native: native.valueOf(node: node, field: field),
   );
 
   @override
-  List<NodeEntry> orderOf(NodeId node, {required String field}) => _TwinEntries(
+  List<NodeEntry> orderOf({required NodeId node, required String field}) => _TwinEntries(
     what: 'orderOf $node $field',
-    dart: dart.orderOf(node, field: field),
-    native: native.orderOf(node, field: field),
+    dart: dart.orderOf(node: node, field: field),
+    native: native.orderOf(node: node, field: field),
   );
 
   @override
@@ -142,10 +142,10 @@ final class TwinDoc implements NodeSource {
         );
 
   @override
-  NodeId? slotOf(NodeId node, {required String field, String key = ''}) => _same(
+  NodeId? slotOf({required NodeId node, required String field, String key = ''}) => _same(
     what: 'slotOf $node $field $key',
-    dart: dart.slotOf(node, field: field, key: key),
-    native: native.slotOf(node, field: field, key: key),
+    dart: dart.slotOf(node: node, field: field, key: key),
+    native: native.slotOf(node: node, field: field, key: key),
   );
 
   @override
@@ -158,10 +158,10 @@ final class TwinDoc implements NodeSource {
         );
 
   @override
-  List<NodeEntry> keysOf(NodeId node, {required String field}) => _TwinEntries(
+  List<NodeEntry> keysOf({required NodeId node, required String field}) => _TwinEntries(
     what: 'keysOf $node $field',
-    dart: dart.keysOf(node, field: field),
-    native: native.keysOf(node, field: field),
+    dart: dart.keysOf(node: node, field: field),
+    native: native.keysOf(node: node, field: field),
   );
 
   @override
@@ -179,26 +179,26 @@ final class TwinDoc implements NodeSource {
   int get entriesPerRead => dart.entriesPerRead;
 
   @override
-  NodeRead readNode(NodeId node, {required NodeShape shape}) {
-    final read = dart.readNode(node, shape: shape);
+  NodeRead readNode({required NodeId node, required NodeShape shape}) {
+    final read = dart.readNode(node: node, shape: shape);
     _sameRead(
       what: 'readNode $node',
       dart: read,
-      native: native.readNode(node, shape: shape),
+      native: native.readNode(node: node, shape: shape),
     );
     return read;
   }
 
   @override
-  List<NodeRead> readEntries(
-    NodeId node, {
+  List<NodeRead> readEntries({
+    required NodeId node,
     required String field,
     required int from,
     required int count,
     required NodeShape shape,
   }) {
-    final reads = dart.readEntries(node, field: field, from: from, count: count, shape: shape);
-    final others = native.readEntries(node, field: field, from: from, count: count, shape: shape);
+    final reads = dart.readEntries(node: node, field: field, from: from, count: count, shape: shape);
+    final others = native.readEntries(node: node, field: field, from: from, count: count, shape: shape);
     final what = 'readEntries $node $field $from $count';
     _same(what: '$what, its length', dart: reads.length, native: others.length);
     for (var index = 0; index < reads.length; index++) {

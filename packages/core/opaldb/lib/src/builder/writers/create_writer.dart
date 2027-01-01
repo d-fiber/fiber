@@ -45,7 +45,7 @@ import 'model_part_code.dart';
 /// the call follows the shape of the whole tree. An argument is required
 /// when it holds a file the tree must hold, a list is empty by default, and
 /// any other argument is optional, a `null` writing nothing.
-String writeCreate(TreeSpec tree, {required String self, required Map<String, TreeSpec> trees}) {
+String writeCreate({required TreeSpec tree, required String self, required Map<String, TreeSpec> trees}) {
   final arguments = _arguments(tree: tree, trees: trees);
   final list = arguments.isEmpty ? '' : '{${arguments.map(_parameter).join()}}';
   return 'Future<void> create($list) => createFiles($self._root, '
@@ -56,7 +56,7 @@ String writeCreate(TreeSpec tree, {required String self, required Map<String, Tr
 /// [tree], as `create` of the tree that holds it takes them: a field per
 /// member, as [writeCreate] takes it, and `key`, the name of its folder,
 /// when a tree holds the class per key.
-String writeDescription(TreeSpec tree, {required Map<String, TreeSpec> trees}) {
+String writeDescription({required TreeSpec tree, required Map<String, TreeSpec> trees}) {
   final arguments = [
     if (tree.isKeyedIn(trees)) const _Argument(name: 'key', type: 'String', isRequired: true),
     ..._arguments(tree: tree, trees: trees),

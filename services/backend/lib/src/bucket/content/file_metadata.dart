@@ -80,9 +80,11 @@ import 'package:fiber_backend_services/src/bucket/content/file_type.dart';
 /// final clean = await withoutMetadata(FileType.jpeg, photo);
 /// // the same picture, without its GPS position
 /// ```
-Future<Uint8List?> withoutMetadata(FileType type, Uint8List file) async {
+Future<Uint8List?> withoutMetadata({required FileType type, required Uint8List file}) async {
   if (!carriesMetadata(type)) return file;
-  return file.length < offLoopStripBytes ? stripMetadata(type, file) : Isolate.run(() => stripMetadata(type, file));
+  return file.length < offLoopStripBytes
+      ? stripMetadata(type: type, file: file)
+      : Isolate.run(() => stripMetadata(type: type, file: file));
 }
 
 /// The size from which [withoutMetadata] strips on another isolate, 2 MiB.
@@ -104,8 +106,9 @@ bool carriesMetadata(FileType type) => type != FileType.text && type != FileType
 /// The file is copied once into the kit and the cleaned file once out of
 /// it; a type that carries no metadata comes back as it came, without a
 /// copy.
-Uint8List? stripMetadata(FileType type, Uint8List file) => switch (kit.stripFileMetadata(type.name, file)) {
-  kit.UnchangedFile() => file,
-  kit.CleanedFile(:final bytes) => bytes,
-  kit.RefusedFile() => null,
-};
+Uint8List? stripMetadata({required FileType type, required Uint8List file}) =>
+    switch (kit.stripFileMetadata(type.name, file)) {
+      kit.UnchangedFile() => file,
+      kit.CleanedFile(:final bytes) => bytes,
+      kit.RefusedFile() => null,
+    };

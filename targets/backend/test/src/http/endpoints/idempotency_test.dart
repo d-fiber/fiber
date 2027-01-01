@@ -131,7 +131,7 @@ String _keyOf(String presented) => IdempotencyKeys(Valkey.client).keyOf(
 Handler _serving(_Orders route) => const Pipeline().addMiddleware(requestScope()).addHandler(Endpoints([route]).call);
 
 Future<Reply> _post({required _Orders route, required String body, String? key}) => send(
-  _serving(route),
+  handler: _serving(route),
   method: 'POST',
   path: '/',
   headers: {
@@ -183,7 +183,7 @@ void main() {
     final route = _Uploads();
     final key = _newKey();
     Future<Reply> upload(String body) => send(
-      const Pipeline().addMiddleware(requestScope()).addHandler(Endpoints([route]).call),
+      handler: const Pipeline().addMiddleware(requestScope()).addHandler(Endpoints([route]).call),
       method: 'POST',
       path: '/',
       headers: {
@@ -268,7 +268,7 @@ void main() {
       'other repeated headers', () async {
     final key = _newKey();
     Future<Reply> signIn() => send(
-      const Pipeline().addMiddleware(requestScope()).addHandler(Endpoints([_SignIn()]).call),
+      handler: const Pipeline().addMiddleware(requestScope()).addHandler(Endpoints([_SignIn()]).call),
       method: 'POST',
       path: '/',
       headers: {'idempotency-key': key},
@@ -306,7 +306,7 @@ void main() {
     rest.complete();
     await chunks.cancel();
     final again = await send(
-      const Pipeline().addMiddleware(requestScope()).addHandler(Endpoints([route]).call),
+      handler: const Pipeline().addMiddleware(requestScope()).addHandler(Endpoints([route]).call),
       method: 'POST',
       path: '/',
       headers: {'idempotency-key': key},
@@ -322,7 +322,7 @@ void main() {
     final route = _Refresh();
     final key = _newKey();
     Future<Reply> refresh() => send(
-      const Pipeline().addMiddleware(requestScope()).addHandler(Endpoints([route]).call),
+      handler: const Pipeline().addMiddleware(requestScope()).addHandler(Endpoints([route]).call),
       method: 'POST',
       path: '/',
       headers: {'idempotency-key': key},
@@ -359,7 +359,7 @@ void main() {
     );
 
     final reply = await send(
-      const Pipeline().addMiddleware(requestScope()).addHandler(Endpoints([route]).call),
+      handler: const Pipeline().addMiddleware(requestScope()).addHandler(Endpoints([route]).call),
       method: 'POST',
       path: '/',
       headers: {'idempotency-key': presented},

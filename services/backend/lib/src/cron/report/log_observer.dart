@@ -117,7 +117,7 @@ final class LogObserver implements CronObserver {
     final message = _skipMessage(skip.reason);
     final fields = skip.attempt.fields;
     if (skip.error case final error?) {
-      _log.failure(message, fields, error, skip.stackTrace ?? StackTrace.empty);
+      _log.failure(message: message, fields: fields, error: error, stackTrace: skip.stackTrace ?? StackTrace.empty);
     } else if (skip.reason == CronSkip.paused) {
       _log.info(message: message, fields: fields);
     } else {

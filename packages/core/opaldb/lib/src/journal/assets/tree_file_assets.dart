@@ -109,7 +109,7 @@ final class TreeFileAssets {
   /// adds it to the tree file, unless the file holds it already.
   ///
   /// Throws an [ArgumentError] for an asset over [TreeFile.assetLimit].
-  void share(String sha256, {required AssetStore assets}) {
+  void share({required String sha256, required AssetStore assets}) {
     if (_whole.contains(sha256) || _pending.contains(sha256)) return;
     final stored = StoredAsset.find(folder: assets.folder, sha256: sha256);
     if (stored == null) return;

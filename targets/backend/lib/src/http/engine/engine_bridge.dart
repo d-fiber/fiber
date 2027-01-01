@@ -127,7 +127,7 @@ final class _EngineSource extends _RequestSource {
   Stream<List<int>> read() => _replaced?.read() ?? _shared.read();
 
   @override
-  Stream<List<int>>? boundedRead(int maxBytes, {required Duration timeout}) =>
+  Stream<List<int>>? boundedRead({required int maxBytes, required Duration timeout}) =>
       _replaced == null ? _shared.bounded(maxBytes: maxBytes, timeout: timeout) : null;
 
   @override
@@ -136,10 +136,10 @@ final class _EngineSource extends _RequestSource {
   @override
   _EngineSource changed({Map<String, Object?>? headers, Object? body}) {
     final replaced = body == null ? _replaced : _Body(body: body);
-    final changed = _changedHeaders(_headers, changes: headers);
+    final changed = _changedHeaders(current: _headers, changes: headers);
     return _EngineSource._(
       exchange: exchange,
-      headers: replaced == null ? _Headers.of(changed) : _framed(changed, body: replaced),
+      headers: replaced == null ? _Headers.of(changed) : _framed(headers: changed, body: replaced),
       shared: _shared,
       replaced: replaced,
     );

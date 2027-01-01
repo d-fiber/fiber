@@ -61,7 +61,7 @@ final class NodeRootOp extends NodeOp {
       out.byte(_noRoot);
     } else {
       out.byte(_aRoot);
-      writers.writeStamp(out, stamp: root);
+      writers.writeStamp(out: out, stamp: root);
     }
   }
 }

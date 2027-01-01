@@ -177,7 +177,7 @@ abstract final class ServicesStartup {
         case StartupStep.wait:
           await after?.then<void>((_) {}, onError: (Object _) {});
         case StartupStep.initializeCapabilities:
-          await CapabilitiesStartup.initialize(capabilities!, isolates: isolates);
+          await CapabilitiesStartup.initialize(project: capabilities!, isolates: isolates);
         case StartupStep.create:
           await createServices();
         case StartupStep.start:

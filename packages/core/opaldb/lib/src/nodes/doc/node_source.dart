@@ -87,12 +87,12 @@ abstract interface class NodeSource {
   bool hasApplied(NodeOp op);
 
   /// The value of the field [field] of [node], or `null`.
-  NodeValue valueOf(NodeId node, {required String field});
+  NodeValue valueOf({required NodeId node, required String field});
 
   /// The entries of the list [field] of [node], in order, removed ones
   /// left out, each with its position key; the list handed out never
   /// changes, so that a view keeps the order it took.
-  List<NodeEntry> orderOf(NodeId node, {required String field});
+  List<NodeEntry> orderOf({required NodeId node, required String field});
 
   /// The entries [orderOf] gives among those decoded, which reads no page.
   List<NodeEntry> decodedOrderOf({required NodeId node, required String field});
@@ -100,14 +100,14 @@ abstract interface class NodeSource {
   /// The node the object field [field] of [node] holds, or the key [key] of
   /// the map [field]: the one placed there last, `null` when it was
   /// removed or none was.
-  NodeId? slotOf(NodeId node, {required String field, String key = ''});
+  NodeId? slotOf({required NodeId node, required String field, String key = ''});
 
   /// The node [slotOf] gives among the nodes decoded, which reads no page.
   NodeId? decodedSlotOf({required NodeId node, required String field, String key = ''});
 
   /// The keys of the map [field] of [node] that hold a value, each with
   /// its node, in the order of the writes that placed them.
-  List<NodeEntry> keysOf(NodeId node, {required String field});
+  List<NodeEntry> keysOf({required NodeId node, required String field});
 
   /// The keys [keysOf] gives among the nodes decoded, which reads no page.
   List<NodeEntry> decodedKeysOf({required NodeId node, required String field});
@@ -125,7 +125,7 @@ abstract interface class NodeSource {
   /// ```dart
   /// doc.readNode(book, shape: bookShape).valueOf('author'); // 'Ray'
   /// ```
-  NodeRead readNode(NodeId node, {required NodeShape shape});
+  NodeRead readNode({required NodeId node, required NodeShape shape});
 
   /// The entries of the list [field] of [node] from the rank [from],
   /// [count] of them at most, each read by [shape] as [readNode] reads it,
@@ -135,8 +135,8 @@ abstract interface class NodeSource {
   /// A view builds a list of a million books by windows of
   /// [entriesPerRead] entries, each read at once, rather than book after
   /// book.
-  List<NodeRead> readEntries(
-    NodeId node, {
+  List<NodeRead> readEntries({
+    required NodeId node,
     required String field,
     required int from,
     required int count,

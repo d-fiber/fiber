@@ -159,7 +159,7 @@ final class _SealedPlaces<M extends Object> implements OdbFieldVisitor<M, void> 
           },
           unseal: (clear) {
             final unsealed = reuseUnsealed(
-              field.kind,
+              kind: field.kind,
               holder: holder,
               fresh: readKind(
                 kind: field.kind,

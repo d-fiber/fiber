@@ -1,3 +1,7 @@
+## 4.0.3
+
+* The internal functions that took two parameters or more, one of them positional, take them named, and an internal function with a single named parameter takes it positional, as `named_parameters_from_two` and `single_parameter_positional` ask. The public API does not change.
+
 ## 4.0.2
 
 * The native libraries of the 12 targets are those of the engine 1.1.3, built from commit 381fba99e510.

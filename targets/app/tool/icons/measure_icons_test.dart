@@ -63,8 +63,8 @@ void main() => testWidgets('measures every glyph and writes the catalogs', timeo
   Future<MeasuredGlyph> measure(NamedGlyph glyph) async {
     final key = '${glyph.set.name}:${glyph.codePoint}';
     final scale = scales[key] ??= (await GlyphInk.measure(
-      tester,
-      glyph.set.drawn(codePoint: glyph.codePoint, side: GlyphInk.side),
+      tester: tester,
+      icon: glyph.set.drawn(codePoint: glyph.codePoint, side: GlyphInk.side),
     )).scale;
     return MeasuredGlyph(glyph: glyph, scale: scale);
   }

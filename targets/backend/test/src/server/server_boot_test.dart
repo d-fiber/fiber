@@ -95,7 +95,7 @@ void main() {
       expect(boot.server.isInitialized.value, isTrue);
 
       final listening = await boot.start(InternetAddress.loopbackIPv4, port: 0, isDevelopment: false);
-      addTearDown(() => shutDown(listening, grace: Duration.zero));
+      addTearDown(() => shutDown(server: listening, grace: Duration.zero));
 
       expect(await _get(port: listening.port, path: '/hello'), _answers('hello'));
       expect((await _get(port: listening.port, path: '/_health/live')).status, 200);
@@ -140,12 +140,12 @@ void main() {
       );
       final listening = await boot.start(InternetAddress.loopbackIPv4, port: 0, isDevelopment: false, isolates: 2);
       final other = await ServerIsolate.spawn(
-        boot.server,
+        server: boot.server,
         port: listening.port,
         isolates: 2,
         engineAddress: listening.engineAddress,
       );
-      addTearDown(() => shutDown(listening, grace: Duration.zero));
+      addTearDown(() => shutDown(server: listening, grace: Duration.zero));
 
       final replies = await Future.wait([
         for (var index = 0; index < 20; index++) _get(port: listening.port, path: '/hello'),

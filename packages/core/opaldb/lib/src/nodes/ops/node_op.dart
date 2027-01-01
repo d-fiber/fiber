@@ -78,7 +78,7 @@ sealed class NodeOp {
   /// [writers], which grows by the writers it meets.
   void write({required NodeWriter out, required NodeWriters writers}) {
     out.byte(_kind);
-    writers.writeStamp(out, stamp: stamp);
+    writers.writeStamp(out: out, stamp: stamp);
     _writeBody(out: out, writers: writers);
   }
 
@@ -100,15 +100,15 @@ sealed class NodeOp {
 
   /// Writes [values], by field name, to [out], each name through
   /// [writers].
-  static void writeValues(
-    NodeWriter out, {
+  static void writeValues({
+    required NodeWriter out,
     required Map<String, NodeValue> values,
     required NodeWriters writers,
   }) {
     out.uint(values.length);
     for (final MapEntry(:key, :value) in values.entries) {
-      writers.writeName(out, name: key);
-      writeNodeValue(out, value: value);
+      writers.writeName(out: out, name: key);
+      writeNodeValue(out: out, value: value);
     }
   }
 

@@ -259,7 +259,7 @@ final class FileOdb<T> {
   Future<void> save(T model) async {
     _root.requireExists();
     if (needsSeal(model)) await _crypto.ensurePublicKey();
-    await WriteLock(_store.lockPath).hold(() => _put(model, isRefusing: true));
+    await WriteLock(_store.lockPath).hold(() => _put(model: model, isRefusing: true));
   }
 
   /// Reads the file, lets [change] change its model in place, and writes it,
@@ -275,7 +275,7 @@ final class FileOdb<T> {
       final model = _copy(isUnsealed: true);
       await change(model);
       if (needsSeal(model)) await _crypto.ensurePublicKey();
-      await _put(model, isRefusing: false);
+      await _put(model: model, isRefusing: false);
       return model;
     });
   }
@@ -401,7 +401,7 @@ final class FileOdb<T> {
   /// whole tree takes first, and without refusing a conflict, which it
   /// refused already.
   @internal
-  Future<void> putUnlocked(T model) => _put(model, isRefusing: false);
+  Future<void> putUnlocked(T model) => _put(model: model, isRefusing: false);
 
   /// The sealed fields of [model], which the key operations of the tree
   /// walk.
@@ -460,7 +460,7 @@ final class FileOdb<T> {
     _store.refresh();
     final doc = _store.doc(docPath);
     final root = doc.root;
-    final text = root == null ? null : doc.valueOf(root, field: '');
+    final text = root == null ? null : doc.valueOf(node: root, field: '');
     if (text is! String) return _empty();
     try {
       return _read(XmlDocument.parse(xmlLineEnds(text)).rootElement);
@@ -508,8 +508,8 @@ final class FileOdb<T> {
   /// other writers made meanwhile.
   ///
   /// Throws an [OdbConflict] for a refused save.
-  Future<void> _put(T model, {required bool isRefusing}) async {
-    final change = prepare(model, isRefusing: isRefusing);
+  Future<void> _put({required T model, required bool isRefusing}) async {
+    final change = prepare(model: model, isRefusing: isRefusing);
     if (change != null) apply(change);
   }
 
@@ -521,7 +521,7 @@ final class FileOdb<T> {
   /// Throws as [_put] does, and a [StateError] for a model that misses a
   /// required value.
   @internal
-  FileChange<T>? prepare(T model, {required bool isRefusing}) {
+  FileChange<T>? prepare({required T model, required bool isRefusing}) {
     final store = _store
       ..ensureEpoch()
       ..refresh();
@@ -563,7 +563,7 @@ final class FileOdb<T> {
               ]
             : codec.flatten(model: model, clock: store.clock);
         ops = anchoredCreation(
-          created.single as NodeCreateOp,
+          created: created.single as NodeCreateOp,
           last: doc.rootOp,
           clock: store.clock,
         );
@@ -589,7 +589,7 @@ final class FileOdb<T> {
         _store.shareAsset(asset.sha256);
       }
     }
-    _store.append(docPath, ops: change._takeOps());
+    _store.append(path: docPath, ops: change._takeOps());
     final after = _viewNow();
     if (model != null && after != null && codec != null) {
       if (change._isForeign) {

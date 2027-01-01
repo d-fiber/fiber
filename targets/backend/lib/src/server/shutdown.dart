@@ -66,7 +66,7 @@ Future<void> shutDownOnSignal(
   Duration grace = const Duration(seconds: 8),
 }) async {
   await signalled();
-  await shutDown(server, grace: grace);
+  await shutDown(server: server, grace: grace);
 }
 
 /// Completes at the first SIGTERM or SIGINT the process receives, SIGINT
@@ -125,10 +125,7 @@ Future<void> signalled() async {
 /// await shutDown(server, grace: const Duration(seconds: 8));
 /// ```
 @internal
-Future<void> shutDown(
-  HttpServer server, {
-  Duration grace = const Duration(seconds: 8),
-}) async {
+Future<void> shutDown({required HttpServer server, Duration grace = const Duration(seconds: 8)}) async {
   unawaited(server.close());
   final crons = ServingServices.isServing ? ServingServices.current.quiesce() : Future<void>.value();
   await RealtimeBus.disposeCurrent();

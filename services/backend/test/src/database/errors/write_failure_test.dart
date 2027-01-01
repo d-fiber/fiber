@@ -41,8 +41,8 @@ String get _databaseUrl =>
 const _system = System.trusted('test:write-failure');
 
 Future<WriteResult<List<Row>>> _write({required String sql, List<Object?>? values}) => WriteFailure.capture(
-  'scribe_test_failures',
-  () => Postgres.unscopedSql(_system, sql, values ?? const []),
+  table: 'scribe_test_failures',
+  write: () => Postgres.unscopedSql(_system, sql, values ?? const []),
 );
 
 Matcher _refused({required RefusalKind kind, required String message}) => isA<Rejected<List<Row>>>()

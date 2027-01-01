@@ -48,10 +48,10 @@ void main() {
   setUp(() async {
     keys = await FakeKeys.start();
     await startAuth(
-      [user, admin],
+      roles: [user, admin],
       settings: testSettings(googleClientIds: const {'client-1'}),
     );
-    AuthCapability.useProviderKeys('google', keys.uri);
+    AuthCapability.useProviderKeys(name: 'google', keys: keys.uri);
   });
   tearDown(() async {
     Clock.reset();
@@ -60,15 +60,17 @@ void main() {
   });
 
   String googleToken({required String subject, required String nonce, String? email, bool isVerified = true}) =>
-      signTestToken({
-        'iss': 'https://accounts.google.com',
-        'aud': 'client-1',
-        'sub': subject,
-        'email': ?email,
-        'email_verified': isVerified,
-        'nonce': nonce,
-        'exp': DateTime.now().add(const Duration(minutes: 30)).millisecondsSinceEpoch ~/ 1000,
-      });
+      signTestToken(
+        claims: {
+          'iss': 'https://accounts.google.com',
+          'aud': 'client-1',
+          'sub': subject,
+          'email': ?email,
+          'email_verified': isVerified,
+          'nonce': nonce,
+          'exp': DateTime.now().add(const Duration(minutes: 30)).millisecondsSinceEpoch ~/ 1000,
+        },
+      );
 
   Future<SignInResult> google({
     required AuthClient role,
@@ -335,12 +337,12 @@ void main() {
     () async {
       await closeAuth();
       await startAuth(
-        [user],
+        roles: [user],
         settings: testSettings(googleClientIds: const {'client-1'}),
       );
       AuthCapability.useProviderKeys(
-        'google',
-        Uri.parse('http://127.0.0.1:9/keys'),
+        name: 'google',
+        keys: Uri.parse('http://127.0.0.1:9/keys'),
       );
       final result = await google(role: user, subject: 'google-${Identifier.next()}');
       expect(

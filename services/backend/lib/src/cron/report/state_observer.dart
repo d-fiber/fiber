@@ -78,7 +78,7 @@ final class StateObserver implements CronObserver {
     try {
       await write();
     } on Object catch (error, stackTrace) {
-      _log.failure('state not written', attempt.fields, error, stackTrace);
+      _log.failure(message: 'state not written', fields: attempt.fields, error: error, stackTrace: stackTrace);
     }
   }
 }

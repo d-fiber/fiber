@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1
+
+* The internal functions that took two parameters or more, one of them positional, take them named, and an internal function with a single named parameter takes it positional, as `named_parameters_from_two` and `single_parameter_positional` ask. The public API does not change.
+
 ## 2.0.0
 
 - **Breaking**: fiber_backend no longer depends on fiber_backend_services. `ScribeServer.initializeServices`

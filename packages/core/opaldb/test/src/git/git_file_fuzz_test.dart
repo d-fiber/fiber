@@ -192,7 +192,7 @@ Future<void> resolving({required GitClone clone, required List<String> arguments
 bool isInRing({required String file, required String privateKey}) {
   final publicKey = 'publicKey="${OdbKeyPair.of(privateKey).publicKey}"';
   if (!File(file).existsSync()) return false;
-  return TreeFile.scan(File(file).readAsBytesSync(), first: 1).lines.any(
+  return TreeFile.scan(bytes: File(file).readAsBytesSync(), first: 1).lines.any(
     (line) =>
         line.kind == TreeLineKind.key &&
         line.section == 'library' &&

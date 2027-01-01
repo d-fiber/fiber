@@ -44,8 +44,8 @@ void main() {
 
     expect(sealed, startsWith('k1.'));
     expect(sealed, isNot(contains('482913')));
-    expect(seal.unseal(sealed, 'sms'), code);
-    expect(() => seal.unseal(sealed, 'mail'), throwsFormatException);
+    expect(seal.unseal(sealed: sealed, purpose: 'sms'), code);
+    expect(() => seal.unseal(sealed: sealed, purpose: 'mail'), throwsFormatException);
   });
 
   test('seals the same text differently each time', () {
@@ -60,7 +60,7 @@ void main() {
     bytes[20] ^= 1;
 
     expect(
-      () => seal.unseal('k1.${base64Url.encode(bytes)}', 'sms'),
+      () => seal.unseal(sealed: 'k1.${base64Url.encode(bytes)}', purpose: 'sms'),
       throwsA(
         isA<FormatException>().having(
           (error) => error.message,
@@ -76,10 +76,13 @@ void main() {
     final after = JobSeal.parse('k2:${_key(2)},k1:${_key(1)}');
     final old = before.seal(plain: code, purpose: 'sms');
 
-    expect(after.unseal(old, 'sms'), code);
+    expect(after.unseal(sealed: old, purpose: 'sms'), code);
     expect(after.seal(plain: code, purpose: 'sms'), startsWith('k2.'));
     expect(
-      () => before.unseal(after.seal(plain: code, purpose: 'sms'), 'sms'),
+      () => before.unseal(
+        sealed: after.seal(plain: code, purpose: 'sms'),
+        purpose: 'sms',
+      ),
       throwsA(isA<UnknownSealKey>()),
     );
   });
@@ -91,22 +94,30 @@ void main() {
     final column = pgEncrypt(code, 'sms');
 
     expect(
-      () => seal.unseal(column.substring('fiber1.'.length), 'sms'),
+      () => seal.unseal(sealed: column.substring('fiber1.'.length), purpose: 'sms'),
       throwsFormatException,
     );
   });
 
   test('refuses a sealed text from a key it does not hold apart', () {
     expect(
-      () => JobSeal.parse(
-        'k1:${_key(1)}',
-      ).unseal(JobSeal.parse('k2:${_key(2)}').seal(plain: code, purpose: 'sms'), 'sms'),
+      () =>
+          JobSeal.parse(
+            'k1:${_key(1)}',
+          ).unseal(
+            sealed: JobSeal.parse('k2:${_key(2)}').seal(plain: code, purpose: 'sms'),
+            purpose: 'sms',
+          ),
       throwsA(isA<UnknownSealKey>()),
     );
     expect(
-      () => JobSeal.parse(
-        'k1:${_key(1)}',
-      ).unsealJson(JobSeal.parse('k2:${_key(2)}').sealJson({}, 'sms'), 'sms'),
+      () =>
+          JobSeal.parse(
+            'k1:${_key(1)}',
+          ).unsealJson(
+            sealed: JobSeal.parse('k2:${_key(2)}').sealJson(json: {}, purpose: 'sms'),
+            purpose: 'sms',
+          ),
       throwsA(isA<UnknownSealKey>()),
     );
   });

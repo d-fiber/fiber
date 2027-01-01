@@ -196,7 +196,7 @@ void main() => group('serve', () {
 
   test('sends the X-Powered-By header it is given', () async {
     final custom = await send(
-      (_) => Response(),
+      handler: (_) => Response(),
       method: 'GET',
       path: '/',
       poweredByHeader: 'me',
@@ -213,7 +213,7 @@ void main() => group('serve', () {
       addTearDown(Logger.reset);
 
       final reply = await send(
-        (_) => throw StateError('db at postgres://app:hunter2@db/x'),
+        handler: (_) => throw StateError('db at postgres://app:hunter2@db/x'),
         method: 'GET',
         path: '/fails',
       );
@@ -236,7 +236,7 @@ void main() => group('serve', () {
       final reply = await _capturingOutput(
         output: output,
         body: () => send(
-          (_) {
+          handler: (_) {
             unawaited(
               Future<void>(
                 () => throw StateError('db at postgres://app:hunter2@db/x'),
@@ -454,7 +454,7 @@ void main() => group('serve', () {
 
   test('answers 500 when the handler throws, and keeps serving', () async {
     final reply = await send(
-      (_) => throw StateError('boom'),
+      handler: (_) => throw StateError('boom'),
       method: 'GET',
       path: '/',
     );
@@ -473,7 +473,7 @@ void main() => group('serve', () {
     ];
     for (final headers in refused) {
       final reply = await send(
-        (_) => Response(body: 'hidden', headers: headers),
+        handler: (_) => Response(body: 'hidden', headers: headers),
         method: 'GET',
         path: '/',
       ).timeout(const Duration(seconds: 5));
@@ -498,7 +498,7 @@ void main() => group('serve', () {
       final log = LogRecorder();
       Logger.configure(sink: log.call);
       final reply = await send(
-        (_) => Response(body: 'hidden', headers: headers),
+        handler: (_) => Response(body: 'hidden', headers: headers),
         method: 'GET',
         path: '/',
       ).timeout(const Duration(seconds: 5));
@@ -514,7 +514,7 @@ void main() => group('serve', () {
 
   test('sends a header with a tab and visible ASCII as it is', () async {
     final reply = await send(
-      (_) => Response(headers: {'x-v': 'a\tb ~!'}),
+      handler: (_) => Response(headers: {'x-v': 'a\tb ~!'}),
       method: 'GET',
       path: '/',
     );
@@ -525,7 +525,7 @@ void main() => group('serve', () {
 
   test('exposes the connection the request came on', () async {
     final reply = await send(
-      (context) {
+      handler: (context) {
         final info = context.request.connectionInfo;
         return Response(body: info.remoteAddress.address);
       },
@@ -543,7 +543,7 @@ void main() => group('serve', () {
       requestLogger(logger: (message, _) => lines.add(message)),
     );
 
-    await send(handler, method: 'GET', path: '/logged');
+    await send(handler: handler, method: 'GET', path: '/logged');
 
     expect(lines, [
       allOf(contains('GET'), contains('[204]'), contains('/logged')),
@@ -557,7 +557,7 @@ void main() => group('serve', () {
       requestLogger(logger: (message, _) => lines.add(message)),
     );
 
-    await send(handler, method: 'GET', path: '/live?access_token=abc123&page=2');
+    await send(handler: handler, method: 'GET', path: '/live?access_token=abc123&page=2');
 
     expect(lines, [
       allOf(
@@ -574,7 +574,7 @@ void main() => group('serve', () {
     Handler handler = (_) => Response(statusCode: 204);
     handler = handler.use(requestLogger());
 
-    await send(handler, method: 'GET', path: '/live?access_token=abc123&page=2');
+    await send(handler: handler, method: 'GET', path: '/live?access_token=abc123&page=2');
 
     expect(log.lines, hasLength(1));
     expect(log.lines.single, isNot(contains('abc123')));
@@ -596,7 +596,7 @@ void main() => group('serve', () {
     Handler handler = (_) => throw StateError('password=hunter2');
     handler = handler.use(requestLogger());
 
-    final reply = await send(handler, method: 'GET', path: '/fails?token=abc123');
+    final reply = await send(handler: handler, method: 'GET', path: '/fails?token=abc123');
 
     expect(reply.status, 500);
     final failures = [
@@ -623,7 +623,7 @@ void main() => group('serve', () {
       ),
     );
 
-    final reply = await send(handler, method: 'GET', path: '/fails?token=abc123');
+    final reply = await send(handler: handler, method: 'GET', path: '/fails?token=abc123');
 
     expect(reply.status, 500);
     expect(lines, hasLength(1));

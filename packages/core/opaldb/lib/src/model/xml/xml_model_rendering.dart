@@ -51,7 +51,7 @@ part 'xml_model_fields.dart';
 /// ```
 Uint8List renderXmlFile<M extends Object>({required OdbModelType<M> type, required M model}) {
   final out = OdbBytes(4096)..markup(xmlDeclaration);
-  renderModel(out, type: type, model: model, name: type.rootName!, level: 0);
+  renderModel(out: out, type: type, model: model, name: type.rootName!, level: 0);
   out.newLine(0);
   return out.toBytes();
 }
@@ -61,8 +61,8 @@ const xmlDeclaration = '<?xml version="1.0" encoding="UTF-8"?>\n';
 
 /// Writes [model], of [type], as the element [name] at [level], the
 /// indentation of its own line, which the caller wrote before it.
-void renderModel<M extends Object>(
-  OdbBytes out, {
+void renderModel<M extends Object>({
+  required OdbBytes out,
   required OdbModelType<M> type,
   required M model,
   required String name,
