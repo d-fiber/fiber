@@ -27,91 +27,23 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_backend_engine/kit.dart' show SetupTables, capabilityTables;
+/// The tables a scribe server registers as it initializes each capability,
+/// and the migrations of the project.
+///
+/// The engine decides the order (`capabilityTables`), and the start of the
+/// capabilities registers each owner in that order through
+/// [registerCapabilityTables]. The tables of scribe are no migration:
+/// `DatabaseCapability.migrate` creates them first, at each start, so a
+/// migration of the project, under `app`, may reference `__accounts__`.
+library;
+
+import 'package:fiber_backend_engine/kit.dart' show SetupTables;
 import 'package:fiber_backend_services/src/auth/auth_capability.dart';
 import 'package:fiber_backend_services/src/bucket/bucket_capability.dart';
 import 'package:fiber_backend_services/src/cron/cron_capability.dart';
 import 'package:fiber_backend_services/src/queue/queue_capability.dart';
 import 'package:fiber_backend_services/src/smtp/smtp_capability.dart';
 import 'package:meta/meta.dart';
-
-/// The tables and the migrations a scribe server registers: the tables of
-/// each capability it initializes, and the migrations of the project.
-///
-/// The engine decides the order (`capabilityTables`). The server registers
-/// them as it initializes each capability, and the database program of
-/// `scribe_cli`, which shows and applies the migrations
-/// of a project without initializing anything, registers the same ones: both go
-/// through [register], so the program never creates a table the server
-/// would not, and never misses one. The tables of scribe are no migration:
-/// `DatabaseCapability.migrate` creates them first, at each start, so a
-/// migration of the project, under `app`, may reference `__accounts__`.
-///
-/// Each flag says whether the server initializes that capability; [app]
-/// registers the migrations of the project, when it has any.
-///
-/// ```dart
-/// CapabilityMigrations(
-///   auth: true,
-///   app: () => Migrations.register('app', Migrations.read('migrations')),
-///   cron: true,
-/// ).register();
-/// await DatabaseCapability.migrate();
-/// ```
-final class CapabilityMigrations {
-  /// Whether the server initializes the mail, whose suppression list lives in
-  /// Postgres.
-  final bool isMail;
-
-  /// Whether the server initializes the storage, whose index lives in Postgres.
-  final bool isBucket;
-
-  /// Whether the server initializes `auth`, for a project that declares a role.
-  final bool isAuth;
-
-  /// Registers the migrations of the project under `app`, or null for a
-  /// project without any.
-  final void Function()? app;
-
-  /// Whether the server initializes queues, its own for the mail and the SMS
-  /// included, whose outbox lives in Postgres.
-  final bool isQueue;
-
-  /// Whether the server initializes crons, the sweep of `auth` and the
-  /// reconciliation of the storage included, whose pauses and last runs
-  /// live in Postgres.
-  final bool isCron;
-
-  /// The tables of a server that initializes what the flags say, with the
-  /// migrations of the project registered by [app].
-  const CapabilityMigrations({
-    this.isMail = false,
-    this.isBucket = false,
-    this.isAuth = false,
-    this.app,
-    this.isQueue = false,
-    this.isCron = false,
-  });
-
-  /// Registers the tables of every capability this server initializes, then the
-  /// migrations of the project.
-  ///
-  /// A capability that registered its tables when it was initialized is not
-  /// registered twice.
-  void register() {
-    final order = capabilityTables(
-      isMail: isMail,
-      isBucket: isBucket,
-      isAuth: isAuth,
-      isApp: app != null,
-      isQueue: isQueue,
-      isCron: isCron,
-    );
-    for (final tables in order) {
-      registerCapabilityTables(tables: tables, app: app);
-    }
-  }
-}
 
 /// Registers [tables], those of a capability, or the migrations of the
 /// project through [app].

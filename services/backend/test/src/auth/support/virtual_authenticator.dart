@@ -32,8 +32,9 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:fiber_backend_services/src/auth/crypto/encoding/base64_url.dart';
 import 'package:pointycastle/export.dart';
+
+import 'base64_url.dart';
 
 /// [value] in CBOR, for the booleans, null, integers, byte strings, texts,
 /// lists and maps a test authenticator writes.

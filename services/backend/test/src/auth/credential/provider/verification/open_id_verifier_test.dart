@@ -33,9 +33,9 @@ import 'package:crypto/crypto.dart';
 import 'package:fiber_backend_services/fiber_backend_services.dart';
 import 'package:fiber_backend_services/src/auth/credential/provider/identity_provider.dart';
 import 'package:fiber_backend_services/src/auth/credential/provider/verification/id_token_verifier.dart';
-import 'package:fiber_backend_services/src/auth/crypto/encoding/base64_url.dart';
 import 'package:fiber_backend_services/testing.dart';
 
+import '../../../support/base64_url.dart';
 import '../../../support/fake_open_id.dart';
 import '../../../support/test_rsa.dart';
 

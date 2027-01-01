@@ -34,88 +34,8 @@ import 'package:fiber_backend_services/src/auth/sign_in/sign_in_result.dart';
 import 'package:fiber_backend_services/src/auth/sign_in/sign_in_steps.dart';
 import 'package:fiber_backend_services/src/auth/tables/gen/database.dart';
 
-/// What a way in already knows of the device a session opens on, which
-/// decides whether an unknown device is challenged, reported, or trusted.
-///
-/// ```dart
-/// DeviceCheck.challenge.isUnseenDeviceChallenged; // true
-/// DeviceCheck.proven.isDeviceProven; // true
-/// ```
-enum DeviceCheck {
-  /// A password proved the person but nothing proved the device: an
-  /// unknown device gets a code to confirm, or, when no code can be sent,
-  /// its owner gets the notice of a new device.
-  challenge(isDeviceProven: false, isUnseenDeviceChallenged: true),
-
-  /// A provider proved the person with its own checks: an unknown device
-  /// is trusted, and its owner gets the notice of a new device.
-  notice(isDeviceProven: false, isUnseenDeviceChallenged: false),
-
-  /// A code sent to the owner was confirmed from this very device: the
-  /// device is proven, and nothing more is asked or sent.
-  proven(isDeviceProven: true, isUnseenDeviceChallenged: false);
-
-  /// Whether the way in proved the device itself, which then counts as
-  /// known.
-  final bool isDeviceProven;
-
-  /// Whether a device not trusted yet must confirm a code before its
-  /// session opens.
-  final bool isUnseenDeviceChallenged;
-
-  /// A check that proves the device when [isDeviceProven], and challenges a
-  /// device not trusted yet when [isUnseenDeviceChallenged].
-  const DeviceCheck({
-    required this.isDeviceProven,
-    required this.isUnseenDeviceChallenged,
-  });
-}
-
-/// The last steps of every way in, once the account has proven who it is:
-/// admission, the second factor, the device, then the session.
-///
-/// The kit of the engine decides their order, the same in every language.
-/// The ban comes before the condition of the role, so that no role ever
-/// has to remember to check it. An account with an authenticator app
-/// answers [MfaRequired]; an account without one, in a role that requires
-/// it, answers [MfaEnrollmentRequired] with the secret of a new app; either
-/// carries a ticket of five or ten minutes, held by [device], that keeps
-/// [method] for the session it will open.
-///
-/// The device and the session follow. The ban and the account are read
-/// again once the session is written. A ban found then closes the session
-/// and answers [SignInRefusal.banned]; an account gone, moved to another
-/// role, or whose email or phone, or their proof, changed since the
-/// sign-in read it closes the session and answers
-/// [SignInRefusal.invalidCredentials]: a change written while this sign-in
-/// was under way either is seen here, or closes this session after it.
-///
-/// An unknown device is challenged only when [check] says nothing proved
-/// it, the role asks for it, the mail can send the code, and the account
-/// has an email; five codes an hour at most go to one account, after which
-/// the sign-in is refused as too many attempts. An unknown device that
-/// opens a session without a code sends its owner the notice of a new
-/// device, unless the role mutes it. A session opened here tells
-/// `AuthCapability.onSignedIn` with [method].
-///
-/// ```dart
-/// final result = await startSession(role, account, device, check: DeviceCheck.challenge, method: 'password');
-/// ```
-Future<SignInResult> startSession(
-  AuthClient role,
-  Account account,
-  DeviceProof device, {
-  required DeviceCheck check,
-  required String method,
-}) async => (await runSignIn(
-  role: role,
-  entry: kit.SignInEntry.finish(account: signInAccount(account)!, check: _check(check), method: method),
-  device: device,
-  account: account,
-))!;
-
 /// The second factor [account] must give before a session of [role] opens
-/// on [device], or null when it needs none, as [startSession] asks it.
+/// on [device], or null when it needs none.
 Future<SignInResult?> secondFactorGate({
   required AuthClient role,
   required Account account,
@@ -127,10 +47,3 @@ Future<SignInResult?> secondFactorGate({
   device: device,
   account: account,
 );
-
-/// [check] as the kit reads it.
-kit.SignInCheck _check(DeviceCheck check) => switch (check) {
-  DeviceCheck.challenge => kit.SignInCheck.challenge,
-  DeviceCheck.notice => kit.SignInCheck.notice,
-  DeviceCheck.proven => kit.SignInCheck.proven,
-};

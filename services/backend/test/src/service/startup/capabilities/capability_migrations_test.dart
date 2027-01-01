@@ -27,6 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:fiber_backend_engine/kit.dart' show SetupTables;
 import 'package:fiber_backend_services/fiber_backend_services.dart';
 import 'package:fiber_backend_services/src/service/startup/capabilities/capability_migrations.dart';
 import 'package:test/test.dart';
@@ -34,40 +35,63 @@ import 'package:test/test.dart';
 void main() {
   tearDown(Migrations.reset);
 
-  test('registers every owner a server opens in the order they run', () {
-    const CapabilityMigrations(
-      isMail: true,
-      isBucket: true,
-      isAuth: true,
-      app: _registerApp,
-      isQueue: true,
-      isCron: true,
-    ).register();
+  test('registers every owner in the order it is given', () {
+    // Arrange
+    const order = [
+      SetupTables.mail,
+      SetupTables.bucket,
+      SetupTables.auth,
+      SetupTables.app,
+      SetupTables.queue,
+      SetupTables.cron,
+    ];
 
+    // Act
+    for (final tables in order) {
+      registerCapabilityTables(tables: tables, app: _registerApp);
+    }
+
+    // Assert
     expect(Migrations.own, ['mail', 'storage', 'auth', 'queue', 'cron']);
     expect(Migrations.registered.keys, ['app']);
   });
 
-  test('registers only the owners a server opens', () {
-    const CapabilityMigrations(isAuth: true, isCron: true).register();
+  test('registers no migration of the project without one', () {
+    // Arrange
+    const order = [SetupTables.auth, SetupTables.app, SetupTables.cron];
 
+    // Act
+    for (final tables in order) {
+      registerCapabilityTables(tables: tables);
+    }
+
+    // Assert
     expect(Migrations.own, ['auth', 'cron']);
     expect(Migrations.registered, isEmpty);
   });
 
   test('keeps the place of an owner a capability registered as it opened', () {
+    // Arrange
     AuthCapability.registerTables();
     SmtpCapability.registerTables();
 
-    const CapabilityMigrations(isMail: true, isAuth: true, isQueue: true).register();
+    // Act
+    for (final tables in const [SetupTables.mail, SetupTables.auth, SetupTables.queue]) {
+      registerCapabilityTables(tables: tables);
+    }
 
+    // Assert
     expect(Migrations.own, ['auth', 'mail', 'queue']);
   });
 
   test('registers the nine tables of auth once, without a migration', () {
-    AuthCapability.registerTables();
+    // Arrange
     AuthCapability.registerTables();
 
+    // Act
+    AuthCapability.registerTables();
+
+    // Assert
     expect(Migrations.own, ['auth']);
     expect(Migrations.registered, isEmpty);
     expect(Migrations.tables.map((table) => table.name), [

@@ -27,8 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// The digests `auth` stores instead of a secret, and the comparison that
-/// checks one.
+/// The digests `auth` stores instead of a secret.
 ///
 /// A session, a device and a one-time token each keep only a digest of
 /// their secret, so a copy of the tables opens nothing. Every check of a
@@ -40,18 +39,12 @@ import 'dart:convert';
 
 import 'package:fiber_backend_engine/kit.dart' as kit;
 
-import 'package:fiber_backend_services/src/support/same_secret.dart';
-
 /// The SHA-256 of [text], in hexadecimal.
 ///
 /// ```dart
 /// sha256Hex('abc'); // ba7816bf...
 /// ```
 String sha256Hex(String text) => kit.sha256Hex(utf8.encode(text));
-
-/// The HMAC-SHA256 of [text] keyed with [key], in hexadecimal.
-String hmacHex({required String key, required String text}) =>
-    kit.hmacSha256Hex(message: utf8.encode(text), key: utf8.encode(key));
 
 /// A key of 32 bytes for [purpose], derived from [secret] with HKDF-SHA256
 /// (RFC 5869), extracted under the salt `scribe-auth`.
@@ -67,10 +60,3 @@ String hmacHex({required String key, required String text}) =>
 /// deriveKey(sessionSecret, 'access-token v1').length; // 32
 /// ```
 List<int> deriveKey({required String secret, required String purpose}) => kit.deriveKey(secret, purpose);
-
-/// Whether the digest [presented] is [stored], compared in constant time.
-///
-/// A [stored] digest that is null or empty matches nothing, so a row read
-/// without its secret column refuses every secret.
-bool sameDigest({required String? stored, required String presented}) =>
-    stored != null && sameSecret(secret: stored, presented: presented);
