@@ -51,7 +51,7 @@ import 'package:fiber_lint/rule_kit.dart';
 /// What the app keeps of the media of the network is listed, counted and
 /// cleared by `fiber_services_network_media`, so a screen that shows the
 /// size of the cache gets it from a service. The device, read by the
-/// native code of `fiber_services`, is read by the services alone,
+/// native code of `fiber_app_services`, is read by the services alone,
 /// through the `daemon` getter of `ServiceImpl`: a screen gets what it
 /// shows of it from a service. Those libraries are
 /// still reachable from the app, so without this rule nothing stops a
@@ -99,6 +99,8 @@ final class ServicesOnlyImport extends CodeRule {
 
 /// The packages whose libraries only the services side imports.
 const Set<String> _servicesPackages = {
+  'fiber_app_services',
+  'fiber_core_services',
   'fiber_services',
   'fiber_analytika',
   'fiber_services_analytika',

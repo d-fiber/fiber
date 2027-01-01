@@ -57,7 +57,11 @@ import 'package:fiber_lint/rule_kit.dart';
 ///
 /// Tests are not reported.
 final class EventsInApp extends ScopedRule {
-  /// The classes of fiber_services that only a service uses.
+  /// The packages that declare the events: fiber_core_services,
+  /// fiber_app_services, and fiber_services before its rename.
+  static const List<String> eventPackages = <String>['fiber_core_services', 'fiber_app_services', 'fiber_services'];
+
+  /// The classes of [eventPackages] that only a service uses.
   static const List<String> serviceTypes = <String>['Event', 'EventHub', 'EventName', 'EventStream', 'EventsWriter'];
 
   /// The diagnostic: `{0}` is what the app reaches.
@@ -77,15 +81,16 @@ final class EventsInApp extends ScopedRule {
       registry.addCompilationUnit(this, _Visitor(rule: this, context: context));
 
   /// Whether [element] is a class of the events: one of [serviceTypes] of
-  /// fiber_services, or `FakeEvents` of a `gen/fakes.g.dart`.
+  /// [eventPackages], or `FakeEvents` of a `gen/fakes.g.dart`.
   static bool isEventClass(Element? element) {
     if (element is! InterfaceElement) return false;
-    final library = '${element.library.uri}';
-    return (serviceTypes.contains(element.name) && library.startsWith('package:fiber_services/')) ||
-        (element.name == 'FakeEvents' && library.endsWith('/gen/fakes.g.dart'));
+    final uri = element.library.uri;
+    final isOfEventPackage = uri.isScheme('package') && eventPackages.contains(uri.pathSegments.first);
+    return (serviceTypes.contains(element.name) && isOfEventPackage) ||
+        (element.name == 'FakeEvents' && '$uri'.endsWith('/gen/fakes.g.dart'));
   }
 
-  /// Whether [type] is an `EventStream` of fiber_services.
+  /// Whether [type] is an `EventStream` of [eventPackages].
   static bool isEventStream(DartType? type) =>
       type is InterfaceType && type.element.name == 'EventStream' && isEventClass(type.element);
 }

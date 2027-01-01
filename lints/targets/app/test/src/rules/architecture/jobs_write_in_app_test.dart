@@ -34,7 +34,7 @@ import '../../../support/app_rule_test_base.dart';
 
 void main() => defineReflectiveSuite(() => defineReflectiveTests(JobsWriteInAppTest));
 
-/// `Jobs` of fiber_services, reduced to the members the tests call.
+/// `Jobs` of fiber_services and of fiber_app_services, reduced to the members the tests call.
 const String _jobs = '''
 final class JobId {
   const JobId();
@@ -68,6 +68,9 @@ final class JobsWriteInAppTest extends AppRuleTest {
     newPackage('fiber_services')
       ..addFile('lib/src/jobs/jobs.dart', _jobs)
       ..addFile('lib/fiber_services.dart', "export 'src/jobs/jobs.dart';\n");
+    newPackage('fiber_app_services')
+      ..addFile('lib/src/jobs/jobs.dart', _jobs)
+      ..addFile('lib/fiber_app_services.dart', "export 'src/jobs/jobs.dart';\n");
     rule = JobsWriteInApp();
     super.setUp();
   }
@@ -98,6 +101,18 @@ final class UploadsProvider {
       lint(code.indexOf('Jobs.resume') + 'Jobs.'.length, 'resume'.length),
       lint(code.indexOf('enqueue('), 'enqueue'.length),
     ]);
+  }
+
+  Future<void> test_writeOfFiberAppServices() async {
+    // Arrange
+    const code = '''
+import 'package:fiber_app_services/fiber_app_services.dart';
+
+Future<void> retry(JobId id) => Jobs.retry(id);
+''';
+
+    // Assert
+    await assertDiagnostics(code, [lint(code.indexOf('retry(id)'), 'retry'.length)]);
   }
 
   Future<void> test_writeThroughAPrefix() async {
