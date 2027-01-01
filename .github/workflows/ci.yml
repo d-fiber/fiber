@@ -108,6 +108,52 @@ jobs:
             echo "$key=$(jq -c --arg key "$key" '.[$key]' <<< "$plan")" >> "$GITHUB_OUTPUT"
           done
 
+  pub-cache:
+    name: Pub cache (${{ matrix.sdk }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: changes
+    if: github.event_name != 'pull_request' && needs.changes.outputs.light != 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [minimum, stable, beta]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - id: cached
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ matrix.sdk }}-${{ hashFiles('**/pubspec.yaml') }}
+          lookup-only: true
+      - if: steps.cached.outputs.cache-hit != 'true'
+        id: minimum
+        run: echo "flutter=$(bash .github/scripts/packages.sh describe targets/app | jq -r .minimum_flutter)" >> "$GITHUB_OUTPUT"
+      - if: steps.cached.outputs.cache-hit != 'true'
+        name: Install Flutter
+        uses: ./.github/actions/setup-flutter
+        with:
+          channel: ${{ matrix.sdk == 'beta' && 'beta' || 'stable' }}
+          version: ${{ matrix.sdk == 'minimum' && steps.minimum.outputs.flutter || '' }}
+          cache: ${{ matrix.sdk != 'beta' }}
+      - if: steps.cached.outputs.cache-hit != 'true'
+        name: Fetch the dependencies of every package, its nested projects and its examples
+        run: |
+          for folder in $(bash .github/scripts/packages.sh list); do
+            bash .github/scripts/packages.sh link "$folder" > /dev/null
+            description="$(bash .github/scripts/packages.sh describe "$folder")"
+            tool="$(jq -r .tool <<< "$description")"
+            for project in . $(jq -r '[.projects[], .examples[]] | unique | .[]' <<< "$description"); do
+              (cd "$folder/$project" && "$tool" pub get < /dev/null > /dev/null) || echo "::warning::pub get failed in $folder/$project"
+            done
+          done
+          du -sh ~/.pub-cache
+      - if: steps.cached.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ matrix.sdk }}-${{ hashFiles('**/pubspec.yaml') }}
+
   analyze:
     name: Format and analyze (${{ matrix.package.name }})
     runs-on: ubuntu-latest
@@ -132,18 +178,12 @@ jobs:
         uses: ./.github/actions/setup-flutter
         with:
           channel: stable
-      - if: github.event_name == 'pull_request'
+      - name: Restore the pub cache of stable, which Pub cache fills
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
-          key: pub-stable-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
-          restore-keys: pub-stable-${{ matrix.package.name }}-
-      - if: github.event_name != 'pull_request'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ~/.pub-cache
-          key: pub-stable-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
-          restore-keys: pub-stable-${{ matrix.package.name }}-
+          key: pub-stable-${{ hashFiles('**/pubspec.yaml') }}
+          restore-keys: pub-stable-
       - name: Use the packages of the repository it depends on
         run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
       - run: ${{ matrix.package.tool }} pub get
@@ -203,18 +243,12 @@ jobs:
           channel: ${{ matrix.sdk == 'beta' && 'beta' || 'stable' }}
           version: ${{ matrix.sdk == 'minimum' && matrix.package.minimum_flutter || '' }}
           cache: ${{ matrix.sdk != 'beta' }}
-      - if: github.event_name == 'pull_request'
+      - name: Restore the pub cache of ${{ matrix.sdk }}, which Pub cache fills
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
-          key: pub-${{ matrix.sdk }}-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
-          restore-keys: pub-${{ matrix.sdk }}-${{ matrix.package.name }}-
-      - if: github.event_name != 'pull_request'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ~/.pub-cache
-          key: pub-${{ matrix.sdk }}-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
-          restore-keys: pub-${{ matrix.sdk }}-${{ matrix.package.name }}-
+          key: pub-${{ matrix.sdk }}-${{ hashFiles('**/pubspec.yaml') }}
+          restore-keys: pub-${{ matrix.sdk }}-
       - name: Use the packages of the repository it depends on
         run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
       - if: matrix.package.compose
@@ -463,18 +497,12 @@ jobs:
         uses: ./.github/actions/setup-flutter
         with:
           channel: stable
-      - if: github.event_name == 'pull_request'
+      - name: Restore the pub cache of stable, which Pub cache fills
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
-          key: pub-stable-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
-          restore-keys: pub-stable-${{ matrix.package.name }}-
-      - if: github.event_name != 'pull_request'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ~/.pub-cache
-          key: pub-stable-${{ matrix.package.name }}-${{ hashFiles(format('{0}/pubspec.yaml', matrix.package.folder), format('{0}/example/pubspec.yaml', matrix.package.folder)) }}
-          restore-keys: pub-stable-${{ matrix.package.name }}-
+          key: pub-stable-${{ hashFiles('**/pubspec.yaml') }}
+          restore-keys: pub-stable-
       - name: Use the packages of the repository it depends on
         run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
       - if: matrix.package.compose
