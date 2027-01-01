@@ -80,7 +80,9 @@ new release of the ones below.
 
 In the CI, a package of this repository that depends on another one uses its folder,
 through a `pubspec_overrides.yaml` that `bash .github/scripts/packages.sh link <folder>`
-writes, for the analysis, the tests and the coverage. The lowest dependencies, the
+writes, for the analysis, the tests and the coverage. The examples of `example/` and the
+dependency audit do the same, following the path dependencies of an example such as its
+`services` package, so a new major version is checked before it reaches pub.dev. The lowest dependencies, the
 score and the publish dry run use the versions from pub.dev, as a published package
 does. Run the same command to work on two of them at once on your machine.
 

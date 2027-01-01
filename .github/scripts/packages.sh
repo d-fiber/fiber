@@ -138,6 +138,35 @@ examples() {
   done | sort
 }
 
+# The folders of the path dependencies of the package in $1, relative to the root of the repository.
+path_dependencies_of() {
+  awk '
+    /^(dependencies|dev_dependencies):/ { inside = 1; next }
+    /^[^[:space:]]/ { inside = 0 }
+    inside && /^    path:/ { sub(/^    path:[[:space:]]*/, ""); print }
+  ' "$1/pubspec.yaml" | while read -r relative; do
+    python3 -c 'import os, sys; print(os.path.relpath(os.path.normpath(os.path.join(sys.argv[1], sys.argv[2]))))' "$1" "$relative"
+  done
+}
+
+# The package in $1 and, recursively, the folders of its path dependencies that are no package of the repository, such
+# as the services package of a hub example: their own dependencies resolve in the pub get of $1.
+self_and_local_paths() {
+  local queue=("$1") seen=() folder dependency
+  while [[ "${#queue[@]}" -gt 0 ]]; do
+    folder="${queue[0]}"
+    queue=("${queue[@]:1}")
+    [[ " ${seen[*]-} " == *" $folder "* ]] && continue
+    seen+=("$folder")
+    echo "$folder"
+    for dependency in $(path_dependencies_of "$folder"); do
+      if [[ -f "$dependency/pubspec.yaml" && " $(all | tr '\n' ' ') " != *" $dependency "* ]]; then
+        queue+=("$dependency")
+      fi
+    done
+  done
+}
+
 dependencies_of() {
   awk '
     /^(dependencies|dev_dependencies):/ { inside = 1; next }
@@ -257,7 +286,9 @@ link_folder() {
   while read -r member; do members+=("$member"); names+=("$(field "$member" name)"); done < <(workspace_members_or_self "$root")
   while read -r other; do packages+=("$other"); package_names+=("$(field "$other" name)"); done < <(all)
   for member in "${members[@]}"; do
-    for dependency in $(dependencies_of "$member"); do dependencies+=("$dependency"); done
+    for local_folder in $(self_and_local_paths "$member"); do
+      for dependency in $(dependencies_of "$local_folder"); do dependencies+=("$dependency"); done
+    done
   done
   local grew=1 index
   while [[ "$grew" -eq 1 ]]; do
