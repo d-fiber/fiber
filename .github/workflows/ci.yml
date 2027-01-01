@@ -124,7 +124,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
-          key: pub-${{ matrix.sdk }}-${{ hashFiles('**/pubspec.yaml') }}
+          key: pub-${{ matrix.sdk }}-${{ hashFiles('**/pubspec.yaml', '.github/scripts/fill_pub_cache.sh') }}
           lookup-only: true
       - if: steps.cached.outputs.cache-hit != 'true'
         id: minimum
@@ -137,22 +137,15 @@ jobs:
           version: ${{ matrix.sdk == 'minimum' && steps.minimum.outputs.flutter || '' }}
           cache: ${{ matrix.sdk != 'beta' }}
       - if: steps.cached.outputs.cache-hit != 'true'
-        name: Fetch the dependencies of every package, its nested projects and its examples
+        name: Fetch the dependencies of every package, from pub.dev and from the repository
         run: |
-          for folder in $(bash .github/scripts/packages.sh list); do
-            bash .github/scripts/packages.sh link "$folder" > /dev/null
-            description="$(bash .github/scripts/packages.sh describe "$folder")"
-            tool="$(jq -r .tool <<< "$description")"
-            for project in . $(jq -r '[.projects[], .examples[]] | unique | .[]' <<< "$description"); do
-              (cd "$folder/$project" && "$tool" pub get < /dev/null > /dev/null) || echo "::warning::pub get failed in $folder/$project"
-            done
-          done
+          bash .github/scripts/fill_pub_cache.sh
           du -sh ~/.pub-cache
       - if: steps.cached.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
-          key: pub-${{ matrix.sdk }}-${{ hashFiles('**/pubspec.yaml') }}
+          key: pub-${{ matrix.sdk }}-${{ hashFiles('**/pubspec.yaml', '.github/scripts/fill_pub_cache.sh') }}
 
   analyze:
     name: Format and analyze (${{ matrix.package.name }})
@@ -182,7 +175,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
-          key: pub-stable-${{ hashFiles('**/pubspec.yaml') }}
+          key: pub-stable-${{ hashFiles('**/pubspec.yaml', '.github/scripts/fill_pub_cache.sh') }}
           restore-keys: pub-stable-
       - name: Use the packages of the repository it depends on
         run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
@@ -221,8 +214,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: ${{ matrix.package.timeout }}
     continue-on-error: ${{ matrix.sdk == 'beta' }}
-    needs: changes
-    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.tests != '[]'
+    needs: [changes, pub-cache]
+    if: >-
+      !cancelled() && needs.changes.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.pub-cache.result)
+      && needs.changes.outputs.light != 'true' && needs.changes.outputs.tests != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -247,7 +242,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
-          key: pub-${{ matrix.sdk }}-${{ hashFiles('**/pubspec.yaml') }}
+          key: pub-${{ matrix.sdk }}-${{ hashFiles('**/pubspec.yaml', '.github/scripts/fill_pub_cache.sh') }}
           restore-keys: pub-${{ matrix.sdk }}-
       - name: Use the packages of the repository it depends on
         run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
@@ -477,8 +472,10 @@ jobs:
     timeout-minutes: ${{ matrix.package.timeout }}
     env:
       MINIMUM_COVERAGE: "95"
-    needs: changes
-    if: needs.changes.outputs.light != 'true' && needs.changes.outputs.coverage != '[]'
+    needs: [changes, pub-cache]
+    if: >-
+      !cancelled() && needs.changes.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.pub-cache.result)
+      && needs.changes.outputs.light != 'true' && needs.changes.outputs.coverage != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -501,7 +498,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.pub-cache
-          key: pub-stable-${{ hashFiles('**/pubspec.yaml') }}
+          key: pub-stable-${{ hashFiles('**/pubspec.yaml', '.github/scripts/fill_pub_cache.sh') }}
           restore-keys: pub-stable-
       - name: Use the packages of the repository it depends on
         run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
@@ -878,6 +875,7 @@ jobs:
     if: always()
     needs:
       - changes
+      - pub-cache
       - analyze
       - test
       - convergence
