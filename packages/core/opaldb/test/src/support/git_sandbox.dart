@@ -31,6 +31,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import 'light_process.dart';
+
 /// A remote repository, bare, and the clones of it a test makes, each
 /// with an identity of its own that names no one.
 final class GitSandbox {
@@ -132,8 +134,12 @@ final class GitClone {
 
 /// Runs git with [arguments] in [folder], and gives what it printed;
 /// throws when git fails, unless [isChecked] is off.
+///
+/// It starts git by [runLight]: the fuzz tests run git hundreds of times
+/// per seed, and a fork of the test runner for each took most of their time
+/// on Linux.
 String runGit({required String folder, required List<String> arguments, bool isChecked = true}) {
-  final result = Process.runSync('git', arguments, workingDirectory: folder);
+  final result = runLight(executable: 'git', arguments: arguments, folder: folder);
   if (isChecked && result.exitCode != 0) {
     throw ProcessException(
       'git',
@@ -142,5 +148,5 @@ String runGit({required String folder, required List<String> arguments, bool isC
       result.exitCode,
     );
   }
-  return '${result.stdout}';
+  return result.stdout;
 }
