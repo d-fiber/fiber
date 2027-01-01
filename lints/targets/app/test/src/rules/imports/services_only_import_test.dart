@@ -51,6 +51,8 @@ final class ServicesOnlyImportTest extends AnalysisRuleTest {
     newPackage('fiber_services_analytika')
       ..addFile('lib/fiber_services_analytika.dart', 'final class Analytika {}\n')
       ..addFile('lib/testing.dart', 'Future<void> startAnalytikaForTest() async {}\n');
+    newPackage('fiber_app_services').addFile('lib/fiber_app_services.dart', 'final class ServicesStartup {}\n');
+    newPackage('fiber_core_services').addFile('lib/fiber_core_services.dart', 'final class ServiceImpl {}\n');
     newPackage('fiber_services')
       ..addFile('lib/fiber_services.dart', 'final class FiberServices {}\n')
       ..addFile('lib/src/device/daemon.dart', 'final class Daemon {}\n')
@@ -80,6 +82,30 @@ export 'package:fiber_services/fiber_services.dart';
     await assertDiagnostics(code, [
       lint(7, 44, messageContainsAll: ['package:fiber_services/fiber_services.dart']),
     ]);
+  }
+
+  Future<void> test_fiberAppServicesIsOfTheServices() async {
+    // Arrange
+    const code = '''
+import 'package:fiber_app_services/fiber_app_services.dart';
+
+ServicesStartup? startup;
+''';
+
+    // Assert
+    await assertDiagnostics(code, [lint(7, "'package:fiber_app_services/fiber_app_services.dart'".length)]);
+  }
+
+  Future<void> test_fiberCoreServicesIsOfTheServices() async {
+    // Arrange
+    const code = '''
+import 'package:fiber_core_services/fiber_core_services.dart';
+
+ServiceImpl? service;
+''';
+
+    // Assert
+    await assertDiagnostics(code, [lint(7, "'package:fiber_core_services/fiber_core_services.dart'".length)]);
   }
 
   Future<void> test_writeLibraryOfLog() async {

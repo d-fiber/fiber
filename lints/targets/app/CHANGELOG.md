@@ -1,3 +1,7 @@
+## 7.0.2
+
+* `events_in_app`, `jobs_write_in_app` and `services_only_import` also read `fiber_app_services` and `fiber_core_services`. They only knew the package by its old name, `fiber_services`, so since the rename an app that listened to an event, wrote to `Jobs` or imported `package:fiber_app_services/` got no warning. `fiber_services` is still read, for the apps on its 12.0.x.
+
 ## 7.0.1
 
 * The repository and issue tracker links on pub.dev point at the monorepo, where the package now lives, and the README follows the layout of the Fiber packages. No code changes.

@@ -34,7 +34,8 @@ import '../../../support/app_rule_test_base.dart';
 
 void main() => defineReflectiveSuite(() => defineReflectiveTests(EventsInAppTest));
 
-/// The events of fiber_services, reduced to what the tests name.
+/// The events of fiber_services and of fiber_app_services, reduced to what
+/// the tests name.
 const String _events = '''
 import 'dart:async';
 
@@ -80,6 +81,12 @@ final class EventsInAppTest extends AppRuleTest {
     newPackage('fiber_services')
       ..addFile('lib/src/events/events.dart', _events)
       ..addFile('lib/fiber_services.dart', "export 'src/events/events.dart';\n");
+    newPackage('fiber_app_services')
+      ..addFile('lib/src/events/events.dart', _events)
+      ..addFile('lib/fiber_app_services.dart', "export 'src/events/events.dart';\n");
+    newPackage('fiber_core_services')
+      ..addFile('lib/src/events/events.dart', _events)
+      ..addFile('lib/fiber_core_services.dart', "export 'src/events/events.dart';\n");
     newPackage('services')
       ..addFile('lib/gen/events/payments/payment_service.dart', _payments)
       ..addFile('lib/gen/fakes.g.dart', _fakes)
@@ -118,6 +125,36 @@ final class CartOpened {
 
     // Assert
     await assertDiagnostics(code, [lint(code.indexOf('Event('), 'Event'.length)]);
+  }
+
+  Future<void> test_eventOfFiberAppServices() async {
+    // Arrange
+    const code = '''
+import 'package:fiber_app_services/fiber_app_services.dart';
+
+@Event('cart_opened')
+final class CartOpened {
+  const CartOpened();
+}
+''';
+
+    // Assert
+    await assertDiagnostics(code, [lint(code.indexOf('Event('), 'Event'.length)]);
+  }
+
+  Future<void> test_eventStreamOfFiberCoreServices() async {
+    // Arrange
+    const code = '''
+import 'package:fiber_core_services/fiber_core_services.dart';
+
+void follow(EventStream<Object> stream) => stream.listen((_) {});
+''';
+
+    // Assert
+    await assertDiagnostics(code, [
+      lint(code.indexOf('EventStream'), 'EventStream'.length),
+      lint(code.indexOf('listen'), 'listen'.length),
+    ]);
   }
 
   Future<void> test_services() async {

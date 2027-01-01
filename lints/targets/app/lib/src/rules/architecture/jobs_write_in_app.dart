@@ -37,7 +37,7 @@ import 'package:fiber_app_lints/src/rules/base/scoped_rule.dart';
 import 'package:fiber_lint/rule_kit.dart';
 
 /// A warning on an app that changes the jobs through the static `Jobs` of
-/// fiber_services: a screen and its provider only read the jobs, and a
+/// fiber_app_services: a screen and its provider only read the jobs, and a
 /// service adds, cancels, retries, pauses and resumes them through its
 /// `jobs`.
 ///
@@ -58,6 +58,10 @@ import 'package:fiber_lint/rule_kit.dart';
 /// `Jobs.ofState`, `Jobs.isPaused` and `Jobs.isInitialized` are reads, and
 /// are not reported. Tests are not reported either.
 final class JobsWriteInApp extends ScopedRule {
+  /// The packages that declare `Jobs`: fiber_app_services, and
+  /// fiber_services before its rename.
+  static const List<String> jobsPackages = <String>['fiber_app_services', 'fiber_services'];
+
   /// The members of `Jobs` that change the jobs or their queue.
   static const Set<String> writes = <String>{
     'enqueue',
@@ -87,11 +91,12 @@ final class JobsWriteInApp extends ScopedRule {
   void registerIn({required RuleVisitorRegistry registry, required RuleContext context}) =>
       registry.addMethodInvocation(this, _Visitor(rule: this, context: context));
 
-  /// Whether [element] is the class `Jobs` of fiber_services.
-  static bool isJobs(Element? element) =>
-      element is ClassElement &&
-      element.name == 'Jobs' &&
-      element.library.uri.toString().startsWith('package:fiber_services/');
+  /// Whether [element] is the class `Jobs` of [jobsPackages].
+  static bool isJobs(Element? element) {
+    if (element is! ClassElement || element.name != 'Jobs') return false;
+    final uri = element.library.uri;
+    return uri.isScheme('package') && jobsPackages.contains(uri.pathSegments.first);
+  }
 }
 
 /// Reports the calls that break [JobsWriteInApp].
