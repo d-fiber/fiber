@@ -344,7 +344,12 @@ def matrices(plan: Plan, is_push: bool) -> dict:
         "devtools": [package for package in tested if package["devtools"]],
         "native": [package for package in full if package["native_crash"]],
         "platforms": [package for package in full if package["platform_tests"]],
-        "engines": [package for package in tested if package["native_suite"]],
+        "engines": [
+            {"package": package, "shard": shard, "shard_index": shard - 1}
+            for package in tested
+            if package["native_suite"]
+            for shard in range(1, package["shards"] + 1)
+        ],
         "downgrade": full,
         "published": described(plan.released()),
         "release_check": described(plan.release_checked()),
