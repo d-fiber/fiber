@@ -962,6 +962,7 @@ jobs:
     permissions:
       contents: write
       actions: write
+      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -969,10 +970,24 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
+        run: bash .github/scripts/release.sh "$BEFORE"
+      - if: failure()
+        name: Open or update the issue of the failed releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          bash .github/scripts/release.sh "$BEFORE"
+          label=release-failed
+          message="The release of $SHA failed, see the Tag and publish job of $RUN: tag and start publish.yml by hand for the packages it names."
+          issue="$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')"
+          if [[ -n "$issue" ]]; then
+            gh issue comment "$issue" --body "$message"
+          else
+            gh label create "$label" --color B60205 --description "A release of main failed" 2> /dev/null || true
+            gh issue create --title "A release of main failed" --label "$label" --body "$message"
+          fi
 
   main-broken:
     name: Track the CI of main
