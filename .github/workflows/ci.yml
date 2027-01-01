@@ -749,6 +749,11 @@ jobs:
           channel: stable
           version: ${{ env.FLUTTER_VERSION }}
           cache: false
+      - name: Use the packages of the repository the examples depend on, so a version not on pub.dev yet is checked
+        run: |
+          for package in services app desktop web; do
+            bash .github/scripts/packages.sh link "example/$package"
+          done
       - run: |
           for package in services app desktop web; do
             (cd "example/$package" && flutter pub get && dart analyze --fatal-infos && flutter test)
@@ -856,7 +861,9 @@ jobs:
           for package in $(bash .github/scripts/packages.sh all); do
             bash .github/scripts/packages.sh link "$package"
           done
-          bash .github/scripts/packages.sh link example/backend
+          for example in services app desktop web backend; do
+            bash .github/scripts/packages.sh link "example/$example"
+          done
           for package in tool/ci example/services example/app example/desktop example/web example/backend $(bash .github/scripts/packages.sh all) $(bash .github/scripts/packages.sh projects); do
             (cd "$package" && flutter pub get)
           done
