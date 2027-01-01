@@ -1,8 +1,8 @@
 {
   "file": "opaldb.dll",
-  "sha256": "0f6c052d4e42f71b24ad9128741ff80b2c25e601874f4a3cf2ca8129d4c3600c",
-  "bytes": 7123456,
+  "sha256": "1efecf3a71611eb8ec1a64767f6ce871d6a4981ab5268878ec9ccac22f374c6c",
+  "bytes": 7126528,
   "triple": "aarch64-pc-windows-gnullvm",
-  "sources": "d3a9f82a4b1f13e7fe2f3b4b5bd83dcdf588b01474b8f73dae63dc4ca3a3f5d4",
-  "commit": "a95ee2a1e353798fdd42d86c5d50445007ebe76c"
+  "sources": "6d1a7253d91ac24a8333c23c63140868592e9e7479773ee12d23e2846484f820",
+  "commit": "381fba99e510320911016295f67c74e1a5f545a7"
 }

@@ -1,3 +1,7 @@
+## 4.0.2
+
+* The native libraries of the 12 targets are those of the engine 1.1.3, built from commit 381fba99e510.
+
 ## 4.0.1
 
 * The native libraries of the 12 targets are those of the engine 1.1.2, built from commit a95ee2a1e353.
