@@ -52,7 +52,7 @@ Future<void> main() async {
 
 ## Getting started
 
-The `fiber` command creates a project and runs its commands. The script of [bin/fiber](bin/fiber) installs the compiled `fiber` of your system from the public releases of this repository and checks its SHA-256, without a GitHub account; that folder also gives the command for Windows:
+The `fiber` command creates a project and runs its commands. The script of [bin/fiber](bin/fiber) installs the compiled `fiber` of your system from the public releases of this repository and checks its SHA-256, without a GitHub account; [the page of the command](https://fiber.tools/docs/tooling/cli) gives the one for Windows and every option of the scripts:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/d-fiber/fiber/main/bin/fiber/install.sh | sh
