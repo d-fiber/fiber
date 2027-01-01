@@ -31,8 +31,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fiber_backend_services/fiber_backend_services.dart';
-import 'package:fiber_backend_services/src/auth/crypto/encoding/base64_url.dart';
 
+import 'base64_url.dart';
 import 'fake_apple.dart';
 import 'test_rsa.dart';
 

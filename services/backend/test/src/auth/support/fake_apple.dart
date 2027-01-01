@@ -31,8 +31,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:fiber_backend_services/src/auth/crypto/encoding/base64_url.dart';
 import 'package:pointycastle/export.dart';
+
+import 'base64_url.dart';
 
 /// A private key on P-256 made for the tests by `openssl genpkey`, in the
 /// PKCS #8 PEM Apple hands out as a `.p8` file.

@@ -30,10 +30,11 @@
 import 'dart:convert';
 
 import 'package:fiber_backend_services/fiber_backend_services.dart';
-import 'package:fiber_backend_services/src/auth/crypto/encoding/base64_url.dart';
 import 'package:fiber_backend_services/src/auth/session/token/access_token.dart';
 import 'package:fiber_backend_services/src/auth/session/token/session_keys.dart';
 import 'package:fiber_backend_services/testing.dart';
+
+import '../../support/base64_url.dart';
 
 const _secret = 'a-session-secret-of-at-least-32-characters';
 

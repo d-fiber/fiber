@@ -31,11 +31,11 @@ import 'dart:convert';
 
 import 'package:fiber_backend_services/fiber_backend_services.dart';
 import 'package:fiber_backend_services/src/auth/crypto/digests.dart';
-import 'package:fiber_backend_services/src/auth/crypto/encoding/base64_url.dart';
 import 'package:fiber_backend_services/src/auth/tables/gen/database.dart';
 import 'package:test/test.dart';
 
 import '../../../support/auth_harness.dart';
+import '../../../support/base64_url.dart';
 import '../../../support/fake_apple.dart';
 import '../../../support/fake_keys.dart';
 import '../../../support/test_rsa.dart';

@@ -1,5 +1,12 @@
 # Changelog
 
+## 14.0.1
+
+- Drops code that nothing in the package ran and that no library exported: `InFlight`,
+  `CapabilityMigrations`, `startSession` with its `DeviceCheck`, and `hmacHex` and `sameDigest` of the
+  digests of `auth`. The base64url helpers move to the tests, the only place that used them. The public
+  API does not change.
+
 ## 14.0.0
 
 - The `Services` of the example gains `Services.server()`, the `ServerServices` its server hands to
