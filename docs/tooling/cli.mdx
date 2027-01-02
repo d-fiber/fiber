@@ -23,7 +23,15 @@ On Windows, in PowerShell:
 irm https://raw.githubusercontent.com/d-fiber/fiber/main/bin/fiber/install.ps1 | iex
 ```
 
-Then add the `bin` folder it names to your `PATH`; on Windows the script adds it, and a new terminal sees it. `FIBER_VERSION=12.0.0` installs another release than the newest, and `FIBER_HOME` another folder; [bin/fiber](https://github.com/d-fiber/fiber/tree/main/bin/fiber) lists every option of the scripts.
+Then add the `bin` folder it names to your `PATH`; on Windows the script adds it, and a new terminal sees it. Set these variables before the script runs, such as `curl -fsSL .../install.sh | FIBER_VERSION=12.0.0 sh`:
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `FIBER_VERSION` | the newest release | Installs this version, such as `12.0.0` or `fiber-v12.0.0`, without asking the GitHub API. |
+| `FIBER_HOME` | `~/.fiber`, `%LOCALAPPDATA%\fiber` | The folder that receives `bin/` and `lib/`. |
+| `FIBER_REPOSITORY` | `d-fiber/fiber` | The repository whose releases are read, as `<owner>/<name>`. |
+| `FIBER_DOWNLOAD_BASE` | `https://github.com/<repository>/releases/download` | Where the files of a release are downloaded from, as `<base>/fiber-v<version>/<file>`. A mirror, or a local folder as `file:///path`, works too. |
+| `FIBER_API_BASE` | `https://api.github.com` | The GitHub API that lists the `fiber-v*` tags when `FIBER_VERSION` is not set. |
 
 ```sh
 fiber create my_app
