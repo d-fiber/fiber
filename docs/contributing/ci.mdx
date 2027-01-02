@@ -57,7 +57,7 @@ A test that fails without a change gets the `flaky` tag in its file, one retry f
 ## Speed
 
 - One pub cache per SDK (minimum, stable, beta) holds the dependencies of every package, keyed by all the `pubspec.yaml` of the repository. The **Pub cache** jobs of the runs of `main` and of the nightly run fill it when a `pubspec.yaml` changed; every other job only restores it, so the caches stay well within the 10 GB of the repository.
-- The tests and the coverage of `fiber_app` run in four shards, and **Coverage total** checks the minimum on the merged reports.
+- The tests and the coverage of `fiber_app` run in four shards, those of `fiber_opaldb` and its suite on the native engine in three, and **Coverage total** checks the minimum on the merged reports. `packages.sh` sets the number of shards of a package; `dart test` splits the tests of every file among them.
 - Each workflow job installs Flutter from its archive, checked against its SHA-256, without a third-party action. On Linux, the SDK of the current stable release and of the minimum version is cached under the SHA-256 of its archive: the runs of `main` and the nightly run save it, pull requests only restore it.
 
 ## Releases

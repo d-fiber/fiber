@@ -54,9 +54,10 @@ native_suites=(packages/core/opaldb=OPALDB_ENGINE)
 # The packages whose tests take longer than the 30 minutes of ci.yml, and their timeout in minutes.
 test_timeouts=(packages/core/opaldb=75)
 
-# The packages whose tests and coverage run split into this many jobs, each a shard of the test files, as
-# `dart test --total-shards` splits them, so that no job takes much longer than the others. The others have one.
-shards=(targets/app=4)
+# The packages whose tests, coverage and native engine suite run split into this many jobs, each a shard of the tests
+# of every file, as `dart test --total-shards` splits them, so that no job takes much longer than the others. The
+# others have one.
+shards=(targets/app=4 packages/core/opaldb=3)
 
 # The coverage minimum of a package below the 95 % of ci.yml, measured without its generated files (`gen/` folders and
 # `.g.dart` files), as its former repository measured it. The 64 % of packages/backend_engine is provisional: it started

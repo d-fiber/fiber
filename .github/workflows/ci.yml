@@ -412,30 +412,30 @@ jobs:
       - run: dart test ${{ matrix.package.platform_tests }}
 
   engine:
-    name: Tests on the native engine (${{ matrix.package.name }}, ${{ matrix.os }})
+    name: Tests on the native engine (${{ matrix.engine.package.name }}, ${{ matrix.os }}${{ matrix.engine.package.shards > 1 && format(', {0} of {1}', matrix.engine.shard, matrix.engine.package.shards) || '' }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ matrix.package.timeout }}
+    timeout-minutes: ${{ matrix.engine.package.timeout }}
     needs: changes
     if: needs.changes.outputs.light != 'true' && needs.changes.outputs.engines != '[]'
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJSON(needs.changes.outputs.engines) }}
+        engine: ${{ fromJSON(needs.changes.outputs.engines) }}
         os: [ubuntu-latest, macos-latest]
     defaults:
       run:
-        working-directory: ${{ matrix.package.folder }}
+        working-directory: ${{ matrix.engine.package.folder }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
         with:
           sdk: stable
       - name: Use the packages of the repository it depends on
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.package.folder }}"
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/packages.sh" link "${{ matrix.engine.package.folder }}"
       - run: dart pub get
       - name: A git identity for the tests that commit
         run: git config --global user.name ci && git config --global user.email ci@example.com
-      - run: env "${{ matrix.package.native_suite }}=native" dart test -P native
+      - run: env "${{ matrix.engine.package.native_suite }}=native" dart test -P native ${{ matrix.engine.package.shards > 1 && format('--total-shards {0} --shard-index {1}', matrix.engine.package.shards, matrix.engine.shard_index) || '' }}
 
   downgrade:
     name: Lowest dependencies (${{ matrix.package.name }})
